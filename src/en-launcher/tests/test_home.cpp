@@ -300,6 +300,61 @@ TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or ad
   CHECK_FALSE(h.look.updates.open);
 }
 
+TEST_CASE("a file held over the window: the drop zone glows where it can be let go, and says so where it can't") {
+  Home h = two();
+  Seen s{h};
+  const auto lights = [&] {  // the glow's lines, outside and inside the zone's edge
+    return std::count_if(s.v.paints.begin(), s.v.paints.end(), [&](const Paint& p) {
+      const float off = s.v.zone.x - p.box.x;
+      return p.shape == Shape::Frame && off > -12 && off < 12 && p.box.y - s.v.zone.y == -off && (p.ink >> 24) < 0x60;
+    });
+  };
+  // Over the copies there is no zone; a zip can be let go there all the same, and the page opens with it.
+  CHECK(s.v.zone.w == 0);
+  CHECK(h.hold(400, 300, true, s.v));
+  CHECK(h.held() == Held::Window);
+  CHECK(h.let_go());
+  CHECK_FALSE(h.let_go());
+
+  s.click(Kind::Updates);
+  const Box zone = s.v.zone;
+  const float x = zone.x + zone.w / 2, y = zone.y + zone.h / 2;
+  REQUIRE(zone.has(x, y));
+  CHECK(lights() == 0);
+  // Beside the zone, then over it, then away again.
+  CHECK(h.hold(x, zone.y - 40, true, s.v));
+  CHECK(h.held() == Held::Window);
+  s.now();
+  CHECK(lights() == 0);
+  CHECK(s.says("Drop EldenNet's zip file here"));
+  CHECK(h.hold(x, y, true, s.v));
+  CHECK_FALSE(h.hold(x + 5, y, true, s.v));  // nothing new to draw
+  s.now();
+  picture(h, "updates-held");
+  CHECK(lights() == 14);
+  CHECK(s.says("Let go to add this file"));
+  CHECK_FALSE(s.says("Drop EldenNet's zip file here"));
+  for (const Paint& p : s.v.paints) CHECK((p.box.x >= 0 && p.box.right() <= s.v.width));
+  CHECK(h.let_go());
+  s.now();
+  CHECK(lights() == 0);
+
+  // Not a zip, and a zip while a file is being read: no glow, and a word that says why. While GitHub is asked it can go.
+  CHECK(h.hold(x, y, false, s.v));
+  CHECK(h.held() == Held::Other);
+  s.now();
+  picture(h, "updates-held-other");
+  CHECK(lights() == 0);
+  CHECK(s.says("This isn't a zip file"));
+  h.look.starting = true;
+  CHECK_FALSE(h.hold(x, y, true, s.v));
+  CHECK(s.now().says("Not now: EldenNet is at work"));
+  h.look.starting = false;
+  h.look.updates.looking = true;
+  CHECK(h.hold(x, y, true, s.v));
+  CHECK(h.held() == Held::Zone);
+}
+
 TEST_CASE("a newer version is out: a mark at the page's name and a sentence over the copies") {
   Home h = two();
   Seen s{h};
@@ -533,6 +588,46 @@ TEST_CASE("a copy's card names the GraceUI that lies there, and what becomes of 
   f.grace = {0, 3, 0};
   CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.3.0, newer"});
   CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+  f.grace = {0, 2, 179};
+  f.grace_other = true;  // stays, as a mod's own or the player's
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.179, another build"});
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+}
+
+TEST_CASE("a copy's card says where an older GraceUI lies than the one that was there") {
+  CopyFacts f = facts(HasEldenNet::Same);
+  const auto back = [&] { return f.grace_back(); };
+  f.grace_ours = {0, 2, 184};
+  f.grace = {0, 2, 184};
+  CHECK_FALSE(back());
+  f.grace_most = {0, 2, 184};
+  CHECK_FALSE(back());
+  CHECK(card_of(f).hint.empty());
+  // A zip unpacked by hand over a newer one.
+  f.grace_most = {0, 3, 0};
+  REQUIRE(back());
+  CHECK(card_of(f).hint == "GraceUI was 0.3.0 here, now 0.2.184: if a mod doesn't show, unpack it again");
+  // What Launch puts there counts, and makes it good where that is new enough.
+  f.grace = {0, 2, 170};
+  CHECK(back()->now == GraceVersion{0, 2, 184});
+  f.grace.reset();
+  CHECK(back()->now == GraceVersion{0, 2, 184});
+  f.grace_ours = {0, 3, 0};
+  CHECK_FALSE(back());
+  f.grace_ours = {0, 4, 0};
+  f.grace = {0, 2, 170};
+  CHECK_FALSE(back());
+  // A copy with a newer EldenNet is left to that one.
+  f.has = HasEldenNet::Newer;
+  CHECK(back()->now == GraceVersion{0, 2, 170});
+  // Neither there nor in a download around this program: nothing can be said.
+  f = facts(HasEldenNet::None);
+  f.grace_most = {0, 3, 0};
+  CHECK_FALSE(back());
+  // Beside Seamless Co-op that EldenNet stays off comes first.
+  f.grace = {0, 2, 170};
+  f.mods.known = {Mod::SeamlessCoop};
+  CHECK(card_of(f).hint == "EldenNet stays off while Seamless Co-op runs");
 }
 
 TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start the player chose") {
@@ -576,7 +671,9 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   // The start the player picked by hand comes first and is chosen; one gone since is forgotten.
   const fs::path mine = t.path() / "elsewhere" / "mine.bat";
   write_file(mine, "@echo off\n");
-  CopySetting setting{exe, Starter{mine, {}, "", "mine.bat"}};
+  CopySetting setting;
+  setting.exe = exe;
+  setting.starter = Starter{mine, {}, "", "mine.bat"};
   CopyFacts f = read(&setting);
   REQUIRE(f.starters.size() == 1);
   CHECK(f.chosen == 1);
@@ -584,6 +681,26 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   CHECK(f.starters.size() == 1);
   fs::remove(mine);
   CHECK(read(&setting).chosen == 0);
+
+  // GraceUI by the lists in the two folders, and by what launcher.toml keeps of this copy.
+  const auto list = [](const fs::path& at, const std::string& version, char sum) {
+    write_file(at / "GraceUI" / "graceui.toml",
+               "graceui = \"" + version + "\"\nabi = [1, 26]\n[files]\n\"graceui.dll\" = { size = 3, sha256 = \"" +
+                   std::string(64, sum) + "\" }\n");
+  };
+  CHECK_FALSE(read(&setting).grace);
+  CHECK_FALSE(read(&setting).grace_most);
+  list(game, "0.2.184", 'a');
+  list(top, "0.2.184", 'a');
+  CHECK(read(&setting).grace == GraceVersion{0, 2, 184});
+  CHECK_FALSE(read(&setting).grace_other);
+  list(top, "0.2.184", 'b');
+  CHECK(read(&setting).grace_other);
+  list(top, "0.2.185", 'b');
+  CHECK_FALSE(read(&setting).grace_other);
+  CHECK(read(&setting).grace_older());
+  setting.graceui = {0, 3, 0};
+  CHECK(read(&setting).grace_back()->was == GraceVersion{0, 3, 0});
 }
 
 TEST_CASE("the copy the window opens on: the one last started, else the one EldenNet.exe lies in, else the first") {

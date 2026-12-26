@@ -23,8 +23,8 @@ struct VoiceSound {  // of one channel
   std::vector<std::int16_t> samples;
 };
 
-// Faults: those of check_recording; Unsupported, for more than one channel; TooLarge, for more than 60 s; Malformed, when
-// libvorbis refuses the head or a packet, or there is no sound in it.
+// Faults: those of check_recording; Unsupported, for more than one channel or 192,000 samples a second; TooLarge, for more
+// than 60 s; Malformed, when libvorbis refuses the head or a packet, or there is no sound in it.
 [[nodiscard]] proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> whole, const Recording& r);
 
 // A recording by its place in VoiceBanks::recordings(). Faults: NotFound, for one that is nowhere; those of

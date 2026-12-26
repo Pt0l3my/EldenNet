@@ -56,7 +56,7 @@ LRESULT CALLBACK note_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept {
 
 NoteBox::~NoteBox() { close(nullptr); }
 
-bool NoteBox::open(HWND panel, HWND game, std::string_view heading) {
+bool NoteBox::open(const RECT* panel, HWND game, std::string_view heading) {
   if (hwnd_ != nullptr) return true;
   WNDCLASSW wc{};
   wc.lpfnWndProc = note_proc;
@@ -85,15 +85,15 @@ bool NoteBox::open(HWND panel, HWND game, std::string_view heading) {
   heading_at_ = RECT{at(kMargin), at(kMargin), at(kMargin) + inner, at(kMargin) + words.bottom};
   const int height = heading_at_.bottom + at(kGap) + at(kEdit) + at(kMargin) + 2;
   // Under the panel, or as low as the monitor lets it be; with no panel, at the monitor's top right.
-  const HWND beside = panel != nullptr ? panel : game;
   RECT area{0, 0, 1280, 720};
   MONITORINFO mi{};
   mi.cbSize = sizeof mi;
-  const HMONITOR monitor = beside != nullptr ? MonitorFromWindow(beside, MONITOR_DEFAULTTOPRIMARY)
+  const HMONITOR monitor = panel != nullptr  ? MonitorFromRect(panel, MONITOR_DEFAULTTOPRIMARY)
+                           : game != nullptr ? MonitorFromWindow(game, MONITOR_DEFAULTTOPRIMARY)
                                              : MonitorFromPoint(POINT{0, 0}, MONITOR_DEFAULTTOPRIMARY);
   if (monitor != nullptr && GetMonitorInfoW(monitor, &mi)) area = mi.rcWork;
   RECT over{area.right - width - at(16), area.top, area.right - at(16), area.top + at(72)};
-  if (panel != nullptr) GetWindowRect(panel, &over);
+  if (panel != nullptr) over = *panel;
   const int x = std::clamp<int>(over.right - width, area.left, std::max<int>(area.left, area.right - width));
   const int y = std::clamp<int>(over.bottom + at(kGap), area.top, std::max<int>(area.top, area.bottom - height));
   hwnd_ = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW, kClass, L"EldenNet: a note", WS_POPUP | WS_BORDER, x, y,

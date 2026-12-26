@@ -289,10 +289,10 @@ std::string text(const Given& g, std::string_view running, const std::vector<Rel
                           : " It isn't a file published on GitHub: use it only if you know who gave it to you.");
 }
 
-Done put(const fs::path& top, const fs::path& home, const VersionOf& version_of) {
+Done put(const fs::path& top, const fs::path& home, GraceFor whose, const VersionOf& version_of) {
   Done d;
   d.eldennet = install_eldennet(top, home, version_of);
-  if (d.ok()) d.graceui = install_graceui(top / "GraceUI", home / "GraceUI", GraceFor::Launcher);
+  if (d.ok()) d.graceui = install_graceui(top / "GraceUI", home / "GraceUI", whose);
   return d;
 }
 

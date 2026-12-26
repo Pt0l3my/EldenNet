@@ -1982,6 +1982,20 @@ case("launcher-window-update-older", PRESSER + [CHECKED + ",escape,500,escape"] 
                                      ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
                               none=(("LAUNCHER", "releases"),)), check_asked(0), check_download_is("own")),
      what="an older download's zip: the page says so, and nothing of it stays", **updating())
+case("launcher-window-drop", PRESSER + ["500," + "tab," * 12 + "enter,500,carry,500,drop," + CHECKED + ",escape,500,escape",
+                                        "--file", "{zip}"] + HOMEARGS + UPDATEARGS,
+     prepare=as_downloaded_with(older_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "window", {"ok": 1, "held_files": 1}),
+                                     ("FAKELOADER", "dragged", {"end": "away", "taken": 0}),
+                                     ("FAKELOADER", "dragged", {"end": "drop", "taken": 1}),
+                                     ("LAUNCHER", "update", {"file": "older"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "releases"),)),
+                  lambda r: [] if all(int(e.get("offered", 0)) > 0 for e in r.events("FAKELOADER", "dragged")) else
+                  ["the window never said that it takes the file"],
+                  check_asked(0), check_download_is("own")),
+     what="a zip dragged over the Updates page with the mouse: carried away again it changes nothing, let go it is read",
+     **updating())
 
 
 def stopped_part_way(paths):
@@ -2043,6 +2057,112 @@ case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," 
      env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"),
      prepare=as_downloaded(menu=True), check=both(window_case(left=(2,), none=(("LAUNCHER", "started"),)), menu_ended_first),
      what="EldenNet taken out of a copy while its menu is open in the browser: the menu's program ends first")
+
+
+GRACE_NEWER = "0.99.0"  # than any GraceUI there is
+
+
+def grace_version(folder):
+    with open(os.path.join(folder, "GraceUI", "graceui.toml"), "rb") as f:
+        return tomllib.load(f)["graceui"]
+
+
+def relisted(folder, version=None, build=False):
+    """The GraceUI in `folder` under another version, or as somebody else's build of the same one, whole by its list."""
+    listed = pathlib.Path(folder, "GraceUI", "graceui.toml")
+    text = listed.read_text(encoding="utf-8")
+    if version:
+        text = text.replace('graceui = "%s"' % grace_version(folder), 'graceui = "%s"' % version)
+    if build:
+        file = listed.with_name("LICENSE.txt")
+        was = '"LICENSE.txt" = { size = %d, sha256 = "%s" }'
+        old = was % (file.stat().st_size, hashlib.sha256(file.read_bytes()).hexdigest())
+        file.write_bytes(file.read_bytes() + b"\nBuilt by somebody else.\n")
+        assert old in text, old
+        text = text.replace(old, was % (file.stat().st_size, hashlib.sha256(file.read_bytes()).hexdigest()))
+    listed.write_text(text, encoding="utf-8")
+
+
+def with_graceui(most=None, **other):
+    """as_downloaded with EldenNet and its GraceUI in the second copy, which launcher.toml names as the one to start;
+    `most`: the newest GraceUI that lay there; `other`: how the one there differs (relisted)."""
+    config = "game = {copy2}\n[[copies]]\nexe = {copy2}\n" + ('graceui = "%s"\n' % most if most else "")
+    def prepare(paths):
+        as_downloaded(config, menu=True, installed=(2,))(paths)
+        if other:
+            relisted(paths["games"][1], **other)
+        paths["grace"] = grace_version(paths["games"][1])
+        paths["before"] = files_under(paths["case"])
+    return prepare
+
+
+def grace_kept(r):
+    """launcher.toml holds the GraceUI that lies in the second copy as the newest there, and nothing in its folder is
+    another than before, GraceUI's own settings and logs left out."""
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "config", "launcher.toml"), encoding="utf-8") as f:
+        held = tomllib.loads(f.read())
+    failures, exe = [], r.as_win(os.path.join(r.paths["games"][1], "eldenring.exe")).replace("/", "\\").lower()
+    mine = [c for c in held.get("copies", []) if c.get("exe", "").replace("/", "\\").lower() == exe]
+    need([c.get("graceui") for c in mine] == [r.paths["grace"]], "the newest there: %s" % mine, failures)
+    grace = os.path.relpath(r.paths["games"][1], r.paths["case"]).replace(os.sep, "/") + "/GraceUI/"
+    of = lambda files: {n: d for n, d in files.items() if n.startswith(grace) and not n.startswith(grace + "user/")}
+    need(of(r.paths["before"]) == of(files_under(r.paths["case"])), "the GraceUI there changed", failures)
+    return failures
+
+
+GRACE_RUN = dict(needs=LOADER_NEEDS + ("graceui", "dashboard"), toolchains=("clang-cl",), timeout=240,
+                 env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"))
+case("launcher-window-graceui-older", PRESSER + ["1500,enter"] + HOMEARGS + ["--steam", "{steam}"] + game(frames=600),
+     program="{loader}", prepare=with_graceui(most=GRACE_NEWER),
+     check=both(window_case(left=(1,), lines=(
+         ("LAUNCHER", "copy", {"n": 2, "has": "same", "build": "same", "was": GRACE_NEWER}),
+         ("LAUNCHER", "graceui", {"step": "kept", "build": "same"}),
+         ("LAUNCHER", "graceui", {"was": GRACE_NEWER, "told": 1}),
+         ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("LAUNCHER", "end", {"kind": "clean"}))), grace_kept),
+     what="a copy where a newer GraceUI lay before a zip was unpacked over it: the window says so and changes nothing "
+          "of it, and once the player starts it all the same, the one that lies there counts", **GRACE_RUN)
+case("launcher-graceui-older-no-window", ["--no-window"] + IGAME + ["--steam", "{steam}"] + game(frames=600),
+     program="{installed}", prepare=with_graceui(most=GRACE_NEWER),
+     check=both(lambda r: any_line_kv(r, "LAUNCHER", "graceui", {"was": GRACE_NEWER, "told": 1}) +
+                any_line_kv(r, "LAUNCHER", "end", {"kind": "clean"}), grace_kept),
+     what="the same in a start without the window: it is told once, before the game", **GRACE_RUN)
+case("launcher-window-graceui-build", PRESSER + ["1500,enter"] + HOMEARGS + ["--steam", "{steam}"] + game(frames=600),
+     program="{loader}", prepare=with_graceui(build=True),
+     check=both(window_case(left=(1,), lines=(
+         ("LAUNCHER", "copy", {"n": 2, "has": "same", "build": "other", "was": "none"}),
+         ("LAUNCHER", "graceui", {"step": "kept", "build": "other"}), ("LAUNCHER", "preflight", {"graceui": "ok"}),
+         ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("LAUNCHER", "end", {"kind": "clean"}))), grace_kept),
+     what="a GraceUI of the version EldenNet carries, built by somebody else: it stays, the card and the log say it is "
+          "another build, and the game runs with it", **GRACE_RUN)
+
+
+def beside_the_game(paths):
+    """as_downloaded_with a newer version's zip, EldenNet.exe in the game's own folder and a newer GraceUI there."""
+    as_downloaded_with(newer_version, menu=True)(paths)
+    shutil.copy2(paths["game"], os.path.join(paths["top"], "eldenring.exe"))
+    relisted(paths["top"], version=GRACE_NEWER)
+    paths["before"] = files_under(paths["case"])
+
+
+def check_updated_beside(r):
+    """The new EldenNet, whole, and the GraceUI that was there, whole."""
+    top = os.path.relpath(r.paths["top"], r.paths["case"]).replace(os.sep, "/") + "/"
+    was = {n[len(top):]: d for n, d in r.paths["before"].items() if n.startswith(top)}
+    want = {n: d for n, d in r.paths["other"].items() if not n.startswith("GraceUI/")}
+    want.update({n: d for n, d in was.items() if n.startswith("GraceUI/") or n == "eldenring.exe"})
+    now, failures = files_under(r.paths["top"]), []
+    need(now == want, "the game's folder: %s" % sorted(set(now.items()) ^ set(want.items()))[:6], failures)
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "launcher.log"), encoding="utf-8") as f:
+        need(" graceui=kept" in f.read(), "launcher.log has no graceui=kept", failures)
+    return failures
+
+
+case("launcher-window-update-in-game", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS +
+     UPDATEARGS + ["--file", "{zip}"], prepare=beside_the_game,
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"file": "newer"}), ("LAUNCHER", "update", {"put": 1}))),
+                  check_handed_over, check_asked(0), check_updated_beside),
+     what="an update where EldenNet.exe lies in the game's own folder, beside a newer GraceUI that another mod "
+          "brought: EldenNet is the new one, and that GraceUI stays", **updating(("graceui", "dashboard")))
 
 
 def menu_ended_with(r):
@@ -2801,6 +2921,14 @@ wait = 3
 """
 
 
+def one_list(r):
+    """The steps are there once: in the launcher's window, or in the game's picture and no window exists, hidden ones
+    neither (one hidden alone stood blank over the picture's list on the owner's screen, 2026-12-26)."""
+    told = [(e["in_game"], e.get("windows")) for e in r.events("LAUNCHER", "panel") if "in_game" in e]
+    print("in the picture, windows: %s" % told)
+    return bool(told) and all(n == ("0" if there == "1" else "1") for there, n in told)
+
+
 def check_steps_in_picture(r):
     """A list of steps beside GraceUI: EldenNet draws it in the game's own picture and the launcher's window rests; with
     the menu open Pause still ends a step, the launcher's own key all along; a picture asked for has the list out of it;
@@ -2809,6 +2937,7 @@ def check_steps_in_picture(r):
     need(not [e for e in r.events("LAUNCHER", "mark") if e.get("released")], "EldenNet took the Pause key", failures)
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     need(seen[:1] == ["0"] and "1" in seen, "the list in the picture: %s" % seen, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
     answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
@@ -5342,6 +5471,44 @@ case("launcher-eldennet-graceui-talk-goes", LGAME + ["--dll", "{eldennetdll}", "
           "third; B brings it back in the same talk, and a second line sends it away again")
 
 
+# The game's own talk begins while a reply of ours stands on the screen (NPC §5.8): the reply waits until the other has
+# done and goes on, and the log says so in two lines, so a reply that stood still in play can be told from a slow one.
+def install_talk_held(paths):
+    install_talk(paths)
+    gal = os.path.join(paths["endir"], "gal")
+    shutil.copy2(source_path("gal", "ids.toml"), os.path.join(gal, "ids.toml"))  # what the statics' numbers mean
+    bind_talk_record(gal)
+    bind_offer(gal)
+    place_statics(paths, more=(("talk_world", 1016, "PhraseBook"),))
+
+
+HELD_TALK = "28,31"  # seconds of the world
+
+
+def check_talk_held(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    held = [(e.get("what"), e.get("by"), int(e.get("ms", "0"))) for e in r.events("ELDENNET", "answer_held")]
+    print("the answer held back: %s" % held)
+    need([h[:2] for h in held] == [("began", "talk"), ("went_on", "talk")] and 3000 <= held[-1][2] <= 9000,
+         "what the log says of the answer held back: %s" % held, failures)
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "1", "--talk-spans", HELD_TALK, "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_held), check=check_talk_held,
+     what="The game's own talk over a reply of ours: the reply waits, goes on when the other has done, and the log "
+          "tells both")
+
+
 # The spoken voices (O260): the same conversation with voices on, a recording of the partner's own in the voices folder,
 # and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, in order, with
 # the one recording handed over once under a name made of its sound; the reply's first page waits for its sentence, and
@@ -5740,7 +5907,7 @@ OWN_FILE_LIST = {"schema": 1, "people": {
         {"number": number, "length_ms": 11600, "part": 0,
          "parts": [{"from_ms": 4600, "to_ms": 11600, "words": "Marsh."}]}]}
     for who, number in (("one", 1), ("two", 1), ("three", 2))}}
-OWN_FILE_LATER = '{"schema": 2, "people": {"reader_three": {"voices": [2]}}}'
+OWN_FILE_LATER = '{"schema": 3, "people": {"reader_three": {"voices": [2]}}}'
 OWN_FILE_NO_SOUND = b"RIFF, and no sound at all"
 OWN_FILE_SEEN = {}
 
@@ -5792,48 +5959,66 @@ def own_voice_folder_files(root):
 
 def between_own_voices(paths, n):
     root = own_voice_folder(paths)
-    OWN_FILE_SEEN[paths["case"]] = own_voice_folder_files(root)
-    with open(os.path.join(root, "files.json"), "w") as f:
-        f.write(OWN_FILE_LATER)
+    seen = OWN_FILE_SEEN.setdefault(paths["case"], [])
+    seen.append(own_voice_folder_files(root))
+    if len(seen) == 1:
+        with open(os.path.join(root, "files.json"), "w") as f:
+            f.write(OWN_FILE_LATER)
+    else:  # as an older EldenNet leaves it, which moved this one's list aside
+        with open(os.path.join(root, "files.old.json"), "wb") as f:
+            f.write(seen[0].get("files.json", b""))
 
 
 def check_own_voices(r):
     failures, d = [], r.during
     need(d.get("held") and d.get("unwritten") and d.get("written"), "what was waited for in the log: %s" % d, failures)
-    before, after = OWN_FILE_SEEN.pop(r.paths["case"], {}), own_voice_folder_files(own_voice_folder(r.paths))
+    seen, last = OWN_FILE_SEEN.pop(r.paths["case"], []), own_voice_folder_files(own_voice_folder(r.paths))
+    before, after = seen if len(seen) == 2 else ({}, {})
     names = ["files.json", "reader_three/2.wav", "reader_two/1.wav"]
     need(sorted(before) == names, "the folder after the first start: %s" % sorted(before), failures)
     need(before.get("reader_two/1.wav") == OWN_FILE_NO_SOUND, "the file that is no sound isn't as it was", failures)
-    kept = json.loads(before.get("files.json", b"{}")).get("people", {})
-    need(sorted(kept) == ["reader_three", "reader_two"] and
-         all(kept[who] == OWN_FILE_LIST["people"][who] for who in kept),
-         "the list after the first start: %s" % kept, failures)
+    # The former list, a file under each character, read over into the one collection: whose file it was speaks for them,
+    # called by their id, and lies where it lay.
+    now = json.loads(before.get("files.json", b"{}"))
+    files = {f["number"]: (f["name"], f["at"]) for f in now.get("files", [])}
+    kept = {who: (one.get("on"), files.get(one.get("use"))) for who, one in now.get("people", {}).items()}
+    need(now.get("schema") == 2 and len(files) == 2 and
+         kept == {"reader_two": (True, ("Reader two", "reader_two/1.wav")),
+                  "reader_three": (True, ("Reader three", "reader_three/2.wav"))},
+         "the list after the first start: %s" % now, failures)
     need(sorted(after) == ["files.old.json"] + names[1:],
          "the folder after the second start: %s" % sorted(after), failures)
     need(after.get("files.old.json", b"").decode() == OWN_FILE_LATER, "the later list isn't as it was", failures)
-    need(all(before.get(name) == after.get(name) for name in names[1:]), "a sound file was changed", failures)
-    first, second = r.runs[0], r.runs[1]
-    failures += any_line(first, "ELDENNET", "own_voices", people=3, files=3, used=3)
+    need(all(before.get(name) == after.get(name) == last.get(name) for name in names[1:]), "a sound file was changed",
+         failures)
+    need(last.get("files.old.json") == before.get("files.json"), "the list that was moved aside was changed", failures)
+    first, second, third = r.runs
+    failures += any_line(first, "ELDENNET", "own_voices", people=3, files=3, on=3)
     unread = sorted(e.get("gone", "") for e in first.events("ELDENNET", "own_voice_unread"))
     need(unread == ["0", "1"], "the files that couldn't be read: %s" % unread, failures)
     tries = first.events("ELDENNET", "own_voices_kept")  # the log has those alone that failed
     need(1 <= len(tries) <= 3, "the list's writing: %s" % tries, failures)
     failures += any_line(second, "ELDENNET", "own_voices_list", aside=1)
-    failures += any_line(second, "ELDENNET", "own_voices", people=0, files=0, used=0)
+    failures += any_line(second, "ELDENNET", "own_voices", people=0, files=0, on=0)
     need(not second.events("ELDENNET", "own_voices_kept"), "the second start wrote something", failures)
+    # The list that an older EldenNet had moved aside is taken again: nobody has lost a voice by going back and forth.
+    failures += any_line(third, "ELDENNET", "own_voices", people=2, files=2, on=2)
+    need(not third.events("ELDENNET", "own_voices_list"), "the third start moved a list", failures)
     text = "\n".join(l for run in r.runs for l in run.lines if l.startswith("ELDENNET "))
     need("reader_" not in text and "Marsh" not in text, "the log says whose a file is", failures)
-    return failures + en_log_is_clean(first) + en_log_is_clean(second)
+    return failures + en_log_is_clean(first) + en_log_is_clean(second) + en_log_is_clean(third)
 
 
 case("launcher-eldennet-own-voices", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=2400),
-     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600)], between=between_own_voices,
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600)] * 2,
+     between=between_own_voices,
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      prepare=install_eldennet("schema = 2\n", then=install_own_voices), during=during_own_voices,
      check=check_own_voices,
      what="The player's own voice files (O277) where their folder isn't as it was left: a list that is held is waited "
           "for, one that can't be written is tried again, a file that is there and is no sound stays on the disk and "
-          "on the list, one that is gone goes off it, a later EldenNet's list is moved aside and never written over")
+          "on the list, one that is gone goes off it, a later EldenNet's list is moved aside and never written over, and "
+          "one that an older EldenNet moved aside is taken again")
 
 
 # The voice samples out of the player's game whose list of choices isn't as it was left (WHY "couldn't be read" is not
@@ -5900,6 +6085,38 @@ case("launcher-eldennet-chosen-samples", LGAME + ["--dll", "{eldennetdll}", "--c
           "EldenNet's is moved aside and never written over")
 
 
+# What a power cut can leave of a file that was just saved: its name and its length, and nothing but NUL letters in it.
+# Nothing of the player's is in such a one, so EldenNet starts as without it and the pages can write it anew.
+ZEROED = (("config", "settings.toml"), ("config", "providers.toml"), ("config", "secrets.toml"),
+          ("voices", "custom", "files.json"), ("voices", "game", "chosen.json"))
+
+
+def install_zeroed(paths):
+    for name in ZEROED:
+        path = os.path.join(paths["appdata"], "EldenNet", *name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(bytes(300))
+
+
+def check_zeroed(r):
+    run, failures = r.runs[0], []
+    failures += any_line(run, "ELDENNET", "settings", file=1, held=0, refused=0)
+    failures += any_line_kv(run, "ELDENNET", "ai_config", {"result": "missing"})
+    failures += any_line(run, "ELDENNET", "own_voices", people=0, files=0, on=0)
+    failures += any_line(run, "ELDENNET", "samples_read", files=0, kept=0, held=0)
+    for what in ("settings_problem", "own_voices_list", "samples_list"):
+        need(not run.events("ELDENNET", what), "a file of zeros gave a %s line" % what, failures)
+    return failures + en_log_is_clean(run)
+
+
+case("launcher-eldennet-files-of-zeros", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV,
+     prepare=install_eldennet("schema = 2\n", then=install_zeroed), check=check_zeroed,
+     what="Settings, providers, keys and the lists of voices as a power cut can leave them, with NUL letters alone: "
+          "each is as good as none, and none is refused or moved aside")
+
+
 # Every character's own voice out of the player's game (O270), as a player has it: a speech server's address alone, and
 # the one of ours whose body stands in the invented game has the recording EldenNet chose: the one of 7 seconds, which is
 # nearest to 8 of those from 3 to 10. Voice › Voice samples lists them all with their words and length; one is heard,
@@ -5912,6 +6129,9 @@ def install_voice_samples(paths):
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
     voice = pathlib.Path(__file__).resolve().parents[2] / "devkit" / "tests" / "invented_voice.packed"
     devkit_games(paths, bodies=(VOICED_ROW, 13), heard=voice.read_bytes())
+
+
+OWN_WORDS = "Brindlemere lies beyond the weir"
 
 
 def browse_voice_samples(paths, out):
@@ -5951,7 +6171,7 @@ def browse_voice_samples(paths, out):
                                   b.get("samples", {}).get("rows"))
         rows = {r["length"]: r["id"] for r in out["person"]["samples"]["rows"]}
         out["heard"] = view.command(E, "voice.hear", {"id": rows["2.0 s"]})
-        out["short"] = view.command(E, "voice.use", {"id": rows["2.0 s"]})
+        out["short"] = view.command(E, "voice.use", {"use": rows["2.0 s"]})
         for _ in range(40):  # the gate opens five clean seconds after the title
             out["tried"] = view.command(E, "voice.try", {})
             if out["tried"].get("ok"):
@@ -5966,8 +6186,11 @@ def browse_voice_samples(paths, out):
                 break
             time.sleep(0.5)
         out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=20)
+        # The player's own words in the same voice: how a name sounds (names.txt).
+        out["own_words"] = view.command(E, "voice.try", {"id": who, "words": OWN_WORDS})
+        out["said"] = until(lambda: [str(x) for x in server.said], lambda all_: len(all_) >= 3)
         # The other one is silent all through, so that it makes no sample: the choice falls back by itself.
-        out["use"] = view.command(E, "voice.use", {"id": rows["9.5 s"]})
+        out["use"] = view.command(E, "voice.use", {"use": rows["9.5 s"]})
         out["back"] = view.wait(E, "voice.people", timeout=30, want=lambda b: any(
             "7.0 s in use" in r["count"] for r in b.get("rows", [])))
         out["off"] = view.command(E, "settings.set", {"key": "voice.own", "value": False})
@@ -6005,17 +6228,19 @@ def check_voice_samples(r):
          failures)
     need(d.get("before") == {} and "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
          "the try in their voice: %s, then %s" % (d.get("before"), (d.get("went") or {}).get("tried")), failures)
-    for step in ("server", "heard", "tried", "as_them", "use", "off"):
+    for step in ("server", "heard", "tried", "as_them", "own_words", "use", "off"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     need("ok" not in d.get("short", {"ok": 1}), "one of 2 seconds was taken: %s" % d.get("short"), failures)
-    need(len(server.said) == 2 and len(server.names) >= 1,
+    need([OWN_WORDS in x for x in d.get("said", [])] == [False, False, True], "said: %s" % d.get("said"), failures)
+    need(len(server.said) == 3 and len(server.names) >= 1,
          "spoken: %d, samples sent: %d" % (len(server.said), len(server.names)), failures)
     need(bool(d.get("back")), "a recording without a sound was kept as the choice", failures)
     need(d.get("gone") is not None and not any(n.endswith((".wav", ".txt")) for n in d.get("gone") or []),
          "the files after the switch: %s" % d.get("gone"), failures)
     # Numbers alone in the log: no word of the game's, nobody's name, and no file's.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + ["localhost"]:
+    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + [
+            "localhost", "Brindlemere"]:
         need(word not in text, "the log holds %s" % word, failures)
     told = [(e.get("what"), e.get("result")) for e in r.events("ELDENNET", "recordings")]
     print("the reader: %s" % told)
@@ -6042,9 +6267,10 @@ case("launcher-eldennet-graceui-voice-samples", LGAME + ["--dll", "{eldennetdll}
           "player's choice, and the switch deletes what was taken")
 
 
-# The player's own voice files (O277, proposal 0022): added on the browser's page, one after another as its drop zone
-# sends them. The reader's own process makes a sound of each, the best seconds are found, the file is written and in
-# use, and only then is it answered. One is no sound, one holds nobody speaking, one is a character's nobody knows.
+# The voices a player brings (O277, proposal 0022): added on Custom voice samples in the browser, one after another as
+# its drop zone sends them. The reader's own process makes a sound of each, the best seconds are found and the file is
+# written, and only then is it answered. One is no sound, one holds nobody speaking. Then one is chosen for a character
+# on Voice samples, turned off and on, taken off, and at last removed from the PC.
 OWN_FILE_S = (4.0, 0.6, 7.0)  # somebody speaking, a pause, and again
 
 
@@ -6081,86 +6307,108 @@ def browse_voice_files(paths, out):
                 break
             time.sleep(0.1)
         return there
+
+    def until(there):
+        for _ in range(50):
+            now = kept()
+            if there(now):
+                break
+            time.sleep(0.2)
+        return now
+
+    def rows(body, field):
+        return ((body or {}).get(field) or {}).get("rows") or []
     try:
         view = browser.Browser(port, timeout=20)
         server = VOICE_RUNS[paths["case"]]
         out["server"] = view.command(E, "settings.set",
                                      {"key": "voice.server", "value": "localhost:%d" % server.port})
-        view.sub(E, "voice.people")
+        for topic in ("voice.people", "voice.library"):
+            view.sub(E, topic)
         out["people"] = view.wait(E, "voice.people", lambda b: len(b.get("rows", [])) > 40, timeout=30)
-        who = next(r["id"] for r in out["people"]["rows"] if r["id"] != "you")
+        who, other = [r["id"] for r in out["people"]["rows"] if r["id"] != "you"][:2]
         person = "voice.person/" + who
-        view.sub(E, person)
-        out["before"] = view.wait(E, person, lambda b: "files" in b, timeout=20)
+        out["who"] = who
+        # The collection. The words before the first file say how the folder works, for that page alone looks into it.
+        view.sub(E, "voice.custom")
+        custom = view.wait(E, "voice.custom", lambda b: "files" in b, timeout=20)
+        words = lambda b: (rows(b, "folder") or [{}])[0].get("words", "")
+        out["folder_before"] = words(custom)
         good = own_voice_file()
-        out["added"] = view.upload(E, "voice.add", {"id": who}, good, timeout=100)
+        out["added"] = view.upload(E, "voice.add", {"name": "Old Marrec.wav"}, good, timeout=100)
         out["kept"] = kept()
-        out["page"] = view.wait(E, person, lambda b: b.get("files", {}).get("rows") and b.get("part"), timeout=10)
-        with wave.open(os.path.join(folder, who, "1.wav"), "rb") as w:
+        out["twice"] = view.upload(E, "voice.add", {"name": "Old Marrec.wav"}, good, timeout=100)
+        out["no_sound"] = view.upload(E, "voice.add", {"name": "a.mp3"}, b"Invented words, and no sound at all. " * 40)
+        out["silent"] = view.upload(E, "voice.add", {"name": "b.wav"}, wave_of(bytes(2 * 22050 * 5), 22050), timeout=60)
+        custom = view.wait(E, "voice.custom", lambda b: len(rows(b, "files")) == 2, timeout=10)
+        out["rows"] = rows(custom, "files")
+        first, second = [r["id"] for r in out["rows"]]
+        out["library"] = view.wait(E, "voice.library", lambda b: len(b.get("choices", [])) == 2, timeout=10)
+        with wave.open(os.path.join(folder, next(n for n in out["kept"] if n.endswith(".wav"))), "rb") as w:
             out["file"] = (w.getnchannels(), w.getframerate(), round(w.getnframes() / w.getframerate(), 1))
-        out["no_sound"] = view.upload(E, "voice.add", {"id": who}, b"Invented words, and no sound at all. " * 40)
-        out["silent"] = view.upload(E, "voice.add", {"id": who}, wave_of(bytes(2 * 22050 * 5), 22050), timeout=60)
-        out["nobody"] = view.upload(E, "voice.add", {"id": "nobody-at-all"}, good)
+        # Whose voice it is, on their own page.
+        view.sub(E, person)
+        out["before"] = view.wait(E, person, lambda b: "custom" in b, timeout=20)
+        out["chosen"] = view.command(E, "voice.choose", {"id": who, "value": first})
+        out["page"] = view.wait(E, person, lambda b: rows(b, "custom") and b.get("part"), timeout=10)
         out["words"] = view.command(E, "voice.words", {"id": who, "words": "Invented words\nof an invented voice."})
-        row = out["page"]["files"]["rows"][0]["id"]
-        out["heard"] = view.command(E, "voice.hear", {"id": row})
+        out["heard"] = view.command(E, "voice.hear", {"id": first})
         for _ in range(60):  # the gate opens five clean seconds after the title
             out["tried"] = view.command(E, "voice.try", {"id": who})
             if out["tried"].get("ok"):
                 break
             time.sleep(0.5)
         out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=30)
-        out["part"] = view.command(E, "voice.part", {"id": row})
+        out["part"] = view.command(E, "voice.part", {"part": first})
         out["next"] = view.wait(E, person, timeout=10, want=lambda b: b.get("part") and
-                                b["part"]["rows"][0]["part"] != out["page"]["part"]["rows"][0]["part"])
-        out["you"] = view.upload(E, "voice.add", {"id": "you"}, good, timeout=100)
-        out["yours"] = kept()
-        out["unasked"] = view.command(E, "voice.remove", {"id": row})
-        out["removed"] = view.command(E, "voice.remove", {"id": row, "confirm": True})
-        out["gone"] = view.wait(E, person, lambda b: not b.get("files", {}).get("rows"), timeout=10)
-        for _ in range(50):
-            out["left"] = kept()
-            if not any(n.startswith(who + "/") for n in out["left"]):
-                break
-            time.sleep(0.2)
-        # The other way: a sound file put into their folder by hand is taken while their page is open, and set aside.
-        words = lambda b: ((b.get("folder") or {}).get("rows") or [{}])[0].get("words", "")
-        out["folder_before"] = words(out["gone"])
-        theirs = os.path.join(folder, who)
-        os.makedirs(theirs, exist_ok=True)
+                                rows(b, "part")[0]["stretch"] != rows(out["page"], "part")[0]["stretch"])
+        theirs = rows(out["page"], "custom")[0]["id"]
+        is_now = lambda word: lambda b: [r.get("on") for r in rows(b, "custom")] == word
+        out["off"] = view.command(E, "voice.turn", {"id": theirs, "on": False})
+        out["off_page"] = view.wait(E, person, is_now(["Off"]), timeout=10)
+        out["on"] = view.command(E, "voice.turn", {"id": theirs, "on": True})
+        out["on_page"] = view.wait(E, person, is_now(["On"]), timeout=10)
+        out["taken_off"] = view.command(E, "voice.take_off", {"id": theirs})
+        out["bare"] = view.wait(E, person, is_now([]), timeout=10)
+        out["still"] = kept()  # taken off somebody, it stays in the collection
+        for step, whom in (("again", who), ("another", other), ("you", "you")):
+            out[step] = view.command(E, "voice.choose", {"id": whom, "value": first})
+        out["shared"] = rows(view.wait(E, "voice.custom", timeout=10, want=lambda b: "You" in
+                                       (rows(b, "files") or [{}])[0].get("used", "")), "files")[0]
+        # Removed from the PC, it is nobody's voice any more.
+        out["unasked"] = view.command(E, "voice.remove", {"id": first})
+        out["removed"] = view.command(E, "voice.remove", {"id": first, "confirm": True})
+        out["gone"] = view.wait(E, person, is_now([]), timeout=10)
+        out["left"] = until(lambda now: len(now) == 2)
+        # The other way: a sound file put into the folder by hand is taken while the page is open, and set aside.
         for name, data in (("An invented line.wav", good), ("notes.txt", b"Invented words.")):
-            with open(os.path.join(theirs, name), "wb") as f:
+            with open(os.path.join(folder, name), "wb") as f:
                 f.write(data)
-        out["put_in"] = view.wait(E, person, lambda b: words(b).startswith("From the folder"), timeout=40)
-        out["put_words"] = words(out["put_in"])
-        for _ in range(50):
-            out["put_kept"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
-            if "taken/An invented line.wav" in out["put_kept"]:
-                break
-            time.sleep(0.2)
-        with open(os.path.join(theirs, "taken", "An invented line.wav"), "rb") as f:
+        put = view.wait(E, "voice.custom", lambda b: words(b).startswith("From the folder"), timeout=40)
+        out["put_words"] = words(put)
+        out["put_kept"] = until(lambda now: "taken/An invented line.wav" in now)
+        with open(os.path.join(folder, "taken", "An invented line.wav"), "rb") as f:
             out["put_same"] = f.read() == good
         # A file of the player's own that is called as EldenNet's next one would be: neither goes over the other.
-        out["next_name"] = "%d.wav" % (int(re.search(r"File (\d+)", out["put_words"]).group(1)) + 1)
-        with open(os.path.join(theirs, out["next_name"]), "wb") as f:
+        mine = next(n for n in out["put_kept"] if n.startswith("An invented line"))
+        number = int(re.search(r"\((\d+)\)", mine).group(1))
+        out["next_name"] = "Next one (%d).wav" % (number + 1)
+        with open(os.path.join(folder, out["next_name"]), "wb") as f:
             f.write(good + bytes(2))
-        view.wait(E, person, timeout=40, want=lambda b: words(b).startswith("From the folder") and
+        view.wait(E, "voice.custom", timeout=40, want=lambda b: words(b).startswith("From the folder") and
                   words(b) != out["put_words"])
-        aside = os.path.join(theirs, "taken", out["next_name"])
-        for _ in range(50):
-            if os.path.exists(aside):
-                break
-            time.sleep(0.2)
-        with open(aside, "rb") as f:
+        until(lambda now: "taken/" + out["next_name"] in now)
+        with open(os.path.join(folder, "taken", out["next_name"]), "rb") as f:
             out["next_same"] = f.read() == good + bytes(2)
-        with open(os.path.join(theirs, "no sound.mp3"), "wb") as f:
+        with open(os.path.join(folder, "no sound.mp3"), "wb") as f:
             f.write(b"Invented words, and no sound at all. " * 40)
-        out["put_bad"] = words(view.wait(E, person, lambda b: "sound file" in words(b) and
+        out["put_bad"] = words(view.wait(E, "voice.custom", lambda b: "sound file" in words(b) and
                                          words(b).startswith("From the folder"), timeout=40))
         time.sleep(5)  # two more looks: it is left alone
-        out["put_left"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
-        out["who"] = who
-    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
+        out["put_left"] = kept()
+        out["put_rows"] = [r["name"] for r in rows(view.wait(E, "voice.custom", timeout=10, want=lambda b:
+                                                             len(rows(b, "files")) == 3), "files")]
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError, StopIteration, AttributeError) as e:
         out["error"] = repr(e)
     finally:
         if view is not None:
@@ -6173,49 +6421,72 @@ def check_voice_files(r):
     d = r.during
     failures = ["the browser: %s" % d["error"]] if "error" in d else []
     who = d.get("who", "?")
-    for step in ("added", "no_sound", "silent", "nobody", "you", "removed"):
+    rows = lambda step, field: ((d.get(step) or {}).get(field) or {}).get("rows") or []
+    for step in ("added", "twice", "no_sound", "silent", "chosen", "removed"):
         a = d.get(step) or {}
         print("%s: %s" % (step, {k: a[k] for k in ("ok", "error", "detail") if k in a}))
-    print("kept: %s, then %s, then %s; the file: %s" % (d.get("kept"), d.get("yours"), d.get("left"), d.get("file")))
-    for step in ("server", "added", "words", "heard", "tried", "part", "you", "removed"):
+    print("kept: %s, then %s, then %s; the file: %s" % (d.get("kept"), d.get("still"), d.get("left"), d.get("file")))
+    for step in ("server", "added", "twice", "chosen", "words", "heard", "tried", "part", "off", "on", "taken_off",
+                 "again", "another", "you", "removed"):
         need((d.get(step) or {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     says = lambda step: (d.get(step) or {}).get("detail", "")
-    need(says("added") == "File 1 is their voice from now on." and says("you") == "File 1 is your voice from now on.",
-         "the answers: %s; %s" % (says("added"), says("you")), failures)
-    for step, why in (("no_sound", "no sound file"), ("silent", "Nobody is heard"), ("nobody", "Nobody EldenNet knows")):
+    need(says("added") == "Added as \u201cOld Marrec\u201d." and says("twice") == "Added as \u201cOld Marrec 2\u201d.",
+         "the answers: %s; %s" % (says("added"), says("twice")), failures)
+    for step, why in (("no_sound", "no sound file"), ("silent", "Nobody is heard")):
         need("ok" not in (d.get(step) or {"ok": 1}) and why in says(step), "%s: %s" % (step, d.get(step)), failures)
-    need(d.get("kept") == sorted(["files.json", who + "/1.wav"]) and "you/1.wav" in (d.get("yours") or []) and
-         d.get("left") == ["files.json", "you/1.wav"], "the files", failures)
+    need(d.get("kept") == ["Old Marrec (1).wav", "files.json"] and
+         d.get("still") == ["Old Marrec (1).wav", "Old Marrec 2 (2).wav", "files.json"] and
+         d.get("left") == ["Old Marrec 2 (2).wav", "files.json"], "the files", failures)
     need((d.get("unasked") or {}).get("error") == "confirm_required", "Remove unconfirmed: %s" % d.get("unasked"),
          failures)
     channels, rate, seconds = d.get("file") or (0, 0, 0)
     need((channels, rate) == (1, 24000) and abs(seconds - sum(OWN_FILE_S)) < 0.6, "the file as kept", failures)
-    parts = [((d.get(k) or {}).get("part") or {}).get("rows") for k in ("page", "next")]
+    print("the collection: %s; to choose from: %s" % (d.get("rows"), (d.get("library") or {}).get("choices")))
+    need([(x["name"], x["used"]) for x in d.get("rows") or []] ==
+         [("Old Marrec", "Nobody yet"), ("Old Marrec 2", "Nobody yet")] and
+         [x["label"] for x in (d.get("library") or {}).get("choices", [])] == ["Old Marrec", "Old Marrec 2"],
+         "the collection's rows", failures)
+    # One voice is in use at a time, and the page says which: this one while it is on.
+    now = {s: [(x["words"], x["by"]) for x in rows(s, "now")]
+           for s in ("before", "page", "off_page", "on_page", "bare")}
+    print("in use: %s" % now)
+    need(len(now["page"]) == 1 and now["page"][0][0].startswith("Old Marrec") and now["page"][0][1] == "You" and
+         len(now["on_page"]) == 1 and now["on_page"][0][0].startswith("Old Marrec") and
+         now["off_page"] == now["before"] == now["bare"] and not any("Marrec" in w for w, _ in now["before"]),
+         "the voice in use", failures)
+    need([(d.get(s) or {}).get("file") for s in ("before", "page", "off_page", "bare")] == ["", "file.1", "file.1", ""],
+         "the one marked in the window", failures)
+    print("used by: %s" % d.get("shared"))
+    need(((d.get("shared") or {}).get("used") or "").startswith("You, "), "whoever speaks with it", failures)
+    parts = [rows(k, "part") for k in ("page", "next")]
     print("the parts: %s" % parts)
-    need(all(parts) and parts[0][0]["part"] != parts[1][0]["part"] and parts[1][0]["which"][0] == "2",
+    need(all(parts) and parts[0][0]["stretch"] != parts[1][0]["stretch"] and parts[1][0]["which"][0] == "2",
          "another part was asked for", failures)
     need(len(server.said) == 1 and len(server.names) == 1, "spoken: %d, samples sent: %d" %
          (len(server.said), len(server.names)), failures)
-    # Put into their folder by hand: taken, the original set aside and not another byte in it; what is no sound file is
+    # Put into the folder by hand: taken, the original set aside and not another byte in it; what is no sound file is
     # left where it is, and said once; what isn't a sound file by its name is none of ours.
-    print("the folder: %r; %r; %s; %r; %s" % tuple(d.get(k) for k in ("folder_before", "put_words", "put_kept", "put_bad",
-                                                                      "put_left")))
+    print("the folder: %r; %r; %s; %r; %s; %s" % tuple(d.get(k) for k in (
+        "folder_before", "put_words", "put_kept", "put_bad", "put_left", "put_rows")))
     need("are taken while this page is open" in (d.get("folder_before") or ""), "the folder's words before", failures)
-    put = re.fullmatch(r"From the folder: File (\d+) is their voice from now on\.", d.get("put_words") or "")
-    need(put, "the folder's words", failures)
-    now = sorted(["notes.txt", "taken/An invented line.wav"] + (["%s.wav" % put.group(1)] if put else []))
-    need(sorted(d.get("put_kept") or []) == now and d.get("put_same") is True, "what stands in the folder", failures)
+    need(d.get("put_words") == "From the folder: Added as \u201cAn invented line\u201d.", "the folder's words",
+         failures)
+    there = ["An invented line (3).wav", "Old Marrec 2 (2).wav", "files.json", "notes.txt",
+             "taken/An invented line.wav"]
+    need(sorted(d.get("put_kept") or []) == sorted(there) and d.get("put_same") is True, "what stands in the folder",
+         failures)
     need("no sound file" in (d.get("put_bad") or ""), "the folder's words for no sound", failures)
-    number = int(put.group(1)) if put else 0
-    need(d.get("next_name") == "%d.wav" % (number + 1) and d.get("next_same") is True,
-         "a file of the player's called %s" % d.get("next_name"), failures)
-    now += ["%d.wav" % (number + 2), "taken/%d.wav" % (number + 1), "no sound.mp3"]
-    need(sorted(d.get("put_left") or []) == sorted(now), "what is left there", failures)
+    need(d.get("next_same") is True, "a file of the player's called %s" % d.get("next_name"), failures)
+    there += ["taken/%s" % d.get("next_name"), "no sound.mp3"]
+    left = sorted(set(d.get("put_left") or []) - set(there))
+    need(set(there) <= set(d.get("put_left") or []) and len(left) == 1 and left[0].startswith("Next one") and
+         left[0] != d.get("next_name"), "what is left there: %s" % d.get("put_left"), failures)
+    need((d.get("put_rows") or [])[:2] == ["Old Marrec 2", "An invented line"], "the rows at the end", failures)
     took = [(e.get("taken"), e.get("again")) for e in r.events("ELDENNET", "own_voice_put_in")]
     need(took == [("1", "0")] * 2 + [("0", "0")], "the folder's lines in the log: %s" % took, failures)
-    # Numbers and our own ids alone in the log: nothing of a file's words, no path, no address.
+    # Numbers and our own ids alone in the log: nothing of a file's name or words, no path, no address.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in ("Invented", "invented", "no sound", "localhost", ".wav", ":%d" % server.port):
+    for word in ("Invented", "invented", "Marrec", "Next one", "no sound", "localhost", ".wav", ":%d" % server.port):
         need(word not in text, "the log holds %s" % word, failures)
     read = [(e.get("kind"), e.get("result")) for e in r.events("ELDENNET", "recordings") if e.get("what") == "file"]
     wrote = [(e.get("wrote"), e.get("gone"), e.get("failed")) for e in r.events("ELDENNET", "own_voices_kept")]
@@ -6236,23 +6507,28 @@ case("launcher-eldennet-graceui-voice-files", LGAME + ["--dll", "{eldennetdll}",
      env=dict(GRACE_ENV), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_voice_files), during=browse_voice_files,
      check=check_voice_files,
-     what="The player's own voice files (O277): added on the browser's page for a character and for the player, read in "
-          "a process of their own, judged, written and in use before they are answered; one that is no sound, one with "
-          "nobody speaking and one for nobody are refused in words; another part, the words, Hear, Try it and Remove; "
-          "and none of it in the log")
+     what="The voices a player brings (O277): added to one collection on the browser's page, read in a process of "
+          "their own, judged and written before they are answered; one that is no sound and one with nobody speaking "
+          "are refused in words; one chosen for a character is the only one in use, off and on by its switch, taken "
+          "off them, shared, and removed; the same from the folder by hand; and none of it in the log")
 
 
 # The player's own lines aloud (O277): the same conversation as talk-aloud, with a voice of the player's own from an
-# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said.
+# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said. The
+# partner has one too, beside the recording under their name: it is the custom voice that is heard, and that alone.
 def install_aloud_both(paths):
     install_aloud(paths)
-    you = os.path.join(paths["appdata"], "EldenNet", "voices", "custom", "you")
-    os.makedirs(you)
-    with open(os.path.join(you, "2.wav"), "wb") as f:
-        f.write(own_voice_file())
-    with open(os.path.join(os.path.dirname(you), "files.json"), "w") as f:
-        json.dump({"schema": 1, "people": {"you": {"next": 3, "use": 2, "files": [
-            {"number": 2, "length_ms": 11600, "part": 0, "parts": [{"from_ms": 4600, "to_ms": 11600}]}]}}}, f)
+    root = os.path.join(paths["appdata"], "EldenNet", "voices", "custom")
+    people = {}
+    for who, number, sound, length, part in (("you", 2, own_voice_file(), 11600, (4600, 11600)),
+                                             ("lantern_keeper", 1, fake_voices.tone(6, rate=24000), 6000, (0, 6000))):
+        os.makedirs(os.path.join(root, who))
+        with open(os.path.join(root, who, "%d.wav" % number), "wb") as f:
+            f.write(sound)
+        people[who] = {"next": number + 1, "use": number, "files": [
+            {"number": number, "length_ms": length, "part": 0, "parts": [{"from_ms": part[0], "to_ms": part[1]}]}]}
+    with open(os.path.join(root, "files.json"), "w") as f:
+        json.dump({"schema": 1, "people": people}, f)
 
 
 def check_talk_aloud_both(r):
@@ -6266,12 +6542,13 @@ def check_talk_aloud_both(r):
     need(len(server.names) == 2 and len(set(server.names)) == 2, "the samples: %s" % server.names, failures)
     made = r.events("ELDENNET", "voice_line")
     need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
+    need({e.get("of") for e in made} == {"file"}, "whose samples: %s" % [e.get("of") for e in made], failures)
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     if made and shown:
         ready, length = int(made[0]["t"]), int(made[0].get("length_ms", 0))
         print("the player's line ready at %d, %d ms long; the reply's pages at %s" % (ready, length, shown))
         need(shown[0] - ready >= length - 50, "the reply's first page didn't wait for the player's line", failures)
-    failures += any_line(r, "ELDENNET", "own_voices", people=1, files=1, used=1)
+    failures += any_line(r, "ELDENNET", "own_voices", people=2, files=2, on=2)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("localhost", ":%d" % server.port, "2.wav", TALK_TYPED):
         need(words not in text, "the log holds %s" % words, failures)
@@ -6286,7 +6563,8 @@ case("launcher-eldennet-graceui-talk-aloud-both", LGAME + ["--dll", "{eldennetdl
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_aloud_both), check=check_talk_aloud_both,
      what="The player's own lines aloud (O277): with a voice of the player's own from an earlier session their line is "
-          "said first, in it, and the reply's first page waits until it is said")
+          "said first, in it, and the reply's first page waits until it is said; and a character with a custom voice "
+          "speaks from that alone, whatever else is there for them")
 
 
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
@@ -11015,6 +11293,7 @@ def check_steps_behind(r):
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     print("the list in the picture: %s" % seen)
     need(seen == ["0", "1"], "the launcher's window came back: %s" % seen, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
     answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)

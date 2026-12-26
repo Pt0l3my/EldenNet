@@ -831,6 +831,11 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
     c.seed.emplace(std::string(key), std::move(three));
   }
+  if (const auto more = seed.find("lexicon"); more != seed.end() && more->is_array()) {
+    for (const nlohmann::json& name : *more) {
+      if (name.is_string()) c.lexicon.push_back(name.get<std::string>());
+    }
+  }
   // A character may gloat over the Tarnished's fall, as a card does (NPC §4.5): a seeded key, held to the same rules.
   if (const auto gloat = p.seed_at(0, "player_fell"); p.character && gloat.size() == 3) {
     c.seed.emplace("player_fell", std::array<std::string, 3>{gloat[0], gloat[1], gloat[2]});

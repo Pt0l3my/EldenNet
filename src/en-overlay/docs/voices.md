@@ -9,7 +9,7 @@ server nothing is sent and nobody speaks.
 - **A speech server**, on this PC or on another PC at home. EldenNet has none of its own. Voice › Text-to-speech names
   the kinds it can speak with.
 - **Nothing else** for most characters: EldenNet finds their recordings in your own game. For somebody the game gives no
-  voice, or to have another one, you can add a sound file of your own. You can have a voice too.
+  voice, or to have another one, you can add a custom voice. You can have a voice too.
 
 ## The first voice
 
@@ -28,6 +28,7 @@ somebody to see each recording with its words and its length, and the one in use
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
 - **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
+  **Say it** has it say what you write there.
 - **Back to EldenNet's choice** undoes yours.
 - For a few people the page says that EldenNet isn't sure all of the recordings are theirs. Listen, and choose another
   if the voice is wrong.
@@ -35,47 +36,59 @@ somebody to see each recording with its words and its length, and the one in use
 The recordings in use are kept in EldenNet's own folder, so that the game's files are not read each time. Turn **Voices
 from your game** off, under Text-to-speech, and they are deleted.
 
-## Voice files of your own
+## Custom voices
 
-You can give a character another voice, or one to somebody who has none. Take only a voice that is yours to use: your
-own, or that of somebody who agreed. One voice alone is best: no music, no second speaker and little noise.
+You can bring voices of your own, and give each to any character, to several, or to yourself. Take only a voice that is
+yours to use: your own, or that of somebody who agreed. One voice alone in a file is best: no music, no second speaker
+and little noise.
+
+**Add them** on Voice › Custom voice samples:
 
 1. Open the dashboard in the browser on this PC. In the game's own menu there is no Add file: use the folder instead,
    as below.
-2. On Voice › Voice samples, choose the character. You can do so before your game's recordings are read.
-3. Drop a file on **Add file**, or press it and pick one. WAV, MP3, XWM and FUZ files work, of 32 MB each at most, and
-   several at once. EldenNet turns them into what a speech server takes.
-4. The page says that the file is their voice from now on, or why it can't be. The last one you add is in use.
-5. Press **Try it**. You hear a sentence as they will say it.
+2. Drop files on **Add file**, or press it and pick them. WAV, MP3, OGG, XWM and FUZ files work, of 32 MB each at most,
+   and several at once. EldenNet turns them into what a speech server takes.
+3. Each stands in the list by its file's name, with whoever speaks with it, or the page says why it can't be used.
 
 A voice is made from a few seconds, 3 to 10 of them, and EldenNet finds the best by itself: where one person speaks on
 with few pauses. Of a long file it keeps the minute around them.
 
-- **Another part**, under The part in use, takes the next best few seconds, if the first don't sound right. **Hear**
-  plays the part that is chosen.
-- **What it says** may stay empty. Some servers come closer to the voice when they are told the words of that part.
-  **Save the words** keeps them.
-- **Use** changes between your files, and back to a recording of the game. **Back to EldenNet's choice** undoes all of
-  it, and keeps your files.
-- **Remove** deletes EldenNet's copy. The file you added stays where it is.
-- A file marked **Can't be read** is still yours. Another program may have it open: press **Use** on it to try again.
+- **Hear** plays the part that is used.
+- **Another part** takes the next best few seconds, if the first don't sound right. It is there where the file has more
+  than one.
+- **Remove** deletes EldenNet's copy from this PC, and whoever spoke with it has their own voice again. The file you
+  added stays where it is.
 
-The files are called File 1, File 2 and so on, for EldenNet keeps no names of them. A character can have 20. XWM and FUZ
-files need a part of Windows that a few editions come without: the page says so then, and an MP3 or a WAV works.
+**Give one to a character** on Voice › Voice samples:
 
-**From a folder**, also while you play: each character has a folder for such files.
+1. Choose the character. You can do so before your game's recordings are read.
+2. Press **Choose a voice**, under Custom voice sample. Pick one from the list and press OK.
+3. Press **Try it**. You hear a sentence as they will say it.
 
-1. On Voice › Voice samples, choose the character and press **Open the folder**, under Your own voice files.
-2. Put the file into it, and leave the character's page open.
-3. EldenNet takes it by itself, and the page says so: "From the folder: File 3 is their voice from now on."
+While its switch is on, the custom voice is the only one they speak with. Turn it off, and they have their own again,
+with yours still at hand. **Remove** there takes it off this character alone: it stays in your list.
 
-The file isn't deleted. Once it is in use it lies in the folder **taken**, beside it. One that can't be used stays where
-it is, and the page says why: put a better one there, and EldenNet takes that.
+**What it says** may stay empty. Some servers come closer to the voice when they are told the words of the part in use.
+**Save the words** keeps them.
+
+A voice marked **Can't be read** is still yours. Another program may have its file open: turn it off and on again to
+try once more. EldenNet keeps up to 200 voices. XWM and FUZ files need a part of Windows that a few editions come
+without: the page says so then, and an MP3 or a WAV works. An OGG file is read when it holds Vorbis sound, as most do,
+not Opus.
+
+**From a folder**, also while you play:
+
+1. On Voice › Custom voice samples, press **Open the folder**.
+2. Put the files into it, and leave the page open.
+3. EldenNet takes them by itself, one after another, and the page says so: "From the folder: Added as “Old Tam”."
+
+The file isn't deleted. Once its voice is kept it lies in the folder **taken**, beside it. One that can't be used stays
+where it is, and the page says why: put a better one there, and EldenNet takes that.
 
 ## A voice for yourself
 
-**You** stand first on Voice samples. Give yourself a voice with a file, as above, or take a character's under
-**Another's voice**. Until you do, nothing of yours is said aloud.
+**You** stand first on Voice samples. Give yourself a custom voice, as above, or take a character's under **Another's
+voice**. Until you do, nothing of yours is said aloud.
 
 From then on each line you send in the chat box is said aloud, and the answer shows once it has ended. The answer is
 made meanwhile, so you wait little longer. In a fight no answer waits for your voice, and the key that skips a page cuts
@@ -83,9 +96,9 @@ it short. **Back to EldenNet's choice** makes you silent again.
 
 ## Files in the voices folder
 
-There is one more folder, for all characters together: **Open the folder** under Text-to-speech shows it. Nothing is
-taken out of it or changed: a recording there is used just as it is, for as long as it lies there, and has to be right
-already. It goes before those from your game, and a file from Voice samples goes before it.
+There is one more folder, for recordings that are ready to use: **Open the folder** under Text-to-speech shows it.
+Nothing is taken out of it or changed: a recording there is used just as it is, for as long as it lies there, and has to
+be right already. It goes before those from your game, and a custom voice that is on goes before it.
 
 - It is one WAV file of 3 to 30 seconds, best 6 to 10, and 5 MB at most. All of it is used, so choose the part
   yourself.
@@ -107,8 +120,10 @@ Old Tam = Old Tahm
 ```
 
 Only the voice is told: the words on screen stay as they are. Whole names alone are changed, whatever their capitals
-and accents. Try other spellings until your server says it right; a line that begins with `#` is a remark. A new line
-counts from the next answer on.
+and accents. A line that begins with `#` is a remark, and a new line counts from the next answer on.
+
+To find a spelling that your server says right, choose a character under Voice › Voice samples, write the spelling under
+**Or words of your own** and press **Say it**, until you like what you hear. Then write that one into the file.
 
 ## When words and voice don't come together
 
@@ -126,8 +141,8 @@ spoken, for a speech server would spell it.
 Voice › Text-to-speech says how voices stand, in one sentence at its top. The usual reasons:
 
 - **Spoken voices** is off, or Volume is at 0.
-- The character has no voice. Voice samples says whether your game has recordings of them. A file of your own gives
-  them one, and `everyone.wav` everybody but you.
+- The character has no voice. Voice samples says whether your game has recordings of them. A custom voice gives them
+  one, and `everyone.wav` everybody but you.
 - The server does not answer, or refuses this PC. After three failures on end EldenNet leaves it alone for half a
   minute, and characters are read meanwhile.
 - Windows has no sound device to play on.

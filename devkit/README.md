@@ -56,12 +56,12 @@ the rest. The tests make their recordings with libvorbis's own encoder and compa
 EldenNet's people had a sample in the first log from a player's PC (WHY§1989). The program `eldennet-devkit.exe` answers with them in three questions: who there is, what one of them says,
 and the sound of one recording. Which recording is used is for whoever asks.
 
-A player may give a character, or their own, a voice from a sound file of theirs (proposal 0022). `voice_file` reads it in
-the same program and in memory alone: WAV of every usual form, MP3, XWM and FUZ, told by what the file holds, never by its
-name, at most 32 MiB and of it the first ten minutes. It makes one channel of 24,000 samples a second out of it, which is
-what the speech servers take (`one_rate`). An XWM's sound is unpacked by Windows' own decoder (`child/wma.cpp`): where
-Windows came without it, the answer says so. It comes in pieces and goes back in pieces, and the program keeps the sound
-of the last file until the next one or its end.
+A player may give a character, or their own, a voice from a sound file of theirs (proposal 0022). `voice_file` reads it
+in the same program and in memory alone: WAV of every usual form, MP3, XWM, FUZ, and OGG where it holds Vorbis, told by
+what the file holds, never by its name, at most 32 MiB and of it the first ten minutes. It makes one channel of 24,000
+samples a second out of it, which is what the speech servers take (`one_rate`). An XWM's sound is unpacked by Windows'
+own decoder (`child/wma.cpp`): where Windows came without it, the answer says so. It comes in pieces and goes back in
+pieces, and the program keeps the sound of the last file until the next one or its end.
 
 The dashboard's viewers (Tools, in Developer mode, with the game closed) show pictures of three kinds. All are made in
 memory, go to the page that asked for them and stand in no file.

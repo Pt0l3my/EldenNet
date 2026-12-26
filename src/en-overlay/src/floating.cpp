@@ -60,6 +60,36 @@ Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept {
   return it == all.end() ? Stature{} : it->is;
 }
 
+void Statures::seen(proto::ChrHandle body, Stature now, std::uint64_t at) noexcept {
+  newest_ = std::max(newest_, at);
+  const auto it = std::find_if(all_.begin(), all_.end(), [&](const One& o) { return o.is.body == body; });
+  if (it != all_.end()) {
+    if (now.tall_m > 0.0f) it->is.is.tall_m = now.tall_m;
+    it->is.is.share = now.share;
+    it->at = at;
+    return;
+  }
+  const One one{Tall{body, now}, at};
+  if (all_.size() < kMost) {
+    all_.push_back(one);
+    return;
+  }
+  *std::min_element(all_.begin(), all_.end(), [](const One& a, const One& b) { return a.at < b.at; }) = one;
+}
+
+bool Statures::newest_has(proto::ChrHandle body) const noexcept {
+  return std::any_of(all_.begin(), all_.end(), [&](const One& o) { return o.is.body == body && o.at == newest_; });
+}
+
+std::vector<Tall> Statures::list(std::uint64_t now) {
+  std::erase_if(all_, [&](const One& o) { return now > o.at + kKeptMs; });
+  std::vector<Tall> out;
+  for (const One& o : all_) {
+    if (o.is.is.tall_m > kMostM || o.is.is.share != 1.0f) out.push_back(o.is);
+  }
+  return out;
+}
+
 float lift_over_joint(const Style& s) noexcept { return kOverJointM + s.height_m; }
 
 Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept {

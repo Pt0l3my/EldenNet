@@ -1,9 +1,9 @@
 // en_fuzz_voices_kept: the two lists that keep whose voice is which, as they come back from the player's disk
 // (en-voice's own_voices.hpp and samples.hpp): anybody may have edited one, and another program may have cut it off.
 // The first byte picks the list and how many doings of the player's follow, two bytes each; the rest is the file. A
-// finding, besides an exception and any sanitizer report: a list that is written and reads back as another; a folder's
-// name that is none of ours; two files of one person under one number, or a next number that is taken already; a file
-// in use that isn't there; a stretch of none; a file taken from the disk that the player didn't remove.
+// finding, besides an exception and any sanitizer report: a list that is written and reads back as another; an id that
+// is none of ours; two files under one number, name or place, a place outside the folder, or a number given twice; a
+// file in use that isn't there; a stretch of none; a file taken from the disk that the player didn't remove.
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -27,11 +27,25 @@ using namespace en::voice;
   std::abort();
 }
 
-void folder_name(std::string_view id) {
+void our_id(std::string_view id) {
   const bool ours = !id.empty() && id.size() <= 64 && std::ranges::all_of(id, [](char c) {
     return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
   });
-  if (!ours) fail("a folder's name that is none of ours");
+  if (!ours) fail("an id that is none of ours");
+}
+
+// A name in the folder itself, or one in a character's folder there (an earlier EldenNet's); nothing that leads out.
+void place(std::string_view at) {
+  if (const std::size_t slash = at.find('/'); slash != at.npos) {
+    our_id(at.substr(0, slash));
+    at.remove_prefix(slash + 1);
+  }
+  const auto as_wav = [](char a, char b) { return a == b || (b >= 'a' && b <= 'z' && a == b - 'a' + 'A'); };
+  const bool ends = at.size() > 4 && std::ranges::equal(at.substr(at.size() - 4), std::string_view(".wav"), as_wav);
+  const bool ours = ends && std::ranges::none_of(at, [](char c) {
+    return static_cast<unsigned char>(c) < 0x20 || std::string_view("/\\:*?\"<>|").find(c) != std::string_view::npos;
+  });
+  if (!ours) fail("a place outside the folder");
 }
 
 // Somebody who speaks for four seconds and a half.
@@ -48,51 +62,56 @@ const Sound& a_voice() {
 }
 
 void check(const OwnVoices& v) {
-  for (const auto& [id, p] : v.people()) {
-    folder_name(id);
-    if (!p.like.empty()) folder_name(p.like);
-    if (!p.like.empty() && (p.like == id || p.use != 0)) fail("a voice of their own and another's at once");
-    if (p.files.size() > OwnVoices::kFilesEach) fail("more files than one may have");
-    if (p.use != 0 && v.file(id, p.use) == nullptr) fail("a file in use that isn't there");
-    for (const OwnVoices::File& f : p.files) {
-      if (f.number == 0 || std::ranges::count(p.files, f.number, &OwnVoices::File::number) != 1) {
-        fail("a file without a number of its own");
-      }
-      if (f.number >= p.next && f.number != UINT32_MAX) fail("a number that would be given again");
-      if (f.parts.empty() || f.parts.size() > kStretches || f.part >= f.parts.size()) {
-        fail("a file without its stretch");
-      }
-      for (const OwnVoices::Part& q : f.parts) {
-        if (q.at.to_ms <= q.at.from_ms) fail("a stretch of none");
-        if (q.words.size() > OwnVoices::kWordsMost) fail("more words than a stretch holds");
-      }
+  if (v.files().size() > OwnVoices::kFilesMost) fail("more files than there may be");
+  for (const OwnVoices::File& f : v.files()) {
+    if (f.number == 0 || std::ranges::count(v.files(), f.number, &OwnVoices::File::number) != 1) {
+      fail("a file without a number of its own");
     }
+    if (f.name.empty() || f.name.size() > OwnVoices::kNameMost ||
+        std::ranges::count(v.files(), f.name, &OwnVoices::File::name) != 1) {
+      fail("a file without a name of its own");
+    }
+    place(f.at);
+    if (std::ranges::count(v.files(), f.at, &OwnVoices::File::at) != 1) fail("two files at one place");
+    if (f.parts.empty() || f.parts.size() > kStretches || f.part >= f.parts.size()) fail("a file without its stretch");
+    for (const OwnVoices::Part& q : f.parts) {
+      if (q.at.to_ms <= q.at.from_ms) fail("a stretch of none");
+      if (q.words.size() > OwnVoices::kWordsMost) fail("more words than a stretch holds");
+    }
+  }
+  for (const auto& [id, p] : v.people()) {
+    our_id(id);
+    if (!p.like.empty()) our_id(p.like);
+    if (p.like == id) fail("a voice of their own from themselves");
+    if (p.use != 0 && v.file(p.use) == nullptr) fail("a file in use that isn't there");
+    if (p.on && p.use == 0) fail("a voice that is on, and none given");
   }
 }
 
-// Whether two lists tell the same of everybody who has something.
+// Whether two lists tell the same of every file, and of everybody who has something.
 bool same(const OwnVoices& a, const OwnVoices& b) {
   const auto told = [](const OwnVoices& from, const OwnVoices& to) {
     return std::ranges::all_of(from.people(), [&](const auto& one) {
-      const auto& [id, p] = one;
-      if (p.files.empty() && p.like.empty()) return true;
-      const OwnVoices::Person* const q = to.person(id);
-      if (q == nullptr || q->use != p.use || q->like != p.like || q->next != p.next) return false;
-      return std::ranges::equal(p.files, q->files, [](const auto& x, const auto& y) {
-        return x.number == y.number && x.length_ms == y.length_ms && x.part == y.part && x.parts == y.parts;
-      });
+      const OwnVoices::Person* const q = to.person(one.first);
+      return one.second == OwnVoices::Person{} || (q != nullptr && *q == one.second);
     });
   };
-  return told(a, b) && told(b, a);
+  return told(a, b) && told(b, a) && std::ranges::equal(a.files(), b.files(), [](const auto& x, const auto& y) {
+    return x.number == y.number && x.name == y.name && x.at == y.at && x.length_ms == y.length_ms &&
+           x.part == y.part && x.parts == y.parts;
+  });
 }
 
 void own(std::string_view doings, std::string_view file) {
   OwnVoices v;
   v.read_kept(file);
-  if (!OwnVoices::is_list(file) && !v.people().empty()) fail("read, and said to be no list");
+  if (!OwnVoices::is_list(file) && !(v.people().empty() && v.files().empty())) fail("read, and said to be no list");
   if (v.take_kept()) fail("a list written that nobody changed");
   check(v);
-  bool marks = false;  // words that a page sent and that hold what is no letter at all: the file has a mark there
+  // Words or a name that a page sent and that hold what is no letter at all: the list has a mark there.
+  bool marks = false;
+  std::uint32_t highest = 0;
+  for (const OwnVoices::File& f : v.files()) highest = std::max(highest, f.number);
   for (std::size_t i = 0; i + 1 < doings.size(); i += 2) {
     const auto what = static_cast<unsigned char>(doings[i]), which = static_cast<unsigned char>(doings[i + 1]);
     // Somebody of the list, or one who isn't in it, and one of their files, or none of them.
@@ -102,24 +121,35 @@ void own(std::string_view doings, std::string_view file) {
       other = std::next(v.people().begin(), what % v.people().size())->first;
     }
     if (which >= 0xF0) id = "one_more";
-    const OwnVoices::Person* const p = v.person(id);
-    const std::uint32_t number =
-        p == nullptr || p->files.empty() ? which : p->files[(what >> 4) % p->files.size()].number;
-    std::optional<std::uint32_t> removed;
+    const std::uint32_t number = v.files().empty() ? which : v.files()[(what >> 4) % v.files().size()].number;
+    const std::string_view text = doings.substr(i, which);
+    const auto odd = [&] {
+      marks = marks || std::ranges::any_of(text, [](char c) { return static_cast<unsigned char>(c) >= 0x80; });
+    };
+    std::string removed;
     switch (what & 0x0Fu) {
-      case 0: (void)v.add(id, {a_voice(), {{0, 3'500}, {500, 4'200}}}); break;
-      case 1: (void)v.use(id, number); break;
-      case 2:
-        if (v.remove(id, number)) removed = number;
+      case 0:
+        odd();
+        if (const auto got = v.add({a_voice(), {{0, 3'500}, {500, 4'200}}}, text)) {
+          if (*got <= highest) fail("a number given twice");
+          highest = *got;
+        }
         break;
-      case 3: (void)v.next_part(id, number); break;
+      case 1: (void)v.choose(id, number); break;
+      case 2: {
+        const OwnVoices::File* const f = v.file(number);
+        const std::string at = f != nullptr ? f->at : std::string();
+        if (v.remove(number)) removed = at;
+        break;
+      }
+      case 3: (void)v.next_part(number); break;
       case 4:
-        (void)v.say(id, number, doings.substr(i));
-        marks = marks || std::ranges::any_of(doings, [](char c) { return static_cast<unsigned char>(c) >= 0x80; });
+        odd();
+        (void)v.say(number, text);
         break;
       case 5: (void)v.like(id, other); break;
       case 6: (void)v.none(id); break;
-      case 7: (void)v.hear(id, number); break;
+      case 7: (void)v.hear(number); break;
       case 8:
         if (const auto w = v.want()) v.told(*w, a_voice());
         break;
@@ -129,12 +159,14 @@ void own(std::string_view doings, std::string_view file) {
       case 10:
         if (const auto w = v.want()) v.gone(*w);
         break;
-      case 11: v.lies(id, which); break;
+      case 11: v.lies(text); break;
+      case 12: (void)v.turn(id, (what & 0x10u) != 0); break;
+      case 13: (void)v.take_off(id); break;
       default: (void)v.take_heard(); break;
     }
     for (const OwnVoices::Out& o : v.take_files()) {
-      folder_name(o.id);
-      if (o.wav.empty() && o.number != removed) fail("a file taken away unasked");
+      place(o.at);
+      if (o.wav.empty() && o.at != removed) fail("a file taken away unasked");
       if (!o.wav.empty() && !read_wav(o.wav)) fail("a file written that is no sound");
     }
     check(v);
@@ -153,13 +185,17 @@ void of_the_game(bool on, std::string_view file) {
   SampleBook b;
   b.people({{"wrenna", "Wrenna", {1, 2}, 7}, {"old_tam", "Old Tam", {3}, 8, true}});
   b.read_kept(file, "1.16.1");
+  if (!SampleBook::is_kept(file) && std::ranges::any_of(b.entries(), [](const auto& e) { return e.use.has_value(); })) {
+    fail("read, and said to be no list");
+  }
   (void)b.take_kept();
   b.allow(on);
   (void)b.next(true, true, {});
   b.told_name(1, "Somebody");
-  for (const SampleBook::File& f : b.take_files()) folder_name(f.id);
+  for (const SampleBook::File& f : b.take_files()) our_id(f.id);
   b.look_again();
   if (const auto kept = b.take_kept()) {
+    if (!SampleBook::is_kept(*kept)) fail("a list written that is none");
     SampleBook again;
     again.people({{"wrenna", "Wrenna", {1, 2}, 7}, {"old_tam", "Old Tam", {3}, 8, true}});
     again.read_kept(*kept, "1.16.1");

@@ -53,7 +53,8 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
   started last is chosen. **Search this PC** looks for more on this PC's drives, and only when you press it. **Add a
   folder…** takes one the search didn't reach.
 - **The mods found in each copy**, by name, such as ReShade or ModEngine2. EldenNet knows them by the names of their
-  files, and neither opens nor changes any of them. A GraceUI that lies there is named with its version.
+  files, and neither opens nor changes any of them. A GraceUI that lies there is named with its version, and with
+  "older", "newer" or "another build" where it isn't the one that came with this download.
 - **The button on a copy's card**: **Install EldenNet**, **Update**, **Repair** or **Remove**, whichever fits.
 - **Start it with**: EldenNet, or a mod loader you already use and EldenNet. A mod that the game takes in by itself
   comes along in either case, and the window says so:
@@ -178,6 +179,15 @@ To put another GraceUI in place yourself:
 Keep the whole folder from one release, and never mix the files of two: a file that is missing, or one of another
 size or content than GraceUI's list says, is reported as error E12. GraceUI keeps its own settings in a `user` folder
 inside its folder. No release holds that folder, so copying a release over keeps them.
+
+Another mod may bring a GraceUI too. If you unpack a mod's zip over the game's folder and an older GraceUI is in it,
+that one takes the place of the newer one, and a mod that needs the newer one may not show. The launcher then says on
+the copy's card which GraceUI was there and which is there now, until you start that copy. To bring the newer one back,
+unpack the mod it came with again.
+
+"Another build" is a GraceUI of the same version with other files, made by somebody else. It stays. If you want the one
+that came with EldenNet, close the game, delete `graceui.dll` in `<game folder>\GraceUI` and start the game with the
+launcher: it puts its own there and keeps the settings.
 
 EldenNet needs a GraceUI at least as new as the one it names on System › Status › Compatibility. With an older
 GraceUI, or none, EldenNet still runs, but shows nothing: no banner, no chat box and no menu, in game or in the

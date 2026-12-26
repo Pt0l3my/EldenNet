@@ -7,6 +7,7 @@
 #include <system_error>
 #include <thread>
 
+#include "en/launcher/disk.hpp"
 #include "en/launcher/graceui.hpp"
 
 namespace en::launcher {
@@ -132,6 +133,8 @@ Replaced put_in_place(const ReleaseFolder& to, const fs::path& carried, const st
   const fs::path aside = beside(to, aside_name(to, n));
   if (!copy_files(to, carried, files, incoming)) return fail("copy");
   if (!sound(incoming)) return fail("check");
+  for (const std::string& name : files) put_on_disk(grace_path(incoming, name));
+  put_on_disk(incoming / to.marker);
   const bool replaces = is_there(to.folder);
   if (replaces && !move_patiently(to.folder, aside)) return fail("rename");
   if (!move_patiently(incoming, to.folder)) {

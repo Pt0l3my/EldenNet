@@ -1,9 +1,9 @@
-// The player's own voice files (O277; proposal 0022), as the DLL has them: en-voice's OwnVoices on T6; its files
-// written, read and judged by T10 in the voices folder's `custom`, a folder for each person, with the list of them
-// beside. A file goes from the disk by the player's own removal alone, and a list that can't be read is never written
-// over: what they gave us they may have nowhere else.
+// The voices the player brings (O277; proposal 0022), as the DLL has them: en-voice's OwnVoices on T6; its files
+// written, read and judged by T10 in the voices folder's `custom`, with the list of them beside. A file goes from the
+// disk by the player's own removal alone, and a list that can't be read is never written over: what they gave us they
+// may have nowhere else.
 //
-// The log has numbers alone: never whose a file is, nor what it says.
+// The log has numbers alone: never what a file is called, whose it is, nor what it says.
 #include <algorithm>
 #include <memory>
 #include <optional>
@@ -26,25 +26,25 @@ namespace ov = en::overlay;
 using en::shell::Line;
 using en::shell::LogLevel;
 using en::shell::PlayerFile;
-using Want = ev::OwnVoices::Want;
 
-// Somebody's sound that is to be judged, and what came of it; `adding` is the number of the adding it belongs to.
+// A sound that is to be judged, and what came of it; `adding` is the number of the adding it belongs to, and `name`
+// what its file was called.
 struct Judged {
   std::uint64_t adding = 0;
-  std::string person;
+  std::string name;
   std::optional<ev::VoiceFile> file;
 };
 struct Unjudged {
   std::uint64_t adding = 0;
-  std::string person;
+  std::string name;
   ev::Sound sound;
 };
 
-// The list as it stands in the folder, and the highest number that lies there for each person, listed or not.
+// The list as it stands in the folder, and the sounds that lie beside it, listed or not.
 struct Listed {
   std::string text;
   bool held = false;  // it is there and can't be read now: nothing may be written until it has been
-  std::vector<Want> lying;
+  std::vector<std::string> lying;
 };
 
 // What of a work couldn't be written or removed; nothing: all of it was.
@@ -57,7 +57,7 @@ struct Written {
 
 struct OwnRead {
   std::optional<Listed> list;
-  std::optional<Want> of;
+  std::optional<std::uint32_t> of;
   std::optional<ev::Sound> sound;  // of `of`: none, and it can't be read,
   bool gone = false;               // or isn't there any more
   std::optional<Judged> judged;
@@ -67,7 +67,7 @@ struct OwnWork {
   bool list = false;  // to be read again: it was held
   std::vector<ev::OwnVoices::Out> files;
   std::optional<std::string> kept;
-  std::optional<Want> want;
+  std::optional<std::pair<std::uint32_t, std::string>> want;  // a file's number, and where it lies
   std::optional<Unjudged> judge;
 };
 
@@ -84,7 +84,7 @@ struct OwnRun {
   std::vector<ev::OwnVoices::Out> files;  // to write, until T10 has taken the last work
   std::optional<std::string> kept;
   std::vector<Unjudged> judge;
-  std::optional<Want> asked;  // what T10 reads now
+  std::optional<std::uint32_t> asked;  // what T10 reads now
   bool judging = false;
   bool writing = false;
   std::uint64_t given = 0;
@@ -96,13 +96,13 @@ struct OwnRun {
   // The file being added, one at a time as the page has it: with the reader, then with T10, then written.
   struct Adding {
     std::uint64_t which = 0;
-    std::string person;
-    bool put = false;  // out of their folder: no page waits for it
+    std::string name;
+    bool put = false;  // out of the folder: no page waits for it
     std::uint64_t since = 0;
     std::uint32_t ref = 0;      // the reader's, until it has answered
     std::uint32_t millis = 0;
     bool longer = false;
-    std::uint32_t number = 0;   // once it is theirs
+    std::uint32_t number = 0;   // once it is among the voices, and `name` what it is called there
     std::uint32_t kept_ms = 0;
     bool given = false;         // to T10, to be written
     std::optional<ov::FileEnd> end;
@@ -122,14 +122,14 @@ std::wstring own_folder(const Shell& s) {
   return voices.empty() ? voices : voices + L"\\custom";
 }
 
-// OwnVoices takes ids of small letters, digits, `_` and `-` alone, so that each is a folder's name as it stands.
-std::wstring wide_id(std::string_view id) {
-  std::wstring out;
-  for (const char c : id) {
-    const bool good = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
-    if (!good) return {};
-    out.push_back(static_cast<wchar_t>(c));
-  }
+// OwnVoices takes no place but a name in the folder itself, or an earlier EldenNet's in a character's folder; the slash
+// between them is ours to turn. Empty for what is no text.
+std::wstring wide_place(std::string_view at) {
+  const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, at.data(), static_cast<int>(at.size()), nullptr, 0);
+  if (n <= 0) return {};
+  std::wstring out(static_cast<std::size_t>(n), L'\0');
+  MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, at.data(), static_cast<int>(at.size()), out.data(), n);
+  std::ranges::replace(out, L'/', L'\\');
   return out;
 }
 
@@ -140,41 +140,17 @@ bool missing(const std::wstring& path) {
   return why == ERROR_FILE_NOT_FOUND || why == ERROR_PATH_NOT_FOUND;
 }
 
-// The number of a file's name, `<number>.wav`; 0 for any other.
-std::uint32_t number_of(std::wstring_view name) noexcept {
-  const std::size_t dot = name.find(L'.');
-  std::uint64_t n = 0;
-  if (dot == 0 || dot == std::wstring_view::npos || dot > 10) return 0;
-  for (const wchar_t c : name.substr(0, dot)) {
-    if (c < L'0' || c > L'9') return 0;
-    n = n * 10 + static_cast<std::uint64_t>(c - L'0');
-  }
-  return n > UINT32_MAX ? 0 : static_cast<std::uint32_t>(n);
-}
-
-// What `pattern` names, by `take(name, whether it is a folder)`; no link is followed.
-template <class Take>
-void each_in(const std::wstring& pattern, Take take) {
+// The sounds that lie in the folder itself; no link is followed.
+std::vector<std::string> lying_in(const std::wstring& root) {
+  std::vector<std::string> out;
   WIN32_FIND_DATAW found{};
-  HANDLE h = FindFirstFileW(pattern.c_str(), &found);
-  if (h == INVALID_HANDLE_VALUE) return;
+  HANDLE h = FindFirstFileW((root + L"\\*.wav").c_str(), &found);
+  if (h == INVALID_HANDLE_VALUE) return out;
   do {
-    if ((found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) continue;
-    take(std::wstring_view(found.cFileName), (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0);
+    if ((found.dwFileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0) continue;
+    out.push_back(utf8_of(found.cFileName));
   } while (FindNextFileW(h, &found) != FALSE);
   FindClose(h);
-}
-
-std::vector<Want> lying_in(const std::wstring& root) {
-  std::vector<Want> out;
-  each_in(root + L"\\*", [&](std::wstring_view folder, bool is_folder) {
-    if (!is_folder || wide_id(utf8_of(folder)) != folder) return;
-    std::uint32_t most = 0;
-    each_in(root + L"\\" + std::wstring(folder) + L"\\*.wav", [&](std::wstring_view name, bool inner) {
-      if (!inner) most = std::max(most, number_of(name));
-    });
-    if (most != 0) out.push_back({utf8_of(folder), most});
-  });
   return out;
 }
 
@@ -193,6 +169,13 @@ Listed list_in(const std::wstring& root) {
     out.held = !moved;
   } else if (now.text) {
     out.text = std::move(*now.text);
+  }
+  if (!out.held && missing(path)) {
+    // An older EldenNet, which doesn't know this list's form, moved it aside: back with this one, it is taken again. One
+    // that was moved aside for being no list at all isn't.
+    ConfigText aside = read_config(root + L"\\files.old.json", kListMax);
+    out.held = aside.held;
+    if (aside.text && ev::OwnVoices::is_list(*aside.text)) out.text = std::move(*aside.text);
   }
   if (!out.held) out.lying = lying_in(root);
   return out;
@@ -228,12 +211,12 @@ void work_own(Shell& s) noexcept {
       work->kept.reset();
     }
     for (ev::OwnVoices::Out& f : work->files) {
-      const std::wstring id = wide_id(f.id);
-      if (id.empty()) continue;
-      const std::wstring folder = root + L"\\" + id, path = folder + L"\\" + std::to_wstring(f.number) + L".wav";
+      const std::wstring place = wide_place(f.at);
+      if (place.empty()) continue;
+      const std::wstring path = root + L"\\" + place;
       if (f.wav.empty() && (DeleteFileW(path.c_str()) != FALSE || missing(path))) {
         ++gone;
-      } else if (!f.wav.empty() && make_dirs(folder) && write_new(path, f.wav)) {
+      } else if (!f.wav.empty() && write_new(path, f.wav)) {
         ++wrote;
       } else {
         left.files.push_back(std::move(f));
@@ -249,10 +232,10 @@ void work_own(Shell& s) noexcept {
     if (writes) read->written = std::move(left);
     if (work->list) read->list = list_in(root);
     if (work->want) {
-      read->of = work->want;
-      const std::wstring id = wide_id(work->want->id);
-      if (!id.empty() && !root.empty()) {
-        const std::wstring path = root + L"\\" + id + L"\\" + std::to_wstring(work->want->number) + L".wav";
+      read->of = work->want->first;
+      const std::wstring place = wide_place(work->want->second);
+      if (!place.empty() && !root.empty()) {
+        const std::wstring path = root + L"\\" + place;
         const ConfigText wav = read_config(path, ev::kSampleMaxBytes);  // asked again for a moment where it is held
         if (wav.text) read->sound = ev::read_wav(*wav.text);
         read->gone = !wav.text && missing(path);
@@ -263,7 +246,7 @@ void work_own(Shell& s) noexcept {
     if (work->judge) {
       const std::uint64_t at = since_ms();
       const double seconds = work->judge->sound.seconds();
-      read->judged = Judged{work->judge->adding, std::move(work->judge->person),
+      read->judged = Judged{work->judge->adding, std::move(work->judge->name),
                             ev::kept_voice(std::move(work->judge->sound))};
       log(Line("own_voice_judged")
               .num("length_ms", static_cast<std::uint64_t>(seconds * 1000.0))
@@ -291,14 +274,11 @@ void take_written(OwnRun& r, Written left, std::uint64_t now) {
   r.writing = false;
   const bool all = left.files.empty() && !left.kept;
   if (r.adding && r.adding->given) {
-    const bool theirs = left.kept || std::any_of(left.files.begin(), left.files.end(), [&](const auto& f) {
-      return f.id == r.adding->person && f.number == r.adding->number;
-    });
-    r.adding->end = theirs ? ov::FileEnd::NotKept : ov::FileEnd::InUse;
+    const auto left_out = std::ranges::find(left.files, r.adding->number, &ev::OwnVoices::Out::number);
+    r.adding->end = left.kept || left_out != left.files.end() ? ov::FileEnd::NotKept : ov::FileEnd::Kept;
   }
   for (ev::OwnVoices::Out& f : left.files) {
-    const bool newer = std::any_of(r.files.begin(), r.files.end(),
-                                   [&](const auto& x) { return x.id == f.id && x.number == f.number; });
+    const bool newer = std::ranges::find(r.files, f.number, &ev::OwnVoices::Out::number) != r.files.end();
     if (!newer) r.files.push_back(std::move(f));
   }
   if (left.kept && !r.kept) r.kept = std::move(left.kept);
@@ -321,15 +301,15 @@ bool own_tick(Shell& s) {
         try_later(r, now);
       } else {
         r.book.read_kept(read->list->text);
-        for (const Want& w : read->list->lying) r.book.lies(w.id, w.number);
+        for (const std::string& name : read->list->lying) r.book.lies(name);
         r.read = true;
         r.again_at = 0, r.again_ms = kAgainMs;
-        std::size_t people = 0, files = 0, used = 0;
+        std::size_t people = 0, on = 0;
         for (const auto& [id, p] : r.book.people()) {
-          people += p.files.empty() && p.like.empty() ? 0 : 1;
-          files += p.files.size(), used += p.use != 0 ? 1 : 0;
+          people += p.use != 0 || !p.like.empty() ? 1 : 0;
+          on += p.use != 0 && p.on ? 1 : 0;
         }
-        log(Line("own_voices").num("people", people).num("files", files).num("used", used));
+        log(Line("own_voices").num("people", people).num("files", r.book.files().size()).num("on", on));
       }
       r.listing = false;
     }
@@ -346,15 +326,15 @@ bool own_tick(Shell& s) {
     if (read->judged && read->judged->adding != r.dropped) {
       // The page that asked may have gone; the file is kept all the same, as it was added.
       std::optional<OwnRun::Adding>& a = r.adding;
-      const bool theirs = a && a->which == read->judged->adding;
+      const bool waited = a && a->which == read->judged->adding;
       if (!read->judged->file) {
-        if (theirs) a->end = ov::FileEnd::NoVoice;
-      } else if (const auto number = r.book.add(read->judged->person, std::move(*read->judged->file)); !number) {
-        if (theirs) a->end = ov::FileEnd::Full;
-      } else if (theirs) {
-        const ev::OwnVoices::File* const f = r.book.file(read->judged->person, *number);
+        if (waited) a->end = ov::FileEnd::NoVoice;
+      } else if (const auto number = r.book.add(std::move(*read->judged->file), read->judged->name); !number) {
+        if (waited) a->end = ov::FileEnd::Full;
+      } else if (const ev::OwnVoices::File* const f = r.book.file(*number); waited && f != nullptr) {
         a->number = *number;
-        a->kept_ms = f != nullptr ? f->length_ms : 0;
+        a->name = f->name;
+        a->kept_ms = f->length_ms;
         r.again_at = 0;  // somebody waits for this one: it is written now, whatever couldn't be before
       }
     }
@@ -371,16 +351,15 @@ bool own_tick(Shell& s) {
 
   // Kept here until T10 has taken the work before it. A file's removal goes after its writing, and never before.
   for (ev::OwnVoices::Out& f : r.book.take_files()) {
-    std::erase_if(r.files, [&](const auto& x) { return x.id == f.id && x.number == f.number; });
+    std::erase_if(r.files, [&](const auto& x) { return x.number == f.number; });
     r.files.push_back(std::move(f));
   }
   if (std::optional<std::string> kept = r.book.take_kept()) r.kept = std::move(kept);
   // One that waits to be written is read from here, for T10 would find nothing there and take it for gone.
   for (std::size_t n = r.files.size(); n > 0; --n) {
-    const std::optional<Want> want = r.book.want();
-    const auto it = std::find_if(r.files.begin(), r.files.end(), [&](const auto& x) {
-      return want && x.id == want->id && x.number == want->number && !x.wav.empty();
-    });
+    const std::optional<std::uint32_t> want = r.book.want();
+    const auto it = std::find_if(r.files.begin(), r.files.end(),
+                                 [&](const auto& x) { return want && x.number == *want && !x.wav.empty(); });
     if (it == r.files.end()) break;
     r.book.told(*want, ev::read_wav(it->wav));
   }
@@ -397,7 +376,9 @@ bool own_tick(Shell& s) {
       r.judge.erase(r.judge.begin());
       r.judging = true;
     }
-    work->want = r.asked = r.book.want();
+    r.asked = r.book.want();
+    const ev::OwnVoices::File* const f = r.asked ? r.book.file(*r.asked) : nullptr;
+    if (f != nullptr) work->want.emplace(f->number, f->at);
     if (!work->files.empty() || work->kept || work->want || work->judge) give(s, std::move(work));
   }
   return std::exchange(r.given, r.book.samples_change()) != r.book.samples_change();
@@ -435,7 +416,7 @@ void begin(Shell& s, ov::AddedFile f, bool put) {
   OwnRun& r = run();
   r.adding.emplace();
   r.adding->which = ++r.addings;
-  r.adding->person = std::move(f.person);
+  r.adding->name = std::move(f.name);
   r.adding->put = put;
   r.adding->since = since_ms();
   r.adding->ref = recordings(s).file(std::string(f.bytes.begin(), f.bytes.end()));
@@ -450,19 +431,15 @@ void own_put(Shell& s, ov::AddedFile file) { begin(s, std::move(file), true); }
 
 std::optional<ov::FileEnded> own_put_ended() { return std::exchange(run().put_end, std::nullopt); }
 
-std::wstring own_files_folder(std::string_view person) {
-  const std::wstring id = wide_id(person);
-  return id.empty() ? id : L"custom\\" + id;
-}
-
-bool own_number(std::string_view person, std::uint32_t number) {
+bool own_place(std::string_view name) {
   OwnRun& r = run();
-  if (r.book.file(person, number) != nullptr) return true;
-  // One that was removed and couldn't be deleted yet, or that waits to be written.
-  if (std::any_of(r.files.begin(), r.files.end(), [&](const auto& f) { return f.id == person && f.number == number; })) {
+  // One that was removed and couldn't be deleted yet, or that waits to be written, is ours as well.
+  const auto& ours = r.book.files();
+  if (std::ranges::find(ours, name, &ev::OwnVoices::File::at) != ours.end() ||
+      std::ranges::find(r.files, name, &ev::OwnVoices::Out::at) != r.files.end()) {
     return true;
   }
-  r.book.lies(person, number);
+  r.book.lies(name);
   return false;
 }
 
@@ -481,7 +458,7 @@ void own_asked(Shell& s, ov::Space& space) {
   if (!heard && !a.end && since_ms() - a.since > kAddMs) {
     if (a.ref != 0) reader.drop(a.ref);
     if (a.number != 0) {
-      a.end = ov::FileEnd::NotKept;  // it is theirs and in use, and couldn't be written so far
+      a.end = ov::FileEnd::NotKept;  // it is among the voices, and couldn't be written so far
     } else {
       // "Try once more" is what the page says now: this one must not come beside the one that is tried then.
       a.end = ov::FileEnd::Stopped;
@@ -494,7 +471,7 @@ void own_asked(Shell& s, ov::Space& space) {
       a.millis = file->millis;
       a.longer = file->longer;
       if (file->why == PlayerFile::Why::Ok) {
-        r.judge.push_back({a.which, a.person, sound_of(*file)});
+        r.judge.push_back({a.which, a.name, sound_of(*file)});
       } else {
         a.end = unread(*file);
       }
@@ -505,7 +482,8 @@ void own_asked(Shell& s, ov::Space& space) {
     }
   }
   if (!a.end) return;
-  const ov::FileEnded how{*a.end, a.number, a.kept_ms, a.millis > a.kept_ms + 1000, a.longer};
+  const ov::FileEnded how{*a.end, a.number != 0 ? a.name : std::string(), a.kept_ms, a.millis > a.kept_ms + 1000,
+                          a.longer};
   if (a.put) {
     r.put_end = how;
   } else {

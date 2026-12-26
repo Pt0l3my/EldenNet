@@ -5,6 +5,7 @@
 #include <fstream>
 #include <system_error>
 
+#include "en/launcher/disk.hpp"
 #include "en/launcher/graceui_install.hpp"
 #include "en/launcher/place.hpp"
 #include "en/launcher/steam.hpp"
@@ -50,6 +51,8 @@ std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option
   return p;
 }
 
+bool holds_game(const fs::path& folder, const GameSpec& game) { return game_in(folder, game).has_value(); }
+
 bool in_its_place(const Paths& p, const GameSpec& game) {
   if (game_beside(p, game)) return true;
   // Too high, or beside the game's folder: that one is named; else the one Steam has.
@@ -74,6 +77,7 @@ bool write_text(const fs::path& file, const std::string& text) {
     out.close();
     if (!out) return false;
   }
+  put_on_disk(tmp);  // or a loss of power leaves an empty one
   fs::rename(tmp, file, ec);
   return !ec;
 }
@@ -172,8 +176,9 @@ std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const 
 
 void put_graceui(const fs::path& carried, const fs::path& into, bool tells) {
   const GraceInstall gi = install_graceui(carried, into);
-  say("graceui step=%s from=%u.%u.%u to=%u.%u.%u aside=%d at=%s", to_string(gi.step), gi.from[0], gi.from[1],
-      gi.from[2], gi.to[0], gi.to[1], gi.to[2], gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none");
+  say("graceui step=%s from=%s to=%s aside=%d at=%s build=%s", to_string(gi.step), to_text(gi.from).c_str(),
+      to_text(gi.to).c_str(), gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none",
+      gi.other_build ? "other" : "same");
   if (tells && changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
 }
 

@@ -30,6 +30,7 @@ constexpr float kCardGap = 12;
 constexpr float kCardSmall = 114;
 constexpr float kCardOpen = 237;
 constexpr float kOther = 118;
+constexpr int kGlow = 7;  // the drop zone's glow: so many lines of light, outside and inside its edge
 
 Ink of(Tone t) { return t == Tone::Good ? kMoss : t == Tone::Attention ? kEmber : kMute; }
 
@@ -285,15 +286,40 @@ View Home::view(float height, const Measure& measure) const {
     // The file: dropped anywhere on the window, or shown by hand.
     const float zone_top = yours.bottom() + kCardGap;
     const Box zone{kSide, zone_top, kRight - kSide, foot_top - 16 - zone_top};
+    v.zone = zone;
+    // A file held over it: the zone glows and says that it can be let go. Beside it, still over the window, the edge
+    // alone turns gold; a file that can't be taken gets a plain word.
+    const bool ready = held_ == Held::Zone;
+    const bool wrong = held_ == Held::Other;
+    if (ready) {
+      for (int i = kGlow; i > 0; --i) {
+        const float out = static_cast<float>(i) * 1.5f;
+        const auto much = static_cast<Ink>(0x40 * (kGlow + 1 - i) * (kGlow + 1 - i) / (kGlow * kGlow));
+        d.frame({zone.x - out, zone.y - out, zone.w + 2 * out, zone.h + 2 * out}, with(kGoldHi, much), 6 + out, 1.5f);
+      }
+    }
     d.fill(zone, kGround0, 6);
+    if (ready) {
+      d.fill(zone, with(kGold, 0x1C), 6);
+      for (int i = 0; i < kGlow; ++i) {
+        const float in = static_cast<float>(i) * 1.5f;
+        const auto much = static_cast<Ink>(0x40 * (kGlow - i) * (kGlow - i) / (kGlow * kGlow));
+        d.frame({zone.x + in, zone.y + in, zone.w - 2 * in, zone.h - 2 * in}, with(kGoldHi, much), 6, 1.5f);
+      }
+    }
     {
-      Paint& p = d.add(Shape::Dashes, zone, kEdge);
+      const bool gold = ready || held_ == Held::Window;
+      Paint& p = d.add(Shape::Dashes, zone, ready ? kGoldHi : gold ? kGold : wrong ? kEmber : kEdge);
       p.round = 6;
-      p.width = 1.5f;
+      p.width = ready ? 2.0f : 1.5f;
     }
     const bool told = !u.file.empty();
     const float line = zone.y + (told ? 22.0f : 44.0f);
-    d.text({zone.x + 20, line, zone.w - 40, 28}, Face::Name, kHi, "Drop EldenNet's zip file here", Align::Centre);
+    d.text({zone.x + 20, line, zone.w - 40, 28}, Face::Name, ready ? kGoldHi : wrong ? kEmber : kHi,
+           ready   ? "Let go to add this file"
+           : wrong ? (takes_file() ? "This isn't a zip file" : "Not now: EldenNet is at work")
+                   : "Drop EldenNet's zip file here",
+           Align::Centre);
     const std::string add = "Add file\u2026";
     const float add_w = d.wide(Face::Button, add) + 40;
     const Box add_box{zone.x + (zone.w - add_w) / 2, line + 40, add_w, 32};
@@ -635,6 +661,14 @@ bool Home::hover(float x, float y, const View& v) {
   under_ = now;
   return changed;
 }
+
+bool Home::hold(float x, float y, bool zip, const View& v) {
+  const Held was = held_;
+  held_ = !zip || !takes_file() ? Held::Other : v.zone.w > 0 && v.zone.has(x, y) ? Held::Zone : Held::Window;
+  return held_ != was;
+}
+
+bool Home::let_go() { return std::exchange(held_, Held::Nothing) != Held::Nothing; }
 
 bool Home::scroll(float by, const View& v) {
   const float to = std::clamp(scrolled_ + by, 0.0f, std::max(0.0f, v.list_whole - v.list.h));

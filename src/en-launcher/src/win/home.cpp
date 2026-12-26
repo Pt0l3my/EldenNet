@@ -9,7 +9,9 @@
 #include <d2d1.h>
 #include <dwmapi.h>
 #include <dwrite_3.h>
+#include <ole2.h>
 #include <shellapi.h>
+#include <shlguid.h>
 #include <shobjidl.h>
 #include <windowsx.h>
 
@@ -374,6 +376,148 @@ struct HomeWindow::Canvas {
   }
 };
 
+// ---- A file dragged over the window ----
+
+namespace {
+
+// The first file's name in what a program hands over; nothing where it holds none.
+std::wstring name_of(HDROP drop) {
+  std::wstring name(DragQueryFileW(drop, 0, nullptr, 0), L'\0');
+  if (!name.empty()) DragQueryFileW(drop, 0, name.data(), static_cast<UINT>(name.size() + 1));
+  return name;
+}
+
+std::wstring name_of(IDataObject* data) {
+  FORMATETC files{CF_HDROP, nullptr, DVASPECT_CONTENT, -1, TYMED_HGLOBAL};
+  STGMEDIUM got{};
+  if (data == nullptr || FAILED(data->GetData(&files, &got))) return {};
+  // SAFETY: CF_HDROP's memory is an HDROP, as documented for it; given back below.
+  std::wstring name = name_of(reinterpret_cast<HDROP>(got.hGlobal));
+  ReleaseStgMedium(&got);
+  return name;
+}
+
+bool is_zip(const std::wstring& name) {
+  constexpr std::wstring_view kZip = L".zip";
+  return name.size() > kZip.size() && _wcsicmp(name.c_str() + (name.size() - kZip.size()), kZip.data()) == 0;
+}
+
+}  // namespace
+
+// Windows tells a window what is held over it, before it is let go, through OLE alone. Every call comes on the window's
+// own thread. The picture that the mouse carries is drawn on by Windows' own helper, where it is there.
+class HomeWindow::Taker final : public IDropTarget {
+ public:
+  explicit Taker(HomeWindow& window) : window_(&window) {
+    CoCreateInstance(CLSID_DragDropHelper, nullptr, CLSCTX_INPROC_SERVER, IID_IDropTargetHelper, helper_.put_void());
+  }
+  void gone() { window_ = nullptr; }  // the window closes; whoever still holds this finds nothing to give a file to
+
+  HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) noexcept override {
+    if (out == nullptr) return E_POINTER;
+    const bool ours = IsEqualIID(id, IID_IUnknown) || IsEqualIID(id, IID_IDropTarget);
+    *out = ours ? static_cast<IDropTarget*>(this) : nullptr;
+    if (ours) AddRef();
+    return ours ? S_OK : E_NOINTERFACE;
+  }
+  ULONG STDMETHODCALLTYPE AddRef() noexcept override { return ++held_by_; }
+  ULONG STDMETHODCALLTYPE Release() noexcept override {
+    const ULONG left = --held_by_;
+    if (left == 0) delete this;
+    return left;
+  }
+
+  HRESULT STDMETHODCALLTYPE DragEnter(IDataObject* data, DWORD, POINTL at, DWORD* effect) noexcept override {
+    return guarded(effect, [&] {
+      zip_ = is_zip(name_of(data));
+      tell(at, effect);
+      POINT p{at.x, at.y};
+      if (helper_ && window_ != nullptr) helper_->DragEnter(window_->window(), data, &p, *effect);
+    });
+  }
+  HRESULT STDMETHODCALLTYPE DragOver(DWORD, POINTL at, DWORD* effect) noexcept override {
+    return guarded(effect, [&] {
+      tell(at, effect);
+      POINT p{at.x, at.y};
+      if (helper_) helper_->DragOver(&p, *effect);
+    });
+  }
+  HRESULT STDMETHODCALLTYPE DragLeave() noexcept override {
+    DWORD none = 0;
+    return guarded(&none, [&] {
+      if (helper_) helper_->DragLeave();
+      if (window_ != nullptr) window_->held_no_more();
+    });
+  }
+  HRESULT STDMETHODCALLTYPE Drop(IDataObject* data, DWORD, POINTL at, DWORD* effect) noexcept override {
+    return guarded(effect, [&] {
+      const std::wstring name = name_of(data);
+      POINT p{at.x, at.y};
+      if (helper_) helper_->Drop(data, &p, DROPEFFECT_COPY);
+      if (window_ == nullptr) return;
+      window_->held_no_more();
+      if (is_zip(name) && window_->take(fs::path(name))) *effect = DROPEFFECT_COPY;
+    });
+  }
+
+ private:
+  void tell(POINTL at, DWORD* effect) {
+    if (window_ != nullptr && window_->held(at, zip_)) *effect = DROPEFFECT_COPY;
+  }
+  // Nothing thrown goes back into Windows; what isn't said to be taken is not.
+  template <class F>
+  HRESULT guarded(DWORD* effect, F&& what) noexcept {
+    if (effect == nullptr) return E_POINTER;
+    *effect = DROPEFFECT_NONE;
+    return proto::ffi_guard(proto::Component::Launcher, HRESULT{E_FAIL}, [&]() -> HRESULT {
+      what();
+      return S_OK;
+    });
+  }
+
+  HomeWindow* window_;
+  Com<IDropTargetHelper> helper_;
+  std::atomic<ULONG> held_by_{1};
+  bool zip_ = false;
+};
+
+bool HomeWindow::held(POINTL at, bool zip) {
+  const HWND hwnd = hwnd_.load();
+  POINT p{at.x, at.y};
+  ScreenToClient(hwnd, &p);
+  const float scale = static_cast<float>(dpi_of(hwnd)) / 96.0f;
+  bool changed = false, taken = false;
+  {
+    const std::lock_guard lock(mutex_);
+    changed = home_.hold(static_cast<float>(p.x) / scale, static_cast<float>(p.y) / scale, zip, view_);
+    taken = home_.held() == Held::Zone || home_.held() == Held::Window;
+  }
+  if (changed) lay_out(false);
+  return taken;
+}
+
+void HomeWindow::held_no_more() {
+  bool changed = false;
+  {
+    const std::lock_guard lock(mutex_);
+    changed = home_.let_go();
+  }
+  if (changed) lay_out(false);
+}
+
+// A file let go anywhere on the window: the Updates page opens with it.
+bool HomeWindow::take(const fs::path& file) {
+  {
+    const std::lock_guard lock(mutex_);
+    if (!home_.takes_file()) return false;
+    home_.look.updates.open = true;
+    dropped_ = file;
+  }
+  lay_out(false);
+  ask({Kind::Dropped, 0});
+  return true;
+}
+
 // ---- The window ----
 
 HomeWindow::HomeWindow() = default;
@@ -526,23 +670,37 @@ void HomeWindow::run() {
   constexpr DWORD kCorners = 33;  // DWMWA_WINDOW_CORNER_PREFERENCE, Windows 11: an older one refuses it, harmlessly
   const DWORD round = 2;
   DwmSetWindowAttribute(hwnd, kCorners, &round, sizeof round);
-  // A file can be let go anywhere on it. Started as administrator it would take none from the desktop, which isn't:
-  // these two messages are let through.
-  constexpr UINT kCopyGlobalData = 0x0049;
-  ChangeWindowMessageFilterEx(hwnd, WM_DROPFILES, MSGFLT_ALLOW, nullptr);
-  ChangeWindowMessageFilterEx(hwnd, kCopyGlobalData, MSGFLT_ALLOW, nullptr);
-  DragAcceptFiles(hwnd, TRUE);
   hwnd_.store(hwnd);
+  // A file can be let go anywhere on it, and is seen while it is held over it. Started as administrator the window gets
+  // nothing that way from a desktop that isn't one: then the older way is left, which tells of a file only as it is let
+  // go, by these messages.
+  const bool ole = !above_desktop() && SUCCEEDED(OleInitialize(nullptr));
+  Taker* taker = ole ? new Taker(*this) : nullptr;
+  if (taker != nullptr && FAILED(RegisterDragDrop(hwnd, taker))) {
+    taker->Release();
+    taker = nullptr;
+  }
+  if (taker == nullptr) {
+    constexpr UINT kCopyGlobalData = 0x0049;
+    ChangeWindowMessageFilterEx(hwnd, WM_DROPFILES, MSGFLT_ALLOW, nullptr);
+    ChangeWindowMessageFilterEx(hwnd, kCopyGlobalData, MSGFLT_ALLOW, nullptr);
+    DragAcceptFiles(hwnd, TRUE);
+  }
   lay_out(true);
   ShowWindow(hwnd, SW_SHOWNORMAL);
   SetForegroundWindow(hwnd);
-  say("window ok=1 fonts=%d dpi=%u", canvas.own_fonts ? 1 : 0, dpi_of(hwnd));
+  say("window ok=1 fonts=%d dpi=%u held_files=%d", canvas.own_fonts ? 1 : 0, dpi_of(hwnd), taker != nullptr ? 1 : 0);
   SetEvent(ready_);
   MSG msg;
   while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
     TranslateMessage(&msg);
     DispatchMessageW(&msg);
   }
+  if (taker != nullptr) {
+    taker->gone();
+    taker->Release();
+  }
+  if (ole) OleUninitialize();
   hwnd_.store(nullptr);
   canvas_ = nullptr;
 }
@@ -718,20 +876,9 @@ LRESULT HomeWindow::on(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_DROPFILES: {
       // SAFETY: the drop's own handle, as documented for this message; finished with below.
       const HDROP drop = reinterpret_cast<HDROP>(wp);
-      std::wstring name(DragQueryFileW(drop, 0, nullptr, 0), L'\0');
-      const bool named = !name.empty() && DragQueryFileW(drop, 0, name.data(), static_cast<UINT>(name.size() + 1)) != 0;
+      const std::wstring name = name_of(drop);
       DragFinish(drop);
-      std::optional<Control> c;
-      if (named) {
-        const std::lock_guard lock(mutex_);
-        Look& l = home_.look;
-        if (!l.starting && !l.searching && !l.updates.looking) {
-          l.updates.open = true;
-          dropped_ = fs::path(name);
-          c = Control{Kind::Dropped, 0};
-        }
-      }
-      told(c);
+      if (!name.empty()) take(fs::path(name));
       return 0;
     }
     case WM_CLOSE: {
@@ -744,6 +891,7 @@ LRESULT HomeWindow::on(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       return 0;
     }
     case kEnd:
+      RevokeDragDrop(hwnd);
       DestroyWindow(hwnd);
       return 0;
     case WM_DESTROY:

@@ -11,10 +11,6 @@ namespace {
 
 namespace fs = std::filesystem;
 
-std::string version_text(const std::array<std::uint16_t, 3>& v) {
-  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
-}
-
 // GraceUI's folder: what its graceui.toml lists, and `user/`, which holds its own settings.
 ReleaseFolder grace_folder(const fs::path& folder) {
   ReleaseFolder r;
@@ -102,6 +98,10 @@ GraceInstall install_graceui(const fs::path& carried, const fs::path& folder, Gr
   named.abi_major = manifest->abi_major;
   r.step = whose == GraceFor::Launcher ? plan_own(have, named)
                                        : plan_graceui(have, holds_others(folder, "user"), named);
+  if (r.step == GraceStep::Kept) {
+    const auto there = read_graceui_manifest(folder / "graceui.toml");
+    r.other_build = there && another_build(*manifest, *there);
+  }
   if (!changed(r.step)) return r;
   r.from = have.version;
   if (check_graceui(carried).result != GraceCheck::Ok) {
@@ -124,16 +124,16 @@ std::string graceui_install_text(const GraceInstall& r) {
   std::string text;
   switch (r.step) {
     case GraceStep::Installed:
-      text = "GraceUI " + version_text(r.to) +
+      text = "GraceUI " + to_text(r.to) +
              ", which shows EldenNet in the game, was put into the game's folder. It came with EldenNet.";
       break;
     case GraceStep::Updated:
       text = "GraceUI, which shows EldenNet in the game, was updated in the game's folder, from " +
-             version_text(r.from) + " to " + version_text(r.to) + ". Its settings were kept.";
+             to_text(r.from) + " to " + to_text(r.to) + ". Its settings were kept.";
       break;
     case GraceStep::Repaired:
       text = "GraceUI, which shows EldenNet in the game, was damaged in the game's folder and was put back (" +
-             version_text(r.to) + "). Its settings were kept.";
+             to_text(r.to) + "). Its settings were kept.";
       break;
     default: return {};
   }
@@ -141,6 +141,12 @@ std::string graceui_install_text(const GraceInstall& r) {
     text += " The old folder held files that are not GraceUI's: they are in " + r.aside + ", beside it.";
   }
   return text;
+}
+
+std::string graceui_older_text(const GraceVersion& was, const GraceVersion& now) {
+  return "GraceUI " + to_text(was) + " was in the game's folder, and now it is " + to_text(now) +
+         ", an older one. Another mod may need the newer one: if a mod doesn't show, unpack it again. EldenNet runs "
+         "with this one.";
 }
 
 }  // namespace en::launcher

@@ -204,7 +204,8 @@ struct CardSet {
 // Its pools run through the cards' machinery on a card made from the persona: id `persona:{id}`, its pool hash as the
 // card's hash, one variant per stage (by the stage's id, so a key's variant is the stage it was made for), its display
 // name as the label, its register, kPersonaBarkWordsMax words, its combat seeds, no ambient lines; its lexicon is its
-// own name and title, so a generated line names no one else. Its keys are therefore
+// own name and title and the few names its [seed]'s `lexicon` lets it call on, so a generated line names no one else.
+// Its keys are therefore
 // `persona:{id}@{persona_hash}/{stage}/{trigger}/{ctx}`, and a changed persona (or player's layer) retires its lines
 // as a changed card does.
 

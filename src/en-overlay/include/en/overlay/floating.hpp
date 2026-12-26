@@ -108,6 +108,28 @@ struct Tall {
 };
 [[nodiscard]] Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept;  // most people's where not told
 
+// The same from one snapshot to the next. How tall a body is never changes while it is loaded, so a height read once
+// stays with it: where a later snapshot can't tell it, and for a while where one doesn't have the body at all. Without
+// that the words over a giant fall into its lap and rise again (the owner's session of 2026-12-26, two pictures of one
+// answer two seconds apart). One thread, T6.
+class Statures {
+ public:
+  static constexpr std::uint64_t kKeptMs = 5000;  // for somebody no snapshot has
+  static constexpr std::size_t kMost = 128;       // bodies at once; past them the one unseen longest goes
+
+  void seen(proto::ChrHandle body, Stature now, std::uint64_t at) noexcept;  // height 0: not known now
+  [[nodiscard]] std::vector<Tall> list(std::uint64_t now);  // those whose head isn't where most people's is
+  [[nodiscard]] bool newest_has(proto::ChrHandle body) const noexcept;  // the newest snapshot told of them
+
+ private:
+  struct One {
+    Tall is;
+    std::uint64_t at = 0;
+  };
+  std::vector<One> all_;
+  std::uint64_t newest_ = 0;
+};
+
 // Where the words over somebody hang: a place, and metres over it. Over the joint of their head where the feed tells it,
 // so that the words come down with whoever sits, crouches or falls, and else over the place on the ground.
 struct Hung {

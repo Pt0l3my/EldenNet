@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 11;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 12;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -450,7 +450,7 @@ struct WordsFound {
 };
 // How the player's file came through.
 struct FileTaken {
-  enum class Kind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz };  // by what the file holds, never by its name
+  enum class Kind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz, Ogg };  // by what the file holds, never by its name
   std::uint32_t id = 0;
   bool whole = false;  // false: more pieces are to come, and nothing below is known yet
   Kind kind = Kind::Other;

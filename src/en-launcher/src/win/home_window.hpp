@@ -34,8 +34,15 @@ class HomeWindow {
   [[nodiscard]] std::optional<fs::path> dropped();  // the file let go over the window (Kind::Dropped), once
   void forget();  // what was asked for while something else went on, such as a second click on Launch
 
+  // The window's own thread, from what Windows tells of a file dragged over it: where the mouse is on the screen, and
+  // whether it is a zip file. True where letting go gives it to the launcher.
+  bool held(POINTL at, bool zip);
+  void held_no_more();
+  bool take(const fs::path& file);
+
  private:
   struct Canvas;
+  class Taker;
   static DWORD WINAPI thread(void* self) noexcept;
   static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept;
   void run();

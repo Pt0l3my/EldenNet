@@ -73,6 +73,12 @@ void settings(std::string_view text) {
   const ConfigRead again = read_config(written);
   if (!again.problems.empty()) fail("the launcher complains of what it wrote itself");
   if (config_text(again.config) != written) fail("settings that don't come back as they were written");
+  for (const CopySetting& copy : c.copies) {
+    if (!copy.graceui) continue;
+    LauncherConfig later = c;
+    if (later.see_graceui(copy.exe, GraceVersion{})) fail("an older GraceUI remembered as the newest");
+    if (later.newer_graceui(copy.exe, *copy.graceui)) fail("a GraceUI older than itself");
+  }
 }
 
 void manifest(std::string_view text) {

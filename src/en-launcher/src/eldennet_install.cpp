@@ -9,6 +9,7 @@
 #include <system_error>
 #include <thread>
 
+#include "en/launcher/disk.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/graceui_install.hpp"
@@ -157,7 +158,10 @@ bool put_program(const fs::path& from, const fs::path& to, const SumLine& want) 
   const fs::path half = half_program(to);
   std::error_code ec;
   fs::copy_file(from, half, fs::copy_options::overwrite_existing, ec);
-  if (!ec && is_it(half, want) && move_patiently(half, to)) return true;
+  if (!ec && is_it(half, want)) {
+    put_on_disk(half);
+    if (move_patiently(half, to)) return true;
+  }
   fs::remove(half, ec);
   return false;
 }

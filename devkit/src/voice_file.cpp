@@ -7,6 +7,7 @@
 
 #include "frames.h"
 #include "little.hpp"
+#include "ogg_sound.hpp"
 #include "one_rate.hpp"
 
 namespace en::dk {
@@ -232,6 +233,19 @@ void read_riff(Bytes file, const WmaDecoder& wma, VoiceFile& told) {
   }
 }
 
+// Other, where there is no Vorbis in it.
+void read_pages(Bytes file, VoiceFile& told) {
+  std::optional<OneRate> out;
+  const auto begins = [&](std::uint32_t rate, std::uint32_t channels) {
+    told.kind = VoiceFileKind::Ogg, told.rate = rate, told.channels = channels;
+    if (channels > kMostChannelsRead || rate < kLeastRateRead || rate > kMostRateRead) return false;
+    out.emplace(rate, kVoiceFileRate, kMostSamplesRead);
+    return true;
+  };
+  told.fault = read_ogg(file, begins, [&](std::span<const float> some) { return out->take(some, told.channels); });
+  if (!told.fault) finish(told, *out);
+}
+
 bool is_riff(Bytes file) noexcept {
   return little::fits(file, 0, 12) && little::begins(file, "RIFF") &&
          (little::begins(file.subspan(8), "WAVE") || little::begins(file.subspan(8), "XWMA"));
@@ -252,6 +266,8 @@ VoiceFile read_voice_file(std::span<const std::byte> file, const WmaDecoder& wma
   } else if (is_riff(file)) {
     told.kind = little::begins(file.subspan(8), "XWMA") ? VoiceFileKind::Xwm : VoiceFileKind::Wav;
     read_riff(file, wma, told);
+  } else if (little::begins(file, "OggS")) {
+    read_pages(file, told);
   } else if (const std::size_t at = behind_tags(file); little::begins(file, "ID3") || frame_at(file, at)) {
     told.kind = VoiceFileKind::Mp3;
     read_mp3(before_tag(file.subspan(at)), told);

@@ -168,9 +168,18 @@ struct Paint {
   std::string text;
 };
 
+// A file that the player holds over the window with the mouse, not let go yet.
+enum class Held : std::uint8_t {
+  Nothing,
+  Window,  // a zip file, beside the drop zone: let go there it is taken all the same
+  Zone,    // the same, over the zone
+  Other,   // no zip file, or nothing can be taken now
+};
+
 struct View {
   float width = 0;
   float height = 0;
+  Box zone;              // the drop zone, on the Updates page alone
   Box list;              // where the copies are; more than fit are scrolled
   float list_whole = 0;  // their height, whole
   std::vector<Paint> paints;
@@ -221,6 +230,13 @@ class Home {
   // True where something looks different now.
   bool hover(float x, float y, const View& v);
   bool scroll(float by, const View& v);
+  // A file held over the window, a zip or not, and one that is let go or taken away again. True where something looks
+  // different now.
+  bool hold(float x, float y, bool zip, const View& v);
+  bool let_go();
+  [[nodiscard]] Held held() const { return held_; }
+  // Whether a file can be given now. While GitHub is asked it can.
+  [[nodiscard]] bool takes_file() const { return !look.starting && !look.searching; }
   // The keyboard's place, shown once a key was used.
   [[nodiscard]] std::optional<Control> focus() const { return focus_; }
   // Brings the chosen copy into the list's sight.
@@ -235,6 +251,7 @@ class Home {
   std::optional<Control> focus_;
   std::optional<Control> down_;
   std::optional<Control> under_;  // the mouse's place
+  Held held_ = Held::Nothing;
   float scrolled_ = 0;
 };
 

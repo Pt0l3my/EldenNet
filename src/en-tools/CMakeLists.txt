@@ -202,6 +202,11 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/knowledge_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR}
         --work ${CMAKE_CURRENT_BINARY_DIR}/knowledge_cli)
+    # The shipped content over every state that a talk of tests/scenarios/talk stands in, 275 of them, where the test
+    # above has the fourteen fixtures: a block that is too long at one stage shows nowhere else (Lore's e647). A minute.
+    add_test(NAME en_tools_content_states
+      COMMAND eldennet-engine lint --knowledge ${PROJECT_SOURCE_DIR}/content/eldenring
+        --states ${PROJECT_SOURCE_DIR}/tests/scenarios/talk/flagstates)
     # Each stage of a character's, early and late in a journey, read as the game reads it: a line that a step without a
     # number keeps shut there, though the fixture states show it nowhere (MEM §6.6; Lore's B59).
     add_test(NAME en_tools_stages_as_the_game

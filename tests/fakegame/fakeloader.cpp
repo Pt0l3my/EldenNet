@@ -5,22 +5,26 @@
 //
 //   fakeloader --exe <the game> [--hold <ms>] [--report <file>] [-- <the game's arguments, as they stand>]
 //   fakeloader --idle <ms>        (does nothing for a while: a program of any name that merely runs)
-//   fakeloader --run <program> --window <class> --press <keys> [-- <the program's arguments, as they stand>]
+//   fakeloader --run <program> --window <class> --press <keys> [--file <path>] [-- <the program's arguments>]
 //                                 (a player at the keyboard, for the launcher's window: it starts the program, waits
 //                                 for its window, presses the keys in it, and ends with the program's own exit code.
 //                                 Keys: up down left right tab space enter escape, shut for the window's cross, new for
 //                                 a window that comes back after the first went, next for the window of another program
 //                                 that takes the first one's place, and a number for so many ms of patience, with
-//                                 commas between)
+//                                 commas between. drop drags --file with the mouse over the window's lower half, holds
+//                                 it there for two seconds and lets it go; carry takes it away again)
 //
 // Its one line of a start, in the file and on standard output, and one for each key pressed:
 //   FAKELOADER started ok=<0|1> error=<n> held_ms=<n> threads=<most seen> libraries=<0|1>
 //   FAKELOADER pressed key=<word> ok=<0|1>
+//   FAKELOADER dragged end=<drop|away|other> taken=<0|1> offered=<how often the window said it takes the file>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <ole2.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <tlhelp32.h>
 
 #include <algorithm>
@@ -85,8 +89,68 @@ HWND next_window(const std::wstring& cls, HWND old) {
   return nullptr;
 }
 
+// The mouse's button held down for `ms` and let go then, or the drag given up, whatever the real button does.
+class Hand final : public IDropSource {
+ public:
+  Hand(DWORD ms, bool let_go) : until_(GetTickCount64() + ms), let_go_(let_go) {}
+  int offered = 0;
+
+  HRESULT STDMETHODCALLTYPE QueryInterface(REFIID id, void** out) noexcept override {
+    const bool ours = IsEqualIID(id, IID_IUnknown) || IsEqualIID(id, IID_IDropSource);
+    *out = ours ? static_cast<IDropSource*>(this) : nullptr;
+    return ours ? S_OK : E_NOINTERFACE;
+  }
+  ULONG STDMETHODCALLTYPE AddRef() noexcept override { return 2; }  // it lives on drag()'s stack
+  ULONG STDMETHODCALLTYPE Release() noexcept override { return 1; }
+  HRESULT STDMETHODCALLTYPE QueryContinueDrag(BOOL, DWORD) noexcept override {
+    if (GetTickCount64() < until_) return S_OK;
+    return let_go_ ? DRAGDROP_S_DROP : DRAGDROP_S_CANCEL;
+  }
+  HRESULT STDMETHODCALLTYPE GiveFeedback(DWORD effect) noexcept override {
+    offered += (effect & DROPEFFECT_COPY) != 0 ? 1 : 0;
+    return DRAGDROP_S_USEDEFAULTCURSORS;
+  }
+
+ private:
+  ULONGLONG until_;
+  bool let_go_;
+};
+
+// `file` dragged over the window's lower half with the mouse, as the desktop does it.
+bool drag(const std::wstring& file, HWND window, bool let_go) {
+  if (FAILED(OleInitialize(nullptr))) return false;
+  IDataObject* data = nullptr;
+  PIDLIST_ABSOLUTE item = nullptr;
+  IShellFolder* folder = nullptr;
+  PCUITEMID_CHILD child = nullptr;
+  if (SUCCEEDED(SHParseDisplayName(file.c_str(), nullptr, &item, 0, nullptr)) &&
+      SUCCEEDED(SHBindToParent(item, IID_IShellFolder, reinterpret_cast<void**>(&folder), &child))) {
+    folder->GetUIObjectOf(nullptr, 1, &child, IID_IDataObject, nullptr, reinterpret_cast<void**>(&data));
+  }
+  bool taken = false;
+  if (data != nullptr) {
+    RECT r{};
+    GetWindowRect(window, &r);
+    SetCursorPos((r.left + r.right) / 2, r.top + (r.bottom - r.top) * 7 / 10);
+    Hand hand(2000, let_go);
+    DWORD effect = DROPEFFECT_NONE;
+    const HRESULT end = DoDragDrop(data, &hand, DROPEFFECT_COPY, &effect);
+    taken = end == DRAGDROP_S_DROP && effect == DROPEFFECT_COPY;
+    std::printf("FAKELOADER dragged end=%s taken=%d offered=%d\n",
+                end == DRAGDROP_S_DROP     ? "drop"
+                : end == DRAGDROP_S_CANCEL ? "away"
+                                           : "other",
+                taken ? 1 : 0, hand.offered);
+    data->Release();
+  }
+  if (folder != nullptr) folder->Release();
+  if (item != nullptr) CoTaskMemFree(item);
+  OleUninitialize();
+  return data != nullptr;
+}
+
 // The words of `keys` one after the other, each in the window as it stands then.
-void press(const std::wstring& keys, const std::wstring& cls, HANDLE program) {
+void press(const std::wstring& keys, const std::wstring& cls, HANDLE program, const std::wstring& file) {
   HWND window = window_of(cls, program, nullptr);
   bool another = false;  // the keys go to a program of its own now, whose end isn't ours to wait for
   for (std::size_t at = 0; at < keys.size();) {
@@ -111,6 +175,8 @@ void press(const std::wstring& keys, const std::wstring& cls, HANDLE program) {
       another = true;
     } else if (word == L"shut") {
       ok = PostMessageW(window, WM_CLOSE, 0, 0);
+    } else if (word == L"drop" || word == L"carry") {
+      ok = drag(file, window, word == L"drop");
     } else if (const unsigned key = key_of(word); key != 0) {
       ok = PostMessageW(window, WM_KEYDOWN, key, 1) && PostMessageW(window, WM_KEYUP, key, 0xC0000001);
     }
@@ -151,7 +217,8 @@ void come_in_front(const std::wstring& when, const std::wstring& cls, HANDLE pro
 }
 
 // Runs the program with the arguments after " -- ", which go on as they stand.
-int run(const std::wstring& program, const std::wstring& cls, const std::wstring& keys, const std::wstring& front) {
+int run(const std::wstring& program, const std::wstring& cls, const std::wstring& keys, const std::wstring& front,
+        const std::wstring& file) {
   std::wstring line = L"\"" + program + L"\"";
   const std::wstring all = GetCommandLineW();
   if (const auto at = all.find(L" -- "); at != std::wstring::npos) line += all.substr(at + 3);
@@ -164,7 +231,7 @@ int run(const std::wstring& program, const std::wstring& cls, const std::wstring
   PROCESS_INFORMATION pi{};
   if (!CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &si, &pi)) return 3;
   if (front.empty()) {
-    press(keys, cls, pi.hProcess);
+    press(keys, cls, pi.hProcess, file);
   } else {
     come_in_front(front, cls, pi.hProcess);
   }
@@ -188,6 +255,7 @@ int main() {
   std::wstring window;
   std::wstring keys;
   std::wstring front;
+  std::wstring file;
   DWORD hold = 0;
   DWORD idle = 0;
   for (int i = 1; i + 1 < count; i += 2) {
@@ -199,6 +267,7 @@ int main() {
     if (key == L"--window") window = args[i + 1];
     if (key == L"--press") keys = args[i + 1];
     if (key == L"--front") front = args[i + 1];
+    if (key == L"--file") file = args[i + 1];
     if (key == L"--hold") hold = static_cast<DWORD>(std::wcstoul(args[i + 1], nullptr, 10));
     if (key == L"--idle") idle = static_cast<DWORD>(std::wcstoul(args[i + 1], nullptr, 10));
   }
@@ -207,7 +276,7 @@ int main() {
     Sleep(idle);
     return 0;
   }
-  if (!program.empty()) return run(program, window, keys, front);
+  if (!program.empty()) return run(program, window, keys, front, file);
   if (exe.empty()) return 2;
 
   std::wstring line = L"\"" + exe + L"\"";

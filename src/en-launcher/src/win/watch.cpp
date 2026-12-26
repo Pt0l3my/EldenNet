@@ -488,12 +488,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     const std::uint32_t side = s.plan.limits().side;
     // The launcher's own panel lies over the game's window: the system is asked to leave it out of copies of the
     // screen, for as long as a picture takes. Where it will not, the panel covers the game's window like any other.
-    if (panel.is_open() && panel.window() != s.panel_asked) {
+    if (panel.window() != nullptr && panel.window() != s.panel_asked) {
       s.panel_asked = panel.window();
       s.panel_out = OutOfPictures(s.panel_asked).window();
       say("shots panel_out=%d", s.panel_out != nullptr ? 1 : 0);
     }
-    if (!panel.is_open()) s.panel_asked = s.panel_out = nullptr;
+    if (panel.window() == nullptr) s.panel_asked = s.panel_out = nullptr;
     const w::Moment m = w::last_moment(b);
     const w::Look look = w::last_look(b);
     const bool stale = unlooked(s, look, now);
@@ -633,7 +633,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       (void)picture(*shots, game, w::kMomentNote, notes->open.ms, now, w::last_look(b));
       shots_tell();
     }
-    const bool made = notes->box.open(panel.window(), game, note_heading(notes->open.about, wrong));
+    const RECT beside = panel.place();
+    const bool made = notes->box.open(panel.is_open() ? &beside : nullptr, game, note_heading(notes->open.about, wrong));
     const bool front = made && notes->box.to_front();
     say("note open=%d front=%d step=%zu about=%zu", made ? 1 : 0, front ? 1 : 0, notes->open.during,
         notes->open.about);
@@ -915,8 +916,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         panel.rest(!window);
         if (panel.is_open() && in_game != !window) {
           in_game = !window;
-          say("panel in_game=%d minimised=%d given_up=%d", window ? 0 : 1, seen.minimised ? 1 : 0,
-              steps_place.given_up() ? 1 : 0);
+          say("panel in_game=%d minimised=%d given_up=%d windows=%d", window ? 0 : 1, seen.minimised ? 1 : 0,
+              steps_place.given_up() ? 1 : 0, TaskPanel::count());
         }
       }
       if (panel.is_open() && !panel.resting() && now - stands_at >= 1000) {

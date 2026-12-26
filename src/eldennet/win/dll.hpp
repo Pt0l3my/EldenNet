@@ -430,7 +430,7 @@ void voice_core_gone(Shell& s) noexcept;
 // T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
 [[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core,
                                                      const en::proto::WorldSnapshot* latest, std::uint64_t now) noexcept;
-void voice_try(Shell& s, std::string_view as) noexcept;  // T6: Try it, as a character or (empty) as nobody
+void voice_try(Shell& s, const en::overlay::VoiceTry& what) noexcept;  // T6: Try it, and Say it
 [[nodiscard]] const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept;  // T6: that page's
 // T6: Voice › Voice samples: what it shows, and what the player asked for there.
 [[nodiscard]] const en::overlay::SampleFacts* voice_samples(Shell& s) noexcept;
