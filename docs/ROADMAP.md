@@ -4004,6 +4004,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (proposal 0018 §8), and the wording's first run on the owner's models is read (WHY§1921). Next: Quarry's reader far
     enough to reach a line, then a package that only logs what would have been ready in time.
     Later the same day (WHY§1922): a third wording was run beside it and is no better. The shipped one stays.
+    Later (2026-12-26, engine @HEAD@, WHY§1927): the log holds what the game said against the lines that had been
+    named, where a script stays and what it asks there, and why nothing was named. The next package with it shows by
+    the first talk whether the reading is right.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5433,6 +5436,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     into block 1, after one more short run.
     Later (2026-12-26, WHY§1925): the gaps are closed and the short run is read: none of 480 ordinary questions goes
     unanswered. The sentence goes in after prealpha.12.
+    Later the same day (engine @HEAD@, WHY§1925, WHY§1928): it is in. The two who speak in few and broken words were
+    asked again with words of their own for not knowing: Albus is better for it, and Gurranq growls as before.
+    And the memory that rose by some 2 MB an hour in the long play is not EldenNet's: counted block by block, its own
+    stays the same.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
@@ -5448,6 +5455,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     memory (the owner, the same evening); with that the move of the old files and the locking of the keys are dropped.
     Later (2026-12-26): 0.1.0-prealpha.12 is the first package of this form. Left: the old way, by which the launcher
     puts GraceUI into the game's folder, is taken out once nobody starts an older package any more.
+    Later the same day (engine @HEAD@, WHY§1926): where the game sends the launcher's start away, Steam's own start of it
+    is looked for over eight seconds before the file's way is tried.
 
 ## S16 v1.0 [planned]
 

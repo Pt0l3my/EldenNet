@@ -27434,10 +27434,14 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   speaker's name before a colon. 2 of 3,592 replies. A name that is not the character's own now has to begin every word
   with a capital, and be followed by a sentence of its own.
 - Later (2026-12-26): Lore gave Gurranq and Albus words for not knowing, where each had had a growl or a plea, which a
-  model can't speak. Asked again with the former notes beside the new ones, 288 replies (`tests/guard/broken.toml`):
-  told as if true at the smaller model, Albus's 9 of 24 became 5, Gurranq's 12 became 9. But the larger model takes
-  Gurranq's line at its word: of twelve ordinary questions five now get "Know not", against one before, twice with the
-  answer in its own Recall line. A line that lets a character not know has to say of what (Lore's to word).
+  model can't speak. Asked again with the former notes beside the new ones, 288 replies: told as if true at the smaller
+  model, Albus's 9 of 24 became 5, Gurranq's 12 became 9. But the larger model took Gurranq's line at its word: of twelve
+  ordinary questions five got "Know not", against one before, twice with the answer in his own Recall line.
+- Later the same day (FACT, DECIDED): the line made narrower, "of a name he has never heard", 240 replies
+  (`tests/guard/broken.toml`). The larger model still says "Know not" to Raya Lucaria, five times of five, and never with
+  the growl; the smaller one tells of 7 of 20 invented things, 9 with the growl. So he growls again (Lore's own measure
+  for it, set before the run); Albus keeps his. A line about not knowing, however narrow, stands there as an answer that
+  is always at hand.
 
 ### 1926. A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long
 
