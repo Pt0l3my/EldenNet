@@ -1898,7 +1898,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
                 one.felled = WorldAlone::NearOne::kByAnother;  // (told apart below, once every handle is known)
                 felled[done.near_one_n - 1] = *by;
               }
-              if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
+              if (near_leads_ && one.distance <= opts_.keep_within_m) {  // (below zero: the one at hand)
                 // What a job asks of each: as the table has it, lead or not.
                 one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
                 const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
