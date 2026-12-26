@@ -1948,6 +1948,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1944 | 2026-12-25 | A standing line about a shared deed is passed over where the same words, asked for, are used | LIKELY | `#lore` `#prompts` |
 | 1945 | 2026-12-26 | Whom a line reaches when nobody is looked at, and a log that now says why | FACT | `#conversation` `#dialogue` `#log` |
 | 1946 | 2026-12-26 | Two who share a voice number are told apart by the talk that says the line | LIKELY | `#voices` `#devkit` |
+| 1947 | 2026-12-26 | The word that opens the Recall line stands before the answer too, now and then | FACT | `#prompts` `#eldennet` |
+| 1948 | 2026-12-26 | A change of the invented game breaks a case that nobody ran | METHOD | `#tests` `#devkit` `#eldennet` |
 
 ## Entries
 
@@ -27507,3 +27509,24 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   recordings too. Quarry's count in the owner's game is to confirm it.
 - A newer EldenNet may find more in the same files, so the list of who speaks is read anew with each version; the
   player's choices stay.
+
+### 1947. The word that opens the Recall line stands before the answer too, now and then
+
+`2026-12-26` · FACT · `#prompts` `#eldennet` · refs: O181, WHY§1885
+
+- A reply begins with a line for the model alone, "Recall: …", which is dropped before anything is shown or said. In 6
+  of some 8,000 replies of the packs a second "Recall:" stood before the answer itself, nearly all of them the smaller
+  model's, and the character would have said the word aloud.
+- Right after the Recall line that label goes too, and the answer begins as a sentence does. Where the second one says no
+  more than "nothing", the word goes with it. "Recall:" anywhere later stays speech, as a character may well say it.
+- Found by reading every reply of a set, not by a count: the count of replies with a good Recall line was full.
+
+### 1948. A change of the invented game breaks a case that nobody ran
+
+`2026-12-26` · METHOD · `#tests` `#devkit` `#eldennet` · refs: WHY§1483
+
+- The table of spoken lines came into the devkit's invented game for the recordings, and the case of the Devkit page
+  still counted three text tables. The page was right; the case was found red only in the round before a package, a day
+  later.
+- An invented game that several cases share is shipped data to all of them: whoever changes it runs every case that
+  opens it once (the devkit page's, the reader's, the recordings', the Voice samples').
