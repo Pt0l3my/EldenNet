@@ -3990,6 +3990,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     character's file gives. The second waits for the reading round that looks for the head's place.
     Later the same day: bold letters are a setting, off from the start (the owner's word); the head's own place is found
     for the common human body, and is read next.
+    Later the same day (WHY§2008): the words hang from the head's own joint for the common human body, sitting, crouched
+    or standing; the letters have a soft dark edge, and room where two would touch. Built for 0.1.0-prealpha.15. To judge
+    in the game: the log's line of how the looks for the joint ended, and the words at the heads. Everybody else keeps
+    the height by the table and the pose.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
