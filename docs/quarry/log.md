@@ -2477,7 +2477,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - `alexander`'s talk there sets 1051369265, 1051369266 and 1051369267; 1051369266 brings 3669. `blaidd`'s LIKELY sets 1052389305, or 1052389306 and 1052389307.
 - **`blaidd` by the river, 3610:** 12029155 is his first talk there, 12029156 LIKELY its repeat, and **12029157 says that he was told of the festival.** Before it his talk asks 1034509330 (`seluvis`), 1034499224 (`iji`) and 1044369223 (`sellen`): LIKELY one who told the Tarnished of the stars.
   - With 12029157 and 9410 the next load brings 3611, and with 9411 then 3612. 1051362739, on the castle's own map, does the same, LIKELY for the player who passed him by.
-- *Later (2026-12-26, seen in play by Lodestar, round 53, one character):* the fight's mark, 1052382805, stands while the bar is up, and the sign flags are right for all six who were called: FACT. 1051362739 does the work of 12029157, as
+- *Later (2026-12-26, seen in play by Lodestar, round 53, one character):* the fight's mark, 1052382805, stands while the bar is up, past the player's death and until the load that follows (seen twice), and the sign flags are right for all six who were called: FACT. 1051362739 does the work of 12029157, as
   reckoned. 1051369359 comes at the end of the festival's opening film, for which 3618 stands; 1052389200 and 1052389250 come with the load before the fight.
   - 1252382190 + the helper says "called": it stands while he fights and some 40 s after his fall, until the sign is back. 1252382180 + the helper isn't "fallen": for two it stood for the six seconds between the sign and the arrival,
     for `patches` as he went home. 1252382895 came six seconds before `jerren`'s 1252382890; nothing I have read asks it. `en-0118` asks for all of them, with the next run that is needed anyway.
@@ -2763,6 +2763,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **A turn is a new view of the model that the reader still has.** Only tiles are asked for. A press is counted from what the player will see next (asked for, being read, or shown, in this order), or a quick second
   press is lost and a turn during a long read goes back to the last number.
 - **The invented game is shared:** by the reader's own test, and by four cases in the stand-in game (the recordings, the voice samples, the reader as the DLL runs it, the page). My version 5 (f0cddbdf5) changed it and ran the
-  reader's own test alone; the page's case failed later, in the whole suites of another branch. Whoever changes it runs all that open it.
+  reader's own test alone; the page's case failed later, in the whole suites of another branch. Whoever changes it runs all that open it. Three of the four need GraceUI, so here
+  only two could run; whoever has it runs the rest.
 - **A command is scarce.** GraceUI takes 24 sensitive ones from a space, and the closed game's pages have 23 now. The build refuses a twenty-fifth, but not the last free one.
 - **Known people are not in this viewer (LIKELY).** Many share one body and get their armour from other files. A picture of a person for a journey's step (S17.3.i) would need the armour put on first.
