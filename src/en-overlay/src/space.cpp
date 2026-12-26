@@ -2600,7 +2600,8 @@ namespace {
 constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
 }
 
-std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply) {
+std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply,
+                           std::vector<std::uint8_t>* file) {
   json f = json::parse(cmd_frame, nullptr, false);
   const json id = !f.is_discarded() && f.is_object() && f.contains("id") ? f["id"] : json(0);
   const auto named = !f.is_discarded() && f.is_object() ? f.find("name") : f.end();
@@ -2626,7 +2627,22 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         notes_.back().result = "busy";
         return answer(id, "busy", "The folder is still being opened.");
       }
-      folder_ = opening_which_ = name == kLogsOpen ? Folder::Logs : Folder::Voices;
+      FolderAsk ask{name == kLogsOpen ? Folder::Logs : Folder::Voices, {}};
+      if (const auto as = args.is_object() ? args.find("id") : args.end();
+          ask.which == Folder::Voices && args.is_object() && as != args.end()) {
+        if (!as->is_string() || as->get_ref<const std::string&>().empty()) {
+          notes_.back().result = "invalid_value";
+          return answer(id, "invalid_value", "");
+        }
+        ask.person = as->get<std::string>();
+        // Whom the page lists alone: so an id is always one of ours, and never a path.
+        if (facts.samples == nullptr || !sample_ours(*facts.samples, ask.person)) {
+          notes_.back().result = "not_now";
+          return answer(id, "not_now",
+                        facts.samples == nullptr ? "EldenNet is still starting." : "EldenNet doesn't speak for them.");
+        }
+      }
+      folder_ = opening_which_ = std::move(ask);
       opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
@@ -2664,7 +2680,8 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
-    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain) {
+    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain ||
+        name == kFilePart || name == kFileWords || name == kFileRemove) {
       const auto refuse = [&](const char* code, const std::string& words) {
         notes_.back().result = code;
         return answer(id, code, words);
@@ -2675,11 +2692,23 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                                                                              : std::string();
       SampleRequest r;
       using What = SampleRequest::What;
-      if (name == kSampleHear || name == kSampleUse) {
+      if (name == kSampleHear || name == kSampleUse || name == kFilePart || name == kFileRemove) {
         const auto read = read_sample_id(which);
-        if (!read) return refuse("invalid_value", "");
+        const bool of_file = name == kFilePart || name == kFileRemove, like = read && read->what == What::Like;
+        if (!read || (of_file && read->file == 0) || (like && name != kSampleUse)) return refuse("invalid_value", "");
         r = *read;
-        r.what = name == kSampleHear ? What::Hear : What::Use;
+        if (!like) {
+          r.what = name == kSampleHear ? What::Hear
+                   : name == kSampleUse ? What::Use
+                   : name == kFilePart  ? What::Part
+                                        : What::Remove;
+        }
+      } else if (name == kFileWords) {
+        const auto words = args.is_object() ? args.find("words") : args.end();
+        if (!args.is_object() || words == args.end() || !words->is_string()) return refuse("invalid_value", "");
+        r.what = What::Words;
+        r.person = which;
+        r.text = words->get<std::string>();
       } else {
         r.what = name == kSampleBack ? What::Back : What::Again;
         if (r.what == What::Back) r.person = which;
@@ -2688,6 +2717,25 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       sample_requests_.push_back(std::move(r));
       notes_.back().result = "ok";
       return answer(id, "", "");
+    }
+    if (name == kFileAdd) {
+      const auto refuse = [&](const char* code, const std::string& words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      if (facts.samples == nullptr) return refuse("not_now", "EldenNet is still starting.");
+      const auto whose = args.is_object() ? args.find("id") : args.end();
+      if (!args.is_object() || whose == args.end() || !whose->is_string()) return refuse("invalid_value", "");
+      if (file == nullptr || file->empty()) return refuse("invalid_value", "The file is empty.");
+      if (adding_) return refuse("busy", "Another file is still being read.");
+      AddedFile given;
+      given.person = whose->get<std::string>();
+      if (const std::string why = file_refusal(*facts.samples, given.person); !why.empty()) return refuse("not_now", why);
+      given.bytes = std::move(*file);
+      adding_ = Adding{reply, id.is_number_unsigned() ? id : json(0), given.person == kVoiceYou};
+      voice_file_ = std::move(given);
+      notes_.back().result = "ok";
+      return {};
     }
     if (name == kLogsPack) {
       if (logs_packing_) {
@@ -3356,18 +3404,35 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
 
 void Space::folder_opened(bool ok) {
   if (!opening_) return;
-  const bool logs = opening_which_ == Folder::Logs;
+  const bool logs = opening_which_.which == Folder::Logs;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", opening_->second}};
   if (ok) {
     r["ok"] = true;
     r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
-                       : "Opened on this PC. A recording put there is heard from the next answer on.";
+                  : opening_which_.person.empty()
+                      ? "Opened on this PC. A recording put there is heard from the next answer on."
+                      : "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open.";
   } else {
     r["error"] = "internal";
-    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + ".";
+    const std::string whose = opening_which_.person.empty() ? "" : "\\custom\\" + opening_which_.person;
+    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + whose + ".";
   }
   answers_.emplace_back(opening_->first, text_of(r));
   opening_.reset();
+}
+
+void Space::voice_file_ended(const FileEnded& how) {
+  if (!adding_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", adding_->id}};
+  if (how.end == FileEnd::InUse || how.end == FileEnd::NotKept) {
+    r["ok"] = true;
+  } else {
+    const bool ours = how.end == FileEnd::NoReader || how.end == FileEnd::Stopped;
+    r["error"] = ours ? "internal" : how.end == FileEnd::Full ? "not_now" : "invalid_value";
+  }
+  r["detail"] = file_end_words(how, adding_->you);
+  answers_.emplace_back(adding_->reply, text_of(r));
+  adding_.reset();
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,

@@ -22,7 +22,8 @@ void Voices::tell_voiced() {
   if (!cast_.on || cast_.server.base.empty() || resting()) return;
   const bool all = cast_.everyone || !cast_.everyone_voice.empty();
   for (const std::string& p : cast_.people) {
-    if (all || cast_.samples.contains(p)) now_.voiced.push_back(p);
+    // The player has the voice they chose for themself (O277), and none that is anybody's.
+    if ((all && p != proto::kPlayerVoice) || cast_.samples.contains(p)) now_.voiced.push_back(p);
   }
 }
 

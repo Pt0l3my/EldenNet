@@ -20,6 +20,7 @@
 #include "en/shell/report.hpp"
 #include "en/voice/recordings.hpp"
 #include "en/voice/voices.hpp"
+#include "own_voices.hpp"
 #include "samples.hpp"
 
 namespace eldennet {
@@ -81,9 +82,12 @@ void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
   const en::core::Directory& d = core.directory();
   std::vector<ev::SamplePerson> known;
   for (std::size_t i = 0; i < d.size(); ++i) {
+    const en::core::PersonaRow* const row = d.pack().row(d.persona(i).id);
+    // The self-test's own person: nobody meets them in the game, but the tests' realm does.
+    if (row != nullptr && row->test_only && d.index().realm() != en::core::Realm::Eval) continue;
     v.people.push_back({d.persona(i).id, d.persona(i).display_name_fallback});
     ev::SamplePerson p{d.persona(i).id, core.shown_name(i), {}, 0};
-    if (const en::core::PersonaRow* row = d.pack().row(p.id)) {
+    if (row != nullptr) {
       p.talk_code = row->talk_code.value_or(0);
       p.own = row->own;
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
@@ -104,7 +108,8 @@ ev::Voices& voices_of(const Shell& s, VoiceRun& v) {
   return *v.voices;
 }
 
-// Who speaks from what: the player's recordings first, then those out of their game.
+// Who speaks from what: the files the player gave them on Voice samples and whose voice they chose for them, then the
+// recordings named after them, then those out of the player's game.
 void take_samples(VoiceRun& v) {
   const std::span<const ev::Recording> files = v.read ? std::span<const ev::Recording>(v.read->files)
                                                       : std::span<const ev::Recording>();
@@ -114,6 +119,7 @@ void take_samples(VoiceRun& v) {
     if (!whose.empty() && whose != ev::kEveryone) v.own_files.push_back(whose);
   }
   v.facts.own = v.given.samples.size();
+  own_voices().put_into(v.given.samples);
 }
 
 SamplesWanted samples_wanted(const VoiceRun& v) {
@@ -163,6 +169,7 @@ void give(Shell& s, VoiceRun& v) {
   cast.everyone = v.given.everyone;
   cast.everyone_voice = v.settings.everyone;
   for (const ev::Person& p : v.people) cast.people.push_back(p.id);
+  cast.people.emplace_back(ev::kPlayerVoice);
   if (v.read) cast.names = v.read->names;
   v.voices->use(std::move(cast));
   v.tell = true;
@@ -368,14 +375,17 @@ const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core, const en:
           v.changed = true;
         }
         people_of(v, s, core);
-        const bool others = samples_tick(s, core, samples_wanted(v), now);
+        const bool own = own_tick(s);
+        const bool others = samples_tick(s, core, samples_wanted(v), now) || own;
         if (std::exchange(v.changed, false)) {
           give(s, v);
         } else if (others) {
           take_samples(v);
           if (v.voices) v.voices->learn(v.given.samples);
         }
-        if (std::optional<ev::Sound> sound = samples_heard()) {
+        std::optional<ev::Sound> sound = samples_heard();
+        if (!sound) sound = own_voices().take_heard();
+        if (sound) {
           const bool first = !v.voices;
           (void)voices_of(s, v);
           if (first) give(s, v);
@@ -427,6 +437,8 @@ void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     run_of(s).samples_page = space.samples_shown();
     samples_asked(space);
+    own_asked(s, space);
+    put_in_asked(s, space);
   });
 }
 

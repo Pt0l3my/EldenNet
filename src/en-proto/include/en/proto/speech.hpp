@@ -4,6 +4,7 @@
 // a log, a recording or a report.
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/proto/snapshot.hpp"
@@ -11,6 +12,9 @@
 namespace en::proto {
 
 using SpeechId = std::uint64_t;
+
+// The Tarnished among the voices (O277): in `voiced` once the player has chosen a voice for themself.
+inline constexpr std::string_view kPlayerVoice = "you";
 
 struct SpeechOrder {
   enum class What : std::uint8_t {

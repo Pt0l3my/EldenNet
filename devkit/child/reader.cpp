@@ -11,6 +11,7 @@
 #include "en/dk/characters.hpp"
 #include "en/dk/map_area.hpp"
 #include "en/dk/model.hpp"
+#include "en/dk/own_words.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/talk_leads.hpp"
@@ -18,6 +19,8 @@
 #include "en/dk/tile_mask.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
+#include "shipped_texts.hpp"
+#include "told.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -43,21 +46,6 @@ constexpr Limits large_limits() noexcept {
   return out;
 }
 
-Outcome word(FaultKind kind) noexcept {
-  switch (kind) {
-    case FaultKind::NotFound: return Outcome::NotFound;
-    case FaultKind::Busy: return Outcome::Busy;
-    case FaultKind::Io: return Outcome::Io;
-    case FaultKind::Malformed: return Outcome::Malformed;
-    case FaultKind::Damaged: return Outcome::Damaged;
-    case FaultKind::TooLarge: return Outcome::TooLarge;
-    case FaultKind::Unsupported: return Outcome::Unsupported;
-    case FaultKind::NoKey: return Outcome::NoKey;
-    case FaultKind::NoOodle: return Outcome::NoOodle;
-    case FaultKind::Stopped: return Outcome::Stopped;
-  }
-  return Outcome::Failed;
-}
 std::uint32_t millimetres(float low, float high) noexcept {
   return static_cast<std::uint32_t>(std::min((double{high} - double{low}) * 1'000 + 0.5, double{messages::kMostLength}));
 }
@@ -103,17 +91,6 @@ std::string shown(std::string name) {
 
 bool is_spoken(std::int32_t table) noexcept {
   return std::find(kSpokenTables.begin(), kSpokenTables.end(), table) != kSpokenTables.end();
-}
-
-// Each sample a signed number of 16 bits, low byte first.
-std::string bytes_of(std::span<const std::int16_t> samples) {
-  std::string out;
-  out.reserve(samples.size() * 2);
-  for (const std::int16_t sample : samples) {
-    const auto n = static_cast<std::uint16_t>(sample);
-    out += static_cast<char>(n & 0xff), out += static_cast<char>(n >> 8);
-  }
-  return out;
 }
 
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
@@ -597,7 +574,10 @@ Reader::Read<VoicePeople*> Reader::people() {
   if (!talks_->people) {
     const auto known = named_banks();
     if (!known) return Unexpected{known.error()};
-    auto found = VoicePeople::open(game_.install, **known, *talks_->spoken);
+    std::vector<std::int32_t> numbers = *talks_->spoken;
+    const auto more = numbered_voices(named(), [&](std::int32_t voice) { return (*known)->played(voice).has_value(); });
+    numbers.insert(numbers.end(), more.begin(), more.end());
+    auto found = VoicePeople::open(game_.install, **known, std::move(numbers));
     if (!found) return no(found.error());
     const std::vector<std::int32_t> voices = found->voices();
     const TalkingBodies all = talking_bodies(files());
@@ -654,7 +634,8 @@ messages::Answer Reader::reply(const messages::Says& question) {
     const std::size_t more = words.size() + rows.size() * 4;
     if (bytes + more > messages::kMostAnswered) break;
     bytes += more;
-    out.sayings.push_back({s.voice, s.which, s.millis, s.sure, std::move(words), std::move(rows)});
+    const bool sure = s.sure && !words.empty();  // a voice whose text has another number has no words here
+    out.sayings.push_back({s.voice, s.which, s.millis, sure, std::move(words), std::move(rows)});
   }
   return out;
 }
@@ -674,9 +655,47 @@ messages::Answer Reader::reply(const messages::Sound& question) {
     return messages::Fault{question.id, Outcome::TooLarge};
   }
   out.rate = sound->rate, out.total = static_cast<std::uint32_t>(sound->samples.size());
-  const std::span<const std::int16_t> all(sound->samples);
-  const std::size_t from = std::min<std::size_t>(question.from, all.size());
-  out.sound = bytes_of(all.subspan(from, std::min<std::size_t>(all.size() - from, messages::kMostSamplesAtOnce)));
+  out.sound = some_of(sound->samples, question.from);
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Words& question) {
+  using Kind = messages::WordsFound::Kind;
+  static_assert(kWordsOnEnd == messages::kLeastAlike);
+  const auto begin = std::chrono::steady_clock::now();
+  const auto ours = shipped_texts();
+  OwnWords own;
+  for (const ShippedText& t : ours) own.add(t.text);
+  messages::WordsFound out;
+  out.id = question.id;
+  out.files = own.files(), out.words = static_cast<std::uint32_t>(own.words());
+  for (const TextBinder binder : {TextBinder::Menus, TextBinder::Items}) {
+    const auto read = texts(binder);
+    if (!read) return messages::Fault{question.id, read.error()};
+    if ((*read)->refused != 0) return messages::Fault{question.id, Outcome::Unsupported};
+    for (const Table& t : (*read)->tables) {
+      const std::uint64_t table = (std::uint64_t{static_cast<std::uint32_t>(t.number)} << 33) |
+                                  (std::uint64_t{binder == TextBinder::Menus} << 32);
+      t.table.each([&](std::int32_t number) {
+        const auto text = t.table.text(number);
+        if (!text || text->empty()) return;
+        ++out.texts;
+        own.compare(*text, table | static_cast<std::uint32_t>(number));
+      });
+    }
+  }
+  const std::vector<Stretch> all = own.stretches();
+  for (const bool names : {false, true}) {
+    for (const Stretch& s : all) {
+      if (s.name != names) continue;
+      ++(names ? out.names : out.lines);
+      if (out.places.size() == messages::kMostAlike) continue;
+      out.places.push_back({std::string(ours[s.file].name), s.line, s.place, s.words, s.texts,
+                            s.name ? Kind::Name : s.whole ? Kind::Whole : Kind::Part});
+    }
+  }
+  const auto took = std::chrono::steady_clock::now() - begin;
+  out.millis = static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(took).count());
   return out;
 }
 
@@ -685,7 +704,10 @@ messages::Answer Reader::answer(const messages::Question& question) {
   try {
     return std::visit(
         [&](const auto& q) -> messages::Answer {
-          if constexpr (std::is_same_v<std::decay_t<decltype(q)>, messages::Open>) return failed;
+          using Q = std::decay_t<decltype(q)>;
+          constexpr bool others = std::is_same_v<Q, messages::Open> || std::is_same_v<Q, messages::NoGame> ||
+                                  std::is_same_v<Q, messages::File> || std::is_same_v<Q, messages::FileSound>;
+          if constexpr (others) return failed;
           else return reply(q);
         },
         question);

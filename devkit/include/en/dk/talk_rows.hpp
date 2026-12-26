@@ -33,5 +33,9 @@ using LineOfRow = std::function<std::optional<std::array<std::int32_t, 2>>(std::
                                             const LineOfRow& line);
 // A row's voice LIKELY has ten times the row's number (DataPiler's en-0116: 8,885 of 10,307 rows). `voices` rise.
 [[nodiscard]] std::optional<std::array<std::int32_t, 2>> numbered_line(std::int64_t row, std::span<const std::int32_t> voices);
+// The voices that the scripts' rows lead to by that rule, rising: also those whose text has another number than they, which
+// no text leads to. `there` says whether the banks have a voice of a number; a run of rows ends where they have none.
+[[nodiscard]] std::vector<std::int32_t> numbered_voices(const std::map<std::uint32_t, std::vector<std::int64_t>>& named,
+                                                        const std::function<bool(std::int32_t)>& there);
 
 }  // namespace en::dk

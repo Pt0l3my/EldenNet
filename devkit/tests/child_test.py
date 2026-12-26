@@ -9,6 +9,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import signal
 import struct
@@ -20,6 +21,7 @@ COLOURS = [(i * 2654435761 >> 16) & 0xFFFF for i in range(4096)]  # a tile's 64 
 WORDS = ["Quillonberry", "Westfennel", "Härrow", "Marrow", "agame", "folder", "MapTile", "AEG"]
 PARTS = ("masks", "tiles", "tile", "items", "menus", "placement", "model")
 WIDE = 64
+CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "content", "eldenring")
 
 
 def helpers(name):
@@ -28,6 +30,32 @@ def helpers(name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def shipped():
+    """EldenNet's shipped content: each file's name below its folder, and its text."""
+    out = {}
+    for folder, _, names in os.walk(CONTENT):
+        for name in names:
+            if name.endswith((".toml", ".md", ".j2")) and name != "README.md":
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    out[os.path.relpath(os.path.join(folder, name), CONTENT).replace(os.sep, "/")] = f.read()
+    return out
+
+
+def own_place(texts):
+    """Six words on end that stand in one place of all the content: the file, the line, the word, and the six."""
+    name = "prompts/dialogue/01_world_frame.md"
+    for number, line in enumerate(texts[name].splitlines(), 1):
+        words = line.split()
+        for i in range(1, len(words) - 6):
+            six = [w.strip(".,:;").lower() for w in words[i:i + 6]]
+            if not all(re.fullmatch("[a-z]+", w) for w in [words[j].strip(".,:;").lower() for j in range(i + 7)]):
+                continue
+            ours = re.compile(r"\b" + r"[^a-z0-9]+".join(six) + r"\b", re.I)
+            if sum(len(ours.findall(t)) for t in texts.values()) == 1:
+                return name, number, i + 1, six
+    raise ValueError("no six words of " + name + " stand there alone")
 
 
 def head_of(fields):
@@ -220,7 +248,7 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
              ("M01_L0_03_07_00000000", plain)]
     whole = {"/msg/engus/item.msgbnd.dcx": b"never read, as a newer layer stands beside it",
              "/msg/engus/item_dlc01.msgbnd.dcx": h.binder(
-                 [("A.fmg", bytes(bare)), ("B.fmg", h.text_table(["Marrow"] * 30))]),
+                 [("A.fmg", bytes(bare)), ("B.fmg", h.text_table(["Marrow"] * 29 + [" ".join(own_place(shipped())[3]).capitalize() + "."]))]),
              # The second is the table of what people say: 712000001 to 712000005, and the third of these has no voice.
              "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)),
                                                      ("B.fmg", h.text_table(SPOKEN, 712_000_001))]),
@@ -340,11 +368,13 @@ def main():
     whole, faulty, first, plain, dark = games(
         os.path.abspath(a.work), a.oodle, rest=74 << 20)  # as much as the game's own list takes, unpacked
     # Its voices' numbers are ten times their rows': two people whose talks begin alike and who say two lines each, one of
-    # them with two bodies, and a talk that no body has, which says the fifth line.
+    # them with two bodies, and a talk that no body has, which says the fifth line. Then somebody whose voices' numbers no
+    # text has, so only their script leads to them: two lines, and behind a gap one that no script is known to say.
     voiced = voices_alone(os.path.abspath(a.work), "shared voices", (712_000_000, ["fen", *[""] * 39, "marrow"]),
-                          [(77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010)],
-                          [(1_000, [71_200_004]), (712_000_010, [71_200_000]), (712_100_010, [71_200_002])],
-                          [712_000_000 + n for n in range(0, 50, 10)])
+                          [(77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010), (80, 61, 2_000)],
+                          [(1_000, [71_200_004]), (2_000, [2_100_000]), (712_000_010, [71_200_000]),
+                           (712_100_010, [71_200_002])],
+                          [*(712_000_000 + n for n in range(0, 50, 10)), 21_000_000, 21_000_010, 21_000_030])
     # Longer numbers, whose names begin as nobody told the reader. Most of the texts have no words, and the last of those
     # that do has no voice.
     blocks = [1_712_000_000 + n for n in (0, 130, 340, 770, 1_290, 2_050, 3_110, 4_870)]
@@ -362,7 +392,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 9}, path_of(exe))
+        return message({"t": "open", "v": 11}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -400,7 +430,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 9, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 11, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -433,6 +463,20 @@ def main():
          {"t": "tables", "id": 12, "refused": 0, "tables": [[0, 4, 3], [1, 30, 30]]}),
         ({"t": "tables", "id": 13, "binder": "menus"}, {"t": "tables", "id": 13, "refused": 0, "tables": [[0, 4, 4], [1, 5, 5]]}),
     ]
+    content = shipped()
+    place = own_place(content)
+    odd = [name for name in content if not re.fullmatch("[A-Za-z0-9_./-]{1,64}", name)]
+    check("names the messages don't take: %s" % odd, not odd)
+
+    def alike(id_):
+        def look(fields, body):
+            millis, words = fields.pop("millis"), fields.pop("words")
+            # Of the game's: the items' two and thirty, and the menus' three and four, for an empty text is none.
+            return (0 <= millis < 60000 and words > 100_000 and not body and
+                    fields == {"t": "words", "id": id_, "files": len(content), "texts": 2 + 30 + 3 + 4, "lines": 1,
+                               "names": 0, "places": [[*place[:3], 6, 1, "whole"]]})
+        return look
+
     texts = [(0, 100, "text", None, 101, first[0]), (0, 101, "text", 100, 103, ""), (0, 102, "no_text", 101, 103, ""),
              (0, 103, "text", 101, None, first[3]), (0, 104, "no_number", 103, None, ""),
              (0, -2147483648, "no_number", None, 100, ""), (1, 110, "text", 109, 111, "Marrow")]
@@ -441,6 +485,7 @@ def main():
                       ({"t": "text", "id": 20 + i, "has": has, "before": prev, "after": after}, text.encode())))
     asked.append(({"t": "text", "id": 40, "binder": "items", "table": 2, "number": 100},
                   {"t": "fault", "id": 40, "why": "not_found"}))
+    asked.append(({"t": "words", "id": 41}, alike(41)))
 
     wide, small = (tile for _, tile in icon_pictures())
 
@@ -542,7 +587,8 @@ def main():
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
                 ({"t": "says", "id": id_, "total": total, "language": "engus",
-                  "sayings": [[712_000_000 + n, 0, millis, True, len(SPOKEN[n - 1].encode()), 0] for n, millis in said]},
+                  "sayings": [[712_000_000 + n, 0, millis, SPOKEN[n - 1] != "", len(SPOKEN[n - 1].encode()), 0]
+                              for n, millis in said]},
                  b"".join(SPOKEN[n - 1].encode() for n, _ in said)))
 
     def sound(id_, voice_, from_, seconds, whole_):
@@ -561,12 +607,17 @@ def main():
     # Whose line it is, where two people's voices begin alike: by the scripts, also for whoever asks for the lines first.
     whose, spoken = [[40, 41], [40, 41], [50], [50], []], ["fen", "", "", "", "marrow"]
     said = ({"t": "says", "id": 50, "total": 5, "language": "engus",
-             "sayings": [[712_000_000 + 10 * i, 0, 4_000, True, len(spoken[i]), len(rows_)] for i, rows_ in enumerate(whose)]},
+             "sayings": [[712_000_000 + 10 * i, 0, 4_000, spoken[i] != "", len(spoken[i]), len(rows_)]
+                         for i, rows_ in enumerate(whose)]},
             b"".join(struct.pack("<%di" % len(rows_), *rows_) + spoken[i].encode() for i, rows_ in enumerate(whose)))
-    all_ = struct.pack("<IIII", 712, 5, 5, 3 | 3 << 16) + struct.pack("<iiiIII", 40, 41, 50, 1_000, 712_000_010, 712_100_010)
+    all_ = (struct.pack("<IIIIiI", 21, 2, 2, 1 | 1 << 16, 61, 2_000) + struct.pack("<IIII", 712, 5, 5, 3 | 3 << 16) +
+            struct.pack("<iiiIII", 40, 41, 50, 1_000, 712_000_010, 712_100_010))
+    wordless = ({"t": "says", "id": 52, "total": 2, "language": "engus",
+                 "sayings": [[21_000_000, 0, 4_000, False, 0, 1], [21_000_010, 0, 4_000, False, 0, 1]]}, struct.pack("<ii", 61, 61))
     talk("shared voices", opening(voiced) + message({"t": "says", "id": 50, "key": 712, "from": 0, "count": 100}) +
-         message({"t": "speakers", "id": 51}),
-         [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_)], 0)
+         message({"t": "speakers", "id": 51}) + message({"t": "says", "id": 52, "key": 21, "from": 0, "count": 100}),
+         [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_),
+          wordless], 0)
     # Voices with longer numbers: their sound asked for first of all, then whose they are and what they say.
     whole_ = 4 * 48_000
     said = ({"t": "says", "id": 62, "total": 23, "language": "engus",
@@ -578,6 +629,66 @@ def main():
            struct.pack("<IIIIiI", 1_712, 23, 23, 1 | 1 << 16, 41, 401_000_010)), said], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
+    # The player's own sound files (proposal 0022), in pieces: nothing of the game is needed for them.
+    def piece(id_, file, from_=0, to=None, total=None):
+        return message({"t": "file", "id": id_, "total": len(file) if total is None else total, "from": from_}, file[from_:to])
+
+    def came(id_, kind="other", why="ok", rate=0, channels=0, total=0, whole_=True):
+        return {"t": "file", "id": id_, "whole": whole_, "kind": kind, "why": why, "rate": rate, "channels": channels,
+                "total": total, "longer": False}
+
+    def wave(kind, tag, channels, rate, each, data):
+        parts = kind + b"fmt " + struct.pack("<IHHIIHH", 16, tag, channels, rate, rate * each, each, 16) + b"data"
+        return b"RIFF" + struct.pack("<I", len(parts) + 4 + len(data)) + parts + struct.pack("<I", len(data)) + data
+
+    def their_sound(id_, from_=0):
+        return message({"t": "file_sound", "id": id_, "from": from_})
+
+    # A sound that is already at the wished rate comes back as it was, but for its ends.
+    level = 12_000
+    wav = wave(b"WAVE", 1, 1, 24_000, 2, struct.pack("<h", level) * 600_000)
+    pieces = [(k, k + (128 << 10)) for k in range(0, len(wav), 128 << 10)]
+
+    def steady(fields, body, id_, many, total=600_000):
+        got = struct.unpack("<%dh" % (len(body) // 2), body)
+        middle = got[100:-100]
+        return (fields == {"t": "sound", "id": id_, "rate": 24_000, "total": total} and len(got) == many and
+                min(middle) >= level - 1 and max(middle) <= level + 1)
+
+    no_sound = {"t": "sound", "id": 80, "rate": 0, "total": 0}
+    talk("a player's sound", start + their_sound(80) + b"".join(piece(81, wav, *p) for p in pieces) + their_sound(82) +
+         their_sound(83, 480_000) + their_sound(84, 600_000) + piece(85, b"OggS and more") + their_sound(80),
+         [ready, no_sound, *[came(81, whole_=False)] * (len(pieces) - 1), came(81, "wav", "ok", 24_000, 1, 600_000),
+          lambda fields, body: steady(fields, body, 82, 480_000), lambda fields, body: steady(fields, body, 83, 120_000),
+          ({"t": "sound", "id": 84, "rate": 24_000, "total": 600_000}, b""), came(85, why="unsupported"), no_sound], 0)
+    # A piece out of its turn puts the file away; one from the start begins anew.
+    talk("a player's sound in the wrong order", start + piece(1, wav, 0, 100) + piece(2, wav, 200, 300) +
+         piece(3, wav, 100, 200) + piece(4, wav, 0, 100) + piece(5, wav, 100, 200, total=len(wav) - 1) +
+         piece(6, b"fLaC"), [ready, came(1, whole_=False), {"t": "fault", "id": 2, "why": "malformed"},
+                             {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
+                             {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
+    # The same with no game, and nothing of a game to be had.
+    alone = message({"t": "no_game", "v": 11})
+
+    def no_game(fields, body):
+        rest = dict(fields)
+        return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
+                rest == {"t": "ready", "v": 11, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+
+    talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
+         their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
+         [no_game, no_sound, came(81, whole_=False), came(82, "wav", "ok", 24_000, 1, 2_000),
+          lambda fields, body: steady(fields, body, 83, 2_000, 2_000), {"t": "fault", "id": 84, "why": "not_found"},
+          {"t": "fault", "id": 85, "why": "not_found"}, lambda fields, body: steady(fields, body, 86, 1_000, 2_000)], 0)
+    # An XWM of nonsense: whatever Windows' decoder says of it, or that there is none, no sound comes of it here.
+    xwm = wave(b"XWMA", 0x161, 1, 44_100, 100, b"\x5a" * 1_000)
+
+    def refused(fields, body):
+        return fields in [came(1, "xwm", why, 44_100, 1) for why in ("unsupported", "malformed")]
+
+    talk("a player's XWM", start + piece(1, xwm) + message({"t": "check", "id": 2}),
+         [ready, refused, lambda fields, body: fields["t"] == "check"], 0)
+
     not_oodle = "ok" if a.oodle else "no_oodle"
     items = {"t": "tables", "id": 2, "refused": 0, "tables": [[0, 4, 4]]} if a.oodle else {
         "t": "fault", "id": 2, "why": "no_oodle"}
@@ -586,12 +697,12 @@ def main():
          message({"t": "tile", "id": 4, "map": "base", "level": 0, "column": 1, "row": 39}) +
          message({"t": "maps", "id": 5}) + message({"t": "packs", "id": 6, "kind": "icons"}) +
          message({"t": "pack", "id": 7, "kind": "icons", "number": 3}) + message({"t": "models", "id": 8}) +
-         message({"t": "model", "id": 9, "number": 7}),
+         message({"t": "model", "id": 9, "number": 7}) + message({"t": "words", "id": 10}),
          [ready, checked(1, tile="unsupported", items=not_oodle, menus="unsupported", model="not_found"), items,
           {"t": "tables", "id": 3, "refused": 1, "tables": [[0, 4, 4]]}, {"t": "fault", "id": 4, "why": "unsupported"},
           {"t": "maps", "id": 5, "base": 1, "under": 0, "expansion": 0}, {"t": "fault", "id": 6, "why": "not_found"},
           {"t": "fault", "id": 7, "why": "not_found"}, {"t": "models", "id": 8, "models": 0, "first": None},
-          person(9, 7, None, None, has=False)[1]], 0)
+          person(9, 7, None, None, has=False)[1], {"t": "fault", "id": 10, "why": "unsupported"}], 0)
 
     gone = os.path.join(os.path.dirname(whole), "no such.exe")
     talk("no such program", opening(gone), [{"t": "fault", "id": 0, "why": "not_found"}], 1, close=False)
@@ -606,12 +717,12 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 9})),
-            ("not a full path", message({"t": "open", "v": 9}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})),
+            ("no path", message({"t": "open", "v": 11})),
+            ("not a full path", message({"t": "open", "v": 11}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 11}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
-    for what, data in (("opened twice", start), ("an unknown word", message({"t": "keys", "id": 1})),
+    for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),
                        ("a path where none belongs", message({"t": "maps", "id": 1}, b"/map")),
                        ("a field too many", message({"t": "maps", "id": 1, "path": "/map"})),
                        ("two hundred at once", b"".join(message({"t": "check", "id": i + 1}) for i in range(200)))):

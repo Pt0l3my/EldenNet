@@ -554,6 +554,9 @@ TEST_CASE("System One: a refusal, a miss, a late answer or a failure takes one c
       {"a key not offered", typed_reply({{"type", "choice"}, {"choice", "C"}}), Millis(300)},
       {"another question's type", typed_reply({{"type", "noul"}, {"noul", 0.9}}), Millis(300)},
       {"no answer to the question", typed_reply(json::object()), Millis(300)},
+      {"a type that is no word", typed_reply({{"type", 7}, {"choice", "A"}}), Millis(300)},
+      {"a type of nothing", typed_reply({{"type", nullptr}, {"choice", "A"}}), Millis(300)},
+      {"an answer nested too deep", typed_reply(json::parse(std::string(40, '[') + std::string(40, ']'))), Millis(300)},
       {"late", hang(), Millis(1500)},  // the slot's first-token time: nothing streams, so the whole answer is bound
       {"a server error", http_error(502, R"({"error": {"message": "upstream failed"}})"), Millis(50)},
       {"a refused body", http_error(422, R"({"detail": [{"msg": "invented"}]})"), Millis(50)},

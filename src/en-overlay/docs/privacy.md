@@ -67,10 +67,10 @@ the name of a friend, or a street.
 
 ## Crash records
 
-When the game ends badly, the launcher keeps a record: the kind of end, its codes, EldenNet's last status, the names of
-the program files loaded into the game, how long the session lasted and the marks a tester made. A record holds no
-memory dump, no path, no user or account name and no text of yours or the game's. It never leaves this PC, and the
-launcher explains the newest one at its next start.
+When the game ends badly, the launcher keeps a record: the kind of end, its codes, the places in the programs that led
+to it (a program's name and a number), EldenNet's last status, the names of the program files loaded into the game, how
+long the session lasted and the marks a tester made. A record holds no memory dump, no path, no user or account name and
+no text of yours or the game's. It never leaves this PC, and the launcher explains the newest one at its next start.
 
 ## Recordings
 
@@ -120,6 +120,16 @@ its file. Your server may have a copy of its own.
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
 They go to your speech server and nowhere else. Turn it off, and the recordings are deleted.
+
+**Voice files you add** on Voice › Voice samples, for a character or for yourself, are read by a program beside the
+game. What is kept of them, up to a minute of sound each, lies in `voices\custom` under numbers. It is used as the
+recordings above are, and goes nowhere else. **Remove** deletes it. From the page, EldenNet never learns a file's name.
+A file you put into a character's folder by hand keeps its name there: once used it lies in the folder **taken**, and
+stays until you delete it yourself, also after Remove. No log holds its name. Add a voice only if it is yours, or if
+whoever speaks there agreed.
+
+Once you choose a voice for yourself, each line you send in the chat box goes to your speech server too, to be said
+aloud. Without one, only what characters say goes there.
 
 ## Your characters' memories
 

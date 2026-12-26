@@ -1,6 +1,7 @@
 #pragma once
 // Voice › Voice samples' invented facts for the fixture states (tests/pages/<state>/topics.json): not read yet at the
-// title, everyone's in the world with one person's open, and none to be had in the others. Every word is ours.
+// title; everyone's in the world, with one person's open and two files of the player's among them; and none to be had in
+// the others. Every word is ours.
 #include <string_view>
 
 #include "en/overlay/samples.hpp"
@@ -29,13 +30,29 @@ inline SampleFacts samples_world() {
   return f;
 }
 
+// The Lantern-Keeper with two files of the player's, the second in use, and the player with no voice yet.
+inline SampleFacts files_world() {
+  SampleFacts f = samples_world();
+  SampleFacts::Person you;
+  you.id = "you", you.name = "You", you.ours = true;
+  f.people.insert(f.people.begin(), you);
+  SampleFacts::Person& keeper = f.people[2];
+  keeper.choice = SampleFacts::Choice::File;
+  keeper.files = 2;
+  keeper.use_ms = 7'900;
+  f.files = {{1, 21'000, 0, 6'000, 0, 2, "", false},
+             {2, 60'000, 12'300, 20'200, 1, 4, "Come in out of the rain.", true}};
+  for (SampleFacts::Line& l : f.lines) l.in_use = false;
+  return f;
+}
+
 inline const SampleFacts* samples_fixture(std::string_view state) {
   static const SampleFacts title = [] {
     SampleFacts f;
     f.server = false;
     return f;
   }();
-  static const SampleFacts world = samples_world();
+  static const SampleFacts world = files_world();
   static const SampleFacts none = [] {
     SampleFacts f;
     f.reader = SampleFacts::Reader::None;

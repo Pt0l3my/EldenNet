@@ -11,9 +11,11 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.171 (D464, protocol 1.39), for System › Logs' Pack all logs: a command answered with a file, which the
-// browser saves (`download_commands`). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 39).
-// It holds what the floor held before: 0.2.166's `example` of a text setting, faint while its field is empty, for AI ›
+// GraceUI 0.2.184 (D499, D500, protocol 1.40), for Voice › Voice samples: the chosen character's id with a form and with
+// each file of a drop zone (`key`), several files one after another (`several`), and a file command that may be slow
+// (O277). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 40).
+// It holds what the floor held before: 0.2.171's command answered with a file, which the browser saves
+// (`download_commands`, D464, protocol 1.39), for System › Logs' Pack all logs; 0.2.166's `example` of a text setting, faint while its field is empty, for AI ›
 // Models and servers' five model names (D448, protocol 1.38); 0.2.165's section there only while a topic has something for it (`shown_with`), a
 // picker on another's row (`with`) and an example in a form's empty field, for the same page and First light (D443 to
 // D445, protocol 1.37); 0.2.159's page of a journey and of a person at once (D429 to D432, protocol 1.36), Named NPCs': a
@@ -149,13 +151,17 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // and at 0.2.179 (main c51ac52) for the frames' cost in its log, a line a minute (D487),
 // and at 0.2.180 (main 979a8be) for a click that ends typing, which reaches what was clicked (D490), and
 // at 0.2.181 (main 521d6fa) for the soft edges of Floating Text's faces (D491, ABI 1.25, behind their cap) and the
-// menu's own button to the browser (D492): the floor stays;
+// menu's own button to the browser (D492), and at 0.2.183 (main 3123d9a) for letters that don't run into each other
+// (D493, ABI 1.26, behind its cap), scroll bars to drag (D495), the mouse where another window lies over the game's
+// (D496) and a graceui.dll that says what it is (D498): the floor stays; and at 0.2.184 for protocol 1.40's chosen
+// row in a form and in a drop zone and its several files (D499, D500), the player's own voice files (O277): the floor
+// moves with the page data's minor, and the ABI and the headers stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 171};
-inline constexpr std::string_view kCommit = "521d6fa";  // GraceUI's main (D169 to D492), GraceUI 0.2.181
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 184};
+inline constexpr std::string_view kCommit = "84acff4";  // GraceUI's main (D169 to D500), GraceUI 0.2.184
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

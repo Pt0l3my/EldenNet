@@ -239,36 +239,39 @@ line    rule          300,  55 1620x1
 text    ink.hi        340,  86  258x45   clip1 glyphs 12 "Voice samples"
 stroke  edge         1746,  89  134x40   r3 w1 clip1
 text    ink.hi       1766,  95   94x28   clip1 glyphs 9 "Look again"
-text    ink.mute      340, 136  768x25   clip1 glyphs 75 "The recordings your own game holds of each character, and the one their voice is made from."
+text    ink.mute      340, 136  658x25   clip1 glyphs 63 "The voice each character has: a recording of your own game, or a file you add."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x815  r5 clip1
-stroke  rule          340, 201  524x815  r5 w1 clip1
+fill    ground.2      340, 201  524x804  r5 clip1
+stroke  rule          340, 201  524x804  r5 w1 clip1
 text    gold          365, 221   96x20   clip1 glyphs 10 "Characters"
 fill    ground.well   365, 251  275x35   r3 clip1
 stroke  edge          365, 251  275x35   r3 w1 clip1
 text    ink.faint     378, 256  135x25   clip1 glyphs 14 "Find a character"
-text    ink.faint     365, 311  125x20   clip1 glyphs 11 "Your own file"
-fill    tint.select   350, 339  504x70   clip1
-fill    gold          350, 339    3x70   clip1
-text    gold.hi       365, 348   94x28   clip1 glyphs 10 "Weir-Ghost"
-text    ink.mute      365, 376  110x25   clip1 glyphs 12 "18 recordings"
-text    ink.faint     365, 424  125x20   clip1 glyphs 11 "Chosen by you"
-text    ink.hi        365, 461  131x28   clip1 glyphs 14 "Lantern-Keeper"
-text    ink.mute      365, 488  236x25   clip1 glyphs 22 "46 recordings · 5.4 s in use"
-text    ink.faint     365, 537  173x20   clip1 glyphs 16 "Chosen by EldenNet"
-text    ink.hi        365, 574  112x28   clip1 glyphs 12 "Ferry-Warden"
-text    ink.mute      365, 602  245x25   clip1 glyphs 23 "212 recordings · 8.1 s in use"
-text    ink.hi        365, 644   75x28   clip1 glyphs 8 "Toll-Boy"
-text    ink.mute      365, 672  101x25   clip1 glyphs 11 "3 recordings"
-text    ink.faint     365, 720  240x20   clip1 glyphs 21 "No recording in your game"
-text    ink.hi        365, 757  103x28   clip1 glyphs 10 "Mute Miller"
-text    ink.mute      365, 784   34x25   clip1 glyphs 4 "None"
-text    ink.faint     365, 833  317x20   clip1 glyphs 27 "Not among those who talk with you"
-text    ink.hi        365, 870   94x28   clip1 glyphs 10 "Bellwether"
-text    ink.mute      365, 898  110x25   clip1 glyphs 12 "31 recordings"
-text    ink.hi        365, 940  197x28   clip1 glyphs 19 "Somebody unnamed (71)"
-text    ink.mute      365, 968   93x25   clip1 glyphs 10 "1 recording"
+text    ink.faint     365, 311   77x20   clip2 glyphs 8 "Yourself"
+fill    tint.select   350, 339  504x70   clip2
+fill    gold          350, 339    3x70   clip2
+text    gold.hi       365, 348   28x28   clip2 glyphs 3 "You"
+text    ink.mute      365, 376  127x25   clip2 glyphs 13 "No voice chosen"
+text    ink.faint     365, 424  125x20   clip2 glyphs 11 "Your own file"
+text    ink.hi        365, 461  131x28   clip2 glyphs 14 "Lantern-Keeper"
+text    ink.mute      365, 488  397x25   clip2 glyphs 36 "46 recordings · 2 files of yours · 7.9 s in use"
+text    ink.hi        365, 531   94x28   clip2 glyphs 10 "Weir-Ghost"
+text    ink.mute      365, 558  110x25   clip2 glyphs 12 "18 recordings"
+text    ink.faint     365, 607  173x20   clip2 glyphs 16 "Chosen by EldenNet"
+text    ink.hi        365, 644  112x28   clip2 glyphs 12 "Ferry-Warden"
+text    ink.mute      365, 672  245x25   clip2 glyphs 23 "212 recordings · 8.1 s in use"
+text    ink.hi        365, 714   75x28   clip2 glyphs 8 "Toll-Boy"
+text    ink.mute      365, 742  101x25   clip2 glyphs 11 "3 recordings"
+text    ink.faint     365, 790  240x20   clip2 glyphs 21 "No recording in your game"
+text    ink.hi        365, 827  103x28   clip2 glyphs 10 "Mute Miller"
+text    ink.mute      365, 854   34x25   clip2 glyphs 4 "None"
+text    ink.faint     365, 903  317x20   clip2 glyphs 27 "Not among those who talk with you"
+text    ink.hi        365, 940   94x28   clip2 glyphs 10 "Bellwether"
+text    ink.mute      365, 968  110x25   clip2 glyphs 12 "31 recordings"
+text    ink.hi        365,1010  197x28   clip2 glyphs 19 "Somebody unnamed (71)"
+text    ink.mute      365,1038   93x25   clip2 glyphs 10 "1 recording"
+fill    edge          856, 301    4x627  r2 clip2
 fill    ground.2      894, 201  986x206  r5 clip1
 stroke  rule          894, 201  986x206  r5 w1 clip1
 text    gold          919, 221   58x20   clip1 glyphs 5 "In use"
@@ -277,21 +280,15 @@ segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      919, 261  135x25   clip1 glyphs 14 "Nothing to show."
 text    ink.mute      919, 309  135x25   clip1 glyphs 14 "Nothing to show."
 text    ink.mute      919, 357  135x25   clip1 glyphs 14 "Nothing to show."
-fill    ground.2      894, 427  986x118  r5 clip1
-stroke  rule          894, 427  986x118  r5 w1 clip1
-text    gold          919, 447   96x20   clip1 glyphs 10 "Recordings"
-segment ink.mute     1843, 455    4x4    w2 clip1 ^
-segment ink.mute     1847, 455    4x4    r1 w2 clip1 v
-text    ink.mute      919, 495  135x25   clip1 glyphs 14 "Nothing to show."
-fill    ground.2      894, 565  986x138  r5 clip1
-stroke  rule          894, 565  986x138  r5 w1 clip1
-text    gold          919, 585   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 615  936x1    clip1
-text    ink.hi        934, 625  131x28   clip1 glyphs 14 "Text-to-speech"
-text    ink.mute      934, 653  591x25   clip1 glyphs 58 "Characters heard as well as read, through a speech server of your own."
-segment gold         1823, 639   14x0    w2 clip1 v
-segment gold         1832, 634    5x5    w2 clip1 v
-segment gold         1832, 639    5x5    r1 w2 clip1 ^
+fill    ground.2      894, 427  986x138  r5 clip1
+stroke  rule          894, 427  986x138  r5 w1 clip1
+text    gold          919, 447   67x20   clip1 glyphs 7 "Related"
+line    rule          919, 477  936x1    clip1
+text    ink.hi        934, 487  131x28   clip1 glyphs 14 "Text-to-speech"
+text    ink.mute      934, 515  591x25   clip1 glyphs 58 "Characters heard as well as read, through a speech server of your own."
+segment gold         1823, 501   14x0    w2 clip1 v
+segment gold         1832, 496    5x5    w2 clip1 v
+segment gold         1832, 501    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -310,4 +307,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 311 items, 9858 vertices, 32397 indices, 4 commands; check_draw_list: passes
+# 306 items, 9566 vertices, 31569 indices, 6 commands; check_draw_list: passes

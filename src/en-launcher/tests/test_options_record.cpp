@@ -471,6 +471,17 @@ TEST_CASE("records: the status and the crash record copied from a watch block; m
   CHECK(c->chained);
   CHECK(c->offset == 0x1234);
   CHECK(c->module == "fake_game.exe");
+  CHECK(c->calls.empty());
+  w::add_crash_call(*b, name.c_str(), name.size(), 0x5678);
+  w::add_crash_call(*b, L"", 0, 0);
+  for (int i = 0; i < 40; ++i) w::add_crash_call(*b, L"b\u00f6x.dll", 7, 0x10);
+  const auto led = copy_crash(*b);
+  REQUIRE(led.has_value());
+  REQUIRE(led->calls.size() == w::kCrashCalls);  // no more than there is room for
+  CHECK(led->calls[0].module == "fake_game.exe");
+  CHECK(led->calls[0].offset == 0x5678);
+  CHECK(led->calls[1].module.empty());
+  CHECK(led->calls[2].module == "b?x.dll");
 
   CHECK(safe_module_name("C:\\Users\\Someone\\mods\\x.dll") == "x.dll");
   CHECK(safe_module_name("a/b/m\xC3\xB6.dll") == "m??.dll");
@@ -486,7 +497,7 @@ TEST_CASE("records: the JSON form holds numbers, fixed words and module names; t
   r.mode = "suspended";
   r.exit_code = 0xC0000005u;
   r.kind = EndKind::Crash;
-  r.crash = CrashInfo{0xC0000005u, w::ThreadKind::Game, false, 0x40, "fake_game.exe"};
+  r.crash = CrashInfo{0xC0000005u, w::ThreadKind::Game, false, 0x40, "fake_game.exe", {{"kernel32.dll", 0x99}}};
   r.modules = {"fake_game.exe", "kernel32.dll"};
   r.marks = {1000, 2000};
   CHECK(worth_keeping(r));
@@ -494,6 +505,9 @@ TEST_CASE("records: the JSON form holds numbers, fixed words and module names; t
   CHECK(j["kind"] == "crash");
   CHECK(j["exit_code_hex"] == "0xC0000005");
   CHECK(j["crash"]["thread"] == "game");
+  REQUIRE(j["crash"]["calls"].size() == 1);
+  CHECK(j["crash"]["calls"][0]["module"] == "kernel32.dll");
+  CHECK(j["crash"]["calls"][0]["offset"] == 0x99);
   CHECK(j["modules"].size() == 2);
   CHECK(j["explained"] == false);
   const auto text = explanation(j);

@@ -201,7 +201,8 @@ class Inflater {
     for (std::size_t l = 1; l < 16; ++l) {
       code |= static_cast<int>(bits(1));
       const int count = c.count[l];
-      if (code - count < first) return c.symbol[static_cast<std::size_t>(index + (code - first))];
+      const int at = index + (code - first);
+      if (code - count < first) return c.symbol[static_cast<std::size_t>(at)];
       index += count;
       first = (first + count) << 1;
       code <<= 1;

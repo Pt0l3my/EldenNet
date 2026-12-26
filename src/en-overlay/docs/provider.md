@@ -123,6 +123,9 @@ Try it there. Each sentence of an answer goes to your speech server as it is to 
 for the character, yours or one out of your own game, and the words said in it. The recording goes along with its first
 sentence, or with each, as the server asks. Neither a name of yours nor anything about this PC goes with them.
 
+If you chose a voice for yourself, under Voice › Voice samples, what you type in the chat box goes there too, sentence
+by sentence, with that voice. Without one, your own lines go to your provider alone.
+
 A speech server is a server of your own: EldenNet takes an address on this PC or in your home network alone, and sends
 to it unencrypted unless that address begins with `https://`. What it keeps of a sentence or a recording is for its own
 settings to say.

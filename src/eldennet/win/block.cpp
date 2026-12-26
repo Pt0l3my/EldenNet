@@ -5,8 +5,9 @@
 // path), since an early filter is replaced by the game's own C runtime as it starts (WHY§172); chained to the filter
 // before it; guarded (one record per process, a second fault inside it passes straight on); allocation-free and within
 // a few KB of stack (after a stack overflow the C runtime cannot even format: nothing of it is called, and the module
-// look-up is skipped); it writes the record into the block, wakes the watcher and waits for it at most 2 s. A stack
-// overflow alone is not passed on: the process ends in the filter with its code (WHY§196).
+// look-up is skipped); it writes the record into the block, then the calls that led there (WHY 2020), wakes the watcher
+// and waits for it at most 2 s. A stack overflow alone is not passed on: the process ends in the filter with its code
+// (WHY§196).
 #include <array>
 
 #include "dll.hpp"
@@ -73,6 +74,15 @@ LONG WINAPI crash_filter(EXCEPTION_POINTERS* ep) noexcept {
         }
         c.at_ms = mono_ms();
         c.state.store(static_cast<std::uint32_t>(w::CrashState::Written), std::memory_order_release);
+        if (code != EXCEPTION_STACK_OVERFLOW) {
+          std::array<std::uint64_t, w::kCrashCalls> calls{};
+          const std::size_t n = en::gal::sys::boot::calls_before(ep->ContextRecord, calls.data(), calls.size());
+          for (std::size_t i = 0; i < n; ++i) {
+            en::gal::sys::boot::FaultSite from;
+            en::gal::sys::boot::fault_site(calls[i], from);
+            w::add_crash_call(*b, from.name, from.in_module ? from.name_len : 0, from.in_module ? from.offset : 0);
+          }
+        }
         if (g_crash_event != nullptr && b->control.watcher_pid.load(std::memory_order_acquire) != 0) {
           SetEvent(g_crash_event);
           if (g_ack_event != nullptr) WaitForSingleObject(g_ack_event, w::kCrashWaitMs);

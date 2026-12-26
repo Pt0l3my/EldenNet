@@ -34,9 +34,12 @@ def cache(tree, **values):
           "".join("%s:STRING=%s\n" % kv for kv in {**base, **values}.items()))
 
 
-def program(flags):
-    """The least of a Windows program that names its rule for libraries (/DEPENDENTLOADFLAG): one section, a load
-    configuration in it."""
+DETAILS = ("CompanyName", "FileDescription", "FileVersion", "LegalCopyright", "ProductName")
+
+
+def program(flags, more=b"", details=DETAILS):
+    """The least of a Windows program that names its rule for libraries (/DEPENDENTLOADFLAG), one section with a load
+    configuration in it, and says whose it is: `more` behind it, its `details`, and its checksum over the whole."""
     head = bytearray(0x400)
     head[0:2], head[60:64], head[64:68] = b"MZ", (64).to_bytes(4, "little"), b"PE\0\0"
     head[64 + 6:64 + 8], head[64 + 20:64 + 22] = (1).to_bytes(2, "little"), (240).to_bytes(2, "little")
@@ -44,7 +47,8 @@ def program(flags):
     for k, value in ((8, 0x100), (12, 0x1000), (16, 0x100), (20, 0x300)):
         head[64 + 24 + 240 + k:64 + 24 + 240 + k + 4] = value.to_bytes(4, "little")
     head[0x300 + 0x4E:0x300 + 0x50] = flags.to_bytes(2, "little")
-    return bytes(head)
+    whole = bytes(head) + more + b"".join(k.encode("utf-16-le") for k in details)
+    return whole[:64 + 88] + build.checksum(whole).to_bytes(4, "little") + whole[64 + 92:]
 
 
 class Package(unittest.TestCase):
@@ -80,22 +84,23 @@ class Package(unittest.TestCase):
               % (self.asked, code, text))
         os.chmod(self.eng, os.stat(self.eng).st_mode | stat.S_IXUSR)
 
-    def eldennet(self, kind, label, dll=b"", flags=0x800, **options):
+    def eldennet(self, kind, label, dll=b"", flags=0x800, details=DETAILS, **options):
         cache(self.tree, EN_VERSION_LABEL=label, EN_PROBE="ON" if kind == "play" else "OFF", **options)
         with open(os.path.join(build.REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             manifest = f.read()
         for name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
-            write(os.path.join(self.tree, "src", "en-launcher", name), program(flags) + label.encode() + manifest)
-        write(os.path.join(self.tree, "devkit", "eldennet-devkit.exe"), program(0x800) + label.encode())
-        body = b"MZ" + label.encode() + b" cloud-budget " + dll
-        write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), body)
-        write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), body + build.SPECIAL_BUILD)
+            write(os.path.join(self.tree, "src", "en-launcher", name), program(flags, label.encode() + manifest, details))
+        write(os.path.join(self.tree, "devkit", "eldennet-devkit.exe"), program(0x800, label.encode()))
+        body = label.encode() + b" cloud-budget " + dll
+        write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), program(0, body))
+        write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), program(0, body + build.SPECIAL_BUILD))
         for lib in ("nlohmann/LICENSE.MIT", "tomlplusplus/LICENSE", "imgui-1.93.0/LICENSE.txt"):
             write(os.path.join(self.tree, "_deps", *lib.split("/")), "A licence.\n")
         for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):
             write(os.path.join(self.tree, "_deps", lib, "COPYING"), "The licence of %s.\n" % lib)
+        write(os.path.join(self.tree, "_deps", "dr_mp3-0.7.4", "LICENSE"), "The licence of dr_mp3-0.7.4.\n")
 
-    def graceui(self, version=VERSION, dll=b"MZ grace", listed=None, more=None, **options):
+    def graceui(self, version=VERSION, dll=program(0, b"grace"), listed=None, more=None, **options):
         cache(self.grace, **options)
         folder = os.path.join(self.grace, "GraceUI")
         shutil.rmtree(folder, ignore_errors=True)
@@ -148,7 +153,7 @@ class Package(unittest.TestCase):
         self.assertEqual(set(sums), set(files) - {"EldenNet/SHA256SUMS"})
         for name, digest in sums.items():
             self.assertEqual(hashlib.sha256(files[name]).hexdigest(), digest, name)
-        for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):  # the voices' decoder in eldennet-devkit.exe
+        for lib in ("libogg-1.3.5", "libvorbis-1.3.7", "dr_mp3-0.7.4"):  # the voices' decoders in eldennet-devkit.exe
             self.assertIn("The licence of %s.\r\n" % lib, files["EldenNet/THIRD-PARTY-NOTICES.txt"].decode())
         text = files["EldenNet/README.txt"].decode()
         self.assertTrue(text.startswith("EldenNet 0.1.0\r\n==============\r\n"))
@@ -243,6 +248,22 @@ class Package(unittest.TestCase):
     def test_a_program_that_takes_libraries_from_its_folder(self):
         self.eldennet("player", "0.1.0", flags=0)
         self.refused("eldennet-launcher.exe would take Windows' libraries from the folder it lies in")
+
+    def test_a_program_that_does_not_say_whose_it_is(self):
+        self.eldennet("player", "0.1.0", details=DETAILS[1:])
+        self.refused("eldennet-launcher.exe doesn't say whose it is: its version details hold no CompanyName")
+        self.eldennet("player", "0.1.0")
+        self.graceui(dll=program(0, b"grace", details=()))
+        self.refused("GraceUI\\graceui.dll doesn't say whose it is: its version details hold no CompanyName, File")
+        self.graceui(dll=program(0, b"grace") + b"!")
+        self.refused("GraceUI\\graceui.dll has a wrong checksum")
+
+    def test_the_checksum_of_a_program(self):
+        """Worked out by hand: three words that run over, the field itself left out, and an odd length."""
+        data = bytearray(164)
+        data[60], data[64 + 88:64 + 92] = 64, b"\xff\xff\xff\xff"
+        data[156:163] = b"\xff\xff\xff\xff\x02\x00\x01"
+        self.assertEqual(build.checksum(bytes(data[:163])), 64 + 2 + 1 + 163)
 
     def test_the_wrong_dll(self):
         self.eldennet("player", "0.1.0", dll=build.SPECIAL_BUILD)
@@ -397,6 +418,34 @@ class Debug(unittest.TestCase):
         self.assertIn("eldennet-devkit.pdb is not the debug file of this eldennet-devkit.exe", said)
         self.program(build.DEBUGGED[3], b"d" * 16, pdb="C:\\build\\x.pdb")
         self.assertIn("by a whole path", self.run_build()[1])
+
+
+class BuiltFrom(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.source = os.path.join(self.dir, "src")
+        os.mkdir(self.source)
+
+    def beside(self, text):
+        with open(os.path.join(self.dir, "COMMIT"), "w", encoding="ascii") as f:
+            f.write(text)
+
+    def test_a_tree_without_a_checkout_is_what_the_file_beside_it_names(self):
+        self.beside("0123456789abcdef0123456789abcdef01234567\n")
+        self.assertEqual(build.built_from(self.source), "0123456789abcdef0123456789abcdef01234567")
+
+    def test_a_file_that_names_no_commit(self):
+        for text in ("", "0123456\n", "main\n", "0123456789abcdef0123456789abcdef01234567 and more\n"):
+            self.beside(text)
+            with self.assertRaises(build.Refused):
+                build.built_from(self.source)
+
+    def test_the_trees_own_checkout_comes_first(self):
+        self.beside("0123456789abcdef0123456789abcdef01234567\n")
+        os.mkdir(os.path.join(self.source, ".git"))  # one that can't be read isn't passed over
+        with self.assertRaises(build.subprocess.CalledProcessError):
+            build.built_from(self.source)
 
 
 class ReleasedTables(unittest.TestCase):

@@ -377,6 +377,14 @@ struct KeyNote {
   float m = 0.0f;           // how far they stand
 };
 
+// An answer's pages held back while the game's own talk runs or the overlay is hidden (NPC §5.8), and what became of
+// them. For the log: without it an answer that nobody saw looks like one that never came.
+struct HeldNote {
+  std::string_view what;  // began, went_on, dropped
+  std::string_view by;    // talk: the game's own; hidden: a menu or the like stands over the overlay
+  std::uint32_t ms = 0;   // how long it has been held
+};
+
 struct ConversationOutput {
   proto::UiModel ui;                        // what the surfaces show after the step
   std::vector<proto::LlmRequest> requests;  // to submit, in order (C9)
@@ -394,6 +402,7 @@ struct ConversationOutput {
   std::optional<KeyNote> key;  // the talk key went down on this step
   std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
   std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
+  std::optional<HeldNote> held;  // an answer held back, going on or dropped on this step
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.

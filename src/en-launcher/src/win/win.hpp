@@ -134,7 +134,7 @@ struct Paths {
 [[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
 bool write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
-bool save_config(const Paths& p, const LauncherConfig& c);  // false: it isn't kept
+bool save_config(const Paths& p, LauncherConfig& c);  // false: it isn't kept
 
 struct GameAsk {
   std::optional<std::string> game;   // --game: the executable, or a folder holding it

@@ -39,7 +39,8 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 39  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.39's file for the browser and
+PROTOCOL_MINOR = 40  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.40's chosen row in a form and in a
+#                     drop zone, and several files there (D499, D500; GraceUI 0.2.184); 1.39's file for the browser and
 #                     24 sensitive commands a space (D464, D467; GraceUI 0.2.171); 1.38's example in a text
 #                     setting's empty field (D448; GraceUI 0.2.166); 1.37's section shown with a
 #                     topic, picker on a picker's row and form field's example (D443 to D445; GraceUI 0.2.165); 1.36's family of
@@ -60,9 +61,10 @@ PROTOCOL_MINOR = 39  # the floor's (GraceUI refuses page data of a newer minor, 
 #                     settings (D221), 1.7's editor block (D217), 1.6's slow commands (D216), 1.5's topic families and
 #                     master list (D215), 1.3's chip and live status (D202) and 1.2's row actions, row secrets, a form
 #                     and pickers (D192 to D196)
-MOST_COMMANDS = {"commands": 64, "sensitive_commands": 24, "download_commands": 4}  # of a space (GraceUI's protocol.toml)
+# Of a space (GraceUI's protocol.toml).
+MOST_COMMANDS = {"commands": 64, "sensitive_commands": 32, "download_commands": 4, "file_commands": 4}
 SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "sensitive_commands", "download_commands",
-                "quick", "scope")
+                "file_commands", "quick", "scope")
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
                "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
 SETTING_FIELDS = ("key", "type", "default", "min", "max", "step", "unit", "choices", "choices_from", "third", "label",
@@ -100,7 +102,7 @@ def documents(text):
         "topics": source.get("topic", []),
         "commands": space.get("commands", []),
     }
-    for optional in ("slow_commands", "sensitive_commands", "download_commands", "quick", "scope"):
+    for optional in ("slow_commands", "sensitive_commands", "download_commands", "file_commands", "quick", "scope"):
         if optional in space:
             space_pages[optional] = space[optional]
     within(space_pages, "space.toml")
@@ -305,7 +307,7 @@ def off_game(space_pages, settings, text):
     after = {s for part in parts for s in texts(out.get(part, []))}
     lost = before - after
     out["topics"] = [t for t in out["topics"] if t["id"] not in lost] + source.get("topic", [])
-    for optional in ("commands", "slow_commands", "sensitive_commands", "download_commands"):
+    for optional in ("commands", "slow_commands", "sensitive_commands", "download_commands", "file_commands"):
         if optional in out:
             out[optional] = [c for c in out[optional] if c not in lost]
             if not out[optional] and optional != "commands":

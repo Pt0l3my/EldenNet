@@ -45,6 +45,11 @@ struct CrashInfo {
   bool chained = false;
   std::uint64_t offset = 0;
   std::string module;
+  struct Call {
+    std::string module;  // empty: outside every module
+    std::uint64_t offset = 0;
+  };
+  std::vector<Call> calls = {};  // that led there, the last first
 };
 // The crash record, once EldenNet's filter has written it (Written or Taken).
 [[nodiscard]] std::optional<CrashInfo> copy_crash(const proto::watch::Block& b);

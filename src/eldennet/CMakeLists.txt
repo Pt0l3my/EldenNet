@@ -34,6 +34,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/picture.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
@@ -74,6 +75,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_player_files.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
@@ -97,6 +99,15 @@ if(WIN32 AND EN_BUILD_TESTS)
   endif()
 endif()
 
+# The DLL's files (win/files.cpp) by themselves, on both Windows toolchains.
+if(WIN32 AND EN_BUILD_TESTS)
+  add_executable(en_files_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_files.cpp ${CMAKE_CURRENT_SOURCE_DIR}/win/files.cpp)
+  target_include_directories(en_files_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win)
+  target_link_libraries(en_files_tests PRIVATE en_doctest)
+  add_test(NAME en_files_tests COMMAND en_files_tests)
+endif()
+
 if(NOT MSVC)
   message(STATUS "eldennet: the DLL is built by an MSVC-like compiler only (NativeSys's structured exception "
     "handling); cmake/clang-cl-xwin.cmake builds it")
@@ -107,6 +118,7 @@ enable_language(RC)
 set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/exports.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/boot.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/platform.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/logger.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/block.cpp
@@ -118,6 +130,8 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/game_lines.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/samples.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/own_voices.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/voice_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp

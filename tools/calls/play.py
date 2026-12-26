@@ -39,6 +39,7 @@ TOLD = {
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
     "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
+    "answer_held",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -300,6 +301,7 @@ def answer(run):
     joints = {}  # the last line's: its counts run on
     asked = came = 0
     groups, waits, failed, keys = {}, [], {}, {}
+    held_by, let_go = {}, {}  # answers held back, and those dropped so, by what held them
     waiting = False
     for kind, f, t in run:
         if kind == "change" and f.get("what") == "phase" and f.get("to") == "in_world" and world is None:
@@ -322,6 +324,9 @@ def answer(run):
             asked += 1
         elif kind == "commit" and f.get("kind") == "npc_said" and f.get("page") == "0":
             came += 1
+        elif kind == "answer_held" and f.get("what") in ("began", "dropped"):
+            of = held_by if f["what"] == "began" else let_go
+            of[f.get("by", "?")] = of.get(f.get("by", "?"), 0) + 1
         elif kind == "llm" and f.get("what") == "failed":
             failed[f.get("error", "?")] = failed.get(f.get("error", "?"), 0) + 1
         elif kind == "key":
@@ -376,6 +381,10 @@ def answer(run):
                     f"and {came} answer{'s' if came != 1 else ''} came.")
     elif opened is not None:
         said.append("No line was sent to anyone.")
+    if held_by:
+        words = {"talk": "while the game itself was talking", "hidden": "while a menu or the like stood over them"}
+        said.append(f"Answers held back: {sum(held_by.values())} (" + ", ".join(
+            f"{n} {words.get(k, k)}" for k, n in sorted(held_by.items())) + f"); dropped so, {sum(let_go.values())}.")
     if unasked:
         a, shown = unasked.get("admitted", 0), unasked.get("shown", 0)
         words = {k: DROPS.get(k, k.replace(".", " ").replace("_", " ")) for k in dropped}

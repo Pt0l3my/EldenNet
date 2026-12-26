@@ -67,6 +67,25 @@ dead = { off = 0x25, ty = "bit", bit = 6, group = "world" }
 last_hit_by = { off = 0x28, ty = "handle", group = "combat" }
 felled_by = { off = 0x38, ty = "handle", group = "world" }
 parts = { off = 0x30, ty = "ptr", group = "world" }
+figure = { off = 0x48, ty = "ptr", group = "world" }
+
+[class.figure]
+copy_size = 0x1E0
+status = "confirmed"
+fields = { pose = { off = 0x1D8, ty = "ptr", group = "world" } }
+
+[class.figure_pose]
+copy_size = 0x30
+status = "confirmed"
+fields = { joints = { off = 0x28, ty = "ptr", group = "world" } }
+
+# --joints: a table counted as the game's common human body is: the neck the seventy-eighth, the head the next.
+[class.joints]
+copy_size = 0
+status = "confirmed"
+[class.joints.fields]
+neck = { off = 0xEA0, ty = "mat4f", far = true, group = "world" }
+head = { off = 0xED0, ty = "mat4f", far = true, group = "world" }
 
 [class.player_character]
 rtti = "FG::PlayerActor"

@@ -81,4 +81,45 @@ void fault_site(std::uint64_t address, FaultSite& out) noexcept {
   out.name_len = k;
 }
 
+namespace {
+
+// One call up, in a frame of its own (clang's SEH covers the calls a __try makes; WHY§111). A place that no table names
+// is a function that calls nothing, so its caller's address stands on top of the stack.
+__declspec(noinline) void call_up(CONTEXT& c) {
+  DWORD64 base = 0;
+  if (PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(c.Rip, &base, nullptr); f != nullptr) {
+    void* data = nullptr;
+    DWORD64 frame = 0;
+    RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, c.Rip, f, &c, &data, &frame, nullptr);
+    return;
+  }
+  // SAFETY: the stack pointer of the thread that faulted, which is this one; read under calls_before's SEH.
+  c.Rip = *reinterpret_cast<const DWORD64*>(static_cast<std::uintptr_t>(c.Rsp));
+  c.Rsp += sizeof(DWORD64);
+}
+
+bool called_up(CONTEXT& c) noexcept {
+  __try {
+    call_up(c);
+    return true;
+  } __except (EXCEPTION_EXECUTE_HANDLER) {
+    return false;
+  }
+}
+
+}  // namespace
+
+std::size_t calls_before(const void* context, std::uint64_t* out, std::size_t room) noexcept {
+  if (context == nullptr || out == nullptr) return 0;
+  // SAFETY: the CONTEXT that the exception's pointers name (EXCEPTION_POINTERS::ContextRecord), copied.
+  CONTEXT c = *static_cast<const CONTEXT*>(context);
+  std::size_t n = 0;
+  while (n < room) {
+    const DWORD64 below = c.Rsp;
+    if (!called_up(c) || c.Rip == 0 || c.Rsp <= below) break;  // each caller lies higher up the stack
+    out[n++] = c.Rip;
+  }
+  return n;
+}
+
 }  // namespace en::gal::sys::boot

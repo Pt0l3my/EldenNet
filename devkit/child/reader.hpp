@@ -2,8 +2,8 @@
 // The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
 // own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, which
 // characters have a model and one of these with its colours, the materials that lead to these, where the talks' scripts
-// lie and one of them, which rows each speaks, who stands on a few maps, and where the voices' recordings lie, and nothing
-// else: no sound. Used by one thread.
+// lie and one of them, which rows each speaks, who stands on a few maps, and where the voices' recordings lie. No sound
+// is kept. Used by one thread.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -35,8 +35,8 @@ class Reader {
   [[nodiscard]] static proto::Expected<Reader, messages::Outcome> open(const std::filesystem::path& executable);
 
   [[nodiscard]] messages::Ready ready(std::string label, bool lowered) const;
-  // Never Open's, which this object is the answer to. Nothing the game's files hold makes it throw; an answer that
-  // could not be made is a Fault with the question's id.
+  // Never Open's, which this object is the answer to, nor those of a file of the player's (handed_file.hpp). Nothing the
+  // game's files hold makes it throw; an answer that could not be made is a Fault with the question's id.
   [[nodiscard]] messages::Answer answer(const messages::Question& question);
 
  private:
@@ -108,6 +108,7 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Speakers& question);
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
   [[nodiscard]] messages::Answer reply(const messages::Sound& question);
+  [[nodiscard]] messages::Answer reply(const messages::Words& question);
   [[nodiscard]] Read<const VoiceBanks*> banks();
   // The banks once they know how the voices of the talk texts are named, the expansion's among them.
   [[nodiscard]] Read<const VoiceBanks*> named_banks();

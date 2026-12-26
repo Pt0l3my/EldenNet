@@ -12,6 +12,7 @@
 #include "en/launcher/observer_tasks.hpp"
 #include "en/launcher/s0.hpp"
 #include "en/launcher/save_compare.hpp"
+#include "en/launcher/steps_place.hpp"
 #include "win.hpp"
 
 namespace en::launcher::win {
@@ -266,6 +267,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   };
   std::string share_said;         // the list's words as last written for the game's picture
   bool in_front = true;           // the game's window is, or one of the launcher's own (the note box)
+  StepsPlace steps_place;         // whether the list stands in the game's picture or in the panel's window
   std::optional<bool> in_game;    // the picture has the list: as last told
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
@@ -759,6 +761,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       if (const auto c = copy_crash(b)) {
         say("crash code=0x%08X thread=%s module=%s offset=0x%llX chained=%d", c->code, w::to_string(c->thread),
             c->module.c_str(), static_cast<unsigned long long>(c->offset), c->chained ? 1 : 0);
+        for (std::size_t i = 0; i < c->calls.size(); ++i) {
+          say("crash_call n=%zu module=%s offset=0x%llX", i + 1,
+              c->calls[i].module.empty() ? "none" : c->calls[i].module.c_str(),
+              static_cast<unsigned long long>(c->calls[i].offset));
+        }
       }
       wb.ack_crash();
     }
@@ -882,13 +889,13 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       panel.show(rows, panel_footer.empty() ? gathered_line : panel_footer, key_works, note, asks,
                  more_buttons(more, rows));
       if (st::Share* const sh = plan.steps_share) {
-        // The same words in the game's own picture, over GraceUI's menu too, while the game is in front; the panel's
-        // window rests while the picture has them, and stands as ever where it hasn't.
+        // The same words in the game's own picture, over GraceUI's menu too, whichever window is in front. The panel's
+        // own window stands in only until the picture has them (steps_place.hpp).
 #if defined(EN_LAUNCHER_SHOTS)
         if (const DWORD front = process_in_front(); front != 0) in_front = front == pid || front == GetCurrentProcessId();
 #endif
         std::string text;
-        if (panel.is_open() && in_front) {
+        if (panel.is_open() && !steps_place.given_up()) {
           std::string line;
 #if defined(EN_LAUNCHER_SHOTS)
           if (notes) line = note_line(notes->book, notes->key, false);
@@ -901,11 +908,15 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           share_said = text;
         }
         sh->beat_ms.store(now, std::memory_order_relaxed);
-        const bool has = !text.empty() && st::in_picture(*sh, now);
-        panel.rest(has);
-        if (panel.is_open() && in_game != has) {
-          in_game = has;
-          say("panel in_game=%d", has ? 1 : 0);
+        const HWND game = main_window(pid);
+        const StepsPlace::Seen seen{.in_picture = !text.empty() && st::in_picture(*sh, now),
+                                    .minimised = game != nullptr && IsIconic(game) != 0, .in_front = in_front};
+        const bool window = steps_place.window(seen, now);
+        panel.rest(!window);
+        if (panel.is_open() && in_game != !window) {
+          in_game = !window;
+          say("panel in_game=%d minimised=%d given_up=%d", window ? 0 : 1, seen.minimised ? 1 : 0,
+              steps_place.given_up() ? 1 : 0);
         }
       }
       if (panel.is_open() && !panel.resting() && now - stands_at >= 1000) {

@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 39,
+  "minor": 40,
   "categories": [
     {
       "id": "home",
@@ -2596,6 +2596,21 @@
           ]
         },
         {
+          "id": "same_words",
+          "title": "Same words",
+          "description": "EldenNet's texts are written for it, and copy none of the game's. Listed here is each place where six words of theirs on end, or more, stand in a text of your game too, a hundred at most, for EldenNet's makers to look at. The log has the same list.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit",
+              "props": {
+                "empty": "Nothing is listed."
+              }
+            }
+          ]
+        },
+        {
           "id": "game",
           "title": "Your game",
           "blocks": [
@@ -3819,15 +3834,15 @@
       "id": "voice.samples",
       "category": "voice",
       "name": "Voice samples",
-      "description": "The recordings your own game holds of each character, and the one their voice is made from.",
+      "description": "The voice each character has: a recording of your own game, or a file you add.",
       "help": {
-        "purpose": "See and hear what your game holds of each character's voice, and choose the recording their answers are made from.",
+        "purpose": "See and hear what your game holds of each character's voice, choose what their answers are made from, and give them, or yourself, a voice of your own.",
         "steps": [
-          "Choose a character: the recording in use stands first, and all of theirs below it, with the words and the length.",
+          "Choose a character, or You: what is in use stands first, then your own files, then their recordings in your game.",
           "Hear plays one, on the PC the game runs on. Use makes it the one their answers are made from, from the next one on.",
           "Try it, beside the one in use, has your speech server say a sentence with it: so will they sound.",
-          "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours.",
-          "A file of your own in the recordings' folder, under Text-to-speech, goes before all of these."
+          "Add a voice file in the browser on this PC. EldenNet takes the best few seconds of it; Another part has the next best.",
+          "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours."
         ]
       },
       "related": [
@@ -3906,8 +3921,154 @@
           ]
         },
         {
+          "id": "files",
+          "title": "Your own voice files",
+          "description": "Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "files"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "files",
+                "empty": "No file of yours yet."
+              },
+              "row_actions": [
+                {
+                  "id": "hear",
+                  "label": "Hear",
+                  "command": "voice.hear",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "use",
+                  "label": "Use",
+                  "command": "voice.use",
+                  "key": "id",
+                  "tone": "primary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "voice.remove",
+                  "key": "id",
+                  "tone": "destructive",
+                  "confirm": "Remove this file from EldenNet? The one you added it from stays where it is."
+                }
+              ]
+            },
+            {
+              "kind": "upload",
+              "command": "voice.add",
+              "key": "id",
+              "several": true,
+              "submit": "Add file",
+              "accept": ".wav, .mp3, .xwm, .fuz"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "folder",
+                "empty": "No folder yet."
+              },
+              "row_actions": [
+                {
+                  "id": "folder",
+                  "label": "Open the folder",
+                  "command": "voice.folder",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "part",
+          "title": "The part in use",
+          "description": "A voice is made from a few seconds of your file. Some servers come closer to it when they are told what is said there.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "part"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "part",
+                "empty": "None of your files is in use."
+              },
+              "row_actions": [
+                {
+                  "id": "next",
+                  "label": "Another part",
+                  "command": "voice.part",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            },
+            {
+              "kind": "form",
+              "command": "voice.words",
+              "key": "id",
+              "fields": [
+                {
+                  "id": "words",
+                  "label": "What it says",
+                  "max": 600,
+                  "prose": true
+                }
+              ],
+              "submit": "Save the words"
+            }
+          ]
+        },
+        {
+          "id": "others",
+          "title": "Another's voice",
+          "description": "Or speak with the voice of somebody you know.",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "others"
+          },
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "others",
+                "empty": "Nobody has a voice yet."
+              },
+              "row_actions": [
+                {
+                  "id": "use",
+                  "label": "Use",
+                  "command": "voice.use",
+                  "key": "id",
+                  "tone": "primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "samples",
-          "title": "Recordings",
+          "title": "Recordings in your game",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "samples"
+          },
           "blocks": [
             {
               "kind": "component",
@@ -4404,6 +4565,10 @@
     "voice.use",
     "voice.back",
     "voice.again",
+    "voice.part",
+    "voice.words",
+    "voice.remove",
+    "voice.add",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4418,7 +4583,8 @@
   ],
   "slow_commands": [
     "profile.draft",
-    "logs.pack"
+    "logs.pack",
+    "voice.add"
   ],
   "sensitive_commands": [
     "providers.add",
@@ -4433,6 +4599,8 @@
     "voice.try",
     "voice.folder",
     "voice.hear",
+    "voice.remove",
+    "voice.add",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -4447,6 +4615,9 @@
   ],
   "download_commands": [
     "logs.pack"
+  ],
+  "file_commands": [
+    "voice.add"
   ],
   "quick": [
     {

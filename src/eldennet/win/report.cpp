@@ -3,6 +3,7 @@
 // the file the player saves in game, which T11 writes (logger.cpp). T6's alone. The names are compared here and go
 // nowhere: no log line, page or file holds one, nor says that one was found.
 #include "dll.hpp"
+#include "own_voices.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/report.hpp"
 
@@ -67,8 +68,9 @@ void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& 
     }
     ReportWritten done;
     if (take_report_written(done)) space.report_saved(done.file);
-    if (const std::optional<en::overlay::Folder> which = space.take_folder(); which && !post_folder(*which)) {
-      space.folder_opened(false);
+    if (const std::optional<en::overlay::FolderAsk> ask = space.take_folder()) {
+      const std::wstring below = own_files_folder(ask->person);
+      if ((!ask->person.empty() && below.empty()) || !post_folder(ask->which, below)) space.folder_opened(false);
     }
     if (const std::optional<bool> opened = take_folder_opened()) space.folder_opened(*opened);
     if (const std::optional<en::overlay::LogsTo> to = space.take_logs_pack();

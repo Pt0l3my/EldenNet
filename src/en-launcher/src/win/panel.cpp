@@ -198,6 +198,8 @@ void TaskPanel::rest(bool on) noexcept {
     ShowWindow(hwnd_, SW_HIDE);
   } else {
     raise();
+    // Painted at once: left to the loop's next turn, it stood there blank for a moment.
+    RedrawWindow(hwnd_, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW);
   }
 }
 

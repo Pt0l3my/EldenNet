@@ -265,7 +265,7 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Voices from your game · Recordings of your own · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Voice files of your own · A voice for yourself · Files in the voices folder · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
@@ -644,7 +644,14 @@
               "text": "Set up EldenNet"
             },
             {
-              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", a few short steps. To have it in your browser while the game runs, press "
+            },
+            {
+              "strong": true,
+              "text": "Open in browser"
+            },
+            {
+              "text": " at the top of the menu. Or type the address yourself: it stands blurred beside that button, and a click on it shows it for a minute."
             }
           ],
           [

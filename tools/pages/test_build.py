@@ -116,8 +116,8 @@ class OffGame(unittest.TestCase):
             return ('[[page]]\nafter = "tower.lamp"\nid = "tower.well"\ncategory = "tower"\nname = "Well"\n'
                     'description = "The well."\nsections = [{ id = "well", actions = [%s] }]\n'
                     '[commands]\nnames = %s\nsensitive = %s\n' % (actions, names, names)).replace("'", '"')
-        self.assertEqual(len(closed(well(24))["sensitive_commands"]), 24)
-        for count, words in ((25, "off_game: 25 sensitive_commands, and GraceUI takes 24"),
+        self.assertEqual(len(closed(well(32))["sensitive_commands"]), 32)
+        for count, words in ((33, "off_game: 33 sensitive_commands, and GraceUI takes 32"),
                              (62, "off_game: 65 commands, and GraceUI takes 64")):
             with self.subTest(count), self.assertRaises(build.SourceError) as e:
                 closed(well(count))

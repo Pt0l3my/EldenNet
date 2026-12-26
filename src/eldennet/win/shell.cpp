@@ -526,12 +526,14 @@ DWORD core_loop(void* param) noexcept {
     };
     for (;;) {
       // One wake signal, and GraceUI's wait handle once connected (ABI 1.5, D212): its events (the talk key, the box's
-      // typing) wake T6 at once, so the box opens within NPC §5.1's 50 ms; 100 ms is the fallback either way.
+      // typing) wake T6 at once, so the box opens within NPC §5.1's 50 ms; 100 ms is the fallback either way, or less
+      // while a sound file of the player's goes to its reader.
+      const DWORD wait = recordings_wait();
       if (HANDLE grace = overlay_wake(s); grace != nullptr) {
         const HANDLE both[2] = {s.wake, grace};
-        WaitForMultipleObjects(2, both, FALSE, 100);
+        WaitForMultipleObjects(2, both, FALSE, wait);
       } else {
-        WaitForSingleObject(s.wake, 100);
+        WaitForSingleObject(s.wake, wait);
       }
       const std::uint64_t now = mono_ms();
       ended.reset();

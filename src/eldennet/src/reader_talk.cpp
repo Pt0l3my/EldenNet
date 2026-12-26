@@ -8,7 +8,8 @@ namespace en::shell {
 namespace msg = dk::messages;
 using Said = ReaderTalk::Said;
 
-ReaderTalk::ReaderTalk(ReaderProcess& process, std::string label, std::string game, std::uint64_t open_ms)
+ReaderTalk::ReaderTalk(ReaderProcess& process, std::string label, std::optional<std::string> game,
+                       std::uint64_t open_ms)
     : process_(process), label_(std::move(label)), game_(std::move(game)), open_ms_(open_ms) {}
 
 Said ReaderTalk::over(std::string_view why, std::uint64_t now_ms, bool for_good) {
@@ -26,7 +27,7 @@ Said ReaderTalk::over(std::string_view why, std::uint64_t now_ms, bool for_good)
 
 Said ReaderTalk::start(std::uint64_t now_ms) {
   started_ms_ = now_ms;
-  if (game_.empty()) return over("no_game", now_ms, true);
+  if (game_ && game_->empty()) return over("no_game", now_ms, true);
   switch (process_.start()) {
     case ReaderProcess::Started::Yes: break;
     case ReaderProcess::Started::NoProgram: return over("no_program", now_ms, true);
@@ -35,7 +36,8 @@ Said ReaderTalk::start(std::uint64_t now_ms) {
   state_ = State::Opening;
   asked_ms_ = now_ms;
   within_ms_ = open_ms_;
-  if (!process_.give(msg::bytes_of(msg::Question{msg::Open{game_}}))) return over("ended", now_ms);
+  const msg::Question first = game_ ? msg::Question{msg::Open{*game_}} : msg::Question{msg::NoGame{}};
+  if (!process_.give(msg::bytes_of(first))) return over("ended", now_ms);
   return {};
 }
 

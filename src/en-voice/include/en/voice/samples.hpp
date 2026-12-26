@@ -62,10 +62,10 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 // of `without` are left out.
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
-// Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talks' code: a
-// talk's number is ten times that and a digit. The rows say whose a voice is, for two of ours may share a code. The
-// code finds a speaker who has no body on any map, and, for somebody who would have none otherwise, one with
-// strangers' bodies.
+// Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talk code: the
+// number that their lines begin with, which is the key of the speaker who says them. The rows say whose a voice is, for
+// two of ours may share a code. The code finds a speaker who has no body on any map, and, for somebody who would have
+// none otherwise, one with strangers' bodies.
 struct SamplePerson {
   std::string id;
   std::string name;
@@ -117,6 +117,8 @@ class SampleBook {
   // What the kept file holds, for the game of version `game`. Another version's list of speakers is asked for anew; the
   // choices stay, as the numbers of a recording don't change.
   void read_kept(std::string_view json, std::string_view game);
+  // Whether a list is one that read_kept() takes. Any other must not be written over: the player's choices are in it.
+  [[nodiscard]] static bool is_kept(std::string_view json);
   // The kept file, whenever it has changed since the last call.
   [[nodiscard]] std::optional<std::string> take_kept();
   // A sample's file as it was read at the start: the persona, and its sound and words.

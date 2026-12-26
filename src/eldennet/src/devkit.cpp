@@ -34,8 +34,9 @@ DevkitFault fault_of(msg::Outcome o) noexcept {
 
 std::string_view word_of(const msg::Question& q) noexcept {
   constexpr std::array<std::string_view, std::variant_size_v<msg::Question>> kWords = {
-      "open",  "check", "maps",     "tile", "tables", "text",   "packs", "pack",
-      "image", "lines", "speakers", "says", "sound",  "models", "model", "view"};
+      "open",  "no_game",  "check", "maps",  "tile",   "tables", "text", "packs", "pack", "image",
+      "lines", "speakers", "says",  "sound", "models", "model",  "view", "words", "file", "file_sound"};
+  static_assert(!kWords.back().empty(), "a question without its word: they stand in the order of msg::Question");
   return kWords[q.index()];
 }
 
@@ -256,6 +257,10 @@ void Devkit::ask_for(Open open, std::uint64_t now) {
     facts_.checking = true;
     (void)ask(msg::Check{next_id()}, now);
   }
+  if (open.test && facts_.checked && !facts_.own.known && !facts_.own.comparing) {
+    facts_.own.comparing = true;
+    if (!ask(msg::Words{next_id()}, now)) return;
+  }
   if (open.map && !facts_.map.known && !facts_.map.reading && facts_.state == Facts::State::Open) {
     facts_.map.reading = true;
     (void)ask(msg::Maps{next_id()}, now);
@@ -333,8 +338,11 @@ void Devkit::read(std::uint64_t now) {
   in_.erase(0, at);
   if (!more) return stop(Facts::Why::Ended, now);
   if (!waiting_.empty()) {
-    const bool opening = std::holds_alternative<msg::Open>(waiting_.front().question);
-    if (now - oldest_since_ >= (opening ? kOpenMs : kAnswerMs)) return stop(Facts::Why::NoAnswer, now);
+    const msg::Question& first = waiting_.front().question;
+    const std::uint64_t patience = std::holds_alternative<msg::Open>(first)    ? kOpenMs
+                                   : std::holds_alternative<msg::Words>(first) ? kWordsMs
+                                                                               : kAnswerMs;
+    if (now - oldest_since_ >= patience) return stop(Facts::Why::NoAnswer, now);
   }
 }
 
@@ -393,6 +401,7 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
     facts_.millis = checked->millis;
     return true;
   }
+  if (std::holds_alternative<msg::Words>(asked)) return take_words(answer) || broken();
   if (std::holds_alternative<msg::Maps>(asked)) return take_maps(answer) || broken();
   if (const auto* tables = std::get_if<msg::Tables>(&asked)) return take_tables(*tables, answer) || broken();
   if (const auto* text = std::get_if<msg::Text>(&asked)) return take_text(*text, answer) || broken();
@@ -401,6 +410,33 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
   if (std::holds_alternative<msg::Models>(asked)) return take_models(answer) || broken();
   if (std::holds_alternative<msg::Model>(asked)) return take_model(answer) || broken();
   return broken();
+}
+
+bool Devkit::take_words(msg::Answer& answer) {
+  using Kind = overlay::DevkitOwnWords::Kind;
+  static_assert(static_cast<int>(msg::WordsFound::Kind::Part) == static_cast<int>(Kind::Part) &&
+                static_cast<int>(msg::WordsFound::Kind::Whole) == static_cast<int>(Kind::Whole) &&
+                static_cast<int>(msg::WordsFound::Kind::Name) == static_cast<int>(Kind::Name));
+  overlay::DevkitOwnWords& own = facts_.own;
+  own.comparing = false;
+  own.known = true;
+  if (const auto* fault = std::get_if<msg::Fault>(&answer)) {
+    own.why = fault_of(fault->why);
+    return true;
+  }
+  auto* found = std::get_if<msg::WordsFound>(&answer);
+  if (found == nullptr) return false;
+  own.files = found->files, own.words = found->words, own.texts = found->texts;
+  own.lines = found->lines, own.names = found->names;
+  for (auto& p : found->places) {
+    own.places.push_back({std::move(p.file), p.line, p.word, p.words, p.texts, static_cast<Kind>(p.kind)});
+  }
+  Note note;
+  note.what = Note::What::Own;
+  note.ms = found->millis;
+  note.own = own;
+  notes_.push_back(std::move(note));
+  return true;
 }
 
 bool Devkit::take_maps(const msg::Answer& answer) {

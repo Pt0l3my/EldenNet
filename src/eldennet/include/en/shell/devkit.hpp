@@ -57,10 +57,11 @@ class Devkit {
   static constexpr std::uint64_t kLingerMs = 5'000;     // after the last tool closed
   static constexpr std::uint64_t kOpenMs = 30'000;      // for the answer to `open`
   static constexpr std::uint64_t kAnswerMs = 10'000;    // for each other, from when it was the oldest waiting
+  static constexpr std::uint64_t kWordsMs = 60'000;     // for EldenNet's own texts against all of the game's
   static constexpr std::uint64_t kTilesMs = 30'000;     // the least between two of the log's lines on tiles
   // Tiles that wait for their answers, the maps', the pictures' and the models' together: the reader takes 18 questions,
-  // and the self-test, the list of maps, a list of tables, a text, the list of pictures, a pack, the count of models and a
-  // model may wait beside them. GraceUI has eight at most in hand.
+  // and the self-test or what follows it, the list of maps, a list of tables, a text, the list of pictures, a pack, the
+  // count of models and a model may wait beside them. GraceUI has eight at most in hand.
   static constexpr std::size_t kMostTiles = 10;
 
   // `label` is this build's, which the reader's own must be (en/dk/messages.hpp's Ready); `game` is the full path of the
@@ -97,7 +98,7 @@ class Devkit {
   [[nodiscard]] const Facts& facts() const noexcept { return facts_; }
 
   struct Note {
-    enum class What : std::uint8_t { Started, Asked, Stopped, Closed, Tiles };
+    enum class What : std::uint8_t { Started, Asked, Stopped, Closed, Tiles, Own };
     What what = What::Started;
     std::string_view asked;              // the question's word
     std::string_view how;                // "ok", a fault's word, or why it stopped
@@ -105,6 +106,7 @@ class Devkit {
     std::optional<std::uint32_t> exit;   // of a process that had ended by itself
     std::uint32_t tiles = 0;             // of Tiles: how many were answered since the last such note
     std::uint32_t failed = 0;            // and how many of them could not be read, `how` being the last one's word
+    std::optional<overlay::DevkitOwnWords> own = std::nullopt;  // of Own: what the comparison found
   };
   [[nodiscard]] std::vector<Note> take_notes();
 
@@ -129,6 +131,7 @@ class Devkit {
   void read(std::uint64_t now);
   // One answer; false when it isn't the one that was due.
   bool take(dk::messages::Answer& answer, std::uint64_t now);
+  bool take_words(dk::messages::Answer& answer);
   bool take_tables(const dk::messages::Tables& asked, const dk::messages::Answer& answer);
   bool take_text(const dk::messages::Text& asked, dk::messages::Answer& answer);
   bool take_maps(const dk::messages::Answer& answer);

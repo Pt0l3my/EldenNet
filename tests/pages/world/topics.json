@@ -330,7 +330,7 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Voices from your game · Recordings of your own · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Voice files of your own · A voice for yourself · Files in the voices folder · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
@@ -709,7 +709,14 @@
               "text": "Set up EldenNet"
             },
             {
-              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", a few short steps. To have it in your browser while the game runs, press "
+            },
+            {
+              "strong": true,
+              "text": "Open in browser"
+            },
+            {
+              "text": " at the top of the menu. Or type the address yourself: it stands blurred beside that button, and a click on it shows it for a minute."
             }
           ],
           [
@@ -7409,16 +7416,22 @@
     ],
     "rows": [
       {
+        "count": "No voice chosen",
+        "group": "Yourself",
+        "id": "you",
+        "name": "You"
+      },
+      {
+        "count": "46 recordings · 2 files of yours · 7.9 s in use",
+        "group": "Your own file",
+        "id": "lantern_keeper",
+        "name": "Lantern-Keeper"
+      },
+      {
         "count": "18 recordings",
         "group": "Your own file",
         "id": "weir_ghost",
         "name": "Weir-Ghost"
-      },
-      {
-        "count": "46 recordings · 5.4 s in use",
-        "group": "Chosen by you",
-        "id": "lantern_keeper",
-        "name": "Lantern-Keeper"
       },
       {
         "count": "212 recordings · 8.1 s in use",
@@ -7453,6 +7466,56 @@
     ]
   },
   "voice.person/lantern_keeper": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        },
+        {
+          "id": "words",
+          "label": "What it says"
+        }
+      ],
+      "rows": [
+        {
+          "file": "File 1",
+          "id": "lantern_keeper.file.1",
+          "length": "0:21",
+          "words": ""
+        },
+        {
+          "file": "File 2",
+          "id": "lantern_keeper.file.2",
+          "length": "1:00",
+          "mark": "In use",
+          "tone": "gold",
+          "words": "Come in out of the rain."
+        }
+      ]
+    },
+    "folder": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Or by hand"
+        }
+      ],
+      "rows": [
+        {
+          "id": "lantern_keeper",
+          "words": "Sound files you put into their folder are taken while this page is open."
+        }
+      ]
+    },
+    "id": "lantern_keeper",
     "now": {
       "columns": [
         {
@@ -7473,8 +7536,32 @@
         {
           "by": "You",
           "id": "lantern_keeper",
-          "length": "5.4 s",
-          "words": "You came by the river road. Nobody comes by the river road."
+          "length": "7.9 s",
+          "words": "File 2: Come in out of the rain."
+        }
+      ]
+    },
+    "part": {
+      "columns": [
+        {
+          "id": "part",
+          "label": "From, to"
+        },
+        {
+          "id": "which",
+          "label": "Part"
+        },
+        {
+          "id": "words",
+          "label": "What it says"
+        }
+      ],
+      "rows": [
+        {
+          "id": "lantern_keeper.file.2",
+          "part": "0:12 to 0:20",
+          "which": "2 of 4",
+          "words": "Come in out of the rain."
         }
       ]
     },
@@ -7511,9 +7598,7 @@
           "at": 2,
           "id": "lantern_keeper.303.0",
           "length": "5.4 s",
-          "mark": "In use",
           "ms": 5400,
-          "tone": "gold",
           "words": "You came by the river road. Nobody comes by the river road."
         },
         {
@@ -7525,7 +7610,7 @@
         }
       ]
     },
-    "sentence": "Their answers are made with the voice of the recording in use.",
+    "sentence": "Their answers are made with the voice of your file in use.",
     "tried": {}
   },
   "wizard": {

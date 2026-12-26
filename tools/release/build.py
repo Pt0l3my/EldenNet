@@ -39,6 +39,7 @@ Nothing is read from outside the checkout and the two build trees. The package h
 is checked) and no test's export; the privacy sweep still runs on the zip before it leaves.
 """
 import argparse
+import array
 import hashlib
 import importlib.util
 import os
@@ -111,6 +112,7 @@ def check_program(name, data, label, kind):
     if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
         raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
     if name != "eldennet.dll":
+        check_says_who(name, data)
         return
     if (SPECIAL_BUILD in data) != (kind == "play"):
         raise Refused("eldennet.dll is %s build" % ("the probe" if SPECIAL_BUILD in data else "the release"))
@@ -121,6 +123,32 @@ def check_program(name, data, label, kind):
         raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
+    check_says_who(name, data)
+
+
+def check_says_who(name, data):
+    """A program we ship says whose it is, in its version details, and its checksum is filled in. The owner's antivirus
+    stopped the one file of ours that said nothing of itself (2026-12-26; WHY 2015)."""
+    missing = [k for k in ("CompanyName", "FileDescription", "FileVersion", "LegalCopyright", "ProductName")
+               if k.encode("utf-16-le") not in data]
+    if missing:
+        raise Refused("%s doesn't say whose it is: its version details hold no %s" % (name, ", ".join(missing)))
+    pe = int.from_bytes(data[60:64], "little")
+    if int.from_bytes(data[pe + 88:pe + 92], "little") != checksum(data):
+        raise Refused("%s has a wrong checksum (is it linked with /RELEASE?)" % name)
+
+
+def checksum(data):
+    """What a Windows program's own checksum field should hold: its 16-bit words added up without that field, each carry
+    added back in, and its length."""
+    pe = int.from_bytes(data[60:64], "little")
+    words = array.array("H", data[:pe + 88] + bytes(4) + data[pe + 92:] + bytes(len(data) % 2))
+    if sys.byteorder == "big":
+        words.byteswap()
+    total = sum(words)
+    while total >> 16:
+        total = (total & 0xFFFF) + (total >> 16)
+    return total + len(data)
 
 
 def load_flags(data):
@@ -149,6 +177,19 @@ def unreached(web):
         reached |= new
         todo += new
     return sorted(set(assets) - reached)
+
+
+def built_from(source):
+    """The commit a source tree stands at: its checkout's, or, where it has none, what a COMMIT file beside it names.
+    GraceUI's reproduce.py leaves its tree without a checkout, and that file once all is built."""
+    beside = os.path.join(os.path.dirname(os.path.abspath(source)), "COMMIT")
+    if os.path.exists(os.path.join(source, ".git")) or not os.path.isfile(beside):
+        return shared.git_commit(source)
+    with open(beside, encoding="ascii", errors="replace") as f:
+        named = f.read(100).strip()
+    if not re.fullmatch("[0-9a-f]{40}", named):
+        raise Refused("the COMMIT file beside GraceUI's tree names no commit")
+    return named
 
 
 def graceui_files(tree, repo=REPO):
@@ -186,10 +227,11 @@ def graceui_files(tree, repo=REPO):
         raise Refused("GraceUI's folder holds %d of the nine fonts of its browser view (web/assets/*.woff2)" % len(fonts))
     if b"GraceUI_Test_" in dict(files).get("GraceUI/graceui.dll", b"GraceUI_Test_"):
         raise Refused("GraceUI\\graceui.dll is missing or is a test build")
+    check_says_who("GraceUI\\graceui.dll", dict(files)["GraceUI/graceui.dll"])
     version, commit = pin(repo)
     if manifest.get("graceui") != version:
         raise Refused("GraceUI's folder is %s, and EldenNet is pinned to %s" % (manifest.get("graceui"), version))
-    built = shared.git_commit(cache["CMAKE_HOME_DIRECTORY"])
+    built = built_from(cache["CMAKE_HOME_DIRECTORY"])
     if not (built.startswith(commit) or commit.startswith(built)):
         raise Refused("GraceUI's tree is at %s, and EldenNet is pinned to %s" % (built, commit))
     return files, version
@@ -208,14 +250,16 @@ def notices(build):
             ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
              os.path.join(REPO, "third_party", "graceui-sys", "LICENSE")),
             ("libogg 1.3.5 (https://xiph.org/ogg/)", os.path.join(build, "_deps", "libogg-1.3.5", "COPYING")),
-            ("libvorbis 1.3.7 (https://xiph.org/vorbis/)", os.path.join(build, "_deps", "libvorbis-1.3.7", "COPYING"))]
+            ("libvorbis 1.3.7 (https://xiph.org/vorbis/)", os.path.join(build, "_deps", "libvorbis-1.3.7", "COPYING")),
+            ("dr_mp3 0.7.4 (https://github.com/mackron/dr_libs)", os.path.join(build, "_deps", "dr_mp3-0.7.4", "LICENSE"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
            "EldenNet.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
            "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
            "under the MIT licence, and SQLite 3.54.1, which its authors gave to the public domain",
            "(https://www.sqlite.org/copyright.html). eldennet-devkit.exe holds nlohmann/json, and libogg and libvorbis",
-           "by the Xiph.Org Foundation, under the BSD 3-clause licence: they decode the voices in your own game. The",
-           "licence texts follow, unchanged. Dear ImGui's",
+           "by the Xiph.Org Foundation, under the BSD 3-clause licence: they decode the voices in your own game. It also",
+           "holds dr_mp3, by David Reid, with minimp3, by lieff, in it, which their authors gave to the public domain: it",
+           "reads the MP3 files that you hand in for a voice. The licence texts follow, unchanged. Dear ImGui's",
            "core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean Barrett (taken under the MIT licence, of",
            "their choice of it or the public domain), and the ProggyClean and ProggyForever fonts (MIT licence);",
            "GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime (/MT) is linked into each program as",

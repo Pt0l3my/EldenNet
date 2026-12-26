@@ -28,9 +28,11 @@ libraries.
 The configure step downloads SQLite 3.54.1's amalgamation from www.sqlite.org into the build tree (`_deps/`), checked
 by the SHA3-256 SQLite publishes and our SHA-256, and builds it as a C target (`en_sqlite`, its warnings off;
 `cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and clang-cl.
-en-store alone links it. The build's other C target is `en_vorbis`, libogg 1.3.5 and libvorbis 1.3.7 from Xiph.Org's
+en-store alone links it. The build's other C targets are `en_vorbis`, libogg 1.3.5 and libvorbis 1.3.7 from Xiph.Org's
 releases, each checked by its SHA-256 (`cmake/vorbis.cmake`): it decodes a voice's recordings for the devkit's own
-program, `eldennet-devkit.exe`, and nothing else may link it.
+program, `eldennet-devkit.exe`; and `en_mp3`, dr_mp3 0.7.4 from its project's release commit, checked the same way
+(`cmake/mp3.cmake`): it reads the MP3 files that a player hands in for a voice, in the same program. Nothing else may
+link either.
 
 CTest also runs en-gal's decoder against LLVM's disassembler (`en_gal_x86_objects`: every instruction of the build's own
 `eldennet-engine` and `en_gal_tests`; `en_gal_x86_random`: 20,000 seeded random byte strings, assembled by the build's
@@ -76,8 +78,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 521d6fa (GraceUI 0.2.181, protocol 1.39, ABI 1.25). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 521d6fa (GraceUI 0.2.181, protocol 1.39, ABI 1.25),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 84acff4 (GraceUI 0.2.184, protocol 1.40, ABI 1.26). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 84acff4 (GraceUI 0.2.184, protocol 1.40, ABI 1.26),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -205,13 +207,14 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (521d6fa, GraceUI 0.2.181; third_party/graceui-sys holds its ABI 1.25 headers), so the space and the
+  (84acff4, GraceUI 0.2.184; third_party/graceui-sys holds its ABI 1.26 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
-  (`tests/pages/lint.py`): the page data is protocol 1.39's since System › Logs hands the browser every log in one file
-  (GraceUI D464), after 1.38's, by which a job's model name shows its default title, faint, while it is empty (GraceUI
+  (`tests/pages/lint.py`): the page data is protocol 1.40's since Voice › Voice samples takes the player's own files for the
+  character chosen there (GraceUI D499, D500), after 1.39's, by which System › Logs hands the browser every log in one
+  file (GraceUI D464), and 1.38's, by which a job's model name shows its default title, faint, while it is empty (GraceUI
   D448), and 1.37's, by which AI › Models and servers shows
   the cards of the side that runs the models and puts each job's model beside its server (GraceUI D443 to D445), which an
-  older registration refuses, so the GraceUI floor is 0.2.171 and the page data's minor its floor's (before it, 1.36's
+  older registration refuses, so the GraceUI floor is 0.2.184 and the page data's minor its floor's (before it, 1.36's
   page of the journey and of the person at once, D429 to D432, with Named NPCs; 1.35's wait on its reaction's row, two columns and transcript, D425 to
   D427, with Reactions, Home and Conversations; 1.34's list
   under headings, D409, with the Encyclopedia; 1.33's rows that open a call, D400, with AI › Payloads; 1.32's 128 topics a space, D379, with History › Events; 1.31's step's picture, D370; 1.30's Journey chains, D368; 1.29's journey graph in
@@ -285,9 +288,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 521d6fa>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 84acff4>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 521d6fa>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 84acff4>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
@@ -596,7 +599,8 @@ A release's five programs are built by `tools/release/reproduce.py`, so that any
 commit: it clones the commit into `/tmp/eldennet-release`, builds it there and prints each program's SHA-256. The place
 is always the same one because a program holds a trace of where its sources lay. `twice` builds two times and holds the
 two against each other; `compare` tells where two builds differ. The tree it leaves, `src/build-release`, goes to
-`build.py player --build`.
+`build.py player --build`. A test package is built the same way: `--probe` builds the test build's DLL in the release's
+place, prints it as `probe/eldennet.dll`, and the tree goes to `build.py play --build`.
 
 ```sh
 python3 -I tools/release/reproduce.py build --label 0.1.0-rc.1
@@ -671,7 +675,7 @@ On Linux with Clang (`-DCMAKE_CXX_COMPILER=clang++`, with Clang's compiler-rt: U
   could not link. This build links the shared runtime instead, found through an rpath to Clang's runtime folder, and
   the program's own forms take precedence.
 - `-DEN_FUZZ=ON`: the libFuzzer targets in `fuzz/`, built with `address;undefined`, every module compiled with
-  libFuzzer's coverage (`-fsanitize=fuzzer-no-link`).
+  libFuzzer's coverage (`-fsanitize=fuzzer-no-link`), the C ones too: Clang for C as well as for C++.
 
 Each sanitizer ends a program it reported on with a failing status, so CTest fails on any report:
 
@@ -706,7 +710,8 @@ CTest replays each corpus once (`en_fuzz_<target>_corpus`), and `--target en_fuz
 | `en_fuzz_archive` | A byte for the size of the pieces, then a text in which 0xFF stands for a run copied from what came before it: a `.7z`'s LZMA stream packed by our own writer and read back by the tests' strict decoder | A text that does not come back to the byte; a size that is not the stream's own |
 
 ```sh
-cmake -S . -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-O1 -DEN_FUZZ=ON
+cmake -S . -B build-fuzz -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-O1 -DEN_FUZZ=ON
 cmake --build build-fuzz --target en_fuzz
 mkdir -p build-fuzz/work/sse && build-fuzz/fuzz/en_fuzz_sse build-fuzz/work/sse fuzz/sse/corpus \
   -dict=fuzz/sse/sse.dict -max_total_time=120 -max_len=8192 -timeout=10

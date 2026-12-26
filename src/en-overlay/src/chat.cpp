@@ -382,7 +382,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       }
       if (e.hotkey_id != 0 && e.hotkey_id == skip_) {
         const auto& page = lower_.current();
-        if (page && page->kind == proto::PageKind::Speech) {
+        if (page && page->kind != proto::PageKind::Failure) {
           out.emplace_back(proto::UiEvent::Skip{page->id});
         }
         return true;
@@ -466,7 +466,7 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         case A::Escape: release(&out, proto::CloseReason::Escape); break;
         case A::Skip: {
           const auto& page = lower_.current();
-          if (page && page->kind == proto::PageKind::Speech) {
+          if (page && page->kind != proto::PageKind::Failure) {
             out.emplace_back(proto::UiEvent::Skip{page->id});
           }
           break;

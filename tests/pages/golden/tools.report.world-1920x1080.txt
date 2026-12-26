@@ -357,6 +357,7 @@ text    ink.mute     1140,2384  211x25   clip1 glyphs 23 "troubleshooting and mo
 segment gold         1823,2345   14x0    w2 clip1 v
 segment gold         1832,2340    5x5    w2 clip1 v
 segment gold         1832,2345    5x5    r1 w2 clip1 ^
+fill    edge         1912,  61    4x391  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -367,4 +368,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 326 1496x87   r5 w3 clip1
-# 290 items, 9164 vertices, 30282 indices, 4 commands; check_draw_list: passes
+# 291 items, 9184 vertices, 30366 indices, 4 commands; check_draw_list: passes

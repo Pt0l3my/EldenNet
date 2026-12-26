@@ -599,8 +599,10 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
-                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again"}));
-  // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
+                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again", "voice.part",
+                                          "voice.words", "voice.remove", "voice.add"}));
+  // The floor's minor, GraceUI 0.2.184's (D264: register_pages refuses a newer one): 1.40's chosen row in a form and in
+  // a drop zone (D499), on 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
@@ -611,7 +613,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 39);
+  CHECK(pages["minor"] == 40);
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -645,7 +647,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // not GraceUI's reserved one, and every destructive action, a row's included, has its confirmation's text.
   CHECK(pages["space"] != "graceui");
   for (const json& t : pages["topics"]) CHECK(t["id"] != "pages");
-  int row_actions = 0;
+  int uploads = 0, row_actions = 0;
   int forms = 0;
   for (const json& p : pages["pages"]) {
     for (const json& a : p.value("actions", json::array())) {
@@ -658,22 +660,29 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
                  command == "memory.forget_npc" || command.starts_with("voice.")));
-          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command.starts_with("voice.")));
+          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" || command == "voice.remove"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
         if (b["kind"] == "form") {
           ++forms;
-          CHECK((b["command"] == "providers.add" || b["command"] == "report.build"));
+          CHECK((b["command"] == "providers.add" || b["command"] == "report.build" || b["command"] == "voice.words"));
+          CHECK(b.contains("key") == (b["command"] == "voice.words"));  // about the character who is chosen
+        }
+        if (b["kind"] == "upload") {
+          ++uploads;
+          CHECK(b["command"] == "voice.add");
+          CHECK(b["key"] == "id");
         }
       }
     }
   }
   // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
   // Back, Hear and Use.
-  CHECK(row_actions == 11);
-  CHECK(forms == 3);
+  CHECK(row_actions == 17);
+  CHECK(forms == 4);
+  CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
   std::vector<std::string> topics;
@@ -2949,7 +2958,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   CHECK(notes[0].topic == "logs.open");
   CHECK(notes[0].result == "ok");
   CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
-  CHECK(s.take_folder() == Folder::Logs);
+  CHECK(s.take_folder().value_or(FolderAsk{Folder::Voices, {}}).which == Folder::Logs);
   CHECK_FALSE(s.take_folder());
   CHECK(s.take_answers().empty());
   s.folder_opened(true);
@@ -2962,7 +2971,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   CHECK(s.take_answers().empty());
   // One that did not open says where the folder is.
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
-  CHECK(s.take_folder() == Folder::Logs);
+  CHECK(s.take_folder().value_or(FolderAsk{Folder::Voices, {}}).which == Folder::Logs);
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);

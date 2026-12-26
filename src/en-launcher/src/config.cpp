@@ -16,8 +16,15 @@ namespace {
 std::string toml_quoted(std::string_view s) {
   std::string out = "\"";
   for (const char c : s) {
+    const auto byte = static_cast<unsigned char>(c);
+    if (byte < 0x20 || byte == 0x7F) {  // TOML takes these only by their number, and a file by hand may name one
+      constexpr std::string_view kHex = "0123456789ABCDEF";
+      out += "\\u00";
+      out.push_back(kHex[byte >> 4U]);
+      out.push_back(kHex[byte & 0xFU]);
+      continue;
+    }
     if (c == '"' || c == '\\') out.push_back('\\');
-    if (static_cast<unsigned char>(c) < 0x20) continue;  // a path holds no control character
     out.push_back(c);
   }
   out.push_back('"');
@@ -72,9 +79,9 @@ CopySetting& LauncherConfig::keep(const std::filesystem::path& exe) {
 
 ConfigRead read_config(std::string_view text) {
   ConfigRead r;
-  // Until the file is read: whether its player turned the launcher's own look off can't be told, so nobody is asked, and
-  // the day's note doesn't write over a file that one letter would mend.
+  // Until the file is read: whether its player turned the launcher's own look off can't be told, so nobody is asked.
   r.config.look_daily = false;
+  r.config.file = ConfigFile::Refused;
   if (proto::unsafe_for_toml(text, proto::TomlText::Player)) {
     r.problems.emplace_back("launcher.toml cannot be read safely: the defaults are used");
     return r;
@@ -85,8 +92,10 @@ ConfigRead read_config(std::string_view text) {
     return r;
   }
   const toml::table& t = parsed.table();
+  r.config.file = ConfigFile::Good;
   r.config.look_daily = !t.contains("look_for_updates");
-  const bool before = t["schema"].value_or(std::int64_t{1}) < 2;
+  // Whole numbers are read as such and nothing else as one: the library's looser way casts a number like 4e62 unchecked.
+  const bool before = t["schema"].value_exact<std::int64_t>().value_or(1) < 2;
   for (const auto& [key, value] : t) {
     const std::string_view k = key.str();
     if (k == "game") {
@@ -110,7 +119,7 @@ ConfigRead read_config(std::string_view text) {
         r.problems.emplace_back("launcher.toml: remove_after is \"window\", \"exit\" or \"never\"");
       }
     } else if (k == "notices_seen") {
-      const auto n = value.value<std::int64_t>();
+      const auto n = value.value_exact<std::int64_t>();
       if (n && *n >= 0 && *n <= 0xFFFF) {
         r.config.notices_seen = static_cast<std::uint32_t>(*n);
       } else {
@@ -159,6 +168,44 @@ ConfigRead read_config(std::string_view text) {
     }
   }
   return r;
+}
+
+ConfigRead read_config_file(const std::filesystem::path& file) {
+  std::error_code ec;
+  if (const auto text = read_text(file, kConfigMost)) return read_config(*text);
+  ConfigRead r;
+  if (std::filesystem::status(file, ec).type() == std::filesystem::file_type::not_found) return r;
+  r.config.look_daily = false;
+  const auto size = std::filesystem::file_size(file, ec);
+  if (!ec && size > kConfigMost) {
+    r.config.file = ConfigFile::Refused;
+    r.problems.emplace_back("launcher.toml is too long: the defaults are used");
+  } else {
+    r.config.file = ConfigFile::Shut;
+    r.problems.emplace_back("launcher.toml cannot be opened: the defaults are used, and nothing is kept this time");
+  }
+  return r;
+}
+
+bool may_write_config(const std::filesystem::path& file, const LauncherConfig& c) {
+  if (c.file == ConfigFile::Good) return true;
+  if (c.file == ConfigFile::Shut) return false;
+  std::error_code ec;
+  std::filesystem::copy_file(file, file.parent_path() / "launcher.old.toml",
+                             std::filesystem::copy_options::overwrite_existing, ec);
+  return !ec || std::filesystem::status(file, ec).type() == std::filesystem::file_type::not_found;
+}
+
+std::string config_note(ConfigFile file) {
+  switch (file) {
+    case ConfigFile::Good: break;
+    case ConfigFile::Refused:
+      return "The launcher's settings couldn't be read, so these are the defaults. Your file will be kept as "
+             "launcher.old.toml.";
+    case ConfigFile::Shut:
+      return "The launcher's settings couldn't be opened, so these are the defaults. What you change now isn't kept.";
+  }
+  return {};
 }
 
 std::string config_text(const LauncherConfig& c) {

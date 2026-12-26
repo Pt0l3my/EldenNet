@@ -16,6 +16,12 @@ inline DevkitFacts devkit_fixture() {
   f.opened = 1;
   f.checked = true;
   f.millis = 420;
+  using Own = DevkitOwnWords;
+  f.own.known = true;
+  f.own.files = 300, f.own.words = 420'000, f.own.texts = 9'000;
+  f.own.lines = f.own.names = 1;
+  f.own.places = {{"personas/an_invented_one.toml", 40, 12, 7, 2, Own::Kind::Part},
+                  {"encyclopedia/an_invented_place.toml", 3, 1, 6, 1, Own::Kind::Name}};
   for (auto& binder : f.texts.binders) binder.known = true;
   f.texts.tables = {{DevkitBinder::Items, 10, 40, 30}, {DevkitBinder::Items, 11, 5, 0}, {DevkitBinder::Menus, 10, 3, 3}};
   DevkitTexts::Shown shown;
