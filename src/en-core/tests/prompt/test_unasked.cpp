@@ -16,6 +16,9 @@ using namespace en::core;
 
 TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, and n is min(20, reply_words_max)") {
   CHECK(motive_line(OwnMotive::GreetPlayer, "", "") == "The Tarnished has just come near.");
+  CHECK(motive_line(OwnMotive::GreetPlayer, "", "", "", true) == "The Tarnished has just come into view, some way off.");
+  CHECK(motive_line(OwnMotive::StageTalk, "a word about the lamp", "", "", true) ==
+        "The Tarnished is in view, some way off, and there is a matter you would speak of with them: a word about the lamp.");
   CHECK(motive_line(OwnMotive::StageTalk, "you would like a word about the lamp's oil", "") ==
         "The Tarnished is near, and there is a matter you would speak of with them: you would like a word about the "
         "lamp's oil.");

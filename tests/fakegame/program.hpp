@@ -359,6 +359,9 @@ struct Options {
   // (the call-out's case) keeps it M metres ahead of the player along the camera's view, instead of on its ring.
   std::uint32_t foe_actor = 0;
   std::uint32_t foe_ahead = 0;
+  // --comes-near M,F,V: the first character near stands M metres off, straight ahead of the camera, until frame F, and
+  // then comes at V metres a second as far as 2 m: somebody the player runs up to, as far as the distance goes.
+  std::vector<std::uint32_t> comes_near;
   std::uint64_t hit_foe_at = 0;
   std::uint64_t fell_foe_at = 0;
   bool no_camera = false;

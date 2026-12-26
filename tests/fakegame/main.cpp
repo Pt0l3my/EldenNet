@@ -617,6 +617,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--hit-foe-at") ok = p.number(o.hit_foe_at);
     else if (n == L"--fell-foe-at") ok = p.number(o.fell_foe_at);
     else if (n == L"--foe-ahead") ok = p.number(o.foe_ahead);
+    else if (n == L"--comes-near") ok = p.numbers(o.comes_near) && o.comes_near.size() == 3 && o.comes_near[2] != 0;
     else if (n == L"--no-camera") o.no_camera = true;
     else if (n == L"--lock-on-at") {
       ok = p.numbers(o.lock_on_at);
@@ -786,7 +787,7 @@ void print_usage() {
       "  --d3d12  --press-f11-at F,F...  --grace-report F,F...  --grace-probe x0,y0,x1,y1,r,g,b[,tol] (up to 3 times)",
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
-      "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
+      "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
       "  --one-block  --near-ring  --ring-from M  --block-at-frame F",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",

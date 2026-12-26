@@ -33,12 +33,14 @@ const char* to_string(OwnMotive m) noexcept {
   return "stage_talk";
 }
 
-std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject, std::string_view speaker) {
+std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject, std::string_view speaker,
+                        bool afar) {
   switch (m) {
     case OwnMotive::GreetPlayer:
-      return "The Tarnished has just come near.";
+      return afar ? "The Tarnished has just come into view, some way off." : "The Tarnished has just come near.";
     case OwnMotive::StageTalk:
-      return "The Tarnished is near, and there is a matter you would speak of with them: " + std::string(beckon) + ".";
+      return std::string(afar ? "The Tarnished is in view, some way off" : "The Tarnished is near") +
+             ", and there is a matter you would speak of with them: " + std::string(beckon) + ".";
     case OwnMotive::Autonomy:
       if (subject.empty()) return "A moment passes.";
       return "A moment passes, and your thoughts may turn to " + std::string(subject) + ".";
@@ -75,14 +77,14 @@ std::string late_land_line(std::string_view land) {
 }
 
 UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
-                         std::uint32_t reply_words_max, std::string_view speaker, std::string_view to) {
+                         std::uint32_t reply_words_max, std::string_view speaker, std::string_view to, bool afar) {
   UnaskedTask t;
   t.motive = to_string(m);
   t.about = m == OwnMotive::StageTalk  ? beckon
             : m == OwnMotive::Autonomy ? subject
             : m == OwnMotive::Visit    ? std::string_view()  // its line says it all
                                        : speaker;
-  t.motive_line = motive_line(m, beckon, subject, speaker);
+  t.motive_line = motive_line(m, beckon, subject, speaker, afar);
   if (m == OwnMotive::Answer || m == OwnMotive::GreetNpc || m == OwnMotive::SawKill || m == OwnMotive::SawVictory) {
     const std::string_view whom = to.empty() ? speaker : to;
     t.to_whom = whom.empty() ? std::string() : " to " + std::string(whom);

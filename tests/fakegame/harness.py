@@ -5855,10 +5855,22 @@ VISIT_REPORTS = "840,960,1020,1080,1140,1200,1400,1700"
 VISIT_HINT_PIXELS = 60
 
 
+def checks_of_this_build(paths):
+    """The shipped record of checks under the fake game's own build, as an override."""
+    with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
+        text = f.read()
+    was, now = 'build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'
+    assert text.count(was) == 1 and "observer = { verified = true" in text
+    folder = os.path.join(paths["appdata"], "EldenNet", "overrides", "checks")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
+        f.write(text.replace(was, now))
+
+
 def install_talk_visit(paths):
     install_talk_with(paths, [VISIT_LINE, TALK_REPLY])
     over = os.path.join(paths["appdata"], "EldenNet", "overrides")
-    for folder in ("identity", "personas", "flags", "checks"):
+    for folder in ("identity", "personas", "flags"):
         os.makedirs(os.path.join(over, folder), exist_ok=True)
     with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
         f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
@@ -5868,14 +5880,7 @@ def install_talk_visit(paths):
             text = f.read()
         with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
             f.write(text + more)
-    # A record of the fake game's own build: the shipped one is of the real game's, which this process is not.
-    with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
-        text = f.read()
-    was, now = 'build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'
-    assert text.count(was) == 1 and "observer = { verified = true" in text  # no line unasked without it
-    text = text.replace(was, now)
-    with open(os.path.join(over, "checks", "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
-        f.write(text)
+    checks_of_this_build(paths)  # no line unasked without it
 
 
 def check_talk_visit(r):
@@ -9081,13 +9086,13 @@ CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer
 CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
 
 
-def install_crowd(paths, decided=()):
-    """GraceUI's folder; the fake model server with three scripted replies; providers.toml as the talk cases'; the
+def install_crowd(paths, decided=(), replies=CROWD_REPLIES):
+    """GraceUI's folder; the fake model server with the scripted replies; providers.toml as the talk cases'; the
     crowd's overrides; the hits file's path. With `decided` (the fake server's answers to decision calls), the
     `decisions` slot names the provider's model (DESIGN §11.2 would lend it bark_live's, the same, without)."""
     install_graceui(paths)
     server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
-                                    open_models=["invented-lantern-a"], scripted=CROWD_REPLIES, decided=decided)
+                                    open_models=["invented-lantern-a"], scripted=replies, decided=decided)
     TALK_RUNS[paths["case"]] = server
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     with open(os.path.join(cfg, "providers.toml"), "w") as f:
@@ -9274,6 +9279,49 @@ case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll
      what="The chat box with nobody in it through GraceUI's test build: B opens it with everyone past the talk key's "
           "reach, a line sent goes to the one the decision picks among the three who hear, and that one answers; no "
           "chat text in the log")
+# Somebody speaks first from afar (the owner, 2026-12-26: "NPCs should be able to see me and greet me from much
+# farther"), through GraceUI's test build: the first of the crowd stands 40 m ahead in the view, and the player runs up
+# to them at 5 m/s, no key pressed. Within range.talk_m's 25 m they greet the Tarnished: the call says that these are
+# some way off, and the line is on the screen before the last 8 m, not once the player stands beside them (approach.hpp).
+# The others circle out of range. The fake game has a record of checks of its own, for without one no line is unasked.
+AFAR_REPLIES = [["You there, on the road! Mind the loose boards."]]
+AFAR_REPORTS = "300,600,900,1200,1500,1800"
+AFAR_MOMENT = "The Tarnished has just come into view, some way off."
+
+
+def install_afar(paths):
+    install_crowd(paths, replies=AFAR_REPLIES)
+    checks_of_this_build(paths)
+
+
+def check_greets_from_afar(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "content_load", {"ok": 1, "checks": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    notes = [(e.get("what"), e.get("trigger"), int(e.get("m") or 0)) for e in r.events("ELDENNET", "bark_note")]
+    print("notes: %s; prompts: %d" % (notes, len(prompts)))
+    greeted = {w: [m for what, t, m in notes if what == w and t == "greet_player"] for w in ("admitted", "shown")}
+    need(greeted["admitted"] and 15 <= greeted["admitted"][0] <= 25, "a greeting admitted from afar: %s" % notes, failures)
+    need(greeted["shown"] and 8 < greeted["shown"][0] <= 25, "the greeting shown from afar: %s" % notes, failures)
+    need(prompts and AFAR_MOMENT in prompts[0], "the greeting's moment, of %d prompts: %s" %
+         (len(prompts), prompts[0][-300:] if prompts else ""), failures)
+    need(not any(e.get("holder") not in (None, "0") for e in r.events("FAKEGAME", "grace")), "input was held", failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need("boards" not in text, "the log holds the greeting's words", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-greets-from-afar", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "60", "--comes-near", "40,900,5", "--grace-report",
+          AFAR_REPORTS, frames=2100),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_afar), check=check_greets_from_afar,
+     what="Somebody in view greets the Tarnished who runs up to them, through GraceUI's test build: asked as one seen "
+          "some way off, and on the screen before the last 8 m, with no key pressed and no word of it in the log")
 # And with nobody in hearing (--ring-from 30): the box opens, and the line sent comes back to it, which stays open with
 # Enter though the shipped box goes then. No model is asked, and nothing is kept.
 ALONE_KEYS = "1500:b,1620:return,1900:escape"

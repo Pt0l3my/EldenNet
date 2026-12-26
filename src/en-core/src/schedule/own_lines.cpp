@@ -467,7 +467,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
       : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, words, to, to)
       : on_deed(m)               ? unasked_task(m, {}, {}, words, aim->deed->about, to)
       : a.bodiless()             ? unasked_task(m, beckon, subject, words, {}, "the Tarnished")
-                                 : unasked_task(m, beckon, subject, words);
+                                 : unasked_task(m, beckon, subject, words, {}, {}, a.dist_m > kNearByM);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
   if (on_deed(m)) task.moment = aim->deed->ev.id;
   if (on_deed(m) && aim->deed->late) {
@@ -558,11 +558,11 @@ void OwnLines::ask(NextSpeakerInput ni, Deciding d, const BarkWorld& w, const Ow
 }
 
 // NPC §9.2: the greeters, nearest first, each a pair with the Tarnished under its label (A, B, … by distance), and
-// silence; the nearest is the rule.
+// silence; the nearest is the rule, and says whether the Tarnished is at hand.
 void OwnLines::decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>& picks, const BarkWorld& w,
                       const OwnIn& in, const Directory& personas, OwnOut& out) {
   NextSpeakerInput ni;
-  ni.moment = motive_line(OwnMotive::GreetPlayer, {}, {});
+  ni.moment = motive_line(OwnMotive::GreetPlayer, {}, {}, {}, !picks.empty() && picks.front().first->dist_m > kNearByM);
   Deciding d;
   d.motive = OwnMotive::GreetPlayer;
   for (std::size_t i = 0; i < picks.size() && i + 1 < kNextSpeakerMaxOptions; ++i) {

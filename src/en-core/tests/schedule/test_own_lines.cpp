@@ -428,7 +428,7 @@ TEST_CASE("own lines: a live greeting on the dialogue slot; its answer paged to 
   CHECK(r.requests[0].id < kOwnLineRequests * 2);
   const auto& chat = std::get<proto::ChatRequest>(r.requests[0].body);
   CHECK(chat.slot == proto::kDialogue);
-  CHECK(chat.messages.back().joined() == "The Tarnished has just come near.");
+  CHECK(chat.messages.back().joined() == "The Tarnished has just come into view, some way off.");  // 15 m
   r.answer("Ah, a traveller at last. Sit, if you will.");
   REQUIRE(r.page);  // as soon as it is there: at 15 m, as it was asked for
   CHECK(r.page->text.find("Ah, a traveller at last.") == 0);
