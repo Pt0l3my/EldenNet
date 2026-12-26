@@ -89,6 +89,18 @@ TEST_CASE("M2: topic_in matches whole words and contiguous phrases, a plural's e
       {"roads", "Is this road safe?", true, true},           // a plural in the topic
       {"watch", "Who keeps the watches?", true, true},       // `es`
       {"road", "A broad street.", false, false},             // never part of a word
+      // "giant" before a thing only describes it (Lore's B147).
+      {"a giant", "What is a giant crab doing here?", false, false},
+      {"that giant", "What are those giant ants?", false, false},
+      {"giant", "Those giant crawling hands with rings on them?", false, false},
+      {"the giant", "Who is the giant?", true, true},
+      {"a giant", "Is that a giant with a hole in his belly?", true, true},
+      {"the giant", "Who is the giant pulling the carriage?", true, true},
+      {"the giant", "The giant blocks my way.", true, true},
+      {"a giant", "A giant attacked me at the gate.", true, true},
+      {"the giant", "Who put out the giant's fire?", true, true},
+      {"giants", "What happened to the giants?", true, true},
+      {"fire giant", "Where is the Fire Giant area?", true, true},
       {"elden ring", "Tell me of the Elden Ring.", true, true},
       {"elden ring", "Remember the ring I gave you?", false, false},  // a phrase needs all its words
       {"elden ring", "The ring, the elden one.", false, false},       // and in order, side by side
