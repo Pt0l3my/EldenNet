@@ -229,6 +229,8 @@ known topic rumour s0 text lore.places.altus.shaded_castle#lords
 known topic rumour s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
+known topic rumour s0 text lore.places.altus.guard#bridge
+    In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge.
 known topic rumour s0 text lore.places.altus.caves#sages
     Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
     no walls at all.
@@ -236,11 +238,11 @@ known topic rumour s0 text lore.places.altus.caves#grotto
     The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
     one who hunts Omen for a living keeps with them.
 known topic rumour s0 text lore.places.altus.caves#altus_tunnel
-    The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two
-    warriors made of crystal guard the end.
+    The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners still dig glintstone and
+    smithing stones there, and two warriors made of crystal guard the end.
 known topic rumour s0 text lore.places.altus.caves#old_tunnel
-    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing stones there,
-    and a troll holds the deepest chamber.
+    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners still dig smithing stones
+    there, plain and somber, and a troll holds the deepest chamber.
 known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
     The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not
     really there.
@@ -333,7 +335,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#warden
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers, stands on a rock in the middle of Liurnia's lake, and its gates
+    are shut.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
@@ -1195,8 +1198,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
-    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones there beside
-    lords with skin like stone, and something that came from between the stars is at the bottom.
+    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig smithing stones there
+    beside lords with skin like stone, and something that came from between the stars is at the bottom.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
@@ -1401,8 +1404,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
     live in it, and one of them carries a great holy sword.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
-    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones there beside
-    lords with skin like stone, and something that came from between the stars is at the bottom.
+    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig smithing stones there
+    beside lords with skin like stone, and something that came from between the stars is at the bottom.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.

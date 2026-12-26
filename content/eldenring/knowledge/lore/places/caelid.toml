@@ -41,7 +41,7 @@ audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "
 when    = ["true"]
 spoiler = 0
 topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
-near    = ["swamp", "mire"]
+near    = ["swamp", "mire", "lake"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
 lexicon = ["Swamp", "Aeonia"]
@@ -117,7 +117,7 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   topics  = ["gael tunnel", "old mine", "mine on the border"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Gael", "Tunnel"]
-  text    = "The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners dig smithing stones there. Its door on Limgrave's side opens only from within."
+  text    = "The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners still dig smithing stones there, plain and somber. Its door on Limgrave's side opens only from within."
 
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"

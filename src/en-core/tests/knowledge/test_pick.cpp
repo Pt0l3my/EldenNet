@@ -882,6 +882,74 @@ TEST_CASE("B140: a thing that stands in every land is the one at hand") {
   CHECK(asked(w, {"Is it true that the castle fell?"}, "snowfield") == "grey");
 }
 
+TEST_CASE("B159: no place of another land comes along beside what is pointed at") {
+  // A line on turrets in general, told everywhere, that leads to a keep in one land.
+  const auto entry = [](const std::string& id, const std::string& topics, const std::string& more,
+                        const std::string& says) {
+    return "schema = 1\n[[entry]]\nid = \"lore." + id + "\"\nwhen = [\"true\"]\nspoiler = 0\naudience = [\"all\"]\n" +
+           "src = [\"lore-note:x\"]\ncontent = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" +
+           "topics = " + topics + "\n" + more + "text = \"" + says + "\"\n";
+  };
+  // The encyclopedia has a page on them too, so the bare word names it ("church" does so in the shipped one).
+  const auto world = [&](bool book) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      if (book) {
+        files.push_back({std::string(kBookThemesFile), "schema = 1\nthemes = [\"travel\"]\n", ContentOrigin::Shipped});
+        files.push_back({std::string(kBookDir) + "custom.toml",
+                         std::string("schema = 1\n[[record]]\nid = \"custom.turret\"\nkind = \"custom\"\n") +
+                             "title = \"Turret\"\nthemes = [\"travel\"]\nopens = \"start\"\n" +
+                             "entries = [\"lore.customs.turrets.turrets\"]\n",
+                         ContentOrigin::Shipped});
+      }
+      for (ContentFile& f : files) {
+        if (f.path == "knowledge/npcs/test_stake.toml") {
+          f.text += "\n[[segment]]\nid = \"turrets\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    std::string("link = [\"lore.places.shadow_legacy.greykeep\", \"lore.customs.turrets.turrets\"]\n");
+        }
+        if (f.path != "personas/test_stake.toml") continue;
+        const std::size_t from = f.text.find("at = \"limgrave\"\n");
+        REQUIRE(from != std::string::npos);
+        f.text.replace(from, std::string("at = \"limgrave\"\n").size(), "at = \"here\"\n");
+      }
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       entry("places.shadow_legacy.greykeep", "[\"greykeep\", \"grey walls\"]", "",
+                             "A keep of grey stone."),
+                       ContentOrigin::Shipped});
+      files.push_back({"knowledge/lore/customs/turrets.toml",
+                       entry("customs.turrets.turrets", "[\"turret\", \"old turrets\"]",
+                             "see = [\"lore.places.shadow_legacy.greykeep\"]\n", "Turrets are built to be seen."),
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto comes = [&](const UnitsWorld& w, const std::string& line, const std::string& region,
+                         const std::string& id) {
+    Moment m;
+    m.player = {line};
+    m.region = region;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      const std::size_t speaker = units_subject(w, "test_stake");
+      return shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk)).find(id + "=") !=
+             std::string::npos;
+    });
+  };
+  const std::string keep = "lore.places.shadow_legacy.greykeep";
+  for (const bool book : {false, true}) {
+    CAPTURE(book);
+    const UnitsWorld w = world(book);
+    for (const char* line : {"What is that turret over there?", "Do you like turrets?"}) {
+      CAPTURE(line);
+      CHECK(comes(w, line, "snowfield", "lore.customs.turrets.turrets"));
+      CHECK(comes(w, line, "shadow_legacy", keep));  // its own land
+    }
+    CHECK(comes(w, "Do you like turrets?", "snowfield", keep));  // nothing is pointed at
+    CHECK(comes(w, "Do you like turrets, these days?", "snowfield", keep));  // or nothing that a line tells of
+    CHECK_FALSE(comes(w, "What is that turret over there?", "snowfield", keep));
+    CHECK_FALSE(comes(w, "Is that a turret?", "snowfield", keep));
+  }
+}
+
 TEST_CASE("B140: `near` is a place's alone") {
   std::string errors;
   for (const std::string& e : units_errors([](std::vector<ContentFile>& files) {

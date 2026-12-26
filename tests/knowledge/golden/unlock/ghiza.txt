@@ -184,7 +184,8 @@ known topic rumour s1 v1 lore.places.limgrave.castle#warden
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers, stands on a rock in the middle of Liurnia's lake, and its gates
+    are shut.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

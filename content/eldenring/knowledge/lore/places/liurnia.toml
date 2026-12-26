@@ -23,8 +23,9 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   [[entry.part]]
   id      = "academy"
   topics  = ["academy", "sorcerer", "sorcery"]
-  near    = ["school"]
-  text    = "An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut."
+  near    = ["school", "that castle", "castle over there", "castle up ahead"]
+  lexicon = ["Academy", "Raya", "Lucaria"]
+  text    = "The Academy of Raya Lucaria, a school of sorcerers, stands on a rock in the middle of Liurnia's lake, and its gates are shut."
 
   [[entry.part]]
   id      = "road"
@@ -449,7 +450,7 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["raya lucaria crystal tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Raya", "Lucaria", "Crystal", "Tunnel", "Liurnia"]
-  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and smithing stones there, and a warrior made of crystal guards the deepest part."
+  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners still dig glintstone and smithing stones there, and a warrior made of crystal guards the deepest part."
 
 # B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
 [[entry]]

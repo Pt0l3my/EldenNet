@@ -254,8 +254,8 @@ known topic fact s0 text lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
 known topic fact s0 text lore.places.limgrave.caves#mine
-    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and
-    a troll holds the deepest chamber.
+    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig smithing stones
+    there, plain and somber, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
@@ -565,8 +565,8 @@ known topic rumour s0 text lore.places.caelid.highway#church
 known topic rumour s0 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 known topic rumour s0 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners dig smithing stones there.
-    Its door on Limgrave's side opens only from within.
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners still dig smithing stones
+    there, plain and somber. Its door on Limgrave's side opens only from within.
 known topic rumour s0 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -629,7 +629,8 @@ known topic rumour s1 v1 lore.places.limgrave.castle#warden
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers, stands on a rock in the middle of Liurnia's lake, and its gates
+    are shut.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -695,7 +696,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
     and a great poison flower grows inside.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#morne_tunnel
     The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners
-    dig smithing stones there, and Misbegotten have moved in among them.
+    still dig smithing stones there, plain and somber, and Misbegotten have moved in among them.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_ruins
     The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed on the dead
     there.

@@ -72,6 +72,7 @@ id      = "lore.places.weeping_peninsula.landmarks"
 when    = ["true"]
 spoiler = 0
 topics  = ["tower of return", "tower in the south-west"]
+near    = ["tower"]
 see     = ["lore.places.weeping_peninsula.headland"]
 src     = ["lore-note:places.weeping_peninsula.landmarks"]
 lexicon = ["Tower", "Return", "Weeping", "Peninsula", "Godrick"]
@@ -122,7 +123,7 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["morne tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Morne", "Tunnel", "Weeping", "Peninsula", "Tower", "Return", "Misbegotten"]
-  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners dig smithing stones there, and Misbegotten have moved in among them."
+  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners still dig smithing stones there, plain and somber, and Misbegotten have moved in among them."
 
   [[entry.part]]
   id      = "tombsward_ruins"

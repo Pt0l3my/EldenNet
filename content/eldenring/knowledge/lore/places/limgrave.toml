@@ -196,6 +196,7 @@ subjects = ["npc:d"]
 when    = ["true"]
 spoiler = 0
 topics  = ["summonwater", "drowned village", "ruined village", "village of the dead"]
+near    = ["village"]
 see     = ["lore.beasts.the_dead.risen"]
 src     = ["lore-note:places.limgrave.summonwater"]
 lexicon = ["Summonwater", "Village"]
@@ -332,6 +333,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "groveside"
   topics  = ["groveside cave", "groveside"]
+  near    = ["cave"]
   lexicon = ["Groveside", "Cave", "Church", "Elleh"]
   text    = "Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the back of it."
 
@@ -340,7 +342,7 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["limgrave tunnels", "limgrave tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Limgrave", "Tunnels", "Agheel", "Lake"]
-  text    = "The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and a troll holds the deepest chamber."
+  text    = "The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig smithing stones there, plain and somber, and a troll holds the deepest chamber."
 
   [[entry.part]]
   id      = "highroad"

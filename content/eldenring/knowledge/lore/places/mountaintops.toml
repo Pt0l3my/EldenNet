@@ -125,7 +125,7 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   topics  = ["yelough anix tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Yelough", "Anix", "Tunnel", "Ruins"]
-  text    = "The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones there beside lords with skin like stone, and something that came from between the stars is at the bottom."
+  text    = "The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners still dig smithing stones there beside lords with skin like stone, and something that came from between the stars is at the bottom."
 
   [[entry.part]]
   id      = "snow_tomb"

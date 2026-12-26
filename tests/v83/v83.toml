@@ -1,0 +1,89 @@
+# V83, the talk: the mines once more, as their lines read since B159, and the sights that B159 gave to the land at hand
+# (docs/lore/reviews/V83 on docs/lore).
+#   eldennet-engine eval --set tests/v83/v83.toml --jobpack <folder>
+schema = 1
+name = "v83"
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-kale.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-edgar.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-gowry.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-corhyn.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-thops.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-edgar.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-gowry.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-corhyn.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "sightb"
+kind = "test_question"
+scenario = "../scenarios/talk/v83-sight-kale.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v83-mines-and-sights"
+code = "sightb"
+kind = "test_question"
+scenario = "../scenarios/talk/v83-sight-ranni.toml"
+arms = ["positive"]
+repeat = 6
