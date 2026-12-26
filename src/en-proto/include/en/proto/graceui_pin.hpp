@@ -144,9 +144,9 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // (D471): the floor and every header stay; and at 0.2.176 (main 74f6d3f) for switches that say On or Off and are grey
 // while off, long words that take the room there is and a click after typing that is not lost (D479 to D481): the floor
 // stays, and of the headers a comment moves (D475: a file's answer that one browser view could not take) and the test
-// build's and at 0.2.178 (main 9912474) for one look in both views, the in-game menu's, in a browser that grows with its
-// window (G53, D482, D483), and a word in its log where GraceUI's folder lacks its fonts (D484): the floor and every
-// header stay;
+// build's; and at 0.2.177 (main 0860cd1) for one look, the browser view drawn as the menu in game is (G53, D482, D483),
+// and at 0.2.178 (main 9912474) for a folder without its fonts, which says so instead of a menu that never opens (D484):
+// the floor and every header stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines

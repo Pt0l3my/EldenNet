@@ -52,6 +52,10 @@ class TalkScripts {
     std::uint32_t lines = 0, answers = 0, needs = 0;  // of Road, as are the next two
     std::optional<std::uint32_t> asks;  // the kind of question it halted at, by the game's number for the kind
     bool more = false;                  // something was left out for a limit of the message
+    // What the script asks where it stays (the devkit's 0013 §20.13), each "question:how:with:times", a c before the
+    // question where a part asks that waits for another it called: "15:bare:-:3,c27:same:0:1". Of flags the times say
+    // how many, and nothing says which.
+    std::string stays;
     std::optional<std::uint32_t> exit;                          // of a process that had ended by itself
   };
   [[nodiscard]] std::vector<Note> take_notes() { return std::exchange(notes_, {}); }

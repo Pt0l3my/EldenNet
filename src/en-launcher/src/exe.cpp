@@ -17,6 +17,7 @@ class FileSource final : public gal::ByteSource {
   FileSource(const std::filesystem::path& file, std::uint64_t size) : in_(file, std::ios::binary), size_(size) {}
   [[nodiscard]] bool good() const { return static_cast<bool>(in_); }
   [[nodiscard]] std::uint64_t size() const noexcept override { return size_; }
+  // NOLINTNEXTLINE(bugprone-exception-escape): a stream throws only where exceptions() asks for it, and none does here
   [[nodiscard]] bool read(std::uint64_t offset, std::span<std::byte> dst) const noexcept override {
     if (offset > size_ || dst.size() > size_ - offset) return false;
     in_.clear();

@@ -706,6 +706,18 @@ def check_needs_file(result):
     return failures + no_appid_file(result)
 
 
+def check_steam_starts_it(result):
+    failures = want(result, "LAUNCHER", "steam_started", guarded=1)
+    need(len(result.events("LAUNCHER", "started")) == 1, "the launcher's starts: %d" % len(
+        result.events("LAUNCHER", "started")), failures)
+    after = [e.get("after_s") for e in result.events("LAUNCHER", "steam_started")]
+    need(after and 3 <= int(after[0]) <= 8, "seen after: %s s" % after, failures)
+    cfg = os.path.join(result.paths["appdata"], "EldenNet", "config", "launcher.toml")
+    need(os.path.exists(cfg) and 'appid_method = "file"' in open(cfg).read(), "launcher.toml doesn't keep the way",
+         failures)
+    return failures + no_appid_file(result)
+
+
 # The launcher on the fake game, with no DLL (both builds).
 case("launcher-vanilla", LGAME + ["--vanilla-offline", "--appid-method", "file"] + game(), program="{launcher}",
      needs=LNEEDS, prepare=with_old_crash, check=check_vanilla, timeout=120, env=LEFTOVER_SPIKE_DIR,
@@ -724,6 +736,11 @@ case("launcher-needs-file", LGAME + ["--vanilla-offline"] + game("--needs-appid-
      needs=LNEEDS, timeout=180, again=[LGAME + ["--vanilla-offline"] + game("--needs-appid-file")], check=check_needs_file,
      what="a game that ends at once without steam_appid.txt: the launcher starts it again with the file, removes it once "
           "the window shows, and keeps to that way at the next start")
+case("launcher-steam-starts-it",
+     LGAME + ["--vanilla-offline"] + game("--needs-appid-file", "--steam-after-ms", "4000"), program="{launcher}",
+     needs=LNEEDS, timeout=120, exit=14, settle=True, check=check_steam_starts_it,
+     what="a game that ends at once without steam_appid.txt, and Steam's own start of it seconds later: the launcher "
+          "sees that one and says so, instead of starting a second game beside it")
 case("launcher-foreign-appid", LGAME + ["--vanilla-offline", "--appid-method", "file"] + game(), program="{launcher}",
      needs=LNEEDS, prepare=with_foreign_appid, timeout=120,
      check=lambda r: want(r, "LAUNCHER", "appid", step="foreign") + want(r, "LAUNCHER", "end", kind="clean") +
@@ -6208,6 +6225,7 @@ def devkit_games(paths, **how):
     paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
     paths["devkit_pictures"] = [tile for _, tile in module.icon_pictures()]
+    paths["devkit_view"] = module.view
 
 
 def install_reader(paths):
@@ -6385,6 +6403,55 @@ until devkit.pictures Nothing has been read
 """
 
 
+# Tools › Game models on the same game: the first model with its tiles, turned by half, a tile of the view gone by, one piece
+# alone, the piece that can't be read, the three models after it, one that lies in no file, one no reader knows and one
+# without a shape; a number the game hasn't; and none without the agreement.
+MODELS_PLAY = """watch devkit.models
+watch devkit.model
+until devkit.models Nothing has been read
+cmd devkit.model {"number":"2010"}
+cmd devkit.agree {"on":true}
+until devkit.models Your game has 4 characters with a model
+cmd devkit.model.before {}
+cmd devkit.model.after {}
+until devkit.models Number 2010, the whole model, without a piece that could not be read
+until devkit.model "body":{"rev":1}
+tile devkit.model 1 4 0 0
+tile devkit.model 1 3 1 0
+tile devkit.model 1 0 0 0
+cmd devkit.model {"id":"turn/half"}
+until devkit.models "label":"Turned","value":"Half round"
+until devkit.model "body":{"rev":2}
+tile devkit.model 1 4 0 0
+tile devkit.model 2 4 0 0
+cmd devkit.model {"id":"piece/2"}
+until devkit.models Number 2010, piece 3 of 3
+until devkit.model "body":{"rev":3}
+cmd devkit.model {"id":"turn/first"}
+until devkit.models As the file has it
+until devkit.model "body":{"rev":4}
+tile devkit.model 4 4 0 0
+cmd devkit.model {"id":"piece/1"}
+until devkit.models Number 2010, piece 2 of 3: it could not be read
+until devkit.model "body":{"rev":5}
+tile devkit.model 5 4 0 0
+cmd devkit.model {"id":"turn/left"}
+cmd devkit.model.after {}
+until devkit.models Number 3000 could not be read
+cmd devkit.model.after {}
+until devkit.models Number 3251 could not be read
+cmd devkit.model.after {}
+until devkit.models Number 9999, the whole model
+cmd devkit.model.after {}
+cmd devkit.model {"number":"3001"}
+until devkit.models no character's model under number 3001
+cmd devkit.model {"number":"a word"}
+cmd devkit.model {"id":"piece/7"}
+cmd devkit.agree {"on":false}
+until devkit.models Nothing has been read
+"""
+
+
 def magnified(tile, times, column=0):
     """A tile's pixels from `column` on, each `times` times across and down, as far as they go."""
     rows = [tile[y * 1024 + column * 4:(y + 1) * 1024] for y in range(256 // times)]
@@ -6449,7 +6516,7 @@ def check_devkit_page(r):
 
     def look(what, script, *more, topic="devkit"):
         play_for(r.paths, script)
-        seconds = {"the whole game": "12", "the texts": "8", "the map": "8", "the pictures": "12"}.get(what, "6")
+        seconds = {"the whole game": "12", "the texts": "8", "the map": "8", "the pictures": "12", "the models": "12"}.get(what, "6")
         result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds, *more)
         bodies, answers, done, lines = played(r.paths, topic)
         need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]), failures)
@@ -6546,6 +6613,38 @@ def check_devkit_page(r):
           ("pack", "ok"), ("closed", None)] and {a[1] for a in asked if a[0] == "tiles"} == {"ok"},
          "the pictures' log lines: %s" % asked, failures)
 
+    result, bodies, answers = look("the models", MODELS_PLAY, *whole, topic="devkit.models")
+    need([(n[len("devkit."):], a.get("error", "ok")) for n, a in answers] ==
+         [("model", "not_now"), ("agree", "ok"), ("model.before", "not_now"), ("model.after", "ok")] +
+         [("model", "ok")] * 4 + [("model", "not_now")] + [("model.after", "ok")] * 3 +
+         [("model.after", "not_now"), ("model", "ok"), ("model", "invalid_value"), ("model", "invalid_value"),
+          ("agree", "ok")], "the models' commands: %s" % answers, failures)
+    need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1) for k in ("ways", "pieces")),
+         "without the agreement: %s" % bodies[-1:], failures)
+    lists = [[(x["piece"], x["triangles"]) for x in b["pieces"]["rows"]] for b in bodies if "Number 2010" in b["sentence"]]
+    need(lists and all(x == [("The whole model", "4"), ("1", "2"), ("2", "Could not be read"), ("3", "2")] for x in lists),
+         "the model's pieces: %s" % lists[:1], failures)
+    facts = [{i["label"]: i["value"] for i in b["items"]} for b in bodies if "Number 2010, the whole" in b["sentence"]]
+    need(facts and facts[0] == {"Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
+                                "Triangles": "4", "Pieces": "3", "Turned": "As the file has it",
+                                "Seen from": "The height of its middle", "Number before": "None",
+                                "Number after": "3000"}, "what is said of the model: %s" % facts[:1], failures)
+    view, both = r.paths["devkit_view"], [(1, 230), (0.5, 176)]
+    reach = math.sqrt(1 + 1 + 0.625 ** 2)
+    lone = math.sqrt(0.25 + 0.25 + 0.5 ** 2)
+    drawn = lambda *of: "%d %d" % (shown, tile_sum(view(*of)[1]))
+    want = [("1 4 0 0", drawn(1, 0, 0, both, reach)), ("1 3 1 0", drawn(2, 1, 0, both, reach)), ("1 0 0 0", none),
+            ("1 4 0 0", stale), ("2 4 0 0", drawn(1, 0, 0, both[:1], reach)),
+            ("4 4 0 0", drawn(1, 0, 0, both[1:], lone)), ("5 4 0 0", none)]
+    answered = [l[5:].split(": ") for l in played(r.paths)[3] if l.startswith("tile ")]
+    got = [(tile[len("devkit.model "):], how) for tile, how in answered]
+    need(sorted(got) == sorted(want), "the model's tiles: %s, wanted %s" % (got, want), failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need([a for a in asked if a[0] != "tiles"] ==
+         [("start", None), ("open", "ok"), ("models", "ok"), ("model", "ok"), ("model", "not_found"),
+          ("model", "malformed"), ("model", "ok"), ("model", "ok"), ("closed", None)] and
+         {a[1] for a in asked if a[0] == "tiles"} == {"ok"}, "the models' log lines: %s" % asked, failures)
+
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
     faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
@@ -6559,13 +6658,15 @@ def check_devkit_page(r):
 
 case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1"], exit=3,
      program="{off_game_host}", needs=("eldennet", "off_game_host", "fake_graceui", "devkit_child"),
-     toolchains=("clang-cl",), env=EN_ENV, timeout=120, prepare=install_devkit_page, check=check_devkit_page,
+     toolchains=("clang-cl",), env=EN_ENV, timeout=160, prepare=install_devkit_page, check=check_devkit_page,
      what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the "
           "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
           "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
           "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
           "the agreement; Game pictures steps from icon to icon over one that can't be read, shows a pack's images one by "
-          "one, each tile to the byte, and names none of them in the log; and what is said of a faulty game, of none and of a reader that is not there")
+          "one, each tile to the byte, and names none of them in the log; Game models draws an invented model from two "
+          "sides and one piece of it alone, each tile to the byte, and goes on over the ones that can't be read; and "
+          "what is said of a faulty game, of none and of a reader that is not there")
 
 
 # The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI
@@ -7596,7 +7697,7 @@ SOAK_PLAYED = os.environ.get("EN_SOAK_PARTS", ",".join(SOAK_PARTS)).split(",")
 # By hand, in the place of "load": every object the reader reads moved each five seconds and its old place freed, a
 # stutter each ten, and a loading screen in the talk's middle and in the menu's.
 SOAK_PARTS["storm"] = ("--move-every", "300", "--hitch-every", "601", "--hitch-ms", "300", "--reload-at", "10,2500,3560")
-SOAK_KB_SHORT, SOAK_KB_LONG = 1024, 64  # the heap's growth a round at most, over a few rounds and over many
+SOAK_KB_SHORT, SOAK_KB_HOUR, SOAK_KB_LONG = 1024, 256, 64  # the heap's growth a round at most, by the rounds played
 SOAK_KEYS = os.environ.get("EN_SOAK_KEYS")  # keys of one's own in place of the parts', to say which press a growth is of
 
 
@@ -7779,13 +7880,16 @@ def check_soak(r):
         failures += want(r, "ELDENNET", "answers", calls=(8, 1e6), shown=(8, 1e6), page_median_ms=(0, 60000),
                          token_median_ms=(0, 60000), local=(0, 1))
     # What is held. The heap grows at first, in steps, as lists reach their bounds (the log's page, the calls', a
-    # conversation's), so a short run is held to a coarse limit, and a long one to its second half.
+    # conversation's) and the menu draws a larger page than any before, so a run of a few rounds is held to a coarse
+    # limit, one of twenty to a finer one, and one of two hours or more to its second half.
     for key, more in (("handles", 8), ("threads", 4)):
         need(rows[-1][key] <= rows[0][key] + more, "%s: %d after the first round, %d after the last" %
              (key, rows[0][key], rows[-1][key]), failures)
-    since = rows[len(rows) // 2 - 1:] if len(rows) >= 20 else rows[1:]
+    long_run = len(rows) >= 60
+    since = rows[len(rows) // 2 - 1:] if long_run else rows[1:]
     a_round = (since[-1]["heap_kb"] - since[0]["heap_kb"]) / (len(since) - 1)
-    need(a_round <= (SOAK_KB_LONG if len(rows) >= 20 else SOAK_KB_SHORT), "the heap grows by %.0f KB a round, from "
+    most = SOAK_KB_LONG if long_run else SOAK_KB_HOUR if len(rows) >= 20 else SOAK_KB_SHORT
+    need(a_round <= most, "the heap grows by %.0f KB a round, from "
          "%d KB to %d KB over %d rounds" % (a_round, since[0]["heap_kb"], since[-1]["heap_kb"], len(since) - 1), failures)
     held = [kb for _, kb, _, _ in d.get("launcher", [])]
     need(not held or held[-1] <= held[0] + 4096, "the launcher holds %s KB" % held, failures)
@@ -7794,7 +7898,9 @@ def check_soak(r):
 
 case("launcher-eldennet-graceui-soak", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--move-mode", "free", "--play-time-s", str(STORE_PLAY_S), "--repeat-every", str(SOAK_ROUND),
-          "--grace-report", "600", "--usage-every", str(SOAK_ROUND), *soak_script(), frames=SOAK_ROUND * SOAK_ROUNDS + 1200),
+          "--grace-report", "600", "--usage-every", str(SOAK_ROUND), *soak_script(),
+          *(("--blocks", os.environ["EN_SOAK_BLOCKS"]) if "EN_SOAK_BLOCKS" in os.environ else ()),
+          frames=SOAK_ROUND * SOAK_ROUNDS + 1200),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
      timeout=180 + SOAK_ROUNDS * 200, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_soak),
      during=during_soak, check=check_soak,

@@ -184,18 +184,4 @@ proto::Expected<VoiceSound, Fault> one_sound(const Install& game, const VoiceBan
   return sound_at(game, *place, *head);
 }
 
-proto::Expected<VoiceSound, Fault> voice_sound(const Install& game, const VoicePick& pick) {
-  if (pick.parts.empty()) return malformed();
-  VoiceSound out{pick.parts.front().head.rate, {}};
-  const auto pause = static_cast<std::size_t>(kVoicePause * out.rate);
-  for (const VoicePick::Part& part : pick.parts) {
-    if (part.head.rate != out.rate) return malformed(0, part.head.rate);
-    const auto one = sound_at(game, part.place, part.head);
-    if (!one) return proto::Unexpected{one.error()};
-    if (!out.samples.empty()) out.samples.resize(out.samples.size() + pause);
-    out.samples.insert(out.samples.end(), one->samples.begin(), one->samples.end());
-  }
-  return out;
-}
-
 }  // namespace en::dk

@@ -16,7 +16,8 @@ In the `EldenNet` folder:
 
 - `EldenNet/eldennet.dll`: EldenNet itself.
 - `EldenNet/eldennet-dashboard.exe`: the menu in your browser while the game is closed.
-- `EldenNet/eldennet-devkit.exe`: the devkit's reader of your own game's files, which that menu's Devkit page starts.
+- `EldenNet/eldennet-devkit.exe`: the reader of your own game's files. EldenNet starts it for the voices in your game,
+  and that menu's Devkit page for its checks.
 - `EldenNet/gal`: the game builds EldenNet knows, and how it reads each.
 - The licence files: see [Licences and credits](doc:licences).
 
@@ -108,8 +109,9 @@ header whose you look at.
 
 With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
 Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, Tools ›
-Game map shows its whole map, and Tools › Game pictures shows an item's icon by its number. They never change the game,
-and start only once you have agreed to their safe use.
+Game map shows its whole map, Tools › Game pictures shows an item's icon by its number, and Tools › Game models shows
+the shape of a character by its number. They never change the game, and start only once you have agreed to their safe
+use.
 
 ## With a mod loader you already use
 

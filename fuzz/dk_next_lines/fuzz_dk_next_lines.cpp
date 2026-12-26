@@ -36,6 +36,7 @@ en::dk::NextPassages run(const en::dk::Talk& talk, bool every_flag) {
     check(out.state == en::dk::Talk::kNone ? out.why == TalkHalt::Over : out.state < talk.states().size());
     check(out.work <= limits.max_work && out.offered.size() <= 32);
     check(out.offered.empty() || out.why == TalkHalt::Choice);
+    check(out.since <= out.lines.size() && (out.choices != 0 || out.since == 0));
     for (const auto& line : out.lines) check(line.call < talk.calls().size() && says(talk.calls()[line.call]));
   };
   auto out = en::dk::next_passages(talk, now, limits);
@@ -47,7 +48,9 @@ en::dk::NextPassages run(const en::dk::Talk& talk, bool every_flag) {
     work += b.then.work;
     const auto& before = out.first.lines;
     if (b.then.why == TalkHalt::TooLong || b.then.why == TalkHalt::Round) continue;
-    check(b.from == before.size() && b.then.lines.size() >= before.size());
+    check(b.then.lines.size() >= before.size());
+    // What stood before the answer was asked for; a line whose number is reckoned from it stands behind it.
+    check(b.then.choices == 1 && b.from == b.then.since && b.from <= before.size());
     // The same lines; a number that is reckoned from the answer is known only behind it.
     check(std::equal(before.begin(), before.end(), b.then.lines.begin(), [](const auto& then, const auto& now) {
       return then.call == now.call && (!then.number || then.number == now.number);

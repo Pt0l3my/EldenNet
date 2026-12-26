@@ -38,6 +38,7 @@ en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, 
 en_fuzz_target(dk_dcx en_devkit)   # the devkit's packed files: the header, and the unpacking behind a stand-in
 en_fuzz_target(dk_bnd4 en_devkit)  # the devkit's binders, in one file and in two: their headers, inner files and names
 en_fuzz_target(dk_model en_devkit) # the devkit's models of the map's pieces: corners, and triangles that name them
+en_fuzz_target(dk_model_view en_devkit)  # the devkit's picture of a model's triangles, from any side
 en_fuzz_target(dk_placement en_devkit)  # the devkit's placement files: a map's models and parts
 en_fuzz_target(dk_texture en_devkit)    # the devkit's texture packs, and the images in them
 en_fuzz_target(dk_pixels en_devkit)     # the devkit's packed pixels, BC1 and BC7, of any size

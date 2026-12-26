@@ -98,7 +98,8 @@
         "tools.devkit",
         "tools.texts",
         "tools.map",
-        "tools.pictures"
+        "tools.pictures",
+        "tools.models"
       ]
     },
     {
@@ -684,7 +685,7 @@
                 "topic": "ai.where",
                 "field": "cloud"
               },
-              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
+              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.",
               "collapsed": true,
               "blocks": [
                 {
@@ -1015,7 +1016,7 @@
             "topic": "ai.where",
             "field": "cloud"
           },
-          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
+          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.",
           "collapsed": true,
           "blocks": [
             {
@@ -3365,6 +3366,208 @@
       "pc_only": true
     },
     {
+      "id": "tools.models",
+      "category": "tools",
+      "name": "Game models",
+      "description": "The shape of a character in your own copy of Elden Ring, by its number, for making and checking mods.",
+      "help": {
+        "purpose": "See the model that a mod, a table or a report names by its number.",
+        "steps": [
+          "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
+          "Type a character's number and press Show. If your game has no model under it, the page says so. Previous and Next go to the nearest number that has one.",
+          "The model is drawn as plain clay, without its colours, standing the way its file has it. Zoom in with the wheel, and drag to move over it.",
+          "Turn it with the buttons under the picture, and show one piece alone under Its pieces: a file can hold pieces that the game never shows together.",
+          "This page shows the models and never exports them."
+        ]
+      },
+      "related": [
+        "tools.devkit",
+        "tools.pictures",
+        "settings.developer"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "agree",
+          "label": "I agree to Safe use",
+          "command": "devkit.agree",
+          "tone": "secondary",
+          "state": {
+            "topic": "devkit.models",
+            "field": "agreed"
+          }
+        },
+        {
+          "id": "check",
+          "label": "Open my game again",
+          "command": "devkit.check",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "model",
+          "title": "The model",
+          "description": "This page shows all that your game holds, characters you haven't met yet among them.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "devkit.models"
+            },
+            {
+              "kind": "component",
+              "component": "map",
+              "topic": "devkit.model",
+              "props": {
+                "map": "devkit.model"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit.models",
+              "props": {
+                "field": "ways",
+                "empty": "The ways to turn the model shown appear here."
+              },
+              "row_actions": [
+                {
+                  "id": "turn",
+                  "label": "Turn",
+                  "command": "devkit.model",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "devkit.models",
+              "props": {
+                "empty": "Its size and the numbers beside it appear here."
+              }
+            },
+            {
+              "kind": "form",
+              "command": "devkit.model",
+              "fields": [
+                {
+                  "id": "number",
+                  "label": "Number",
+                  "max": 10
+                }
+              ],
+              "submit": "Show"
+            }
+          ],
+          "actions": [
+            {
+              "id": "before",
+              "label": "Previous",
+              "command": "devkit.model.before",
+              "tone": "secondary"
+            },
+            {
+              "id": "after",
+              "label": "Next",
+              "command": "devkit.model.after",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "pieces",
+          "title": "Its pieces",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "devkit.models",
+              "props": {
+                "field": "pieces",
+                "empty": "The pieces of the model shown appear here."
+              },
+              "row_actions": [
+                {
+                  "id": "open",
+                  "label": "Show",
+                  "command": "devkit.model",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "safe_use",
+          "title": "Safe use",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "It never changes the game's files, keeps no keys and shares nothing."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The viewers are for looking at your own copy."
+              }
+            }
+          ]
+        },
+        {
+          "id": "condemned",
+          "title": "What we condemn",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;"
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "using the viewers to pass the game's assets on, as images, captures or copies."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The devkit is not built for any of these, and we will not help with them."
+              }
+            }
+          ]
+        }
+      ],
+      "browser_only": true,
+      "shown_with": "debug.panel",
+      "pc_only": true
+    },
+    {
       "id": "docs",
       "category": "docs",
       "name": "Docs",
@@ -4129,6 +4332,16 @@
       "id": "devkit.picture",
       "shape": "state",
       "pc_only": true
+    },
+    {
+      "id": "devkit.models",
+      "shape": "state",
+      "pc_only": true
+    },
+    {
+      "id": "devkit.model",
+      "shape": "state",
+      "pc_only": true
     }
   ],
   "commands": [
@@ -4172,7 +4385,10 @@
     "devkit.after",
     "devkit.picture",
     "devkit.picture.before",
-    "devkit.picture.after"
+    "devkit.picture.after",
+    "devkit.model",
+    "devkit.model.before",
+    "devkit.model.after"
   ],
   "slow_commands": [
     "profile.draft",
@@ -4198,7 +4414,10 @@
     "devkit.after",
     "devkit.picture",
     "devkit.picture.before",
-    "devkit.picture.after"
+    "devkit.picture.after",
+    "devkit.model",
+    "devkit.model.before",
+    "devkit.model.after"
   ],
   "download_commands": [
     "logs.pack"
@@ -4377,6 +4596,48 @@
       "id": "devkit.picture",
       "revision": "devkit.picture",
       "name": "The picture",
+      "levels": [
+        {
+          "tiles": [
+            16,
+            16
+          ],
+          "scale": 1
+        },
+        {
+          "tiles": [
+            8,
+            8
+          ],
+          "scale": 0.5
+        },
+        {
+          "tiles": [
+            4,
+            4
+          ],
+          "scale": 0.25
+        },
+        {
+          "tiles": [
+            2,
+            2
+          ],
+          "scale": 0.125
+        },
+        {
+          "tiles": [
+            1,
+            1
+          ],
+          "scale": 0.0625
+        }
+      ]
+    },
+    {
+      "id": "devkit.model",
+      "revision": "devkit.model",
+      "name": "The model",
       "levels": [
         {
           "tiles": [

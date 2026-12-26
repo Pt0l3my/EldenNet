@@ -2,9 +2,12 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
+#include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -71,6 +74,42 @@ Told told(const NextLines& run, std::size_t from) {
   return out;
 }
 
+// The lines behind the last answer that the player gave: what stands before it has been said. A run that comes to its end
+// or stays before that choice took another way than the game did, and what it says is nothing to go by.
+Told since_last_choice(const NextLines& run, std::size_t chosen) {
+  if (run.choices == chosen) return told(run, run.since);
+  Told out = told(run, run.lines.size());
+  if (out.why == Why::Over || out.why == Why::Again || out.why == Why::Round || out.why == Why::Waits) out.why = Why::Elsewhere;
+  return out;
+}
+
+// What is asked where the run stays, with no number above kMostWith.
+std::vector<LinesFound::Stay> stays(const Talk& talk, const NextLines& run, bool& more) {
+  using How = LinesFound::Stay::How;
+  static_assert(static_cast<int>(How::Bare) == static_cast<int>(TalkHow::Bare));
+  std::map<std::tuple<bool, std::uint32_t, How, std::optional<std::uint32_t>>, std::uint32_t> all;
+  for (const TalkStay& s : asked_where_it_stays(talk, run.out, run.round)) {
+    const auto question = fits<std::uint32_t>(s.question);
+    if (!question) continue;
+    std::optional<std::uint32_t> with;
+    if (s.with && *s.with >= 0 && *s.with <= messages::kMostWith) {
+      const auto whole = static_cast<std::uint32_t>(*s.with);
+      if (static_cast<double>(whole) == *s.with) with = whole;
+    }
+    all[{s.calling, *question, static_cast<How>(s.how), with}] += s.times;
+  }
+  std::vector<LinesFound::Stay> out;
+  for (const auto& [what, times] : all) {
+    if (out.size() == messages::kMostStays) {
+      more = true;
+      break;
+    }
+    const auto& [calling, question, how, with] = what;
+    out.push_back({calling, question, how, with, times});
+  }
+  return out;
+}
+
 TalkNow now_of(const messages::Lines& q) {
   TalkNow now = talk_leads();
   now.flag = [&q](std::uint32_t flag) -> std::optional<bool> {
@@ -101,9 +140,10 @@ LinesFound lines_of(const Talk& talk, std::uint32_t number, const messages::Line
     out.more = out.more || t.cut;
     if (t.why == Why::Flag) needs.insert(*t.asks);
   };
-  Told first = told(run.first, 0);
+  Told first = since_last_choice(run.first, question.chosen.size());
   take(first);
   out.lines = std::move(first.lines), out.why = first.why, out.asks = first.asks;
+  if (out.why == Why::Waits || out.why == Why::Round) out.stays = stays(talk, run.first, out.more);
   if (out.why == Why::Choice) {
     for (const NextPassages::Behind& b : run.behind) {
       const auto answer = fits<std::int32_t>(b.answer.answer);

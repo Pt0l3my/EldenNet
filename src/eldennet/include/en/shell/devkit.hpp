@@ -58,9 +58,9 @@ class Devkit {
   static constexpr std::uint64_t kOpenMs = 30'000;      // for the answer to `open`
   static constexpr std::uint64_t kAnswerMs = 10'000;    // for each other, from when it was the oldest waiting
   static constexpr std::uint64_t kTilesMs = 30'000;     // the least between two of the log's lines on tiles
-  // Tiles that wait for their answers, the maps' and the pictures' together: the reader takes 16 questions, and the
-  // self-test, the list of maps, a list of tables, a text, the list of pictures and a pack may wait beside them. GraceUI
-  // has eight at most in hand.
+  // Tiles that wait for their answers, the maps', the pictures' and the models' together: the reader takes 18 questions,
+  // and the self-test, the list of maps, a list of tables, a text, the list of pictures, a pack, the count of models and a
+  // model may wait beside them. GraceUI has eight at most in hand.
   static constexpr std::size_t kMostTiles = 10;
 
   // `label` is this build's, which the reader's own must be (en/dk/messages.hpp's Ready); `game` is the full path of the
@@ -73,7 +73,8 @@ class Devkit {
     bool texts = false;  // Tools › Game texts
     bool map = false;    // Tools › Game map
     bool pictures = false;  // Tools › Game pictures
-    [[nodiscard]] bool any() const noexcept { return test || texts || map || pictures; }
+    bool models = false;    // Tools › Game models
+    [[nodiscard]] bool any() const noexcept { return test || texts || map || pictures || models; }
   };
   void step(bool allowed, Open open, std::uint64_t now);
   // The player asked: at the next step the reader is started anew, so that a game updated meanwhile is read as it now
@@ -84,6 +85,8 @@ class Devkit {
   void show(const overlay::DevkitAsk& text) noexcept { ask_text_ = text; }
   // The same of a picture.
   void look(const overlay::DevkitPictureAsk& picture) noexcept { ask_picture_ = picture; }
+  // The same of a character's model, and of the side it is seen from.
+  void turn(const overlay::DevkitModelAsk& model) noexcept { ask_model_ = model; }
   // A tile a view wants: asked for now, and its answer among take_tiles' once it is here, a tile without pixels when
   // there is none or it could not be read.
   void draw(const overlay::DevkitTileAsked& tile, std::uint64_t now);
@@ -110,13 +113,14 @@ class Devkit {
     dk::messages::Question question;
     std::uint64_t at = 0;
     std::uint64_t reply = 0;  // a tile's
-    std::uint32_t turn = 0;   // of a picture's tile: the picture it is of
-    PictureCut cut;           // and what is made of the answer
+    std::uint32_t turn = 0;   // of a picture's or a model's tile: the picture or the view it is of
+    PictureCut cut;           // and, of a picture's, what is made of the answer
   };
   void start(std::uint64_t now);
   // False when it took no question, and is stopped.
   bool ask(dk::messages::Question question, std::uint64_t now);
   void ask_for_pictures(Open open, std::uint64_t now);
+  void ask_for_models(Open open, std::uint64_t now);
   // What the open tools still need asked, one question of a kind at a time.
   void ask_for(Open open, std::uint64_t now);
   std::uint32_t next_id() noexcept;
@@ -130,6 +134,8 @@ class Devkit {
   bool take_maps(const dk::messages::Answer& answer);
   bool take_packs(const dk::messages::Answer& answer);
   bool take_pack(dk::messages::Answer& answer);
+  bool take_models(const dk::messages::Answer& answer);
+  bool take_model(const dk::messages::Answer& answer);
   bool take_tile(const Asked& asked, std::uint64_t took, const dk::messages::Answer& answer);
   void stop(Facts::Why why, std::uint64_t now);
 
@@ -147,8 +153,10 @@ class Devkit {
   overlay::DevkitAsk text_;                     // the one the reader is asked for
   std::optional<overlay::DevkitPictureAsk> ask_picture_;  // likewise
   overlay::DevkitPictureAsk picture_;
+  std::optional<overlay::DevkitModelAsk> ask_model_;  // likewise; the one asked for is the facts' own
   std::uint32_t openings_ = 0;                  // of the game, so far
   std::uint32_t turns_ = 0;                     // pictures shown, so far
+  std::uint32_t views_ = 0;                     // and views of models
   std::vector<overlay::DevkitTileDrawn> drawn_;  // for take_tiles
   Note tiles_;                                   // since the log's last line on them
   std::uint64_t tiles_noted_ = 0;                // when that was

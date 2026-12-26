@@ -26,11 +26,11 @@ first conversation.
 - Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer
   when you call out to them.
 - Nobody speaks up about a status such as poison or frost. Their rows on **Behaviour › Reactions** say so.
-- The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own,
-  as [Voices](doc:voices) tells.
+- Nobody speaks aloud until you give EldenNet a speech server of your own. Then they do, each with the voice your game
+  gave them, as [Voices](doc:voices) tells.
 - Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to
   a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names.
-- Some parts of the menu have no pages yet, and are not shown.
+- A page marked WIP is for a later version. It says what is to come, and nothing on it can be changed yet.
 - Playing on a Steam Deck or under Proton is not covered by this version.
 
 ## What you need

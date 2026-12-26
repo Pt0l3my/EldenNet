@@ -323,11 +323,14 @@ It tells only of people on your screen and of those you have met, so an empty ta
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
 
-## When the menu or the words look faded, or glare
+## When the menu does not open, or looks wrong
 
-On an HDR screen, GraceUI draws by what the game and the screen tell it. Where that goes wrong, open **GraceUI › Menu**
-and set **HDR** by hand: Off if the menu, the chat box and the words look faded or washed out, On if they glare.
-**HDR paper white**, on the same page, is how bright white is drawn: lower it if the menu is too bright in a dark room.
+- **"GraceUI's menu cannot open: its fonts are missing."** A part of GraceUI's folder is gone. Close the game, run
+  `EldenNet.exe` from the folder you keep EldenNet in and press **Launch**: it puts back what is missing.
+- On an HDR screen the menu, the box and the subtitles may look faded or washed out, or glare. Open GraceUI's own page
+  **Menu**, and under Screen set **HDR** to Off if they look faded, and to On if they glare. Automatic follows the game.
+  **HDR paper white** beside it is how bright white is drawn: lower it if the menu is too bright in a dark room.
+- Too large or too small? **Menu size** is on the same page.
 
 ## Your settings file
 
@@ -369,6 +372,9 @@ eldenring.exe…** and choose the game's executable; the launcher remembers it.
 ### E04: Easy Anti-Cheat is running
 
 "Easy Anti-Cheat is running (start_protected_game.exe). Close the game, then start it from this launcher."
+
+This one, or E03, may also come some seconds after the launcher started the game: Steam then started it once more in its
+own way. Close the game and start it from the launcher again, which from then on uses the small file beside the game.
 
 ### E05: this game build is not supported yet
 

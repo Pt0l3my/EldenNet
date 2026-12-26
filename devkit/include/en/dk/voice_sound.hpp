@@ -14,7 +14,6 @@
 #include "en/dk/install.hpp"
 #include "en/dk/recording.hpp"
 #include "en/dk/voice_banks.hpp"
-#include "en/dk/voice_pick.hpp"
 #include "en/proto/expected.hpp"
 
 namespace en::dk {
@@ -28,11 +27,7 @@ struct VoiceSound {  // of one channel
 // libvorbis refuses the head or a packet, or there is no sound in it.
 [[nodiscard]] proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> whole, const Recording& r);
 
-// A pick's recordings, one after the other with kVoicePause of silence between. Faults: those of reading and decoding
-// one; Malformed, for a pick without a part or with parts of several rates.
-[[nodiscard]] proto::Expected<VoiceSound, Fault> voice_sound(const Install& game, const VoicePick& pick);
-
-// One recording alone, by its place in VoiceBanks::recordings(). Faults: NotFound, for one that is nowhere; those of
+// A recording by its place in VoiceBanks::recordings(). Faults: NotFound, for one that is nowhere; those of
 // reading and decoding it.
 [[nodiscard]] proto::Expected<VoiceSound, Fault> one_sound(const Install& game, const VoiceBanks& banks,
                                                            std::uint32_t recording);

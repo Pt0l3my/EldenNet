@@ -31,6 +31,9 @@ struct Options {
   std::uint32_t fps = 60;      // 0: as fast as it goes
   bool window = true;
   bool needs_appid_file = false;  // ends at once, unless steam_appid.txt lies beside it: Steam's check sends it away
+  std::uint32_t steam_after_ms = 0;  // ... and the game's own start comes so much later, as when Steam starts it
+  std::uint32_t as_steam_ms = 0;     // this copy waits so long, then starts one named start_protected_game.exe
+  std::uint32_t stay_ms = 0;         // this copy does nothing but stay so long
   std::uint32_t boot_delay_ms = 0;     // before the window
   std::uint32_t statics_delay_ms = 0;  // between the window and the statics
   bool field_mirror = false;           // a second word of the data holds the FieldPlot's address (a copy of one address)
@@ -433,6 +436,7 @@ struct Options {
   std::uint64_t repeat_every = 0;
   std::vector<std::uint64_t> reload_at;
   std::uint64_t usage_every = 0;
+  std::wstring blocks;  // --blocks NAME.dll,...: whose blocks in the heap are counted by who asked for them (blocks.cpp)
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -453,6 +457,9 @@ std::uint64_t script_frame(std::uint64_t frame) noexcept;
 // --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
 // waits in it, so the line leaves it out); one `usage` line at each frame asked for.
 void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
+// --blocks: called every frame, until each module is found; and at each `usage` line, whose table it writes.
+void blocks_frame();
+void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.

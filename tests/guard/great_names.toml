@@ -49,7 +49,7 @@ name = "Malenia"
 holds = ["malenia"]
 [[name]]
 name = "Morgott"
-holds = ["morgott"]
+holds = ["morgott", "king no one sees"]
 [[name]]
 name = "Radagon"
 holds = ["radagon"]

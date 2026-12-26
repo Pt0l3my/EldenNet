@@ -301,7 +301,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
   CHECK(game.dump().find("devkit") == std::string::npos);
   for (const std::string_view name :
        {kDevkitAgree, kDevkitCheck, kDevkitText, kDevkitBefore, kDevkitAfter, kDevkitPicture,
-        kDevkitPictureBefore, kDevkitPictureAfter}) {
+        kDevkitPictureBefore, kDevkitPictureAfter, kDevkitModel, kDevkitModelBefore, kDevkitModelAfter}) {
     CHECK(std::count(off["commands"].begin(), off["commands"].end(), json(name)) == 1);
     CHECK(std::count(off["sensitive_commands"].begin(), off["sensitive_commands"].end(), json(name)) == 1);
   }
@@ -311,7 +311,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
     ++topics;
     CHECK(t["pc_only"] == true);
   }
-  CHECK(topics == 8);
+  CHECK(topics == 10);
   // The maps, as the reader's tiles have them: their levels' places, and the finest first.
   CHECK_FALSE(game.contains("maps"));
   REQUIRE(off["maps"].size() == kDevkitSheets.size());
@@ -319,7 +319,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
     const json& m = off["maps"][i];
     CHECK(m["id"] == json(kDevkitSheets[i]));
     CHECK(m["revision"] == json(kDevkitSheets[i]));
-    if (i == kDevkitMaps) {  // the square a picture lies on: each level half the one before, down to one tile
+    if (i >= kDevkitMaps) {  // the square a picture or a model lies on: each level half the one before, down to one tile
       REQUIRE(m["levels"].size() == kDevkitPicturePlaces.size());
       for (std::size_t level = 0; level < kDevkitPicturePlaces.size(); ++level) {
         const std::uint32_t n = kDevkitPicturePlaces[level];
@@ -345,7 +345,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
   int pages = 0;
   for (const json& page : off["pages"]) {
     if (page["id"] != "tools.devkit" && page["id"] != "tools.texts" && page["id"] != "tools.map" &&
-        page["id"] != "tools.pictures") {
+        page["id"] != "tools.pictures" && page["id"] != "tools.models") {
       continue;
     }
     ++pages;
@@ -369,7 +369,7 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
       CHECK(text == safe_use);
     }
   }
-  CHECK(pages == 4);
+  CHECK(pages == 5);
 }
 
 TEST_CASE("devkit: Game map in words") {
@@ -424,6 +424,13 @@ TEST_CASE("devkit: which tile a view asks for") {
   }
   picture["level"] = kDevkitPicturePlaces.size();
   picture["y"] = 0;
+  CHECK_FALSE(read(picture).has_value());
+  picture = good;
+  picture["map"] = "devkit.model";
+  picture["level"] = 2;
+  picture["x"] = picture["y"] = 3;
+  CHECK(read(picture) == DevkitTile{DevkitSheet::Model, 2, 3, 3});
+  picture["x"] = 4;
   CHECK_FALSE(read(picture).has_value());
   CHECK_FALSE(with("kind", "height").has_value());
   CHECK_FALSE(with("level", 3).has_value());
@@ -668,4 +675,256 @@ TEST_CASE("devkit: each picture shown is a revision of its own, and goes with th
   REQUIRE(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
   CHECK(revision(1'500) == 5);
   CHECK(p.space.take_devkit_tiles().empty());
+}
+
+TEST_CASE("devkit: Game models in words") {
+  DevkitFacts f = devkit_fixture();
+  auto& m = f.models;
+  const auto sentence = [&] { return devkit_models_body(f, true)["sentence"].get<std::string>(); };
+  json b = devkit_models_body(f, true);
+  CHECK(b["agreed"] == true);
+  CHECK(b["sentence"] == "Number 50, the whole model.");
+  CHECK(item(b, "Size of the whole") == "1.20 m across, 2.05 m high, 0.80 m from front to back");
+  CHECK(item(b, "Triangles") == "1500");
+  CHECK(item(b, "Pieces") == "2");
+  CHECK(item(b, "Turned") == "45 degrees to the right");
+  CHECK(item(b, "Seen from") == "15 degrees above");
+  CHECK(item(b, "Number before") == "40");
+  CHECK(item(b, "Number after") == "60");
+  CHECK(item(b, "Not in the list").is_null());
+  REQUIRE(b["ways"]["rows"].size() == 6);
+  CHECK(b["ways"]["rows"][0] == json{{"id", "turn/left"}, {"way", "To the left"}, {"by", "15 degrees"}});
+  REQUIRE(b["pieces"]["rows"].size() == 3);
+  CHECK(b["pieces"]["rows"][0] == json{{"id", "piece/all"}, {"piece", "The whole model"}, {"triangles", "1500"}});
+  CHECK(b["pieces"]["rows"][2] == json{{"id", "piece/1"}, {"piece", "2"}, {"triangles", "300"}});
+  for (const char* table : {"ways", "pieces"}) {  // each column is one of a row's members
+    for (const json& c : b[table]["columns"]) CHECK(b[table]["rows"][0].contains(c["id"].get<std::string>()));
+  }
+
+  // Every side and height in words.
+  const std::vector<std::pair<std::uint32_t, std::string>> turns = {
+      {0, "As the file has it"}, {1, "15 degrees to the right"}, {11, "165 degrees to the right"},
+      {12, "Half round"}, {13, "165 degrees to the left"}, {23, "15 degrees to the left"}};
+  for (const auto& [turn, words] : turns) {
+    m.shown->ask.turn = turn;
+    CHECK(item(devkit_models_body(f, true), "Turned") == words);
+  }
+  const std::vector<std::pair<std::int32_t, std::string>> tilts = {
+      {0, "The height of its middle"}, {5, "75 degrees above"}, {6, "Straight above"}, {-1, "15 degrees below"},
+      {-6, "Straight below"}};
+  for (const auto& [tilt, words] : tilts) {
+    m.shown->ask.tilt = tilt;
+    CHECK(item(devkit_models_body(f, true), "Seen from") == words);
+  }
+
+  auto& s = *m.shown;
+  s.more = 3;
+  s.ask.piece = 1;
+  b = devkit_models_body(f, true);
+  CHECK(b["sentence"] == "Number 50, piece 2 of 5.");
+  CHECK(item(b, "Not in the list") == "3 more pieces");
+  s.pieces[1].triangles = 0;
+  CHECK(sentence() == "Number 50, piece 2 of 5: there is no shape in it.");
+  CHECK(devkit_model(m) == nullptr);
+  b = devkit_models_body(f, true);
+  CHECK(b["ways"]["rows"].empty());  // nothing to turn
+  CHECK(item(b, "Turned").is_null());
+  CHECK(b["pieces"]["rows"].size() == 3);  // the way back to the whole
+  s.pieces[1].why = DevkitFault::Malformed;
+  CHECK(sentence().find("Number 50, piece 2 of 5: it could not be read. ") == 0);
+  CHECK(devkit_models_body(f, true)["pieces"]["rows"][2]["triangles"] == "Could not be read");
+  s.ask.piece = 7;  // that isn't there
+  CHECK(devkit_model(m) == nullptr);
+  CHECK(sentence().find("there is no shape in it") != std::string::npos);
+  s.ask.piece.reset();
+  CHECK(sentence() == "Number 50, the whole model, without a piece that could not be read.");
+  s.pieces.push_back({DevkitFault::Damaged, 0, 0});
+  CHECK(sentence() == "Number 50, the whole model, without 2 pieces that could not be read.");
+  m.failed = 1;
+  m.last = DevkitFault::TooLarge;
+  CHECK(sentence().find("Number 50, the whole model: a part of the picture could not be drawn. ") == 0);
+  m.failed = 4;
+  CHECK(sentence().find("Number 50, the whole model: 4 parts of the picture") == 0);
+  s.triangles = 0;
+  CHECK(sentence().find("Number 50, the whole model: it could not be read. ") == 0);
+  CHECK(devkit_shows(f, DevkitSheet::Model) == 0);
+  s.pieces.clear();
+  s.more = 0;
+  CHECK(sentence() == "Number 50, the whole model: there is no shape in it.");
+  CHECK(devkit_models_body(f, true)["pieces"]["rows"].empty());
+  s.has = false;
+  b = devkit_models_body(f, true);
+  CHECK(b["sentence"] == "Your game has no character's model under number 50.");
+  CHECK(item(b, "Number before") == "40");  // the way on
+  CHECK(item(b, "Triangles").is_null());
+  s.why = DevkitFault::TooLarge;
+  CHECK(sentence() == "The model under number 50 is too large for the viewer.");
+  CHECK(item(devkit_models_body(f, true), "Number after") == "60");  // and on from one that can't be read
+  s.why = DevkitFault::Damaged;
+  CHECK(sentence().find("Steam") != std::string::npos);
+  s.before.reset();
+  s.after.reset();
+  CHECK(devkit_models_body(f, true)["items"].empty());
+
+  m.reading = DevkitModelAsk{77, std::nullopt, 0, 0};
+  CHECK(sentence() == "Looking up number 77.");
+  m.reading.reset();
+  m.shown.reset();
+  CHECK(sentence() == "Your game has 12 characters with a model. Type a number, or press Next to see the first.");
+  m.count = 0;
+  CHECK(sentence() == "The devkit found no character's model in your copy of the game.");
+  m.why = DevkitFault::Busy;
+  CHECK(sentence().find("Another program") != std::string::npos);
+  m = {};
+  CHECK(sentence() == "Reading the list of your game's models.");
+
+  // Without the agreement, or with no reader, nothing of the game is in it.
+  const auto bare = [](const json& body) {
+    return body["items"].empty() && body["ways"]["rows"].empty() && body["pieces"]["rows"].empty();
+  };
+  f = devkit_fixture();
+  b = devkit_models_body(f, false);
+  CHECK(b["sentence"].get<std::string>().find("Nothing has been read") == 0);
+  CHECK(bare(b));
+  f.state = State::Stopped;
+  f.why = Why::Ended;
+  b = devkit_models_body(f, true);
+  CHECK(b["sentence"] == "The devkit has stopped. Press Open my game again to start it again.");
+  CHECK(bare(b));
+  CHECK(devkit_shows(f, DevkitSheet::Model) == 0);
+}
+
+TEST_CASE("devkit: Game models' commands: a number, those beside it, a piece, and each way to turn it") {
+  Page p;
+  const auto way = [&](const char* id) { return p.send(kDevkitModel, {{"id", id}}); };
+  CHECK(p.send(kDevkitModel, {{"number", "7"}})["error"] == "not_now");  // before the agreement
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  p.space.watched(sub(kDevkitModels));
+  CHECK(p.space.devkit_models_open());
+  CHECK_FALSE(p.space.devkit_pictures_open());
+  // Another number, whole, and seen from where the last one was.
+  CHECK(p.send(kDevkitModel, {{"number", "7"}})["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{7, std::nullopt, 3, 1});
+  CHECK_FALSE(p.space.take_devkit_model().has_value());
+  p.devkit.models.shown->ask.piece = 1;
+  CHECK(p.send(kDevkitModelBefore, json::object())["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{40, std::nullopt, 3, 1});
+  CHECK(p.send(kDevkitModelAfter, json::object())["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{60, std::nullopt, 3, 1});
+
+  // A piece, and the whole again.
+  CHECK(way("piece/0")["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{50, 0, 3, 1});
+  CHECK(way("piece/all")["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{50, std::nullopt, 3, 1});
+  for (const json& id : {json("piece/2"), json("piece/-1"), json("piece/"), json("0"), json("turn/up"), json(""), json(1), json()}) {
+    CHECK(p.send(kDevkitModel, {{"id", id}})["error"] == "invalid_value");
+  }
+
+  // Each way of turning, the piece kept; two presses before the reader is told are two steps.
+  const std::vector<std::pair<const char*, DevkitModelAsk>> ways = {
+      {"turn/left", {50, 1, 2, 1}}, {"turn/right", {50, 1, 4, 1}}, {"turn/half", {50, 1, 15, 1}},
+      {"turn/higher", {50, 1, 3, 2}}, {"turn/lower", {50, 1, 3, 0}}, {"turn/first", {50, 1, 0, 0}}};
+  for (const auto& [id, want] : ways) {
+    CHECK(way(id)["ok"] == true);
+    CHECK(p.space.take_devkit_model() == want);
+  }
+  CHECK(way("turn/left")["ok"] == true);
+  CHECK(way("turn/left")["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{50, 1, 1, 1});
+  p.devkit.models.shown->ask.turn = 0;
+  CHECK(way("turn/left")["ok"] == true);
+  CHECK(p.space.take_devkit_model()->turn == 23);
+  p.devkit.models.shown->ask.turn = 23;
+  CHECK(way("turn/right")["ok"] == true);
+  CHECK(p.space.take_devkit_model()->turn == 0);
+  p.devkit.models.shown->ask.tilt = 6;
+  json a = way("turn/higher");
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("straight above") != std::string::npos);
+  p.devkit.models.shown->ask.tilt = -6;
+  a = way("turn/lower");
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("straight below") != std::string::npos);
+
+  // While another number is being read, a turn is of that one, and no piece of the last one is taken for its own.
+  p.devkit.models.reading = DevkitModelAsk{60, std::nullopt, 5, 0};
+  CHECK(way("turn/right")["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{60, std::nullopt, 6, 0});
+  CHECK(way("piece/0")["error"] == "invalid_value");
+  p.devkit.models.reading.reset();
+
+  for (const json& number : {json(""), json("12a"), json(" 1"), json("-1"), json("2147483648"), json(12), json()}) {
+    CHECK(p.send(kDevkitModel, {{"number", number}})["error"] == "invalid_value");
+  }
+  // The log names the command and how it went, never the number.
+  for (const auto& n : p.space.take_notes()) {
+    if (n.topic == kDevkitAgree) continue;
+    CHECK(n.key.empty());
+  }
+  p.devkit.models.shown->why = DevkitFault::Busy;
+  CHECK(way("turn/left")["error"] == "not_now");  // nothing to turn
+  CHECK(p.send(kDevkitModelBefore, json::object())["ok"] == true);  // the one beside it may well read
+  CHECK(p.space.take_devkit_model()->number == 40);
+  p.devkit.models.shown->before.reset();
+  a = p.send(kDevkitModelBefore, json::object());
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("could not be read") != std::string::npos);
+  p.devkit.models.shown->why = DevkitFault::None;
+  a = p.send(kDevkitModelBefore, json::object());
+  CHECK(a.dump().find("no model before") != std::string::npos);
+
+  // With none shown yet, Next shows the first and Previous has nothing to go by.
+  p.devkit.models.shown.reset();
+  CHECK(p.send(kDevkitModelBefore, json::object())["error"] == "not_now");
+  CHECK(way("piece/all")["error"] == "invalid_value");
+  CHECK(way("turn/left")["error"] == "not_now");
+  CHECK(p.send(kDevkitModelAfter, json::object())["ok"] == true);
+  CHECK(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
+  CHECK_FALSE(p.space.take_devkit_model().has_value());  // taken back with the agreement
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  CHECK(p.send(kDevkitModelAfter, json::object())["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{40, std::nullopt, 0, 0});
+  p.devkit.models.first.reset();
+  CHECK(p.send(kDevkitModelAfter, json::object())["error"] == "not_now");
+}
+
+TEST_CASE("devkit: each view of a model is a revision of its own") {
+  using Given = Space::TileGiven;
+  Page p;
+  const auto revision = [&](std::uint64_t now) {
+    std::uint32_t out = 0;
+    for (const std::string& f : p.frames(now)) {
+      const json frame = json::parse(f);
+      if (frame["topic"] == json(kDevkitSheets[4])) out = frame["body"]["rev"].get<std::uint32_t>();
+    }
+    return out;
+  };
+  const auto asked = [&](std::uint64_t rev, std::uint64_t reply) {
+    return p.space.tile(json{{"v", 1}, {"t", "tile"}, {"space", "eldennet"}, {"map", kDevkitSheets[4]},
+                             {"kind", "image"}, {"rev", rev}, {"level", 3}, {"x", 1}, {"y", 0}}.dump(),
+                        p.facts, reply);
+  };
+  p.space.watched(sub(kDevkitModels));
+  p.space.watched(sub(kDevkitSheets[4]));
+  CHECK(revision(1'000) == 0);
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  CHECK(revision(1'100) == 1);
+  CHECK(asked(1, 5) == Given::Later);
+  const auto tiles = p.space.take_devkit_tiles();
+  REQUIRE(tiles.size() == 1);
+  CHECK(tiles[0] == DevkitTileAsked{5, {DevkitSheet::Model, 3, 1, 0}});
+  p.devkit.models.views = 2;  // turned
+  CHECK(asked(1, 6) == Given::Stale);
+  CHECK(revision(1'200) == 2);
+  CHECK(asked(2, 7) == Given::Later);
+  p.devkit.models.shown->ask.piece = 9;  // nothing to draw
+  CHECK(revision(1'300) == 3);
+  CHECK(asked(3, 8) == Given::None);
+  p.devkit.models.shown->ask.piece = 1;
+  p.devkit.models.views = 3;
+  CHECK(revision(1'400) == 4);
+  REQUIRE(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
+  CHECK(revision(1'500) == 5);
+  CHECK(asked(5, 9) == Given::None);
 }

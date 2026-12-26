@@ -27,6 +27,7 @@ using invented::TalkState;
 using invented::Words;
 using Found = messages::LinesFound;
 using Why = Found::Why;
+using Stay = Found::Stay;
 using Lines = std::vector<std::uint32_t>;
 
 namespace {
@@ -101,9 +102,48 @@ TEST_CASE("next: a choice, and what is said behind each answer") {
   messages::Lines q;
   q.on = {702}, q.chosen = {1};
   a = answer(states, q);
-  CHECK(a.lines == Lines{5'000, 5'100, 5'300});
+  CHECK(a.lines == Lines{5'100, 5'300});  // what stands before the answer has been said
   CHECK(a.why == Why::Over);
   CHECK(a.behind.empty());
+}
+
+TEST_CASE("next: after an answer, with the flags that the talk began with, and never another talk's lines") {
+  // Whoever is met for the first time is greeted, and asked something; whoever comes again hears one line.
+  const std::vector<TalkState> states{
+      {{to(2, flag(710)), to(3)}},
+      {{}, {says(6'000)}},
+      {{to(4)}, {says(5'000), {1, 11, {plain(710), plain(1)}}}},
+      {{when(23, 1, 5), when(23, 2, 6)}, {{1, 20}, offers(1, 900), offers(2, 777)}},
+      {{to(7)}, {says(5'100)}},
+      {{}, {says(5'200)}},
+      {{when(23, 1, 8), when(23, 2, 6)}, {says(5'110), {1, 20}, offers(1, 901), offers(2, 778)}},
+      {{}, {says(5'300)}}};
+  messages::Lines q;
+  q.off = {710};
+  Found a = answer(states, q);
+  CHECK(a.lines == Lines{5'000});
+  CHECK(a.why == Why::Choice);
+  q.chosen = {1};
+  a = answer(states, q);
+  CHECK(a.lines == Lines{5'100, 5'110});
+  CHECK(a.why == Why::Choice);
+  REQUIRE(a.behind.size() == 2);
+  CHECK(a.behind[0].lines == Lines{5'300});
+  CHECK(a.behind[1].lines == Lines{5'200});
+  q.chosen = {1, 2};
+  CHECK(answer(states, q).lines == Lines{5'200});
+  // The flag as the greeting left it: that is the talk of somebody who comes again, and it has no such choice.
+  q.on = {710}, q.off = {};
+  a = answer(states, q);
+  CHECK(a.lines.empty());
+  CHECK(a.why == Why::Elsewhere);
+  CHECK(a.behind.empty());
+  // It isn't known: that is what holds it up, and it says so.
+  q.on = {};
+  a = answer(states, q);
+  CHECK(a.lines.empty());
+  CHECK(a.why == Why::Flag);
+  CHECK(a.asks == 710);
 }
 
 TEST_CASE("next: what it asks that is no flag, and what the asker knows of it") {
@@ -115,13 +155,44 @@ TEST_CASE("next: what it asks that is no flag, and what the asker knows of it") 
   messages::Lines q;
   q.known = {{345, 7}};
   CHECK(answer(states, q).lines == Lines{5'000, 5'100});
+  CHECK(a.stays.empty());
   q.known = {{345, 8}};
   a = answer(states, q);
   CHECK(a.lines == Lines{5'000});
   CHECK(a.why == Why::Waits);
+  CHECK(a.stays == std::vector<Stay>{{false, 345, Stay::How::Same, 7, 1}});
   q.known = {{56, 0}};  // the key isn't pressed
   a = answer(states, q);
   CHECK(a.lines.empty());
+}
+
+TEST_CASE("next: what nearly every script asks before the talk is answered as for somebody idle") {
+  std::vector<TalkState> states;
+  const std::vector<std::int64_t> asked{0, 3, 5, 12, 19, 26, 27, 52, 58, 59, 60, 205, 228, 229};
+  for (const std::int64_t question : asked) states.push_back({{when(question, 0, static_cast<int>(states.size()) + 2)}});
+  states.push_back({{}, {says(5'000)}});
+  CHECK(answer(states, {}).lines == Lines{5'000});
+  messages::Lines q;
+  q.known = {{27, 1}};  // the asker knows better
+  const Found a = answer(states, q);
+  CHECK(a.lines.empty());
+  CHECK(a.why == Why::Waits);
+}
+
+TEST_CASE("next: what is asked where it stays, and never which flag") {
+  // Two flags, a number that is told and one that is too large, in one state.
+  const std::vector<TalkState> states{{{to(2, flag(700)), to(2, flag(701)), when(345, 100, 2), when(345, 101, 2), when(345, 5'000, 2)},
+                                       {says(5'000)}},
+                                      {}};
+  messages::Lines q;
+  q.off = {700, 701}, q.known = {{345, 8}};
+  const Found a = answer(states, q);
+  CHECK(a.why == Why::Waits);
+  REQUIRE(a.stays.size() == 3);
+  CHECK(a.stays[0].question == 15);
+  CHECK(a.stays[0].times == 2);
+  CHECK(a.stays[1] == Stay{false, 345, Stay::How::Same, std::nullopt, 2});
+  CHECK(a.stays[2] == Stay{false, 345, Stay::How::Same, 100, 1});
 }
 
 TEST_CASE("next: never more than a message may hold") {

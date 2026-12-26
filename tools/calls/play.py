@@ -53,6 +53,12 @@ DROPS = {"late": "too late", "offscreen": "its speaker far off and out of sight"
          "epoch": "the moment over", "another": "another line came first"}
 
 
+# Why none of a talk's lines was named before the game said them (the shell's TalkReading and win/game_lines.cpp).
+UNNAMED = {"asking": "no answer yet", "late": "no answer in time", "failed": "the reader had no answer",
+           "empty": "read, and no line found", "flags": "the game's flags not read",
+           "words": "the game's words not read", "choice": "it began at a choice", "unseen": "nobody asked"}
+
+
 def times(n):
     return f"{n} time{'s' if n != 1 else ''}"
 
@@ -86,7 +92,7 @@ def measures(run):
     """What the run says of the release's own criteria (DESIGN §1.3): time played, cost and speed. The figures are a
     whole session's, so the last lines hold all of them."""
     said, since, played, end = [], None, 0, 0
-    last = {}
+    last, held_mb = {}, []
     for kind, f, t in run:
         end = max(end, t)
         if kind == "change" and f.get("what") == "phase":
@@ -96,6 +102,8 @@ def measures(run):
                 since = t
         elif kind in ("cost", "answers"):
             last[kind] = {k: int(v) for k, v in f.items() if v.isdigit()}
+            if kind == "cost" and last[kind].get("process_mb"):
+                held_mb.append((t, last[kind]["process_mb"]))
     if since is not None:
         played += end - since
     if played:
@@ -111,6 +119,10 @@ def measures(run):
         p99 = c.get("frame_p99_us", 0)
         said.append(f"Words over heads: {c['frames']} frames of the game's, {c.get('frame_mean_us', 0) / 1000:.2f} ms of "
                     f"each on average, 99 in 100 within {p99 / 1000:.2f} ms, {held(p99 <= FRAME_US)} (C3).")
+    if len(held_mb) > 1:
+        (first, was), (then, now) = held_mb[0], held_mb[-1]
+        said.append(f"The whole game, its mods with it, held {was} MB at {first / 60000:.0f} minutes and {now} MB at "
+                    f"{then / 60000:.0f}, {max(mb for _, mb in held_mb)} MB at most.")
     a = last.get("answers")
     if a and "page_median_ms" in a:
         median, p90 = PAGE_MS[str(a.get("local", 0))]
@@ -204,7 +216,30 @@ def taken(run):
     if ends:
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
-    halts, kinds, stops, opened = {}, {}, {}, []
+    heard = [f for f in lines if f.get("what") == "said"]
+    if heard:
+        firsts = [number(f, "first") for f in heard if number(f, "named")]
+        s = f"The game itself spoke {times(len(heard))}"
+        if firsts:
+            s += (f"; with its lines named beforehand {times(len(firsts))}: it began with the first of them "
+                  f"{times(firsts.count(1))}, with another {times(sum(n > 1 for n in firsts))} and with none of them "
+                  f"{times(firsts.count(0))}")
+        lines_said = sum(number(f, "said") for f in heard if number(f, "named"))
+        if lines_said:
+            s += f"; {sum(number(f, 'in_order') for f in heard)} of its {lines_said} lines came as named, in their order"
+        said.append(s + ".")
+        why = {}
+        for f in heard:
+            if not number(f, "named"):
+                w = UNNAMED.get(f.get("none"), "the log doesn't say why")
+                why[w] = why.get(w, 0) + 1
+        if why:
+            said.append("Where none of its lines was named: " +
+                        ", ".join(f"{w} ({n})" for w, n in sorted(why.items(), key=lambda x: (-x[1], x[0]))) + ".")
+    unseen = sum(f.get("what") == "unseen" for f in lines)
+    if unseen:
+        said.append(f"Talks with somebody whose body the readings didn't have: {unseen}.")
+    halts, kinds, stops, opened, stays = {}, {}, {}, [], {}
     for f in lines:
         if f.get("what") != "reader":
             continue
@@ -212,6 +247,9 @@ def taken(run):
             halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
             if "asks" in f:
                 kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
+            for stay in filter(None, f.get("stays", "").split(",")):
+                what = stay.rsplit(":", 1)[0]
+                stays[what] = stays.get(what, 0) + 1
         elif f.get("does") == "stopped":
             stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
         elif f.get("does") == "opened":
@@ -223,6 +261,11 @@ def taken(run):
     if kinds:
         said.append("Questions of the scripts that it can't answer, by their number: " +
                     ", ".join(f"{k} ({n})" for k, n in sorted(kinds.items())) + ".")
+    if stays:
+        most = sorted(stays.items(), key=lambda x: (-x[1], x[0]))
+        said.append("Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): " +
+                    ", ".join(f"{k} ({n})" for k, n in most[:12]) +
+                    (f" and {len(most) - 12} more" if len(most) > 12 else "") + ".")
     if stops:
         said.append("It stopped: " + ", ".join(f"{k} ({n})" for k, n in sorted(stops.items())) + ".")
     use = [f for f in lines if f.get("what") == "reader_use"]

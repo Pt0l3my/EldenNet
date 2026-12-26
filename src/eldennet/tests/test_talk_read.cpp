@@ -7,6 +7,7 @@
 #include <random>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/shell/talk_read.hpp"
@@ -76,7 +77,8 @@ struct Reader {
 };
 
 // Everything that can go on goes on.
-void run(TalkReading& t, Reader& reader, Game& game, std::uint64_t now) {
+template <class Reads>
+void run(TalkReading& t, Reads& reader, Game& game, std::uint64_t now) {
   for (bool more = true; more;) {
     more = false;
     while (const auto a = t.ask()) {
@@ -127,7 +129,7 @@ TEST_CASE("a talk's reading: two questions the first time, one the next, and the
   CHECK(notes[1].answers == 2);
   CHECK(notes[1].questions == 2);
   CHECK(notes[1].ms == 40);
-  // The same want again asks nothing; a choice made asks once, with the flags as they stand then.
+  // The same want again asks nothing; a choice made asks once, with the flags that the talk began with.
   t.want(wants(), kKeeper, 2'000);
   CHECK_FALSE(t.ask());
   CHECK_FALSE(t.question());
@@ -137,7 +139,7 @@ TEST_CASE("a talk's reading: two questions the first time, one the next, and the
   run(t, reader, game, 2'010);
   REQUIRE(reader.questions.size() == 3);
   CHECK(reader.questions[2].chosen == std::vector<std::int64_t>{1});
-  CHECK(reader.questions[2].flags == std::vector<std::pair<std::uint32_t, bool>>{{7001, true}, {7002, true}});
+  CHECK(reader.questions[2].flags == std::vector<std::pair<std::uint32_t, bool>>{{7001, true}, {7002, false}});
   const auto h = t.lines();
   REQUIRE(h);
   CHECK(h->choices == 1);
@@ -149,6 +151,210 @@ TEST_CASE("a talk's reading: two questions the first time, one the next, and the
   run(t, reader, game, 3'010);
   CHECK(reader.questions.size() == 5);
   CHECK(reader.questions[4].flags == std::vector<std::pair<std::uint32_t, bool>>{{7040, true}});
+}
+
+namespace {
+
+// A keeper who greets the Tarnished once, asks them something then, and knows whether the bridge stands. As the reader
+// does, the script is run from the talk's beginning, and an answer to a choice that it doesn't come to leads nowhere.
+struct Keeper {
+  static constexpr std::uint32_t kMet = 7050, kBridge = 7051;
+  std::vector<TalkQuestion> questions;
+
+  static TalkRoad road(bool met, bool bridge, const std::vector<std::int64_t>& chosen) {
+    const std::uint32_t way = bridge ? 2 : 3;
+    if (met) return chosen.empty() ? TalkRoad{true, {way}, {}, {}} : TalkRoad{};
+    if (chosen.empty()) return {true, {1}, {{1, 50, {way}}, {2, 51, {4}}}, {}};
+    return {true, {chosen.front() == 1 ? way : 4}, {}, {}};
+  }
+  TalkRoad answer(const TalkQuestion& q) {
+    questions.push_back(q);
+    const auto told = [&](std::uint32_t id) -> std::optional<bool> {
+      for (const auto& [flag, on] : q.flags) {
+        if (flag == id) return on;
+      }
+      return std::nullopt;
+    };
+    if (!told(kMet) || !told(kBridge)) return {false, {}, {}, {kMet, kBridge}};
+    return road(*told(kMet), *told(kBridge), q.chosen);
+  }
+};
+
+std::vector<std::uint32_t> rows(const std::vector<core::GameLine>& lines) {
+  std::vector<std::uint32_t> out;
+  for (const core::GameLine& l : lines) out.push_back(l.id);
+  return out;
+}
+using Rows = std::vector<std::uint32_t>;
+
+}  // namespace
+
+TEST_CASE("a talk's reading: what the talk itself has set since it began leads nothing astray") {
+  TalkReading t;
+  Keeper keeper;
+  Game game;
+  t.want(wants(), kKeeper, 0);
+  run(t, keeper, game, 10);
+  auto g = t.lines();
+  REQUIRE(g);
+  CHECK(rows(g->ahead) == Rows{1});
+  REQUIRE(g->answers.size() == 2);
+  // The greeting is said, and with it they have met.
+  game.set.insert(Keeper::kMet);
+  const std::size_t read = game.flags_read.size();
+  t.want(wants(1, {1}), kKeeper, 5'000);
+  run(t, keeper, game, 5'010);
+  g = t.lines();
+  REQUIRE(g);
+  CHECK(g->choices == 1);
+  CHECK(rows(g->ahead) == Rows{3});
+  CHECK(game.flags_read.size() == read);
+  CHECK(keeper.questions.size() == 3);
+  // The next talk is another one, and the flags are those of now.
+  t.want(wants(2), kKeeper, 9'000);
+  run(t, keeper, game, 9'010);
+  g = t.lines();
+  REQUIRE(g);
+  CHECK(rows(g->ahead) == Rows{3});
+  CHECK(g->answers.empty());
+}
+
+TEST_CASE("a talk's reading: while the talk is only offered, a flag that changes asks for the lines anew") {
+  TalkReading t;
+  Keeper keeper;
+  Game game;
+  game.set.insert(Keeper::kMet);
+  t.want(wants(), kKeeper, 0);
+  run(t, keeper, game, 0);
+  REQUIRE(t.lines());
+  (void)t.notes();
+  const std::size_t asked = keeper.questions.size();
+  // Nothing has changed: a look, and no question.
+  t.tick(kTalkLookMs - 1, true);
+  CHECK_FALSE(t.ask());
+  t.tick(kTalkLookMs, true);
+  run(t, keeper, game, kTalkLookMs + 20);
+  CHECK(keeper.questions.size() == asked);
+  CHECK(t.notes().empty());
+  CHECK_FALSE(t.lines());
+  std::uint64_t now = 2 * kTalkLookMs + 20;
+  SUBCASE("the bridge is raised") {
+    game.set.insert(Keeper::kBridge);
+    t.tick(now - 1, true);
+    CHECK_FALSE(t.ask());
+    t.tick(now, true);
+    run(t, keeper, game, now + 30);
+    const auto g = t.lines();
+    REQUIRE(g);
+    CHECK(rows(g->ahead) == Rows{2});
+    const auto notes = t.notes();
+    REQUIRE(notes.size() == 2);
+    CHECK(notes[0].what == What::Wanted);
+    CHECK(notes[0].why == "changed");
+    CHECK(notes[1].what == What::Known);
+    CHECK(notes[1].questions == 1);
+  }
+  SUBCASE("no talk is offered: nothing is looked at") {
+    game.set.insert(Keeper::kBridge);
+    t.tick(now, false);
+    CHECK_FALSE(t.ask());
+  }
+  SUBCASE("the talk begins while a look is under way: what it has set isn't taken for a change") {
+    t.tick(now, true);
+    const auto a = t.ask();
+    REQUIRE(a);
+    game.set.insert(Keeper::kBridge);
+    t.tick(now + 30, false);
+    for (const proto::TalkTold& x : game.tell(*a)) t.told(x, now + 40);
+    CHECK_FALSE(t.question());
+    t.tick(now + 50, true);  // and not looked at again at once
+    CHECK_FALSE(t.ask());
+  }
+  SUBCASE("what comes now can't be told: the lines from before go") {
+    game.set.insert(Keeper::kBridge);
+    t.tick(now, true);
+    for (const proto::TalkTold& x : game.tell(*t.ask())) t.told(x, now);
+    const auto q = t.question();
+    REQUIRE(q);
+    t.road(q->ref, std::nullopt, now + 10);
+    const auto g = t.lines();
+    REQUIRE(g);
+    CHECK(g->body.raw == 0x500);
+    CHECK(g->talk == 1);
+    CHECK(g->choices == 0);
+    CHECK(g->ahead.empty());
+    CHECK(g->answers.empty());
+  }
+  SUBCASE("the flags can't be read: what is known holds") {
+    t.tick(now, true);
+    const auto a = t.ask();
+    REQUIRE(a);
+    proto::TalkTold x;
+    x.ref = a->ref;
+    t.told(x, now + 10);
+    CHECK_FALSE(t.lines());
+    CHECK(t.notes().empty());
+    game.set.insert(Keeper::kBridge);
+    now += 10 + kTalkLookMs;
+    t.tick(now, true);
+    run(t, keeper, game, now);
+    CHECK(t.lines());
+  }
+  SUBCASE("a look that never comes back is given up, and nothing is said of it") {
+    t.tick(now, true);
+    REQUIRE(t.ask());
+    t.tick(now + kTalkReadMs + 1, true);
+    CHECK(t.notes().empty());
+    CHECK_FALSE(t.lines());
+    CHECK_FALSE(t.ask());
+  }
+}
+
+TEST_CASE("a talk's reading over many talks at random: what the core was told last is what the script says next") {
+  std::mt19937 rng(20261226);
+  const auto pick = [&](std::uint32_t n) { return static_cast<std::uint32_t>(rng() % n); };
+  int talks = 0, behind = 0, changed = 0;
+  for (int round = 0; round < 200; ++round) {
+    TalkReading t;
+    Keeper keeper;
+    Game game;
+    std::uint64_t now = 0;
+    std::uint32_t talk = 1;
+    Rows ahead;
+    const auto flag = [&](std::uint32_t id) { return game.set.contains(id); };
+    const auto on = [&](std::uint64_t ms, bool offered) {
+      for (const std::uint64_t until = now + ms; now < until; now += 50) {
+        t.tick(now, offered);
+        run(t, keeper, game, now);
+        if (const auto g = t.lines()) ahead = rows(g->ahead);
+        for (const TalkReading::Note& n : t.notes()) changed += n.why == "changed";
+      }
+    };
+    t.want(wants(talk), kKeeper, now);
+    for (int step = 0; step < 12; ++step) {
+      // Others do something while the Tarnished stands there or not; then a talk, some time after.
+      on(pick(5'000), true);
+      if (pick(2) == 0) flag(Keeper::kBridge) ? (void)game.set.erase(Keeper::kBridge) : (void)game.set.insert(Keeper::kBridge);
+      on(kTalkLookMs + 200, true);
+      const bool met = flag(Keeper::kMet), bridge = flag(Keeper::kBridge);
+      REQUIRE(ahead == Keeper::road(met, bridge, {}).lines);
+      ++talks;
+      if (!met) {
+        game.set.insert(Keeper::kMet);
+        on(pick(4'000), false);
+        const std::int64_t answer = 1 + pick(2);
+        t.want(wants(talk, {answer}), kKeeper, now);
+        on(200, false);
+        REQUIRE(ahead == Keeper::road(met, bridge, {answer}).lines);
+        ++behind;
+      }
+      t.want(wants(++talk), kKeeper, now);
+      if (pick(4) == 0) game.set.erase(Keeper::kMet);  // somebody else's doing
+    }
+  }
+  CHECK(talks == 2'400);
+  CHECK(behind > 300);
+  CHECK(changed > 300);
 }
 
 TEST_CASE("a talk's reading: more flags than one ask holds, read in their order") {
@@ -170,14 +376,30 @@ TEST_CASE("a talk's reading: what isn't known is not known") {
   TalkReading t;
   Reader reader;
   Game game;
-  SUBCASE("the reader doesn't know the road") { reader.known = {false, {}, {{1, 50, {3}}}, {}}; }
-  SUBCASE("it knows it, and nothing is said on it") { reader.known = {true, {}, {}, {}}; }
-  SUBCASE("the first line can't be read") { reader.known.lines = {900, 2}; }
-  SUBCASE("the game has no words for any of them") { reader.known = {true, {8, 9}, {}, {}}; }
+  std::string_view why;
+  SUBCASE("the reader doesn't know the road") {
+    reader.known = {false, {}, {{1, 50, {3}}}, {}};
+    why = "empty";
+  }
+  SUBCASE("it knows it, and nothing is said on it") {
+    reader.known = {true, {}, {}, {}};
+    why = "empty";
+  }
+  SUBCASE("the first line can't be read") {
+    reader.known.lines = {900, 2};
+    why = "words";
+  }
+  SUBCASE("the game has no words for any of them") {
+    reader.known = {true, {8, 9}, {}, {}};
+    why = "words";
+  }
   t.want(wants(), kKeeper, 0);
   run(t, reader, game, 5);
   CHECK_FALSE(t.lines());
-  CHECK(last(t) == What::Unknown);
+  const auto notes = t.notes();
+  REQUIRE_FALSE(notes.empty());
+  CHECK(notes.back().what == What::Unknown);
+  CHECK(notes.back().why == why);
   CHECK_FALSE(t.ask());
   CHECK_FALSE(t.question());
 }
@@ -237,7 +459,10 @@ TEST_CASE("a talk's reading: an answer to a want before is let go, and one that 
   const auto s = t.question();
   REQUIRE(s);
   t.road(s->ref, std::nullopt, 201 + kTalkReadMs);
-  CHECK(last(t) == What::Unknown);
+  const auto failed = t.notes();
+  REQUIRE_FALSE(failed.empty());
+  CHECK(failed.back().what == What::Unknown);
+  CHECK(failed.back().why == "failed");
   // Nobody at hand: nothing is asked.
   t.want(std::nullopt, {}, 11'000);
   CHECK_FALSE(t.question());
@@ -258,7 +483,7 @@ TEST_CASE("a talk's reading, whatever order things come in: never another want's
     std::uint32_t talk = 0;
     for (int step = 0; step < 120; ++step) {
       now += pick(300);
-      switch (pick(6)) {
+      switch (pick(7)) {
         case 0:
           if (pick(4) == 0) t.want(wants(++talk), pick(2) == 0 ? kKeeper : kOther, now);
           break;
@@ -283,9 +508,17 @@ TEST_CASE("a talk's reading, whatever order things come in: never another want's
             asked.erase(asked.begin() + static_cast<std::ptrdiff_t>(i));
           }
           break;
-        default: t.tick(now); break;
+        case 5:
+          if (!game.set.erase(7002)) game.set.insert(7002);
+          break;
+        default: t.tick(now, pick(2) == 0); break;
       }
       if (const auto g = t.lines()) {
+        if (g->ahead.empty()) {  // a flag changed, and the reader failed
+          REQUIRE(g->talk == talk);
+          REQUIRE(g->answers.empty());
+          continue;
+        }
         ++known;
         REQUIRE(g->talk == talk);
         REQUIRE(g->ahead.size() == 2);

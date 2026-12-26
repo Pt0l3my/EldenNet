@@ -133,7 +133,9 @@ loader's. A plain start of that copy then goes through it, after the same checks
 8. **Without EAC** (ARCH §4.5), for each run: the env method, the default since O269, sets `SteamAppId` and `SteamGameId`
    in the game's environment, and no file of ours lies beside the game. A game that ends by itself within 60 s with no
    window is taken for one that wants the file: `appid_method = "file"` is kept in `launcher.toml` and the game started
-   once more (`appid method=env held=0 run_ms=…`). The file method writes `1245620` into `steam_appid.txt` beside the
+   once more (`appid method=env held=0 run_ms=…`), after a look once a second for 8 s whether Steam has started it by
+   itself meanwhile: then the launcher says E04, or E03, and starts none beside it (`steam_started guarded=…
+   after_s=…`). The file method writes `1245620` into `steam_appid.txt` beside the
    game if it is absent (recorded in `launcher-state.toml` as ours), uses one that holds the id as it is, and leaves
    one with anything else alone, starting that run with the environment instead; it cannot write: E06. Ours
    is removed once the game's window shows (or after 120 s), at the game's exit, or never (`remove_after`), and only

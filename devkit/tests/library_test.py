@@ -388,21 +388,33 @@ class Cave(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
 
 
+def shape(pieces):
+    """A model's file, of pieces that are each its corners and its triangles' numbers of them."""
+    count, data, meshes, sets, buffers = len(pieces), b"", b"", b"", b""
+    lists = 0x80 + (48 + 32 + 32) * count + 16  # behind the meshes, their sets, their corners, and the one layout
+    for i, (corners, numbers) in enumerate(pieces):
+        at = len(data)
+        data += b"".join(struct.pack("<3f", *c) for c in corners)
+        meshes += bytes(32) + struct.pack("<4I", 1, lists + 8 * i, 1, lists + 8 * i + 4)
+        sets += struct.pack("<IBBHII4I", 0, 0, 1, 0, len(numbers), len(data), 12, 0, 16, 0)
+        buffers += struct.pack("<8I", i, 0, 12, len(corners), 0, 0, 12 * len(corners), at)
+        data += struct.pack("<%dH" % len(numbers), *numbers)
+        data += bytes(-len(data) % 16)
+    start = lists + 8 * count + 20
+    start += -start % 16
+    head = b"FLVER\0L\0" + struct.pack("<II", 0x2001A, start) + struct.pack("<6I", len(data), 0, 0, 0, count, count)
+    head += struct.pack("<6f", *(0.0,) * 6) + bytes(8) + struct.pack("<BBHI", 16, 1, 0, 0)
+    head = (head + struct.pack("<III", count, 1, 0)).ljust(0x80, b"\0") + meshes + sets + buffers
+    head += struct.pack("<4I", 1, 0, 0, lists + 8 * count)
+    head += b"".join(struct.pack("<II", i, i) for i in range(count)) + struct.pack("<5I", 0, 0, 2, 0, 0)
+    return head.ljust(start, b"\0") + data
+
+
 def level(low, high, height, climb=0.0):
     """A model's file: one rectangle from `low` to `high`, both east and north, its corners against the clock; level, or
     climbing eastwards by `climb` for each metre."""
     corners = [(low[0], low[1]), (high[0], low[1]), (high[0], high[1]), (low[0], high[1])]
-    data = b"".join(struct.pack("<3f", x, height + x * climb, z) for x, z in corners)
-    data += struct.pack("<6H", 0, 1, 2, 0, 2, 3) + bytes(4)
-    head = b"FLVER\0L\0" + struct.pack("<II", 0x2001A, 0x140) + struct.pack("<6I", len(data), 0, 0, 0, 1, 1)
-    head += struct.pack("<6f", *(0.0,) * 6) + bytes(8) + struct.pack("<BBHI", 16, 1, 0, 0) + struct.pack("<III", 1, 1, 0)
-    head = head.ljust(0x80, b"\0")
-    lists = 0x80 + 48 + 32 + 32 + 16                 # the mesh, its set of triangles, its corners, their layout
-    head += bytes(32) + struct.pack("<4I", 1, lists, 1, lists + 4)
-    head += struct.pack("<IBBHII4I", 0, 0, 1, 0, 6, 48, 12, 0, 16, 0)
-    head += struct.pack("<8I", 0, 0, 12, 4, 0, 0, 48, 0)
-    head += struct.pack("<4I", 1, 0, 0, lists + 8) + struct.pack("<II", 0, 0) + struct.pack("<5I", 0, 0, 2, 0, 0)
-    return head.ljust(0x140, b"\0") + data
+    return shape([([(x, height + x * climb, z) for x, z in corners], [0, 1, 2, 0, 2, 3])])
 
 
 def masks_of(rows):
@@ -1068,7 +1080,7 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (100, "192d3ea5cbda827e"), "voices": (14, "e9bad1a4d171b212"), "speakers": (124, "549ab16335499076"),
+COUNTED = {"talks": (118, "b73f8fda6608c7fb"), "voices": (14, "e9bad1a4d171b212"), "speakers": (124, "549ab16335499076"),
            "models": (6, "9b8f93e215c05691")}
 
 

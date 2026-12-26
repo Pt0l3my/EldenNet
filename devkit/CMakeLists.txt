@@ -21,7 +21,7 @@ add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cp
   src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp
   src/map_tiles.cpp src/map_area.cpp src/player_game.cpp src/heights.cpp src/even_out.cpp src/land.cpp
   src/caves.cpp src/script.cpp src/fights.cpp src/flags.cpp src/ways.cpp src/hearing.cpp src/event_flow.cpp src/switches.cpp
-  src/image_forms.cpp src/icons.cpp src/flag_asks.cpp src/talk.cpp src/talk_calls.cpp src/talk_words.cpp
+  src/image_forms.cpp src/icons.cpp src/characters.cpp src/model_view.cpp src/flag_asks.cpp src/talk.cpp src/talk_calls.cpp src/talk_words.cpp
   src/talk_flags.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -39,7 +39,7 @@ en_link_rule(en_devkit_next_lines ALLOW en_devkit en_proto en_gal en_third_party
 # People's voices in the player's own files (0013 §21): the way from a line to its recording, and which of a person's
 # recordings make a sample of their voice. For the reader's own process and the counts, and never for the game's (K887).
 add_library(en_devkit_voices STATIC src/sound_bank.cpp src/recording.cpp src/vorbis_set_up.cpp src/voice_banks.cpp
-  src/voice_pick.cpp src/voice_people.cpp src/voice_names.cpp)
+  src/voice_people.cpp src/voice_names.cpp)
 en_dll_module(en_devkit_voices)
 target_include_directories(en_devkit_voices PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_voices PUBLIC en_devkit)
@@ -167,10 +167,10 @@ if(EN_BUILD_TESTS)
     tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_talk_named.cpp tests/test_talk_ways.cpp
     tests/invented_talk.cpp
     tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_next.cpp child/next.cpp
-    tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_pick.cpp tests/test_voice_people.cpp
+    tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_people.cpp
     tests/test_speaker_count.cpp tests/test_voice_names.cpp
     tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp
-    tests/test_model_count.cpp tests/test_own_words.cpp)
+    tests/test_model_count.cpp tests/test_model_view.cpp tests/test_own_words.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests
     ${CMAKE_CURRENT_SOURCE_DIR}/child)
   target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines

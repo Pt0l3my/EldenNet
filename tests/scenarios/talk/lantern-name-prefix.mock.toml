@@ -1,5 +1,5 @@
 # The scripted model for lantern-name-prefix.toml (mockllm): invented replies in our own words, one per request, each
-# opening with a "Name:" prefix of another class.
+# opening with a "Name:" prefix of another class, and the last with words that are no name.
 schema = 1
 
 [[reply]]
@@ -8,7 +8,12 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Old Keeper: that is what they call me. The road keeps its own name."
+text = "Old Keeper: That is what they call me. The road keeps its own name."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The Keeper of the Lamp: It shows the next stone, and then the next."
 first_token_ms = 600
 chunk_ms = 40
 

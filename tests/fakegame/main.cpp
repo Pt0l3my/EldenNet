@@ -404,6 +404,9 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--fps") ok = p.number(o.fps);
     else if (n == L"--no-window") o.window = false;
     else if (n == L"--needs-appid-file") o.needs_appid_file = true;
+    else if (n == L"--steam-after-ms") ok = p.number(o.steam_after_ms);
+    else if (n == L"--as-steam-ms") ok = p.number(o.as_steam_ms);
+    else if (n == L"--stay-ms") ok = p.number(o.stay_ms);
     else if (n == L"--boot-delay-ms") ok = p.number(o.boot_delay_ms);
     else if (n == L"--statics-delay-ms") ok = p.number(o.statics_delay_ms);
     else if (n == L"--field-mirror") o.field_mirror = true;
@@ -502,6 +505,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--reload-at") ok = p.numbers(o.reload_at);
     else if (n == L"--repeat-every") ok = p.number(o.repeat_every);
     else if (n == L"--usage-every") ok = p.number(o.usage_every);
+    else if (n == L"--blocks") ok = p.value(o.blocks);
     else if (n == L"--actors") ok = p.number(o.actors);
     else if (n == L"--online") o.online = true;
     else if (n == L"--online-at") ok = p.number(o.online_at);
@@ -764,11 +768,12 @@ namespace {
 void print_usage() {
   static const char* const kUsage[] = {
       "usage: fakegame [options]   (README.md describes each)",
-      "  --frames N  --forever  --fps N  --no-window  --needs-appid-file  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
+      "  --needs-appid-file  --steam-after-ms N  --as-steam-ms N  --stay-ms N",
+      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
       "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-rig S,E  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
-      "  --repeat-every P  --usage-every N",
+      "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",
       "  --crash av-read|av-write|av-exec|div-zero|illegal|stack-overflow|breakpoint|fastfail|terminate",
@@ -849,6 +854,7 @@ int run(HINSTANCE instance) {
     if (frame > 1) {
       max_ms = dt_s * 1000.0 > max_ms ? dt_s * 1000.0 : max_ms;
       sum_ms += dt_s * 1000.0;
+      blocks_frame();
       usage_frame(frame, dt_s * 1000.0, by_hand);
     }
     by_hand = false;
@@ -996,6 +1002,28 @@ int run(HINSTANCE instance) {
   return static_cast<int>(o.exit_code);
 }
 
+std::wstring own_folder() {
+  wchar_t self[MAX_PATH] = {};
+  GetModuleFileNameW(nullptr, self, MAX_PATH);
+  std::wstring out(self);
+  out.resize(out.find_last_of(L'\\') + 1);
+  return out;
+}
+
+// This program under another name in its own folder, started and left to itself.
+void start_copy(const std::wstring& path, const std::wstring& args) {
+  wchar_t self[MAX_PATH] = {};
+  GetModuleFileNameW(nullptr, self, MAX_PATH);
+  if (CopyFileW(self, path.c_str(), FALSE) == FALSE) return;
+  std::wstring line = L"\"" + path + L"\" " + args;
+  STARTUPINFOW si{};
+  si.cb = sizeof si;
+  PROCESS_INFORMATION pi{};
+  if (CreateProcessW(path.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi) == FALSE) return;
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+}
+
 }  // namespace
 }  // namespace fakegame
 
@@ -1023,17 +1051,24 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE, LPSTR, int) {
   set_options(opts);
   status_open(opts.status_file);
   if (opts.describe) return describe(instance);
-  if (opts.needs_appid_file) {
-    // As a game does that asks Steam to start it, where nothing told it its number in the way it looks for.
-    wchar_t self[MAX_PATH] = {};
-    GetModuleFileNameW(nullptr, self, MAX_PATH);
-    std::wstring file(self);
-    file.resize(file.find_last_of(L'\\') + 1);
-    if (GetFileAttributesW((file + L"steam_appid.txt").c_str()) == INVALID_FILE_ATTRIBUTES) {
-      status("sent_away 1");
-      status_flush();
-      return 0;
-    }
+  if (opts.stay_ms != 0) {
+    Sleep(opts.stay_ms);
+    return 0;
+  }
+  const std::wstring folder = own_folder();
+  if (opts.as_steam_ms != 0) {
+    Sleep(opts.as_steam_ms);
+    start_copy(folder + L"start_protected_game.exe", L"--stay-ms 5000");
+    return 0;
+  }
+  // As a game does that asks Steam to start it, where nothing told it its number in the way it looks for.
+  if (opts.needs_appid_file &&
+      GetFileAttributesW((folder + L"steam_appid.txt").c_str()) == INVALID_FILE_ATTRIBUTES) {
+    if (opts.steam_after_ms != 0)
+      start_copy(folder + L"steam_stand_in.exe", L"--as-steam-ms " + std::to_wstring(opts.steam_after_ms));
+    status("sent_away 1");
+    status_flush();
+    return 0;
   }
   return run(instance);
 }

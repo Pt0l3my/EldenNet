@@ -4,8 +4,11 @@
 #include <bit>
 #include <cstddef>
 #include <deque>
+#include <map>
+#include <optional>
 #include <set>
 #include <span>
+#include <tuple>
 
 #include "en/dk/sha256.hpp"
 #include "talk_calls.hpp"
@@ -160,8 +163,9 @@ class Run {
     k.other = [this](std::int64_t question) -> TalkKnown::Answer {
       if (turns_ != 0 && now_.choices[choice_].question == question) {
         asked_ = true;
-        if (turns_ <= now_.chosen.size()) return {now_.chosen[turns_ - 1]};
-        return {std::nullopt, TalkHalt::Choice};
+        if (turns_ > now_.chosen.size()) return {std::nullopt, TalkHalt::Choice};
+        if (out_.choices < turns_) out_.choices = turns_, out_.since = static_cast<std::uint32_t>(out_.lines.size());
+        return {now_.chosen[turns_ - 1]};
       }
       for (const TalkAnswer& a : now_.answers) {
         if (a.question != question) continue;
@@ -360,7 +364,8 @@ class Run {
     const TalkChoice& its = now_.choices[choice];
     if (turns_ == 0 || asked_ || choice != choice_) {
       if (kind == its.clears && kind != its.offers) return true;  // what was asked about stands until another list begins
-      ++turns_, asked_ = false, choice_ = choice;
+      if (turns_ == 0 || asked_) ++turns_;  // a list that nothing was asked about is no choice of the player's
+      asked_ = false, choice_ = choice;
       offered_.clear();
     }
     if (kind != its.offers) return offered_.clear(), true;
@@ -411,7 +416,7 @@ class Run {
   std::optional<std::optional<std::int64_t>> returned_;                // what the machine comes back with after them
   std::set<std::int64_t> used_;         // what the player does, and has done
   std::vector<TalkOffer> offered_;      // on the list of the choice that was begun last
-  std::uint32_t turns_ = 0;             // choices begun
+  std::uint32_t turns_ = 0;             // choices begun, each once the one before it was asked about
   std::size_t choice_ = 0;              // the last one's, in now_.choices
   bool asked_ = false;                  // what was chosen in it has been asked
   std::map<Sha256::Digest, Been> been_;
@@ -427,6 +432,49 @@ NextLines next_lines(const Talk& talk, const TalkNow& now, const NextLineLimits&
   return Run(talk, now, limits).all();
 }
 
+namespace {
+
+// All that the branches of a state ask, whatever they are handed.
+void ask_in(const Talk& talk, std::uint32_t state, std::vector<TalkHeld>& into) {
+  const Given nothing;
+  TalkWords words(nothing);
+  std::vector<Talk::Range> lists{talk.states()[state].branches};
+  std::set<std::uint32_t> seen;
+  while (!lists.empty()) {
+    const Talk::Range list = lists.back();
+    lists.pop_back();
+    for (std::uint32_t i = 0; i < list.count; ++i) {
+      const std::uint32_t b = talk.ways_on()[list.first + i];
+      if (!seen.insert(b).second) continue;
+      static_cast<void>(words.work_out(talk.branches()[b].words));
+      if (talk.branches()[b].within.count != 0) lists.push_back(talk.branches()[b].within);
+    }
+  }
+  into.insert(into.end(), words.held.begin(), words.held.end());
+}
+
+}  // namespace
+
+std::vector<TalkStay> asked_where_it_stays(const Talk& talk, std::span<const std::uint32_t> out,
+                                           std::span<const std::uint32_t> round) {
+  std::map<std::tuple<bool, std::int64_t, TalkHow, std::optional<double>>, std::uint32_t> all;
+  const auto take = [&](std::uint32_t state, bool calling) {
+    std::vector<TalkHeld> held;
+    ask_in(talk, state, held);
+    for (const TalkHeld& h : held) ++all[{calling, h.question, h.how, h.with}];
+  };
+  for (std::size_t i = 0; i < out.size(); ++i) take(out[i], i + 1 != out.size());
+  for (const std::uint32_t state : round) {
+    if (std::find(out.begin(), out.end(), state) == out.end()) take(state, false);
+  }
+  std::vector<TalkStay> stays;
+  for (const auto& [what, times] : all) {
+    const auto& [calling, question, how, with] = what;
+    stays.push_back({calling, question, how, with, times});
+  }
+  return stays;
+}
+
 NextPassages next_passages(const Talk& talk, const TalkNow& now, const NextLineLimits& limits) {
   NextPassages out;
   out.first = next_lines(talk, now, limits);
@@ -439,6 +487,8 @@ NextPassages next_passages(const Talk& talk, const TalkNow& now, const NextLineL
   for (const TalkOffer& o : out.first.offered) {
     then.chosen.back() = o.answer;
     NextPassages::Behind b{o, next_lines(talk, then, left), static_cast<std::uint32_t>(out.first.lines.size())};
+    // A line whose number is reckoned from the answer was come to without one before: it belongs behind it.
+    if (b.then.choices == then.chosen.size()) b.from = b.then.since;
     left.max_work -= std::min(left.max_work, b.then.work);
     out.behind.push_back(std::move(b));
   }
