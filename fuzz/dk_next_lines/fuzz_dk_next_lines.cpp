@@ -48,7 +48,10 @@ en::dk::NextPassages run(const en::dk::Talk& talk, bool every_flag) {
     const auto& before = out.first.lines;
     if (b.then.why == TalkHalt::TooLong || b.then.why == TalkHalt::Round) continue;
     check(b.from == before.size() && b.then.lines.size() >= before.size());
-    check(std::equal(before.begin(), before.end(), b.then.lines.begin()));
+    // The same lines; a number that is reckoned from the answer is known only behind it.
+    check(std::equal(before.begin(), before.end(), b.then.lines.begin(), [](const auto& then, const auto& now) {
+      return then.call == now.call && (!then.number || then.number == now.number);
+    }));
   }
   check(work <= limits.max_work);
   return out;
