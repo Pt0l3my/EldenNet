@@ -4930,7 +4930,9 @@ def check_talk_aloud(r):
     server = VOICE_RUNS.pop(r.paths["case"])
     server.close()
     failures = check_talk(r)
-    reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
+    # A greeting of two words is asked for together with the sentence after it: alone it would sound clipped (Lore's B128).
+    greeting, *others = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
+    reply = [greeting + " " + others[0]] + others[1:]
     need(server.said == reply, "the sentences asked for: %d of %d" % (len(server.said), len(reply)), failures)
     need(len(server.names) == 1 and re.fullmatch(r"eldennet-[0-9a-f]{16}\.wav", server.names[0]),
          "the recordings handed over: %s" % server.names, failures)
@@ -4942,13 +4944,13 @@ def check_talk_aloud(r):
     need([e.get("letters") for e in made] == [str(len(p)) for p in reply] and not any(e.get("failed") for e in made),
          "the sentences made: %s" % made, failures)
     need(all(e.get("of") == "file" for e in made), "not all were asked for in the player's own recording: %s" % made, failures)
-    # The pages keep the voice's time: the first page up once its sentence is made, the next once both of its sentences
-    # are said, which takes longer than to read them.
+    # The pages keep the voice's time: the first page up once its sentences are made, the next once they are said, which
+    # takes longer than to read them.
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     lengths, ready = [int(e.get("length_ms", 0)) for e in made], [int(e["t"]) for e in made]
     print("pages at %s; sentences of %s ms, ready at %s" % (shown, lengths, ready))
-    need(len(shown) == 2 and len(lengths) == 3 and 0 <= shown[0] - ready[0] <= 250 and
-         0 <= shown[1] - shown[0] - sum(lengths[:2]) <= 1500, "the pages don't keep the voice's time", failures)
+    need(len(shown) == 2 and len(lengths) == 2 and 0 <= shown[0] - ready[0] <= 250 and
+         0 <= shown[1] - shown[0] - lengths[0] <= 1500, "the pages don't keep the voice's time", failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("Keeper", "keeper.wav", "localhost", ":%d" % server.port, "Invented", "road"):
         need(words not in text, "the log holds %s" % words, failures)
