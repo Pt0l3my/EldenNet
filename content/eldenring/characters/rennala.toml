@@ -20,12 +20,9 @@ deflections = [
   "Softly, child. Ask me when they sleep.",
   "I know not. Come, sit, and let it be.",
 ]
-knows = [
-  "The small ones of the library are young scholars, whom you bring to birth anew.",
-  "Each birth leaves something amiss, so they come back to you for another.",
-  "The small ones learn by singing. When they sing well, books and globes rise from the shelves for them.",
-  "You were a wandering girl who read the stars when the full moon first showed itself to you.",
-  "You brought your moon to this academy, Raya Lucaria, whose scholars made you head. This is its great library.",
+knows = [                            # few, for each always stands and takes a line of the talk's ten (B149)
+  "Your small ones are young scholars, born anew by you, each time with something amiss. They learn by singing.",
+  "A wandering girl, you met the full moon, and brought it to Raya Lucaria, this academy, which made you head.",
   "You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.",
 ]
 lexicon = ["Raya", "Lucaria"]
@@ -66,19 +63,15 @@ text = "This Tarnished overcame you in your own hall. You hold nothing against t
 when = "boss('rennala')"
 spoiler = 1
 lexicon = []
-text = "A stranger who would be born anew must bring you the living heart of a silver shape-changer."
+text = "Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh, forgetting nothing."
 
+# The girl she still speaks to, and her boys, whom she would not deny (B151). She knows nothing of what stood there after
+# her.
 [[knows_when]]
 when = "boss('rennala')"
-spoiler = 1
-lexicon = []
-text = "Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish."
-
-[[knows_when]]                      # the one child she still speaks of; she knows nothing of what stood there after her
-when = "boss('rennala')"
 spoiler = 2
-lexicon = ["Ranni"]
-text = "You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now."
+lexicon = ["Ranni", "Radahn", "Rykard"]
+text = "You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep."
 
 [seed]
 greet_player = ["Come, child. Sit by me.", "Ah, little one. Art thou weary?", "Softly, now. They are sleeping."]
@@ -123,7 +116,28 @@ to     = "lore.places.liurnia.manor#siege"
 when   = ["false"]
 inside = true
 
+# Nor the wars that ended in her wedding, nor what she needs to make a person anew (B149).
+[[belongs.tie]]
+to     = "lore.history.age_of_the_tree.lake_wars"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.peoples.sorcerers.academy_folk#shut"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.peoples.ancients.night_folk#larval"
+when   = ["false"]
+inside = true
+
 # Nor are her own sons, told of as others tell it (B132, B136).
+[[belongs.tie]]
+to     = "lore.figures.redmane.radahn#stars"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]
 to     = "lore.figures.golden_lineage.radagon#children"
 when   = ["false"]

@@ -407,6 +407,17 @@ struct UnitLint {
     }
     // KN7: what is open together. Words are counted by spaces, as the schema's caps and block 3's cut in play count
     // them (WHY§1243): a hyphenated word is one.
+    // KN21: a turn has room for ten lines, and a character's own stand in every one of them. Whoever holds as many as a
+    // turn has room for is told nothing of what the talk is about.
+    std::size_t bio_lines = 0;
+    for (const Segment& s : n.segments) {
+      if (s.bio) bio_lines += s.parts.size();
+    }
+    if (bio_lines > kBioLinesMax) {
+      add("KN21", LintLevel::Warn, n.bio_file, 0,
+          "knows, knows_when: " + std::to_string(bio_lines) + " lines together, and more than " +
+              std::to_string(kBioLinesMax) + " leave the talk too little room");
+    }
     // KN14: a character's later truths (`knows_when`) that hold together: a prompt shows the last kKnowsWhenMax, so any
     // before them goes unsaid. Each is named once, at the first state it falls out at.
     std::set<std::string> unsaid;

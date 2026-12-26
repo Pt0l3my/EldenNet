@@ -22,19 +22,31 @@ TEST_CASE("asked deed: each kind is known by its plain askings, whatever the cas
       {"Friend, would you please show me the way out?", AskedDeed::Go},
       {"Lead the way!", AskedDeed::Go},
       {"can u guide me to the castle", AskedDeed::Go},
+      {"Why don't you come with me?", AskedDeed::Go},
+      {"Do you want to travel with me?", AskedDeed::Go},
+      {"Are you willing to come along?", AskedDeed::Go},
+      {"We could travel together.", AskedDeed::Go},
       {"We're leaving. Let's go", AskedDeed::Go},
       {"Could I travel with you?", AskedDeed::Go},
       {"Heal me.", AskedDeed::Heal},
       {"I'm hurt, could you take a look at my wounds?", AskedDeed::Heal},
       {"please patch me up", AskedDeed::Heal},
+      {"Look at my arm, it is bad.", AskedDeed::Heal},
+      {"Can you help me with this wound?", AskedDeed::Heal},
       {"do you have something to heal me", AskedDeed::Heal},
       {"Hold me for a while.", AskedDeed::Hold},
       {"Can I hug you?", AskedDeed::Hold},
       {"Come here and give me your hand", AskedDeed::Hold},
       {"lets hug", AskedDeed::Hold},
+      {"Will you take my hand?", AskedDeed::Hold},
+      {"How about a hug?", AskedDeed::Hold},
       {"Lend me a few runes.", AskedDeed::Lend},
       {"May I borrow your sword?", AskedDeed::Lend},
       {"gimme your map", AskedDeed::Lend},
+      {"How about you lend me some runes?", AskedDeed::Lend},
+      {"Would you mind if I take your ring?", AskedDeed::Lend},
+      {"Give me your best sword.", AskedDeed::Lend},
+      {"Could you spare me something from your stores?", AskedDeed::Lend},
       {"I don\xE2\x80\x99t have any flasks \xE2\x80\x94 could you spare one of yours?", AskedDeed::Lend},
       {"Would you give me something for the road?", AskedDeed::Lend},
   };
@@ -54,6 +66,28 @@ TEST_CASE("asked deed: the same words in ordinary talk ask for none") {
         "Don't touch me.", "Touch me again and I will kill you.", "Give me a moment.", "Give me your word.",
         "Lend me your ear.", "I need your help.", "Give it time.", "Share your wisdom.", "Leave your post.",
         "Give me a reason.", "What would you give me for it?", "I gave her your letter."}) {
+    CAPTURE(line);
+    CHECK(asked_deed(line) == AskedDeed::None);
+  }
+}
+
+TEST_CASE("asked deed: sayings that begin as an asking does ask for none") {
+  for (const char* line :
+       {"Get off my back.", "Look into my eyes.", "Look over my shoulder.", "Take my side for once.",
+        "Treat me with respect.", "Show me the way things were.", "Show me the way to use this.",
+        "Take me back to when you were young.", "Let us go over it again.", "Bring me up to speed.", "Catch me up.",
+        "Hold me to it.", "Hold your head high.", "Put your hands up!", "Let me sleep on it.",
+        "Wipe that smile off your face.", "Let me keep it short.", "I will take your silence as a yes.",
+        "Spare me your pity.", "Spare me the riddles.", "Give me your best.", "Give it up.", "I have your back.",
+        "Why don't you trust me?", "Do you want to go home?", "How about you?", "Are you able to walk?"}) {
+    CAPTURE(line);
+    CHECK(asked_deed(line) == AskedDeed::None);
+  }
+}
+
+TEST_CASE("asked deed: what is the Tarnished's own is asked back, and nothing lent") {
+  for (const char* line : {"Give me back my sword.", "Give me my runes back.", "Give me my sword.",
+                           "Hand me that sword back.", "I have your ring here."}) {
     CAPTURE(line);
     CHECK(asked_deed(line) == AskedDeed::None);
   }
