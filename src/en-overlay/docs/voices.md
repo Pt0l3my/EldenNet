@@ -22,8 +22,8 @@ server nothing is sent and nobody speaks.
 
 ## Voices from your game
 
-Voice › Voice samples lists everybody your game has recordings of. Choose somebody to see each recording with its
-words and its length, and the one in use.
+Voice › Voice samples lists everybody your game has recordings of, and EldenNet's other characters too. Choose
+somebody to see each recording with its words and its length, and the one in use.
 
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
@@ -41,7 +41,7 @@ You can give a character another voice, or one to somebody who has none. Take on
 own, or that of somebody who agreed. One voice alone is best: no music, no second speaker and little noise.
 
 1. Open the dashboard in the browser on this PC. The menu in the game takes no files.
-2. On Voice › Voice samples, choose the character.
+2. On Voice › Voice samples, choose the character. You can do so before your game's recordings are read.
 3. Drop a file on **Add file**, or press it and pick one. WAV, MP3, XWM and FUZ files work, of 32 MB each at most, and
    several at once. EldenNet turns them into what a speech server takes.
 4. The page says that the file is their voice from now on, or why it can't be. The last one you add is in use.
