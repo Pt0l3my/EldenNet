@@ -295,6 +295,55 @@ TEST_CASE("launcher.toml: the launcher's own look for a new version, its day and
   CHECK_FALSE(read_config("[!]\n").config.look_daily);
 }
 
+TEST_CASE("launcher.toml: what couldn't be read is never written over as if it had been") {
+  const TempDir dir;
+  const std::filesystem::path file = dir.path() / "launcher.toml", old = dir.path() / "launcher.old.toml";
+  const ConfigRead none = read_config_file(file);  // the first start of all
+  CHECK(none.config == LauncherConfig{});
+  CHECK(none.problems.empty());
+  CHECK(may_write_config(file, none.config));
+  CHECK_FALSE(std::filesystem::exists(old));
+
+  // One wrong letter in a file with a copy of the game and a No in it: both are still there after the next save.
+  const std::string theirs =
+      "at_once = tru\nlook_for_updates = false\n[[copies]]\nexe = \"C:/Invented/fake_game.exe\"\n";
+  write_file(file, theirs);
+  const ConfigRead wrong = read_config_file(file);
+  CHECK(wrong.config.file == ConfigFile::Refused);
+  CHECK_FALSE(wrong.config.look_daily);
+  CHECK(wrong.problems.size() == 1);
+  CHECK(may_write_config(file, wrong.config));
+  CHECK(read_text(old, 4096) == theirs);
+  CHECK(read_text(file, 4096) == theirs);  // until the new one is written in its place
+
+  // Too long to be ours: refused, and kept beside it as well.
+  write_file(file, std::string(kConfigMost + 1, '#'));
+  const ConfigRead vast = read_config_file(file);
+  CHECK(vast.config.file == ConfigFile::Refused);
+  CHECK(vast.problems.size() == 1);
+  CHECK(may_write_config(file, vast.config));
+  CHECK(std::filesystem::file_size(old) == kConfigMost + 1);
+
+  // Read: it may be written, and nothing is laid beside it.
+  std::filesystem::remove(old);
+  write_file(file, config_text(LauncherConfig{}));
+  const ConfigRead good = read_config_file(file);
+  CHECK(good.config == LauncherConfig{});
+  CHECK(may_write_config(file, good.config));
+  CHECK_FALSE(std::filesystem::exists(old));
+
+  // There, and not to be opened (a folder of that name stands for a file that another program holds): nobody is asked
+  // for a new version, and nothing is written.
+  std::filesystem::remove(file);
+  std::filesystem::create_directory(file);
+  const ConfigRead shut = read_config_file(file);
+  CHECK(shut.config.file == ConfigFile::Shut);
+  CHECK_FALSE(shut.config.look_daily);
+  CHECK(shut.problems.size() == 1);
+  CHECK_FALSE(may_write_config(file, shut.config));
+  CHECK_FALSE(std::filesystem::exists(old));
+}
+
 TEST_CASE("launcher.toml: a full list of copies lets the oldest go") {
   LauncherConfig c;
   for (std::size_t i = 0; i < kCopiesMost + 2; ++i) c.keep(path_from_utf8(std::to_string(i) + "/fake_game.exe"));
