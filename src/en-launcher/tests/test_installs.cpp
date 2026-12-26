@@ -20,6 +20,13 @@ const GameSpec kSpec{4242420, {"Bin", "fake_game.exe"}};
 
 void make_copy(const fs::path& install) { write_file(install / "Bin" / "fake_game.exe", "MZ"); }
 
+// A path as Steam writes it into its file: each backslash twice.
+std::string in_vdf(const fs::path& p) {
+  std::string out;
+  for (const char c : path_to_utf8(p)) out += c == '\\' ? std::string("\\\\") : std::string(1, c);
+  return out;
+}
+
 std::vector<fs::path> exes(const std::vector<Copy>& copies) {
   std::vector<fs::path> out;
   for (const Copy& c : copies) out.push_back(c.exe);
@@ -32,8 +39,8 @@ TEST_CASE("Copies in Steam's libraries: Steam's own first, then every other fold
   TempDir t;
   const fs::path steam = t.path() / "steam", lib = t.path() / "lib";
   write_file(steam / "steamapps" / "libraryfolders.vdf",
-             "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"" + path_to_utf8(steam) +
-                 "\"\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"" + path_to_utf8(lib) + "\"\n\t}\n}\n");
+             "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"" + in_vdf(steam) +
+                 "\"\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"" + in_vdf(lib) + "\"\n\t}\n}\n");
   write_file(lib / "steamapps" / "appmanifest_4242420.acf",
              "\"AppState\"\n{\n\t\"appid\"\t\t\"4242420\"\n\t\"installdir\"\t\t\"Invented Game\"\n}\n");
   const fs::path common = lib / "steamapps" / "common";
