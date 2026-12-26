@@ -76,6 +76,10 @@ ConfigText read_config(const std::wstring& path, std::size_t max_bytes) {
     out.held = !out.text && !missing(path);
     if (!out.held) break;
   }
+  // The answer for one that is too long is NULs as well, and is no such file.
+  if (out.text && out.text->size() <= max_bytes && out.text->find_first_not_of('\0') == std::string::npos) {
+    out.text->clear();
+  }
   return out;
 }
 
