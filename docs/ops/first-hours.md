@@ -32,11 +32,8 @@ still have to read from your game who is asleep. The characters only talk; they 
 
 ## Before you start
 
-- **Beside ERSS (upscaling and frame generation).** GraceUI 0.2.176 has shown its menu beside it on your PC, frame
-  generation and HDR included (2026-12-26). EldenNet's own chat box and subtitles beside it are still to be seen there.
-  Where ModEngine2 loads ERSS, unpack EldenNet into the `Game` folder of the copy that ModEngine2 starts, add
-  `EldenNet\eldennet.dll` there as a second entry of `external_dlls`, and start the game as you do today: EldenNet starts
-  its own watcher. Copy your saves first, for only a start by `EldenNet.exe` keeps copies of them.
+- **Use the clean copy of the game.** The copy with ERSS, ReShade or a mod loader waits until there is a working Beta (your
+  word of 2026-12-26). EldenNet's menu has been seen beside them that day; the rest hasn't.
 - Play on your own saves. EldenNet writes nothing into the game or a save, and its launcher keeps copies of the last ten.
 - A new character shows the most: people greet a stranger there. A character far into the game shows whether they know
   how the land stands. One evening with each is better than two with one.

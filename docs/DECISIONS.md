@@ -6561,3 +6561,26 @@ and with it 0019's step 5: the launcher keeps its way of putting GraceUI into a 
 too. ARCH §4, DESIGN §11.4 and the guide on installing follow with the build.
 
 **Follows from.** O5, O71, O230, O232, O269; WHY§1951.
+
+*Note (2026-12-26).* The owner started EldenNet in the copy with other mods, whose `eldenring.exe` Windows starts only as
+administrator (error 740), and said: "that shouldn't be a thing, users should be allowed to launch eldennet without
+having to set admin rights for the executable." So the launcher starts such a copy with the player's ordinary rights. If
+Windows refuses that too, it offers to take the player's own tick off, and only where something else asks for those
+rights does it offer to start as administrator (E16; WHY§1957).
+
+## O272
+
+**No test in a modded copy of the game before a working Beta** · *2026-12-26 · Decided by the owner*
+
+**Question.** May the owner's test sheets ask for the copy that is played with other mods (an upscaler, a post-process
+injector, a mod loader), as the first try of that day did?
+
+**Decision.** No. Until there is a working Beta, every sheet of EldenNet's, GraceUI's and the research packages means the
+clean copy.
+
+**Owner's words.** "I think we shouldn't test with modded Elden Ring until we have a working Beta." (2026-12-26)
+
+**What it changes.** Rows 4 and 6 of the compatibility page wait for the Beta, and so does O271's start through a mod
+loader: it is built and tried on the stand-in game, and seen in a real modded copy with the Beta.
+
+**Follows from.** O269, O271; WHY§1951, WHY§1958.

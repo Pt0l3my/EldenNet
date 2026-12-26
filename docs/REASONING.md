@@ -1958,6 +1958,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1954 | 2026-12-26 | What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud | FACT, DECIDED | `#voice` `#speech` |
 | 1955 | 2026-12-26 | A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on | FACT (two fights), DECIDED | `#reader` `#augur` `#lodestar` |
 | 1956 | 2026-12-26 | How a mod loader's start can be joined: not before the game's own first thread has run | FACT, LIKELY, METHOD | `#launcher` `#testing` |
+| 1957 | 2026-12-26 | Error 740: Windows starts a program only as administrator, and how the launcher gets round it | FACT, LIKELY | `#launcher` `#testing` |
+| 1958 | 2026-12-26 | EldenNet beside an upscaler, an injector and three overlays: the menu held, and the steps panel was gone | FACT, METHOD | `#launcher` `#graceui` `#testing` |
 
 ## Entries
 
@@ -27675,3 +27677,41 @@ WHY§1491
 - METHOD: a start that EldenNet doesn't make itself is still a start of the player's: what the launcher gives in its
   own (checks, copies of the saves, the panel, the watch) is held against the other way each time one of them is
   added.
+
+### 1957. Error 740: Windows starts a program only as administrator, and how the launcher gets round it
+
+`2026-12-26` · FACT, LIKELY · `#launcher` `#testing` · refs: O271, O269
+
+- FACT: prealpha.12's start in the owner's copy with other mods ended with Windows' error 740 from CreateProcessW; with
+  EldenNet itself started as administrator the same copy ran. 740 is about the program being started: `eldennet.dll`,
+  the launcher and the clean copy need no such rights, and the clean copy never answered so.
+- LIKELY: "Run this program as an administrator" is ticked on that copy's `eldenring.exe`. Nobody has looked yet; a
+  program can also ask for it by itself.
+- LIKELY, from one public project's report of its own trial: with `__COMPAT_LAYER=RunAsInvoker` set in the caller's own
+  environment the same call succeeds with the tick still there. Another project's notes say that it doesn't help against
+  the tick. The two can't both hold for every Windows, so the launcher doesn't rely on it: it tries (its own environment
+  and the one it hands over), and where Windows still refuses it offers to take the player's tick off (this Windows
+  user's own only), and last to start as administrator.
+- Not seen on Windows: Wine has no such tick, so the tests hold the words of the environment and of the tick alone. The
+  launcher's log says it (`started ok= error= as_invoker=`, `admin_tick removed=`).
+
+### 1958. EldenNet beside an upscaler, an injector and three overlays: the menu held, and the steps panel was gone
+
+`2026-12-26` · FACT, METHOD · `#launcher` `#graceui` `#testing` · refs: O272, O265, WHY§1951
+
+- FACT, from the owner's logs (prealpha.12, GraceUI 0.2.176, started by EldenNet's launcher): beside ERSS 6.4.1 with frame
+  generation, ReShade, Steam's overlay and a frame counter, in HDR, EldenNet's pages were registered, the menu was drawn on
+  6,219 of 6,222 frames in the first minute, a character was loaded and the reader's groups all said ok. No fight, no
+  talk and no subtitle was tried.
+- FACT: the owner lost sight of the steps panel when F5 opened the menu, and stopped the test there. The launcher's log
+  says nothing of it.
+- The cause isn't known. The panel asks to be on top each time its text changes, and its clock changes the text every
+  second; so "nobody raised it again" is wrong. What is left: the game had the whole screen to itself, or another window
+  stands above it for good. From the next build the log tells each change of it (`panel there= on_top= over=
+  full_screen= window_mode=`).
+- METHOD: that wrong cause was told to the owner before the code was read to its end, and had to be taken back. A cause
+  goes to the owner only once the line that would make it so has been found.
+- For the Beta the steps belong in the game's own picture, drawn through GraceUI, where nothing can lie over them.
+- "Try it" failed in the same session: the speech server answered with an error twice, about three seconds each. In
+  that build "Try it" takes the first character's sample by name, so it was LIKELY the first recording from the game that
+  this server was sent; a server that wasn't up gives the same answer. The proxy's own log decides, or the next try.

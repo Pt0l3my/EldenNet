@@ -60,8 +60,10 @@ each, in `launcher.toml`, on this PC. No path goes into a log: the log says how 
   there.
 - **When another copy comes up** than the chosen one, as a loader that looks for the game itself may do, EldenNet
   stays out, and the window says which copy it was.
-- Never the anti-cheat's own starter, never with administrator rights, and never a file the window hasn't shown by
-  name. All of EldenNet's own gates stand: beside a co-op mod it stays off (O230).
+- Never the anti-cheat's own starter, and never a file the window hasn't shown by name.
+- **No administrator rights** (the owner, 2026-12-26; O271's note). Where Windows would start this copy only as
+  administrator, EldenNet starts it with the player's ordinary rights. If Windows refuses, it says why and offers to
+  take the player's own tick off the game's file; asking for the rights comes last, and only at the player's word. All of EldenNet's own gates stand: beside a co-op mod it stays off (O230).
 
 ## 5. EldenNet put into a copy
 
