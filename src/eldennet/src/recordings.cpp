@@ -47,6 +47,12 @@ void Recordings::drop(std::uint32_t ref) {
   if (now_ && now_->ref == ref) now_->dropped = true;
 }
 
+void Recordings::again() noexcept {
+  off_ = {};
+  starts_ = 0;
+  stopped_ = false;
+}
+
 void Recordings::stopped(const Said& said, std::uint64_t now_ms) {
   Note n;
   n.what = What::Stopped;
