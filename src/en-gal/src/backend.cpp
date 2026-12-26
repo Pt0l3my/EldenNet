@@ -945,7 +945,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
   std::uint32_t examined = 0, mismatched = 0;
-  float last = -1.0f;
+  float last = std::numeric_limits<float>::lowest();  // whoever stands at hand is told at less than zero
   for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
     const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
     const auto chr = entry.ptr(b_.field(Fld::NearChr));
