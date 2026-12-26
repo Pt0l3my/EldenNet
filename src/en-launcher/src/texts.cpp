@@ -55,11 +55,22 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
              ". Unpack EldenNet's download into the game's folder again. Launch anyway? EldenNet will stay inactive.";
     case ErrorCode::E15:
       return str;  // place.hpp's sentences
+    case ErrorCode::E16:
+      return code == kTickToRemove
+                 ? "\"Run this program as an administrator\" is ticked for this copy of the game, and Windows would not "
+                   "start it without. Neither the game nor EldenNet needs it. EldenNet can turn it off for this copy; "
+                   "nothing else about it changes."
+                 : "Windows starts this copy of the game only as administrator, so EldenNet has to be started that way "
+                   "too. Windows will ask you to allow it.";
   }
   return {};
 }
 
-std::string error_action(ErrorCode e) {
+ErrorCode start_failure(std::uint32_t windows_error) noexcept {
+  return windows_error == 740 ? ErrorCode::E16 : ErrorCode::E09;
+}
+
+std::string error_action(ErrorCode e, std::uint32_t code) {
   switch (e) {
     case ErrorCode::E01:
       return "Open eldenring.exe…";
@@ -72,6 +83,8 @@ std::string error_action(ErrorCode e) {
       return "Start without EldenNet";
     case ErrorCode::E13:
       return "Start anyway";
+    case ErrorCode::E16:
+      return code == kTickToRemove ? "Turn it off and start" : "Start as administrator";
     default:
       return {};
   }

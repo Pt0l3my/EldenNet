@@ -54,6 +54,49 @@ bool alive(DWORD pid) {
 
 }  // namespace
 
+namespace {
+constexpr wchar_t kLayersKey[] = L"Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers";
+}
+
+bool admin_tick(const fs::path& exe) {
+  const auto line = reg_string(HKEY_CURRENT_USER, kLayersKey, exe.c_str());
+  return line && asks_for_admin(*line);
+}
+
+bool remove_admin_tick(const fs::path& exe) {
+  const auto line = reg_string(HKEY_CURRENT_USER, kLayersKey, exe.c_str());
+  if (!line) return false;
+  const std::wstring rest = layers_without_admin(*line);
+  if (rest.empty()) return RegDeleteKeyValueW(HKEY_CURRENT_USER, kLayersKey, exe.c_str()) == ERROR_SUCCESS;
+  return RegSetKeyValueW(HKEY_CURRENT_USER, kLayersKey, exe.c_str(), REG_SZ, rest.c_str(),
+                         static_cast<DWORD>((rest.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+}
+
+bool is_admin() {
+  HANDLE token = nullptr;
+  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return false;
+  TOKEN_ELEVATION e{};
+  DWORD size = 0;
+  const bool ok = GetTokenInformation(token, TokenElevation, &e, sizeof e, &size) != FALSE;
+  CloseHandle(token);
+  return ok && e.TokenIsElevated != 0;
+}
+
+bool start_again_as_admin(const std::vector<std::string>& args) {
+  wchar_t self[MAX_PATH] = {};
+  const DWORD n = GetModuleFileNameW(nullptr, self, MAX_PATH);
+  if (n == 0 || n >= MAX_PATH) return false;
+  const std::wstring line = command_line(args);
+  SHELLEXECUTEINFOW x{};
+  x.cbSize = sizeof x;
+  x.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+  x.lpVerb = L"runas";
+  x.lpFile = self;
+  x.lpParameters = line.empty() ? nullptr : line.c_str();
+  x.nShow = SW_SHOWNORMAL;
+  return ShellExecuteExW(&x) != FALSE;
+}
+
 std::optional<fs::path> steam_folder() {
   if (auto p = reg_string(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath")) return fs::path(*p);
   if (auto p = reg_string(HKEY_LOCAL_MACHINE, L"SOFTWARE\\WOW6432Node\\Valve\\Steam", L"InstallPath")) {

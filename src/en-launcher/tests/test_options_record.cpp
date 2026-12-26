@@ -371,6 +371,15 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "game's folder again. Launch anyway? EldenNet will stay inactive.");
   CHECK(error_action(ErrorCode::E14) == error_action(ErrorCode::E05));
   CHECK(exit_code(ErrorCode::E14) == 24);
+  // Windows' 740 has a message and a way on of its own; every other number stays E09's.
+  CHECK(start_failure(740) == ErrorCode::E16);
+  CHECK(start_failure(2) == ErrorCode::E09);
+  CHECK(start_failure(5) == ErrorCode::E09);
+  CHECK(error_text(ErrorCode::E16).find("only as administrator") != std::string::npos);
+  CHECK(error_action(ErrorCode::E16) == "Start as administrator");
+  CHECK(error_text(ErrorCode::E16, {}, kTickToRemove).find("Neither the game nor EldenNet needs it") != std::string::npos);
+  CHECK(error_action(ErrorCode::E16, kTickToRemove) == "Turn it off and start");
+  CHECK(exit_code(ErrorCode::E16) == 26);
   CHECK(error_text(ErrorCode::E09, "the file is missing", 2) ==
         "The game could not be started: the file is missing (code 2).");
   CHECK(error_text(ErrorCode::E10, "CreateRemoteThread", 5) ==

@@ -416,6 +416,16 @@ EldenNet will stay inactive." The download holds none of your settings and memor
 
 EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installing](doc:installing#Installing).
 
+### E16: this copy of the game starts only as administrator
+
+"Windows starts this copy of the game only as administrator, so EldenNet has to be started that way too. Windows will
+ask you to allow it."
+
+You should seldom see this. Neither the game nor EldenNet needs those rights. Where "Run this program as an
+administrator" is ticked for `eldenring.exe`, EldenNet starts the game without them. If Windows refuses that, EldenNet
+offers to take the tick off: **Turn it off and start**. Where something else asks for those rights, **Start as
+administrator** starts EldenNet once more with them.
+
 ## Command-line tools
 
 ### EldenNet.exe
@@ -438,7 +448,7 @@ EldenNet [options] [-- game arguments]
 `--backup-only`, `--cleanup`, `--print-diagnostics` and `--watch` each go alone. Anything after `--` is passed to the
 game. `--help` also lists the options for development and tests apart: they change nothing unless given. The launcher
 ends with 0 when the game started and ended, 2 for a mistake in the options, 3 when there was nothing it could do, and
-11 to 25 for the errors E01 to E15.
+11 to 26 for the errors E01 to E16.
 
 ### eldennet-engine
 

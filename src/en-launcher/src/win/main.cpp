@@ -46,6 +46,7 @@ struct List {  // --steps: a package's list of steps, and the sum of its bytes
 
 struct Ctx {
   Options o;
+  std::vector<std::string> args;  // as given: for a start once more, as administrator (E16)
   Paths p;
   LauncherConfig cfg;
   GameSpec game = elden_ring();
@@ -287,6 +288,7 @@ struct Run {
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
   std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
   bool no_window = false;      // the game ended by itself and never showed a window
+  bool handed_on = false;      // this program was started once more, as administrator, and goes on there
 };
 
 // A run with a folder of its own (an observer's, S0-E and S4; an S0 run's): spikes\<word>-<n>, made before the game
@@ -397,19 +399,35 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   };
 
   if (env_appid) env.appid = c.game.appid;
-  const Started s = start_game(exe, c.o.game_args, env);
+  Started s = start_game(exe, c.o.game_args, env);
+  if (!s.ok() && s.error == ERROR_ELEVATION_REQUIRED && !is_admin() && admin_tick(exe) &&
+      ask(ErrorCode::E16, error_text(ErrorCode::E16, {}, kTickToRemove), kTickToRemove)) {
+    const bool gone = remove_admin_tick(exe);
+    say("admin_tick removed=%d", gone ? 1 : 0);
+    if (gone) s = start_game(exe, c.o.game_args, env);
+  }
   if (!s.ok()) {
-    say("started ok=0 error=%lu", s.error);
+    say("started ok=0 error=%lu as_invoker=%d", s.error, s.as_invoker ? 1 : 0);
     drop_appid();
     out.result.outcome = RunOutcome::StartFailed;
-    out.error_exit = fail(ErrorCode::E09, "CreateProcessW", s.error);
+    const ErrorCode e = is_admin() ? ErrorCode::E09 : start_failure(s.error);
+    if (e != ErrorCode::E16) {
+      out.error_exit = fail(e, "CreateProcessW", s.error);
+      return out;
+    }
+    // Windows wants an administrator for this copy, whatever start_game tried: that way, if the player says so.
+    out.error_exit = exit_code(e);
+    if (ask(e, error_text(e))) {
+      out.handed_on = start_again_as_admin(c.args);
+      say("again as_admin=%d", out.handed_on ? 1 : 0);
+    }
     return out;
   }
   const DWORD pid = s.pi.dwProcessId;
   const InjectAt at = inject_dll ? c.o.inject_at : InjectAt::Suspended;
   out.result.mode = inject_dll ? to_string(at) : "vanilla";
-  say("started ok=1 run=%u mode=%s inject=%d also=%zu eldennet=%d", run, inject_dll ? to_string(at) : "vanilla",
-      inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0);
+  say("started ok=1 run=%u mode=%s inject=%d also=%zu eldennet=%d as_invoker=%d", run,
+      inject_dll ? to_string(at) : "vanilla", inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
   auto wb = WatchBlock::open(pid);
   if (!wb) say("watch_block ok=0 error=%lu", GetLastError());
   if (wb && inject_dll) {
@@ -760,6 +778,7 @@ int do_start(Ctx& c) {
   std::vector<RunResult> results;
   for (std::uint32_t run = 1; run <= runs; ++run) {
     Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after);
+    if (r.handed_on) return kExitDone;
     if (may_fall_back && r.no_window && r.error_exit == 0 && r.result.run_ms < kNoWindowMs) {
       // The number in the environment did not hold (O269; proposal 0019 §3.4): this start and every later one take the
       // file. Where Steam has started the game its own way meanwhile, the player closes that one first.
@@ -924,6 +943,7 @@ int run_launcher() {
   }
   Ctx c;
   c.o = *parsed;
+  c.args = std::move(args);
   open_output(c.o.console);
   set_dialogs(!c.o.no_dialogs, c.o.yes);
   if (c.o.action == Action::Help) {

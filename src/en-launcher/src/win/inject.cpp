@@ -52,7 +52,37 @@ std::wstring environment_block(const GameEnvironment& edit) {
 
 }  // namespace
 
-Started start_game(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
+std::wstring command_line(const std::vector<std::string>& args) {
+  std::wstring out;
+  for (const std::string& a : args) out += (out.empty() ? L"" : L" ") + quote(widen(a));
+  return out;
+}
+
+namespace {
+
+// Windows looks for its compatibility variable in the caller's environment or in the one handed over: both have it for
+// the one call, and the launcher's own is as before after it.
+class AsInvoker {
+ public:
+  AsInvoker() {
+    const DWORD n = GetEnvironmentVariableW(kCompatVariable, nullptr, 0);
+    if (n > 0) {
+      before_.resize(n);
+      before_.resize(GetEnvironmentVariableW(kCompatVariable, before_.data(), n));
+      had_ = true;
+    }
+    SetEnvironmentVariableW(kCompatVariable, compat_as_invoker(before_).c_str());
+  }
+  ~AsInvoker() { SetEnvironmentVariableW(kCompatVariable, had_ ? before_.c_str() : nullptr); }
+  AsInvoker(const AsInvoker&) = delete;
+  AsInvoker& operator=(const AsInvoker&) = delete;
+
+ private:
+  std::wstring before_;
+  bool had_ = false;
+};
+
+Started start_once(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
   Started s;
   std::wstring cmd = quote(exe.wstring());
   for (const std::string& a : args) cmd += L" " + quote(widen(a));
@@ -66,6 +96,19 @@ Started start_game(const fs::path& exe, const std::vector<std::string>& args, co
     s.error = GetLastError();
     s.pi = PROCESS_INFORMATION{};
   }
+  return s;
+}
+
+}  // namespace
+
+Started start_game(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
+  Started s = start_once(exe, args, env_edit);
+  if (s.ok() || start_failure(s.error) != ErrorCode::E16) return s;
+  GameEnvironment edit = env_edit;
+  edit.as_invoker = true;
+  const AsInvoker mine;
+  s = start_once(exe, args, edit);
+  s.as_invoker = true;
   return s;
 }
 

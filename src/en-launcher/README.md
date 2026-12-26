@@ -42,7 +42,7 @@ development and tests:
 `--help` prints the list. Arguments that are no option (Proton's forwarded `%command%`, ARCH §4.9) are set aside and
 counted; everything after `--` goes to the game (the tests' fake game takes its options so). Exit codes: 0 done (the
 game started and ended, whatever its own exit), 1 a spike's runs did not all pass its rule, 2 a usage error, 3 nothing
-could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 25 E15);
+could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 26 E16);
 E12, GraceUI's pre-flight, is told and never ends the launcher.
 
 The development options are built into every launcher and listed apart: they change nothing unless given. `--also`
@@ -57,6 +57,10 @@ its own) finds the game beside itself and nowhere else:
 
 - **E15**: it doesn't lie in the game's folder. The text names the folder to unpack into where it can tell (one below or
   one above, or the one Steam names), and nothing is written.
+- **E16**: Windows starts this copy of the game only as administrator (its number 740), and a second try with
+  `__COMPAT_LAYER=RunAsInvoker` didn't get round it. Where it is this Windows user's own tick on `eldenring.exe`, the
+  answer **Turn it off and start** takes it off; else **Start as administrator** starts the launcher once more that way,
+  with the same options, and the first one ends.
 - Both programs load Windows' libraries from Windows' own folder alone (`/DEPENDENTLOADFLAG:0x800` and
   `SetDefaultDllDirectories`), since the game's folder is where other mods put DLLs under those names. The packer refuses
   a program without it.

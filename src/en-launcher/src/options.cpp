@@ -371,7 +371,7 @@ std::string usage_text() {
          "                       the panel lists the run's steps too\n"
          "  --no-dialogs [--yes] lines instead of dialogs; questions answered no (or yes)\n"
          "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR\n"
-         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 25 the errors E01 to E15\n";
+         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 26 the errors E01 to E16\n";
 }
 
 }  // namespace en::launcher

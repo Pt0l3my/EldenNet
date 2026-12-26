@@ -174,10 +174,23 @@ std::size_t close_windows(DWORD pid);
 struct Started {
   PROCESS_INFORMATION pi{};
   DWORD error = 0;
+  bool as_invoker = false;  // Windows wanted an administrator for this copy, and it was started without one
   [[nodiscard]] bool ok() const { return pi.hProcess != nullptr; }
 };
+// `args` as one line that the C runtime's parser takes apart again the same way.
+[[nodiscard]] std::wstring command_line(const std::vector<std::string>& args);
+// This program once more, as administrator and with the same `args`: Windows asks the player. False when they said no, or
+// it could not be started.
+[[nodiscard]] bool start_again_as_admin(const std::vector<std::string>& args);
+// The tick "Run this program as an administrator" for `exe`, where this Windows user set it: whether it is there, and
+// taking it off. One set for every user of the PC, or asked for by the program itself, is neither.
+[[nodiscard]] bool admin_tick(const fs::path& exe);
+[[nodiscard]] bool remove_admin_tick(const fs::path& exe);
+// Whether this program runs as administrator already.
+[[nodiscard]] bool is_admin();
 // The game, suspended, in its own folder, with the launcher's environment as `env` edits it (spikes.hpp: the appid for
-// the env method, the spike folder in an observer's run). No handles inherited.
+// the env method, the spike folder in an observer's run). No handles inherited. A copy that Windows starts only as
+// administrator (the player's tick on eldenring.exe) is started a second time with the launcher's own rights.
 [[nodiscard]] Started start_game(const fs::path& exe, const std::vector<std::string>& args,
                                  const GameEnvironment& env);
 
@@ -253,6 +266,16 @@ class TaskPanel {
   void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note = {},
             bool asks = false, const std::vector<MoreButton>& more = {});
   void close();
+  // How the panel stands on the screen, for the log: it asks to be on top once a second, and a tester saw it gone all
+  // the same beside other mods (2026-12-26), with nothing in the log about it.
+  struct Stands {
+    bool there = false;        // the window exists and is shown
+    bool on_top = false;       // still marked to stay on top
+    char over = '-';           // who lies over its middle: '-' nobody, 'g' the game's window, 'o' another one
+    bool full_screen = false;  // Windows tells of a game with the whole screen to itself: it shows no window over it
+    friend bool operator==(const Stands&, const Stands&) = default;
+  };
+  [[nodiscard]] Stands stands(DWORD game_pid) const noexcept;
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -377,7 +400,7 @@ void close_game(HANDLE process, DWORD pid, DWORD grace_ms);
 
 void set_dialogs(bool enabled, bool answer_yes);
 // An error with an action (E01, E05, E07, E10): true when the player chose the action.
-[[nodiscard]] bool ask(ErrorCode e, const std::string& text);
+[[nodiscard]] bool ask(ErrorCode e, const std::string& text, std::uint32_t code = 0);
 void tell_error(ErrorCode e, const std::string& text);
 void tell(const std::string& title, const std::string& text);
 // The first-screen notices; true when "Don't show again" was ticked.
