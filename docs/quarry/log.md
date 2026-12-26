@@ -2705,3 +2705,12 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - Nothing unknown is left in the run through the talk scripts, and still none of the 365 comes to a line, or even to where the talk's key is asked for, which 352 of them have.
 - **The measure was wrong too:** "goes on asking" was taken for progress. A script that waits at the key asks nothing more, and that is where somebody idle should be. Now coming to the key counts first.
 - The count now says what the scripts ask where they stop. The two counts before it said only that they stopped, which cost a run each.
+
+### y1.157 Two who share a voice's number are told apart by the script that says the line
+
+`2026-12-26` · LIKELY (until `en-0117` has counted it); METHOD · `#devkit` `#voices` `#dialogue` · refs: O270, K942, K944, y1.153, y1.154; 0013 §21.9; `test/whose-line` d46d19bd2
+
+- The reader has no talk sheet, but a script names rows, and a voice is ten times its row's number in most cases. So the script leads to the voices, and the bodies that have the script lead to the characters.
+- **It parts Seluvis from Pidia and D from Devin, whose talks are different.** Irina and Hyetta share a talk, as Yura and Shabriri do: a line of that talk has the rows of both.
+- **The same way ties a talk that has no body to its speaker,** by the lines that it says and not by its own number. Melina's is the one we need.
+- A line that no script is known to say has no rows and stays with everybody of its number. Leaving it open costs a sentence on the page; guessing would give somebody another's voice.

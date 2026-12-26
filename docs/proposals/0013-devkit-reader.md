@@ -1654,7 +1654,7 @@ Numbers alone: no recording, no recording's number, no line. After it V5 is LIKE
 ### 21.7 Everybody's recordings, for the Voice page (O270; K919, K925, K926, 2026-12-25)
 
 The owner wants a tab Voice samples on the Voice page: everybody who speaks, by the character's number and name; each recording with its words and its length; the one in use marked, another chosen by a click; and one chosen by itself, longer than 3 s and shorter than 10.
-`test/turn-questions` f0cddbdf5; the messages' version 5.
+`test/turn-questions` f0cddbdf5; the messages' version 5, and version 6 since 21.9.
 
 **Three questions to the reader's own process**, which holds what it has worked out for as long as it runs:
 
@@ -1673,8 +1673,8 @@ A number counts only where the banks have a voice of its name, and a body only w
 
 **Where it can't tell, as it stands:**
 
-- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together for now. **No digit more parts them** (en-0116, below): Pidia's talks begin 3071 and Devin's 3192, but none of their lines does. What parts these two pairs is whose script says a line. Nothing parts the other two: Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
-- **Melina** has no body on a map, and her talk's number is 1000. Her recordings are listed without a name until she is tied to them.
+- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together, each recording with the bodies whose script says it since version 6 (21.9). **No digit more parts them** (en-0116, below): Pidia's talks begin 3071 and Devin's 3192, but none of their lines does. What parts these two pairs is whose script says a line. Nothing parts the other two: Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
+- **Melina** has no body on a map, and her talk's number is 1000. Since version 6 that talk is among those of her key, by the lines that its script says (21.9).
 - **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
 
 **What settles it: a count on the owner's PC** (DataPiler's DP62, asked on 2026-12-25; job en-0116). `en_dk_count_speakers` tells, as counts alone, how many of the talk sheet's voices the texts find, how many of each character's lines begin as their talks do, and how long each part takes. After it
@@ -1698,11 +1698,26 @@ Melina is tied by the lines that her script says, and the two questions of versi
 that number can be taken back letter by letter: with a voice's digits taken off, the beginning that the names have in common shows itself as the one value that many pairs of a voice and a sound agree upon, while chance leaves three or four agreeing. `voice_names` in the devkit does so for 28 ways in which a voice's
 digits may stand in the name, and looks for a different ending likewise.
 
-`count_speakers` tells the counts of it (DP63, open until the owner's yes; job `en-0117`): how many digits the numbers without a voice have, in which archive the recordings lie that no number leads to, how a row's number stands to its voice's, and for each way how many agree and how many the second best has. Neither
+`count_speakers` tells the counts of it (DP63, allowed by the owner on 2026-12-26; job `en-0117`): how many digits the numbers without a voice have, in which archive the recordings lie that no number leads to, how a row's number stands to its voice's, and for each way how many agree and how many the second best has. Neither
 a letter nor a number of a sound is told. The way that is found is built into the reader after that, not before.
 
 The same count says whether the scripts alone tell whose a line is, for the reader has no talk sheet: a script names a row, that row and those that follow it without a gap up to the next named one are its talk's, and the voice is ten times the row's number. It counts how many recordings get no talk, one or several, how often the sheet
 agrees, and for each of our people how many are theirs and begin as their talks do, Melina's among them.
+
+### 21.9 Whose line it is, in the answers (the messages' version 6; QY200, K944, ESQ28, 2026-12-26)
+
+`test/whose-line` d46d19bd2. Two things change; no question does.
+
+- **Each recording in `says` has `rows`:** those of the table of characters whose bodies on the maps have a talk whose script says the line. Rising, 64 at most, and empty when no script is known to say it, when the talk that does has no body, or when there are more than 64.
+- **The talks in `speakers` take in those that no body has,** and a body whose talk begins like nobody's voices is somebody's too: both go to the speaker whose voices the script says the most of. So talk 1000 stands among those of Melina's key.
+
+`unread` now counts the talks and the binders of talks that couldn't be read too: a line may then have fewer rows than it should.
+
+**What EldenNet does with it** (Engine, K944): a recording with a row of one of ours belongs to them alone, and one without any stays with everybody of its key. "EldenNet isn't sure" is shown only where a key has two of ours and the recording has no row. A speaker is matched by the talks too, where the
+content's identity file names one.
+
+**It rests on a third lead, LIKELY,** beside the two of 21.7: a script names a row, that row and those that follow it without a gap are its talk's, and a voice is ten times its row's number (8,885 of 10,307). A line for which this fails has no rows, and never another's. How often the scripts and the talk sheet agree is
+what `en-0117` counts.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
