@@ -179,6 +179,19 @@ def unreached(web):
     return sorted(set(assets) - reached)
 
 
+def built_from(source):
+    """The commit a source tree stands at: its checkout's, or, where it has none, what a COMMIT file beside it names.
+    GraceUI's reproduce.py leaves its tree without a checkout, and that file once all is built."""
+    beside = os.path.join(os.path.dirname(os.path.abspath(source)), "COMMIT")
+    if os.path.exists(os.path.join(source, ".git")) or not os.path.isfile(beside):
+        return shared.git_commit(source)
+    with open(beside, encoding="ascii", errors="replace") as f:
+        named = f.read(100).strip()
+    if not re.fullmatch("[0-9a-f]{40}", named):
+        raise Refused("the COMMIT file beside GraceUI's tree names no commit")
+    return named
+
+
 def graceui_files(tree, repo=REPO):
     """GraceUI's folder as its build laid it out, held to its own graceui.toml and to EldenNet's pin."""
     cache = shared.cache(tree)
@@ -218,7 +231,7 @@ def graceui_files(tree, repo=REPO):
     version, commit = pin(repo)
     if manifest.get("graceui") != version:
         raise Refused("GraceUI's folder is %s, and EldenNet is pinned to %s" % (manifest.get("graceui"), version))
-    built = shared.git_commit(cache["CMAKE_HOME_DIRECTORY"])
+    built = built_from(cache["CMAKE_HOME_DIRECTORY"])
     if not (built.startswith(commit) or commit.startswith(built)):
         raise Refused("GraceUI's tree is at %s, and EldenNet is pinned to %s" % (built, commit))
     return files, version

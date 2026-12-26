@@ -420,6 +420,34 @@ class Debug(unittest.TestCase):
         self.assertIn("by a whole path", self.run_build()[1])
 
 
+class BuiltFrom(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.source = os.path.join(self.dir, "src")
+        os.mkdir(self.source)
+
+    def beside(self, text):
+        with open(os.path.join(self.dir, "COMMIT"), "w", encoding="ascii") as f:
+            f.write(text)
+
+    def test_a_tree_without_a_checkout_is_what_the_file_beside_it_names(self):
+        self.beside("0123456789abcdef0123456789abcdef01234567\n")
+        self.assertEqual(build.built_from(self.source), "0123456789abcdef0123456789abcdef01234567")
+
+    def test_a_file_that_names_no_commit(self):
+        for text in ("", "0123456\n", "main\n", "0123456789abcdef0123456789abcdef01234567 and more\n"):
+            self.beside(text)
+            with self.assertRaises(build.Refused):
+                build.built_from(self.source)
+
+    def test_the_trees_own_checkout_comes_first(self):
+        self.beside("0123456789abcdef0123456789abcdef01234567\n")
+        os.mkdir(os.path.join(self.source, ".git"))  # one that can't be read isn't passed over
+        with self.assertRaises(build.subprocess.CalledProcessError):
+            build.built_from(self.source)
+
+
 class ReleasedTables(unittest.TestCase):
     def test_from_the_checkouts_own_history(self):
         try:
