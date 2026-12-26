@@ -13,6 +13,7 @@ namespace en::dk {
 namespace {
 
 constexpr std::uint32_t kLongest = 60;  // seconds
+constexpr std::uint32_t kMostRate = 192'000;
 constexpr std::uint64_t kLargest = 8ull << 20;
 
 proto::Unexpected<Fault> malformed(std::uint64_t at = 0, std::uint64_t value = 0) {
@@ -91,6 +92,8 @@ proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> w
   const auto packets = split_recording(whole, r);
   if (!packets) return proto::Unexpected{packets.error()};
   if (r.channels != 1) return proto::Unexpected{Fault{FaultKind::Unsupported, 0, r.channels, 1}};
+  // Before the seconds are counted by it: room is made for as many samples as the head tells of.
+  if (r.rate > kMostRate) return proto::Unexpected{Fault{FaultKind::Unsupported, 0, r.rate, kMostRate}};
   const std::uint64_t most = std::uint64_t{r.rate} * kLongest;
   if (r.samples > most) return proto::Unexpected{Fault{FaultKind::TooLarge, 0, r.samples, most}};
 
