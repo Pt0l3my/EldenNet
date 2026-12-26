@@ -120,8 +120,38 @@ void press(const std::wstring& keys, const std::wstring& cls, HANDLE program) {
   }
 }
 
+// A window of this program's in front of the game's for `kFrontMs`, at each of the moments `when` counted from the one at
+// which the game's window (of class `cls`) is there: what a picture tool does, or a message. The game's comes back after.
+constexpr DWORD kFrontMs = 1500;
+
+void come_in_front(const std::wstring& when, const std::wstring& cls, HANDLE program) {
+  const HWND game = window_of(cls, program, nullptr);
+  const ULONGLONG from = GetTickCount64();
+  int n = 0;
+  for (std::size_t at = 0; game != nullptr && at < when.size();) {
+    const std::size_t end = std::min(when.find(L',', at), when.size());
+    const DWORD ms = static_cast<DWORD>(std::wcstoul(when.substr(at, end - at).c_str(), nullptr, 10));
+    at = end + 1;
+    const ULONGLONG gone = GetTickCount64() - from;
+    if (gone < ms && WaitForSingleObject(program, static_cast<DWORD>(ms - gone)) == WAIT_OBJECT_0) return;
+    const HWND window = CreateWindowExW(WS_EX_TOOLWINDOW, L"STATIC", L"in front", WS_POPUP | WS_VISIBLE, 40, 40, 200,
+                                        120, nullptr, nullptr, nullptr, nullptr);
+    SetForegroundWindow(window);
+    bool front = true;
+    for (const ULONGLONG t0 = GetTickCount64(); GetTickCount64() - t0 < kFrontMs;) {
+      for (MSG m; PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE);) DispatchMessageW(&m);
+      Sleep(20);
+      front = front && GetForegroundWindow() == window;
+    }
+    DestroyWindow(window);
+    SetForegroundWindow(game);
+    std::printf("FAKELOADER front n=%d all_along=%d\n", ++n, front ? 1 : 0);
+    std::fflush(stdout);
+  }
+}
+
 // Runs the program with the arguments after " -- ", which go on as they stand.
-int run(const std::wstring& program, const std::wstring& cls, const std::wstring& keys) {
+int run(const std::wstring& program, const std::wstring& cls, const std::wstring& keys, const std::wstring& front) {
   std::wstring line = L"\"" + program + L"\"";
   const std::wstring all = GetCommandLineW();
   if (const auto at = all.find(L" -- "); at != std::wstring::npos) line += all.substr(at + 3);
@@ -133,7 +163,11 @@ int run(const std::wstring& program, const std::wstring& cls, const std::wstring
   si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
   PROCESS_INFORMATION pi{};
   if (!CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &si, &pi)) return 3;
-  press(keys, cls, pi.hProcess);
+  if (front.empty()) {
+    press(keys, cls, pi.hProcess);
+  } else {
+    come_in_front(front, cls, pi.hProcess);
+  }
   WaitForSingleObject(pi.hProcess, INFINITE);
   DWORD code = 3;
   GetExitCodeProcess(pi.hProcess, &code);
@@ -153,6 +187,7 @@ int main() {
   std::wstring program;
   std::wstring window;
   std::wstring keys;
+  std::wstring front;
   DWORD hold = 0;
   DWORD idle = 0;
   for (int i = 1; i + 1 < count; i += 2) {
@@ -163,6 +198,7 @@ int main() {
     if (key == L"--run") program = args[i + 1];
     if (key == L"--window") window = args[i + 1];
     if (key == L"--press") keys = args[i + 1];
+    if (key == L"--front") front = args[i + 1];
     if (key == L"--hold") hold = static_cast<DWORD>(std::wcstoul(args[i + 1], nullptr, 10));
     if (key == L"--idle") idle = static_cast<DWORD>(std::wcstoul(args[i + 1], nullptr, 10));
   }
@@ -171,7 +207,7 @@ int main() {
     Sleep(idle);
     return 0;
   }
-  if (!program.empty()) return run(program, window, keys);
+  if (!program.empty()) return run(program, window, keys, front);
   if (exe.empty()) return 2;
 
   std::wstring line = L"\"" + exe + L"\"";

@@ -10535,6 +10535,29 @@ case("launcher-eldennet-graceui-steps", LGAME + ["--dll", "{eldennetdll}", "--st
      check=check_steps_in_picture, what=" ".join(check_steps_in_picture.__doc__.split()))
 
 
+def check_steps_behind(r):
+    """Another program's window comes in front of the game again and again, as a picture tool's does: once the game's own
+    picture has had the list, the launcher's window stays away, and the steps go on (the owner, 2026-12-26)."""
+    front = [(e.get("n"), e.get("all_along")) for e in r.events("FAKELOADER", "front")]
+    print("in front: %s" % front)
+    failures = [] if front == [("1", "1"), ("2", "1"), ("3", "1")] else ["the window in front: %s" % front]
+    seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
+    print("the list in the picture: %s" % seen)
+    need(seen == ["0", "1"], "the launcher's window came back: %s" % seen, failures)
+    answers = steps_answers(r, label="harness-menu")
+    need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+
+
+case("launcher-eldennet-graceui-steps-behind", ["--run", "{launcher}", "--window", "FakeGameWindow", "--front",
+     "9000,13500,19000", "--"] + LGAME + ["--dll", "{eldennetdll}", "--steps", "{stepsfile}", "--console"] +
+     game("--d3d12", "--calm", "--system-pause-at", "660,900,1260", frames=1800),
+     program="{loader}", needs=GRACE_NEEDS + ("eldennet_probe", "loader"), toolchains=("clang-cl",), env=GRACE_ENV,
+     timeout=240,
+     prepare=install_eldennet(None, probe=True, then=lambda paths: (install_graceui(paths), with_steps(STEPS_MENU)(paths))),
+     check=check_steps_behind, what=" ".join(check_steps_behind.__doc__.split()))
+
+
 def check_graceui_by_loader(r):
     version, abi = graceui_version(r)
     return (check_lines(("FAKEGAME", "load", {"which": "first", "moment": "boot", "ok": 1}),
