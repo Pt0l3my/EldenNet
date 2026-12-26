@@ -35,6 +35,8 @@ constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",  
 constexpr std::array<std::string_view, 3> kOf = {"unknown", "silent", "talk"};
 constexpr std::array<std::string_view, 10> kWhy = {"over", "again",   "round", "waits",    "asks",
                                                    "flag", "unclear", "odd",   "too_long", "choice"};
+constexpr std::array<std::string_view, 8> kHow = {"otherwise", "same",  "not",     "above",
+                                                  "at_least",  "below", "at_most", "bare"};
 constexpr std::array<std::string_view, 7> kBroken = {"head_length", "body_length", "not_ours", "word",
                                                      "fields",      "range",       "body"};
 
@@ -288,9 +290,25 @@ LinesFound found_of(Fields& f) {
       a.behind.push_back(std::move(o));
     }
   }
+  if (const json* const stays = f.up_to(f.next("stays"), kMostStays); stays != nullptr) {
+    for (const json& one : *stays) {
+      if (!one.is_array() || one.size() != 5 || !one[0].is_boolean()) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      LinesFound::Stay s;
+      s.calling = one[0].get<bool>();
+      s.question = f.whole(&one[1], 0, kMost32);
+      s.how = f.one_of<LinesFound::Stay::How>(&one[2], kHow);
+      if (!one[3].is_null()) s.with = f.whole(&one[3], 0, kMostWith);
+      s.times = f.whole(&one[4], 1, kMost32);
+      a.stays.push_back(s);
+    }
+  }
   a.needs = f.numbers(f.next("needs"), kMostFlags, kMost32, true);
   a.more = f.flag("more");
   if (!a.behind.empty() && a.why != Why::Choice) f.wrong(Broken::Range);
+  if (!a.stays.empty() && a.why != Why::Waits && a.why != Why::Round) f.wrong(Broken::Range);
   if ((a.talk != 0) != (a.of == LinesFound::Of::Talk)) f.wrong(Broken::Range);
   // Without a talk there is nothing to tell.
   if (a.of != LinesFound::Of::Talk && (!a.lines.empty() || a.why != Why::Over || !a.needs.empty() || a.more)) f.wrong(Broken::Range);
@@ -830,9 +848,14 @@ std::string bytes_of(const Answer& answer) {
           for (const auto& o : a.behind) {
             behind.push_back(json::array({o.answer, or_null(o.text), name_of(kWhy, o.why), or_null(o.asks), o.lines}));
           }
+          json stays = json::array();
+          for (const auto& s : a.stays) {
+            stays.push_back(json::array({s.calling, s.question, name_of(kHow, s.how), or_null(s.with), s.times}));
+          }
           return with_lengths({{"t", "lines"}, {"id", a.id}, {"of", name_of(kOf, a.of)}, {"talk", a.talk},
                                {"lines", a.lines}, {"why", name_of(kWhy, a.why)}, {"asks", or_null(a.asks)},
-                               {"behind", std::move(behind)}, {"needs", a.needs}, {"more", a.more}}, {});
+                               {"behind", std::move(behind)}, {"stays", std::move(stays)}, {"needs", a.needs},
+                               {"more", a.more}}, {});
         } else if constexpr (std::is_same_v<A, RowsFound>) {
           std::string runs;
           runs.reserve(a.runs.size() * kRunBytes);

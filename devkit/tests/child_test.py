@@ -313,7 +313,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 6}, path_of(exe))
+        return message({"t": "open", "v": 7}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -351,7 +351,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 6, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 7, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -446,7 +446,7 @@ def main():
         return (message({"t": "lines", "id": id_, **body, "on": [6001], "off": [], "known": [[57, 1]],
                          "chosen": list(chosen)}),
                 {"t": "lines", "id": id_, "of": of, "talk": talk_, "lines": list(said), "why": why, "asks": asks,
-                 "behind": list(behind), "needs": list(needs), "more": False})
+                 "behind": list(behind), "stays": [], "needs": list(needs), "more": False})
 
     behind = [[1, 900, "over", None, [5010]], [2, 777, "over", None, []]]
     here_ = {"map": 0x0C010000}
@@ -541,8 +541,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 6})),
-            ("not a full path", message({"t": "open", "v": 6}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 7})),
+            ("not a full path", message({"t": "open", "v": 7}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

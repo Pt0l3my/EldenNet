@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -115,6 +116,32 @@ struct NextLines {
   std::set<std::int64_t> answered;          // the questions that an answer was given to
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
 };
+
+// What words ask, and what the answer is held against: for telling what a script wants before it does something.
+enum class TalkHow : std::uint8_t {
+  Otherwise,  // reckoned with, or held against something that isn't a number
+  Same,
+  NotSame,
+  Above,
+  AtLeast,
+  Below,
+  AtMost,
+  Bare,  // held against nothing: where it stands for a condition, anything but 0 is so
+};
+
+// What is asked where a run stays: `out` and `round` as in NextLines. Each once, by rising questions, the machine called
+// last before those that wait for one they called.
+struct TalkStay {
+  bool calling = false;        // in a machine that waits for another
+  std::int64_t question = 0;
+  TalkHow how = TalkHow::Bare;
+  std::optional<double> with;  // none: held against nothing, or a number that isn't known
+  std::uint32_t times = 1;     // so often, over different flags or places
+  friend bool operator==(const TalkStay&, const TalkStay&) = default;
+};
+inline constexpr std::int64_t kAsksFlag = 15;  // the question whether a flag is set
+[[nodiscard]] std::vector<TalkStay> asked_where_it_stays(const Talk& talk, std::span<const std::uint32_t> out,
+                                                         std::span<const std::uint32_t> round);
 
 struct NextLineLimits {
   std::uint32_t max_steps = 4'096;

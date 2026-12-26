@@ -412,18 +412,12 @@ class Runs {
       if (r.why != TalkHalt::Waits && r.why != TalkHalt::Round) continue;
       if (stir == 0 ? at_key(r) : r.lines > r.before) continue;
       const Talk& talk = *talks_[r.of.talk].talk;
-      const auto take = [&](std::uint32_t state, std::uint32_t calling) {
-        for (const TalkHeld& h : asked_in(talk, state)) {
-          const std::int32_t with = !h.with || h.question == kAsksFlag ? TalkCount::kOther
-                                    : *h.with != std::floor(*h.with)   ? TalkCount::kPart
-                                    : *h.with < 0 || *h.with > kSmall  ? TalkCount::kLarger
-                                                                       : static_cast<std::int32_t>(*h.with);
-          all[{calling, h.question, with, column(h.how)}].insert(r.of.talk);
-        }
-      };
-      for (std::size_t i = 0; i < r.out.size(); ++i) take(r.out[i], i + 1 != r.out.size());
-      for (const std::uint32_t state : r.round) {
-        if (std::find(r.out.begin(), r.out.end(), state) == r.out.end()) take(state, 0);
+      for (const TalkStay& s : asked_where_it_stays(talk, r.out, r.round)) {
+        const std::int32_t with = !s.with || s.question == kAsksFlag ? TalkCount::kOther
+                                  : *s.with != std::floor(*s.with)   ? TalkCount::kPart
+                                  : *s.with < 0 || *s.with > kSmall  ? TalkCount::kLarger
+                                                                     : static_cast<std::int32_t>(*s.with);
+        all[{s.calling ? 1U : 0U, s.question, with, column(s.how)}].insert(r.of.talk);
       }
     }
     for (const auto& [what, scripts] : all) {
@@ -447,25 +441,6 @@ class Runs {
       default: return 4;
     }
   }
-  // All that the branches of a state ask, whatever they are handed.
-  static std::vector<TalkHeld> asked_in(const Talk& talk, std::uint32_t state) {
-    const Given nothing;
-    TalkWords words(nothing);
-    std::vector<Talk::Range> lists{talk.states()[state].branches};
-    std::set<std::uint32_t> seen;
-    while (!lists.empty()) {
-      const Talk::Range list = lists.back();
-      lists.pop_back();
-      for (std::uint32_t i = 0; i < list.count; ++i) {
-        const std::uint32_t b = talk.ways_on()[list.first + i];
-        if (!seen.insert(b).second) continue;
-        static_cast<void>(words.work_out(talk.branches()[b].words));
-        if (talk.branches()[b].within.count != 0) lists.push_back(talk.branches()[b].within);
-      }
-    }
-    return std::move(words.held);
-  }
-
   static bool odd(TalkHalt why) { return why == TalkHalt::Unclear || why == TalkHalt::Odd || why == TalkHalt::TooLong; }
   static bool better(const Score& a, const Score& b, bool idle) {
     if (idle) {
@@ -559,7 +534,6 @@ class Runs {
 
   static constexpr std::uint32_t kMostTurns = 4;
   static constexpr std::size_t kMostSample = 24;
-  static constexpr std::int64_t kAsksFlag = 15;
 
   std::span<const TalkToCount> talks_;
   const TalkCountAsk& ask_;

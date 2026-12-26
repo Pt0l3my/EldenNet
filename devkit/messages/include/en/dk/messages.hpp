@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 6;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 7;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -38,6 +38,8 @@ inline constexpr std::size_t kMostKnown = 16;                // answers to what 
 inline constexpr std::size_t kMostChosen = 16;               // choices of one talk
 inline constexpr std::size_t kMostOffers = 16;               // answers to one choice
 inline constexpr std::size_t kMostLines = 32;                // before a choice, and behind each of its answers
+inline constexpr std::size_t kMostStays = 32;                // told of where one talk stays
+inline constexpr std::uint32_t kMostWith = 100;              // that an answer is held against, there
 inline constexpr std::size_t kMostTalks = 64;                // of one person
 inline constexpr std::size_t kMostRuns = 4'096;              // of rows that a person may say
 inline constexpr std::uint32_t kLongestRun = 1'000;          // rows
@@ -291,6 +293,17 @@ struct LinesFound {
     std::vector<std::uint32_t> lines;   // kMostLines at most
     friend bool operator==(const Offer&, const Offer&) = default;
   };
+  // What the script asks where it stays, for the log of a trial (0013 §20.13). Of a flag, by its question, it says how many
+  // there are and never which.
+  struct Stay {
+    enum class How : std::uint8_t { Otherwise, Same, NotSame, Above, AtLeast, Below, AtMost, Bare };  // TalkHow, in its order
+    bool calling = false;  // asked by a part of the script that waits for the one it called
+    std::uint32_t question = 0;
+    How how = How::Bare;
+    std::optional<std::uint32_t> with;  // up to kMostWith; none: another number, none at all, or one that isn't known
+    std::uint32_t times = 1;            // so often, from 1
+    friend bool operator==(const Stay&, const Stay&) = default;
+  };
   std::uint32_t id = 0;
   Of of = Of::Unknown;
   std::uint32_t talk = 0;            // its number; 0 unless there is one
@@ -298,6 +311,7 @@ struct LinesFound {
   Why why = Why::Over;
   std::optional<std::uint32_t> asks;  // with Asks the question's number, with Flag the flag's; none with another
   std::vector<Offer> behind;          // with Choice alone, kMostOffers at most
+  std::vector<Stay> stays;            // with Waits and Round alone, kMostStays at most
   std::vector<std::uint32_t> needs;   // flags that the talk asks and the question didn't tell, rising: kMostFlags at most
   bool more = false;                  // something was left out for a limit above
   friend bool operator==(const LinesFound&, const LinesFound&) = default;
