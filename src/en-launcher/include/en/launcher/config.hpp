@@ -1,6 +1,7 @@
 #pragma once
 // The launcher's settings, `config\launcher.toml` in the player's folder (ARCH §4.1, §4.5, §4.8): the game's path once
-// `--game` has given it, how to start without EAC, when to remove our appid file, and the first-screen notices seen.
+// `--game` or the window has given it, how to start without EAC, when to remove our appid file, the first-screen notices
+// seen, and since schema 3 the copies of the game the player knows of, each with what starts it (O271; proposal 0020).
 // The launcher writes the file; a player may edit it. A value it does not know is left at its default and named in
 // `problems` (fixed words), never quoted.
 #include <cstdint>
@@ -11,16 +12,32 @@
 #include <vector>
 
 #include "en/launcher/appid.hpp"
+#include "en/launcher/installs.hpp"
 
 namespace en::launcher {
 
+// A copy of the game the player added, searched for or has started, and how it is started: by EldenNet alone, or by a
+// start file or program of the player's own.
+struct CopySetting {
+  std::filesystem::path exe;
+  std::optional<Starter> starter;
+  friend bool operator==(const CopySetting&, const CopySetting&) = default;
+};
+inline constexpr std::size_t kCopiesMost = 32;
+
 struct LauncherConfig {
-  std::optional<std::filesystem::path> game;  // remembered from --game
+  std::optional<std::filesystem::path> game;  // the copy to start: chosen in the window, or remembered from --game
   // The environment since O269 (nothing is written beside the game); File once the game has refused that way. A file of
   // schema 1 names File because every launcher until then wrote its default out: that word is not the player's.
   AppidMethod appid_method = AppidMethod::Env;
   RemoveAfter remove_after = RemoveAfter::Window;
   std::uint32_t notices_seen = 0;  // the first-screen notices' version last ticked "Don't show again"
+  bool at_once = false;            // the window's tick: next time, start that copy without it
+  std::vector<CopySetting> copies;
+
+  // The setting of this copy, or null; and the same made where there is none (the oldest goes when the list is full).
+  [[nodiscard]] const CopySetting* copy(const std::filesystem::path& exe) const;
+  CopySetting& keep(const std::filesystem::path& exe);
 
   friend bool operator==(const LauncherConfig&, const LauncherConfig&) = default;
 };

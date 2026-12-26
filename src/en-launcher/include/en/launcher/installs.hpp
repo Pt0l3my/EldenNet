@@ -34,6 +34,9 @@ struct Copy {
 // executable at its place in it.
 [[nodiscard]] std::vector<Copy> copies_in_steam(const std::filesystem::path& steam_root, const GameSpec& spec);
 
+// One copy in two spellings (a library is named so, or Windows ignores the case of letters) is the same copy.
+[[nodiscard]] bool same_copy(const std::filesystem::path& a, const std::filesystem::path& b);
+
 // One list without the same folder twice (a library may be named in two spellings), in order.
 void add_copy(std::vector<Copy>& to, Copy copy);
 

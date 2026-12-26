@@ -117,10 +117,16 @@ const char* to_string(FoundBy f) noexcept {
   return "beside";
 }
 
+bool same_copy(const fs::path& a, const fs::path& b) {
+  if (a == b) return true;
+  std::error_code ec;
+  const bool same = fs::equivalent(a, b, ec);
+  return same && !ec;
+}
+
 void add_copy(std::vector<Copy>& to, Copy copy) {
   for (const Copy& have : to) {
-    std::error_code ec;
-    if (have.exe == copy.exe || (fs::equivalent(have.exe, copy.exe, ec) && !ec)) return;
+    if (same_copy(have.exe, copy.exe)) return;
   }
   to.push_back(std::move(copy));
 }
