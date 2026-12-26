@@ -6074,8 +6074,13 @@ def browse_voice_files(paths, out):
     folder = os.path.join(paths["appdata"], "EldenNet", "voices", "custom")
 
     def kept():
-        return sorted(os.path.relpath(os.path.join(at, n), folder).replace(os.sep, "/")
-                      for at, _, names in os.walk(folder) for n in names)
+        for _ in range(30):  # a list on its way is there twice for a moment; a part that stays is a fault, and is told
+            there = sorted(os.path.relpath(os.path.join(at, n), folder).replace(os.sep, "/")
+                           for at, _, names in os.walk(folder) for n in names)
+            if not any(n.endswith(".part") for n in there):
+                break
+            time.sleep(0.1)
+        return there
     try:
         view = browser.Browser(port, timeout=20)
         server = VOICE_RUNS[paths["case"]]
