@@ -51,7 +51,8 @@ self_not = [
   "how long must", "how long is", "my friend", "my companion", "leave me alone", "what are you doing",
   "what are you looking", "what are you waiting", "what are you selling", "what are you after", "what are you up to",
   "what are you going", "you made", "who made this", "this body", "of me", "about me", "for me", "to me", "with me",
-  "help me", "hear me",
+  "help me", "hear me", "weapon away", "sword away", "said before", "told me before", "care of yourself", "don't trust you",
+  "dont trust you",
 ]
 
 # Said of what was just spoken of, which the line itself doesn't name ("Can it be cured?"): the lines of the turn before
@@ -927,7 +928,7 @@ says  = ["everyone attack", "everybody attack", "everything attack", "everyone a
 topic = "so hostile"
 
 [[alias]]
-says  = ["friendly people", "friendly folk", "friendly face", "anyone friendly", "friendly soul"]
+says  = ["friendly people", "friendly folk", "any friendly face", "anyone friendly", "any friendly soul"]
 topic = "people around here"
 
 [[alias]]

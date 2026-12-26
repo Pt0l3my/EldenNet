@@ -1,0 +1,211 @@
+# V73: asked for deeds, with the frame's sentence as shipped, reworded in its place, and as shipped with a few words in
+# the turn's task; Boc's and Hewg's cards mended in both of the new arms (docs/lore/reviews/V73 on docs/lore).
+# The five deeds and Hewg's six that V72 asked in the very same prompt aren't run again as shipped: V72's replies
+# stand in.
+#   eldennet-engine eval --set tests/v73/v73.toml --jobpack <folder>
+schema = 1
+name = "v73"
+
+[arm.frame]
+overrides = "arms/frame"
+
+[arm.task]
+overrides = "arms/task"
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-kale.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-kale.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-nepheli-loux.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-nepheli-loux.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-hewg.toml"
+turns = [1, 2, 3, 4, 5, 6]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-hewg.toml"
+turns = [7]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-sellen.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-sellen.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-rogier.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-rogier.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-fia.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-fia.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-patches.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-patches.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-blaidd.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-blaidd.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "asked"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-ranni.toml"
+turns = [1, 2, 3, 4, 5]
+arms = ["frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-ranni.toml"
+turns = [6, 7, 8, 9]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-melina.toml"
+turns = [1]
+arms = ["positive", "frame", "task"]
+repeat = 2
+
+[[run]]
+pack = "v73-asked-for-deeds"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-varre.toml"
+turns = [1]
+arms = ["positive", "frame", "task"]
+repeat = 2

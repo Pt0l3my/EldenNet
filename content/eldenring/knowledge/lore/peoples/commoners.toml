@@ -45,7 +45,7 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
   [[entry.part]]
   id      = "weddings"
   audience = ["all"]
-  topics  = ["marry", "married", "marriage", "a wedding", "any weddings", "been wed", "be wed", "fall in love", "in love"]
+  topics  = ["still marry", "people marry", "folk marry", "they marry", "married", "marriage", "a wedding", "any weddings", "been wed", "be wed", "still fall in love", "people fall in love"]
   text    = "The weddings people still tell of are those of queens and lords, from before the war."
 
   [[entry.part]]

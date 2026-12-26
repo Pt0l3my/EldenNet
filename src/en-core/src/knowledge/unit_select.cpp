@@ -26,11 +26,41 @@ bool same_phrase(std::span<const std::string> a, std::span<const std::string> b)
   return true;
 }
 
+// Whether "giant" at `at` only describes what comes after it (Lore's B147): "that giant crab" speaks of a crab. It names
+// a giant where nothing follows, or a word that cannot be the thing described: a small word, a man, or the giant's own
+// ("a giant with a staff", "a giant man", "the giant's fire"), or a doing and not a thing ("a giant pulling the
+// carriage", "the giant blocks my way").
+bool only_describes(std::span<const std::string> words, std::size_t at) {
+  if (words[at] != "giant" || at + 1 == words.size()) return false;
+  static constexpr auto kNoThing = std::to_array<std::string_view>(
+      {"a", "again", "all", "an", "and", "are", "as", "at", "attack", "attacks", "before", "behind", "but", "by",
+       "came", "can", "come", "comes", "did", "do", "does", "down", "dude", "fell", "fire", "flame", "flames",
+       "for", "forge", "from", "guy", "had", "has", "have", "he", "here", "him", "his", "hit", "i", "in", "inside",
+       "is", "it", "just", "keep", "keeps", "kill", "kills", "like", "live", "lives", "man", "me", "men", "my",
+       "near", "now", "of", "off", "on", "or", "out", "outside", "over", "so", "stand", "stands", "that",
+       "the", "then", "there", "they", "this", "threw", "to", "too", "troll", "under", "up", "was", "when", "where",
+       "which", "while", "who", "why", "will", "with", "without", "would", "you", "your"});
+  static constexpr auto kObject = std::to_array<std::string_view>(
+      {"a", "an", "her", "him", "his", "it", "me", "my", "our", "the", "them", "us", "you", "your"});
+  const auto in = [&](std::span<const std::string_view> list, std::size_t k) {
+    return std::find(list.begin(), list.end(), words[k]) != list.end();
+  };
+  if (in(kNoThing, at + 1)) return false;
+  const std::string& next = words[at + 1];
+  const bool last = at + 2 == words.size();
+  if (next.ends_with("ing")) return !last && !in(kNoThing, at + 2);
+  if (next.ends_with("ed")) return !last && !in(kObject, at + 2);
+  return last || !next.ends_with("s") || !in(kObject, at + 2);
+}
+
 // Whether `phrase` stands in `words` as contiguous words.
 bool phrase_in(std::span<const std::string> phrase, std::span<const std::string> words) {
   if (phrase.empty() || phrase.size() > words.size()) return false;
+  // "fire giant" and "hill giant" are names whatever follows them; "a giant" and "those giants" may only describe.
+  const bool a_name = phrase.size() > 1 && (phrase[phrase.size() - 2] == "fire" || phrase[phrase.size() - 2] == "hill");
   for (std::size_t at = 0; at + phrase.size() <= words.size(); ++at) {
-    if (same_phrase(phrase, words.subspan(at, phrase.size()))) return true;
+    if (!same_phrase(phrase, words.subspan(at, phrase.size()))) continue;
+    if (a_name || !only_describes(words, at + phrase.size() - 1)) return true;
   }
   return false;
 }
