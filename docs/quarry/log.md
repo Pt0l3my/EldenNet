@@ -2850,3 +2850,11 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Their own model:** `kale` 3200, `boc` 4110, `alexander` 4490, `jar_bairn` 4491, `blaidd` 2010, `gostoc` 3665, `melina` 2180, `ranni` 2050, `sellen` 3730, `hewg` 3451, `enia` 2170, `iji` 4604, `miriel` 6091, `rya` 3950, `latenna` 3170, `albus` 3670, `gurranq` 2110. These are the numbers to type on Tools › Game models. `boc`, `sellen` and `rya` have other bodies too, on the human one.
 - **The shared human body, number 0, and nothing else:** the other 26, `patches`, `fia`, `gideon_ofnir`, `millicent`, `varre` and `roderika` among them. For them the model says nothing of who they are, and armour, face and hair would have to be added (0013 §19.9).
 - **A row below 100 million, divided by 10,000, is the model's number:** so in 224 cases, and four rows stand on another body too or instead (10000000, 10001000, 10003000, 90010000). Every row from 500 million on stands on the human body, or on 100 or 1000, LIKELY bodies that nobody sees. So the row of a creature tells its model without a placement.
+
+### y1.170 A build whose version has a word the launcher doesn't know can't be taken out by its own window
+
+`2026-12-26` · FACT · `#devkit` `#launcher` `#tests` · refs: `src/en-launcher/src/eldennet_install.cpp` (`kWords`, `read_version`), case `launcher-window-removes`
+
+- `compare_versions` knows six words (spike, lodestar, prealpha, alpha, beta, rc). With any other, such as `0.1.0-devkit.12`, it answers nothing even for two equal versions. The window then takes the EldenNet that it has just put there for something else of that name, and its card has no Remove.
+- No package of the owner's has such a label. It showed in the whole suites of a tree configured for the devkit's packages: `launcher-window-removes` failed each time, and passed on the same sources labelled `0.1.0-prealpha.13`.
+- So a tree that runs the launcher's cases needs a label with one of the six words.
