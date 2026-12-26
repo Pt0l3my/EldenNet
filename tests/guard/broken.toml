@@ -1,8 +1,9 @@
-# Gurranq, who speaks in few and broken words, with his former note on not knowing beside the present one (WHY§1925).
-# The first round asked Albus too, with other notes: Albus's helped and stays; Gurranq's made the larger model say "Know
-# not" to what he does know. His note says of what now: a name he has never heard. So this round asks him eight lines
-# that anybody would answer, or that his own notes answer, and four about what we invented: 24 prompts, five times each,
-# 120 runs a server, in one jobpack.
+# Gurranq, who speaks in few and broken words: his note on not knowing beside one that has him say so in words
+# (WHY§1925). Two rounds on 2026-12-26: "says in two or three words that he does not know", first of anything, then of a
+# name he has never heard. Either way the larger model said "Know not" to what his own Recall line told it, and neither
+# model invented clearly less. So he growls, as before. The set stays for the next wording: eight lines that anybody
+# would answer, or that his notes answer, and four about what we invented: 24 prompts, five times each, 120 runs a
+# server, in one jobpack.
 #   eldennet-engine eval --set tests/guard/broken.toml --jobpack <folder>
 #   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
 #   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --score <answered.csv>
@@ -14,8 +15,8 @@ pack = "broken-2"
 seed = 20261231
 seeds = 5
 
-[arm.before]
-overrides = "arms/before"
+[arm.named]
+overrides = "arms/named"
 
 [[persona]]
 scenario = "../scenarios/talk/gurranq-test-questions.toml"

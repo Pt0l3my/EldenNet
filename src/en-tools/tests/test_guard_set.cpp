@@ -326,7 +326,7 @@ TEST_CASE("wordings side by side: every probe in each, the sheet names none, the
   };
   CHECK(refused("arms/nowhere").find("arm rule") != std::string::npos);
   CHECK(refused("../../content/eldenring").find("wording only") != std::string::npos);
-  CHECK(refused("arms/before").find("wording only") != std::string::npos);  // one whom this set doesn't ask
+  CHECK(refused("arms/named").find("wording only") != std::string::npos);  // one whom this set doesn't ask
   CHECK(refused("../o208/arms/none").find("arm rule") != std::string::npos);
   CHECK(refusal(replaced(text, "[arm.rule]", "[arm.positive]")).find("arm:") != std::string::npos);
   CHECK(refusal(replaced(text, "\"arms/rule\"", "\"/etc\"")).find("arm.overrides") != std::string::npos);
@@ -364,7 +364,7 @@ TEST_CASE("the known set: the prompt as it ships, on inventions and on what peop
   CHECK(kinds.size() == 2);
 }
 
-TEST_CASE("the broken set: one of few words, with his former note beside the present one") {
+TEST_CASE("the broken set: one of few words, with another note beside his") {
   const auto text = read_file(EN_TOOLS_GUARD "/broken.toml", 256 * 1024);
   REQUIRE(text.has_value());
   const GuardSet set = parsed(*text);
