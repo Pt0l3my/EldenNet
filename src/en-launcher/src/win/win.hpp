@@ -276,6 +276,7 @@ class TaskPanel {
     friend bool operator==(const Stands&, const Stands&) = default;
   };
   [[nodiscard]] Stands stands(DWORD game_pid) const noexcept;
+  void raise() noexcept;  // on top again, whatever its text does
 
   // For the window's own procedure.
   void paint(HDC dc);

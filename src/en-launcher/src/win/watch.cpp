@@ -809,6 +809,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       if (panel.is_open() && now - stands_at >= 1000) {
         stands_at = now;
         const TaskPanel::Stands stands = panel.stands(pid);
+        if (!stands.there || !stands.on_top || stands.over != '-') panel.raise();
         const HWND game = main_window(pid);
         const unsigned mode = game != nullptr ? game_window_flags(game).mode : 9u;
         if (!stands_told || *stands_told != std::pair{stands, mode}) {

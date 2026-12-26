@@ -190,6 +190,11 @@ void TaskPanel::close() {
   text_font_ = nullptr;
 }
 
+void TaskPanel::raise() noexcept {
+  if (hwnd_ == nullptr) return;
+  SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
 TaskPanel::Stands TaskPanel::stands(DWORD game_pid) const noexcept {
   Stands out;
   if (hwnd_ == nullptr) return out;
@@ -270,8 +275,7 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
     SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, now.right - now.left, height + 2,
                  SWP_NOMOVE | SWP_NOACTIVATE);
   } else {
-    // Still on top: another window may have taken the place.
-    SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    raise();  // still on top: another window may have taken the place
   }
   InvalidateRect(hwnd_, nullptr, FALSE);
 }
