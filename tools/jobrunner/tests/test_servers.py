@@ -6,6 +6,7 @@ the model. Every name, model and address here is invented."""
 import io
 import json
 import os
+import time
 import unittest
 import zipfile
 
@@ -374,6 +375,95 @@ class Titles(unittest.TestCase):
             self.assertNotIn("models", summary["servers"]["example-26b"])     # one model answered it
         finally:
             R.quit()
+
+    def test_a_file_dropped_before_the_models_are_read(self):
+        """1.10: its runs carry "server 1" and "server 2" only until the models are read: the card's names follow
+        without a run being sent, are kept over a restart, and a run already sent keeps the name it went under."""
+        a = self.fake(alias="", model="example-26b.Q4_K_M.gguf")
+        b = self.fake(alias="", model="example-35b-a3b.Q4_K_M.gguf")
+        cfg = cfg_with([(a.url, ""), (b.url, "")])
+        R = runner(cfg, monitor=False)
+        ka, kb = a.url[7:], b.url[7:]
+        titles = {ka: "example-26b.Q4_K_M", kb: "example-35b-a3b.Q4_K_M"}
+        try:
+            read = {k: R.srv[k]["model"] for k in (ka, kb)}
+            for k in read:
+                R.srv[k].update(model="", alias="", label="")
+            looks, R.detect_unknown = R.detect_unknown, lambda *a, **k: None     # they answer, and are still loading
+            j, _ = R.add("early.json", jobpack("*", items=[{"id": "c1", "prompt": "Hello.", "repeat": 2}]))
+            R.detect_unknown = looks
+            self.assertEqual({r["server"] for r in j["runs"]}, {"server 1", "server 2"})
+            R.refresh_jobs()                                                    # still not read: nothing better to say
+            self.assertEqual({r["server"] for r in j["runs"]}, {"server 1", "server 2"})
+            R.srv[ka]["model"] = read[ka]
+            ver = j["ver"]
+            R.refresh_jobs()
+            self.assertEqual({r["key"]: r["server"] for r in j["runs"]}[ka], titles[ka])
+            self.assertGreater(j["ver"], ver)                                   # the page draws it again
+            R.srv[kb]["model"] = read[kb]
+            R.refresh_jobs()
+            self.assertEqual({(r["key"], r["server"]) for r in j["runs"]}, set(titles.items()))
+            self.assertEqual({t["key"]: t["server"] for t in j["targets"]}, titles)
+            ver = j["ver"]
+            R.refresh_jobs()
+            self.assertEqual(j["ver"], ver)                                     # nothing new: nothing drawn or written
+            with open(os.path.join(j["dir"], "state.json"), encoding="utf-8") as fh:
+                self.assertEqual({t["key"]: t["server"] for t in json.load(fh)["targets"]}, titles)
+            j["runs"][0]["state"] = "done"                                      # sent under this name
+            sent = j["runs"][0]["key"]
+            R.srv[sent]["model"] = "example-9b.Q4_K_M.gguf"
+            R.refresh_jobs()
+            mine = [r["server"] for r in j["runs"] if r["key"] == sent]
+            self.assertEqual(sorted(mine), sorted([titles[sent], "example-9b.Q4_K_M"]))
+            self.assertEqual({t["key"]: t["server"] for t in j["targets"]}, titles)
+        finally:
+            R.quit()
+
+    def test_replies_sent_under_a_later_name_are_kept_over_a_restart(self):
+        """1.10: a job whose file was dropped before the models were read keeps every reply over a restart, whether its
+        state.json says whose each name was (1.10) or not (1.9.2 and before), and nothing is sent twice."""
+        a = self.fake(alias="", model="example-26b.Q4_K_M.gguf")
+        b = self.fake(alias="", model="example-35b-a3b.Q4_K_M.gguf")
+        cfg = cfg_with([(a.url, ""), (b.url, "")])
+        ka, kb = a.url[7:], b.url[7:]
+        want = sorted([("c1", 1, ka, "example-26b.Q4_K_M", "done"), ("c1", 1, kb, "example-35b-a3b.Q4_K_M", "done"),
+                       ("c2", 1, ka, "example-26b.Q4_K_M", "done"), ("c2", 1, kb, "example-35b-a3b.Q4_K_M", "queued")])
+        for old in (False, True):
+            R = runner(cfg, monitor=False)
+            read_ = {k: R.srv[k]["model"] for k in (ka, kb)}
+            for k in read_:
+                R.srv[k].update(model="", alias="", label="")
+            looks, R.detect_unknown = R.detect_unknown, lambda *a, **k: None
+            j, _ = R.add("early%d.json" % old, jobpack("*", items=[{"id": "c1", "prompt": "Hello %d." % old},
+                                                                   {"id": "c2", "prompt": "Hello."}]))
+            R.detect_unknown = looks
+            for k in read_:
+                R.srv[k]["model"] = read_[k]
+            for r in j["runs"]:                                                 # three of the four are answered
+                if (r["id"], r["key"]) != ("c2", kb):
+                    R.star_name(j, r, r["key"])
+                    r["sent_model"] = read_[r["key"]]
+                    R.done(j, r, True, "", time.time(), {"reply": "of " + r["key"]})
+            R.save_state(j)
+            R.quit()
+            if old:                                                             # as 1.9.2 wrote it
+                p = os.path.join(j["dir"], "state.json")
+                with open(p, encoding="utf-8") as fh:
+                    st = json.load(fh)
+                st.pop("names")
+                for t in st["targets"]:
+                    t["server"] = "server" if t["key"] == ka else "server (2)"
+                with open(p, "w", encoding="utf-8") as fh:
+                    json.dump(st, fh)
+            R2 = runner(cfg, monitor=False)
+            try:
+                R2.load_folder()
+                j2 = R2.jobs[j["id"]]
+                R2.refresh_jobs()
+                self.assertEqual(sorted((r["id"], r["run"], r["key"], r["server"], r["state"]) for r in j2["runs"]), want)
+                self.assertEqual({r["res"]["reply"] for r in j2["runs"] if r["res"]}, {"of " + ka, "of " + kb})
+            finally:
+                R2.quit()
 
     def test_check_rows_and_runs_agree_on_twins_when_one_is_down(self):
         dead = refused_port()

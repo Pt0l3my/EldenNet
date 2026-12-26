@@ -48,3 +48,14 @@ Later (2026-12-06, the second reading): "the whole people" is not said (traders 
 what is left of the caravan. The caravan's dead are met on the way down under the capital, which is why the two
 lines ask the depths reached though they name no place. The final texts are on the sheet
 (`docs/lore/reviews/B26-the-flame-and-the-caravan.md`).
+
+### bell_hunter: the hunter of merchants (B99)
+- **Held to be so:**
+  - [W, the page on him] Comes at night to four lonely merchants' huts; has merchants' bells on him; strikes from far
+    off with his sword.
+- **Who would know it, and from when:** faction:merchants, kind:trader, kind:traveller~rumour, kind:tarnished~rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** that no merchant is lost to the player by him (that is the game's doing); the likeness to one knight
+  of another land, which is not settled; the huts.
+- **Test questions:** who kills merchants by night.

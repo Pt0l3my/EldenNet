@@ -111,7 +111,7 @@ as EldenNet's space fills them. EldenNet's own part of the frame is its rail, §
 EldenNet                                   [collapse]
 Home
 AI                 ▸ Providers · Models · Self-test · Payloads · Director (WIP)
-Voice              ▸ Text and subtitles · Text-to-speech (WIP) · Speech-to-text (WIP)
+Voice              ▸ Text and subtitles · Text-to-speech and Voice samples (a try-out) · Speech-to-text (WIP)
 Characters         ▸ Journey · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
@@ -130,7 +130,7 @@ Plugins (1.1)
 |---|---|---|
 | Home | Home `home` | 0.2 |
 | AI | Models and servers `ai.models` (Providers, Models and Self-test in one since 2026-12-24, O248) · Payloads `ai.payloads` (Requests went into it, O239) · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
-| Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (WIP: v1.5) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; the two v1.5 statements from 0.6 |
+| Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (a try-out since 2026-12-25, O260) · Voice samples `voice.samples` (2026-12-26, O270) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; `voice.tts` with the try-out, before v1.0; `voice.stt` a statement from 0.6 |
 | Characters | Journey `characters.journey` · Named NPCs `characters.named` (Playthrough went into it, O239) · NPC types `characters.types` | 0.3; 0.3; 0.4 |
 | Map | Map `map` (WIP: v1.1; GraceUI §4.13) | A statement from 0.6; the page in 1.1 |
 | History | Events `history.events` · Conversations `history.conversations` · Memories `history.memories` · World `history.world` | 0.4; 0.3; 0.3; 0.5 |
@@ -184,15 +184,20 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.callout` | Call out to other NPCs | Behaviour › Conversation | Quick switches | Next moment |
 | `features.at_graces` | Melina speaks at graces | Behaviour › Conversation | | Next moment |
 | `features.in_doll` | Ranni speaks through the doll | Behaviour › Conversation | | Next moment |
+| `features.in_ashes` | Latenna speaks from her ashes | Behaviour › Conversation | | Next moment |
+| `features.in_stone` | Sellen speaks from her stone | Behaviour › Conversation | | Next moment |
 | `features.speak_up` | Named NPCs speak unasked | Behaviour › Speaking up | Quick switches | Next moment |
 | `features.barks` | Other NPCs speak unasked | Behaviour › Speaking up | Combat, Quick switches | Next moment |
 | `features.npc_to_npc` | NPCs greet and answer each other | Behaviour › Speaking up | Quick switches | Next moment |
 | `features.self_awareness` | NPCs know what they said and how they are | Behaviour › Awareness | Quick switches | Next moment |
 | `features.status_awareness` | NPCs notice statuses | Behaviour › Awareness | Quick switches | Next moment |
 | `features.memory` | Named NPCs remember | Behaviour › Awareness (since 2026-12-22, WHY§1505) | Quick switches | Off: next moment; on: next load |
-| `features.labels` | Floating labels (else the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
+| `features.labels` | Floating Text (else the foot of the screen and the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
+| `features.game_talks` | EldenNet speaks the game's talks (O267), off at first; on the pages of a build that does something with them, and there alone | Settings › Interface until Voice › Text and subtitles is built | — | Next moment |
+| `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
-| `range.talk_m` | Speaking-to-you range | Behaviour › Pacing | Conversation | Next moment |
+| `autonomy.with_you_s` | Time between a companion's thoughts | Behaviour › Speaking up | | Next moment |
+| `range.talk_m` | Greeting distance | Behaviour › Pacing | Speaking up | Next moment |
 | `range.hear_m` | Overheard-lines range | Behaviour › Pacing | Speaking up | Next moment |
 | `range.fight_m` | Combat-lines range | Behaviour › Pacing | Combat | Next moment |
 | `pacing.gap_s` | Time between lines (`pacing.window_s` was a setting until 2026-12-23: a minute now) | Behaviour › Pacing | — | Next moment |
@@ -274,6 +279,9 @@ picker's Default is its row's reset. A reset of the job's provider or model remo
 reset of either fallback row the fallback alone. A job's rows count as changed while its table gives a model, its
 fallback rows while it gives a fallback. On a paired device, `settings.set` and `settings.reset` of these rows join
 the commands to refuse.
+*2026-12-25, as built (O262, O263; engine ff090221):* "New lines in a fight" (`features.fight_lines`, on) is a switch in
+the section Combat lines, beside "Write lines now". System › Status, Docs › About and the bug report give the build's version with
+its label ("0.1.0-prealpha.8") once.
 *2026-12-24, as built (O248; engine 2d7b0afb; WHY§1777):* five jobs have a row: Dialogue (`dialogue`), Combat (`bark_pool`),
 Target selector (`decisions`), Actions (`actions`, which nothing uses yet) and Memory (`memory`). A row is the job's
 provider alone, and a provider is all a job needs. Its model's name stands under Advanced: an optional title, the job's
@@ -637,6 +645,35 @@ them. No controls in v1. Its v1.5 controls (engine, endpoint, test voice, volume
 *As built (2026-12-24, S15.2.b):* O62 superseded "what never comes": the page says that each character will speak in the
 voice the game gives them where it has one, made on the player's PC from their own copy of the game, and staying there.
 The summary by kind waits for v1.5, when the allowance does something.
+*As built (2026-12-25, O260; engine wip/b28):* a page with controls, for the try-out. **Voices**: `voice.on` (off),
+`voice.volume` (80), and in one sentence how voices stand. **Your speech server**: `voice.server`, on this PC or in the
+home network and nowhere else; Try it (`voice.try`), which says one sentence of ours and tells in words what is in the
+way if it can't; under Advanced `voice.everyone` (a voice of the server's for whoever has no recording) and
+`voice.model`. **Recordings**: the player's own WAV files in `%APPDATA%\EldenNet\voices`, one for each character, with
+whose each is and whether it can be used; `everyone.wav` is for all without one. Topic `voice` holds the state; no
+address leaves the settings, the log and a report never have it.
+*As built (2026-12-25, WHY§1890):* `names.txt` in the same folder says how a name is said, for the voice alone; the
+page counts its names, or says how to write one. The words of the file go into no log and no report.
+*As built (2026-12-26, O270; prealpha.12):* `voice.on` is on from the start and does nothing until a speech server is
+given; `voice.own` (Voices from your game, on) lets each character's voice be made from their own recordings in the
+player's game. A file of the player's own in the folder still goes first.
+
+**Voice samples** (`voice.samples`; 2026-12-26, O270, in the owner's words "I would like to have Voice Samples tab
+added to Voice main tab"). A list and its detail: on the left everyone who has spoken lines in the player's own game,
+EldenNet's characters first, then those of them the game never voices ("No recording in your game", with what to do
+about it), and the rest under a heading of their own (topic `voice.people`); on the right one of them
+(`voice.person`). **In use**: a sentence, the recording their voice is made from, with its words and length, and Back to
+EldenNet's choice (`voice.back`). **Recordings**: every one of theirs in the game's order or by length, found by its
+words, each with Hear (`voice.hear`, on the PC the game runs on) and Use (`voice.use`, from their next answer on). Look
+again (`voice.again`) reads the game's files once more. Left to itself EldenNet takes one longer than 3 seconds and
+shorter than 10, nearest to 8, one that is theirs alone before one shared with another.
+- *What it shows ahead of play.* Everybody by name, met or not, as the owner asked for it: the second exception beside
+  the roster (G5, G8). The words of lines not heard yet tell the story ahead, so they are shown only for a character the
+  player opens, never in the list. Where two share a number of the game's, the page says that it isn't sure all of
+  these are theirs, never with whom they share it.
+- *Where it stays.* The words and the sound are read from the player's own files in a process beside the game; a
+  recording in use is kept as a file in `%APPDATA%\EldenNet\voices\game`; nothing of either goes into a log, a report
+  or a download, and a recording goes nowhere but to the speech server the player gave.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every
@@ -903,13 +940,15 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Tiles.** NPCs met · Keepsakes · Memory work waiting.
 - **Filter bar.** NPC · basis (seen, you told them) · sort (time, weight).
 - **NPC card**, with one NPC chosen: the journal's summary, the disposition word, the name the Tarnished told, when the
-  journal was last written, and the facts in words, from MEM §2.2's rendered keys only (times met, where you first
+  journal was last written, *since 2026-12-25 (WHY§1909)* what the last talk left them with (MEM §2.4), and the facts in
+  words, from MEM §2.2's rendered keys only (times met, where you first
   met, seen you pass by, fought beside you, saw you fall, times struck). Facts are counters EldenNet keeps, with no
   weight and no text of their own. Never the `stage_seen`, `world_seen`, `world_seen_pt`, `world_cued`, `spoke_pt` or
   `verified:` keys (SP1); "fought beside you" without the boss's name (SP4); a place by its runtime name, and only a
   region entered (SP3).
 - **Table** (keepsakes only, at most 8 per NPC, each one witness's own memory, MEM §2.3). NPC, when, the keepsake,
-  weight (a number and a word), basis ("Seen", "You told them" for a claim, or "Heard from others", MEM §2.5), about
+  how long it stays in words (*since 2026-12-25, WHY§1909:* "Passing", "A long while", "Never forgotten", the memory
+  job's own three; a number before), basis ("Seen", "You told them" for a claim, or "Heard from others", MEM §2.5), about
   (you, themselves, the
   world, or another NPC by the name the game shows, D68), and a mark on the one protected keepsake (the heaviest about
   you with weight 0.7 or more, MEM §2.3).
@@ -957,17 +996,20 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Purpose.** Talking with named NPCs, calling out to others, and how faithful lines are.
 - **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Companions**
   (*2026-12-23, O242*): `features.at_graces` and `features.in_doll`, whose help says no more of the story than their
-  labels do; the second switches the visits too (*2026-12-24, O245*). **Content
+  labels do; the second switches the visits too (*2026-12-24, O245*); `features.in_ashes` and `features.in_stone`
+  beside them (*2026-12-25, O252*). **Content
   safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
   mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
   of what it knows to a turn, at a longer prompt. **Keys**: talk and
-  skip page (shortcuts), reach (`range.talk_m`, a shortcut), following the game's subtitles (a shortcut). **Notes**:
+  skip page (shortcuts), following the game's subtitles (a shortcut). **Notes**:
   typing only at safe moments (O9), the Steam keyboard on a pad (O11), names only once told (O18), lines to the
   Tarnished wait while this menu is open (D34). A later-version line: choosing from a list of intents on a pad (v1.1).
 - **Data.** Reads `settings`. Writes `settings.set`.
 - **Related.** Settings › Hotkeys, Speaking up.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* `safety.level` has no row until it has an effect (WHY§1674); its
   key stays in settings.toml. `knowledge.lines` reads "Things a character recalls for a reply".
+- *2026-12-25 (WHY§1909):* the shortcut to `range.talk_m` is on Speaking up. It never said how near the Tarnished must be
+  to talk, only when somebody speaks to them first, and since O255 a line is heard up to 16 m away.
 
 **Speaking up** (`behaviour.speaking`; 0.3 for named NPCs, 0.4 for all).
 
@@ -975,12 +1017,13 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Sections.** **Who speaks unasked**: `features.speak_up` (named NPCs) and `features.barks` (other NPCs), homed here,
   and talk per window (`pacing.talk_max`, a shortcut). Which types may speak unasked is set per type on NPC types and
   per NPC on Named NPCs, not here. **Greetings**: the `greet_player` row (a shortcut); in v1 only named NPCs greet the
-  Tarnished, because the cards are hostile. **Quest business**: the `stage_talk` row (a shortcut) and one readiness word
-  per met named NPC (ready; waits for a game check on your build; not in this version); unmet personas show nothing here
-  (SP5); never a stage, never a "has something for you" mark. **News**: the `news` row (a shortcut) and one
+  Tarnished, because the cards are hostile; and the greeting distance (`range.talk_m`, a shortcut). **Quest
+  business**: the `stage_talk` row (a shortcut) and one readiness word per met named NPC (ready; waits for a game
+  check on your build; not in this version); unmet personas show nothing here (SP5); never a stage, never a "has something for you" mark. **News**: the `news` row (a shortcut) and one
   sentence on when news is raised. **Between NPCs**: `features.npc_to_npc` (homed here), the `greet_npc` and `answer`
   rows (shortcuts) and the overheard-lines range (`range.hear_m`, a shortcut); exchanges end by themselves.
-  **Autonomy**: `autonomy.enabled` and `autonomy.period_s` (homed here), the bound in words, the free-preset note.
+  **Autonomy**: `autonomy.enabled`, `autonomy.period_s` and `autonomy.with_you_s` (homed here), the bound in words, the
+  free-preset note.
   **Calm remarks**: the `idle`, `saw_kill` and `saw_victory` rows and `pacing.idle_max` (shortcuts). Every reaction
   shortcut here is drawn as on Reactions (principle 1): its switch and its cooldown slider (0–6 h of play), each help
   line ending with ARCH §11.5's default ("Default: on, 10 min").
@@ -1089,6 +1132,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   browser (D187).
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* one list of EldenNet's parts and the read groups: what failed,
   what waits, then "N others pass", with those that pass by name in a folded section, What passes (WHY§1673).
+- *2026-12-25 (engine 1349f4c9):* a part of the core that is off after errors (ARCH §8.9) stands in the core's row, in Home's
+  Problems for as long as the session lasts, and, for conversations, in the lamp ("Conversations off").
 
 **Performance** (`system.performance`; 0.2).
 
@@ -1102,6 +1147,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   code in the game's frame and counts none of its memory (GraceUI D259's `on_present` gives the first, by its menu-open
   flag, once EldenNet takes it). Budgets holds C3's reader's mean and p99 as checks, Passed or a Warning; Tasks a row
   per kind of step (count, mean, p99, longest); Storage in words (the save databases have System › Status's own lines).
+- *Since 2026-12-25 (engine 8e6b0b46; Later under WHY§638):* Floating Text runs in the game's frame, so the page has its
+  cost: a check, "Words over heads: 99 frames in 100", at most 0.5 ms, and a row in Tasks, "Words over heads: each
+  frame". Only frames that had words over a head count. Memory is still absent.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* "p99" is no word of the page: the tiles read 99 in 100 core steps
   within and 99 in 100 game readings within, and the table's column 99 in 100 within.
 
@@ -1142,6 +1190,16 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   own file window on this PC, and says which two files to send; when the folder does not open, the answer names it. The
   section "To send your logs" says what the files hold and where GraceUI's own log lies. Nothing is served or
   downloaded: a browser on another device opens the folder on the PC that runs the game, as the answer says.
+- *Since 2026-12-25 (O258; WHY§1904):* Pack all logs (`logs.pack`), before that button: every log of EldenNet, its
+  launcher and GraceUI with the crash records, in one `.7z` named by the build's label, the day and the time
+  (`EldenNet-logs-0.1.0-prealpha.8-2026-12-25-051500.7z`). In the browser of this PC it is saved as any download, from
+  memory, with GraceUI 0.2.171 (its D464), with the game running or closed; from the menu in the game, which can save nothing, it stands in the logs'
+  folder, which opens. It holds no recording, no memory and no setting. "What the logs hold" says before the press that
+  requests.log and replies.log hold what was said, that no key is in any, and which two files say none of it. Both
+  buttons are refused from another device.
+  *In a test build (O265):* what the tester answered, wrote and pictured goes with them, for the last eight starts,
+  under `steps/`: the answers and notes whole, and the newest pictures up to 44 MB and 400 of them, stored as they are.
+  The answer says how many pictures are in the file, and how many had no room and where those are.
 
 #### 4.6.8 Tools
 
@@ -1429,6 +1487,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   player's PC, `requests.log` and `replies.log` in EldenNet's `logs` folder (`dashboard-…` with the game closed), whole,
   masked by PV5 as on the page. They are the one exception: `eldennet.log`, the pages' logs stream and the bug report
   hold no word of a call. The last run's files are kept beside them, and a forget deletes all of them.
+  *Since 2026-12-25 (proposal 0017 §6, WHY§1866):* the game's own lines that a prompt carries, to be told in the person's
+  own words, stand in `requests.log` as "[a line of the game's own, left out]". AI › Payloads shows them, from memory.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
@@ -1454,7 +1514,7 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | Prepared lines (pools), preparing them | AI › Models and servers (Combat lines) | — | 0.4 |
 | A director (`Directed` class) | AI › Director (statement) | — | later |
 | Text presentation: subtitles, labels or feed, scale, HDR, a preview | Voice › Text and subtitles | — | 0.4 / 0.6 |
-| Text-to-speech (`SpeechSink`, the `tts` allowance) | Voice › Text-to-speech | NPC types (`tts`) | 1.5 |
+| Text-to-speech (`SpeechSink`, the `tts` allowance) | Voice › Text-to-speech; the recordings it speaks from: Voice samples | NPC types (`tts`) | 1.5; a try-out from 0.1.0-prealpha.11 on |
 | Speech-to-text and push-to-talk (`InputSource::Stt`) | Voice › Speech-to-text | — | 1.5 |
 | Named NPCs (personas, the roster's named NPCs and named bosses, other named NPCs), the roster's general profiles (G8, D67) | Characters › Named NPCs | Home › Nearby | 0.3 / 0.5 |
 | NPC types, kinds, tags, named slots, allowances | Characters › NPC types | Named NPCs, Combat, Awareness; Voice › Text-to-speech (`tts`, read-only) | 0.4 / 0.6 |
@@ -1515,7 +1575,7 @@ with a page of their own show as statements (G7); everything else is simply abse
 | Request styles per provider, decision providers | Adapted: decision calls in EldenNet's own format over the same providers, on the `decisions` slot (AI › Models' Decisions card); no request styles of their own. *2026-11-21, O96:* and one API style per provider, Chat or System One, which only decision calls use (AI › Providers), our own client written from the published protocol | EldenNet DESIGN §11.2; ARCH §11.1, §11.8; O96 |
 | A hosted first-party account, sign-in, a community link | Never | No accounts; PV rules |
 | Voice › Bard Singing | Not planned | SN01 §14.3 |
-| Voice › Samples (cloning) | Never for the cast's voices | EldenNet DESIGN §1.2, Never column |
+| Voice › Samples (cloning) | *Was: never for the cast's voices.* Since O62, O260 and O270: Voice › Voice samples, from the player's own game and on the player's own server; none is shipped | O62, O260, O270 |
 | Voice › Effects | Not planned (could follow text-to-speech) | SN01 §14.3 |
 | Voice › Text-to-Speech, Speech-to-Text | v1.5 (statement pages in v1) | O8 |
 | Settings › Audio & Voice: mixing, volumes, audible distance, spatial audio | v1.5, designed with text-to-speech (EldenNet's `SpeechSink`); nothing in v1 | O8; EldenNet DESIGN §12 |

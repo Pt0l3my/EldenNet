@@ -122,10 +122,17 @@ end the steps that were not gathered by number, with a second run of the job, wh
   character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
+- `bodies = true`, in `[seek]` (since package 61; it needs `fields`): ten times a second, characters asked for by their
+  handles through the table's `[chr_sets]`, a lead or not, near or not: the holders of the great foes' bars, the talk's
+  speaker, those on the set of the summoned, and whoever reads type 19 in the slots of the place of the fight, or with no
+  bar of the place that the nearest stands in. The report tells a row a state (`bodies_rows`: which character, how it
+  came to be asked for, found or not, near too, its two numbers, type, team, dead bit, health as none, some or all, the
+  looks and times), and how the eight nearest were found by their handles beside the near list (`bodies_near`). No
+  handle is written.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
-  forty-six at most, all ranges together. They are asked with the round's own 209, once a second. The report's list of flags
-  has them after those, of the kind `job`: answered or not, set at the first answer, set now, and each change with its
-  time. A change is a moment for a picture, as any watched flag's.
+  512 at most (46 until package 61), all ranges together. They are asked with the round's own 209, once a second. The
+  report's list of flags has them after those, of the kind `job`: answered or not, set at the first answer, set now,
+  and each change with its time. A change is a moment for a picture, as any watched flag's.
 - `sheets`, in `[seek]` with `tables = true` (since package 53): one to eight of the game's param tables, by their
   numbers in its list, searched row by row at the end of each walk. The report's `sheets_search` says of each: which
   fields (by four bytes) hold ids of which text tables, and which hold numbers of event flags, with how many rows; at
@@ -235,8 +242,67 @@ alone, away from the panel. From now on every step that sends the player somewhe
 
 The names are the ones a player's guide uses, looked up on the wiki and against our own notes before the package is
 built. They are typed by us, never read from the game's files. ASCII still holds (Kale, not the accent). A step that
-goes nowhere needs none of it. The dry run is read once more with one question: could someone who has never seen our
+goes nowhere needs none of it.
+
+**No step lasts longer than two minutes** (the owner's word, 2026-12-24), a wait or a thing to do. What needs longer is
+split, or left out. The package's builder refuses a job with a longer wait; a step to do is ours to judge as it is written.
+
+The dry run is read once more with one question: could someone who has never seen our
 notes walk there from this text alone?
+
+## 6b. The panel, its keys, and a list of steps without a reading (O265, 2026-12-25)
+
+The owner asked for a panel in the game that says what to do, with checks and a screenshot. It is the rounds' own panel,
+made to serve any package.
+
+**What the panel shows.** One step at a time: the step under way with its words, the others by their title alone. A done
+step says how it ended.
+
+| Key | Button | What it does |
+|---|---|---|
+| Pause | the step's own words | the step went as expected |
+| F10 | Went wrong | the step ends, and the note box opens about it (probe builds) |
+| F8 | Skip | the step ends; its mark is stamped all the same, since the round counts marks; nothing is asked about it |
+| F9 | Picture | a picture now (probe builds); the step goes on |
+| Scroll Lock | the panel's last line | a note; the step goes on (probe builds) |
+
+A key that another program holds is left out of the button's text; the button still works.
+
+**The answers** go to `answers.jsonl`, a line as each step ends, so that a crash loses none: the run's own line, a line a
+step (`answer`: expected, wrong, skipped, or none for a wait), and the run's end. A job keeps the file in its folder.
+
+**A list without a reading** is a file of its own form, read by the same reader (`read_steps`): `--steps FILE` beside a
+start as a player's, `--check-steps FILE` to read it and start nothing.
+
+A probe build's launcher also takes a `steps.toml` that lies beside it, without an option, so that a play package starts
+with a double click. If that file cannot be read, the game starts all the same and the panel says so. A minute after the
+last step the panel closes by itself; the keys for a note and a picture stay.
+
+```toml
+schema = 1
+id = "play-9"
+what = "talk that does not repeat itself"
+
+[[step]]
+title = "Ask the smith twice"                  # at most 56 characters
+where = "the way there, from which grace"      # at most 240
+do = "What to do."                             # at most 400
+should = "What should happen."                 # at most 240
+minutes = 2                                    # 1 to 60; said, not measured
+button = "I asked twice"                       # at most 32; left out: "As expected"
+
+[[step]]
+title = "Stand still"
+wait = 20                                      # ends by itself; no button and no minutes
+```
+
+Section 6a holds for these texts too. Each start gets a folder, `%APPDATA%\EldenNet\steps\<id>-<n>`: its answers, and in
+a probe build its notes and pictures. If steps are left when the game ends, the next start goes on at the first of them,
+as long as the file is unchanged; `--steps-anew` begins at the first step.
+
+**Pictures beside a list** go by EldenNet's own looks (`set_look` on the watch block). None is taken at the title, during a
+load, on the status page or the system page, or where no look came or the last is older than two seconds. The test
+picture is deleted at once, because that folder goes out with the tester's logs.
 
 ## 7. How the reader itself is proved, once, by a full verification
 

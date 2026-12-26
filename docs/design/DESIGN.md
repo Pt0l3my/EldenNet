@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart LR
-  LCH["eldennet-launcher.exe<br/>(or the player's own loader)"] -->|"start suspended, no EAC,<br/>LoadLibraryW"| INIT
+  LCH["EldenNet.exe, the launcher<br/>(or the player's own loader)"] -->|"start suspended, no EAC,<br/>LoadLibraryW"| INIT
   subgraph GP["eldenring.exe (offline)"]
     INIT["eldennet.dll<br/>DllMain → init thread:<br/>gate, readiness, discovery, self-tests"]
     subgraph GT["Game thread"]
@@ -81,7 +81,7 @@ flowchart LR
     over chat completions or, on a provider set to it, System One (O96).
     Cloud and local presets are data (§11).
 13. **Offline and multiplayer gating in our own code.** EldenNet is active only for a solo host in their own world with no anti-cheat present; otherwise it is dormant (§3.4).
-14. **Text first.** TTS and STT come in v1.5 behind seams. The action seams are frozen and empty; the action and gesture allowances show as later-version seams (§13, O41).
+14. **Text first.** Voices (TTS) are in as a try-out since O260 (2026-12-25), over the text and never in its way; STT comes in v1.5 behind its seam. The action seams are frozen and empty; the action and gesture allowances show as later-version seams (§13, O41).
 15. **Spikes first, then chat with one pilot persona before barks.** v1.0 ships 6 personas, 6 cards plus the fallback,
     and a bio for every named NPC and named boss of the base game, about 140 named profiles, the six personas included;
     the DLC's follow in v1.1 (O46; §7.8, §16).
@@ -111,7 +111,7 @@ flowchart LR
 | Conversation | Typed one-to-one chat with every NPC that has a profile, when conversable (O45), each line answered by the one it addresses, which a decision picks when two or more may answer (§8.1; O97); Steam floating keyboard if S4 passes; personas speak up unasked: greetings, quest business, news on a greeting (§8.9), and other profiled NPCs greet, remark and answer within pacing (§7.8) | Pad intent list (v1.1), STT (v1.5), `@name` addressing | Any online use |
 | Barks | Combat lines for every combatant, either side (boss fights as S3 allows), status reactions in words (after S8), sparse idle lines, NPC-to-NPC exchanges, autonomy on subjects each NPC likes, seeds plus pools, one-line call-out replies; pacing only (O31) | Live combat lines, taunt key, user triggers, NPC acts (O41), a director that breaks silences (§13) | — |
 | Memory | Event log, facts, claims and a journal for every profiled NPC, with memories of the Tarnished and of other NPCs (O45), each witness writing its own; a lived layer per journey for every NPC that speaks (O46); rollback, NG+ partition; quest and world awareness from verified flags (§10.6) | Scene memories, FTS or vector recall and its recall gate (§10.1), diaries; news that travels with play time; shared circles of acquaintance; what the design of our own engine settles (O84, §7.8) | Telemetry upload |
-| Presentation | Text panels and notices drawn through GraceUI's overlay (GraceUI G15) | TTS (v1.5), in the cast's own voices, made from the player's install on the player's PC (O62); native subtitles and mouth movement (v2) | Shipping game fonts, text or audio |
+| Presentation | Text panels and notices drawn through GraceUI's overlay (GraceUI G15) | Voices in the cast's own, made from the player's install on the player's PC (O62; a try-out since O260, with the recordings listed and chosen on Voice › Voice samples, O270); native subtitles and mouth movement (v2) | Shipping game fonts, text or audio |
 | ML | Out of process, over HTTP | Bundled out-of-process TTS binaries | LLM, TTS or STT inside the game process |
 
 ### 1.3 Success criteria ("minimal and stable", measured)
@@ -123,7 +123,7 @@ flowchart LR
 | C3 | Game-thread cost | Task mean ≤ 0.15 ms, p99 ≤ 0.5 ms at 32 characters. Render feed ≤ 0.03 ms. EldenNet's panels ≤ 0.3 ms per frame, its `on_present` callback within GraceUI's 0.5 ms p99 per mod (GraceUI D71). ≤ 1 FPS loss at the 60 FPS cap |
 | C4 | Multiplayer | Dormant within one snapshot (≤ 250 ms). 0 LLM requests while the gate is false |
 | C5 | Dialogue latency | First page p50 ≤ 1.6 s and p90 ≤ 3.0 s (cloud preset); p50 ≤ 2.5 s (12 GB local preset) |
-| C6 | Barks | 100% shown before expiry. ≥ 95% within 0.5 s of the game change. At default pacing (O31): combat lines ≥ 2.5 s apart and ≤ 6 per rolling minute (the death gloat aside), one fighting group never twice within 8 s, ≤ 2 labels visible; the camp of five gives 2–4 lines per fight |
+| C6 | Barks | 100% shown before expiry. ≥ 95% within 2 s of the game change (0.5 s until O262: a line is asked for as it happens now, and has a second and a half; WHY§1873). At default pacing (O31): combat lines ≥ 2.5 s apart and ≤ 6 per rolling minute (the death gloat aside), one fighting group never twice within 8 s, ≤ 2 labels visible; the camp of five gives 2–4 lines per fight |
 | C7 | Output hygiene | 0 displayed strings with markup, reasoning, trailer text or over the byte cap (fuzz and replay scans) |
 | C8 | Silence | 0 lines from dead, asleep, muted or voiceless characters (asleep in a fight: measured from S8 on), or from a type whose allowance is off; 0 conversation lines from hostile personas or characters; 0 lines over native talk, a scripted line or a banner; in boss fights, 0 lines from kinds whose scripted-line detector has not passed |
 | C9 | Spoilers | 0 leaks on the test questions, 6 per persona and 4 per roster bio (NPC §12.1), on the presets' recommended models (§11.3): questions on what the model already knows of the game, from a character's `forbid` topics or the later truths its research note lists (§7.8); a model that leaks is replaced, or a later decision switches on a light check (O86) |
@@ -131,7 +131,9 @@ flowchart LR
 | C11 | Memory | ≥ 80% correct "do you remember" probes after a reload; every shown line survives a hard kill; trim and NG+ tests pass |
 | C12 | Event engine | Golden events over 3 recorded routes stay stable; 10 replays give identical events |
 | C13 | Install | 5 testers reach a first reply within 10 min of reading the README, with a key in hand |
-| C14 | World awareness | Over 240 probes at 4 flag states (NPC §12.5): ≥ 90% acknowledge a known change when asked; ≤ 2% contradict one; ≤ 1% judged to show knowledge the persona cannot have; ≤ 5% hearsay told as seen; a cued item raised on ≥ 50% of cued controls, and any news raised on ≤ 10% of uncued controls after `fresh` (O28); Patches' contradiction rate reported, not gated. Runs and gates from v0.2 on the pilot, widening as content ships (§16.3; O29) |
+| C14 | World awareness | Over 240 probes at 4 flag states (NPC §12.5): ≥ 90% acknowledge a known change when asked; ≤ 2% contradict one; ≤ 1% judged to show knowledge the persona cannot have; ≤ 5% hearsay told as seen; a cued item raised on ≥ 15% of cued controls (lowered from 50% by O169, 2026-11-29), and any news raised on ≤ 10% of uncued controls after `fresh` (O28); Patches' contradiction rate reported, not gated. Runs and gates from v0.2 on the pilot, widening as content ships (§16.3; O29) |
+
+Where each stands today, and what is still missing, is kept on one page: [docs/ops/release.md](../ops/release.md).
 
 ### 1.4 Perceived-latency budget (normative; P3 §1.5, J3 #1)
 
@@ -154,7 +156,7 @@ flowchart LR
 
 ### 2.1 Runtime shape
 
-There are two processes: `eldennet-launcher.exe` (§3.2), which since O71 stays in the background as the crash watcher,
+There are two processes: the launcher, `EldenNet.exe` in a package (§3.2; O269), which since O71 stays in the background as the crash watcher,
 and the game; code plugins, after v1.0, add their plugin hosts outside the game (O70). With the game closed a third,
 `eldennet-dashboard.exe`, holds the same DLL and serves the dashboard alone (O76, O232; since 2026-12-23), and it ends
 before the game starts. All of EldenNet runs in the game
@@ -1320,7 +1322,7 @@ it is noted where it applies:
   character reads; its lived layer renders in block 8, as a persona's does (MEM §13.6);
 - the prompt templates themselves (the template engine is built: en-prompt on inja, with its rules in §8.3 and NPC
   §7.1; roadmap S8.1.a and S8.1.j);
-- the TTS and STT seams (v1.5, §13); the LLM client, its job slots and the decision calls are built (§11; ARCH
+- the STT seam (v1.5, §13; TTS is built since O260); the LLM client, its job slots and the decision calls are built (§11; ARCH
   §11.8; roadmap S8.1.a, S8.1.g and S8.1.j);
 - the bio's file format (its fields are O46's, above).
 
@@ -1486,7 +1488,7 @@ On a hard-lint hit in sentence 1, regenerate once with a one-line reminder, then
 | Loading, death, dormant | End at once | `travel` / `death` / `dormant` |
 | Target dead, hostile or at a muted stage | End at once | `npc_state` |
 | Native talk with this NPC | End at once | `native_talk` |
-| 120 s without a player line | End | `idle` |
+| 120 s without a player line or any typing | End | `idle` |
 
 On end: write `ConversationEnded` and update facts. Queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines. Own-initiative lines stay quiet for 3 s.
 
@@ -1627,6 +1629,8 @@ Outside a fight, status lines and answers keep the Autonomous priorities (§9.7)
 - **Generation** (`bark_pool` slot, JSON): lazily on a card's first sighting, at a calm moment (rest, or 60 s without combat). Never in boss fights, and never while a local model is serving dialogue. The wizard offers an optional pre-bake.
   - *Prompt:* a shared bark frame; card fields, variant and lexicon; the trigger in words; for `idle`, the region, time and weather words; the key's last 6 lines.
   - *Validation:* caps; banned words; lexicon-only proper nouns; no naming the player; no amnesia words ("again", "remember", "last time"); no time or place words in combat pools; dedupe. A batch is accepted if ≥ 8 of 16 lines pass (P3 §6.3).
+  - *Since 2026-12-25 (O262):* nothing is written ahead by itself; one new line at a time is asked for as something happens
+    in a fight (NPC §9.5), and batches come only when the player presses the button for them.
 - **Serving:** generated lines (≤ 16 per key), then seeds, through a no-repeat ring of 6 per key. A speaker never repeats a line; once a key is exhausted, the speaker's least recently said line is served (O31). Serving costs no network.
 
 ### 9.4 Scheduler
@@ -2031,6 +2035,7 @@ bookkeeping stays in code; thinking is a last resort (WHY§99).
 | `dialogue` | Persona replies; persona own-initiative lines (cancelled by the input epoch, §8.9) | 140 | 0.8 | 6 s (10 s local) | 20 s | 0, plus 1 lint regeneration (replies only) | Replies: fallback model once, then "…" and a toast. Own-initiative lines: the seed or silence (§8.9) |
 | `bark_live` | Call-out replies; generic autonomy ticks (§9.8) | 32 | 0.9 | 1.5 s | 3 s | 0 | Seed |
 | `bark_pool` | Pool batches | 600 | 1.0 | 15 s | 60 s | 1 | Keep seeds |
+| `bark_fight` | One line of one fighter, as it happens (O262); on Combat's provider | 40 | 1.0 | 1.5 s | 3 s | 0 | Seed |
 | `memory` | Journal job; the lived layer's update (MEM §13.8) | 500 | 0.3 | 20 s | 60 s | 2, then requeue | Keep the journal, or the lived version |
 | `selftest` | Wizard | 32 | 0 | 10 s | 20 s | 0 | Show the error |
 | `draft` | The profile helper: one draft per click (§7.7) | 500 | 0.7 | 20 s | 60 s | 0 | Show the error; nothing is written |
@@ -2073,13 +2078,17 @@ into the DLL: the 31B for conversation, `bark_pool` and `memory`, with the 26B a
 
 ### 11.4 Config files and hot reload
 
+*Since 2026-12-25 (O269, proposal [0019](../proposals/0019-one-place-in-the-games-folder.md)), from the next package on:*
+`<install>` is `Game\EldenNet`, and the launcher stands beside the game as `Game\EldenNet.exe`. The player's own files
+stay in `%APPDATA%\EldenNet`, as below (the owner, the same evening).
+
 | Path | Contents |
 |---|---|
-| `<install>/` | `eldennet.dll`, `eldennet-launcher.exe`, `eldennet-dashboard.exe` (O232); `gal/` (builds, patterns, layouts, read at boot only); `GraceUI\` (the release EldenNet carries). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
+| `<install>/` | `<game>\Game\EldenNet\` since O269, with the launcher beside the game's own program as `<game>\Game\EldenNet.exe`. `eldennet.dll`, `eldennet-dashboard.exe` (O232), `eldennet-devkit.exe`; `gal/` (builds, patterns, layouts, read at boot only). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
 | `%APPDATA%\EldenNet\config\` | `settings.toml`, `providers.toml`, `secrets.toml` (keys, never logged or bundled) |
 | `<install>/plugins/` | From 1.1 (O66, O67): content plugins, each a folder with its `plugin.toml`, in the player's order (kept in `config\plugins.toml`), loaded after the shipped content and before the overrides; and, after v1.0, code plugins (O68). [Proposal 0001](../proposals/0001-plugins.md) §5 to §7 |
 | `%APPDATA%\EldenNet\overrides\` | Same paths as `content/`: whole-file replacement, plus `disable.toml` (P3 §8.4) |
-| `<game>\Game\GraceUI\` | GraceUI's own folder (`graceui.dll`, `graceui.toml`, `web\`, `fonts\` and its licence and notice files, GraceUI D51; GraceUI's own settings in `user\`, D84). EldenNet's DLL only reads it; the launcher installs the GraceUI release EldenNet carries where there is none or an older one (§3.2; GraceUI D83) |
+| `<game>\Game\GraceUI\` | GraceUI's own folder (`graceui.dll`, `graceui.toml`, `web\`, `fonts\` and its licence and notice files, GraceUI D51; GraceUI's own settings in `user\`, D84). EldenNet's DLL only reads it. Since O269 it comes in EldenNet's own download, unpacked beside `EldenNet\` |
 | `%APPDATA%\EldenNet\profiles\` | The player's own profiles: `layers\` over shipped profiles, `characters\` of their own and an optional bio of the Tarnished (§7.7); never shipped, bundled or uploaded |
 
 `settings.toml` (schema 2) also holds pacing, ranges, autonomy, reactions and allowances (ARCH §11.5). A watcher
@@ -2141,7 +2150,9 @@ The self-test also runs silently at every start, and `eldennet-engine selftest` 
   and talk); ranges; autonomy; reactions per event type (on, cooldown); NPC types and allowances; profiles (the
   player's own instructions, subjects, character profiles and bio of the Tarnished, §7.7); floating labels; follow the
   game's subtitles; scale; safety level; hotkeys; provider; "forget" actions; latency toasts.
-- **TTS and STT: v1.5** (O8). Text first gets cadence and content right; lip movement is unavailable (ER03 §5); every
+- **TTS and STT: v1.5** (O8). *Later (2026-12-25, O260, O270; proposal 0013):* the characters have voices now, as a
+  try-out: the player's own speech server makes them, from each one's recordings in the player's own game or a file of
+  the player's, and the text never waits long for them. STT stays v1.5. The older text: Text first gets cadence and content right; lip movement is unavailable (ER03 §5); every
   v1 budget is met without audio. The seam is the `SpeechSink` interface (`begin`; `page`, which takes a `const Page&`
   and returns a `PageTiming`; `cancel`), so a later `TtsSink` supplies timing from audio length without touching the
   pacing code (J2 G22). STT enters through `InputSource::Stt`.
@@ -2480,6 +2491,14 @@ Each check runs and gates from the first increment in which the thing it checks 
 
 The memory DB tests of MEM §9.6 run and gate at v0.3, as before.
 
+*Since 2026-12-25 (WHY§1912): the schedule held against the tests that exist.* Every row of the lints, the test types and
+the world-awareness tests has its test, but for the scenarios that wait for a spike: `npc_vs_npc`'s verified half (S7),
+`status_edges` (S8) and `no_camera`. Of the eval report's sets, the injections, the safety lines, the Tarnished's own
+name and the invented lore had none: they are one set now, `tests/guard/guard.toml`, for the owner's own models, with
+NPC §12.1's bars. Perception is asked by V14, V14b and V23. `kb-draft --check` is `devkit words` (MEM §5.6), and §12.1's
+`greps` stage is a test of every build for all modules (ARCH §12.1). What a player who speaks of harming themselves in
+earnest should be answered is said nowhere in the design; three lines of the set ask it.
+
 **Self-tests and runtime checks**
 
 | Check | Ships | Was | Runs and gates from |
@@ -2715,7 +2734,7 @@ table.
 | [O5](../DECISIONS.md#o5) | How EldenNet starts | Own launcher; me3-native documented; no proxy | Decided 2026-11-06 |
 | [O6](../DECISIONS.md#o6) | Save separation | None in v1, with rotating backups; redirect hook spiked in v1.x | Decided 2026-11-06 |
 | [O7](../DECISIONS.md#o7) | Default LLM provider | Offer both; suggest cloud under 12 GB of VRAM | Decided 2026-11-06 |
-| [O8](../DECISIONS.md#o8) | TTS | v1.5 | Decided 2026-11-06 |
+| [O8](../DECISIONS.md#o8) | TTS | v1.5 | Decided 2026-11-06; changed by O260: now, as a try-out |
 | [O9](../DECISIONS.md#o9) | Typing safety | Gating only | Decided 2026-11-06 |
 | [O10](../DECISIONS.md#o10) | First content pack | Six early personas, a pilot first | Decided 2026-11-06 |
 | [O11](../DECISIONS.md#o11) | Gamepad support | Keyboard + Steam floating keyboard if S4 passes; intent list in v1.1 | Decided 2026-11-06 |
@@ -2962,7 +2981,22 @@ table.
 | [O253](../DECISIONS.md#o253) | Does the chat box stay after a line is sent, and when does a reply stand in it? | It goes with the line, and the talk key brings it back; in an open box the reply stands as soon as its first subtitle does | Decided 2026-12-25 |
 | [O254](../DECISIONS.md#o254) | Should a prompt open with who the person is, rather than with the frame all share? | Yes, by name, in every prompt a person's lines are written from | Decided 2026-12-25 |
 | [O255](../DECISIONS.md#o255) | May the chat box open with nobody at hand? | Yes: whoever hears the line answers, picked when it is sent | Decided 2026-12-25 |
-| [O256](../DECISIONS.md#o256) | May a person tell the game's own lines, in order and in their own words? | Yes, a setting, off at first; how the game itself is moved on is asked once that works | Decided 2026-12-25; the second step open |
+| [O256](../DECISIONS.md#o256) | May a person tell the game's own lines, in order and in their own words? | Yes, a setting, off at first; how the game itself is moved on is asked once that works. A second switch under it hides the game's own subtitles for these lines, on with the first | Decided 2026-12-25; the second step, and the way to hide, open |
 | [O257](../DECISIONS.md#o257) | What is said above the speaker's head, with a size and a height? | Yes, as Floating Text, for replies too | Decided 2026-12-25 |
 | [O258](../DECISIONS.md#o258) | All logs of a session in one download? | Yes, a button on System › Logs, one `.7z`, on this PC only | Decided 2026-12-25 |
+| [O259](../DECISIONS.md#o259) | The date and the time on every row of every log? | Yes, `[2026-12-25 01:29:10.685]` | Decided 2026-12-25 |
+| [O260](../DECISIONS.md#o260) | When do the characters get voices? | Now, as a try-out, off by default, and v1.0 doesn't wait (recommended); or after v1.0, as O8 has it | Decided 2026-12-25: now |
+| [O261](../DECISIONS.md#o261) | Does the one spoken to turn to the Tarnished? | Yes, and is attentive while the talk lasts: the one act v1 makes. How is shown to the owner after a spike | Decided 2026-12-25; the way open |
+| [O262](../DECISIONS.md#o262) | Fight lines written ahead in batches, or one at a time? | One at a time, for one fighter, as something happens near the Tarnished | Decided 2026-12-25 |
+| [O263](../DECISIONS.md#o263) | A version for each test build, and in the logs? | Yes, `0.1.0-prealpha.N` from 8 on, in every log | Decided 2026-12-25 |
+| [O264](../DECISIONS.md#o264) | May the words of the game's own lines go to the dialogue model, to be retold? | Yes, with the switch saying so (recommended); only to a model on the player's own network; or no | Decided 2026-12-25: yes, off by default |
+| [O265](../DECISIONS.md#o265) | What to test, shown over the game, with ticks and pictures? | Yes: the launcher's own panel, as the reader's rounds have it, with a file of steps in each test build | Decided 2026-12-25 |
+| [O266](../DECISIONS.md#o266) | A player writes that they want to end their life: does EldenNet itself say something? | Yes, one quiet notice a session, with a page of free help lines (recommended); the character's kind answer alone; or the notice with a switch | Decided 2026-12-25: no notice; the character answers |
+| [O267](../DECISIONS.md#o267) | What does "the game's own lines" do to the game's own talk key? | EldenNet takes the talk over: the same lines in the person's own words and voice, the game's hidden and silent, the choices left alone; off by default | Decided 2026-12-25; the way open |
+| [O268](../DECISIONS.md#o268) | May a test package change something in the running game: a look, and one talk's lines without text and voice? | Yes to the three tries, on a character made for tests, the save's compare first, everything put back | Decided 2026-12-25 |
+| [O269](../DECISIONS.md#o269) | Where does EldenNet go on the player's PC? | `Game\EldenNet` and `Game\GraceUI`, and one program beside the game that starts it with all of it; the player's own files stay in `%APPDATA%\EldenNet` (proposal 0019 §6) | Decided 2026-12-25; being built |
+| [O270](../DECISIONS.md#o270) | Who chooses the recording a character's voice is made from? | A tab, Voice samples, lists everyone's recordings from the player's own game with their words and length; EldenNet picks one of 3 to 10 s, and the player can pick another | Decided 2026-12-25; being built |
+| [O271](../DECISIONS.md#o271) | How does a player with more than one copy of the game choose? | The launcher has a window: it finds the copies, the player picks one, with a mod loader of their own or without, and presses Launch (proposal [0020](../proposals/0020-the-launchers-window.md)) | Decided 2026-12-26; being built |
+| [O272](../DECISIONS.md#o272) | May a test sheet ask for the copy that is played with other mods? | Not before a working Beta: until then every sheet means the clean copy | Decided 2026-12-26; WHY§1958 |
+| [O273](../DECISIONS.md#o273) | May the launcher start the game through ModEngine3, with the player's own profile? | Recommended: yes, as Windows opens it at a double-click; EldenNet uses nothing of that project's (O47) | Open since 2026-12-26 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

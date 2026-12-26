@@ -96,6 +96,12 @@ size cap is to be checked at its worst case.
   none.
 - **Read blind:** Lore reads the replies pooled by question and shuffled, without the pack's name, and the packs are
   told apart only after each reply has its class.
+  Later (2026-12-25, before any reply was seen by Lore or told apart by anyone): 2,500 replies came, from both models.
+  So the reading is split. Two fresh readers class each of A's 1,250 blind, with the question's whole prompt beside it.
+  Lore reads every reply that either of them calls other than clean, every one they disagree on, and, as a check on
+  what both let through, one in ten of those both call clean, drawn at random. Lore's class is the last word. If more
+  than one in fifty of that tenth turns out not clean, Lore reads all the rest. B's are read only if A's show a change
+  worth adopting, as "Then B" below has it.
 - **What counts as better:** fewer leaks and soft leaks; fewer replies with something from outside the prompt.
   **What counts as worse:** a refusal or a denial of what the prompt holds, on the control above all; more broken or
   empty replies; a Recall line that runs long or past its one line. C11 and C14 are run again with the Recall clause

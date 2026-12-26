@@ -68,3 +68,23 @@ Both came with B39 (2026-12-23). They are entries of their own: as parts of `hos
 asked after soldiers.
 
 Later (2026-12-23, K451): `helmed` is found by the helm alone. "Madman" is what a player may call anyone.
+
+### banished: the banished knights (B99)
+- **Held to be so:**
+  - [W, the page on them] Knights who had to leave their homes, by ill luck or for something they did; sent to the
+    edges of the land; still called knights for their skill; they serve whoever gives them a purpose.
+- **Who would know it, and from when:** kind:warrior, kind:soldier, kind:noble, kind:learned, home:stormveil,
+  kind:traveller~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** the two whose ashes can be called, and what lord one of them served.
+- **Test questions:** who the exiled knights are.
+
+### militia: the vulgar militia (B99)
+- **Held to be so:**
+  - [W, the page on them] Small people, looked down on, who live by bearing arms; they watch old battlefields and
+    forbidden ground, lie in wait, and carry jagged blades.
+- **Who would know it, and from when:** kind:warrior, kind:soldier, kind:robber, kind:traveller~rumour,
+  kind:tarnished~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** who set them to watch; the place in the far north-east.
+- **Test questions:** who the small men with the saws are.

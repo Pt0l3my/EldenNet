@@ -36,3 +36,13 @@ section. Ids are `lore-note:beasts.vermin.<section>`. Everything here is level 0
 
 Later (2026-12-23, sheet A2): the singing bats' line no longer says "after dark". They sing in high or dark places,
 at any hour.
+
+### pests: the pale folk of the rot (B99)
+- **Held to be so:**
+  - [W, the pages on them] Like prawns as tall as a man, with many arms and spears; they came out of the swamp of
+    Aeonia, and crawl about where the scarlet rot is. Their spears show that they can think.
+- **Who would know it, and from when:** home:caelid, kind:learned, kind:traveller~rumour, kind:tarnished~rumour; from
+  the start.
+- **Versions:** none.
+- **Leaves out:** whose children they are said to be: that touches the goddess of the rot, who is held elsewhere.
+- **Test questions:** what the prawn-like thing with the spear was.

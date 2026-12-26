@@ -52,8 +52,9 @@ Drafts:
 - `robbed`: "Your own kind in the sea cave took your needle and thread and drove you out. You hide by the road, and
   want only your sewing things back."
 - `beaten`: "You went back to the cave for your things and were beaten for it. You lie where they left you."
-- `service`: "The Tarnished won your things back, and you have taken service with them as a seamster. You set up
-  wherever they stop to rest, and are glad of the work."
+- `service`: "A fine hand with a needle is what you have to give, and you mean to be this Tarnished's own seamster. You
+  are glad of any work they bring you." (Reworded on 2026-12-25: `attendant` stands before he has offered his service,
+  A4 §7.)
 - Links `since('attendant')`, as fact: `lore.places.liurnia.lake_country#base`, `lore.powers.grace.guidance#rest`
   (he keeps beside the places where a Tarnished rests). His file has neither now.
 
@@ -233,6 +234,9 @@ The research also corrects three stage lists; these are for the Engine session, 
   also hands over a contract of his own (`manor_gift` is that, not the keepsake).
 - **Blaidd.** He can be spoken to while shut in the gaol, and asks to be let out; only the last stage refuses talk.
   So `imprisoned` holds a `self` line.
+  *Later (2026-12-25, sheet A7):* LIKELY not so. Behind the seal there is only a voice of the game's own. He stands
+  there himself once that talk is over, so a stage `let_out` follows, with a line and a step for the journey of its
+  own; the step of `imprisoned` for the journey is gone.
 - **Boc.** His later stops are three graces (the academy's east gate, the plateau's road junction, the capital's
   east rampart), each when the Tarnished rests there; then the golden needle; then one of three ends. The queen's
   fall is no condition of his wish: the tie NPC §3.6 holds as inert may go.

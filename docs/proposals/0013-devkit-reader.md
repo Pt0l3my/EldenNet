@@ -1311,6 +1311,15 @@ One count on the owner's PC would tell, as DP55's did for the images: of up to 2
 a joint, and the faults by kind. Counts alone, with no number of a character. It would be a new question to the owner's files (the next DP number), and go along with a job that is
 needed anyway.
 
+*Later (2026-12-25):* allowed (DP57) and built: `model_count` in the devkit, `count_models` in DataPiler 0.2.72, job `en-0112`. The reader now takes each piece's joint and the joints'
+places out of a model. The count also tells how many pieces hang on a joint that lies elsewhere than at the model's own origin: only those would be drawn in the wrong place without the joints.
+
+*Answered (2026-12-25, `en-0112`, game 2.7.2.0, 2.6 s):* 426 characters have a model where the lead says, one in each binder. Of the 200 opened **none failed and no piece was broken**.
+
+- All 2,835 pieces tie each corner to joints, and none hangs on a single joint. So point 2 is settled: the corners stand in the model's own frame, and a drawing at rest needs no joints.
+- Size: 15 models have up to 10,000 triangles, 85 up to 50,000, 87 up to 200,000 and 13 more than that. The largest has 521,337 corners, 429,859 triangles and a binder of 37 MiB, well inside the bounds of 19.5.
+- So nothing technical stands in the viewer's way. It still waits for the owner's yes.
+
 ### 19.5 Bounds
 
 - `ModelLimits` as today (4 million corners, 16 million triangles' numbers), and 256 MiB for a character's binder. One model in memory, gone when another is asked for.
@@ -1325,3 +1334,297 @@ needed anyway.
 2. **Does the reader draw?** Yes (§19.1): a picture is not the model, which is what O78 asks, and the same code serves S17.3.i.
 3. **Characters alone, in clay, in one pose, whole or by piece, at first?** Yes.
 4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Yes, with a DP entry of its own and the owner's Allow, asked together with that job and never alone.
+
+## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)
+
+*A page for Engine (K807), 2026-12-25. Nothing of it is built but a trial of 20.2 (2) on invented scripts (20.6). A lead here is a guess that a count has to bear out.*
+
+O256's first step needs two things while the game runs, read only: which line of the game's own a person would say next, and that line's
+text. Neither the numbers nor the texts go into a file of ours, a log, a report or a message (WHY§1571).
+
+### 20.1 What is there today
+
+| Step | Today | Where |
+|---|---|---|
+| Whose talk it is: from a body to its talk's number | Yes, from the files (§12.1): a placement has its body, row and talk. The dashboard's child isn't asked for it yet | the devkit |
+| The talk's script | Yes, all 365, half a second for all of them (§16.7, §17.7) | the devkit |
+| The flags the script asks | Yes, which they are (§17.3), and their values in the game: at most 2,048 watched at once, and a talk asks some 70 | the devkit, then the reader in the game |
+| **Which way the script takes with these values** | **No.** It follows every way that could be taken, with no value at all | missing, 20.2 (2) |
+| **Which of its steps speaks a line** | **No.** Such a step is passed over today: DP52 leaves what is said out | missing, 20.2 (1) |
+| **From a line's number to its text's number** | **No.** The two differ (y1.39). One row of the game's talk sheet lies between them, 10,309 rows, all but one with a text's number (WHY§24) | missing, 20.2 (3) |
+| The text by its number | Yes, in the game and off it (§13.4), up to 256 bytes in the game; a longer one has to be allowed for | both |
+| The line being spoken now | Yes: `talk_line`, confirmed; it goes up by one from line to line (WHY§1306, WHY§1309) | the reader in the game |
+
+So: which line comes next, no, though most of the way is built. The text, yes, once its number is known; the step to that number is missing.
+**Off game it can't be told at all:** the flags are in the save, which nothing of ours reads.
+
+### 20.2 What is missing
+
+1. **The step that speaks.** One kind of call hands over a line's number. It is found by a count, without anybody's list: the kind whose first number is
+   nearly always a row of the talk sheet. *A lead:* one call speaks a run of rows, each one higher than the last, until a number has no row; the line's
+   number in the game goes up by one just so.
+2. **A run of the script with real values.** What is built works words out already, so the new part is a runner that takes one way: with the flags as they
+   stand, somebody near who presses the talk key and hears it out. It gives the lines in order until the script waits for something else: a choice, an
+   item, a distance, or the end. A question that isn't about a flag and isn't one of these stops it, and it says "not known", never a guess. Which kinds
+   of question stand on the way to a line has to be counted first.
+3. **The talk sheet's row.** The reader in the game reads rows of three tables today: the characters, the map's points and the graces. A fourth needs its row's size and
+   the place of the text's number in it. That place shows itself: it is the field whose values are numbers of the talk table (y1.39). The table is read in memory and not from
+   the files, whose container has a key of its own, and a mod's own table is read rightly too.
+4. **A question to the child** (§13.4): `lines`, with a map, a body and the flags that are set. The answer is the lines' numbers in order and why it stopped there.
+   *Built (2026-12-25, `test/next-lines`):* the messages' version 3. The talk is told by its own number, or by a map and the body's number or row. The answer has up to 32 lines before the choice, the answers with their texts' numbers and the lines behind each, and one of a few words for why it
+   stops. The process answers "unsupported" until the leads of 20.9 are settled.
+
+### 20.3 How far ahead it can tell
+
+- **To the end of the talk that the person would hold now, and no further.** At its end the script sets a flag, an event script answers that (§17), and the next talk hangs on
+  what the event does. Nothing is written in the first step, so the event never runs. The quest stands where the game has it, as the decision wants.
+- Within the talk it goes on past the script's own flags, taken as set for the run alone. That way "told as far as here" and "what comes next" work with no write.
+- **What the game has spoken itself counts as told** by two signs: the script no longer leads to it once its flag is set, and in the middle of a talk `talk_line` says where it is.
+- **What was told in the chat** only EldenNet knows, and the journey has to remember it, or a person tells it all again the next evening. A line's number would then stand in
+  a file of ours, on the player's PC. A mark that can't be read back (a keyed hash of it) does the same. For Engine to rule.
+
+### 20.4 How it is proved without a number leaving the PC
+
+In a trial build the runner works along while the owner plays and nothing is shown. Each time the game speaks a line, it is compared with the one that was said to come next. The
+log gets counts alone: right, wrong, not known, and the kind of question that stopped it. An evening with some talks says more than any job off game, and it
+is the check that has to pass before a person tells a line.
+
+### 20.5 For Engine, and then for the owner
+
+1. **The line's text goes to the player's model.** To be told in other words it has to stand in the prompt, and with a model in the cloud it leaves the PC. "Never carried" was
+   said of our files, logs, reports and messages. The setting's own words should say so, and the owner should know it before step one is built. (Which texts of the game go there today wasn't looked at.)
+2. **The log download (O258)** holds the requests and replies, so it would hold these prompts, and the owner sends such files to us. The block has to be left out where calls are recorded. A recorded session
+   (`debug.record_sessions`, off by default) holds `talk_line` already, which WHY§1571 wants kept on the PC: it should stay out of the download, or be written as "a line" alone.
+3. **What the owner has allowed so far doesn't cover it.** DP52 leaves "what is said" in the reader, and "anything else in a talk script needs asking again". O256 is the owner's own wish, but the counts of
+   20.2 are a new question to their files: which kind of call speaks, whether its rows run on by one, which kinds of question stand before it, and which field holds the text's number. Kinds and counts alone, no
+   line's number and no text. It would be the next free DP entry, asked with a job that is needed anyway.
+4. **Order of work, if it goes ahead:** the count; the runner on invented talks, with its tests and a fuzz target; the talk sheet's row (Lodestar's layouts); `lines`; the trial of 20.4; the prompt's part last.
+
+### 20.6 The trial of the run (K811, 2026-12-25)
+
+20.2 (2) is a day's work and not a week's: it stands on `test/next-lines`, with tests and a fuzz target, on invented scripts alone. No program links it, and it has read no script of the game's.
+
+- **What it is given:** the script, a way to ask a flag's value, answers to questions that aren't about a flag, and which call speaks. A question without an answer stays unanswered.
+- **What it tells:** the calls that would speak, in order, as places in the script; why it stopped; which flags the script would have set on the way. A line's number exists in memory alone. Nothing is written.
+- **Why it stops:** the talk is over; the talk key would be pressed again; it came round; the script waits; it asks a flag or a question that isn't known; it does something that isn't read here.
+- **What holds in every case tried:** with fewer flags known it tells fewer lines and never another one (3,000 random scripts in the tests, 3.6 million inputs in the fuzz target). So a wrong line can come from a
+  wrong reading of how scripts run, and not from a value that is missing.
+- **What is still a guess:** how a script runs. A machine looks at its branches once a step, the first that holds is taken, and a machine that it calls goes on beside it until its caller moves on. The trial of 20.4 is the check of that.
+- **What it costs:** 170 ms for the longest run allowed, 4,096 ways taken with 200 questions before each (measured here beside a full build). A talk of the game's asks some 70 flags in all, so LIKELY a few milliseconds. It belongs in the devkit's process, not on a thread of the game's.
+
+### 20.7 The subtitle at the bottom of the screen, and the recording behind a line (K811, K818)
+
+What the files can say, and what other projects' definitions say, which is a lead until our own reading bears it out.
+
+| Question | Answer | How sure |
+|---|---|---|
+| Does a talk's subtitle have a menu file of its own? | **Not known from the files.** The devkit reads no menu file, and none of our jobs has counted them. In the game the menus' object keeps two states, one for a talk's line and one for an event's line (WHY§1001), so the two are told apart there | the states: confirmed in play for a talk, LIKELY for an event |
+| Is there a field in the talk sheet's row that hides a line? | None is known. The definitions have one for the contrary: a line that is **shown even when the player has turned subtitles off**. How many rows have it isn't counted | lead (ER03 §3.1) |
+| Can a talk's script speak a line without its text? | The call that speaks hands over a row, and the row has both the text's number and the voice's. One row of 10,309 has no text's number (WHY§24). No other way is known to us in a talk's script | FACT for the count, lead for the rest |
+| Does the game itself do so? | An event's script can play a voice as a sound on a body, LIKELY without a subtitle (ER03 §6). Whether one of the game's does isn't counted, and would be a new question to the owner | not known |
+| Do the choices of a talk come the same way? | No: their texts lie in another table than the lines' (33 and its additions; the lines' is 1). So a text held back by its table and number leaves the choices alone. **The table alone doesn't tell whose line it is:** a foe's words in a fight are LIKELY lines of the same table | FACT for the tables' numbers in the definitions, LIKELY for the use |
+
+- **What follows for O256's second switch.** The game's own subtitle option, (b) and (c) there, would still show the lines that are always shown. Holding a text back by its number, (a), would not have that gap.
+- **From a voice's number to its recording,** five steps, of which the reader has the first ground only:
+  1. The talk sheet's row has the voice's number beside the text's (WHY§24).
+  2. The sound's name is LIKELY made of that number, and the sound data knows it by a hash of the name, whose formula is public and was recomputed (ER03 §4.1).
+  3. The recordings LIKELY lie in the two archives in a folder below the game's own. **Both opened in the key check** (y1.6), so nothing new is needed to reach them.
+  4. A bank in there lists its sounds: the hash leads to an action, that to a sound, that to a piece of audio, either in the bank or in a file of its own. Which bank belongs to whom needn't be known: the lists of all voice banks,
+     read once, give the way from a hash to its audio. Banks are told by their first bytes, without a list of paths.
+  5. The audio is LIKELY packed in the sound engine's own kind of Vorbis, which needs a decoder with a licence that suits us. Not looked at.
+- **The first look at it would be a count,** as with the images (§18.7): how many banks and pieces of audio there are, in which packing, how long, and for how many rows of the talk sheet the way comes out. Numbers alone, no sound, no line. A new question to the owner, when voices are taken up.
+
+### 20.8 Up to the choice, and behind each answer (O267, K868, 2026-12-25)
+
+With EldenNet speaking the game's talks (proposal 0018) the lines are needed before the talk's key is pressed: up to the next choice or the end, and
+after a choice at once those of the branch taken. The trial of 20.6 does this now, on invented scripts as before (`test/next-lines` 2ef0d20a).
+
+- **What it tells:** the lines up to the choice; the answers on the list, in its order, each with the number of its text; and behind each answer the lines up to the next choice or the
+  end. One question gets all of it, so every branch can be made ready, or the likely one alone.
+- **How it knows a choice:** some calls put the answers up one by one, and later a question asks which was chosen. A list begun after that question is another choice, so a talk that comes back to
+  its list again and again is followed answer by answer and never without end. A question of yes or no is the same, but for its call, which names no answers.
+- **An answer or a line that is there only under a condition** (a call that asks first): it is left out when the condition doesn't hold, and the run halts when it isn't known. So a branch
+  is never told that the player can't see.
+- **Which branch was taken** needs nothing new read in the game: the first line that the game starts after the choice says so (`talk_line`), since each branch begins at a line of its own. Where an answer
+  leads to no line (a shop, "Leave" without a word), no line starts, and nothing is to be said.
+- **From the first line to the passage:** in 102 of 102 cases in play the next line of a talk was the very next row of the talk sheet (Lodestar, 2026-12-25). So one call speaks a run of rows, as 20.2 (1) has
+  it, and the script is needed for the first row and for where the talk stops or waits. The rows behind it come from the sheet, up to the first that is missing.
+- **What it costs:** a run for each answer more. The limit on work holds for all of them together (20 million bytes of words, 170 ms at the most by 20.6); LIKELY a few milliseconds for a talk of the game's.
+- **Checked:** 3,000 random scripts with lists in them, and 3.6 million inputs in the fuzz target. Behind each answer stands what was said before the choice, and fewer flags known still means fewer lines
+  and never another one.
+
+**When to ask.** As the Tarnished comes near, and again when a flag that the run asked has changed: `asks` and the flags read say which these are. After a choice the lines are there already.
+
+### 20.9 The count that 20.2 and 20.8 need (DataPiler's DP58)
+
+Nothing of the run may be tried on the game's scripts before the calls and questions are known by their kinds. One job on the owner's PC tells them, from the talk scripts and the talk sheet. In numbers alone:
+
+| What | Told as |
+|---|---|
+| Which kind of call speaks | For each kind of call: how many there are, and of how many the first number is a row of the talk sheet |
+| Whether one call speaks a run of rows | How many calls lead to a run of 1, 2, 3 and more rows, and how many rows are left that no call leads to |
+| Which kind of call puts an answer up, and which question asks for it | For each kind: how many, how often its second number is a text of the menus' table, and with which small numbers (up to 100) the question is compared |
+| Which calls ask first | For the bank of such calls: how many kinds, and whether they have one number more than their like |
+| What stands before a line | For each kind of question: in how many scripts it lies on the way to a line |
+| How far the run gets | Its reasons to halt, counted over all scripts, with every flag clear, with every flag set, and with a few mixtures |
+| **Whose rows are whose** (Lodestar's 40) | How many rows are spoken by more than one script, or by a script and an event; and for each talk of a character of EldenNet's, yes or no: its rows are its own |
+| **The voice's place in a row** (Lodestar's 40) | For four fields of the sheet: how many rows have no number there, and whether it is the same rows |
+
+No line's number and no text. The talk sheet comes through Smithbox, as every table does, so the job needs one run with Smithbox open; `en-0108` and the sheet's row 20032 go along with it.
+
+*Later (2026-12-25):* allowed (DP58) and built: `talk_count` in the devkit, `count_talks` in DataPiler 0.2.72, job `en-0110`. What it does beyond the table, and what it leaves out:
+
+- **Halts:** each script is run in seven ways: every flag clear, every flag set, four fixed mixtures, and every flag clear once more. Flags 6000 and 6001 keep one value in the first six, which is LIKELY what they are for; the
+  seventh shows what that rule changes. Then the questions that hold most scripts up are answered one after the other, and the runs are followed on.
+- **Rows spoken by a script and an event** aren't looked at: an event's lines are another reading. DP58 allows only the first half.
+- **The sheet's row 20032** isn't asked: DP58 allows no number of a row, and it is worth no question of its own.
+- **Whose rows are whose** has five answers for a talk: no script, no row, a row that somebody else's script speaks, one that only another talk of the same person speaks, and its own.
+
+*Answered (2026-12-25, `en-0110`, game 2.7.2.0, 2 s):* 365 scripts on 36 maps, **all of them read**, with 64,944 calls of 102 kinds and 82 kinds of question.
+
+- **What speaks (FACT):** one kind of call, the lead's. 314 scripts have it, 683 times; 4,635 of the 4,842 different numbers it names over the scripts are rows of the sheet, and no other kind comes near.
+- **What offers an answer (FACT for the list):** the texts that the list's two calls name are the menus' (639 of 660 different ones and 27 of 27; under a condition 572 of 605 and 37 of 37), and what its question's answer is held against is an answer offered in 617 of 641 cases. The box with a question: 124
+  of 147 texts, 16 of 17 answers.
+- **A bank of calls that ask first** is there: the same kinds with one number more, the condition, in front (FACT).
+- **Runs of rows:** 2,316, of which 362 are one row long, 1,888 two to nine and 66 longer. Two scripts name a row that they reckon from something unknown.
+- **Whose rows:** 1,657 of 10,309 rows are named by no script, and 4,339 by more than one. Of the 137 talks of our 52 people 40 have rows wholly their own, 59 share some with another talk of the same person alone, 12 with somebody else's, 10 name no row, and for 16 there is no script of that number.
+- **The sheet's four fields:** 10,300 rows have a number in each. So "has a voice's number" says nothing about whether there is a voice (21.4).
+- **How far the run gets: not answered.** It stopped at the first wait of every script. The scripts begin by waiting a part of a second, and the run took a number with a part behind the point for one that isn't known. Time didn't pass in it either. Both are mended
+  (`test/next-lines`, interface 18), and `en-0113` counts again. Two questions LIKELY tell the time: one the seconds in a state, one the game's steps, 30 to a second.
+
+### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
+
+Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
+nearly all, 316 of 365, with a condition. A third, LIKELY a plain request for an animation, is in 209 scripts, 841 times.
+
+The owner allowed a list of such steps (DP60, "sure", 2026-12-25). `talk_named` in the devkit and `list_talk_steps` in DataPiler 0.2.73 tell for each step of a named kind: whose script it is, its first four numbers, and which kinds of question the script asked last before
+it, on every way there. A kind that speaks, offers an answer or sets a flag is refused, and a number that is a row of the sheet or a text is held back. At most 500 rows; the job is `en-0113`.
+
+*What it can't tell:* what the numbers mean. That an animation turns somebody is seen in play (Lodestar), and the list says who has it and when.
+
+### 20.11 The reader's own process answers (2026-12-25)
+
+`eldennet-devkit.exe` answers the question `Lines` of the messages' version 3 (`test/next-lines` bb68d0e7). Until now it said "unsupported".
+
+- **Whose talk:** a talk by its number, or a body by its map with the entity's number, the character's row or both. The number is looked for on that map and in the larger squares over it, since some bodies of the open world stand in those. Where the row that is
+  told isn't the body's, or two bodies fit, the answer is "unknown" and never a guess. A body without a talk is "silent".
+- **Where its script lies** nothing says but the maps' binders of them, so the reader looks: first the body's own map, then its area's first number, the larger squares, and its area's other blocks, and only then every number that a map can have. What it finds
+  on the way it remembers, and the script asked for last stays open. A talk that has no script, as 16 of our people's 137 have none, takes that whole look **once** in a session. By 15.12's times that is LIKELY three to five seconds of one thread on the owner's PC;
+  a first look near the body LIKELY takes well under one.
+- **What is told:** 20.8's run, as rows of the talk sheet: up to 32 lines, the reason why it ends there, and behind each of up to 16 answers the same. The rows that follow each of them come from the sheet, which the asker has.
+- **What must be told to it:** the flags as they stand. The answer names those that the talk asks and that weren't told, up to 512, with those that held the run up always among them. Flags 6000 and 6001 aren't asked for (20.9).
+- **What a question's number means** is in one place (`talk_leads`), for this and for the count. It holds what the game's own scripts have borne out or made LIKELY; `en-0113` settles more.
+- **What is not told:** no word of a line, and nothing goes into a file or a log.
+- **Checked** on invented maps and scripts, on Linux and in the Windows build, with a fuzz target of its own (732,000 inputs) that holds each answer to the messages' own rules. On the game's scripts nothing is proved before `en-0113`.
+
+## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
+
+What V5 has to give is a plain recording of 3 to 30 s in one voice, with its words where they are known (K870). This is the answer on paper: from public sources and a trial on
+open data, with nothing of the game read for it. **It can be done, with open code under licences that we can take.** Four things are left for the count in 21.4.
+
+### 21.1 The decoder and its licence
+
+| What | Licence, as read in its own files | Use |
+|---|---|---|
+| libvorbis 1.3.7 and libogg 1.3.5 (Xiph) | BSD, three clauses | **The decoder, recommended** |
+| ww2ogg (Adam Gashlin) | BSD, three clauses, with Xiph's notice | Facts on how the sound engine's packing differs from plain Vorbis; credited, whether or not a line of it is taken |
+| vgmstream | ISC's text, with notices of several authors | The same facts, for a check |
+| The tool of ER03 §4 with terms against AI | "MIT NON-AI" | **None.** Not opened |
+
+No clause about AI or machine learning stands in the first three. All were read in published packages, without building or running them.
+
+**The catch, and why it is none.** The engine's Vorbis leaves out the code books, a table of 598 entries, and names them by number. Both open tools carry that table, and one says that it was "extracted from Wwise SDK": so
+their licences don't cover it. But a comparison entry by entry, with an unpacker of our own, shows what it is:
+
+- all 598 entries of the newer table have the very values of libvorbis's own code books;
+- and they stand in the order of three of libvorbis's source files: 97 books, then 219, then 282.
+
+So our build makes the table from Xiph's source, by the order in the files, and we carry nothing of the sound engine's. libvorbis even has the function that writes such a book into a stream's head. (The older table has 32 of 598 that
+differ. It belongs to older versions of the engine, and LIKELY isn't needed: the game's is 2019.2, ER03 §4.)
+
+### 21.2 From a character to a recording
+
+1. **The talk sheet:** a row has the text's and the voice's number (20.7). Which rows are a character's comes from their talks' scripts (20.9), so V5 and the game's lines share that step.
+2. **The bank:** the hash of the sound's name leads to an event, that to an action, that to a sound, that to a recording's number. These are four short kinds of entry; all others are passed over by their length.
+3. **The recording:** inside the bank, or in a file of its own whose name is made of its number. A bank may hold just the first part of one that has a file; then the file is the one to read.
+4. **Its head** tells the packing, the rate, the channels and the length, so a recording is chosen by length without being decoded.
+5. **To plain sound:** the stream's head is built anew, each packet gets back the few bits left out, and libvorbis does the rest. Handed over as 16-bit sound in memory.
+
+**What goes with it:** the line's text from the player's own text table, by the same row. Whether the text in the player's language fits an English recording is for V6: only an English text is its transcript.
+
+### 21.3 Bounds
+
+- **In memory only** (K864): no sound in a file, a log, a report or a download, and none leaving the PC but to the player's own voice server, as `09-voices.md` §6.5 has it. A rule of ours, so nothing of the devkit's pages plays or saves one.
+  *Later (2026-12-25, O270):* the samples in use are kept in EldenNet's own folder in the game's, with a button that deletes them, and
+  the page Voice samples may play one at the player's press. Everything else of this bound stands.
+- **Input is hostile, as everywhere:** a bank of at most 256 MiB, a recording of at most 60 s and 8 MiB, at most 100,000 entries a bank, and a limit on work. The bank, the head and the packets each get a fuzz target and invented files; the decoder runs under the sanitizers with ours.
+- **Where it runs** is Engine's to say. The reader's library, so that the game's own process needn't hold a decoder, is what I'd recommend.
+
+### 21.4 What the count has to tell (DataPiler's DP59)
+
+| What | Told as |
+|---|---|
+| Banks and recordings | How many, by the archive and by the bank's version |
+| The packing | How many recordings by each packing's number, rate and channels |
+| Whether 21.1 holds for the game | Of up to 200 recordings spread evenly: how many have a head that reads to its last bit with the 598 books, and packets that follow one another to the very end. Our own code, no decoder and no sound |
+| Lengths | How many under 3 s, 3 to 5, 5 to 15, 15 to 30, over 30 |
+| The way from a line | Of the talk sheet's rows: how many find an event, a recording, a file |
+| **Whether each character has enough** | For each of EldenNet's characters: the number of recordings of 5 to 15 s, as "none", "1 to 4", "5 or more" |
+
+*Later (2026-12-25):* allowed (DP59) and built: `sound_bank`, `recording` and `voice_count` in the devkit, `count_voices` in DataPiler 0.2.72, job `en-0111`. A
+recording counts as whole when its set-up is read to the last bit with book numbers below 598 and its packets follow one another to the very end. Whether the books' values are the right ones only the decoder's slice shows.
+
+*Answered (2026-12-25, `en-0111`, game 2.7.2.0, 4 s):*
+
+- **Banks:** 74, all of version 135 and all read, 57 in the game's own archive for sound and 17 in the additions'. 50,552 entries, 18,464 events and 11,577 sounds lead to **10,059 recordings**: 597 lie in a bank, 357 begin in one and go on in a file, and 9,105 are files. 234 aren't in
+  any place the reader knows.
+- **Packing:** Vorbis, every one. 9,427 have one channel at 48 kHz, 349 one at 44.1 kHz, 49 two.
+- **21.1 holds:** 200 of 200 recordings, spread evenly, have a set-up that reads to its last bit with the 598 books, and packets that go to the very end.
+- **Lengths:** 3,233 under 3 s, 4,048 of 3 to 5, 2,537 of 5 to 15, 7 longer.
+- **From a line:** 10,308 rows name a voice, 7,374 find an event and 7,347 (71 %) a recording that reads. LIKELY the others were never recorded.
+- **Whether each character has enough:** 45 of the 52 have five or more of 5 to 15 s, goldmask one to four. Azur, ensha, lusat, therolina, twin_maidens and vyke speak no row of the sheet in a script of their own, so for them there is none by this way.
+
+Numbers alone: no recording, no recording's number, no line. After it V5 is LIKELY two slices: the banks and the way, then the decoder. The second needs Engine's yes for two libraries more (`THIRD_PARTY.md`).
+
+### 21.5 Engine's answers (K878, K887, 2026-12-25)
+
+1. **libvorbis 1.3.7 and libogg 1.3.5: yes** (both BSD-3), pinned by SHA-256, with their licences in `THIRD_PARTY.md` and on the package's page, and the code books made from Xiph's own source as 21.1 has it.
+2. **Where it runs:** in the reader's child process, never in the game's.
+3. **What the child is asked:** a character and the seconds wanted. The answer is 16-bit sound of one channel and its rate, 6 to 10 s, from one recording or several of the same person with a short pause between, and the words said when the table of texts is English; "none" when there is none.
+   The order is the same each time: calm lines first if anything tells them, else those nearest to 8 s.
+4. **The bounds of 21.3 stand.** A copy that is kept, with a button to delete it, is Engine's and later.
+5. **Order:** the count, the banks and the way on invented banks, the decoder.
+
+## 22. The marks of the great fights at work (K853.6, 2026-12-25)
+
+`leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
+
+### 22.1 Which of them is worth having
+
+- **`began`: no.** A fight's begin is known from its health bars, and 42 of the 43 great foes of `foes.toml` have a bar. The one without has no mark either. So it stays a lead, and nothing reads it.
+- **`turned`: yes.** Nothing in EldenNet knows today that a fight has passed its middle, and it is the moment that a player remembers. 27 fights have the mark, 21 of them fights with a foe of `foes.toml`.
+
+### 22.2 What changes for the player
+
+1. **A moment for a line.** As the foe turns, one who fights beside the Tarnished may say something, as at `foe_healed` or `struck_hard`: a trigger more, `foe_turned`. The game's own foes often speak just then, so it waits for a scripted line to end, as all such lines do.
+2. **A fact for the rest of the fight:** "the fight has turned". Lines asked later know it, a foe's own too.
+3. **What is remembered of a lost fight.** Whether the Tarnished fell before the turn or after it. Four lines in `foes.toml` tell of the middle ("Midway he ...") and are shown only when the foe has fallen; with the mark, that sentence could stand there after a loss as well. Lore's to say.
+
+### 22.3 Where the numbers live, and what reads them
+
+- **In the flags' catalogue,** as entries of a group of their own, `turn.` and the name that its `boss.` entry has. So they go through the reader, the step watch and `verified` as every flag does, and Engine's code gets no number.
+- **The core** reads them where it reads the falls today (`Core::note_moves`) and tells Augur, whose fight on hand gets the mark. The end of a fight carries it to the store.
+- **Cost:** 27 numbers beside 275. To be measured with the reader's budget before it is merged.
+
+### 22.4 How it fails
+
+Quietly: without the mark everything is as today. It counts only when all of these hold:
+
+- it was seen to rise, in play, from clear to set, and not found set at a load;
+- a fight is on, its bar names this very foe or none that we know, and the foe's fall isn't set;
+- it is the first time in this fight.
+
+**While a mark isn't confirmed, a line says that the fight has turned, and never how.** What happens in the turn comes from Lore's words alone, once play has shown the mark. The log tells each rise by our own name and whether a fight was on, so
+the owner's ordinary play confirms them one after another, with no run made for it.
+
+**Asked of Engine:** whether `turned` alone is right, and when. The numbers and the tests can be mine; `foe_turned` is Engine's and Lore's.

@@ -20,12 +20,13 @@ this on a second build yet.
 | 4 | We | `lodestar diff <old layout> <draft>`: every place must be found. `lodestar carry <old layout> <draft> --build <key> --out <new layout>`: the new places, and all else from the old build as leads. Set `[task]`'s index from step 1 and the record's name by hand. `lint --gal` | The new build's layout, all leads | 1 h |
 | 5 | The owner, in game | The field rounds, as job files, which name fields by our labels and so run on any table: `p53-places`, `p54-names`, `p52-fight`, `p53-holds`, `p55-journey`, `p57-bag` | Each field seen to be what it is, or not | About 65 min over two or three days |
 | 6 | We | Each field confirmed or searched again, by the reviewed reports. The self-tests, then the recorded walk played again and compared with its golden file | The layout as it ships | Half a day |
-| 7 | We | If no code changed, a release of `gal/` alone; else a new `eldennet.dll` | The release | 1 h |
+| 7 | We | If no code changed, a release of `gal/` alone: `tools/release/build.py tables --release <tag> --engine <that release's own eldennet-engine> --out <zip>`, whose reader says whether it can talk on the new tables. Else a new `eldennet.dll` | The release | 1 h |
 
 - **The camera and the session have no job of their own.** Their fields are looked at in the round of step 5 that is
   nearest, and a job is written for them before this drill is run in earnest.
 - **What no longer checks is refused, one by one.** A build that lacks an optional place runs without what needs it;
   one that lacks a required place stays at its banner. Required: characters, session, task hub, save data, game state.
+  A player's `eldennet.log` then names each place that was not found, a `discovery_item` line each, by our label.
 - **`task_add` is marked required in `ids.toml` and is not counted here**: it belongs to the task service, which v1
   does not run.
 - **No function is in the table today**, so there is no digest to compare.

@@ -16,3 +16,13 @@ For `knowledge/lore/peoples/nobles.toml` (B4). Rests on the primer's `peoples.co
 
 - **Later (2026-12-22, library batch B27):** `hoslow`, the one house named, with a text from inside for its son. The
   facts, their audience and the reading are in `docs/authoring/lore/batch-27.md`.
+
+### pages: the nobles' pages (B99)
+- **Held to be so:**
+  - [W, the page on them] Servants of the nobles, who keep danger from their masters; plain and hooded; a thin sword
+    and a crossbow.
+- **Who would know it, and from when:** kind:noble, kind:soldier, kind:folk~rumour, kind:traveller~rumour; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** the flute that some of them play: seen, not told.
+- **Test questions:** who the hooded ones beside the nobles are.

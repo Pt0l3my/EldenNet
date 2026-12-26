@@ -367,6 +367,33 @@ class Folders(Base):
         self.assertEqual(titles(R2), added[::-1])
         self.assertEqual(R2.order, [j["id"] for j in jobs])
 
+    def test_a_read_begun_before_a_save_never_puts_a_removed_server_back(self):
+        """1.12.1: monitor's read of the servers, held up where it has read the settings, and a save meanwhile."""
+        f = self.fake()
+        self.start([(f, "writer")])
+        R, held, go = self.R, threading.Event(), threading.Event()
+        merge = R.fleet_merge
+
+        def slow(want, fleet, fhost):
+            if threading.current_thread().name == "early":
+                held.set()
+                go.wait(10)
+            return merge(want, fleet, fhost)
+        R.fleet_merge = slow
+        early = threading.Thread(target=R.sync_servers, name="early", daemon=True)
+        early.start()
+        self.assertTrue(held.wait(10))
+        with R.lock:
+            R.cfg = jr.settings_check(dict(R.cfg, servers=[]))
+        late = threading.Thread(target=R.sync_servers, daemon=True)
+        late.start()
+        time.sleep(0.2)
+        go.set()
+        for t in (early, late):
+            t.join(10)
+            self.assertFalse(t.is_alive())
+        self.assertEqual(list(R.srv), [])
+
     def test_item5_a_server_no_longer_set_waits_and_says_so(self):
         f = self.fake()
         self.start([(f, "writer")])

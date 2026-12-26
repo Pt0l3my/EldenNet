@@ -1,0 +1,763 @@
+# How the names of the game are said aloud: a draft for the voices (O260, K865.5), by Lore, 2026-12-25. Our own list,
+# written from what is known of the names and the words they come from. Nothing in it was taken from the game's files.
+#
+# `sure`: "source" where a published article gives the sound (the Welsh and the Irish word behind it); "likely" where
+# the spelling leaves little choice, or the name is an old one with one common reading; "listen" where two readings are
+# open, and only the game's own voices can tell. Where the game says a name in another way, the game is right, whatever
+# stands here. `say` is for people, `ipa` for a voice engine that reads it (British, without the r after a vowel).
+#
+# Names that any voice reads right are left out: Alexander, Edgar, Gideon, Kenneth, Patches, Torrent and the like. The
+# Engine session wants only those that a voice gets wrong, once one has said them (K871.5); this is what to check against.
+schema = 1
+
+# ---- People with a voice ----
+
+[[name]]
+name = "Ranni"
+say  = "RAN-ee"
+ipa  = "ˈræni"
+sure = "likely"
+
+[[name]]
+name = "Melina"
+say  = "muh-LEE-nuh"
+ipa  = "məˈliːnə"
+sure = "likely"
+
+[[name]]
+name = "Blaidd"
+say  = "BLYTHE, as in \"blithe\""
+ipa  = "blaɪð"
+sure = "source"
+
+[[name]]
+name = "Iji"
+say  = "EE-jee"
+ipa  = "ˈiːdʒi"
+sure = "likely"
+
+[[name]]
+name = "Seluvis"
+say  = "suh-LOO-viss"
+ipa  = "səˈluːvɪs"
+sure = "listen"
+
+[[name]]
+name = "Sellen"
+say  = "SELL-en"
+ipa  = "ˈsɛlən"
+sure = "likely"
+
+[[name]]
+name = "Varré"
+say  = "vah-RAY"
+ipa  = "vaˈreɪ"
+sure = "likely"
+
+[[name]]
+name = "Hewg"
+say  = "HYOOG"
+ipa  = "hjuːɡ"
+sure = "likely"
+
+[[name]]
+name = "Roderika"
+say  = "rod-uh-REE-kuh"
+ipa  = "ˌrɒdəˈriːkə"
+sure = "likely"
+
+[[name]]
+name = "Nepheli"
+say  = "NEFF-uh-lee"
+ipa  = "ˈnɛfəli"
+sure = "listen"
+
+[[name]]
+name = "Loux"
+say  = "LOO"
+ipa  = "luː"
+sure = "listen"
+
+[[name]]
+name = "Ofnir"
+say  = "OFF-neer"
+ipa  = "ˈɒfnɪə"
+sure = "likely"
+
+[[name]]
+name = "Fia"
+say  = "FEE-uh"
+ipa  = "ˈfiːə"
+sure = "likely"
+
+[[name]]
+name = "Rogier"
+say  = "ROH-zhee-ay"
+ipa  = "ˈroʊʒieɪ"
+sure = "listen"
+
+[[name]]
+name = "Diallos"
+say  = "dye-AL-oss"
+ipa  = "daɪˈæləs"
+sure = "listen"
+
+[[name]]
+name = "Hoslow"
+say  = "HOZ-loh"
+ipa  = "ˈhɒzloʊ"
+sure = "listen"
+
+[[name]]
+name = "Bernahl"
+say  = "BUR-nahl"
+ipa  = "ˈbɜːnɑːl"
+sure = "likely"
+
+[[name]]
+name = "Corhyn"
+say  = "KOR-in"
+ipa  = "ˈkɔːrɪn"
+sure = "likely"
+
+[[name]]
+name = "Enia"
+say  = "EN-ee-uh"
+ipa  = "ˈɛniə"
+sure = "listen"
+
+[[name]]
+name = "Gostoc"
+say  = "GOSS-tock"
+ipa  = "ˈɡɒstɒk"
+sure = "likely"
+
+[[name]]
+name = "Gowry"
+say  = "GOW-ree, \"gow\" as in \"now\""
+ipa  = "ˈɡaʊri"
+sure = "listen"
+
+[[name]]
+name = "Millicent"
+say  = "MILL-iss-ent"
+ipa  = "ˈmɪlɪsənt"
+sure = "likely"
+
+[[name]]
+name = "Gurranq"
+say  = "guh-RANK"
+ipa  = "ɡəˈræŋk"
+sure = "likely"
+
+[[name]]
+name = "Hyetta"
+say  = "hy-ET-uh"
+ipa  = "haɪˈɛtə"
+sure = "listen"
+
+[[name]]
+name = "Irina"
+say  = "ih-REE-nuh"
+ipa  = "ɪˈriːnə"
+sure = "likely"
+
+[[name]]
+name = "Jerren"
+say  = "JERR-en"
+ipa  = "ˈdʒɛrən"
+sure = "likely"
+
+[[name]]
+name = "Kalé"
+say  = "kah-LAY"
+ipa  = "kɑːˈleɪ"
+sure = "likely"
+
+[[name]]
+name = "Latenna"
+say  = "luh-TEN-uh"
+ipa  = "ləˈtɛnə"
+sure = "likely"
+
+[[name]]
+name = "Albus"
+say  = "AL-bus"
+ipa  = "ˈælbəs"
+sure = "likely"
+
+[[name]]
+name = "Miriel"
+say  = "MIRR-ee-el"
+ipa  = "ˈmɪriəl"
+sure = "likely"
+
+[[name]]
+name = "Pidia"
+say  = "PID-ee-uh"
+ipa  = "ˈpɪdiə"
+sure = "listen"
+
+[[name]]
+name = "Rya"
+say  = "RYE-uh"
+ipa  = "ˈraɪə"
+sure = "likely"
+
+[[name]]
+name = "Zorayas"
+say  = "zoh-RYE-us"
+ipa  = "zɔːˈraɪəs"
+sure = "listen"
+
+[[name]]
+name = "Shabriri"
+say  = "shuh-BREER-ee"
+ipa  = "ʃəˈbrɪəri"
+sure = "listen"
+
+[[name]]
+name = "Tanith"
+say  = "TAN-ith"
+ipa  = "ˈtænɪθ"
+sure = "likely"
+
+[[name]]
+name = "Thops"
+say  = "THOPS, \"th\" as in \"thin\""
+ipa  = "θɒps"
+sure = "likely"
+
+[[name]]
+name = "Yura"
+say  = "YOOR-uh"
+ipa  = "ˈjʊərə"
+sure = "likely"
+
+[[name]]
+name = "Eleonora"
+say  = "ell-ee-uh-NOR-uh"
+ipa  = "ˌɛliəˈnɔːrə"
+sure = "likely"
+
+[[name]]
+name = "Boc"
+say  = "BOCK"
+ipa  = "bɒk"
+sure = "likely"
+
+[[name]]
+name = "Haight"
+say  = "HATE"
+ipa  = "heɪt"
+sure = "listen"
+
+[[name]]
+name = "Bairn"
+say  = "BAIRN, as in Scots"
+ipa  = "bɛən"
+sure = "likely"
+
+[[name]]
+name = "Lanya"
+say  = "LAN-yuh"
+ipa  = "ˈlænjə"
+sure = "listen"
+
+[[name]]
+name = "Lobo"
+say  = "LOH-boh"
+ipa  = "ˈloʊboʊ"
+sure = "likely"
+
+# ---- The great and the dead ----
+
+[[name]]
+name = "Marika"
+say  = "MARR-ih-kuh"
+ipa  = "ˈmærɪkə"
+sure = "listen"
+
+[[name]]
+name = "Radagon"
+say  = "RAD-uh-gon"
+ipa  = "ˈrædəɡɒn"
+sure = "likely"
+
+[[name]]
+name = "Radahn"
+say  = "ruh-DAHN"
+ipa  = "rəˈdɑːn"
+sure = "likely"
+
+[[name]]
+name = "Rennala"
+say  = "ruh-NAH-luh"
+ipa  = "rəˈnɑːlə"
+sure = "listen"
+
+[[name]]
+name = "Renna"
+say  = "REN-uh"
+ipa  = "ˈrɛnə"
+sure = "likely"
+
+[[name]]
+name = "Rykard"
+say  = "RYE-kard"
+ipa  = "ˈraɪkɑːd"
+sure = "likely"
+
+[[name]]
+name = "Godrick"
+say  = "GOD-rick"
+ipa  = "ˈɡɒdrɪk"
+sure = "likely"
+
+[[name]]
+name = "Godfrey"
+say  = "GOD-free"
+ipa  = "ˈɡɒdfri"
+sure = "likely"
+
+[[name]]
+name = "Godwyn"
+say  = "GOD-win"
+ipa  = "ˈɡɒdwɪn"
+sure = "likely"
+
+[[name]]
+name = "Godefroy"
+say  = "GOD-uh-froy"
+ipa  = "ˈɡɒdəfrɔɪ"
+sure = "listen"
+
+[[name]]
+name = "Malenia"
+say  = "muh-LEE-nee-uh"
+ipa  = "məˈliːniə"
+sure = "listen"
+
+[[name]]
+name = "Miquella"
+say  = "MICK-ell-uh"
+ipa  = "ˈmɪkɛlə"
+sure = "listen"
+
+[[name]]
+name = "Morgott"
+say  = "MOR-got"
+ipa  = "ˈmɔːɡɒt"
+sure = "likely"
+
+[[name]]
+name = "Margit"
+say  = "MAR-git, hard g"
+ipa  = "ˈmɑːɡɪt"
+sure = "likely"
+
+[[name]]
+name = "Mohg"
+say  = "MOHG"
+ipa  = "moʊɡ"
+sure = "likely"
+
+[[name]]
+name = "Mohgwyn"
+say  = "MOHG-win"
+ipa  = "ˈmoʊɡwɪn"
+sure = "likely"
+
+[[name]]
+name = "Maliketh"
+say  = "MAL-ih-keth"
+ipa  = "ˈmælɪkɛθ"
+sure = "likely"
+
+[[name]]
+name = "Trina"
+say  = "TREE-nuh"
+ipa  = "ˈtriːnə"
+sure = "likely"
+
+[[name]]
+name = "Loretta"
+say  = "luh-RET-uh"
+ipa  = "ləˈrɛtə"
+sure = "likely"
+
+[[name]]
+name = "Darriwil"
+say  = "DARR-ih-will"
+ipa  = "ˈdærɪwɪl"
+sure = "likely"
+
+[[name]]
+name = "Placidusax"
+say  = "plass-ih-DOO-sax"
+ipa  = "ˌplæsɪˈduːsæks"
+sure = "listen"
+
+[[name]]
+name = "Lansseax"
+say  = "LAN-see-ax"
+ipa  = "ˈlænsiæks"
+sure = "listen"
+
+[[name]]
+name = "Fortissax"
+say  = "FOR-tiss-ax"
+ipa  = "ˈfɔːtɪsæks"
+sure = "listen"
+
+[[name]]
+name = "Agheel"
+say  = "uh-GEEL, hard g"
+ipa  = "əˈɡiːl"
+sure = "listen"
+
+[[name]]
+name = "Adula"
+say  = "uh-DOO-luh"
+ipa  = "əˈduːlə"
+sure = "listen"
+
+[[name]]
+name = "Astel"
+say  = "ASS-tel"
+ipa  = "ˈæstɛl"
+sure = "likely"
+
+[[name]]
+name = "Azur"
+say  = "AZH-er"
+ipa  = "ˈæʒə"
+sure = "listen"
+
+[[name]]
+name = "Lusat"
+say  = "LOO-sat"
+ipa  = "ˈluːsæt"
+sure = "likely"
+
+[[name]]
+name = "Greyoll"
+say  = "GRAY-ol"
+ipa  = "ˈɡreɪɒl"
+sure = "likely"
+
+[[name]]
+name = "Ekzykes"
+say  = "ek-ZYE-keez"
+ipa  = "ɛkˈzaɪkiːz"
+sure = "listen"
+
+[[name]]
+name = "Smarag"
+say  = "SMARR-ag"
+ipa  = "ˈsmæræɡ"
+sure = "likely"
+
+[[name]]
+name = "Borealis"
+say  = "bor-ee-AL-iss"
+ipa  = "ˌbɔːriˈælɪs"
+sure = "likely"
+
+[[name]]
+name = "Theodorix"
+say  = "thee-uh-DOR-icks"
+ipa  = "ˌθiːəˈdɔːrɪks"
+sure = "likely"
+
+[[name]]
+name = "Makar"
+say  = "MAH-kar"
+ipa  = "ˈmɑːkɑː"
+sure = "listen"
+
+[[name]]
+name = "Elemer"
+say  = "EL-uh-mer"
+ipa  = "ˈɛləmə"
+sure = "likely"
+
+[[name]]
+name = "Niall"
+say  = "NYE-ul"
+ipa  = "ˈnaɪəl"
+sure = "likely"
+
+[[name]]
+name = "Nerijus"
+say  = "NERR-ih-jus"
+ipa  = "ˈnɛrɪdʒəs"
+sure = "listen"
+
+[[name]]
+name = "Vyke"
+say  = "VIKE"
+ipa  = "vaɪk"
+sure = "likely"
+
+[[name]]
+name = "Okina"
+say  = "oh-KEE-nuh"
+ipa  = "oʊˈkiːnə"
+sure = "likely"
+
+[[name]]
+name = "Alecto"
+say  = "uh-LEK-toh"
+ipa  = "əˈlɛktoʊ"
+sure = "likely"
+
+[[name]]
+name = "Tricia"
+say  = "TRISH-uh"
+ipa  = "ˈtrɪʃə"
+sure = "likely"
+
+[[name]]
+name = "Miriam"
+say  = "MIRR-ee-um"
+ipa  = "ˈmɪriəm"
+sure = "likely"
+
+[[name]]
+name = "Eochaid"
+say  = "YOH-kay"
+ipa  = "ˈjoʊkeɪ"
+sure = "listen"
+
+# ---- Places ----
+
+[[name]]
+name = "Limgrave"
+say  = "LIM-grave"
+ipa  = "ˈlɪmɡreɪv"
+sure = "likely"
+
+[[name]]
+name = "Liurnia"
+say  = "lee-UR-nee-uh"
+ipa  = "liˈɜːniə"
+sure = "likely"
+
+[[name]]
+name = "Caelid"
+say  = "KAY-lid"
+ipa  = "ˈkeɪlɪd"
+sure = "likely"
+
+[[name]]
+name = "Altus"
+say  = "AL-tus"
+ipa  = "ˈæltəs"
+sure = "likely"
+
+[[name]]
+name = "Leyndell"
+say  = "LAYN-del"
+ipa  = "ˈleɪndɛl"
+sure = "likely"
+
+[[name]]
+name = "Gelmir"
+say  = "GEL-meer, hard g"
+ipa  = "ˈɡɛlmɪə"
+sure = "listen"
+
+[[name]]
+name = "Raya Lucaria"
+say  = "RYE-uh loo-KAR-ee-uh"
+ipa  = "ˈraɪə luːˈkɑːriə"
+sure = "listen"
+
+[[name]]
+name = "Caria"
+say  = "KAR-ee-uh"
+ipa  = "ˈkɑːriə"
+sure = "listen"
+
+[[name]]
+name = "Carian"
+say  = "KAR-ee-un"
+ipa  = "ˈkɑːriən"
+sure = "listen"
+
+[[name]]
+name = "Siofra"
+say  = "SHEE-fruh"
+ipa  = "ˈʃiːfrə"
+sure = "source"
+
+[[name]]
+name = "Ainsel"
+say  = "AYN-sel"
+ipa  = "ˈeɪnsəl"
+sure = "listen"
+
+[[name]]
+name = "Nokron"
+say  = "NOCK-ron"
+ipa  = "ˈnɒkrɒn"
+sure = "likely"
+
+[[name]]
+name = "Nokstella"
+say  = "nock-STEL-uh"
+ipa  = "nɒkˈstɛlə"
+sure = "likely"
+
+[[name]]
+name = "Stormveil"
+say  = "STORM-vale"
+ipa  = "ˈstɔːmveɪl"
+sure = "likely"
+
+[[name]]
+name = "Elleh"
+say  = "ELL-eh"
+ipa  = "ˈɛlə"
+sure = "listen"
+
+[[name]]
+name = "Irith"
+say  = "EYE-rith"
+ipa  = "ˈaɪrɪθ"
+sure = "listen"
+
+[[name]]
+name = "Jarburg"
+say  = "JAR-burg"
+ipa  = "ˈdʒɑːbɜːɡ"
+sure = "likely"
+
+[[name]]
+name = "Sellia"
+say  = "SELL-ee-uh"
+ipa  = "ˈsɛliə"
+sure = "likely"
+
+[[name]]
+name = "Faroth"
+say  = "FARR-oth"
+ipa  = "ˈfærɒθ"
+sure = "likely"
+
+[[name]]
+name = "Dectus"
+say  = "DEK-tus"
+ipa  = "ˈdɛktəs"
+sure = "likely"
+
+[[name]]
+name = "Rold"
+say  = "ROHLD"
+ipa  = "roʊld"
+sure = "likely"
+
+[[name]]
+name = "Zamor"
+say  = "zuh-MOR"
+ipa  = "zəˈmɔː"
+sure = "listen"
+
+[[name]]
+name = "Farum Azula"
+say  = "FARR-um az-YOO-luh"
+ipa  = "ˈfærəm æˈzjuːlə"
+sure = "listen"
+
+[[name]]
+name = "Haligtree"
+say  = "HAL-ig-tree"
+ipa  = "ˈhælɪɡtriː"
+sure = "likely"
+
+[[name]]
+name = "Elphael"
+say  = "ELL-fay-el"
+ipa  = "ˈɛlfeɪəl"
+sure = "listen"
+
+[[name]]
+name = "Ordina"
+say  = "or-DEE-nuh"
+ipa  = "ɔːˈdiːnə"
+sure = "likely"
+
+[[name]]
+name = "Morne"
+say  = "MORN"
+ipa  = "mɔːn"
+sure = "likely"
+
+[[name]]
+name = "Dominula"
+say  = "doh-MIN-yoo-luh"
+ipa  = "dəˈmɪnjʊlə"
+sure = "listen"
+
+# ---- Peoples and things ----
+
+[[name]]
+name = "Erdtree"
+say  = "URD-tree"
+ipa  = "ˈɜːdtriː"
+sure = "likely"
+
+[[name]]
+name = "Elden"
+say  = "EL-den"
+ipa  = "ˈɛldən"
+sure = "likely"
+
+[[name]]
+name = "Numen"
+say  = "NOO-men"
+ipa  = "ˈnuːmən"
+sure = "listen"
+
+[[name]]
+name = "Albinauric"
+say  = "al-bih-NAW-rick"
+ipa  = "ˌælbɪˈnɔːrɪk"
+sure = "likely"
+
+[[name]]
+name = "Misbegotten"
+say  = "miss-bih-GOT-en"
+ipa  = "ˌmɪsbɪˈɡɒtən"
+sure = "likely"
+
+[[name]]
+name = "Evergaol"
+say  = "EV-er-jail"
+ipa  = "ˈɛvədʒeɪl"
+sure = "likely"
+
+[[name]]
+name = "Waygate"
+say  = "WAY-gate"
+ipa  = "ˈweɪɡeɪt"
+sure = "likely"
+
+[[name]]
+name = "Demigod"
+say  = "DEM-ee-god"
+ipa  = "ˈdɛmiɡɒd"
+sure = "likely"
+
+[[name]]
+name = "Recusant"
+say  = "REK-yoo-zant"
+ipa  = "ˈrɛkjʊzənt"
+sure = "likely"
+
+[[name]]
+name = "Aeonia"
+say  = "ee-OH-nee-uh"
+ipa  = "iːˈoʊniə"
+sure = "likely"

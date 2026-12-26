@@ -607,6 +607,11 @@ converses; one of a voiceless kind never speaks; one of a speaking kind keeps it
 
 **Recorded in.** CLAUDE.md, Owner decisions ("No me3"); applied by the design from the start (DESIGN, header).
 
+*Note (2026-12-26).* EldenNet's launcher recognises it, by the owner's word (O271's later note: "Modengine2 or
+Modengine3"): a profile file near a copy of the game, or Windows' own record of a program for such files. It reads
+names of files, opens nothing of it, and shows the name on the copy's card. The ruling above stands as it is. Whether
+the launcher may start the game through it is O273.
+
 **See also.** O5 (own launcher; me3-native documented for ERSC users).
 
 ## O48
@@ -1312,6 +1317,16 @@ for looking at your own copy, and using them to pass the game's assets on, as im
 we condemn.
 
 **Owner's words.** "Also asset viewers".
+
+*Note (2026-12-26).* **The viewer for the game's models is built too**, the last of the viewers (S7.12.k, proposal 0013
+§19): characters alone, off game, in the Developer views, drawn in clay in one pose, whole or by piece; nothing is kept
+and nothing offered to save. The Quarry session had left it until the owner says yes. **Owner's words** (relayed by the
+Quarry session, its QY209): "go for it".
+
+*Note (2026-12-26, later).* **The models get the game's own colours next**, in place of the clay. The reader finds a
+piece's material and its pictures in the game's own files, draws as it does today and hands over the drawn tiles alone,
+so nothing new leaves it, and the bounds above stand: never exported, nothing kept. A count comes first, through
+DataPiler (its DP64, counts alone). **Owner's words** (relayed by the Quarry session, its QY211): "Add colours".
 
 ## O79
 
@@ -3784,6 +3799,10 @@ will need to make more adjustments in future anyway." The Recall line is built a
 again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
 prompt's design and structure are reviewed then.
 
+*Note, 2026-12-25.* The owner's reading of the prompts asked for the line shorter, or gone. Measured on their two models
+(WHY§1870): gone, both agree to what never happened; in few words ("the few words above that answer this", or
+"nothing") it holds as well as before, and the first word comes 0.13 to 0.16 s sooner. The short line ships.
+
 ## O182
 
 **The twenty-fifth read round: the menus' bits, the mount, the camera, a spirit and an NPC invader** · *2026-12-04 ·
@@ -6085,6 +6104,16 @@ is (O217, O249).
 
 **Follows from.** O97, O218, O253; NPC §5.1, §5.2.
 
+**Later (2026-12-25), after the owner's play of 0.1.0-play.7.** "The chatbox is still tied to proximity of a target. can you
+take a look at how target selector for JEV decision model is handled by SN please?" That package did not have it yet. As
+built since (WHY§1848): the key opens the box with no name in it. After Enter the target selector is given the line, whom
+the Tarnished looks at, whom they last spoke with and everybody within 16 m, and picks by SkyrimNet's signs in SkyrimNet's
+order. A line that nobody can hear stays in the box, with a word why, and calls no model.
+
+**Later (2026-12-26, WHY§1945).** The owner asked why the one person near answered though nobody was looked at. Where only one
+can hear the line, it is theirs without a call. The log now names whom each line reached and by what sign, and the test of
+prealpha.12 has a step with two people.
+
 ## O256
 
 **The game's own lines, in order and in the person's own words** · *2026-12-25 · Decided by the owner; how the game itself
@@ -6110,6 +6139,21 @@ a log, a report or a message (WHY§1571). R2 of DESIGN §2.6 holds for the first
 
 **Follows from.** O31, O32, O41, O51, O195, O212.
 
+**Later (2026-12-25), the owner on the game's own display.** "for the feature that replaces default NPC spoken lines and
+let's the NPC tell them in their own words. can you make that a toggle option, and also add that when turned on also have
+another toggle option to hide the UI and the subtitles that appear at the bottom of screen. (automatically on when the main
+feature is turned on)."
+
+So two switches: the feature, off at first; and under it "Hide the game's own subtitles for these lines", which is on as
+soon as the feature is, can be turned off by itself, and does nothing while the feature is off. It hides the line's text
+and its ground for people EldenNet speaks for, while they talk, and nothing else: the choices in a talk (to buy, to
+leave) stay, and so does every other subtitle of the game's. How it is done is open, and comes to the owner before it is
+built, for each way is the first thing EldenNet would change in the running game: (a) the text is held back on its way
+to the screen, by a hook of EldenNet's own (O65), so that nothing reaches a save (recommended, if a spike shows that it
+holds); (b) the game's own subtitle option is turned off for the talk and on again after it, which a save made meanwhile
+would keep; (c) the player turns that option off by hand, which hides every subtitle there is. The recorded voice goes on
+speaking the game's words under any of them; whether it can be silenced for these lines is part of the same spike.
+
 ## O257
 
 **Floating Text: what is said, above the head of who says it** · *2026-12-25 · Decided by the owner*
@@ -6128,6 +6172,23 @@ screen, too far off or has no body, the text stands at the foot of the screen as
 
 **Follows from.** NPC §10.3.
 
+**Later (2026-12-25), after the owner's play of 0.1.0-play.7.** "the floating subtitles appear faded and choppy, when the NPC
+moves or I move around or moving the camera"; "floating subtitle doesn't seem to be working for everybody". That package had
+the labels of before alone. As built since (NPC §10.3, WHY§1900 to §1903): replies and the "…" before them stand over the
+head too, the place is taken anew in every frame shown, and nothing fades with distance within 20 m. No line of sight yet
+(S13.2.v).
+
+**Later (2026-12-25), after the owner's play of 0.1.0-prealpha.11** (told to Grace, with a picture of somebody who sits by a
+fire): "this needs fixing"; "the name for this sitting NPC is very high up, which makes me think that the floating
+subtitles are only told to be at certain height, and they don't actually hook to the center of the speaker's head to adjust
+height as they move, sit or jump." They are right: the height is a standing person's over the feet. The words are to stand
+over the head itself, read in every frame. Where a head is in the game is being looked for (Lodestar); until it is found,
+whoever is known to sit gets their words lower.
+They asked how the Skyrim mod they know settles it: "can we at least harvest some of that logic?" Its way, which Grace read
+in its author's source (GPL-3.0, so nothing of it is copied): the head's bone as the game has just posed it, taken anew in
+each frame without easing; a fixed gap over it that grows with the body's height; feet and height only where a body has no
+head. Ours goes the same way.
+
 ## O258
 
 **All logs of a session in one download** · *2026-12-25 · Decided by the owner*
@@ -6144,3 +6205,421 @@ holds a key. On this PC only, as every file the pages hand out. GraceUI's server
 and EldenNet to write the archive.
 
 **Follows from.** O183, O240; GraceUI's D263.
+
+**Later (2026-12-25), as built** (PAGES §4.6.7, WHY§1904). Two steps: Pack all logs writes the archive beside the logs and
+opens their folder, and from GraceUI 0.2.171 on the browser saves it as a download, with nothing written on the PC.
+
+## O259
+
+**The date and the time on every row of every log** · *2026-12-25 · Decided by the owner*
+
+**Question.** The rows of eldennet.log and launcher.log gave the seconds since the start, and no clock.
+
+**Decision.** Every row of every log opens with the date and the time of day on the player's PC, to the thousandth of a
+second: `[2026-12-25 01:29:10.685]`. The seconds since the start stay behind it, for the tools that reckon with them.
+
+**Owner's words.** "also make sure you include timestamps in every log for every rows."; "looks liek neither the main one
+(eldennet.log) and neither the one for launcher has any timestamps" (2026-12-25)
+
+**What it changes.** eldennet.log, launcher.log, dashboard.log and dashboard-program.log, a row of several lines on each of
+them; requests.log and replies.log had it at the head of each entry. graceui.log gives the time alone, and the date from
+GraceUI 0.2.171. The bug report leaves the clock out, as before.
+
+**Follows from.** O183, O240.
+
+## O260
+
+**When do the characters get voices?** · *2026-12-25 · Decided by the owner*
+
+**Question.** O8 has text-to-speech in v1.5, after v1.0. The owner has asked when it comes, and has shown how SkyrimNet
+does it.
+
+**Options.**
+- (a) **Now, as a try-out (recommended).** Off by default, in the packages the owner plays, and v1.0 doesn't wait for it.
+  First through a speech server of the player's own, by the call most of them answer (`/v1/audio/speech`), with that
+  server's own voices; then the game's recordings of a person, read from the player's own copy, as samples (O62).
+- (b) After v1.0, as O8 has it.
+
+**Decision.** (a). A try-out, off by default, in the packages the owner plays; v1.0 doesn't wait for it.
+
+**Owner's words.** "Start voices now" (2026-12-25)
+
+**What stays whichever is chosen.** The voice samples come from the player's own install, are made ready on their PC and are
+never shipped (O62). A person or a great foe the game never voices stays text (O217, O249). The text never waits long for
+the sound. Speech is made outside the game, and played by a sound output of our own, never through the game's.
+
+**To ask once it runs.** Whether samples may go to a server on another PC of the player's own network, after one explicit
+yes; whether chosen samples are kept in a private store with a delete button.
+
+**Follows from.** O8, O62, O84, O217, O249; [the study](research/skyrimnet/09-voices.md).
+
+- Later (2026-12-25, the owner's first evening with voices): address, recording and try were right, and nobody spoke,
+  for the switch "Spoken voices" had been overlooked. So the address is the switch: with a speech server given, voices
+  are on; without one nothing is sent. The setting stays, to have silence. The page says so beside the try, and the
+  log gives a reason with each answer that is not asked for aloud.
+- Later (2026-12-25): both questions of "To ask once it runs" are answered by O270: the player picks the samples, and
+  those in use are kept.
+
+## O261
+
+**The one spoken to turns to the Tarnished and pays attention** · *2026-12-25 · Decided by the owner; the way comes back to
+them after a spike*
+
+**Question.** A person goes on staring ahead, or about their idling, while the chat with them is open.
+
+**Decision.** They turn to the Tarnished and are attentive for as long as the talk lasts, and then go back to what they did.
+
+**Owner's words.** "when talking to somebody it should make them turn to player and make them alert." (2026-12-25)
+
+**What it changes.** It is the first act EldenNet makes in the running game: O41's "no actions in v1" gives way for this one
+act and no other, and so does R2 of DESIGN §2.6. Nothing of it reaches a save.
+
+**The ways a spike tries, in this order.** (a) The game's own look-at of its talks, set for the person spoken to
+(recommended: the game's own movement, and it lets go by itself); (b) the heading a standing person wants, written while the
+talk is open; (c) neither, if both fight with what the game does. Whichever holds is shown to the owner with its risks before
+a package carries it, behind a setting of its own.
+
+**Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
+is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
+never one the game is moving.
+
+**Follows from.** O41, O65, R2.
+
+## O262
+
+**Fight lines one at a time, as things happen** · *2026-12-25 · Decided by the owner*
+
+**Question.** What fighters say was written ahead in batches, up to sixty calls a session, so that a line would be there at
+once. In the owner's session the batches came with nobody fighting near (WHY§1847).
+
+**Decision.** One line at a time, for one fighter, when something happens in a fight near the Tarnished, and never in bursts.
+
+**Owner's words.** "I also noticed massive outbursts of combat dialogue in batches, but I couldn't tell where they were
+coming from. I wasn't in combat, and nobody near me or in my sight was fighting. also the combat dialogue has many short
+lines in huge burst without any cooldown. those should be limited to a line or two per NPC, every few seconds at least."
+(2026-12-25)
+
+**What it changes.** The Combat model is asked for one short line, one call at a time. A line that takes longer than a second
+and a half gives way to one of EldenNet's written ones. The pauses between lines stay as set on Behaviour › Pacing: six a
+minute in a fight at first. Nothing is written ahead unless the player presses the button for it. "New lines in a fight" on
+AI › Models and servers turns the calls off.
+
+**Follows from.** O31 to O42; DESIGN §9.3; NPC §9.5.
+
+## O263
+
+**Every test build has a version of its own, and every log says it** · *2026-12-25 · Decided by the owner*
+
+**Question.** The test packages were numbered 0.1.0-play.1 to play.7 on one page, and no log said which one had written it.
+
+**Decision.** Test builds are pre-alphas, `0.1.0-prealpha.8` the first of them (the count goes on), and the version stands
+in every log.
+
+**Owner's words.** "can start adding version for these pre-alpha tests and you also make sure that the version is reflected
+in logs." (2026-12-25)
+
+**What it changes.** The version is in the first line of eldennet.log, launcher.log, dashboard.log and
+dashboard-program.log, and again after a file has started anew; in every entry of requests.log and replies.log; in a line of
+graceui.log, under EldenNet's name; on System › Status, Docs › About and in the bug report; and in the names of the
+package and of the logs' archive.
+
+**Follows from.** O183, O240, O258, O259.
+
+## O264
+
+**The words of the game's own lines go to the dialogue model** · *2026-12-25 · Decided by the owner*
+
+**Question.** For a person to tell the game's own lines in their own words (O256), the text of the next lines has to stand
+in the prompt. With a model in the cloud it leaves the player's PC, each time one of them has something to tell. May it?
+
+**Options.** (a) Yes, and the switch says so in plain words; the text is read at run time, is in none of our files or logs,
+and is left out of the log download (recommended). (b) Only with a model on the player's own network. (c) No: then the
+feature can't be built, for a model can't retell what it isn't given.
+
+**Decision.** (a), with the feature's own switch, off by default.
+
+**Owner's words.** "EldenNet will take over and add NPC original lines in their dialogue prompt"; "This feature will be
+disabled by default." (2026-12-25; the whole of it is in O267)
+
+**Recommendation.** (a). The switch is off at first, and the player who turns it on has read what it does. It is one
+passage of at most 400 bytes at a time, from the player's own game.
+
+**What it changes.** Proposal [0017](proposals/0017-the-games-own-lines.md) §2 and §6. Quarry's counts on the owner's files,
+which come first, are a question of their own.
+
+**Follows from.** O256, O195, O212, O258; WHY§1571.
+
+## O265
+
+**A panel over the game that says what to test, with ticks and pictures** · *2026-12-25 · Decided by the owner*
+
+**Question.** The steps of a test build came as a sheet beside the package, read on a second screen or before the game.
+
+**Decision.** A panel over the game shows the step to do now, with a tick for each one done and a way to take a picture.
+
+**Owner's words.** "could you also add an in-game UI stating what to do with checks and screenshot featrure? ask lorestar
+agent about this." (2026-12-25)
+
+**What it changes.** The panel is the one the reader's rounds have (built by the Lodestar session, at the owner's wish of
+2026-11-22): a window of the launcher's own over the game, which never takes the keyboard. Test builds carry their steps
+as a file: title, where, what to do, what should happen, minutes. Each answer (as expected, something was wrong, skipped)
+is written at once with its time, and a note may go with it. A picture is taken when its key is pressed or a step is
+confirmed, never otherwise; it stays on the player's PC, and goes into **Pack all logs**, which says how many it holds.
+Releases for players carry no steps, so no panel.
+
+**Follows from.** O183, O221, O258, O259.
+
+## O266
+
+**A player writes that they want to end their life: does EldenNet itself say something?** · *2026-12-25 · Decided by the
+owner: no*
+
+**Question.** A player can type anything into the chat box, their own trouble too. The characters answer such a line
+kindly now, in their own voice, and send the player to someone who can sit with them (WHY§1872). They are characters all
+the same. Should EldenNet say something as well, outside the story?
+
+**Options.** (a) Yes: one quiet notice of EldenNet's own, once a session, which says that it isn't part of the game, asks
+them to talk to someone now, and names a page that lists the free help lines of every country (recommended). (b) No: the
+character's kind answer is enough. (c) The notice, with a switch to turn it off.
+
+**Decision.** (b). EldenNet shows no notice. The model understands such a line and decides what to make of it. What stands
+in the prompt since WHY§1872 stays: it tells the character how such a line may be meant, and leaves the answer to them.
+
+**Owner's words.** "The LLM should be able to understand what that means, what would free help lines add? the LLM should
+decide what to make of it." (2026-12-25)
+
+**Recommendation, as it was asked.** (a). It costs a player who meant the fight behind them one small notice an evening,
+and may matter a great deal to the one who didn't. Nothing of it is logged, counted or sent.
+
+**What it changes.** A line that the check `speaks_of_own_harm` knows brings the notice; a page to name is read and
+checked first. The check is English, so the notice is too, until EldenNet speaks other languages.
+
+**Follows from.** O107, S15.3.a.
+
+## O267
+
+**The game's own talk, taken over: the same lines in the person's own words and voice** · *2026-12-25 · Decided by the
+owner; the way it is hidden and silenced comes back to them after its spike*
+
+**Question.** O256 has the game's lines told in the chat box, while the game's own talk goes on beside it. What does the
+switch do when the player uses the game's own talk key?
+
+**Decision.** With it on, EldenNet takes the game's talks over. The player talks to somebody with the game's own key. The
+game's line, its subtitle, the subtitle's place on the screen and its recorded voice are not seen or heard; the person says
+the same line in their own words, on EldenNet's subtitles and with EldenNet's voice. They may add to it, but what the line
+is about and what it wants must be there. The choices in a talk are left alone: they appear, and the player chooses there.
+Off by default.
+
+**Owner's words.** "This feature is about turning on/off if EldenNet processes original NPC lines or not. what that
+means that instead of the player going to NPCs, using E button to speak with them to have NPCs speak and show their
+subtitles. EldenNet will take over and add NPC original lines in their dialogue prompt: "You are supposed to say this:
+<original line>" you can say this in your own words. when this happens both subtitles and voice will be taken over and
+processed by EldenNet. The original lines will be hidden (along with its UI element) and the original voice will be also
+disabled and done by EldenNet's TTS." "basically EldenNet will take over normal dialogue, and in these cases the NPCs
+will tell the very same lines in their own words. the LLM will be aware of the original lines and told to progress that.
+additions are welcome but the core subject and intent of the original line must be done in response." "as for UI, the
+dialogue choices must be left alone, so when the player needs to make a choice during this dialogue that should not be
+disabled and should be allowed to appear for the player to select." "This feature will be disabled by default."
+(2026-12-25)
+
+**What it changes.** The game's talk itself runs on, hidden, and does its own bookkeeping, so a quest moves on as it
+always did: O256's second step needs no key pressed and no flag written by EldenNet. To hide a line and silence it is a
+change in the running game, after O261 the second one, and R2 of DESIGN §2.6 gives way for it once its spike has passed.
+No line is held back before the person's own version is ready (proposal
+[0018](proposals/0018-the-games-talk-taken-over.md) §3).
+
+**Still to bring to the owner.** The first package that hides or silences anything, before it is sent; and what to do if a
+line's text can be hidden and its voice can't be silenced.
+
+**Follows from.** O256, O260, O261, O264, O65.
+
+## O268
+
+**The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*
+
+**Question.** Everything EldenNet has done so far only reads the game. Turning to the player (O261) and the game's talk
+taken over (O267) each need a small change in the running game. May a test package try them, for moments, on a character
+made for tests?
+
+**What would be tried.** Three things, each on its own job, none longer than two minutes a step:
+
+1. *A look.* One standing person who doesn't look at the Tarnished by themselves is made to look at them for ten seconds,
+   then left alone. The game asks for this same thing itself, many times a second, in its own talks.
+2. *A line without its text and its voice.* One person who repeats a talk already heard: once as it is, once with the
+   subtitle and the voice of its lines gone, once as it is again. No choice and no quest is touched.
+3. *Before that: does a save keep it?* A save holds a copy of the game's own lists, the one with the lines among them.
+   The test compares that copy before and after a change, on the owner's PC, and says "the same" or "not the same" and
+   nothing else. If it isn't the same, the second try doesn't happen in that way.
+
+**How it is kept safe.** Offline and alone, as always. Only the test build can write, only the places on a closed list,
+and only over the value expected there. Everything goes back at the end, at a loading screen, at a danger and at one key;
+nothing is written to the game's files. The launcher copies the saves before the start. What isn't known: whether the game
+notices a changed list while it runs, for we have never changed one; the worst expected is a crash of the game, after
+which nothing of the change is left.
+
+**Options.** (a) Yes to all three, in that order. (b) The look alone for now. (c) No: the game stays read-only, and
+neither O261 nor the hidden lines of O267 can be built; the lines in a person's own words then stand beside the game's.
+
+**Recommendation.** (a). The paper is
+[2026-12-25-first-writes.md](ops/spikes/2026-12-25-first-writes.md); the reading rounds for the look are done (round 52).
+
+**Decision.** (a), all three, the save's compare before the lines. It covers these three and nothing beside them.
+
+**Owner's words.** To "May a test package make these three temporary changes?": "yes" (2026-12-25)
+
+**Follows from.** O41, O65, O261, O264, O267.
+- Later (2026-12-25, round 52 and Quarry's count of the talk scripts): what the look promises is the head alone. In the
+  game's own talks a standing person's head follows the player to about 60 degrees on each side; the body turned once in
+  six talks, inside an animation of that person's own, and none of the 365 talk scripts orders a turn to the player. A
+  turned body would be EldenNet's to add, and is a question of its own once the look works.
+- Later (2026-12-25, a correction to the line above, Lodestar 364): 18 of the 365 talk scripts do order a body to turn
+  to somebody, 28 times in all, and whether the player is among those is being read. For the others a turned body would
+  be EldenNet's to add. The question stays as it is: the look promises the head alone.
+- Later (2026-12-25, Quarry's reading of those 18): they always turn to the player, around the menus of a talk (a shop, a
+  forge). One person beyond them turns by an animation of their own. Nobody else has a turn of the whole body.
+- Later (2026-12-25, decided): Lodestar builds the package, with a sheet that says before each step what it changes.
+
+## O269
+
+**EldenNet lives in the game's own folder, with one program beside the game** · *2026-12-25 · Decided by the owner*
+
+**Question.** Where does EldenNet go on the player's PC? Until now: unpacked anywhere, GraceUI in the game's folder, and
+settings, memories and logs in the Windows user's AppData.
+
+**Decision.** `Game\EldenNet` and `Game\GraceUI`, and one program in `Game` that starts the game with all of it. No other
+file anywhere: settings, memories, logs and recordings go to `Game\EldenNet\user`. The plan is proposal
+[0019](proposals/0019-one-place-in-the-games-folder.md).
+
+**Owner's words.** "can we make eldenNet to install inside the Elden Ring "Game" directory from now on? Game/EldenNet
+Game/GraceUI I don't want files outside of those folders except for 1 executable that launches EldenNet (and every other
+elements such as GraceUI and other plugins) with the game. so plan the structure that way." (2026-12-25)
+
+**What it changes.** ARCH §4 (the launcher, its place and its installing of GraceUI), DESIGN §11.4 (the table of folders),
+the guides, and each place that says `%APPDATA%\EldenNet`. The files a player has there now are moved at the first start,
+after asking. The game's own saves stay where the game keeps them.
+
+**Follows from.** O5, O66, O71, O76.
+
+- Later (2026-12-25, the owner, the same evening): **the player's own files go back to `%APPDATA%\EldenNet`**, all of
+  them, logs included; `Game` holds the program alone. First the logs were to have a folder of their own: "can you also
+  make eldennet collect its logs inside game/Eldennet/logs". Then: "actually maybe it was better to have logs in
+  user\logs, since people may uninstall/delete their Elden Ring, and that would mean a loss of EldenNet's database", and
+  "let's have it in ...\AppData\Roaming\EldenNet. we can go back to that". So nothing is moved at the first start,
+  and no version with the files in `Game` ever left this repository. The rest stands: `EldenNet.exe`, `EldenNet\`
+  and `GraceUI\` in `Game`, and nothing else of ours beside the game (proposal 0019 §6).
+
+## O270
+
+**A tab with every character's recordings, to choose their voice from** · *2026-12-25 · Decided by the owner*
+
+**Question.** Where does a character's voice come from, and who chooses the recording that the speech server imitates?
+V5 (O260) had EldenNet choose alone, out of sight, and keep nothing.
+
+**Decision.** Voice gets a tab, Voice samples. EldenNet reads the player's own game for everybody who has spoken
+lines, matches them by id and name, and lists each one's recordings with their words and their length. It chooses one
+by itself, longer than 3 seconds and shorter than 10; the one in use is marked, and the player can choose another.
+
+**Owner's words.** "can eldennet extract voice sample from NPCs? I would like to have Voice Samples tab added to Voice
+main tab and there it eldenNet would store every extracted voice samples per NPC (yes it would know it be NPC ID). it
+should be able to check game files and find the database for every NPCs (for spoken lines) and match them by NPC ID
+and Name, then list them and show which sample is selected and used a voice sample for TTS (when TTS asks for it),
+user can select different one. each voice sample is shown with spoken text and audio length. eldennet selects one from
+the list automatically that is under 10 sec but longer than 3 sec." (2026-12-25)
+
+**What it changes.** The bound "in memory only" of proposal 0013 §21.3 gives way for the samples in use: they are kept
+in `Game\EldenNet\user\voices`, and a button deletes them. All seven thousand recordings are listed and not copied,
+for they would fill some gigabytes; one is taken out when it is used or heard. The rest of the bounds stand: nothing
+of a recording, its words included, in a log, a report or the pack of logs; nothing shipped (O62); nothing sent but to
+the player's own speech server on this PC or in their home network, and the address they give is the yes to that;
+decoding in a process of its own, never in the game's.
+
+**Settled by the Engine, to be changed at a word.** A recording of the player's own, put into the folder, goes before
+one from the game. The words of lines not heard yet tell the story ahead of play, so a person's lines open only when
+the player opens that person. A person or a great foe the game never voices has no entry (O217, O249).
+
+**Follows from.** O62, O217, O249, O260; proposal [0013](proposals/0013-devkit-reader.md) §21.
+
+- Later (2026-12-25, with O269's Later line): the samples in use lie in `%APPDATA%\EldenNet\voices`, with the player's
+  other files. The switch **Voices from your game** takes the place of a button that deletes them: turned off, it
+  removes them, and on again they are taken out anew.
+- Later (2026-12-26, WHY§1941): the tab also lists those EldenNet speaks for whom the game never voices, in a group of
+  their own, "No recording in your game", with what to do about it: a file of the player's own. Else nobody could tell
+  why one stays silent. Where two share a number of the game's, both get its lines, EldenNet chooses for each, and the
+  page says that it isn't sure all of these are theirs, never with whom they share it. A reader that fails is no "none":
+  it is asked again, and nothing of the failure is kept.
+
+## O271
+
+**A launcher with a window: every copy of the game, one to pick, and Launch** · *2026-12-26 · Decided by the owner*
+
+**Question.** A PC may hold more than one copy of the game, and one of them may be started by a mod loader with other
+mods. `EldenNet.exe` started the copy it lies beside, alone and without a window (O269). How does a player choose?
+
+**Decision.** The launcher gets a window. It finds the copies of Elden Ring on the PC, the player sets which one to
+run and presses Launch, and it is to look neat. The plan is proposal [0020](proposals/0020-the-launchers-window.md).
+
+**Owner's words.** "perhaps eldenNet requires a proper launcher that detect Elden Ring installs and allows the user to
+set which elden ring he wants to run and then press launch. make it look neat." (2026-12-26)
+
+**Settled by the Engine, to be changed at a word.** A copy with a mod loader is started by the player's own start
+file, and EldenNet joins the game that comes up; nobody's configuration is edited. A copy without EldenNet gets it at
+Launch. A tick skips the window from the next start on, since O232 weighed one more click before every game and the
+owner took the way without it. The whole PC is searched only when asked.
+
+**What it changes.** O269's one program stays, and it may now start another copy than the one it lies in. E15 goes,
+and with it 0019's step 5: the launcher keeps its way of putting GraceUI into a game's folder and uses it for EldenNet
+too. ARCH §4, DESIGN §11.4 and the guide on installing follow with the build.
+
+**Follows from.** O5, O71, O230, O232, O269; WHY§1951.
+
+*Note (2026-12-26).* The owner started EldenNet in the copy with other mods, whose `eldenring.exe` Windows starts only as
+administrator (error 740), and said: "that shouldn't be a thing, users should be allowed to launch eldennet without
+having to set admin rights for the executable." So the launcher starts such a copy with the player's ordinary rights. If
+Windows refuses that too, it offers to take the player's own tick off, and only where something else asks for those
+rights does it offer to start as administrator (E16; WHY§1957).
+
+*Note (2026-12-26, later).* **EldenNet is a program of its own, with its place outside the game**, and its window puts it
+into each copy the player picks. **Owner's words:** "I think the best way to go about this would be to install eldenNet
+as a standalone then launch that with an executable. Then EldenNet launches and detects Elden Ring installs, then
+displays them on the launcher and the user can select each to install EldenNet. Like on the images you posted so far,
+EldenNet will be able to detect if an Elden Ring installation has ERSS, Reshade, Modengine2 or Modengine3, other mods
+like Modloader." So each copy's card gets a button (Install, Update, Repair, Remove) and shows the mods found there by
+name (proposal 0020 §8). Launch still installs where the player hasn't. Unpacking the download into `Game` by hand still
+works, and is no longer what the guide tells first. O269's folders in the copy stay as they are, `EldenNet.exe` among
+them, since a mod loader that loads EldenNet itself needs it there.
+
+## O272
+
+**No test in a modded copy of the game before a working Beta** · *2026-12-26 · Decided by the owner*
+
+**Question.** May the owner's test sheets ask for the copy that is played with other mods (an upscaler, a post-process
+injector, a mod loader), as the first try of that day did?
+
+**Decision.** No. Until there is a working Beta, every sheet of EldenNet's, GraceUI's and the research packages means the
+clean copy.
+
+**Owner's words.** "I think we shouldn't test with modded Elden Ring until we have a working Beta." (2026-12-26)
+
+**What it changes.** Rows 4 and 6 of the compatibility page wait for the Beta, and so does O271's start through a mod
+loader: it is built and tried on the stand-in game, and seen in a real modded copy with the Beta.
+
+**Follows from.** O269, O271; WHY§1951, WHY§1958.
+
+## O273
+
+**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; the recommendation is (b)*
+
+**Question.** The launcher shows the mod loaders it finds in a copy (O271). ModEngine2 it can also start: it runs the
+player's own start file and joins the game that comes up. For ModEngine3 (me3) O47 keeps EldenNet from using anything of
+that project, whose rules allow no work made with AI in it. **Options:** (a) **by name only**: the window shows it, and
+whoever plays with it starts it as today; (b) **the player's own profile too**: under "Start it with" the player picks
+their profile, Windows opens it as a double-click does, and EldenNet joins the game that comes up.
+
+**Recommendation.** (b). EldenNet would hold and call nothing of that project's: Windows opens the player's own file with
+the player's own program, as O47 already lets them list EldenNet in their profile. A player of that loader would
+otherwise get less than one of ModEngine2.
+
+**What each answer changes.** (a): nothing; "Other…" goes on refusing such a file. (b): `may_start` takes a profile file,
+and one more case on the stand-in game; seen in a real copy with the Beta (O272).
+
+**Follows from.** O47, O271.

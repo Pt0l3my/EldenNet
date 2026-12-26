@@ -1,7 +1,58 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.9.2.0.
+it as 1.12.1.0.
+
+## 1.12.1 - 2026-12-26
+
+The page stays where you put it.
+
+- With **Running now** in sight and its log full, the page kept jumping upwards while a job ran. Each new run drops the
+  oldest one from the log, and the browser took that for a change of the page above what you read. It no longer does.
+- While you are scrolled up in Running now, nothing slides away under your eyes: the page holds on to up to 2,000 older
+  runs until you jump to the newest. A click on one that the tool itself no longer keeps says where to find it.
+- A server taken out of Settings could come back for up to ten seconds, and be given a run, when the save fell into the
+  moment the tool reads its servers again. The two wait for each other now.
+- A server card with a long name no longer grows and shrinks by a line with every request.
+
+## 1.12 - 2026-12-25
+
+Follow a job as it runs, and read what comes back.
+
+- A running jobpack's **Tasks** and **Items** tables follow the newest done task by themselves; its row is tinted.
+  Scroll a table and it stays where you put it, until you press **Follow the newest done** under it.
+- **Running now** keeps the last 2,000 runs instead of 400, and each keeps its reply. A run is a small box of two lines:
+  its time, server, tokens read and written, speeds, seconds, cache and task on the first, the reply under it. A click
+  on the task opens the run's payloads. Its box is taller.
+- A jobpack that was done before 1.11 is **blue**: nothing was noted of downloads then, so those count as downloaded.
+- A press on a button of a running jobpack is never lost any more. The card was drawn again every second, also in the
+  middle of a press; it waits for the button's release now.
+
+## 1.11 - 2026-12-25
+
+What is left to do, seen at a glance.
+
+- Each jobpack's border has the colour of its state: **amber** while it is not done yet (ready, queued, running, paused
+  or stopped), **green** once it is done, **blue** once it is done and you have downloaded its zip. A line above the
+  jobpacks says which is which, and a downloaded one says "downloaded" beside its state too.
+- The tool remembers a download over a restart. A Retry makes the jobpack amber, then green again, since the zip you
+  have lacks its new results. What you downloaded before 1.11 was not noted, so those start out green.
+
+## 1.10 - 2026-12-25
+
+A log of everything the tool does, and one column a server.
+
+- **Download logs**, at the top of the page: every log in one `.7z`. The tool now keeps `logs/jobrunner.log` beside
+  itself: its start, stop, updates and faults, each server as it changes, each jobpack, each run as it is sent and as
+  it ends, and each button pressed, every line with its time to the millisecond. No prompt, reply, chat text, key,
+  address or folder is in it. A file is 4 MB at most, and the last six are kept. An update leaves the folder alone.
+- A jobpack dropped before a server's model was read showed that server twice in its Tasks: its waiting runs under
+  "server (2)", its finished ones under the model's name. The runs that wait now take the model's name as soon as it is
+  read, so a server has one column. Until then they say "server 3" for the third card on the page, where "server (2)"
+  read as the page's second server.
+- The same jobpack forgot, over a restart or an update, which replies it had, and sent those runs again. They are kept
+  now, also for a jobpack that 1.9.2 or an older version left part way.
+- A task's labels stand in one order: done, failed, running, queued, skipped.
 
 ## 1.9.2 - 2026-12-23
 

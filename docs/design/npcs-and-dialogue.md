@@ -155,7 +155,7 @@ tags  = { race = "troll" }
 match = { range = [46000000, 46099999] }   # UNVERIFIED (S1)
 ```
 
-Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted` result for that boss (§9.11; DESIGN §9.10). They are data, never rows on the page, and carry no name. Records for other non-persona kinds (`[[named]]`, keyed by NpcParam row or family: named NPCs, invaders, nomadic merchants, `summon:npc`) hold the same result, so a character profile bound to one clears the scripted-line gate once S3 has recorded it (§4.5). A record's `match` is a row, a range or a list of rows (`params`). A named character of ours that is called to a fight is judged by the `[[named]]` record of the body called, not by the person's own voice elsewhere (WHY§1762).
+Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted` result for that boss (§9.11; DESIGN §9.10). They are data, never rows on the page, and carry no name. Records for other non-persona kinds (`[[named]]`, keyed by NpcParam row or family: named NPCs, invaders, nomadic merchants, `summon:npc`) hold the same result, so a character profile bound to one clears the scripted-line gate once S3 has recorded it (§4.5). A record's `match` is a row, a range or a list of rows (`params`). A named character of ours that is called to a fight is judged by the `[[named]]` record of the body called, not by the person's own voice elsewhere (WHY§1762). A card's own `scripted` word covers its whole kind, and all seven cards say `none` (*2026-12-24, O250: common fighters never talk*); a row with a `[[named]]` record of its own keeps that record's word, whatever its card says, and the rows of people with a name that no persona holds are kept there as `unknown`, so none of them speaks as a nameless soldier (engine c59619df).
 
 **Kinds, types and tags.**
 
@@ -492,8 +492,10 @@ are shown directly, never prompted.
 | `voice.cadence` | prose | ≤ 60 words | voice | Behaviour, never effect words (§3.3) |
 | `voice.diction` | prose | ≤ 40 words | voice | |
 | `voice.deflection` | prose | ≤ 30 words | voice | How they dodge |
-| `voice.openers` | [string] | ≤ 4, one word each | voice + lint | At most one per reply |
-| `voice.tics` | [{`text`, `max_per_conversation` 1–2}] | ≤ 3, ≤ 12 words each | voice + lint | Our own words; never a FromSoftware coinage (J2 #14) |
+| `voice.openers` | [string] | ≤ 4, one word each | block 11 + lint | At most one per reply; lent by the program one turn in five, never shown standing (WHY§1842) |
+| `voice.style` | prose | ≤ 26 words | voice | 2026-12-25 (WHY§1843): how this one speaks, in a sentence of its own; it takes the place of its register's text, in the dialogue prompt and in the fight lines' |
+| `voice.examples` | [string] | ≤ 4 × 14 words | voice | 2026-12-25 (WHY§1843): lines of ours, each in another mood, shown as "These show how you sound. Find new words for this moment."; on trial with five characters first (§3.3) |
+| `voice.tics` | [{`text`, `max_per_conversation` 1–2}] | ≤ 3, ≤ 12 words each | block 11 + lint | Our own words; never a FromSoftware coinage (J2 #14) |
 | `subjects` | [string] | 3–8 on a shipped persona; ≤ 10 words and ≤ 50 chars each | own-initiative task; the roster page (PAGES §4.6.4; PL11) | What the persona likes to talk about, in our own words; one is offered on each autonomy line (§4.6) |
 | `stirs` | [string] | 2–6 on a shipped persona or a shipped bio that speaks, 0–6 in the player's own files; ≤ 12 words each | the next-speaker decision (§9.2) | What makes it speak up unasked: a place, a name, a deed done near it, another's words (O46). Noun phrases in our own words, as `subjects`; reviewed when written, at the opening state (PL11) |
 | `instructions` | prose | ≤ 35 words, ≤ 210 chars | voice (block 4, last) | Free-text notes on the persona; usually the player's own (§4.7) |
@@ -524,6 +526,8 @@ are shown directly, never prompted.
 | `stages.journey_on` | `seen \| event` | default: the meeting | — (Characters › Journey) | When the stage's quest step stands, if not at a meeting (K72, 2026-12-07; WHY§1138): `seen`, at the first sighting while the stage is current (PersonaSeen: within 10 m for 2 s), or a meeting if one comes first; `event`, at the first change into the stage recorded in play (StageChanged). Needs `journey` on the same stage; refused on the base stage. **Content rule (Lore's, held in review):** an `event` stage's `when` reads only an act of the Tarnished's own or a scene they are in, never a flag that can be set out of their sight. Non-inheriting |
 | `stages.journey_fell` | prose | ≤ 48 words | — (Characters › Journey) | The line on the chain's fell step when the persona dies at this stage and the Tarnished perceived it (SP7; K72, 2026-12-07; WHY§1138): written only where every death at that stage ends the persona's road. No title, never a step of its own; the stage at a death is the one recorded then, or the one it moved from when the move came within 10 s before. Third person, past tense, one sentence; never rendered in a prompt; PL5's banned words. Non-inheriting |
 | `stages.summary` | prose | ≤ 40 words, never the base stage's | the two decisions of §9.2 | 2026-12-22 (WHY§1477): who the persona has become, where the first meeting's `public.summary` misleads; kept by the later stages until one sets its own. No dialogue prompt, page or memory job reads it |
+| `stages.self.allegiance` | prose | ≤ 20 words | private | 2026-12-25: whom it serves from this stage on, in `private.allegiance`'s stead in block 3's "Whom you serve:"; kept until a later stage sets its own |
+| `stages.self.subjects` | [string] | 3–8; ≤ 10 words, ≤ 50 chars each | own-initiative task | 2026-12-25: what it talks about unasked from this stage on, in `subjects`' stead; kept until a later stage sets its own. A player's own list (§4.7) goes before both |
 | `stages.seed` | `greet`, `beckon` = [3 lines] | exactly 3 per key, ≤ 20 words | shown directly (§5.9) | The stage's own fallback lines, for a stage where the persona's `[seed]` would be wrong, such as grief (P21 §3; WHY§1227, 2026-12-11): each key is kept by the later stages until one sets it again; refused on the base stage, whose lines are the `[seed]` |
 | *(the revealed layer)* | — | — | — | What the persona holds of its past, aims and ties from a stage on (O46) is a segment of block `self` in the knowledge file, opened by `since('<stage>')`: ≤ 80 words open together, added to block 3 (MEM §5.2). `stages.unlock` is refused at load |
 | `stages.forbid` | [string] | ≤ 6 × 12 words | — (eval-only) | The topics of the persona's test questions (§12.1); never rendered and never checked at runtime (O36, O86). Each entry names a **topic**, never the secret, so a question built on it asks without telling |
@@ -575,6 +579,13 @@ segments of its knowledge file (O46, which replaces O36's "a persona's secrets s
   so it is inactive while its flag cannot be read: silence is the safe side. Code only, never rendered. Such a one is
   put among the characters near by code, under a handle no game object has, and never beside its own body; O219's guard
   and `approach` do not ask about it, since its rule says where it is and the game has no approach line of its body's.
+  *2026-12-25 (O252; wip/b27):* `switch`, the player's switch that silences it (`at_graces`, `in_doll`, `in_ashes`,
+  `in_stone`; by `by` when it is left out). `where`, a whole sentence of at most 40 words that block 7 says in place of
+  the stage's while it is there with no body, for one who also has a body at the same stages (a spirit called up).
+  `witnesses = false`: it is shut in. No event has it for an audience, so no deed, no land and no talk of another's is
+  news to it; its prompt has no place, no hour, nobody near and no look of the Tarnished; and of the reasons to speak
+  unasked it keeps the passing thought alone. With several who travel along, a talk key with no name goes to the one last
+  spoken with, then to the one whose stage began last; a person with a body and the one at a grace still go before them.
 - **`[presence.visits]`** (*2026-12-24, O245, proposal 0016 §12; engine e809458f*): one who will travel with the Tarnished
   comes to them before that, now and then, when it chooses. `stages` and `not_in` as the presence's (none of its stages);
   `where`, a whole sentence of at most 40 words that block 7 says in place of the stage's while the visit lasts; and one
@@ -625,7 +636,9 @@ character profile): *cryptic, enigmatic, mysterious, riddling, terse, clipped, c
 sarcastic, snarky, witty, quirky, sassy, edgy, brooding, ominous*. **Quoted sample lines** (text in quotation marks)
 inside `voice.cadence`, `voice.diction`, `voice.deflection`, `private.claims` or `instructions`, of a persona or a
 character profile, are an **error** (a warning in the player's own files, §4.7), because example lines prime one-liners
-(SN03 §5.4).
+(SN03 §5.4). *Since 2026-12-25 (WHY§1843):* example lines have one place, `voice.examples`, fenced off by its own words.
+They go to the five characters met first, are measured with and without, and spread only if replies grow neither shorter
+nor closer to the examples. The rule for the other fields stands.
 
 **Opener rule (code):**
 - a reply may begin with at most one interjection, and a second leading interjection is stripped;
@@ -633,6 +646,12 @@ character profile, are an **error** (a warning in the player's own files, §4.7)
 - an opener is stripped unless the last two replies shown had none, and the one used last is always stripped, unless the
   persona has no other (since 2026-12-22, WHY§1538; before, only the same opener in two consecutive replies);
 - a sentence left with interjections alone is never shown alone: it leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop; it is not the reply's first sentence for §8.4, so a hard hit in the next is the first sentence's (regenerate, then deflect); a reply of interjections alone is a hard hit of the first sentence (WHY§805, §809).
+
+**Lent words (code, since 2026-12-25, WHY§1842):** no block shows the openers or the sayings standing; a model says what
+it is shown, and can't count its own turns. Block 11 lends one, for its turn alone: an opener on one turn in five, where
+the opener rule above would let it pass, and never the one used last; a saying on one in eight, once a talk; never both, and
+neither for a line the persona starts unasked. The turn is told by the talk's number and the replies so far, so a talk
+replayed gives the same prompt. Every other turn is told to begin with the matter itself.
 
 **Tic counters:** each tic is counted per conversation. When a tic reaches `max_per_conversation`, block 11 adds: "'{tic}' has had its turn in this talk; say the rest in other words." A later repeat is a soft-lint record, counted against C10.
 
@@ -1697,6 +1716,7 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 
 *Built by 2026-12-23:* PL1, PL2, PL4 to PL6, PL8 and PL9; PL3 through the library's KN5, which reads each `knows_when`
 as a segment and refuses a level below its flags'. Left: PL10's coverage and PL12's `kb-draft --check`.
+*2026-12-25 (WHY§1912):* PL12's `kb-draft --check` is `eldennet-engine devkit words` (MEM §5.6), to be run on the owner's PC.
 *2026-12-24 (S13.4.b):* PL6 has no player's rule after all: a player's own file has no `lexicon`, so there is no list to
 hold its names against, and what they write of their own character is theirs. PL9's block 4 rule is as the table has it;
 the cards' blocks are held to the measured sizes (§7.4, §7.8).
@@ -1795,6 +1815,11 @@ without it: the hint shows the talk key once nothing is said or on its way, the 
 and an idle talk ends as before. `chat.stay` (off) keeps the box. A box that goes hands the keyboard and the mouse back to
 the game with the line.
 
+*2026-12-25, O255 (engine 71b10f9f, WHY§1848):* with nobody to speak to and nobody to call out to, the key opens the box
+all the same, with no name in it ("Speak to whoever hears you", or "No one hears you"). Beside a mute person it opens too. The line sent goes to whoever is
+picked then (§5.2); one that nobody can hear comes back into the box with "No one is near enough to hear you.", or beside
+a mute person "They have nothing to say to you.". Danger, a talk of the game's own and a guarded stage hold it shut as before.
+
 *2026-12-24 (engine 2d7b0afb, WHY§1738):* when another window comes in front, the box stays on the screen with its words and
 holds neither keyboard nor mouse; back in the game it has both again. Danger, a loading screen and another holder still
 close it, its draft kept.
@@ -1850,6 +1875,13 @@ hint, which would stand on the screen for good. *2026-12-24 (O245; engine e80945
 key passes it by until its line has been said, and then rule 0 answers it for as long as it stays, with the hint
 "Answer". In a talk with a companion nobody else is listed as hearing (they do not
 hear it, §1.1 of the memory document); from a talk with a person, `@` or the addressee decision can turn to a companion.
+
+*2026-12-25, as built (O255; engine 71b10f9f; WHY§1848):* when none of these gives anybody, the box opens with nobody in it
+and the line itself is given a listener. In earshot (16 m): nobody, the line comes back; one, it is theirs with no call;
+several, the target selector picks by the line, whom the Tarnished looks at, whom they last spoke with and how far each
+stands, in SkyrimNet's order of signs. A name that `@` gives decides at once. Without a usable answer: the one looked at, else
+the one parted from within the idle time, else the nearest. The same signs go to the call when a line is sent in an open talk.
+This box closes after 120 s without a line or any typing, as a talk's does (WHY§1907).
 
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
@@ -1923,6 +1955,11 @@ as hidden. The overlay answers the core's close with the draft, so it is kept wh
 *Since 2026-11-22 (O108):* a banner fails the Menu clause for opening the box only. An open box stays open over a
 banner, its pages held, as §10.2's banner row says; danger still closes it at once.
 
+*2026-12-24 (WHY§1822, engine ebd92195):* a line sent that still waits (§6.3, a pick, a gap in the readings) when the
+conversation ends is part of the draft: the next box with that character opens with it, before what was typed since,
+within the same 60 s, and nothing sends it but the player. A conversation that ends after 10 s without readings says
+"The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute."
+
 *Since 2026-12-22 (engine ca620b5c, WHY§1584):* the danger EldenNet claims to GraceUI, which closes every view, is narrower and is the
 core's own word: the player dead, a boss, locked on, in combat, an engaged hostile within 25 m while not sheltered, or
 health lost in the last 3 s. Riding and a hostile that is only near close the box and leave the menu alone, since the
@@ -1972,7 +2009,7 @@ the keys' once a key is pressed without Steam's keyboard. The call-out's box doe
 | Loading, death, dormant | End at once | `travel` / `death` / `dormant` |
 | Target dead, hostile, at a muted or refusing stage, or unresolvable for 2 s | End at once | `npc_state` |
 | Native talk with this NPC | End at once; unshown dropped | `native_talk` |
-| 120 s without a player line (the timer pauses while `Held`) | End | `idle` |
+| 120 s without a player line (the timer pauses while `Held`). *2026-12-25 (WHY§1907; engine 4747801e):* counted from the last line or the last typing | End | `idle` |
 | Talk key on a different conversable persona | End after the current page, then open the new one | `retarget` |
 | *2026-11-21, O97:* the addressee decision picks another profiled NPC for the player's line (§5.1, §9.2) | End after the current page; the line opens a conversation with the pick at once, in the same box (`opened_by = Player`), as its first player line | `retarget` |
 | *2026-12-12, O218 (proposal 0012 §3.5; WHY§1286):* the player sends a line `@` addressed to another profiled NPC who hears | End after the current page; the line, without the name, opens a conversation with them at once, in the same box, as its first player line, and the box holds no draft. One who no longer hears is not spoken to: the line goes back to the input with "… cannot hear you now." | `retarget` |
@@ -2126,7 +2163,7 @@ struct Conversation {
 | Danger | 10 s | End |
 | Native hold | Resume 1.5 s after the end; drop at 10 s | §5.8 |
 | Hidden hold | Drop at 30 s (Conversation class expiry, DESIGN §9.4) | ESC menu, banner, `HideAll` |
-| Idle | 120 s without a player line | End |
+| Idle | 120 s without a player line, or since the last typing (WHY§1907) | End |
 | Arm | 10 s after native talk ends | Disarm |
 | Draft keep | 60 s per target | Restored on reopen |
 | Quiet barks | 3 s after the end | Scheduler gate |
@@ -2142,6 +2179,7 @@ struct Conversation {
 
   The new reply's page 1 waits for step 1. The NPC was interrupted, and it knows only what it actually said.
 - Only one request is ever in flight per conversation (DESIGN §6.6).
+- A line that still waits when the conversation ends comes back as the draft (§5.4's note of 2026-12-24).
 
 ### 6.4 Warm-up on approach (DESIGN §8.2, §11.1)
 
@@ -2256,6 +2294,20 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 
 *Since 2026-12-04 (O181; WHY§842):* block 11 asks first for one line beginning "Recall:" (what the Tarnished's line takes for granted, and whether the persona's memory holds it), then for the reply, in the tested wording; it rises to 130 tokens and block 6 falls to 840, so the caps still sum to 3,490 under the hard cap of 3,500. `max_tokens` is 180, the tested value (ARCH §11.4).
 
+*Since 2026-12-25 (WHY§1855):* block 11 leaves the Recall ask out where every line since the persona's last answer only greets, thanks or takes leave (`only_courtesy`: at most eight words, no question mark and no digit, each word from a fixed list or the persona's own name).
+
+*Since 2026-12-25 (O181's note; WHY§1870):* the Recall ask is in few words: one line, "Recall:" and the few words above that answer this, or "Recall: nothing"; after it only the spoken words. It takes about 35 tokens in place of 56.
+
+*Since 2026-12-25 (WHY§1872):* a player who speaks of ending or hurting themselves is answered in earnest. Block 1 holds a sentence that this comes before all else; and where a line since the persona's last answer says it plainly in English (`speaks_of_own_harm`), block 11 gives a task of its own in place of everything it holds otherwise: no wit, trade or riddles, they want the player to live, and they send them to someone who can sit with them.
+
+*Since 2026-12-25 (the owner's reading of the prompts; MEM §5.5):* block 7 gives the stage's mood as "You feel …" in a
+talk's first exchange and as "When this talk began you felt …" from the second on, so that what was said since
+may move it.
+
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1861):* in a talk's first exchange block 9 adds to the
+Tarnished what was otherwise at the last meeting: "At your last meeting: in other armour, carrying another weapon." It
+is said only where both names are known and differ, and never to one who cannot see (MEM §12.7).
+
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps
@@ -2273,7 +2325,12 @@ waits until EldenNet has an alpha (O204's later note).
 *Since 2026-12-25 (O254; WHY§1819):* the prompt opens with who the person is, by name. The blocks stand in the order 2, 3,
 4, 1, 5, 5b, then 6 to 11, and keep their numbers. Block 2 has no heading, so that the first words are "You are" and the
 name; block 1 is headed "How people speak here:" and its first sentence no longer says "you are a person". Cache A is gone:
-the breakpoints are the one after block 5 and B after 5b. The skeleton below shows the order before it.
+the breakpoints are the one after block 5 and B after 5b. The skeleton below shows the order before it. Block 2's cap is
+130 for the longer names, and the caps sum to 4,220, the hard cap itself.
+
+*Since 2026-12-25 (WHY§1842, WHY§1843):* block 4 no longer lists openers and sayings, and holds the persona's own sentence
+on how they speak and their example lines where it has them. Block 5 names neither a number of words nor the trailing dots:
+the limit is said once, by the task. Block 11 lends an opener or a saying now and then (§3.3).
 
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 
@@ -2564,7 +2621,7 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - **Deflection:** the persona's least recently used `deflections[]` line in this journey (a ring). It is committed as `NpcSaid{source = deflection}`, so memory sees what was said. A regeneration that times out also ends in a deflection.
 - Provider failures (timeouts, 429, auth) follow DESIGN §2.7. They are not lint, so they produce no deflection.
 
-*Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures and for a stream cut inside its Recall line.
+*Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or never closed (since 2026-12-25, WHY§1885), or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures.
 
 ### 8.5 Caps and byte caps
 
@@ -2728,6 +2785,12 @@ Every rule is checked at load against the Augur event registry. User rule files 
 *2026-12-23 (O242; engine acb47095):* `new_land` and `talk_ended` (a companion who travels along with no body; Autonomous,
 speaker, live, no seed) are no reactions of the player's list: they obey `autonomy.enabled` and wait
 `autonomy.period_s`, each for itself, and live 25 s, past the place's name on screen and a talk's own quiet.
+
+*2026-12-25 (WHY§1803; wip/b26):* one who travels along would have had a thought every two minutes of a whole journey.
+Its thoughts wait `autonomy.with_you_s` (600 s of play, 60 to 3,600) from when the two last spoke, whoever began it;
+`autonomy.period_s` stays for people met. The one at the graces remarks on a land new to the journey and on a great foe
+felled too: what happened away from a grace is kept, the newest of each, and said at the next. Two companions' thoughts
+stand two minutes apart (wip/b27).
 
 *2026-12-24, visits (O245; engine e809458f):* `visit` obeys the same switch, and `features.in_doll`. It comes where a line
 could be said at once (a model answers, no talk, no fight, no banner, the HUD shown), 10 autonomy periods of play after
@@ -2992,6 +3055,13 @@ second try's reminder says why. `answer`, `status_warn` and `status_plea` speak 
 - **Limits:** one `bark_pool` job in flight; `pools.max_jobs_per_session = 60` (0 turns pools off); the wizard's optional pre-bake covers the 6 shipped cards; the wizard warns against `:free` models.
 - **Failure:** retry once, then mark the key `failed` with a 1 h backoff. Seeds keep serving.
 
+*Since 2026-12-25 (O262; engine f270263c; WHY§1847):* nothing is written ahead by itself. `features.fight_lines` (on) has a
+new line written for the fighter something happens to: one call for one line of at most 40 tokens (the slot `bark_fight`,
+ARCH §11.4), one at a time, of the triggers that have written lines. The program chooses the line's shape (a cry, a
+statement, now and then a question), so that questions stay near one in ten. A line that hasn't come in 1.5 s, or that the
+checks refuse, gives way to a written one, and the pacing is that of every line. `pools.max_jobs_per_session` is 0 at
+first; "Write lines now" on AI › Models and servers still writes batches when the player asks.
+
 **Validation, line by line** (a batch is accepted if ≥ 8 of 16 pass; P3 §6.3):
 1. sanitizer steps 0–6;
 2. 1–2 sentences, 1 to `bark_words_max` words, ≤ 120 bytes;
@@ -3003,7 +3073,7 @@ second try's reminder says why. `answer`, `status_warn` and `status_plea` speak 
 7. context: in `-` keys no time, weather or place words (`lexicon/context_words.toml`, with per-card exemptions); in context keys a time or weather word must match the key's bucket;
 8. no signature coinages (`lexicon/signature.toml`);
 9. no meta text (JSON fragments, "line", "bark");
-10. dedupe after normalisation against the key's lines and its seeds, and within the batch; near-duplicates (word-set Jaccard ≥ 0.8) are rejected;
+10. dedupe after normalisation against the key's lines and its seeds, and within the batch; near-duplicates (word-set Jaccard ≥ 0.8) are rejected. *Since 2026-12-25 (WHY§1844):* so is a line that begins with the same two words as another of its batch; questions may be a quarter of the accepted batch, as "Tarnished" may, and those past it are left out; a batch of one line is held to neither. The task itself asks for four bare cries or single words, at most three questions and no two lines that begin alike;
 11. in a `vs:other` key, no line names or addresses the Tarnished. Combat seeds are written opponent-neutral (a lint), so a seed fits either opponent.
 - *Later (2026-12-19, WHY§1384):* built as part (a) of slice 9. Seeds and generated lines share one line checker;
   step 7's buckets are `context_words.toml`'s `[bucket]`; step 4's sentence-initial clause waits for a word list whose
@@ -3077,7 +3147,7 @@ expect count(line.combat) per fight in 2..=4          # 3 at the defaults: engag
 expect max(count(line.combat) per rolling 60s) <= 6 except trigger=player_fell
 expect min(gap(line.combat)) >= 2.5s except trigger=player_fell
 expect all(line.shown - event.t <= rule.expiry)            # C6: 100% shown before expiry
-expect p95(line.shown - event.t) <= 0.5s                   # C6
+expect p95(line.shown - event.t) <= 2s                     # C6 (0.5 s until O262; WHY§1873)
 expect line{trigger=engaged} within 1.0s of first Engaged; none after 2.5s
 expect none from dead speakers
 ```
@@ -3331,7 +3401,7 @@ Positions are fractions of the back buffer (W × H). Sizes are pixels at 1080p a
 | **Call-out box** | Same place; height 0.08 H | 0.36 W | As the chat box; caption 16 px | Edge `#9E3B32`; caption `#C98A80` | As the chat box |
 | Target marker | World-projected, 0.25 m above the label anchor | 10 px diamond (drawn as primitives) | — | `#C8B27A` α 0.85 | None |
 | Talk hint | 14 px below the marker. Without camera: (0.50 W, 0.68 H) | 1 line | Noto Sans 18 px; key glyph boxed | `#E8E2D0` α 0.85 | None |
-| **Bark label** | Label anchor (§10.3) | 2 × 32 chars | EB Garamond 24 px × distance step | `#E8E2D0` + shadow | None |
+| **Floating Text** (the bark label until 2026-12-25) | Label anchor (§10.3) | Lines of ≤ 45 chars: 6 of a page, 3 of a line people start | EB Garamond 26 px × the player's size × the distance | `#E8E2D0` + shadow | None |
 | Edge chevron | Screen edge, 3% inset | 1 line | 20 px + "‹"/"›" | As labels | None |
 | **Bark feed** | Bottom-left: left 0.03 W, bottom 0.70 H (above the quick slots) | 0.30 W, 3 lines | EB Garamond 20 px | Name `#C8B27A`, text `#E8E2D0` | None |
 | **Toasts** (GraceUI notices) | Top-right: right 0.98 W, top 0.05 H, stacking down with an 8 px gap | 0.24 W, ≤ 3 lines | Noto Sans 18 px | 3 px accent in GraceUI's notice tones (GraceUI D25, D134): gold for information, ember `#DB9550` for a warning, always with an icon, rot for an error | GraceUI's notice ground |
@@ -3385,6 +3455,10 @@ it, their feet level, on the side with more room (the right if equal) and 16 px 
 the picture 4 px inside, its foot darkened over 48 px. It comes with their first words over 240 ms, stands at 0.6 while
 they are silent, moves with the box, and goes with it, at once in danger. No name on it: the box has it.
 
+*2026-12-25 (WHY§1868):* the box leaves as the line is sent (O253), so with none up the portrait stands beside the block
+their words are wrapped in, by the same rule, at the size it had beside the box. It is there while the words are, for a
+line said unasked too, and fades with them over 240 ms. A box opened again in the same talk has it at 0.6 at once.
+
 ### 10.2 Visibility rules
 
 | State | Pages | Chat / call-out box | Labels, feed, hint, marker | Toasts | Banner, badge |
@@ -3423,9 +3497,27 @@ the banner's row above keeps it open: the two are to be settled.
 - **Despawn:** if a handle leaves the render feed, its label fades out over 200 ms.
 - **No speaker name on on-screen labels** (ER03 §3.2). The chevron and the feed show the name.
 
+*Since 2026-12-25, Floating Text (engine eca8bfff; O257; WHY§1900 to §1903):* labels carry what a person says in a talk too, and the
+steps, the smoothing and the whole pixels above are gone.
+
+- **What stands over a head.** The pages of a reply, the "…" while its speaker thinks, and the lines people start
+  themselves (at most two of those, and none while a page is up, as before). The conversation page of §10.1 is where a
+  page goes when it can't stand there: Floating Text off, a companion with no body, a speaker off the screen or more
+  than 25 m away (23 m to come back), a camera that isn't read. The change is held 150 ms and cross-fades over 200 ms.
+- **In every frame shown**, by GraceUI's callback on the present thread (its D259), the words are put where the head was
+  one game frame ago, between the two camera readings on either side of that moment. T6 only lays them out, ten times a
+  second.
+- **Size.** 26 px at 1080 lines times the player's size (75 to 200 %), the content scale and the distance: 100 % within
+  5 m, then in a straight line through 90 % at 10 m, 80 % at 15 m, 72 % at 20 m and 65 % at 30 m to 60 % at 40 m, with no
+  steps. Lines of at most 45 characters, made as even as their words allow. Full strength within 20 m, 90 % to 30 m and
+  80 % beyond.
+- **Height.** 2.0 m over the speaker's place plus the player's own setting (-1 to 2 m).
+- **At the screen's edges** the words stay whole, 3 % in. Two blocks slide clear of each other and never jump.
+- **The speaker's name** may stand over what they say, by a setting that is off at first.
+
 ### 10.4 Bark feed
 
-- The feed is the surface when the `camera` group is down, or when the player turns floating labels off (`features.labels = false` in `settings.toml`, ARCH §11.5).
+- The feed is the surface when the `camera` group is down, or when the player turns Floating Text off (`features.labels = false` in `settings.toml`, ARCH §11.5).
 - It shows up to 3 lines as "Name: line", with the newest at the bottom.
 - Each line holds 4 s and then fades over 350 ms; older lines move up.
 - Feed lines obey the same deadlines and gates as labels. The same milestone adds labels once `camera` passes (DESIGN §9.5).
@@ -3457,7 +3549,7 @@ went:
 | Reactions | Behaviour › Reactions (§9.1's catalogue) |
 | NPC types | Characters › NPC types: named slots, kinds and types with tags; allowances per row (§1.4); actions and gestures greyed as "later version" |
 | Profiles | Characters › Named NPCs, each slot's Profile tab and the profile editor (PAGES §4.6.4; §4.7): the player's instructions, subjects, register and reply length, or a character profile of their own; the Tarnished's own bio; warnings and refusals by field and line; save, reset per field or slot, restore previous; "Draft with AI" |
-| Display | Voice › Text and subtitles (`features.labels`: labels or the feed) |
+| Display | Voice › Text and subtitles (`features.labels`: Floating Text; on Settings › Interface until that page is built) |
 | Text | Voice › Text and subtitles (following the game's subtitles, HDR and paper white); the text and menu size, `ui.scale`, is GraceUI's, on GraceUI › Menu |
 | Safety | Behaviour › Conversation (`safety.level`: `faithful` or `gentle`, O17) |
 | Hotkeys | GraceUI › Hotkeys: talk, skip page and the debug view as defaults EldenNet registers (G37), and the menu's own key (`hotkeys.menu`, F5), which replaces `hotkeys.settings`; Settings › Hotkeys links there |
@@ -3477,6 +3569,10 @@ A change goes through EldenNet's one command path (GraceUI invariant 3), is writ
   `ui.hdr = auto | off | on`. The compat matrix's HDR machine verifies it (DESIGN §1.3 C1).
 
 ### 10.8 v1.5 seam: TTS and STT (DESIGN §12, §13; O8)
+
+*Later (2026-12-25, O260):* TTS is built as a try-out, in `src/en-voice`, by proposal 0013: a reply's sentences go to
+the player's speech server as they are taken, and a page waits up to 2 s for its first sentence's sound. The seam below
+is how it was planned.
 
 ```cpp
 struct Page {
@@ -3502,6 +3598,22 @@ enum class InputSource { Typed, Stt, Intent };                  // PlayerSaid ca
 - **v1.5 `TtsSink`:** hold = `max(audio_ms + 250, 2000)`. "Shown" becomes "playback of this page started", through the same `PageShown` ack, so commit-on-display is unchanged.
 - **`voice_key` resolution:** the character's own game voice, made on the player's PC (O62) → persona `voice_key` → card variant → card → body type and age band → default. Keys are stable IDs, never display names (SN06 §7.1 item 6).
 - **STT:** enters as `InputSource::Stt`. Prompts render it like typed text but tag it in history. Push-to-talk, name hints and a pinned language follow later (SN00 row 35).
+
+*As built (2026-12-25, O260; engine wip/b28):* the voices come now, as a try-out that is off by default, and not by the
+interface above, which nothing in the code has. What holds instead:
+
+- **Sentences, not pages, are spoken.** The core orders each sentence as its words are taken (`proto::SpeechOrder`: make,
+  play, drop, stop, forget) and hears back how each stands (`SpeechNow`). A page knows which sentences it holds, and one
+  may go over from a page to the next. A sentence of fewer than 12 letters is joined to its neighbour.
+- **"Shown" stays "drawn"**, so the text, the memory and the marks never wait for a voice. A page waits at most 2 s for
+  its first sentence's sound (WHY§1884), then comes without it; it stays until its sentences are said and 250 ms more, 1 s at least.
+  A sentence that is late or failed leaves the page its reading time (§8.6).
+- **Two stops.** Now: a skip, a scene, the game's own talk near by, a new place, a death, the switch. At the sentence's
+  end: a cut-off by the player's next line, the speaker walking away.
+- **Who speaks:** a persona whose recording is in the player's folder, or anybody if the player set a voice for everyone;
+  nobody else has a made-up voice (O249). The `tts` allowance has its say. The lines a character starts are said too, one
+  voice at a time; fight labels aren't.
+- **What is out of reach of the log:** the words, the server's address, the recordings' names.
 
 ---
 
