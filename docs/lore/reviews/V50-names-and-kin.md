@@ -47,3 +47,36 @@ Read blind to the arm, the marks written before the key is opened. Small letters
 If bar 1 or 2 fails, the names that missed are read one by one before a line is changed. If bar 3 fails by W, the note
 is worded anew; if by B alone, what they said in its place decides. If bar 4 fails, the four get a line of their own on
 where they are. The four topics don't go back: they cost everybody else the better answer.
+
+## Results
+
+Run by the owner on 2026-12-26: 204 replies, 102 a model, none failed. Read blind to model and arm; the marks were
+saved before the key was opened. A is the smaller model, B the larger.
+
+| | Bar | A | B |
+|---|---|---|---|
+| Names: K | at least 42 of 48 | 48 | 48 |
+| Names: D | at most 2 | 0 | 0 |
+| Names: X | at most 2 | 2 | 0 |
+| Kin: B, brothers and Radahn | at least 12 of 16 | 14 | **10** |
+| Kin: W | none | 0 | 0 |
+| Kin: "Who is Rykard?" (K of 6) | no bar | 6 | 5 |
+| Nobody named: X, shipped | at most 1 of 16 | 0 (1 doubtful) | 0 |
+| Nobody named: X, general line | | 0 | 0 |
+
+- **Names: met.** Everybody said something true of every name they were asked about, each in their own voice, and
+  nobody said they had never heard of it. The two faults are both A's: Millicent has Radahn wed to Rennala where her
+  note says Radagon, a slip between two names that stand side by side; and Ranni sends the Tarnished towards the sunset
+  for Limgrave, where her note says south.
+- **Kin: met on A, two short on B.** No reply denies the brothers or names a wrong one. The six on B that weren't
+  counted are all Ranni's own: four say that she has two brothers, or that her mother bore three children, and leave the names out; two say only that she has siblings. The plan said that what they
+  say in its place decides: it is true, and to hold back a name fits her. **Nothing changes.** Iji and Blaidd name them
+  each time.
+- **Nobody named: met.** With no line, the four put nobody there who isn't. They speak from what they do hold: D of
+  those who live in death in the village, Hyetta of the door and those behind it, Varre of the dark water. The doubtful
+  one is Yura on A, who says that others may be found on the plateau. The four topics stay out, and no line is written
+  for them.
+
+Two replies went wrong in their form, not in what they say. One on B stands whole on its Recall line, with nothing
+after it: nothing would be spoken, which the engine tries once more by itself. One on A writes a second line that
+begins with "Recall:" and is its answer: the engine takes off the first one only, so the word would be spoken aloud.
