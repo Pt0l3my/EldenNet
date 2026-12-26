@@ -224,6 +224,48 @@ PackFound::Image image_of(Fields& f, const json& v) {
   return out;
 }
 
+ModelFound model_of(Fields& f) {
+  ModelFound out;
+  out.id = f.number("id", 1);
+  out.has = f.flag("has");
+  out.why = f.one_of<Outcome>("why", kOutcomes);
+  out.before = f.perhaps_number("before");
+  out.after = f.perhaps_number("after");
+  const auto size = f.list(f.next("size"), out.size.size(), kMostLength);
+  std::copy(size.begin(), size.end(), out.size.begin());
+  out.triangles = f.number("triangles");
+  out.more = f.number("more");
+  if (const json* const pieces = f.up_to(f.next("pieces"), kMostPieces)) {
+    for (const json& v : *pieces) {
+      if (!v.is_array() || v.size() != 3) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      ModelFound::Piece piece;
+      piece.why = f.one_of<Outcome>(&v[0], kOutcomes);
+      piece.corners = f.whole(&v[1], 0, kMost32), piece.triangles = f.whole(&v[2], 0, kMost32);
+      if (piece.why != Outcome::Ok && (piece.corners != 0 || piece.triangles != 0)) f.wrong(Broken::Range);
+      out.pieces.push_back(piece);
+    }
+  }
+  if (!out.has && out.why != Outcome::Ok) f.wrong(Broken::Range);
+  const bool nothing = out.size == decltype(out.size){} && out.triangles == 0 && out.pieces.empty() && out.more == 0;
+  if ((!out.has || out.why != Outcome::Ok) && !nothing) f.wrong(Broken::Range);
+  return out;
+}
+
+// A tile of a picture that may have none.
+template <class Drawn>
+proto::Expected<Answer, Broken> drawn_of(Fields& f, std::string_view body) {
+  Drawn a;
+  a.id = f.number("id", 1);
+  a.seen = f.number("seen", 0, kMostTile);
+  std::optional<Broken> wrong;
+  if (body.size() != (a.seen == 0 ? 0 : kTileBytes)) wrong = Broken::BodyLength;
+  a.pixels = std::string(body);
+  return finished<Drawn, Answer>(f, std::move(a), wrong);
+}
+
 constexpr std::uint32_t kMostRow = std::numeric_limits<std::int32_t>::max();
 
 using Why = LinesFound::Why;
@@ -496,6 +538,30 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.row = f.number("row", 0, tiles_along(kMostSide, q.level) - 1);
     return finished<Image, Question>(f, q, none(body));
   }
+  if (word == "models") {
+    Models q;
+    q.id = f.number("id", 1);
+    return finished<Models, Question>(f, q, none(body));
+  }
+  if (word == "model") {
+    Model q;
+    q.id = f.number("id", 1);
+    q.number = f.number("number");
+    return finished<Model, Question>(f, q, none(body));
+  }
+  if (word == "view") {
+    View q;
+    q.id = f.number("id", 1);
+    q.number = f.number("number");
+    q.piece = f.perhaps_number("piece");
+    q.turn = f.number("turn", 0, kViewTurns - 1);
+    q.tilt = f.below_zero_too("tilt");
+    q.level = f.number("level", 0, kViewLevels - 1);
+    q.column = f.number("column", 0, view_tiles(q.level) - 1);
+    q.row = f.number("row", 0, view_tiles(q.level) - 1);
+    if (q.piece.value_or(0) >= kMostPieces || q.tilt < -kViewTilts || q.tilt > kViewTilts) f.wrong(Broken::Range);
+    return finished<View, Question>(f, q, none(body));
+  }
   if (word == "lines") {
     Lines q = lines_of(f);
     return finished<Lines, Question>(f, std::move(q), none(body));
@@ -562,15 +628,7 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     a.expansion = f.number("expansion", 0, kMost);
     return finished<MapsFound, Answer>(f, a, none(body));
   }
-  if (word == "tile") {
-    TileDrawn a;
-    a.id = f.number("id", 1);
-    a.seen = f.number("seen", 0, kMostTile);
-    std::optional<Broken> wrong;
-    if (body.size() != (a.seen == 0 ? 0 : kTileBytes)) wrong = Broken::BodyLength;
-    a.pixels = std::string(body);
-    return finished<TileDrawn, Answer>(f, std::move(a), wrong);
-  }
+  if (word == "tile") return drawn_of<TileDrawn>(f, body);
   if (word == "tables") {
     TablesFound a;
     a.id = f.number("id", 1);
@@ -625,14 +683,19 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     const auto wrong = read_names(body, a.images);
     return finished<PackFound, Answer>(f, std::move(a), wrong);
   }
-  if (word == "image") {
-    ImageDrawn a;
+  if (word == "image") return drawn_of<ImageDrawn>(f, body);
+  if (word == "view") return drawn_of<ViewDrawn>(f, body);
+  if (word == "models") {
+    ModelsFound a;
     a.id = f.number("id", 1);
-    a.seen = f.number("seen", 0, kMostTile);
-    std::optional<Broken> wrong;
-    if (body.size() != (a.seen == 0 ? 0 : kTileBytes)) wrong = Broken::BodyLength;
-    a.pixels = std::string(body);
-    return finished<ImageDrawn, Answer>(f, std::move(a), wrong);
+    a.models = f.number("models");
+    a.first = f.perhaps_number("first");
+    if (a.first.has_value() != (a.models != 0)) f.wrong(Broken::Range);
+    return finished<ModelsFound, Answer>(f, a, none(body));
+  }
+  if (word == "model") {
+    ModelFound a = model_of(f);
+    return finished<ModelFound, Answer>(f, std::move(a), none(body));
   }
   if (word == "lines") {
     LinesFound a = found_of(f);
@@ -696,6 +759,14 @@ std::string bytes_of(const Question& question) {
         } else if constexpr (std::is_same_v<Q, Pack>) {
           return with_lengths({{"t", "pack"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
                                {"number", q.number}}, {});
+        } else if constexpr (std::is_same_v<Q, Models>) {
+          return with_lengths({{"t", "models"}, {"id", q.id}}, {});
+        } else if constexpr (std::is_same_v<Q, Model>) {
+          return with_lengths({{"t", "model"}, {"id", q.id}, {"number", q.number}}, {});
+        } else if constexpr (std::is_same_v<Q, View>) {
+          return with_lengths({{"t", "view"}, {"id", q.id}, {"number", q.number}, {"piece", or_null(q.piece)},
+                               {"turn", q.turn}, {"tilt", q.tilt}, {"level", q.level}, {"column", q.column},
+                               {"row", q.row}}, {});
         } else if constexpr (std::is_same_v<Q, Lines>) {
           json known = json::array();
           for (const auto& k : q.known) known.push_back(json::array({k.question, k.with}));
@@ -758,6 +829,18 @@ std::string bytes_of(const Answer& answer) {
                                {"after", or_null(a.after)}, {"images", std::move(images)}, {"more", a.more}}, names);
         } else if constexpr (std::is_same_v<A, ImageDrawn>) {
           return with_lengths({{"t", "image"}, {"id", a.id}, {"seen", a.seen}}, a.pixels);
+        } else if constexpr (std::is_same_v<A, ModelsFound>) {
+          return with_lengths({{"t", "models"}, {"id", a.id}, {"models", a.models}, {"first", or_null(a.first)}}, {});
+        } else if constexpr (std::is_same_v<A, ModelFound>) {
+          json pieces = json::array();
+          for (const auto& p : a.pieces) {
+            pieces.push_back(json::array({name_of(kOutcomes, p.why), p.corners, p.triangles}));
+          }
+          return with_lengths({{"t", "model"}, {"id", a.id}, {"has", a.has}, {"why", name_of(kOutcomes, a.why)},
+                               {"before", or_null(a.before)}, {"after", or_null(a.after)}, {"size", a.size},
+                               {"triangles", a.triangles}, {"pieces", std::move(pieces)}, {"more", a.more}}, {});
+        } else if constexpr (std::is_same_v<A, ViewDrawn>) {
+          return with_lengths({{"t", "view"}, {"id", a.id}, {"seen", a.seen}}, a.pixels);
         } else if constexpr (std::is_same_v<A, LinesFound>) {
           json behind = json::array();
           for (const auto& o : a.behind) {

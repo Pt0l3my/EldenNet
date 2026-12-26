@@ -3608,7 +3608,7 @@ json fixture_topics(const char* state) {
     (void)s.command(cmd({{"on", true}}, en::overlay::kDevkitAgree), f);
     for (const std::string_view topic :
          {en::overlay::kDevkitTopic, en::overlay::kDevkitTexts, en::overlay::kDevkitMap,
-          en::overlay::kDevkitPictures}) {
+          en::overlay::kDevkitPictures, en::overlay::kDevkitModels}) {
       topics[std::string(topic)] = s.body(topic, f);
     }
     // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty. The revisions

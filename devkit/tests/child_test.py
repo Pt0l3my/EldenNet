@@ -6,6 +6,7 @@ With --wine the Windows build's program runs under it."""
 import argparse
 import importlib.util
 import json
+import math
 import os
 import random
 import shutil
@@ -72,6 +73,39 @@ def icon_pictures():
     """The two pictures in the invented icons: one of 1200 by 300 pixels, and one of 12 by 8."""
     return (picture(300, 75, lambda x, y: (x * 219 + y * 877) & 0xFFFF),
             picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF))
+
+
+def upright(half, low, high):
+    """A piece as wide and as high as twice `half`, whose foot is at the depth `low` and whose top is at `high`."""
+    return [(-half, -half, low), (half, -half, low), (half, half, high), (-half, half, high)], [0, 1, 2, 0, 2, 3]
+
+
+# Somebody made up: a wall, a piece that names a corner it doesn't have, and before the wall one that leans by 45 degrees.
+PIECES = [upright(1, 0, 0), ([(0, 0, 0)] * 3, [0, 1, 3]), upright(0.5, 0.25, 1.25)]
+SIDE = 256
+
+
+def view(across, column, row, walls, reach):
+    """The tile of a model's picture that the reader has to draw: how many pixels are seen, and all of them. `walls` are
+    seen from the front, each by half its side and its grey, the nearest last; `reach` is half the way through the whole
+    model, which is what half the picture stands for."""
+    size, seen, out = across * SIDE, 0, bytearray()
+
+    def far(at, turned):  # from the picture's middle, in metres
+        return ((-2 if turned else 2) * at / size + (1 if turned else -1)) * reach
+
+    points = [[(at + part) for part in (0.25, 0.75)] for at in range(size)]
+    for y in range(row * SIDE, (row + 1) * SIDE):
+        for x in range(column * SIDE, (column + 1) * SIDE):
+            greys = []
+            for down in points[y]:
+                for right in points[x]:
+                    on = [g for half, g in walls if max(abs(far(right, False)), abs(far(down, True))) <= half]
+                    greys += on[-1:]
+            seen += bool(greys)
+            grey = (2 * sum(greys) + len(greys)) // (2 * len(greys)) if greys else 0
+            out += bytes((grey, grey, grey, (2 * 255 * len(greys) + 4) // 8))
+    return seen, bytes(out)
 
 
 def model():
@@ -205,6 +239,11 @@ def games(work, oodle, bodies=(12, 13), heard=None):
                          ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
+    # Four characters: one with a shape, one whose binder has no model, one that is no binder, and one without a shape.
+    for number, content in ((2010, h.binder([("x\\skeleton.hkx", b"no model"), ("x\\c2010.flver", lib.shape(PIECES))])),
+                            (3000, h.binder([("x\\c3000.hkx", b"no model")])), (3251, b"no binder at all, of any kind"),
+                            (9999, h.binder([("x\\c9999.flver", model())]))):
+        whole["/chr/c%04d.chrbnd.dcx" % number] = content
     # Somebody with a talk, one whose talk has no script, and one without a talk; the script lies with another map.
     whole["/map/mapstudio/m12_01_00_00.msb.dcx"] = lib.placement(
         ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
@@ -307,7 +346,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 7}, path_of(exe))
+        return message({"t": "open", "v": 8}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -345,7 +384,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 7, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 8, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -422,10 +461,40 @@ def main():
         image(72, 12, 0, 0, 0, 0, "malformed"),
     ]
 
+    def person(id_, number, before_, after, has=True, why="ok", size=(0, 0, 0), pieces=()):
+        return ({"t": "model", "id": id_, "number": number},
+                {"t": "model", "id": id_, "has": has, "why": why, "before": before_, "after": after, "size": list(size),
+                 "triangles": sum(p[2] for p in pieces), "pieces": [list(p) for p in pieces], "more": 0})
+
+    def seen(id_, number, level, column, row, want, piece=None, turn=0, tilt=0):
+        answer = ({"t": "fault", "id": id_, "why": want} if isinstance(want, str) else
+                  ({"t": "view", "id": id_, "seen": want[0]}, want[1] if want[0] else b""))
+        return {"t": "view", "id": id_, "number": number, "piece": piece, "turn": turn, "tilt": tilt, "level": level,
+                "column": column, "row": row}, answer
+
+    # The wall faces the eye: 230. The other leans by 45 degrees: 45 + 185 / sqrt(2). From behind the wall hides it.
+    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), [(1, 230), (0.5, 176)], math.sqrt(0.75)
+    people = [
+        ({"t": "models", "id": 80}, {"t": "models", "id": 80, "models": 4, "first": 2010}),
+        person(81, 2010, None, 3000, size=(2000, 2000, 1250), pieces=[("ok", 4, 2), ("malformed", 0, 0), ("ok", 4, 2)]),
+        person(82, 3000, 2010, 3251, why="not_found"), person(83, 3251, 3000, 9999, why="malformed"),
+        person(84, 9999, 3251, None), person(85, 3001, 3000, 3251, has=False),
+        person(86, 4294967295, 9999, None, has=False), person(87, 0, None, 2010, has=False),
+        seen(88, 2010, 4, 0, 0, view(1, 0, 0, both, reach)), seen(89, 2010, 3, 1, 0, view(2, 1, 0, both, reach)),
+        seen(90, 2010, 2, 1, 2, view(4, 1, 2, both, reach)), seen(91, 2010, 0, 0, 0, (0, b"")),
+        seen(92, 2010, 4, 0, 0, view(1, 0, 0, both[:1], reach), turn=12),
+        seen(93, 2010, 4, 0, 0, view(1, 0, 0, [(0.5, 176)], lone), piece=2),
+        seen(94, 2010, 4, 0, 0, (0, b""), piece=1), seen(95, 2010, 4, 0, 0, "not_found", piece=3),
+        seen(96, 9999, 4, 0, 0, (0, b"")), seen(97, 3000, 4, 0, 0, "not_found"), seen(98, 3251, 4, 0, 0, "malformed"),
+        seen(99, 3001, 4, 0, 0, "not_found"),
+        seen(100, 2010, 4, 0, 0, view(1, 0, 0, [(1, 230)], math.sqrt(2)), piece=0),
+        seen(101, 2010, 4, 0, 0, (0, b""), piece=0, tilt=-6),
+    ]
+
     start = opening(whole)
     questions = [message(q) for q, _ in asked]
     answers = [w for _, w in asked]
-    # Never more than 16 without their answer: a dozen in one write, then the rest one by one, each in two pieces.
+    # Never more than 18 without their answer: a dozen in one write, then the rest one by one, each in two pieces.
     talk("a dozen at once", start + b"".join(questions[:12]), [ready, *answers[:12]], 0)
     pieces = [start[:3], start[3:11], start[11:]]
     for q in questions[12:]:
@@ -434,6 +503,9 @@ def main():
     for i in range(0, len(pictures), 12):
         talk("pictures from %d" % i, start + b"".join(message(q) for q, _ in pictures[i:i + 12]),
              [ready, *(w for _, w in pictures[i:i + 12])], 0)
+    for i in range(0, len(people), 12):
+        talk("models from %d" % i, start + b"".join(message(q) for q, _ in people[i:i + 12]),
+             [ready, *(w for _, w in people[i:i + 12])], 0)
     # A talk's next lines (0013 section 20): of a body, or of a talk by its number.
     def lines(id_, of, talk_=0, said=(), why="over", asks=None, behind=(), needs=(), chosen=(), **who):
         body = {"map": 0, "entity": 0, "row": 0, "talk": 0, **who}
@@ -497,11 +569,13 @@ def main():
          message({"t": "tables", "id": 2, "binder": "items"}) + message({"t": "tables", "id": 3, "binder": "menus"}) +
          message({"t": "tile", "id": 4, "map": "base", "level": 0, "column": 1, "row": 39}) +
          message({"t": "maps", "id": 5}) + message({"t": "packs", "id": 6, "kind": "icons"}) +
-         message({"t": "pack", "id": 7, "kind": "icons", "number": 3}),
+         message({"t": "pack", "id": 7, "kind": "icons", "number": 3}) + message({"t": "models", "id": 8}) +
+         message({"t": "model", "id": 9, "number": 7}),
          [ready, checked(1, tile="unsupported", items=not_oodle, menus="unsupported", model="not_found"), items,
           {"t": "tables", "id": 3, "refused": 1, "tables": [[0, 4, 4]]}, {"t": "fault", "id": 4, "why": "unsupported"},
           {"t": "maps", "id": 5, "base": 1, "under": 0, "expansion": 0}, {"t": "fault", "id": 6, "why": "not_found"},
-          {"t": "fault", "id": 7, "why": "not_found"}], 0)
+          {"t": "fault", "id": 7, "why": "not_found"}, {"t": "models", "id": 8, "models": 0, "first": None},
+          person(9, 7, None, None, has=False)[1]], 0)
 
     gone = os.path.join(os.path.dirname(whole), "no such.exe")
     talk("no such program", opening(gone), [{"t": "fault", "id": 0, "why": "not_found"}], 1, close=False)
@@ -516,8 +590,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 7})),
-            ("not a full path", message({"t": "open", "v": 7}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 8})),
+            ("not a full path", message({"t": "open", "v": 8}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

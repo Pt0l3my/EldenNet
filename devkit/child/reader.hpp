@@ -1,8 +1,8 @@
 #pragma once
 // The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
-// own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, where
-// the talks' scripts lie and one of them, which rows each speaks, who stands on a few maps, and where the voices'
-// recordings lie, and nothing else: no sound. Used by one thread.
+// own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, which
+// characters have a model and one of these, where the talks' scripts lie and one of them, which rows each speaks, who
+// stands on a few maps, and where the voices' recordings lie, and nothing else: no sound. Used by one thread.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -15,6 +15,7 @@
 #include "en/dk/bnd4.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/icons.hpp"
+#include "en/dk/model_view.hpp"
 #include "en/dk/map_tiles.hpp"
 #include "en/dk/messages.hpp"
 #include "en/dk/paths.hpp"
@@ -68,6 +69,13 @@ class Reader {
     std::uint32_t more = 0;
   };
 
+  struct OneModel {  // and one picture of it, which stays right when both move together
+    std::uint32_t number = 0;
+    dk::Model model;
+    messages::View from;  // what the picture is of: its piece, its turn and its tilt
+    std::optional<ModelPicture> picture;
+  };
+
   explicit Reader(PlayerGame game) noexcept : game_(std::move(game)) {}
 
   [[nodiscard]] GameFiles files() const noexcept;
@@ -77,6 +85,8 @@ class Reader {
   [[nodiscard]] Read<const Texts*> texts(TextBinder binder);
   [[nodiscard]] Read<const Icons*> icons();
   [[nodiscard]] Read<const OnePack*> pack(std::uint32_t number);
+  [[nodiscard]] Read<const std::vector<std::uint16_t>*> characters();
+  [[nodiscard]] Read<OneModel*> model(std::uint32_t number);
   [[nodiscard]] messages::Outcome piece_of(MapId map, bool model) const;
 
   [[nodiscard]] messages::Answer reply(const messages::Check& question);
@@ -87,6 +97,9 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Packs& question);
   [[nodiscard]] messages::Answer reply(const messages::Pack& question);
   [[nodiscard]] messages::Answer reply(const messages::Image& question);
+  [[nodiscard]] messages::Answer reply(const messages::Models& question);
+  [[nodiscard]] messages::Answer reply(const messages::Model& question);
+  [[nodiscard]] messages::Answer reply(const messages::View& question);
   [[nodiscard]] messages::Answer reply(const messages::Lines& question);
   [[nodiscard]] messages::Answer reply(const messages::Speakers& question);
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
@@ -104,6 +117,8 @@ class Reader {
   std::optional<Texts> texts_;
   std::optional<Icons> icons_;
   std::optional<OnePack> pack_;
+  std::optional<std::vector<std::uint16_t>> characters_;
+  std::optional<OneModel> model_;
   struct Talks {  // on its own, for a map of the standard library's may throw when it moves
     TalkScripts scripts;
     Standing standing;

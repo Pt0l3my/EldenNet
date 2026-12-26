@@ -20,11 +20,11 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 7;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 8;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
-inline constexpr std::size_t kMostWaiting = 16;              // questions without their answer, at any time
+inline constexpr std::size_t kMostWaiting = 18;              // questions without their answer, at any time
 inline constexpr std::size_t kMostTables = 400;              // in one answer
 inline constexpr std::size_t kMostLabel = 64;
 inline constexpr std::array<std::uint32_t, 3> kPlaces = {41, 31, 9};  // columns, and rows, of each level of a map
@@ -33,6 +33,11 @@ inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
 inline constexpr std::size_t kMostImages = 128;              // told of one pack
 inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
 inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
+inline constexpr std::uint32_t kViewLevels = 5;              // of a model's picture: 16 tiles each way, 8, 4, 2 and 1
+inline constexpr std::uint32_t kViewTurns = 24;              // steps of 15 degrees
+inline constexpr std::int32_t kViewTilts = 6;                // of them, from level to straight above or below
+inline constexpr std::size_t kMostPieces = 128;              // told of one model
+inline constexpr std::uint32_t kMostLength = 1'000'000'000;  // millimetres of a model
 inline constexpr std::size_t kMostFlags = 512;               // told in a question of a talk, or asked for in its answer
 inline constexpr std::size_t kMostKnown = 16;                // answers to what a talk asks that is no flag
 inline constexpr std::size_t kMostChosen = 16;               // choices of one talk
@@ -68,6 +73,10 @@ static_assert(kMostSayings * kMostBodies * 4 <= kMostAnswered / 2);
   return last + 1;
 }
 inline constexpr std::uint32_t kMostLevels = levels_of(kMostSide, 1);
+// A model's picture is a square: tiles each way at `level`, which is below kViewLevels.
+[[nodiscard]] constexpr std::uint32_t view_tiles(std::uint32_t level) noexcept {
+  return std::uint32_t{1} << (kViewLevels - 1 - level);
+}
 static_assert(kMostLevels == 7);
 
 // How something went: well, or the kind of fault (proposal 0013 §7), or a fault of the reader's own.
@@ -130,6 +139,24 @@ struct Image {  // one tile of one image of a pack
   std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
   friend bool operator==(const Image&, const Image&) = default;
 };
+struct Models {  // how many characters have a model
+  std::uint32_t id = 0;
+  friend bool operator==(const Models&, const Models&) = default;
+};
+struct Model {  // what lies under one number
+  std::uint32_t id = 0;
+  std::uint32_t number = 0;
+  friend bool operator==(const Model&, const Model&) = default;
+};
+struct View {  // one tile of a picture of a model's shape
+  std::uint32_t id = 0;
+  std::uint32_t number = 0;
+  std::optional<std::uint32_t> piece;            // its turn in ModelFound::pieces; none for the whole
+  std::uint32_t turn = 0;                        // round the upright axis, below kViewTurns
+  std::int32_t tilt = 0;                         // from -kViewTilts, straight below, to kViewTilts
+  std::uint32_t level = 0, column = 0, row = 0;  // below kViewLevels, and view_tiles(level)
+  friend bool operator==(const View&, const View&) = default;
+};
 // What somebody's talk would say next, with the game's flags as they stand and the talk's key pressed now (0013 §20). Of
 // whom: a talk by its number, or else a body, by the map, the entity's number and the character's row. A body without an
 // entity's number is found by its row, where the map has only one such.
@@ -171,7 +198,7 @@ struct Sound {
   friend bool operator==(const Sound&, const Sound&) = default;
 };
 using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
-                              Sound>;
+                              Sound, Models, Model, View>;
 
 // ---- Answers.
 
@@ -333,13 +360,42 @@ struct SoundFound {
                             // none from `total` on. It stands in no log
   friend bool operator==(const SoundFound&, const SoundFound&) = default;
 };
+struct ModelsFound {
+  std::uint32_t id = 0;
+  std::uint32_t models = 0;            // numbers with a model
+  std::optional<std::uint32_t> first;  // the lowest of them; none when there are none
+  friend bool operator==(const ModelsFound&, const ModelsFound&) = default;
+};
+struct ModelFound {
+  struct Piece {
+    Outcome why = Outcome::Ok;  // how it read: any other word, and it has nothing to show
+    std::uint32_t corners = 0, triangles = 0;
+    friend bool operator==(const Piece&, const Piece&) = default;
+  };
+  std::uint32_t id = 0;
+  bool has = false;                            // whether there is one under the number
+  Outcome why = Outcome::Ok;                   // how it read: any other word, and nothing below says anything of it
+  std::optional<std::uint32_t> before, after;  // the nearest numbers with a model; none at either end
+  std::array<std::uint32_t, 3> size{};         // across, up and from front to back in millimetres, kMostLength at most
+  std::uint32_t triangles = 0;                 // of all its pieces
+  std::vector<Piece> pieces;                   // kMostPieces at most
+  std::uint32_t more = 0;                      // how many were left out
+  friend bool operator==(const ModelFound&, const ModelFound&) = default;
+};
+struct ViewDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t seen = 0;  // pixels that aren't wholly clear, as those beside the model are
+  std::string pixels;      // as ImageDrawn's
+  friend bool operator==(const ViewDrawn&, const ViewDrawn&) = default;
+};
 struct Fault {
   std::uint32_t id = 0;
   Outcome why = Outcome::Failed;  // never Ok
   friend bool operator==(const Fault&, const Fault&) = default;
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
-                            ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound>;
+                            ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
+                            ViewDrawn>;
 
 // ---- A message's bytes.
 

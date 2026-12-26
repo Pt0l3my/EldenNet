@@ -1931,7 +1931,8 @@ constexpr std::array<std::string_view, 40> kStates = {
     kDevkitTopic,
     kDevkitTexts,
     kDevkitMap,
-    kDevkitPictures};
+    kDevkitPictures,
+    kDevkitModels};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -3013,6 +3014,9 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return facts.devkit != nullptr && workshop_on() ? devkit_pictures_body(*facts.devkit, devkit_agreed_)
                                                     : json::object();
   }
+  if (topic == kDevkitModels) {
+    return facts.devkit != nullptr && workshop_on() ? devkit_models_body(*facts.devkit, devkit_agreed_) : json::object();
+  }
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {
     return docs_body(topic.substr(kDocsFamily.size() + 1), facts);
@@ -3177,7 +3181,7 @@ std::string Space::workshop_command(const json& id, const json& args) {
   return answer(id, "", "");
 }
 
-// ---- Tools › Game map and Game pictures, on the map block (devkit.hpp).
+// ---- Tools › Game map, Game pictures and Game models, on the map block (devkit.hpp).
 
 std::uint32_t Space::devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const {
   return facts.devkit != nullptr && devkit_allowed() ? devkit_shows(*facts.devkit, static_cast<DevkitSheet>(sheet)) : 0;
@@ -3217,10 +3221,10 @@ Space::TileGiven Space::tile(std::string_view frame, const SpaceFacts& facts, st
   return TileGiven::Later;
 }
 
-// Tools › Devkit's, Game texts' and Game pictures' (devkit.hpp): the agreement to Safe use, which any page's switch gives
-// and takes back, and, refused without it, a check of the game's files and the text or the picture to show. None of them
-// is there in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device.
-// The log has the command and how it went, never the table or the number.
+// Tools › Devkit's and the viewers' (devkit.hpp): the agreement to Safe use, which any page's switch gives and takes back,
+// and, refused without it, a check of the game's files and the text, the picture or the model to show. None of them is there
+// in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device. The log has
+// the command and how it went, never the table or the number.
 std::string Space::devkit_command(const json& id, std::string_view name, const json& args, const SpaceFacts& facts) {
   SpaceNote& note = notes_.back();
   const auto refuse = [&](std::string_view error, std::string_view detail) {
@@ -3237,6 +3241,7 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
       devkit_check_ = false;
       devkit_ask_.reset();
       devkit_picture_.reset();
+      devkit_model_.reset();
     }
     note.key = devkit_agreed_ ? "on" : "off";
   } else if (!devkit_agreed_) {
@@ -3251,6 +3256,10 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
     const DevkitPictureAsked asked = devkit_picture_ask(name, args, facts.devkit->pictures);
     if (!asked.ask) return refuse(asked.error, asked.words);
     devkit_picture_ = asked.ask;
+  } else if (name == kDevkitModel || name == kDevkitModelBefore || name == kDevkitModelAfter) {
+    const DevkitModelAsked asked = devkit_model_ask(name, args, facts.devkit->models, devkit_model_);
+    if (!asked.ask) return refuse(asked.error, asked.words);
+    devkit_model_ = asked.ask;
   } else {
     return refuse("unknown_command", "");
   }

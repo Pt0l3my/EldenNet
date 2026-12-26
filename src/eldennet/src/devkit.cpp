@@ -33,9 +33,9 @@ DevkitFault fault_of(msg::Outcome o) noexcept {
 }
 
 std::string_view word_of(const msg::Question& q) noexcept {
-  constexpr std::array<std::string_view, std::variant_size_v<msg::Question>> kWords = {"open", "check",  "maps",
-                                                                                       "tile", "tables", "text",
-                                                                                       "packs", "pack", "image"};
+  constexpr std::array<std::string_view, std::variant_size_v<msg::Question>> kWords = {
+      "open",  "check", "maps",     "tile", "tables", "text",   "packs", "pack",
+      "image", "lines", "speakers", "says", "sound",  "models", "model", "view"};
   return kWords[q.index()];
 }
 
@@ -79,7 +79,8 @@ std::string_view word_of(Facts::Why w) noexcept {
 }
 
 bool is_tile(const msg::Question& q) noexcept {
-  return std::holds_alternative<msg::Tile>(q) || std::holds_alternative<msg::Image>(q);
+  return std::holds_alternative<msg::Tile>(q) || std::holds_alternative<msg::Image>(q) ||
+         std::holds_alternative<msg::View>(q);
 }
 
 }  // namespace
@@ -89,7 +90,10 @@ static_assert(msg::kPlaces == overlay::kDevkitPlaces);
 static_assert(static_cast<int>(msg::Map::Base) == static_cast<int>(overlay::DevkitSheet::Base) &&
               static_cast<int>(msg::Map::Under) == static_cast<int>(overlay::DevkitSheet::Under) &&
               static_cast<int>(msg::Map::Expansion) == static_cast<int>(overlay::DevkitSheet::Expansion));
-static_assert(Devkit::kMostTiles + 6 <= msg::kMostWaiting);
+static_assert(Devkit::kMostTiles + 8 <= msg::kMostWaiting);
+static_assert(msg::kViewTurns == overlay::kDevkitTurns && msg::kViewTilts == overlay::kDevkitTilts &&
+              msg::kViewLevels == overlay::kDevkitPicturePlaces.size() &&
+              msg::view_tiles(0) == overlay::kDevkitPicturePlaces.front());
 static_assert(static_cast<int>(msg::Part::Model) == static_cast<int>(overlay::DevkitPart::Model));
 static_assert(static_cast<int>(msg::Binder::Items) == static_cast<int>(overlay::DevkitBinder::Items) &&
               static_cast<int>(msg::Binder::Menus) == static_cast<int>(overlay::DevkitBinder::Menus) &&
@@ -133,6 +137,7 @@ void Devkit::forget() {
   in_.clear();
   ask_text_.reset();
   ask_picture_.reset();
+  ask_model_.reset();
 }
 
 void Devkit::note_tiles(std::uint64_t now) {
@@ -184,6 +189,18 @@ void Devkit::draw(const overlay::DevkitTileAsked& tile, std::uint64_t now) {
   const auto waiting = std::count_if(waiting_.begin(), waiting_.end(), [](const Asked& a) { return is_tile(a.question); });
   if (facts_.state != Facts::State::Open || static_cast<std::size_t>(waiting) >= kMostTiles) return none();
   const overlay::DevkitTile& t = tile.tile;
+  if (t.sheet == overlay::DevkitSheet::Model) {  // the reader's tiles are the square's own
+    // None while another model is read: the reader keeps one, and would read the last one again for this tile. The
+    // answer brings a new view, whose tiles are asked for anew.
+    const overlay::DevkitModelAsk* const of = facts_.models.reading ? nullptr : overlay::devkit_model(facts_.models);
+    if (of == nullptr || !ask(msg::View{next_id(), static_cast<std::uint32_t>(of->number), of->piece, of->turn,
+                                        of->tilt, t.level, t.column, t.row}, now)) {
+      return none();
+    }
+    waiting_.back().reply = tile.reply;
+    waiting_.back().turn = facts_.models.views;
+    return;
+  }
   if (t.sheet != overlay::DevkitSheet::Picture) {
     if (!ask(msg::Tile{next_id(), static_cast<msg::Map>(t.sheet), t.level, t.column, t.row}, now)) return none();
     waiting_.back().reply = tile.reply;
@@ -259,6 +276,7 @@ void Devkit::ask_for(Open open, std::uint64_t now) {
                         text_.number.value_or(std::numeric_limits<std::int32_t>::min())}, now);
   }
   if (facts_.state == Facts::State::Open) ask_for_pictures(open, now);
+  if (facts_.state == Facts::State::Open) ask_for_models(open, now);
 }
 
 void Devkit::ask_for_pictures(Open open, std::uint64_t now) {
@@ -280,6 +298,27 @@ void Devkit::ask_for_pictures(Open open, std::uint64_t now) {
   }
   pictures.reading = true;
   (void)ask(msg::Pack{next_id(), msg::Pictures::Icons, static_cast<std::uint32_t>(picture_.number)}, now);
+}
+
+void Devkit::ask_for_models(Open open, std::uint64_t now) {
+  overlay::DevkitModels& models = facts_.models;
+  if (open.models && !models.known && !models.listing) {
+    models.listing = true;
+    if (!ask(msg::Models{next_id()}, now)) return;
+  }
+  if (!ask_model_ || models.reading) return;
+  const overlay::DevkitModelAsk wanted = *std::exchange(ask_model_, std::nullopt);
+  auto& shown = models.shown;
+  if (shown && shown->why == DevkitFault::None && shown->has && shown->ask.number == wanted.number) {
+    if (shown->ask == wanted) return;
+    shown->ask = wanted;  // another view of the same model, which the reader still has
+    models.views = ++views_;
+    models.failed = 0;
+    models.last = DevkitFault::None;
+    return;
+  }
+  models.reading = wanted;
+  (void)ask(msg::Model{next_id(), static_cast<std::uint32_t>(wanted.number)}, now);
 }
 
 void Devkit::read(std::uint64_t now) {
@@ -313,7 +352,11 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
   if (is_tile(asked)) return take_tile(first, took, answer) || broken();
   const auto* fault = std::get_if<msg::Fault>(&answer);
   const auto* pack = std::get_if<msg::PackFound>(&answer);  // it says itself how the pack read
-  const msg::Outcome how = fault != nullptr ? fault->why : pack != nullptr ? pack->why : msg::Outcome::Ok;
+  const auto* model = std::get_if<msg::ModelFound>(&answer);  // and so does this one
+  const msg::Outcome how = fault != nullptr   ? fault->why
+                           : pack != nullptr  ? pack->why
+                           : model != nullptr ? model->why
+                                              : msg::Outcome::Ok;
   notes_.push_back({Note::What::Asked, word_of(asked), msg::to_string(how), took, {}});
   if (std::holds_alternative<msg::Open>(asked)) {
     if (fault != nullptr) {
@@ -355,6 +398,8 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
   if (const auto* text = std::get_if<msg::Text>(&asked)) return take_text(*text, answer) || broken();
   if (std::holds_alternative<msg::Packs>(asked)) return take_packs(answer) || broken();
   if (std::holds_alternative<msg::Pack>(asked)) return take_pack(answer) || broken();
+  if (std::holds_alternative<msg::Models>(asked)) return take_models(answer) || broken();
+  if (std::holds_alternative<msg::Model>(asked)) return take_model(answer) || broken();
   return broken();
 }
 
@@ -415,18 +460,63 @@ bool Devkit::take_pack(msg::Answer& answer) {
   return true;
 }
 
+bool Devkit::take_models(const msg::Answer& answer) {
+  overlay::DevkitModels& models = facts_.models;
+  models.listing = false;
+  models.known = true;
+  if (const auto* fault = std::get_if<msg::Fault>(&answer)) {
+    models.why = fault_of(fault->why);
+    return true;
+  }
+  const auto* found = std::get_if<msg::ModelsFound>(&answer);
+  if (found == nullptr) return false;
+  models.count = found->models;
+  models.first = number_of(found->first);
+  return true;
+}
+
+bool Devkit::take_model(const msg::Answer& answer) {
+  overlay::DevkitModels& models = facts_.models;
+  if (!models.reading) return false;
+  overlay::DevkitModels::Shown shown;
+  shown.ask = *std::exchange(models.reading, std::nullopt);
+  if (const auto* fault = std::get_if<msg::Fault>(&answer)) {
+    shown.why = fault_of(fault->why);
+  } else {
+    const auto* found = std::get_if<msg::ModelFound>(&answer);
+    if (found == nullptr) return false;
+    shown.has = found->has;
+    shown.why = fault_of(found->why);
+    shown.before = number_of(found->before);
+    shown.after = number_of(found->after);
+    shown.size = found->size;
+    shown.triangles = found->triangles;
+    shown.more = found->more;
+    for (const auto& p : found->pieces) shown.pieces.push_back({fault_of(p.why), p.corners, p.triangles});
+  }
+  models.shown = std::move(shown);
+  models.views = ++views_;
+  models.failed = 0;
+  models.last = DevkitFault::None;
+  return true;
+}
+
 bool Devkit::take_tile(const Asked& asked, std::uint64_t took, const msg::Answer& answer) {
   const auto* fault = std::get_if<msg::Fault>(&answer);
   const bool picture = std::holds_alternative<msg::Image>(asked.question);
   const bool shown = picture && facts_.pictures.shown && facts_.pictures.turn == asked.turn;
+  const bool model = std::holds_alternative<msg::View>(asked.question);
+  const bool seen = model && facts_.models.shown && facts_.models.views == asked.turn;  // the view is still the one shown
   drawn_.push_back({asked.reply, {}});
-  if (const auto* tile = std::get_if<msg::TileDrawn>(&answer); tile != nullptr && !picture) {
+  if (const auto* tile = std::get_if<msg::TileDrawn>(&answer); tile != nullptr && !picture && !model) {
     drawn_.back().pixels.assign(tile->pixels.begin(), tile->pixels.end());
   } else if (const auto* image = std::get_if<msg::ImageDrawn>(&answer); image != nullptr && picture) {
     if (shown && !image->pixels.empty()) {
       const std::vector<std::uint8_t> pixels(image->pixels.begin(), image->pixels.end());
       drawn_.back().pixels = cut_picture(pixels, asked.cut);
     }
+  } else if (const auto* view = std::get_if<msg::ViewDrawn>(&answer); view != nullptr && model) {
+    if (seen) drawn_.back().pixels.assign(view->pixels.begin(), view->pixels.end());
   } else if (fault == nullptr) {
     return false;
   }
@@ -440,7 +530,10 @@ bool Devkit::take_tile(const Asked& asked, std::uint64_t took, const msg::Answer
     if (shown) {
       ++facts_.pictures.failed;
       facts_.pictures.last = fault_of(fault->why);
-    } else if (!picture) {
+    } else if (seen) {
+      ++facts_.models.failed;
+      facts_.models.last = fault_of(fault->why);
+    } else if (!picture && !model) {
       ++facts_.map.failed;
       facts_.map.last = fault_of(fault->why);
     }
