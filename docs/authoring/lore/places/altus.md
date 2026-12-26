@@ -36,8 +36,8 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
     there, and one who hunts Omen for a living keeps with them.
   - [WIKI s0] The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there,
     and two warriors made of crystal guard the end.
-  - [WIKI s0] The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest
-    chamber.
+  - [WIKI s0] The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing
+    stones there, and a troll holds the deepest chamber.
   - [WIKI s0] The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall
     is not really there.
   - [WIKI s0] The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who

@@ -82,8 +82,8 @@ Each place's own page:
 
 - [WIKI s3] The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal.
   Misbegotten live in it, and one of them carries a great holy sword.
-- [WIKI s3] The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners work there beside lords
-  with skin like stone, and something that came from between the stars is at the bottom.
+- [WIKI s3] The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones
+  there beside lords with skin like stone, and something that came from between the stars is at the bottom.
 - [WIKI s3] The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the
   graves walks there, eaten with rot.
 

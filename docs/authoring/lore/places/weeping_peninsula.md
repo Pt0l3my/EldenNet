@@ -38,7 +38,7 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   - [WIKI s0] Tombsward Cave is hidden in the wooded cliffs in the west of the Weeping Peninsula. Its floor is a pool
     of poison, and a great poison flower grows inside.
   - [WIKI s0] The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of
-    Return. Miners work it, and Misbegotten have moved in among them.
+    Return. Miners dig smithing stones there, and Misbegotten have moved in among them.
   - [WIKI s0] The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed
     on the dead there.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are

@@ -178,9 +178,9 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   - [WIKI s0] The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden
     of the graves waits in the last hall.
   - [WIKI s0] The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with
-    sword and bow, and get up again unless struck down twice.
-  - [WIKI s0] The Fringefolk Hero's Grave lies beside the graveyard where many a Tarnished first comes into Limgrave.
-    An imp's seal shuts its door, and a great chariot rolls up and down its passages.
+    sword and bow. One that falls gets up again, unless it is struck once more where it lies.
+  - [WIKI s0] The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of
+    Elleh. An imp's seal shuts its door, and a great chariot rolls up and down its passages.
   - [WIKI s0] The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the
     old days, who served Godfrey, the first Elden Lord.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are

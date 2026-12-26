@@ -115,7 +115,7 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
   red, and no note of ours gives a cause.
 
 - **Later (2026-12-23, library batch B37):** `highway#tunnel`. [W] A mine under the border; the door on Limgrave's
-  side is shut until one has been through from Caelid. Left out: the wyrm in it.
+  side is shut until one has been through from Caelid. Smithing stones lie in it (B156). Left out: the wyrm in it.
 
 - **Later (2026-12-23, library batch B37):** `redmane_castle#dunes`. [W] The battlefield of Radahn and Malenia, in
   the easternmost part of Caelid. Left out: who wanders there (level 2).
@@ -126,8 +126,8 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
     to it is a fallen tree. The scarlet rot has filled it.
   - [WIKI s0] The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a
     duellist out of his wits is at the back of it.
-  - [WIKI s0] The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners work there beside creatures of the
-    rot, and a beast that came down with a star lies at the bottom.
+  - [WIKI s0] The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of
+    the rot, and a beast that came down with a star lies at the bottom.
   - [WIKI s0] The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them,
     chariots that spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
   - [WIKI s0] The Forsaken Ruins lie under the cliffs in the west of Caelid. Great crows have settled in them.

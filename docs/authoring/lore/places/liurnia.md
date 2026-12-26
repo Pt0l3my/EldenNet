@@ -189,7 +189,7 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
   - [WIKI s0] The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal.
     Sorcerers work there, and warriors made of crystal stand guard.
   - [WIKI s0] The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig
-    glintstone there, and a warrior made of crystal guards the deepest part.
+    glintstone and smithing stones there, and a warrior made of crystal guards the deepest part.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the lake country, from the start.
