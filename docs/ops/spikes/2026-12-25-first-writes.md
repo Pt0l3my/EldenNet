@@ -315,6 +315,11 @@ talk. All three go into a package of their own, whose texts Engine reads first.
    stricter than section 1, point 1: the probe build alone would have brought the code into the plays too. The loading
    is as narrow (K935): only the `eldennet.dll` built with `EN_TRIAL` for this package knows the file's name. The other
    two builds' import lists and words are checked for it, and the packers refuse a DLL that holds it.
+   The checks hold it there (K959). The source rules allow one call of WriteProcessMemory, in that file, on its own
+   process, and refuse it anywhere else, on another process, or a second time. The file has an import list of its own,
+   function by function; and EldenNet's own list fails its check if it ever names that call. The whole verification has a
+   stage for this package alone (`tools/verify`, `--trial-label`): it goes to the owner after the line `TRIALS-MAY-GO`,
+   and a run that did not look at it says so.
 2. **It knows five places and no other:** the look on a person's speech part (8 bytes), and in a row of the game's list of
    lines the numbers of the text and of the voice, for either body (4 bytes each). A caller names the place's kind, never
    a size.
