@@ -281,6 +281,11 @@ prefix still keeps a rename cheap, should one ever be asked for.
 
 **Decision.** GitHub as the canonical signed source; Nexus mirror with an AI disclosure.
 
+*Later (2026-12-26), decided by the owner:* GitHub alone, for now; no page on Nexus Mods. In the owner's words: "I don't
+plan to publish on nexusmods, will stay on github for now." The AI disclosure stays, on the release's page on GitHub, in
+the README and in the menu. The page drafted for the mirror is kept (`docs/ops/mirror-page.md`), and nothing waits for
+it.
+
 ## O23
 
 **Generated bark pools in v1.0** · *2026-11-06 · Decided by the owner as recommended, with its cut path (process/review.md §4.3, item 10)*
@@ -849,7 +854,7 @@ and clones them from the game's own `.fuz` files, SN00 row 34). What follows fro
   age band.
 - What Min's engine blueprint brings for TTS is adopted then (O53).
 - The mod page states that the voices are AI-generated from the player's own game files, as Nexus Mods' AI disclosure
-  asks.
+  asks. *Later (2026-12-26):* the page on GitHub states it; there is no other for now (O22's later note).
 
 This supersedes DESIGN §1.2's Never entry and ER03's voice-design note.
 
@@ -6607,7 +6612,7 @@ loader: it is built and tried on the stand-in game, and seen in a real modded co
 
 ## O273
 
-**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; the recommendation is (b)*
+**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; put off until the Beta; the recommendation is (b)*
 
 **Question.** The launcher shows the mod loaders it finds in a copy (O271). ModEngine2 it can also start: it runs the
 player's own start file and joins the game that comes up. For ModEngine3 (me3) O47 keeps EldenNet from using anything of
@@ -6623,3 +6628,7 @@ otherwise get less than one of ModEngine2.
 and one more case on the stand-in game; seen in a real copy with the Beta (O272).
 
 **Follows from.** O47, O271.
+
+*Note (2026-12-26).* The owner's words on this question: "we can test modengine 3 later". It is put off, not answered:
+until then (a) holds as built, the window shows that loader by its name and starts nothing through it, and the question
+is put again with the Beta (O272).

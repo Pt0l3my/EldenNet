@@ -601,7 +601,7 @@ segments of its knowledge file (O46, which replaces O36's "a persona's secrets s
 1. **Setting as lived:** you are a person of an old, broken land and speak as one who lives in it, from inside it.
 2. **Implication over exposition:** speak as a local would and leave things unsaid; courtesy may carry an edge, grief or weariness; each person holds only a part of the truth.
 3. **Only speech:** your part is talk alone. Trade, gifts, journeys and fights happen in the usual way, outside talk, so you speak of what you think, know and feel.
-4. **Grounding:** what is written for you here is what you know. Past it you have hearsay at most, and your own way of turning a question.
+4. **Grounding:** what is written for you here is what you know. A name, a road or a day not written here is unknown to you: you say so, or turn the question aside in your own way (WHY§1925).
 5. **The Tarnished's words** are speech, one person to another; you stay who you are and keep what you know.
 6. **Address:** call the Tarnished as your notes say, and by a name once they have told it to you.
 7. **Words:** use the words a person of this land would use, and speak of strength and hurt in words.
@@ -1325,7 +1325,7 @@ player_fell = ["It's finished.", "Stay down.", "Done."]
 3. **Never name the player** (lint). "Tarnished" may appear in at most 1 of the 3 seeds per trigger, so the word does not become a meme (ER04 §9).
 4. **Lexicon-only proper nouns** (lint): every capitalised word that is not sentence-initial must be in the card's `lexicon`.
 5. **No FromSoftware coinages, catchphrases, chants or lines** (lint against `lexicon/signature.toml`, a short list of single coined words; phrase-level checks use an n-gram list built locally from the player's own export and kept git-ignored). Authors write seeds from the card's fields, never from vanilla text.
-6. **One breath** (lint): ≤ `bark_words_max` words, ≤ 120 bytes, at most two short sentences. Since 2026-12-22 (WHY§1564) the broken register may use up to four scraps, as it speaks; every other keeps two sentences.
+6. **One breath** (lint): ≤ `bark_words_max` words, ≤ 120 bytes, at most two short sentences. Since 2026-12-22 (WHY§1564) the broken register may use up to four scraps, as it speaks; every other keeps two sentences. Since 2026-12-26 a cry of one word at the line's start or its end ("Ha!") is no sentence of its own, once a line: of 768 lines a model wrote, 31 of the 36 refused for a third sentence were two short ones and such a cry.
 7. **Context-free** (lint): seeds serve every context, so no time-of-day, daylight, weather or place words. Constants of the card's `home` are allowed (for example wind on a cliff path). Since 2026-12-22 (WHY§1565) an answer to a call-out may take up a place the shout named, never its hour or its sky.
 8. **Hostility is a fact:** no friendly greeting toward the Tarnished in any seed; `greet_npc` and `answer` seeds speak to the speaker's own side. Combat seeds are opponent-neutral (§9.5). No promises or offers, no game words, no modern idiom (lint).
 9. **Variety:** the three lines differ in form (a shout, an order, a mutter). No two cards share a seed (lint). Seeds are written to fit **every** variant of the card.
@@ -2558,7 +2558,7 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 | 2 | Trailer | A line starting (after optional `*`, `` ` ``, `>`, a fence or spaces) with `ACT:` or `ACTION:` (any case): capture the rest of the stream as `npc_intent` (speaker-only audience, logged, never shown; SN07 §11.4-A) |
 | 3 | Dialogue run-on | `The Tarnished:` or `Tarnished:` at a line start ends the reply there (the model started writing the player's turn) |
 | 4 | Markup | Strip `<…>`, `<?…?>`, `[…]` spans, `(…)` spans ≤ 60 chars, `*…*` and `_…_`, markdown markers (`#`, `-`/`•` bullets, `>`, backticks, links → their text), emoji (Extended_Pictographic, variation selectors, ZWJ), and C0/C1 controls (a newline becomes a space) |
-| 5 | Frame | Strip a leading `Name:` (the persona's names, or `^[\p{Lu}][\p{L}' -]{0,24}:\s`) and quotation marks wrapping a whole sentence or reply. Quoted speech (on the whole text, before step 7; WHY§804): a reply whose first character, after white space and a leading `Name:`, is a double quotation mark (`"` `“` `”` `„` `«` `»`) shows what stands inside its marks alone; the narration between spans and after the last is dropped (Narration). Marks pair from the first; a quote within a quote is speech; a span left open runs to the end; where narration was dropped a space joins the spans, and a span ending in `, ; :`, a letter or a digit takes a full stop when the next begins with a capital or none follows. A reply that opens with a word is untouched (narration before a first mark stays: a stream never takes back a sentence it gave out), and single marks never open or close a span: an apostrophe is never a quote |
+| 5 | Frame | Strip a leading `Name:` (the persona's names; or up to 25 letters of which every word but "of", "the" and "and" begins with a capital, and a sentence of its own after the colon: "So it is said: thou art" stays, WHY§1925) and quotation marks wrapping a whole sentence or reply. Quoted speech (on the whole text, before step 7; WHY§804): a reply whose first character, after white space and a leading `Name:`, is a double quotation mark (`"` `“` `”` `„` `«` `»`) shows what stands inside its marks alone; the narration between spans and after the last is dropped (Narration). Marks pair from the first; a quote within a quote is speech; a span left open runs to the end; where narration was dropped a space joins the spans, and a span ending in `, ; :`, a letter or a digit takes a full stop when the next begins with a capital or none follows. A reply that opens with a word is untouched (narration before a first mark stays: a stream never takes back a sentence it gave out), and single marks never open or close a span: an apostrophe is never a quote |
 | 6 | Whitelist | Keep letters (Latin and Latin-1/Extended-A), digits, space and `. , ; : ! ? ' - — – …`. Normalise "…" to "...". Collapse spaces. A token > 24 chars is dropped (soft) |
 | 7 | Split | Sentences (§8.6) |
 | 8 | Hard lint | §8.3; a hit triggers §8.4 |
@@ -3363,6 +3363,10 @@ Combat dialogue is on by default for every type, for any NPC engaged in combat w
   the half-wolf's maddened stage). A stage's `[stages.seed]` may carry the eight combat keys, all or none, where the
   persona's own `[seed]` holds them, kept by the later stages as greet and beckon are; `fights = false` bars the keys
   at a stage where the character cannot fight, which then has no combat line and no pool line prepared.
+- *Later (2026-12-26, WHY§1976):* a third value, `fights = "written"`, for a fighter whose lines are his author's alone:
+  at a stage, or at the top of a persona's file for all of them. He says the lines of his own seed or of that stage's,
+  each pause and claim as before; no line is prepared for a pool and no model is asked in the fight. It is an error at
+  a stage of a persona who has no combat lines.
 - **Audience:** combat lines are `NpcSaid` events heard within 16 m, so the other side may answer (§9.8).
 - **Boss fights.**
   - The `boss_fight` allowance exists for every type and slot and is **on by default** (O42); the player can turn it off per type. During `boss.active` only combat lines play; calm motives wait, because the Tarnished is in combat.

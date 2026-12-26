@@ -388,7 +388,7 @@ A small windowless Win32 program of our own, about 400 lines. It follows the doc
 1. **Find the game:** Steam library folders, or a path the player gives. Check the build; if it is unknown, offer "launch anyway (EldenNet stays inactive)".
 2. **Pre-flight:** Steam must be running. Refuse if `start_protected_game.exe` is running. **Check GraceUI** (GraceUI D83, D88): read `Game\GraceUI\graceui.toml` (present, sizes and hashes, ABI major, EldenNet's floor); install the GraceUI release EldenNet carries where none or an older one is installed, never over a newer one, and over an older major only while the carried release still serves it; otherwise explain, in E08's manner, what is missing or would stop working, and install only when the player confirms.
 3. **Back up the save:** copy `%APPDATA%\EldenRing\<SteamID64>\ER0000.sl2` and its `.bak` to `%APPDATA%\EldenNet\save-backups\…\<timestamp>`, keeping 10.
-4. **Start without EAC:** put `steam_appid.txt` next to `eldenring.exe` (TGA's recommended method) and record that we created it. A `SteamAppId` environment variable instead would avoid writing into the game folder; S0-C tests it (SPECULATION).
+4. **Start without EAC:** give the started game its Steam number in its environment, which writes nothing into the game folder (O269; LIKELY until the owner's first start with it). Where the game ends at once, put `steam_appid.txt` next to `eldenring.exe` (TGA's recommended method), record that we created it and remove it again (ARCH §4.5).
 5. **Inject:** `CreateProcessW(…, CREATE_SUSPENDED)`, then `VirtualAllocEx` + `WriteProcessMemory` + `CreateRemoteThread(LoadLibraryW)`. Check that the game's module list holds the DLL, then resume.
 6. **Stay as the crash watcher** (O71): in the background until the game ends, recording any crash for the next start to explain; then exit. Flags: `--vanilla-offline`, `--no-backup`, `--dll <path>`. Development options, in every build and changing nothing unless given, add the dev console with the development Mark (O90), R1 of the derivation round (`--probe`, O89) and the S0 spikes' loops (ARCH §4.1, §4.14).
 
@@ -2748,7 +2748,7 @@ table.
 | [O19](../DECISIONS.md#o19) | Melina, bosses, invaders | Silent in v1; since O43 and O45, anyone without a profile; Melina has ours since O63 | Decided 2026-11-06; updated 2026-11-07 |
 | [O20](../DECISIONS.md#o20) | NG+ memories | Hidden | Decided 2026-11-06 |
 | [O21](../DECISIONS.md#o21) | Telemetry | Local only, never uploaded | Decided 2026-11-06 |
-| [O22](../DECISIONS.md#o22) | Distribution | GitHub canonical; Nexus mirror with an AI disclosure | Decided 2026-11-06 |
+| [O22](../DECISIONS.md#o22) | Distribution | GitHub canonical, with the AI disclosure; no Nexus mirror for now | Decided 2026-11-06; changed by the owner 2026-12-26 |
 | [O23](../DECISIONS.md#o23) | Generated bark pools in v1.0 | Seeds + pools, gated by X2 | Decided 2026-11-06 |
 | [O24](../DECISIONS.md#o24) | Floating bark labels in v1.0 | Feed + labels, labels once `camera` passes | Decided 2026-11-06 |
 | [O25](../DECISIONS.md#o25) | Overlay library | Dear ImGui 1.93.0 (its DX12 and Win32 backends) and MinHook 1.3.4, pinned, replaced hudhook 0.9.3 on 2026-11-16, for C++; held by GraceUI's host since its G15 (2026-11-08), never unhooked or unloaded while the game runs | Decided 2026-11-06; changed 2026-11-16 |
@@ -2998,5 +2998,5 @@ table.
 | [O270](../DECISIONS.md#o270) | Who chooses the recording a character's voice is made from? | A tab, Voice samples, lists everyone's recordings from the player's own game with their words and length; EldenNet picks one of 3 to 10 s, and the player can pick another | Decided 2026-12-25; being built |
 | [O271](../DECISIONS.md#o271) | How does a player with more than one copy of the game choose? | The launcher has a window: it finds the copies, the player picks one, with a mod loader of their own or without, and presses Launch (proposal [0020](../proposals/0020-the-launchers-window.md)) | Decided 2026-12-26; being built |
 | [O272](../DECISIONS.md#o272) | May a test sheet ask for the copy that is played with other mods? | Not before a working Beta: until then every sheet means the clean copy | Decided 2026-12-26; WHY§1958 |
-| [O273](../DECISIONS.md#o273) | May the launcher start the game through ModEngine3, with the player's own profile? | Recommended: yes, as Windows opens it at a double-click; EldenNet uses nothing of that project's (O47) | Open since 2026-12-26 |
+| [O273](../DECISIONS.md#o273) | May the launcher start the game through ModEngine3, with the player's own profile? | Recommended: yes, as Windows opens it at a double-click; EldenNet uses nothing of that project's (O47) | Open since 2026-12-26; put off until the Beta |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

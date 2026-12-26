@@ -4,7 +4,7 @@ Talk with the people of the Lands Between. EldenNet lets the characters of ELDEN
 text on screen, written by an AI model that you choose. It is for offline play on PC.
 
 **Status: being tried in the game. There is no download yet.** The first release will be on this repository's Releases
-page, and nowhere before it.
+page: EldenNet is published there and nowhere else.
 
 ## What it does
 
@@ -17,8 +17,8 @@ page, and nowhere before it.
 - **Soldiers and wanderers** know what they are and what is happening around them, and say short lines.
 - **They only talk.** They take no other action, and quests, trade and fights stay the game's.
 
-EldenNet reads the game while it runs. It changes no game file and never edits your saves. It sleeps unless the game runs
-offline, without Easy Anti-Cheat, with you alone in your world.
+EldenNet reads the game while it runs. It changes no game file and never edits your saves. It sleeps unless the game
+runs offline, without Easy Anti-Cheat, with you alone in your world.
 
 ## What you will need
 
@@ -28,9 +28,10 @@ offline, without Easy Anti-Cheat, with you alone in your world.
 
 ## The way to a first conversation
 
-1. Unpack the download into the game's `Game` folder, the one with `eldenring.exe`. It adds one program, `EldenNet.exe`,
-   and two folders, `EldenNet` and `GraceUI` (the menu), and nothing else.
-2. Start Steam, but not the game. Run `EldenNet.exe`: it keeps a copy of your saves and starts the game offline.
+1. Unpack the download into a folder of your own, outside the game's, and keep it: you start EldenNet from there.
+2. Start Steam, but not the game. Run `EldenNet.exe`: it lists the copies of the game on your PC. Press **Install
+   EldenNet** on the one to play with it, then **Launch**. It adds one program and two folders to the game's, `EldenNet`
+   and `GraceUI` (the menu), keeps a copy of your saves and starts the game offline. **Remove** takes it out again.
 3. Press **F5** in the game. A short set-up asks where your model runs, and tries it.
 4. Load your character, walk up to somebody and press **B**.
 

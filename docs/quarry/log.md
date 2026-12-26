@@ -2842,3 +2842,11 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **"Clear" is LIKELY a cut-out, but not everywhere:** 145 of 1,255 pictures are more than half clear. So a piece that its picture would make vanish is drawn whole.
 - **An invented file has to be as large as the game's own.** The reader's usual bound for a file is 64 MiB, and the base game's materials take 74 (`en-0119`). With small invented files every test passed, and in the game every character would have stayed grey. The size stood in the count's answer; the invented binder has that size now, packed and plain, and the tests failed until two bounds were mended: the one for what comes out of a file, and the one for what an archive stores.
 - **In a left-handed world +x lies to the left for whoever looks from +z.** A test that expects it to the right finds every picture mirrored, and the drawing is right all the same.
+
+### y1.169 Which of EldenNet's people have a model of their own: 17 of the 43 that were asked for
+
+`2026-12-26` · FACT for the placement files of game 2.7.2.0 · `#devkit` `#identity` · refs: `en-0050`, `en-0051`, `en-0054`; 0013 §19.9
+
+- **Their own model:** `kale` 3200, `boc` 4110, `alexander` 4490, `jar_bairn` 4491, `blaidd` 2010, `gostoc` 3665, `melina` 2180, `ranni` 2050, `sellen` 3730, `hewg` 3451, `enia` 2170, `iji` 4604, `miriel` 6091, `rya` 3950, `latenna` 3170, `albus` 3670, `gurranq` 2110. These are the numbers to type on Tools › Game models. `boc`, `sellen` and `rya` have other bodies too, on the human one.
+- **The shared human body, number 0, and nothing else:** the other 26, `patches`, `fia`, `gideon_ofnir`, `millicent`, `varre` and `roderika` among them. For them the model says nothing of who they are, and armour, face and hair would have to be added (0013 §19.9).
+- **A row below 100 million, divided by 10,000, is the model's number:** so in 224 cases, and four rows stand on another body too or instead (10000000, 10001000, 10003000, 90010000). Every row from 500 million on stands on the human body, or on 100 or 1000, LIKELY bodies that nobody sees. So the row of a creature tells its model without a placement.

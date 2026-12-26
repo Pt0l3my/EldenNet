@@ -93,7 +93,7 @@ person said just before stands above it, and "Go straight on from there" takes t
 
 | | Question | Whose |
 |---|---|---|
-| P1 | The next lines from a talk's script with the flags as they stand, with nothing told wrong in an evening of play (0013 §20.4) | Quarry |
+| P1 | The next lines from a talk's script with the flags as the talk began, with nothing told wrong in an evening of play (0013 §20.4) | Quarry |
 | P2 | The person's own row of the talk sheet with its text's number at none: is the text gone, and the band, and does the line last as long? (first-writes §3.4, step 3) | Lodestar |
 | P3 | The same with the voice's number: is it silent, and does the line run on, neither rushing by nor hanging? (step 4) | Lodestar |
 | P4 | That a save keeps nothing of a changed row (step 2) | Lodestar |

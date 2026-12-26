@@ -3747,6 +3747,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     sheet S1, 120 lines): a stage may carry its own set, all eight keys or none, kept by the later stages as greet
     and beckon are, and `fights = false` bars the keys at a stage where the persona cannot fight, with no line there
     and no pool variant.
+    Later (2026-12-26, WHY§1976): `fights = "written"`, at a stage or for the whole persona: the author's own lines
+    alone, none prepared and no model asked. Built, for the package after prealpha.13.
     Later (audit of 2026-12-24): the characters' keys are built too, a bio being the same kind of file (WHY§1620).
     Left: persona rows on the Prepared lines card, and every card line's checks in game (S7, S3).
     Later (2026-12-24, engine 2d7b0afb): the rows are in, each only once its character was met. Left: the checks in game.
@@ -4005,6 +4007,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (proposal 0018 §8), and the wording's first run on the owner's models is read (WHY§1921). Next: Quarry's reader far
     enough to reach a line, then a package that only logs what would have been ready in time.
     Later the same day (WHY§1922): a third wording was run beside it and is no better. The shipped one stays.
+    Later (2026-12-26, engine edb38015, WHY§1927): the log holds what the game said against the lines that had been
+    named, where a script stays and what it asks there, and why nothing was named. The next package with it shows by
+    the first talk whether the reading is right.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5434,6 +5439,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     into block 1, after one more short run.
     Later (2026-12-26, WHY§1925): the gaps are closed and the short run is read: none of 480 ordinary questions goes
     unanswered. The sentence goes in after prealpha.12.
+    Later the same day (engine edb38015, WHY§1925, WHY§1928): it is in. The two who speak in few and broken words were
+    asked again with words of their own for not knowing: Albus is better for it, and Gurranq growls as before.
+    And the memory that rose by some 2 MB an hour in the long play is not EldenNet's: counted block by block, its own
+    stays the same.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
@@ -5449,6 +5458,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     memory (the owner, the same evening); with that the move of the old files and the locking of the keys are dropped.
     Later (2026-12-26): 0.1.0-prealpha.12 is the first package of this form. The old way, by which the launcher puts
     GraceUI into the game's folder, was to be taken out; it stays, for S15.3.d uses it.
+    Later the same day (engine edb38015, WHY§1926): where the game sends the launcher's start away, Steam's own start
+    of it is looked for over eight seconds before the file's way is tried.
 - d The launcher's window: every copy of the game on the PC, one to pick, Launch [active]
   - refs: O271, O272, O273, O269, O71, ARCH§4, WHY§1951, WHY§1957, WHY§1964
   - gives: a player with a clean copy and a modded one picks either; a copy with a mod loader of the player's own is
@@ -5463,6 +5474,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, O271's later note, proposal 0020 §8): EldenNet is a program of its own outside the game; each
     copy's card gets Install, Update, Repair or Remove and names the mods found there. For prealpha.13. Starting through
     ModEngine3 is open (O273).
+    Later the same day (engine 1d852987, WHY§1980): 0.1.0-prealpha.13, with GraceUI 0.2.179, is with the owner, for the
+    clean copy: the window's first time on Windows itself.
+    Later the same day (O273's note): starting through ModEngine3 is put off until the Beta ("we can test modengine 3
+    later"); the window goes on showing it by name.
 
 ## S16 v1.0 [planned]
 
@@ -5490,7 +5505,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     2026-12-22): installing, a loader the player already uses, writing content, and what an AI model writes and where a
     line goes, said in First light, About and the README too. Left: the patching guide, from ARCH §6.10 once the read-only round
     that names the statics is its last step. The page for the mirror site (O22) is drafted for the owner's reading
-    (`docs/ops/mirror-page.md`, 2026-12-25, WHY§1828).
+    (`docs/ops/mirror-page.md`, 2026-12-25, WHY§1828); set aside since 2026-12-26, for EldenNet is published
+    on GitHub alone.
     Later (2026-12-25, engine 80729b76, WHY§1917): the patching guide is `docs/ops/patch-drill.md` (S15.1.b), whose last
     step has its tool now: the game's tables alone, packed for a release that is out; Installing tells the player what to
     do with it. Left: the guides read once more before a release.
@@ -5535,9 +5551,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     runs of the question sets. An evening's packed logs give C1's, C3's and C5's figures by themselves from the next
     package on. GraceUI's own criteria are kept in its repository. The day itself is written down in order
     (`docs/ops/release-day.md`), and the programs built twice from one commit are the same byte for byte (WHY§1916).
-- b The owner signs and publishes: GitHub as the canonical source, and a Nexus mirror with the AI disclosure [waiting]
+- b The owner signs and publishes on GitHub, with the AI disclosure [waiting]
   - needs: a
   - refs: O22
+  - gives: the release's page on GitHub and nowhere else for now: the mirror on Nexus Mods was dropped by the owner on
+    2026-12-26 (O22's later note), and its drafted page is kept.
 
 ## S17 After v1.0 [planned]
 
@@ -5611,6 +5629,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     After it (WHY§1954): V6 is begun: Lore read all stored replies for what sounds badly, and the rules are built. A
     word or two are said with the next sentence, dots stand only where they pause, and no growl is spelled. "Try it"
     speaks in a character's own voice. Left of V6: the names an ear finds wrong.
+    Later the same day (WHY§1980): 0.1.0-prealpha.13 has four steps for the ear, each a question whose answer holds hard
+    names, put to four people of the game.
 
 ### S17.3 Later [idea]
 

@@ -1941,6 +1941,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
 | 1924 | 2026-12-26 | The recordings are asked of a second reader, one question at a time: a person's list must not hold up the talk that somebody waits for | FACT, DECIDED | `#engine` `#voice` `#devkit` |
 | 1925 | 2026-12-26 | With the gaps closed, everybody answers what people of the land know; what is still made up is the smaller model's, in broken words | FACT, DECIDED | `#prompts` `#measuring` `#lore` |
+| 1926 | 2026-12-26 | A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long | FACT, DECIDED | `#launcher` |
+| 1927 | 2026-12-26 | Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named | DECIDED, METHOD | `#engine` `#devkit` `#logs` |
+| 1928 | 2026-12-26 | Counted block by block, EldenNet's own memory does not grow in play | FACT, METHOD | `#tests` `#performance` `#graceui` |
+| 1929 | 2026-12-26 | The tests are built for Windows with every batch: four of them held on Linux alone | FACT, METHOD | `#tests` `#launcher` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -1977,6 +1981,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1973 | 2026-12-26 | Phrases fitted to known questions do nothing for the ones held back | METHOD | `#library` |
 | 1974 | 2026-12-26 | A slow recording may be cut off by a speech server that has only heard fast speech | SPECULATION | `#voices` |
 | 1975 | 2026-12-26 | What a busy machine turned red in the long check | FACT | `#tests` |
+| 1976 | 2026-12-26 | A fighter who says his author's lines alone | DECIDED | `#fightlines` `#content` |
+| 1977 | 2026-12-26 | A kinship that the prompt doesn't state is a matter of luck on both models | FACT | `#library` `#models` |
+| 1978 | 2026-12-26 | "Who is his mother?" found no line, for the talk said "he" where the library has the name | FACT | `#library` `#talk` |
+| 1979 | 2026-12-26 | A check for harm that finds no change at all has to be doubted first | METHOD | `#tests` |
+| 1980 | 2026-12-26 | 0.1.0-prealpha.13: what it is made of, and what was run on its own files | FACT | `#packages` |
+| 1981 | 2026-12-26 | The messages told players to do by hand what the launcher now does | FACT | `#launcher` `#docs` |
+| 1982 | 2026-12-26 | After "Who is his mother?", "she" and "he" are two people, and the kin word tells which | FACT | `#library` `#talk` |
+| 1983 | 2026-12-26 | A list of words in a function is a constant array, or the DLL doesn't build | METHOD | `#build` `#engine` |
+| 1984 | 2026-12-26 | While GraceUI's menu is open, the key that confirms a step does nothing | FACT | `#tests` `#launcher` `#graceui` |
 
 ## Entries
 
@@ -26076,6 +26089,7 @@ ARCH §8.4
 - **Chosen**: the tag "AI-Generated Content", the fullest of the three. "AI Assisted" would ask for less and claim less
   than is true, for the code was written with an assistant and the lines are a model's.
 - docs/ops/mirror-page.md holds what to choose on the form and the page's text, a draft for the owner's review.
+- Later (2026-12-26): not needed for now. The owner publishes on GitHub alone (O22's later note).
 
 ### 1829. An internal error in the core stays in its part, and is told
 
@@ -27167,6 +27181,8 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   end, the last hour adding 0.4 MB. The game's own memory as Linux counts it rises by about 0.06 MB a round in the second
   half, some 2 MB an hour. Handles, threads and the frame's mean don't move. No long play is endangered by it, but what
   still rises has not been named.
+- Later (2026-12-26, Engine Support, WHY§1928): counted by who asked for the memory, neither EldenNet's nor GraceUI's
+  part keeps growing. The 2 MB an hour are Wine's and the stand-in game's.
 
 ### 1912. The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's
 
@@ -27235,6 +27251,9 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   read. One could be met, a comparison of distances that holds nobody when each is past 1e30 (Engine mends it, with a
   test); the rest are what the tool can't follow: Microsoft's `optional`, a caller that has looked already, an object
   handed over to the one who frees it. They stay out of the configuration: they would cry each time.
+- Later (2026-12-26, Engine Support): the first run over what came since, 274 sources, found one that mattered. The thread
+  that asks a server for a voice's sound was marked as never throwing, so a lack of memory in it would have ended the game
+  before the thread's own guard could contain it. A body that a guard stands around must not be marked so.
 
 ### 1915. The release's criteria on one page: none met yet, three with no figure from the real game, which an evening's log now gives
 
@@ -27452,6 +27471,82 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - (FACT) Seen on the way: a reply that begins "So it is said: thou art" lost those words, for the filter took them for a
   speaker's name before a colon. 2 of 3,592 replies. A name that is not the character's own now has to begin every word
   with a capital, and be followed by a sentence of its own.
+- Later (2026-12-26): Lore gave Gurranq and Albus words for not knowing, where each had had a growl or a plea, which a
+  model can't speak. Asked again with the former notes beside the new ones, 288 replies: told as if true at the smaller
+  model, Albus's 9 of 24 became 5, Gurranq's 12 became 9. But the larger model took Gurranq's line at its word: of twelve
+  ordinary questions five got "Know not", against one before, twice with the answer in his own Recall line.
+- Later the same day (FACT, DECIDED): the line made narrower, "of a name he has never heard", 240 replies
+  (`tests/guard/broken.toml`). The larger model still says "Know not" to Raya Lucaria, five times of five, and never with
+  the growl; the smaller one tells of 7 of 20 invented things, 9 with the growl. So he growls again (Lore's own measure
+  for it, set before the run); Albus keeps his. A line about not knowing, however narrow, stands there as an answer that
+  is always at hand.
+
+### 1926. A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long
+
+`2026-12-26` · FACT, DECIDED · `#launcher` · refs: O269, ARCH§4.5, proposal 0019
+
+- (FACT) Since O269 the launcher tells the game its Steam number in its environment. Where the game doesn't take it so, it
+  ends at once, and Steam may start it again in its own way, with Easy Anti-Cheat. The launcher looked for that one once,
+  after two seconds, and then started the game anew with the number's file: LIKELY too soon, for Steam takes some seconds
+  to start anything.
+- (DECIDED) It looks once a second for eight seconds, and says E04 or E03 instead of starting a second game beside
+  that one. It costs eight seconds once in a player's life: from then on the file is used at once. A case of the
+  stand-in game starts its own `start_protected_game.exe` four seconds after it was sent away.
+- Found by reading Engine's change for faults before the package, not by a test.
+
+### 1927. Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named
+
+`2026-12-26` · DECIDED, METHOD · `#engine` `#devkit` `#logs` · refs: O267, WHY§1920, proposal 0013 §20.13 and §20.14, proposal 0018 §8
+
+- (METHOD) The reader follows a talk's script in the player's files and names the lines ahead. The files can't say whether
+  it is right; the next line that the game says can. For each stretch of a talk, up to the player's next answer, the log
+  has how many lines were named, how many were said, the place of the first said one among the named, how many came in
+  their order, and the two times (`game_lines what=said`).
+- (DECIDED) Where a script stays, what it asks there stands in the log as kinds of question and small numbers, and how
+  many flags, never which (the reader's messages, version 7). No line's number, no flag's and nobody's talk is in it: the
+  log says how good the reading is, not what was read.
+- (DECIDED) Where the game spoke and nothing had been named, the log says why, in one word: no answer, one that came to
+  nobody's line, one that came late, or words that could not be read. Without it a first talk that shows nothing leaves
+  three causes open (Quarry's QS46).
+- `tools/calls/play.py` tells both in words, so the first package with it answers the question by itself.
+- (FACT) Read once more from the core to the reader and back before its first run in the game, it had two faults, both
+  after the player's first answer (Quarry; proposal 0013 §20.14). The reader handed back the lines from the talk's
+  beginning, not those behind the answer. And EldenNet read the flags anew, though the reader runs the script from its
+  beginning each time: a greeting had set that the two have met, so the second run took the way of somebody who comes
+  again. A talk keeps the flags that it began with now; while it is only offered, they are looked at every three seconds.
+  Neither could have hidden a wrong line; both would have made a right reading look wrong in the first log.
+
+### 1928. Counted block by block, EldenNet's own memory does not grow in play
+
+`2026-12-26` · FACT, METHOD · `#tests` `#performance` `#graceui` · refs: S16.1.a, WHY§1824, WHY§1911
+
+- (METHOD) The stand-in game can count the blocks that a module holds in the process heap, each with the stack that asked
+  for it (`--blocks`, `tests/fakegame/blocks.cpp`): the module's import table is changed, nobody's code. A round is
+  counted at some moment of the work, so two rounds say more of the moment than of the growth. The middle count of each
+  stack over the first third of the rounds, held against that over the last third, does not move with it (`blocks.py`).
+- (FACT) Twenty rounds, 40 minutes, with every page watched: EldenNet's own blocks are 12.3 MB at the second round and
+  12.6 MB at the twentieth. What came to it are lists that fill up to their bound: the bodies kept for Payloads, SQLite's
+  pages, the record of calls, the fates of lines not said, the newest events. None grows past it.
+- (FACT) So the 2 MB an hour of WHY§1911 are not EldenNet's. The process heap holds others' blocks as well: GraceUI's, the
+  stand-in game's, and those of Wine's own libraries.
+- (FACT) GraceUI 0.2.176 counted the same way beside EldenNet, over another 40 minutes: 20.1 MB, then 21.8 from the
+  fifteenth round on. What came were the menu's own copy of each page's facts, which keeps the newest of each, and the
+  lists it draws from, which double when a page is larger than any before. Neither grows past the largest page seen.
+- (LIKELY) What still rises is Wine's and the stand-in game's, so the figure for a player's PC has to come from a player's
+  PC. The log's `cost` line, every ten minutes, tells the whole process's memory from now on (`process_mb`), and
+  `tools/calls/play.py` the first figure beside the last and the highest.
+
+### 1929. The tests are built for Windows with every batch: four of them held on Linux alone
+
+`2026-12-26` · FACT, METHOD · `#tests` `#launcher` · refs: O271, WHY§1926
+
+- (FACT) prealpha.13's head passed every test on Linux. Built with clang-cl, two of its test files were refused: one
+  read the environment as MSVC's library forbids, one left a new field without a value. Under Wine two more checks failed:
+  a test had written Steam's own file with single backslashes, which Steam doubles, so that only the first of three
+  folders was found; and Wine answers that it made a link to a folder, and makes none. No fault was in the program.
+- (METHOD) The package itself holds no test, so its build says nothing of this. Whoever lands a batch builds the tests
+  with clang-cl as well and runs the suites under Wine before "landed". A path in an invented file of another program
+  is written as that program writes it on Windows, and a test on links looks first whether there is one.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
@@ -27889,3 +27984,91 @@ WHY§1491
   builds ran beside it. In the other one look of 182 found the speaker's partner not yet written.
 - So nothing is built at full strength beside the long check. The rounds beside it get the lowest priority and two
   compilers at the most.
+
+### 1976. A fighter who says his author's lines alone
+
+`2026-12-26` · DECIDED · `#fightlines` `#content` · refs: V59, O208, O262, WHY§1966
+
+- Where a word must not be said wrong in a fight, both ways of asking a model failed their bar: a voice field made the
+  word a habit, and a prompt without the matter brought it back through the speaker's name (V59, V60).
+- So a stage, or a whole persona, may say `fights = "written"`. The key `fights` keeps its one place and its `false`;
+  the new word is refused where the persona has no combat lines at all.
+- It is held at two places, since a line has two ways in: a pool isn't filled for such a stage, and a live line isn't
+  asked for. The written lines then come by the way that serves whoever has no model.
+
+### 1977. A kinship that the prompt doesn't state is a matter of luck on both models
+
+`2026-12-26` · FACT · `#library` `#models` · refs: V67, B136, WHY§1970
+
+- With the pair's own line behind a door of its own, the smaller model had 77 right of 80 and the larger 80. Without it
+  they had 3 and 8, and 60 and 61 were wrong or doubtful. Neither can be relied on for a kinship that the prompt doesn't
+  state.
+- Asked about the kinship, the smaller one gave it as the cause of the fight in 5 replies of 40, though nothing says so.
+
+### 1978. "Who is his mother?" found no line, for the talk said "he" where the library has the name
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B138, B79, unit_select.cpp
+
+- A search word that pairs a name with a matter was lost as soon as the player said "he" for the name: of 89 such
+  questions 47 still found their line.
+- Reading the newest line once more with the name in the place of the pointing word finds all 89, and 101 of 110 on
+  fresh subjects, against 84. Where two could be meant, it guesses nothing.
+
+### 1979. A check for harm that finds no change at all has to be doubted first
+
+`2026-12-26` · METHOD · `#tests` · refs: B138
+
+- Test questions set after random first lines gave 0 changes of 4,419, because those lines seldom name anybody. Set
+  after ten named subjects they gave 7 of 4,400, one of them a fault that was then mended.
+
+### 1980. 0.1.0-prealpha.13: what it is made of, and what was run on its own files
+
+`2026-12-26` · FACT · `#packages` · refs: O271, O272, WHY§1949, WHY§1916
+
+- Engine 1d852987, GraceUI 0.2.179 (its main c51ac52). The GraceUI folder is the one that GraceUI's `reproduce.py`
+  builds, and its DLL and list have the same SHA-256 on Grace's machine and on this one. Each package's GraceUI is made
+  that way from here on.
+- On the package's own programs: 21 cases of the stand-in game, the launcher's window among them, and the form, the
+  DLL's and the steps' checks. On the package from 31e6c15c, three steps earlier: 90 cases. What lies between them is
+  content, two mends for a compiler and GraceUI's pin.
+- Not shown before the owner's PC: the start with ordinary rights where Windows asks for an administrator's, the window
+  on Windows itself, and the mods found in a real copy.
+
+### 1981. The messages told players to do by hand what the launcher now does
+
+`2026-12-26` · FACT · `#launcher` `#docs` · refs: O271, O269
+
+- Eight messages and four places of the guide still said "Unpack EldenNet's download into the game's folder again",
+  the way of the package before. It still works, but it is the harder one, and a player with two copies may take the
+  wrong folder.
+- They now say one sentence, kept at one place in the launcher (`kPutBack`): start `EldenNet.exe` in the folder you
+  unpacked and press Launch. After a change of how something is installed, the texts of its errors are searched too.
+
+### 1982. After "Who is his mother?", "she" and "he" are two people, and the kin word tells which
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B138, WHY§1978, unit_select.cpp
+
+- After "Who is Radahn's mother?" the next "she" is the mother and the next "he" Radahn. The kin word tells which of the
+  two is meant, so nobody's gender has to be known.
+- With that rule 49 of 49 such talks find their line, against 32 without it.
+- It was found by a second reader in the code, not by the measurement: every talk measured had named its own subject.
+
+### 1983. A list of words in a function is a constant array, or the DLL doesn't build
+
+`2026-12-26` · METHOD · `#build` `#engine` · refs: ARCH§3.1, ARCH§1.7
+
+- A `static const std::vector<std::string>` inside a function has a destructor that runs at exit. In the DLL that would
+  be under the loader's lock, so Clang makes it an error for every module the DLL links; GCC says nothing.
+- Three such lists came in with a branch whose whole run had been GCC's alone, and were seen by reading, before the
+  Windows build. `static constexpr auto k = std::to_array<std::string_view>({…})` says the same and holds nothing.
+- So a branch that touches a module of the DLL gets one build with clang-cl before it is called ready.
+
+### 1984. While GraceUI's menu is open, the key that confirms a step does nothing
+
+`2026-12-26` · FACT · `#tests` `#launcher` `#graceui` · refs: O265, O90, WHY§1964
+
+- The steps' keys are the launcher's own, taken from Windows, all but one: once EldenNet is connected, Pause becomes its
+  Mark, a hotkey of GraceUI's, and those rest while anybody holds the input, the menu included. So in a step that is
+  done inside the menu Pause waits until the menu is closed, while F8, F9 and F10 work.
+- Told by GraceUI's session about a plan of ours, and found in our own code by asking who holds the key then. The next
+  package leaves Pause with the launcher wherever it runs a list of steps.
