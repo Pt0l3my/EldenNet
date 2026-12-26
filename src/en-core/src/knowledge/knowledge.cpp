@@ -1345,6 +1345,13 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     KnowledgePersona info;
     info.id = p.id;
     const nlohmann::json& rec = p.record;
+    if (const auto own = rec.find("private"); own != rec.end() && own->is_object()) {
+      if (const auto ties = own->find("ties"); ties != own->end() && ties->is_array()) {
+        for (const nlohmann::json& tie : *ties) {
+          if (tie.is_string()) info.others.push_back(tie.get<std::string>());
+        }
+      }
+    }
     const auto rs = rec.find("stages");
     std::string at, named, hears = "all", road, where;
     std::vector<std::pair<std::string, std::string>> where_in;

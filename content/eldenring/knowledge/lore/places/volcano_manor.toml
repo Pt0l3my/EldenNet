@@ -51,7 +51,7 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
   [[entry.part]]
   id      = "kin"
   audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir", "kind:learned~rumour", "kind:sorcery~rumour", "home:liurnia~rumour"]
-  topics  = ["rykard's mother", "rykard's father", "rykard's parents", "rykard's family", "rykard's brother", "rykard a son", "rykard the son", "radahn and rykard", "radagon's children", "radagon's son"]
+  topics  = ["rykard's mother", "rykard's father", "rykard's parents", "rykard's family", "rykard's brother", "rykard a son", "rykard the son", "radahn and rykard"]
   lexicon = ["Rykard", "Rennala", "Radagon"]
   text    = "Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her."
 

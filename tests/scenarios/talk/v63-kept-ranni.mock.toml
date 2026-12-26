@@ -1,0 +1,33 @@
+# The replies of v63-kept-ranni.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I could not say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That is a name I have heard."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "People tell it in many ways."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So they say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing that I would swear to."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would have to ask at the lake."
+first_token_ms = 600
+chunk_ms = 40

@@ -112,6 +112,10 @@ known topic rumour s0 text lore.figures.as_found.thops
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#children
+    Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#half
+    Radahn and Malenia had one father, Radagon, but not one mother: Rennala bore him, and Marika bore her.
 known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.peoples.ancients.night_folk

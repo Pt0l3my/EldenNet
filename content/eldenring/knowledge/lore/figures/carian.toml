@@ -23,7 +23,7 @@ review  = "A1-the-late-state-audit"
 
   [[entry.part]]
   id      = "queen"
-  topics  = ["rennala"]
+  topics  = ["rennala", "rules the academy", "rule the academy", "rules raya lucaria", "runs the academy", "leads the academy", "head of the academy", "in charge of the academy"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "Rennala is the queen who keeps to the great library of the lake's academy."
@@ -45,7 +45,7 @@ review  = "A1-the-late-state-audit"
   [[entry.part]]
   id      = "children"
   audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour", "tie:lore.figures.carian.rennala"]
-  topics  = ["rennala's children", "rennala's son", "rennala's sons", "rennala have children", "radahn's mother", "radahn's father", "radahn's parents", "radahn's brother", "radahn's family", "radagon's children", "radagon's son"]
+  topics  = ["rennala's children", "rennala's son", "rennala's sons", "rennala have children", "radahn's mother", "radahn's father", "radahn's parents", "radahn's brother", "radahn's family"]
   lexicon = ["Rennala", "Radahn"]
   text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."
 
