@@ -41,7 +41,8 @@ of your own, and what every message means.
 ## What leaves your PC
 
 What you write to a character, and what EldenNet knows of the moment, goes to the model you chose and to nobody else. It
-has no telemetry and never updates itself. Never take a save you played with mods into online play.
+has no telemetry, and looks for a new version only when you ask it to. Never take a save you played with mods into
+online play.
 
 ## Design
 

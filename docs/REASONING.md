@@ -1945,6 +1945,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1927 | 2026-12-26 | Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named | DECIDED, METHOD | `#engine` `#devkit` `#logs` |
 | 1928 | 2026-12-26 | Counted block by block, EldenNet's own memory does not grow in play | FACT, METHOD | `#tests` `#performance` `#graceui` |
 | 1929 | 2026-12-26 | The tests are built for Windows with every batch: four of them held on Linux alone | FACT, METHOD | `#tests` `#launcher` |
+| 1930 | 2026-12-26 | A model's number beside a name can tell a story's turn, though both are harmless alone | FACT, DECIDED | `#spoilers` `#devkit` `#pages` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27550,6 +27551,20 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - (METHOD) The package itself holds no test, so its build says nothing of this. Whoever lands a batch builds the tests
   with clang-cl as well and runs the suites under Wine before "landed". A path in an invented file of another program
   is written as that program writes it on Windows, and a test on links looks first whether there is one.
+
+### 1930. A model's number beside a name can tell a story's turn, though both are harmless alone
+
+`2026-12-26` · FACT, DECIDED · `#spoilers` `#devkit` `#pages` · refs: O78, PAGES§4.8, S7.12.k
+
+- (FACT) Tools › Game models was to list EldenNet's characters by name, each with the number of a model of their own.
+  Every name was the one of a first meeting, as SP3 asks. But two of them are met in the shared human body and turn out
+  to be something else, and the list held that other model from the start. Their rows in personas.toml carry no stage,
+  and the order of the rows says nothing: a row's stage is there for who speaks, not for what may be told.
+- (DECIDED) Whoever has a row on the shared human body, at any time and sure or not, is on no list. A model that two of
+  EldenNet's people share stands beside neither, for one person may go by two names and the number would tell. Both rules
+  leave somebody out who would do no harm, and neither has to know a story. A number typed by hand shows any model, with
+  no name to it.
+- (FACT) So a page is held against the spoiler rules by what it puts side by side, not by each thing in it.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
