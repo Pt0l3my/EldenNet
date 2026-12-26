@@ -122,9 +122,11 @@ Voice › Voice samples. It keeps the one in use for each character, with a list
 They go to your speech server and nowhere else. Turn it off, and the recordings are deleted.
 
 **Voice files you add** on Voice › Voice samples, for a character or for yourself, are read by a program beside the
-game. What is kept of them, up to a minute of sound each, lies in `voices\custom` under numbers: EldenNet never learns a
-file's name. It is used as the recordings above are, and goes nowhere else. **Remove** deletes it. Add a voice only if
-it is yours, or if whoever speaks there agreed.
+game. What is kept of them, up to a minute of sound each, lies in `voices\custom` under numbers. It is used as the
+recordings above are, and goes nowhere else. **Remove** deletes it. From the page, EldenNet never learns a file's name.
+A file you put into a character's folder by hand keeps its name there: once used it lies in the folder **taken**, and
+stays until you delete it yourself, also after Remove. No log holds its name. Add a voice only if it is yours, or if
+whoever speaks there agreed.
 
 Once you choose a voice for yourself, each line you send in the chat box goes to your speech server too, to be said
 aloud. Without one, only what characters say goes there.

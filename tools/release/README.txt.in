@@ -53,6 +53,9 @@ GOOD TO KNOW
 
 - What you type to a character, and what EldenNet knows of the moment, goes to
   the provider you choose and to nobody else. The menu's Docs say exactly what.
+- With a speech server of yours, that server gets the words to be said aloud,
+  and a few seconds of the voice to say them in: from your own game, or from a
+  file you added. Your own words go there only once you gave yourself a voice.
 - Once a day at most, as its window opens, EldenNet.exe asks GitHub whether
   there is a new version, and says nothing of you or this PC. A tick on its
   Updates page turns that off.
