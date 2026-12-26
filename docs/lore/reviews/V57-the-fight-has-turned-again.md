@@ -62,7 +62,7 @@ counted. The plan allowed no third round.
 - The sentence asks that half of the lines say so. By a search for the words of it, 12 to 15 in 100 do, against 8 in
   V56, and not one of the 136 batches reaches half.
 - "At least half of the lines" is never kept to the letter. For a fallen friend (V31) the same words bring about a
-  third: 31 in 100 of the 512 lines hold a word of it, and 2 of 32 batches reach half. LIKELY a fallen friend is something to
-  speak of, while "harder than before" is only a degree.
+  third: 31 in 100 of the 512 lines hold a word of it, and 2 of 32 batches reach half. LIKELY a fallen friend is
+  something to speak of, while "harder than before" is only a degree.
 - So a model writes a good fight here, but not this moment. If the moment is still wanted, the lines are better written
   by hand.
