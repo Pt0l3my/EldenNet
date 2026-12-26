@@ -114,7 +114,7 @@ What §5 says of putting it there stays; this is what comes to it.
 | ERSS | `ERSS.dll`, or `ERSS-FG.dll` of its older form, in `Game` or `Game\mods` | yes |
 | ReShade | `reshade64.dll`; or `ReShade.ini` or `reshade-shaders` beside a `dxgi.dll` or `d3d12.dll` | yes |
 | ModEngine2 | `modengine2_launcher.exe`, or a start file that runs it (§4) | no |
-| ModEngine3 | a `.me3` profile in the copy, beside it or a folder further down; for Steam's own copy also Windows' record of a program for such files | no |
+| ModEngine3 | a `.me3` profile in the copy, beside it or a folder further down (not Windows' record of a program for such files: it named a copy without one, 2026-12-26) | no |
 | Elden Mod Loader | `dinput8.dll` with `mod_loader_config.ini`, or with a library in `Game\mods` | yes |
 | Seamless Co-op | `ersc_launcher.exe`, or `SeamlessCoop\ersc.dll` | no |
 | any other | a library of one of eight Windows names in `Game` that none of the above explains, shown by its file's name | yes |
@@ -127,3 +127,9 @@ What §5 says of putting it there stays; this is what comes to it.
 
 FACT for ERSS and ReShade's `reshade64.dll` and for the names beside them, from the owner's own copy (WHY§1951 on);
 LIKELY for the others' file names, from their pages and guides, until each is seen in a real copy with the Beta (O272).
+
+Later (2026-12-26, O271's note): **Launch is grey for a copy EldenNet isn't in**, and **Install EldenNet** is the gold
+button there; over an older or damaged one it reads **Update and launch** or **Repair and launch**. §5's "Launch puts it
+there first" holds for those two alone. A copy ticked to start at once, from which EldenNet was taken out since, brings
+the window. The card names the GraceUI that lies in the copy, "older" or "newer" where it isn't this download's. The
+download holds one folder, `EldenNet`, and that folder is what EldenNet is started from.

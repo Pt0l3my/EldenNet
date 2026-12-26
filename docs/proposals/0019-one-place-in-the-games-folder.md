@@ -115,3 +115,6 @@ would mean a loss of EldenNet's database"; "let's have it in ...\AppData\Roaming
 
 *Later (2026-12-26, O271; proposal [0020](0020-the-launchers-window.md)):* the launcher gets a window, may start another
 copy than the one it lies in, and puts EldenNet there. Step 5 is dropped: what puts GraceUI in place serves both.
+
+Later (2026-12-26, O271's notes): the download is unpacked anywhere outside the game and holds one folder, `EldenNet`,
+with `EldenNet.exe`, `EldenNet\` and `GraceUI\` in it; its window puts them into each copy the player picks.

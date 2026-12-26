@@ -1990,6 +1990,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1982 | 2026-12-26 | After "Who is his mother?", "she" and "he" are two people, and the kin word tells which | FACT | `#library` `#talk` |
 | 1983 | 2026-12-26 | A list of words in a function is a constant array, or the DLL doesn't build | METHOD | `#build` `#engine` |
 | 1984 | 2026-12-26 | While GraceUI's menu is open, the key that confirms a step does nothing | FACT | `#tests` `#launcher` `#graceui` |
+| 1985 | 2026-12-26 | A mod loader's program on the PC says nothing of a copy of the game | FACT | `#launcher` `#mods` |
 
 ## Entries
 
@@ -28065,10 +28066,23 @@ WHY§1491
 
 ### 1984. While GraceUI's menu is open, the key that confirms a step does nothing
 
-`2026-12-26` · FACT · `#tests` `#launcher` `#graceui` · refs: O265, O90, WHY§1964
+`2026-12-26` · FACT · `#tests` `#launcher` `#graceui` · refs: O265, O90, WHY§1958
 
 - The steps' keys are the launcher's own, taken from Windows, all but one: once EldenNet is connected, Pause becomes its
   Mark, a hotkey of GraceUI's, and those rest while anybody holds the input, the menu included. So in a step that is
   done inside the menu Pause waits until the menu is closed, while F8, F9 and F10 work.
 - Told by GraceUI's session about a plan of ours, and found in our own code by asking who holds the key then. The next
   package leaves Pause with the launcher wherever it runs a list of steps.
+
+### 1985. A mod loader's program on the PC says nothing of a copy of the game
+
+`2026-12-26` · FACT · `#launcher` `#mods` · refs: O271, O273, WHY§1956
+
+- The owner's window named ModEngine3 on Steam's own copy, whose folder holds no trace of it (their picture of the
+  folder). The launcher's log said `by=steam mods=modengine3`; the one rule in `find_mods` that needs no file of it was
+  "Windows knows a program for `.me3` files, and this is Steam's own copy", marked LIKELY when it was written.
+- The rule is gone. A mod is named in a copy only by a file in that copy or beside it. What is true of a whole PC
+  stands, if anywhere, outside the copies' cards.
+- The other copy on that PC was named by a profile that does lie near it: that rule stays.
+- METHOD: a rule that is only LIKELY names nothing to a player. It goes into the log as a guess until a real copy has
+  shown it.

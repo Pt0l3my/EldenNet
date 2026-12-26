@@ -6577,21 +6577,36 @@ too. ARCH §4, DESIGN §11.4 and the guide on installing follow with the build.
 
 **Follows from.** O5, O71, O230, O232, O269; WHY§1951.
 
-*Note (2026-12-26).* The owner started EldenNet in the copy with other mods, whose `eldenring.exe` Windows starts only as
-administrator (error 740), and said: "that shouldn't be a thing, users should be allowed to launch eldennet without
+*Note (2026-12-26).* The owner started EldenNet in the copy with other mods, whose `eldenring.exe` Windows starts only
+as administrator (error 740), and said: "that shouldn't be a thing, users should be allowed to launch eldennet without
 having to set admin rights for the executable." So the launcher starts such a copy with the player's ordinary rights. If
 Windows refuses that too, it offers to take the player's own tick off, and only where something else asks for those
 rights does it offer to start as administrator (E16; WHY§1957).
 
-*Note (2026-12-26, later).* **EldenNet is a program of its own, with its place outside the game**, and its window puts it
-into each copy the player picks. **Owner's words:** "I think the best way to go about this would be to install eldenNet
-as a standalone then launch that with an executable. Then EldenNet launches and detects Elden Ring installs, then
-displays them on the launcher and the user can select each to install EldenNet. Like on the images you posted so far,
-EldenNet will be able to detect if an Elden Ring installation has ERSS, Reshade, Modengine2 or Modengine3, other mods
-like Modloader." So each copy's card gets a button (Install, Update, Repair, Remove) and shows the mods found there by
-name (proposal 0020 §8). Launch still installs where the player hasn't. Unpacking the download into `Game` by hand still
-works, and is no longer what the guide tells first. O269's folders in the copy stay as they are, `EldenNet.exe` among
-them, since a mod loader that loads EldenNet itself needs it there.
+*Note (2026-12-26, later).* **EldenNet is a program of its own, with its place outside the game**, and its window puts
+it into each copy the player picks. **Owner's words:** "I think the best way to go about this would be to install
+eldenNet as a standalone then launch that with an executable. Then EldenNet launches and detects Elden Ring installs,
+then displays them on the launcher and the user can select each to install EldenNet. Like on the images you posted so
+far, EldenNet will be able to detect if an Elden Ring installation has ERSS, Reshade, Modengine2 or Modengine3, other
+mods like Modloader." So each copy's card gets a button (Install, Update, Repair, Remove) and shows the mods found there
+by name (proposal 0020 §8). Launch still installs where the player hasn't. Unpacking the download into `Game` by hand
+still works, and is no longer what the guide tells first. O269's folders in the copy stay as they are, `EldenNet.exe`
+among them, since a mod loader that loads EldenNet itself needs it there.
+
+*Note (2026-12-26, later).* Four more words of the owner's on the same launcher, after the first look at it:
+
+- "the eldennet compressed file should ship with EldenNet being a single folder that contains everything. right now I
+  have to create a new folder and unpack into that.": the zip holds one folder, `EldenNet`, from 0.1.0-prealpha.14 on;
+  what lies in it is what lay at the zip's top before.
+- "the ER isntall […] definitely does not have ME3 installed": the window had named that loader for Steam's own
+  copy because Windows knew a program for its profiles. That rule is dropped: only a profile in the copy or near it
+  tells.
+- "why isn't the launch button greyed out for a selected ER install if EldenNet is not even installed on it yet? what
+  will it launch?": it would have installed EldenNet first and then started the game, and did not say so. Launch is grey
+  now until EldenNet is in the copy, and reads "Update and launch" or "Repair and launch" where an older or damaged one
+  lies.
+- "will eldenNet be able to tell and ensure that the version that the standalone ship with will be used?": yes for
+  EldenNet and GraceUI alike, unless the one in the copy is newer, which stays. The card now names the GraceUI there.
 
 ## O272
 
@@ -6600,8 +6615,8 @@ them, since a mod loader that loads EldenNet itself needs it there.
 **Question.** May the owner's test sheets ask for the copy that is played with other mods (an upscaler, a post-process
 injector, a mod loader), as the first try of that day did?
 
-**Decision.** No. Until there is a working Beta, every sheet of EldenNet's, GraceUI's and the research packages means the
-clean copy.
+**Decision.** No. Until there is a working Beta, every sheet of EldenNet's, GraceUI's and the research packages means
+the clean copy.
 
 **Owner's words.** "I think we shouldn't test with modded Elden Ring until we have a working Beta." (2026-12-26)
 
@@ -6612,7 +6627,8 @@ loader: it is built and tried on the stand-in game, and seen in a real modded co
 
 ## O273
 
-**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; put off until the Beta; the recommendation is (b)*
+**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; put off until the Beta; the recommendation
+is (b)*
 
 **Question.** The launcher shows the mod loaders it finds in a copy (O271). ModEngine2 it can also start: it runs the
 player's own start file and joins the game that comes up. For ModEngine3 (me3) O47 keeps EldenNet from using anything of
@@ -6620,15 +6636,36 @@ that project, whose rules allow no work made with AI in it. **Options:** (a) **b
 whoever plays with it starts it as today; (b) **the player's own profile too**: under "Start it with" the player picks
 their profile, Windows opens it as a double-click does, and EldenNet joins the game that comes up.
 
-**Recommendation.** (b). EldenNet would hold and call nothing of that project's: Windows opens the player's own file with
-the player's own program, as O47 already lets them list EldenNet in their profile. A player of that loader would
+**Recommendation.** (b). EldenNet would hold and call nothing of that project's: Windows opens the player's own file
+with the player's own program, as O47 already lets them list EldenNet in their profile. A player of that loader would
 otherwise get less than one of ModEngine2.
 
-**What each answer changes.** (a): nothing; "Other…" goes on refusing such a file. (b): `may_start` takes a profile file,
-and one more case on the stand-in game; seen in a real copy with the Beta (O272).
+**What each answer changes.** (a): nothing; "Other…" goes on refusing such a file. (b): `may_start` takes a profile
+file, and one more case on the stand-in game; seen in a real copy with the Beta (O272).
 
 **Follows from.** O47, O271.
 
 *Note (2026-12-26).* The owner's words on this question: "we can test modengine 3 later". It is put off, not answered:
 until then (a) holds as built, the window shows that loader by its name and starts nothing through it, and the question
 is put again with the Beta (O272).
+
+## O274
+
+**How does a player get a new version of EldenNet?** · *2026-12-26 · Decided by the owner; one part open*
+
+**Question.** A new version is unpacked by hand beside the old one, and nothing tells the player that there is one.
+
+**Decision.** The launcher gets a page for updates: it finds the newest release on GitHub, and takes a new version's zip
+file by a drop zone or by **Add file…**. The plan is [proposal 0021](proposals/0021-updates.md).
+
+**Owner's words.** "can you also add an updater to the launcher? it could detect latest github release, and allow user
+to update manually by dragging the eldenNet compressed file into drop zone or add manually via index. the drop zone and
+add file button to open index would be part of the update page in the launcher."
+
+**Open.** Does the launcher look at GitHub by itself? **Recommendation.** Yes, once a day at most, as its window opens,
+with a tick on the page to turn it off. It costs the player one request a day, by which GitHub sees their address, as it
+does of anybody who opens a page there. Until it is answered only the page's button asks.
+
+**What it changes.** Roadmap S15.3.e; the page on what leaves the PC; nothing in the game.
+
+**Follows from.** O269, O271, O22 (published on GitHub alone for now).

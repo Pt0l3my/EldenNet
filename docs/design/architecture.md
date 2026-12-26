@@ -452,6 +452,8 @@ release notes name it.
 launcher, `eldennet.dll`, `gal/`, the pinned GraceUI's folder, the licences, `README.txt` and `SHA256SUMS`, which is
 signed by hand (§12.1). It also asks `lint --gal gal --for talk --release` (§12.3) and writes no package while a release
 build couldn't hold a conversation. Its kind `play` packs the probe build for the owner alone.
+*Since 2026-12-26 (O271's note):* the zip holds one folder, `EldenNet`, and in it what goes into a copy of the game:
+`EldenNet.exe`, `EldenNet\` and `GraceUI\`. `SHA256SUMS` names the files from inside that folder.
 
 ### 2.6 Build profile and target
 
@@ -986,12 +988,12 @@ A start without options shows a window: the copies of the game, how the chosen o
 | How it is drawn | `win/home.cpp`: a thread of its own, per-monitor scaling for that thread alone, Direct2D and DirectWrite, the fonts of the package's `GraceUI\fonts`, else Windows' own. No new dependency, no web view |
 | The work | The main thread waits for the next control pressed, and does it: a start is `do_start` as ever, with the copy's own folder and start file. While it runs the window names each step, and Cancel stops it until the game is there |
 | The copies | The one `EldenNet.exe` lies in, every Steam library's, and those added by hand or found by "Search this PC" (fixed drives, four folders deep, on a press alone). Kept in `launcher.toml` (schema 3), never in a log |
-| The mods in a copy | `find_mods` (`mods.hpp`): by the names of files alone, shown on the copy's card and as our own words in the log (`copy n= by= has= starters= mods=`). What loads by itself changes the words of "Start it with" (proposal 0020 §8) |
-| EldenNet put into a copy | By the button on its card, or at Launch where the copy has none or an older one: each file is checked against `SHA256SUMS`, the older folder is set aside until the new one stands, and a folder that isn't EldenNet's is left alone |
+| The mods in a copy | `find_mods` (`mods.hpp`): by the names of files alone, shown on the copy's card and as our own words in the log (`copy n= by= has= starters= mods= graceui=`); the GraceUI there with its version. What loads by itself changes the words of "Start it with" (proposal 0020 §8) |
+| EldenNet put into a copy | By the button on its card, or at Launch over an older or damaged one (Launch is grey where there is none, O271's note): each file is checked against `SHA256SUMS`, the older folder is set aside until the new one stands, and a folder that isn't EldenNet's is left alone |
 | EldenNet taken out | "Remove", pressed twice: `remove_eldennet` moves the folder aside first, so that one in use loses nothing, then deletes what EldenNet's own list names. Plugins, other files and GraceUI stay |
 | What may hold the folder | The menu's program in the browser runs from the copy's own folder, so it is told to end before EldenNet is exchanged or taken out; a rename Windows refuses is tried again for two seconds, since a guard against malware reads files just copied; a removal asks first whether that copy's `EldenNet.exe` runs (WHY§1965) |
 | A copy started through a mod loader | §4 of the proposal: the player's own start file runs in its own folder, in a job object whose new processes the launcher hears of, with a look through the process list five times a second beside it. The first process that is this copy's `eldenring.exe` is joined once its first libraries are there, and goes on as a start of our own: watch block, `eldennet.dll`, steps panel, crash watcher. E17 otherwise |
-| Next time, start this copy at once | `at_once` in `launcher.toml`; Shift held at the start brings the window back |
+| Next time, start this copy at once | `at_once` in `launcher.toml`; Shift held at the start brings the window back, and so does a copy EldenNet was taken out of since |
 | Its end | It goes as the game's window shows. `EldenNet.exe` stays as the crash watcher, and shows the window again should the game break off |
 
 A window that can't be made is no reason not to play: the launcher then starts the game as it did before.

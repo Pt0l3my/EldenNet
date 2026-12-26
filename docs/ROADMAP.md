@@ -5478,6 +5478,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     clean copy: the window's first time on Windows itself.
     Later the same day (O273's note): starting through ModEngine3 is put off until the Beta ("we can test modengine 3
     later"); the window goes on showing it by name.
+    Later the same day (O271's note, the owner's first look at the window): the download is one folder; ModEngine3 is
+    named only where a profile of it lies; Launch is grey until EldenNet is in the copy; the card names the GraceUI
+    there. For prealpha.14.
+- e Updates in the launcher: the newest release on GitHub, and a zip by drop zone or Add file [planned]
+  - refs: O274, O271, O269, O22
+  - gives: a page of the launcher's window that finds the newest release and puts a new version in place from the zip
+    the player drops there or picks: checked file by file first, with nothing of the player's touched (the owner,
+    2026-12-26; proposal 0021). Whether it also looks by itself is the owner's to say.
 
 ## S16 v1.0 [planned]
 
