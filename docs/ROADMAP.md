@@ -5459,7 +5459,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine @HEAD@, WHY§1926): where the game sends the launcher's start away, Steam's own start of it
     is looked for over eight seconds before the file's way is tried.
 - d The launcher's window: every copy of the game on the PC, one to pick, Launch [active]
-  - refs: O271, O272, O269, O71, ARCH§4, WHY§1951, WHY§1957
+  - refs: O271, O272, O273, O269, O71, ARCH§4, WHY§1951, WHY§1957, WHY§1964
   - gives: a player with a clean copy and a modded one picks either; a copy with a mod loader of the player's own is
     started through it, and EldenNet joins the game that comes up, with its checks, crash watcher and steps panel; a copy
     without EldenNet gets it at Launch (the owner, 2026-12-26; proposal 0020).
@@ -5469,6 +5469,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26): all five steps are built (ARCH§4.15): the window, joining a loader's start, EldenNet put into the
     copy, and the guides. Tried on the stand-in game, twelve cases, and built with both Windows compilers; on Windows
     itself with prealpha.13.
+    Later (2026-12-26, O271's later note, proposal 0020 §8): EldenNet is a program of its own outside the game; each
+    copy's card gets Install, Update, Repair or Remove and names the mods found there. For prealpha.13. Starting through
+    ModEngine3 is open (O273).
 
 ## S16 v1.0 [planned]
 

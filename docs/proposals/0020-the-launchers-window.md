@@ -95,3 +95,35 @@ the window is the installer. Unpacking into `Game` stays as good as before.
 | 5 | The guides, README, sheet; the old answers for a wrong folder | the docs' checks |
 
 The packages that only read, and every start with an option on the command line, never show the window.
+
+## 8. A program of its own, and the mods in each copy (the owner's word, 2026-12-26)
+
+O271's later note: EldenNet has its place outside the game, and its window installs it into the copies the player picks.
+What §5 says of putting it there stays; this is what comes to it.
+
+- **A button on each copy's card**: "Install EldenNet" where there is none, "Update" over an older one, "Repair" over a
+  damaged one, "Remove" where it is in order. Install takes the GraceUI of the download along. Remove asks once more on
+  the button itself, takes out the files EldenNet's own list names and `EldenNet.exe`, and leaves the player's plugins,
+  anybody else's files and GraceUI, which other mods may use. Nothing is done while the game runs. The copy that
+  `EldenNet.exe` was itself started from has no "Remove": a program can't take itself away.
+- **The mods found in it**, by name, under its folder. They are told by the names of files alone; nothing of theirs is
+  opened, run or changed:
+
+| Mod | Told by | Loads by itself |
+|---|---|---|
+| ERSS | `ERSS.dll`, or `ERSS-FG.dll` of its older form, in `Game` or `Game\mods` | yes |
+| ReShade | `reshade64.dll`; or `ReShade.ini` or `reshade-shaders` beside a `dxgi.dll` or `d3d12.dll` | yes |
+| ModEngine2 | `modengine2_launcher.exe`, or a start file that runs it (§4) | no |
+| ModEngine3 | a `.me3` profile in the copy, beside it or a folder further down; for Steam's own copy also Windows' record of a program for such files | no |
+| Elden Mod Loader | `dinput8.dll` with `mod_loader_config.ini`, or with a library in `Game\mods` | yes |
+| Seamless Co-op | `ersc_launcher.exe`, or `SeamlessCoop\ersc.dll` | no |
+| any other | a library of one of eight Windows names in `Game` that none of the above explains, shown by its file's name | yes |
+
+- **"Start it with" says what is true.** A mod that the game takes in by itself comes along whoever starts it, so
+  "EldenNet alone, none of your other mods" is only said where there is none. Otherwise it reads "The game and
+  EldenNet", with the names of what comes along. Beside Seamless Co-op it says that EldenNet stays off (O230).
+- **The log** has a line for each copy: its place in the list, what of EldenNet's it holds, and our own words for its
+  mods; never a path.
+
+FACT for ERSS and ReShade's `reshade64.dll` and for the names beside them, from the owner's own copy (WHY§1951 on);
+LIKELY for the others' file names, from their pages and guides, until each is seen in a real copy with the Beta (O272).
