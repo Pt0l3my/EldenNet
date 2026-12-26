@@ -1225,7 +1225,8 @@ class Updating {
     const update::Found f = update::text(list, EN_LAUNCHER_VERSION, a.status);
     const bool newer = r != nullptr && compare_versions(r->version, EN_LAUNCHER_VERSION).value_or(0) > 0;
     std::string gone;  // said of a version that isn't the newest any more
-    if (list) {
+    const bool told = list.has_value();
+    if (told) {
       list_ = std::move(list);
       const std::string seen = newer ? r->version : std::string{};
       if (seen != c_.cfg.newest_seen) {
@@ -1240,7 +1241,7 @@ class Updating {
     w_.change([&](home::Look& l) {
       l.updates.looking = false;
       if (!quiet) show(l, f);
-      if (list_) l.updates.fresh = newer;
+      if (told) l.updates.fresh = newer;  // an answer that didn't come changes nothing of what is known
       if (!gone.empty() && l.note == gone) l.note.clear();
       if (newer && was->daily) say_newer(l, c_.cfg.newest_seen);
       if (given_) show_given(l);  // whether that file is one of GitHub's can be said now
@@ -1583,6 +1584,9 @@ int do_home(Ctx& c, std::string note) {
           c.p = own;
           c.chosen.reset();
           c.carried.reset();
+          // GitHub's answer to a question that was still out as the player pressed Launch: kept for the next window, since
+          // nobody asks again today.
+          updates.answered();
           const bool still = window.is_open();
           say("home code=%d open=%d crashed=%d", code, still ? 1 : 0, c.crashed ? 1 : 0);
           if (!still && !c.crashed) return code;
