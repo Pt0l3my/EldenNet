@@ -196,6 +196,7 @@ struct Grace {
     std::string name;
     std::string bytes;
   };
+  std::map<std::uint64_t, std::vector<std::uint8_t>> uploads;  // files waiting with their commands (ABI 1.6, D228)
   std::map<std::uint64_t, File> files;  // answer_file's (ABI 1.24, D464), with the answer beside it
   bool file_refused = false;            // answer_file refuses, as for a name it does not take
   std::uint32_t answer_refused = 0;
@@ -279,6 +280,8 @@ struct Grace {
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);
   std::uint64_t command(const std::string& name, const std::string& args_json, const std::string& view = {});
+  // A file from a page in the browser of this PC, with its command (D226).
+  std::uint64_t upload(const std::string& name, const std::string& args_json, std::vector<std::uint8_t> bytes);
   // A view's request for a tile of the space's map `map` at its revision `rev`; its reply handle.
   std::uint64_t tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x, std::uint32_t y,
                      const std::string& kind = "image");

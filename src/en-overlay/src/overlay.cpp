@@ -415,6 +415,23 @@ bool Overlay::build(const ViewStatus& status) {
   return list_.build(*ImGui::GetDrawData(), kViewWidth, kViewHeight);
 }
 
+GraceUiStatus Overlay::poll_file(GraceUiEvent& event, std::vector<std::uint8_t>& file) noexcept {
+  const std::uint64_t length = event.file_length;
+  if (length == 0 || length > GRACEUI_UPLOAD_MAX) return GRACEUI_FULL;
+  try {
+    file.resize(static_cast<std::size_t>(length));
+  } catch (...) {
+    return GRACEUI_FULL;  // no room: GraceUI answers the command once its time is up
+  }
+  event = GraceUiEvent{};
+  event.size = sizeof event;
+  event.frame = frame_.data();
+  event.frame_capacity = frame_.size();
+  event.file = file.data();
+  event.file_capacity = file.size();
+  return api_.table()->poll(me_, &event);
+}
+
 Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceFacts* facts, std::uint64_t now_ms) {
   Step out;
   if (lost_) {
@@ -430,7 +447,12 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   bool toggle = false;
   const bool serving = pages_ && space != nullptr && facts != nullptr;
   // With a buffer for a space's event's frame (§23 item 2): GRACEUI_FRAME_FROM_PAGE_MAX bytes always suffice.
-  while ((polled = api_.poll(me_, event, frame_.data(), frame_.size())) == GRACEUI_OK && event.kind != GRACEUI_EVENT_NONE) {
+  std::vector<std::uint8_t> file;  // the player's, with a command that has one
+  while (true) {
+    file.clear();
+    polled = api_.poll(me_, event, frame_.data(), frame_.size());
+    if (polled == GRACEUI_FULL && event.file_length > 0) polled = poll_file(event, file);
+    if (polled != GRACEUI_OK || event.kind == GRACEUI_EVENT_NONE) break;
     // The surfaces' first: their hotkeys (talk, skip), the box's holder events, the display, a hotkey changed.
     if (surfaces_ && surfaces_->take(event, now_ms, out.ui)) continue;
     const std::string_view frame(frame_.data(), event.frame_length <= frame_.size() ? event.frame_length : 0);
@@ -448,10 +470,11 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
       // the profile editor's, which the space hands to the DLL (an empty result: answer_later sends it); with no space
       // to answer it (a defect), `internal`.
       const std::string result =
-          serving ? space->command(frame, *facts, event.reply)
+          serving ? space->command(frame, *facts, event.reply, event.file_length > 0 ? &file : nullptr)
                   : std::string(R"({"v":1,"t":"result","space":"eldennet","id":0,"error":"internal"})");
       // The frame's bytes overwritten: a row's key (providers.key, D194) is in no buffer of ours after its command.
       std::fill(frame_.begin(), frame_.begin() + static_cast<std::ptrdiff_t>(frame.size()), '\0');
+      std::fill(file.begin(), file.end(), std::uint8_t{0});  // and a file nobody took
       ++out.commands;
       if (result.empty()) continue;
       const GraceUiStatus answered = api_.answer(me_, event.reply, result);

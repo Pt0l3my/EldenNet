@@ -337,8 +337,18 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
       const std::string text = g.frames.front();
       out.reply = it->reply;
       out.frame_length = text.size();
-      if (mods.frame == nullptr || mods.frame_capacity < text.size()) return give(event, size, out, GRACEUI_FULL);
+      // The file that came with it (ABI 1.6, D228), beside the frame: both or neither.
+      const auto up = g.uploads.find(it->reply);
+      if (up != g.uploads.end()) out.file_length = up->second.size();
+      if (mods.frame == nullptr || mods.frame_capacity < text.size() ||
+          (up != g.uploads.end() && (size < kEvent16 || mods.file == nullptr || mods.file_capacity < up->second.size()))) {
+        return give(event, size, out, GRACEUI_FULL);
+      }
       std::memcpy(mods.frame, text.data(), text.size());
+      if (up != g.uploads.end()) {
+        std::memcpy(mods.file, up->second.data(), up->second.size());
+        g.uploads.erase(up);
+      }
       if (it->kind == GRACEUI_EVENT_COMMAND) {
         // Its deadline from now (the registry's poll): a slow command's is GRACEUI_SLOW_ANSWER_DEADLINE_MS (D216).
         const nlohmann::json f = nlohmann::json::parse(text, nullptr, false);
@@ -1305,6 +1315,12 @@ std::uint64_t Grace::command(const std::string& name, const std::string& args_js
   frames.push_back(R"({"v":1,"t":"cmd","space":"eldennet","id":)" + std::to_string(e.reply) + R"(,"name":")" + name +
                    R"(","args":)" + args_json + (view.empty() ? "" : R"(,"view":")" + view + "\"") + "}");
   return e.reply;
+}
+
+std::uint64_t Grace::upload(const std::string& name, const std::string& args_json, std::vector<std::uint8_t> bytes) {
+  const std::uint64_t reply = command(name, args_json, "browser");
+  uploads[reply] = std::move(bytes);
+  return reply;
 }
 
 std::uint64_t Grace::tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x,

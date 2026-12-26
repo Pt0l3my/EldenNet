@@ -296,6 +296,36 @@ std::string sample_try_refusal(const SampleFacts& f, std::string_view person) {
   return p->ready ? "" : "It is still being taken out of your game.";
 }
 
+std::string file_refusal(const SampleFacts& f, std::string_view person) {
+  const SampleFacts::Person* p = person_of(f, person);
+  if (p == nullptr) return "Nobody EldenNet knows is meant.";
+  if (!p->ours) return "EldenNet doesn't speak for them.";
+  if (p->files >= kFilesMost) return "20 files are the most one character can have. Remove one first.";
+  return {};
+}
+
+std::string file_end_words(FileEnd end, bool you, std::uint32_t number, std::uint32_t length_ms) {
+  const std::string file = "File " + std::to_string(number), voice = you ? "your voice" : "their voice";
+  switch (end) {
+    case FileEnd::InUse:
+      return file + ", " + clock(length_ms) + " long, is " + voice + " from now on.";
+    case FileEnd::NotKept:
+      return file + " is " + voice + " now, but it couldn't be saved on this PC, so it is gone when the game ends.";
+    case FileEnd::NotSound:
+      return "This isn't a sound EldenNet can read. WAV, MP3, XWM and FUZ files are.";
+    case FileEnd::Unsupported:
+      return "Windows on this PC has nothing to read this kind of file with. The same sound as an MP3 or a WAV works.";
+    case FileEnd::NoVoice:
+      return "It holds no 3 seconds of somebody speaking.";
+    case FileEnd::Full:
+      return "20 files are the most one character can have. Remove one first.";
+    case FileEnd::NoReader:
+      return "EldenNet's program that reads sound files doesn't run. Close the game, start EldenNet.exe in the folder you "
+             "unpacked and press Launch: it puts back what is missing.";
+  }
+  return {};
+}
+
 std::string sample_refusal(const SampleFacts& f, const SampleRequest& r) {
   using What = SampleRequest::What;
   if (r.what == What::Again) return f.reader == SampleFacts::Reader::Reading ? "They are being read already." : "";

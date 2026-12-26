@@ -2600,7 +2600,8 @@ namespace {
 constexpr std::string_view kForgetBusy = "Not while someone is talking, or memory is busy.";
 }
 
-std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply) {
+std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, std::uint64_t reply,
+                           std::vector<std::uint8_t>* file) {
   json f = json::parse(cmd_frame, nullptr, false);
   const json id = !f.is_discarded() && f.is_object() && f.contains("id") ? f["id"] : json(0);
   const auto named = !f.is_discarded() && f.is_object() ? f.find("name") : f.end();
@@ -2701,6 +2702,25 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       sample_requests_.push_back(std::move(r));
       notes_.back().result = "ok";
       return answer(id, "", "");
+    }
+    if (name == kFileAdd) {
+      const auto refuse = [&](const char* code, const std::string& words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      if (facts.samples == nullptr) return refuse("not_now", "EldenNet is still starting.");
+      const auto whose = args.is_object() ? args.find("id") : args.end();
+      if (!args.is_object() || whose == args.end() || !whose->is_string()) return refuse("invalid_value", "");
+      if (file == nullptr || file->empty()) return refuse("invalid_value", "The file is empty.");
+      if (adding_) return refuse("busy", "Another file is still being read.");
+      AddedFile given;
+      given.person = whose->get<std::string>();
+      if (const std::string why = file_refusal(*facts.samples, given.person); !why.empty()) return refuse("not_now", why);
+      given.bytes = std::move(*file);
+      adding_ = Adding{reply, id.is_number_unsigned() ? id : json(0), given.person == kVoiceYou};
+      voice_file_ = std::move(given);
+      notes_.back().result = "ok";
+      return {};
     }
     if (name == kLogsPack) {
       if (logs_packing_) {
@@ -3381,6 +3401,19 @@ void Space::folder_opened(bool ok) {
   }
   answers_.emplace_back(opening_->first, text_of(r));
   opening_.reset();
+}
+
+void Space::voice_file_ended(FileEnd end, std::uint32_t number, std::uint32_t length_ms) {
+  if (!adding_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", adding_->id}};
+  if (end == FileEnd::InUse || end == FileEnd::NotKept) {
+    r["ok"] = true;
+  } else {
+    r["error"] = end == FileEnd::NoReader ? "internal" : end == FileEnd::Full ? "not_now" : "invalid_value";
+  }
+  r["detail"] = file_end_words(end, adding_->you, number, length_ms);
+  answers_.emplace_back(adding_->reply, text_of(r));
+  adding_.reset();
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,

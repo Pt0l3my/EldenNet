@@ -10,7 +10,7 @@
 //   voice.again reads the list anew.
 // - The player's own files (O277; proposal 0022), for each of ours and for the Tarnished, "You", who stands first:
 //   voice.hear and voice.use take one by its id too, voice.part has another stretch of it, voice.words says what it
-//   says, voice.remove takes it off this PC. "You" may also have any other's voice, by voice.use with their id.
+//   says, voice.remove takes it off this PC, and voice.add, the drop zone's, brings a new one. "You" may also have any other's voice, by voice.use with their id.
 //
 // Every word a player reads here is a draft for the owner's review.
 #include <cstdint>
@@ -87,6 +87,27 @@ struct SampleFacts {
   bool hearing = false;  // one is being taken out of the game
   std::uint64_t change = 0;
 };
+
+// A file of the player's (O277), from the drop zone: GraceUI's upload, with the character's id as its key. The space
+// checks whom it is for and hands the bytes to the DLL; the answer waits for what became of them.
+inline constexpr std::string_view kFileAdd = "voice.add";
+inline constexpr std::uint32_t kFilesMost = 20;  // en-voice's OwnVoices::kFilesEach
+struct AddedFile {
+  std::string person;
+  std::vector<std::uint8_t> bytes;
+};
+enum class FileEnd : std::uint8_t {
+  InUse,        // kept, and their voice from now on
+  NotKept,      // their voice, but it couldn't be written to the disk: it lasts as long as the game runs
+  NotSound,     // no sound that can be read
+  Unsupported,  // a kind this Windows has nothing to read with
+  NoVoice,      // not three seconds of anybody speaking
+  Full,         // as many files as one character may have
+  NoReader,     // the program that reads sound isn't there, or stopped
+};
+[[nodiscard]] std::string file_end_words(FileEnd end, bool you, std::uint32_t number, std::uint32_t length_ms);
+// Why no file can be added for `person` now; empty when one can.
+[[nodiscard]] std::string file_refusal(const SampleFacts& f, std::string_view person);
 
 // What the player asked for, for the DLL to do.
 struct SampleRequest {
