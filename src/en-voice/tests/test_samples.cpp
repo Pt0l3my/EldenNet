@@ -417,6 +417,59 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   }
 }
 
+TEST_CASE("samples: a choice whose sound hadn't come when the game ended is asked for again, not taken for the old file") {
+  SampleBook b = known();
+  const std::vector<GameLine> lines = {line(200, 7'000), line(201, 5'000)};
+  REQUIRE(b.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Lines, 20, {}, true});
+  b.told_lines(20, lines);
+  REQUIRE(b.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Sound, 0, {200, 0}, true});
+  b.told_sound({200, 0}, hum(300, 48000, 7));
+  const auto file = b.take_files();
+  REQUIRE(file.size() == 1);
+  b.open("miller");
+  REQUIRE(b.choose("miller", {201, 0}));
+  b.read_kept("", "g");
+  const auto kept = b.take_kept();
+  REQUIRE(kept.has_value());
+  REQUIRE(b.take_files().empty());  // the game ends here
+
+  SampleBook again;
+  again.people(kPeople);
+  again.read_kept(*kept, "g");
+  again.read_sample("miller", file[0].wav, file[0].words);
+  const SampleBook::Entry* e = again.entry("miller");
+  CHECK(e->use->recording == GameRecording{201, 0});
+  CHECK(e->made == GameRecording{200, 0});  // they speak from the old one until the new one is here
+  CHECK(again.samples().contains("miller"));
+  REQUIRE(again.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Lines, 20, {}, true});
+  again.told_lines(20, lines);
+  REQUIRE(again.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Sound, 0, {201, 0}, true});
+  again.told_sound({201, 0}, hum(300, 48000, 5));
+  CHECK(again.entry("miller")->made == GameRecording{201, 0});
+}
+
+TEST_CASE("samples: whoever the game has no name for keeps no other from theirs") {
+  SampleBook b;
+  b.people(kPeople);
+  REQUIRE(b.next(true, true, {}).has_value());
+  std::vector<GameSpeaker> all;
+  for (std::uint32_t i = 0; i < 40; ++i) all.push_back({100 + i, {9000 + 2 * i, 9001 + 2 * i}, 1, 1});
+  b.told_who(all);
+  // The game names every fourth of them, and a fifth by their second body alone.
+  const auto told = [](std::uint32_t row) {
+    return (row - 9000) % 8 == 0 || row == 9003 ? "Invented " + std::to_string(row) : std::string();
+  };
+  for (int i = 0; i < 20; ++i) {
+    for (const std::uint32_t row : b.nameless(4)) b.told_name(row, told(row));
+  }
+  CHECK(b.nameless(4).empty());
+  std::size_t named = 0;
+  for (const SampleBook::Entry& e : b.entries()) named += !e.ours && !e.name.empty() ? 1 : 0;
+  CHECK(named == 11);
+  CHECK(b.entry("speaker-101")->name == "Invented 9003");
+  CHECK(b.entry("speaker-136")->name == "Invented 9072");
+}
+
 TEST_CASE("samples: switched off, nobody speaks from the game, and the files go") {
   SampleBook b = known();
   const std::vector<std::string> near = {"miller"};

@@ -220,7 +220,7 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
   if (wanted.page && b.who() == ev::SampleBook::Who::Here) {
     for (const std::uint32_t row : b.nameless(kNamesAtOnce)) {
       core.want_row_name(row);
-      b.told_name(row, core.names().of_row(row));
+      if (core.names().settled(row)) b.told_name(row, core.names().of_row(row));
     }
   }
 
