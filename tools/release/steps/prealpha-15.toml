@@ -1,0 +1,77 @@
+# What to test in 0.1.0-prealpha.15, drawn in the game's own picture (O265). Only what is new since prealpha.14: the
+# launcher's own daily look (O274), the menu's button for the browser (GraceUI D492), the list under another window
+# (the blinking of prealpha.14), words that hang from the head's own joint (S13.2.s), the softer edge and letters that
+# keep apart (GraceUI D491, D493), a deed no talk can do (Lore's B148) and somebody known by their looks (B142). In a
+# copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes more
+# than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-15"
+what = "words over heads, and a few small things"
+
+[[step]]
+title = "The launcher looks for updates"
+where = "The launcher's window, before you pressed Launch: UPDATES at the top. If you didn't look there, skip this step and do it after the game."
+do = "Look at the foot of that page: is the tick \"Look for a new version by itself, once a day\" there, and is it on? Leave it as you like it."
+should = "It is there and on. Nothing else shows yet, for no version is on GitHub."
+button = "The tick is there"
+minutes = 1
+
+[[step]]
+title = "The menu's button for the browser"
+where = "Anywhere in the game, or on the title screen."
+do = "Press F5, then the button Open in browser at the top of the menu."
+should = "Your browser opens and shows the same pages as the menu, without asking for anything."
+button = "The browser opened"
+minutes = 1
+
+[[step]]
+title = "This list, under another window"
+where = "The same place, with the browser window still open."
+do = "Close the menu. Put the browser window over a part of the game, but not over this list, and watch the list for ten seconds. Then go back to the game."
+should = "The list stays still. In prealpha.14 it could go out for a moment, every few seconds."
+button = "It stayed"
+minutes = 1
+
+[[step]]
+title = "Words over somebody who stands"
+where = "The Roundtable Hold, the grace Table of Lost Grace. Gideon stands in his study, through the door behind the great table."
+do = "Ask him: What do you know of the Great Runes? Take a picture while his words are over him, from in front and a few steps away."
+should = "The words stand just over his head, and move with him, not after him."
+button = "Just over his head"
+minutes = 2
+
+[[step]]
+title = "Words over somebody who sits"
+where = "Still in the Hold. Fia sits on the bed in her room, along the corridor from the great table. If she has left, skip this step."
+do = "Ask her: How are you today? Take a picture while her words are over her."
+should = "The words stand just over her head, as low as she sits."
+button = "Just over her head"
+minutes = 2
+
+[[step]]
+title = "Letters and their dark edge"
+where = "Beside Gideon or Fia."
+do = "Ask: Warn me of three dangers, in three short shouts! Take a picture from near by."
+should = "No letter and no mark touches the next one, and the dark edge round the words is smooth."
+button = "Clean letters"
+minutes = 1
+
+[[step]]
+title = "A deed that talk can't do"
+where = "The Hold's main room, with the great table and the grace. Brother Corhyn stands there; he teaches incantations. If he has left for the Altus Plateau, skip this step and the next."
+do = "Ask him: hold my hand please"
+should = "He declines kindly, in his own way. He doesn't say that he takes your hand."
+button = "He declined"
+minutes = 1
+
+[[step]]
+title = "Who is that?"
+where = "The same place, Brother Corhyn."
+do = "Ask him: Who is the woman in black in the bedroom?"
+should = "He names Fia, or tells of her that she holds the weary. Wrong is: he knows of nobody, or names somebody else."
+button = "He knew her"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."
