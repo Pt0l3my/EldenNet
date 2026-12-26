@@ -112,6 +112,12 @@ TEST_CASE("layer: PL1's schema and caps are errors, each by its field and item, 
   SUBCASE("a newer schema, a wrong target, a bad revision, a hash or a provenance") {
     CHECK(has(read(layer("schema = 2\ntarget = \"persona:kale\"\n")), "", LayerProblem::NewerSchema, true));
     CHECK(has(read(layer("target = \"persona:kale\"\n")), "", LayerProblem::BadSchema, true));
+    // A number past any range is no whole one, wherever one is asked for.
+    CHECK(has(read(layer("schema = 4e62\ntarget = \"persona:kale\"\n")), "", LayerProblem::BadSchema, true));
+    CHECK(has(read(layer("schema = 1\ntarget = \"persona:kale\"\nrev = 4e62\n")), "", LayerProblem::WrongType, true));
+    CHECK(has(read(layer(std::string(kHead) + "reply_words_max = 4e62\n")), "reply_words_max", LayerProblem::WrongType,
+              true));
+    CHECK(layer_rev("schema = 1\nrev = 4e62\n") == 0);
     CHECK(has(read(layer("schema = 1\ntarget = \"persona:other\"\n")), "", LayerProblem::Target, true));
     CHECK(has(read(layer("schema = 1\ntarget = \"persona:kale\"\nrev = -1\n")), "", LayerProblem::WrongType, true));
     CHECK(has(read(layer("schema = 1\ntarget = \"persona:kale\"\nbase_hash = \"xyz\"\n")), "", LayerProblem::WrongType,
