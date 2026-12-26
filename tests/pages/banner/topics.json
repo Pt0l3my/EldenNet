@@ -4735,6 +4735,50 @@
     "sentence": "Voices are off: characters are read, not heard.",
     "tried": {}
   },
+  "voice.custom": {
+    "files": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Voice",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "used",
+          "label": "Used by"
+        },
+        {
+          "id": "stretch",
+          "label": "Made from"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        }
+      ],
+      "rows": []
+    },
+    "folder": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Or by hand"
+        }
+      ],
+      "rows": [
+        {
+          "id": "custom",
+          "words": "Sound files you put into this folder are taken while this page is open."
+        }
+      ]
+    }
+  },
+  "voice.library": {
+    "choices": [],
+    "empty": "No custom voice yet. Add one under Voice › Custom voice samples."
+  },
   "voice.people": {
     "columns": [
       {

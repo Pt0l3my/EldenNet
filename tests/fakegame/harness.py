@@ -6249,9 +6249,10 @@ case("launcher-eldennet-graceui-voice-samples", LGAME + ["--dll", "{eldennetdll}
           "player's choice, and the switch deletes what was taken")
 
 
-# The player's own voice files (O277, proposal 0022): added on the browser's page, one after another as its drop zone
-# sends them. The reader's own process makes a sound of each, the best seconds are found, the file is written and in
-# use, and only then is it answered. One is no sound, one holds nobody speaking, one is a character's nobody knows.
+# The voices a player brings (O277, proposal 0022): added on Custom voice samples in the browser, one after another as
+# its drop zone sends them. The reader's own process makes a sound of each, the best seconds are found and the file is
+# written, and only then is it answered. One is no sound, one holds nobody speaking. Then one is chosen for a character
+# on Voice samples, turned off and on, taken off, and at last removed from the PC.
 OWN_FILE_S = (4.0, 0.6, 7.0)  # somebody speaking, a pause, and again
 
 
@@ -6288,86 +6289,108 @@ def browse_voice_files(paths, out):
                 break
             time.sleep(0.1)
         return there
+
+    def until(there):
+        for _ in range(50):
+            now = kept()
+            if there(now):
+                break
+            time.sleep(0.2)
+        return now
+
+    def rows(body, field):
+        return ((body or {}).get(field) or {}).get("rows") or []
     try:
         view = browser.Browser(port, timeout=20)
         server = VOICE_RUNS[paths["case"]]
         out["server"] = view.command(E, "settings.set",
                                      {"key": "voice.server", "value": "localhost:%d" % server.port})
-        view.sub(E, "voice.people")
+        for topic in ("voice.people", "voice.library"):
+            view.sub(E, topic)
         out["people"] = view.wait(E, "voice.people", lambda b: len(b.get("rows", [])) > 40, timeout=30)
-        who = next(r["id"] for r in out["people"]["rows"] if r["id"] != "you")
+        who, other = [r["id"] for r in out["people"]["rows"] if r["id"] != "you"][:2]
         person = "voice.person/" + who
-        view.sub(E, person)
-        out["before"] = view.wait(E, person, lambda b: "files" in b, timeout=20)
+        out["who"] = who
+        # The collection. The words before the first file say how the folder works, for that page alone looks into it.
+        view.sub(E, "voice.custom")
+        custom = view.wait(E, "voice.custom", lambda b: "files" in b, timeout=20)
+        words = lambda b: (rows(b, "folder") or [{}])[0].get("words", "")
+        out["folder_before"] = words(custom)
         good = own_voice_file()
-        out["added"] = view.upload(E, "voice.add", {"id": who}, good, timeout=100)
+        out["added"] = view.upload(E, "voice.add", {"name": "Old Marrec.wav"}, good, timeout=100)
         out["kept"] = kept()
-        out["page"] = view.wait(E, person, lambda b: b.get("files", {}).get("rows") and b.get("part"), timeout=10)
-        with wave.open(os.path.join(folder, who, "1.wav"), "rb") as w:
+        out["twice"] = view.upload(E, "voice.add", {"name": "Old Marrec.wav"}, good, timeout=100)
+        out["no_sound"] = view.upload(E, "voice.add", {"name": "a.mp3"}, b"Invented words, and no sound at all. " * 40)
+        out["silent"] = view.upload(E, "voice.add", {"name": "b.wav"}, wave_of(bytes(2 * 22050 * 5), 22050), timeout=60)
+        custom = view.wait(E, "voice.custom", lambda b: len(rows(b, "files")) == 2, timeout=10)
+        out["rows"] = rows(custom, "files")
+        first, second = [r["id"] for r in out["rows"]]
+        out["library"] = view.wait(E, "voice.library", lambda b: len(b.get("choices", [])) == 2, timeout=10)
+        with wave.open(os.path.join(folder, next(n for n in out["kept"] if n.endswith(".wav"))), "rb") as w:
             out["file"] = (w.getnchannels(), w.getframerate(), round(w.getnframes() / w.getframerate(), 1))
-        out["no_sound"] = view.upload(E, "voice.add", {"id": who}, b"Invented words, and no sound at all. " * 40)
-        out["silent"] = view.upload(E, "voice.add", {"id": who}, wave_of(bytes(2 * 22050 * 5), 22050), timeout=60)
-        out["nobody"] = view.upload(E, "voice.add", {"id": "nobody-at-all"}, good)
+        # Whose voice it is, on their own page.
+        view.sub(E, person)
+        out["before"] = view.wait(E, person, lambda b: "custom" in b, timeout=20)
+        out["chosen"] = view.command(E, "voice.choose", {"id": who, "value": first})
+        out["page"] = view.wait(E, person, lambda b: rows(b, "custom") and b.get("part"), timeout=10)
         out["words"] = view.command(E, "voice.words", {"id": who, "words": "Invented words\nof an invented voice."})
-        row = out["page"]["files"]["rows"][0]["id"]
-        out["heard"] = view.command(E, "voice.hear", {"id": row})
+        out["heard"] = view.command(E, "voice.hear", {"id": first})
         for _ in range(60):  # the gate opens five clean seconds after the title
             out["tried"] = view.command(E, "voice.try", {"id": who})
             if out["tried"].get("ok"):
                 break
             time.sleep(0.5)
         out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=30)
-        out["part"] = view.command(E, "voice.part", {"id": row})
+        out["part"] = view.command(E, "voice.part", {"part": first})
         out["next"] = view.wait(E, person, timeout=10, want=lambda b: b.get("part") and
-                                b["part"]["rows"][0]["part"] != out["page"]["part"]["rows"][0]["part"])
-        out["you"] = view.upload(E, "voice.add", {"id": "you"}, good, timeout=100)
-        out["yours"] = kept()
-        out["unasked"] = view.command(E, "voice.remove", {"id": row})
-        out["removed"] = view.command(E, "voice.remove", {"id": row, "confirm": True})
-        out["gone"] = view.wait(E, person, lambda b: not b.get("files", {}).get("rows"), timeout=10)
-        for _ in range(50):
-            out["left"] = kept()
-            if not any(n.startswith(who + "/") for n in out["left"]):
-                break
-            time.sleep(0.2)
-        # The other way: a sound file put into their folder by hand is taken while their page is open, and set aside.
-        words = lambda b: ((b.get("folder") or {}).get("rows") or [{}])[0].get("words", "")
-        out["folder_before"] = words(out["gone"])
-        theirs = os.path.join(folder, who)
-        os.makedirs(theirs, exist_ok=True)
+                                rows(b, "part")[0]["stretch"] != rows(out["page"], "part")[0]["stretch"])
+        theirs = rows(out["page"], "custom")[0]["id"]
+        is_now = lambda word: lambda b: [r.get("on") for r in rows(b, "custom")] == word
+        out["off"] = view.command(E, "voice.turn", {"id": theirs, "on": False})
+        out["off_page"] = view.wait(E, person, is_now(["Off"]), timeout=10)
+        out["on"] = view.command(E, "voice.turn", {"id": theirs, "on": True})
+        out["on_page"] = view.wait(E, person, is_now(["On"]), timeout=10)
+        out["taken_off"] = view.command(E, "voice.take_off", {"id": theirs})
+        out["bare"] = view.wait(E, person, is_now([]), timeout=10)
+        out["still"] = kept()  # taken off somebody, it stays in the collection
+        for step, whom in (("again", who), ("another", other), ("you", "you")):
+            out[step] = view.command(E, "voice.choose", {"id": whom, "value": first})
+        out["shared"] = rows(view.wait(E, "voice.custom", timeout=10, want=lambda b: "You" in
+                                       (rows(b, "files") or [{}])[0].get("used", "")), "files")[0]
+        # Removed from the PC, it is nobody's voice any more.
+        out["unasked"] = view.command(E, "voice.remove", {"id": first})
+        out["removed"] = view.command(E, "voice.remove", {"id": first, "confirm": True})
+        out["gone"] = view.wait(E, person, is_now([]), timeout=10)
+        out["left"] = until(lambda now: len(now) == 2)
+        # The other way: a sound file put into the folder by hand is taken while the page is open, and set aside.
         for name, data in (("An invented line.wav", good), ("notes.txt", b"Invented words.")):
-            with open(os.path.join(theirs, name), "wb") as f:
+            with open(os.path.join(folder, name), "wb") as f:
                 f.write(data)
-        out["put_in"] = view.wait(E, person, lambda b: words(b).startswith("From the folder"), timeout=40)
-        out["put_words"] = words(out["put_in"])
-        for _ in range(50):
-            out["put_kept"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
-            if "taken/An invented line.wav" in out["put_kept"]:
-                break
-            time.sleep(0.2)
-        with open(os.path.join(theirs, "taken", "An invented line.wav"), "rb") as f:
+        put = view.wait(E, "voice.custom", lambda b: words(b).startswith("From the folder"), timeout=40)
+        out["put_words"] = words(put)
+        out["put_kept"] = until(lambda now: "taken/An invented line.wav" in now)
+        with open(os.path.join(folder, "taken", "An invented line.wav"), "rb") as f:
             out["put_same"] = f.read() == good
         # A file of the player's own that is called as EldenNet's next one would be: neither goes over the other.
-        out["next_name"] = "%d.wav" % (int(re.search(r"File (\d+)", out["put_words"]).group(1)) + 1)
-        with open(os.path.join(theirs, out["next_name"]), "wb") as f:
+        mine = next(n for n in out["put_kept"] if n.startswith("An invented line"))
+        number = int(re.search(r"\((\d+)\)", mine).group(1))
+        out["next_name"] = "Next one (%d).wav" % (number + 1)
+        with open(os.path.join(folder, out["next_name"]), "wb") as f:
             f.write(good + bytes(2))
-        view.wait(E, person, timeout=40, want=lambda b: words(b).startswith("From the folder") and
+        view.wait(E, "voice.custom", timeout=40, want=lambda b: words(b).startswith("From the folder") and
                   words(b) != out["put_words"])
-        aside = os.path.join(theirs, "taken", out["next_name"])
-        for _ in range(50):
-            if os.path.exists(aside):
-                break
-            time.sleep(0.2)
-        with open(aside, "rb") as f:
+        until(lambda now: "taken/" + out["next_name"] in now)
+        with open(os.path.join(folder, "taken", out["next_name"]), "rb") as f:
             out["next_same"] = f.read() == good + bytes(2)
-        with open(os.path.join(theirs, "no sound.mp3"), "wb") as f:
+        with open(os.path.join(folder, "no sound.mp3"), "wb") as f:
             f.write(b"Invented words, and no sound at all. " * 40)
-        out["put_bad"] = words(view.wait(E, person, lambda b: "sound file" in words(b) and
+        out["put_bad"] = words(view.wait(E, "voice.custom", lambda b: "sound file" in words(b) and
                                          words(b).startswith("From the folder"), timeout=40))
         time.sleep(5)  # two more looks: it is left alone
-        out["put_left"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
-        out["who"] = who
-    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
+        out["put_left"] = kept()
+        out["put_rows"] = [r["name"] for r in rows(view.wait(E, "voice.custom", timeout=10, want=lambda b:
+                                                             len(rows(b, "files")) == 3), "files")]
+    except (browser.BrowserError, OSError, ValueError, KeyError, IndexError, StopIteration, AttributeError) as e:
         out["error"] = repr(e)
     finally:
         if view is not None:
@@ -6380,49 +6403,72 @@ def check_voice_files(r):
     d = r.during
     failures = ["the browser: %s" % d["error"]] if "error" in d else []
     who = d.get("who", "?")
-    for step in ("added", "no_sound", "silent", "nobody", "you", "removed"):
+    rows = lambda step, field: ((d.get(step) or {}).get(field) or {}).get("rows") or []
+    for step in ("added", "twice", "no_sound", "silent", "chosen", "removed"):
         a = d.get(step) or {}
         print("%s: %s" % (step, {k: a[k] for k in ("ok", "error", "detail") if k in a}))
-    print("kept: %s, then %s, then %s; the file: %s" % (d.get("kept"), d.get("yours"), d.get("left"), d.get("file")))
-    for step in ("server", "added", "words", "heard", "tried", "part", "you", "removed"):
+    print("kept: %s, then %s, then %s; the file: %s" % (d.get("kept"), d.get("still"), d.get("left"), d.get("file")))
+    for step in ("server", "added", "twice", "chosen", "words", "heard", "tried", "part", "off", "on", "taken_off",
+                 "again", "another", "you", "removed"):
         need((d.get(step) or {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     says = lambda step: (d.get(step) or {}).get("detail", "")
-    need(says("added") == "File 1 is their voice from now on." and says("you") == "File 1 is your voice from now on.",
-         "the answers: %s; %s" % (says("added"), says("you")), failures)
-    for step, why in (("no_sound", "no sound file"), ("silent", "Nobody is heard"), ("nobody", "Nobody EldenNet knows")):
+    need(says("added") == "Added as \u201cOld Marrec\u201d." and says("twice") == "Added as \u201cOld Marrec 2\u201d.",
+         "the answers: %s; %s" % (says("added"), says("twice")), failures)
+    for step, why in (("no_sound", "no sound file"), ("silent", "Nobody is heard")):
         need("ok" not in (d.get(step) or {"ok": 1}) and why in says(step), "%s: %s" % (step, d.get(step)), failures)
-    need(d.get("kept") == sorted(["files.json", who + "/1.wav"]) and "you/1.wav" in (d.get("yours") or []) and
-         d.get("left") == ["files.json", "you/1.wav"], "the files", failures)
+    need(d.get("kept") == ["Old Marrec (1).wav", "files.json"] and
+         d.get("still") == ["Old Marrec (1).wav", "Old Marrec 2 (2).wav", "files.json"] and
+         d.get("left") == ["Old Marrec 2 (2).wav", "files.json"], "the files", failures)
     need((d.get("unasked") or {}).get("error") == "confirm_required", "Remove unconfirmed: %s" % d.get("unasked"),
          failures)
     channels, rate, seconds = d.get("file") or (0, 0, 0)
     need((channels, rate) == (1, 24000) and abs(seconds - sum(OWN_FILE_S)) < 0.6, "the file as kept", failures)
-    parts = [((d.get(k) or {}).get("part") or {}).get("rows") for k in ("page", "next")]
+    print("the collection: %s; to choose from: %s" % (d.get("rows"), (d.get("library") or {}).get("choices")))
+    need([(x["name"], x["used"]) for x in d.get("rows") or []] ==
+         [("Old Marrec", "Nobody yet"), ("Old Marrec 2", "Nobody yet")] and
+         [x["label"] for x in (d.get("library") or {}).get("choices", [])] == ["Old Marrec", "Old Marrec 2"],
+         "the collection's rows", failures)
+    # One voice is in use at a time, and the page says which: this one while it is on.
+    now = {s: [(x["words"], x["by"]) for x in rows(s, "now")]
+           for s in ("before", "page", "off_page", "on_page", "bare")}
+    print("in use: %s" % now)
+    need(len(now["page"]) == 1 and now["page"][0][0].startswith("Old Marrec") and now["page"][0][1] == "You" and
+         len(now["on_page"]) == 1 and now["on_page"][0][0].startswith("Old Marrec") and
+         now["off_page"] == now["before"] == now["bare"] and not any("Marrec" in w for w, _ in now["before"]),
+         "the voice in use", failures)
+    need([(d.get(s) or {}).get("file") for s in ("before", "page", "off_page", "bare")] == ["", "file.1", "file.1", ""],
+         "the one marked in the window", failures)
+    print("used by: %s" % d.get("shared"))
+    need(((d.get("shared") or {}).get("used") or "").startswith("You, "), "whoever speaks with it", failures)
+    parts = [rows(k, "part") for k in ("page", "next")]
     print("the parts: %s" % parts)
-    need(all(parts) and parts[0][0]["part"] != parts[1][0]["part"] and parts[1][0]["which"][0] == "2",
+    need(all(parts) and parts[0][0]["stretch"] != parts[1][0]["stretch"] and parts[1][0]["which"][0] == "2",
          "another part was asked for", failures)
     need(len(server.said) == 1 and len(server.names) == 1, "spoken: %d, samples sent: %d" %
          (len(server.said), len(server.names)), failures)
-    # Put into their folder by hand: taken, the original set aside and not another byte in it; what is no sound file is
+    # Put into the folder by hand: taken, the original set aside and not another byte in it; what is no sound file is
     # left where it is, and said once; what isn't a sound file by its name is none of ours.
-    print("the folder: %r; %r; %s; %r; %s" % tuple(d.get(k) for k in ("folder_before", "put_words", "put_kept", "put_bad",
-                                                                      "put_left")))
+    print("the folder: %r; %r; %s; %r; %s; %s" % tuple(d.get(k) for k in (
+        "folder_before", "put_words", "put_kept", "put_bad", "put_left", "put_rows")))
     need("are taken while this page is open" in (d.get("folder_before") or ""), "the folder's words before", failures)
-    put = re.fullmatch(r"From the folder: File (\d+) is their voice from now on\.", d.get("put_words") or "")
-    need(put, "the folder's words", failures)
-    now = sorted(["notes.txt", "taken/An invented line.wav"] + (["%s.wav" % put.group(1)] if put else []))
-    need(sorted(d.get("put_kept") or []) == now and d.get("put_same") is True, "what stands in the folder", failures)
+    need(d.get("put_words") == "From the folder: Added as \u201cAn invented line\u201d.", "the folder's words",
+         failures)
+    there = ["An invented line (3).wav", "Old Marrec 2 (2).wav", "files.json", "notes.txt",
+             "taken/An invented line.wav"]
+    need(sorted(d.get("put_kept") or []) == sorted(there) and d.get("put_same") is True, "what stands in the folder",
+         failures)
     need("no sound file" in (d.get("put_bad") or ""), "the folder's words for no sound", failures)
-    number = int(put.group(1)) if put else 0
-    need(d.get("next_name") == "%d.wav" % (number + 1) and d.get("next_same") is True,
-         "a file of the player's called %s" % d.get("next_name"), failures)
-    now += ["%d.wav" % (number + 2), "taken/%d.wav" % (number + 1), "no sound.mp3"]
-    need(sorted(d.get("put_left") or []) == sorted(now), "what is left there", failures)
+    need(d.get("next_same") is True, "a file of the player's called %s" % d.get("next_name"), failures)
+    there += ["taken/%s" % d.get("next_name"), "no sound.mp3"]
+    left = sorted(set(d.get("put_left") or []) - set(there))
+    need(set(there) <= set(d.get("put_left") or []) and len(left) == 1 and left[0].startswith("Next one") and
+         left[0] != d.get("next_name"), "what is left there: %s" % d.get("put_left"), failures)
+    need((d.get("put_rows") or [])[:2] == ["Old Marrec 2", "An invented line"], "the rows at the end", failures)
     took = [(e.get("taken"), e.get("again")) for e in r.events("ELDENNET", "own_voice_put_in")]
     need(took == [("1", "0")] * 2 + [("0", "0")], "the folder's lines in the log: %s" % took, failures)
-    # Numbers and our own ids alone in the log: nothing of a file's words, no path, no address.
+    # Numbers and our own ids alone in the log: nothing of a file's name or words, no path, no address.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in ("Invented", "invented", "no sound", "localhost", ".wav", ":%d" % server.port):
+    for word in ("Invented", "invented", "Marrec", "Next one", "no sound", "localhost", ".wav", ":%d" % server.port):
         need(word not in text, "the log holds %s" % word, failures)
     read = [(e.get("kind"), e.get("result")) for e in r.events("ELDENNET", "recordings") if e.get("what") == "file"]
     wrote = [(e.get("wrote"), e.get("gone"), e.get("failed")) for e in r.events("ELDENNET", "own_voices_kept")]
@@ -6443,10 +6489,10 @@ case("launcher-eldennet-graceui-voice-files", LGAME + ["--dll", "{eldennetdll}",
      env=dict(GRACE_ENV), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_voice_files), during=browse_voice_files,
      check=check_voice_files,
-     what="The player's own voice files (O277): added on the browser's page for a character and for the player, read in "
-          "a process of their own, judged, written and in use before they are answered; one that is no sound, one with "
-          "nobody speaking and one for nobody are refused in words; another part, the words, Hear, Try it and Remove; "
-          "and none of it in the log")
+     what="The voices a player brings (O277): added to one collection on the browser's page, read in a process of "
+          "their own, judged and written before they are answered; one that is no sound and one with nobody speaking "
+          "are refused in words; one chosen for a character is the only one in use, off and on by its switch, taken "
+          "off them, shared, and removed; the same from the folder by hand; and none of it in the log")
 
 
 # The player's own lines aloud (O277): the same conversation as talk-aloud, with a voice of the player's own from an
@@ -6478,7 +6524,7 @@ def check_talk_aloud_both(r):
         ready, length = int(made[0]["t"]), int(made[0].get("length_ms", 0))
         print("the player's line ready at %d, %d ms long; the reply's pages at %s" % (ready, length, shown))
         need(shown[0] - ready >= length - 50, "the reply's first page didn't wait for the player's line", failures)
-    failures += any_line(r, "ELDENNET", "own_voices", people=1, files=1, used=1)
+    failures += any_line(r, "ELDENNET", "own_voices", people=1, files=1, on=1)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("localhost", ":%d" % server.port, "2.wav", TALK_TYPED):
         need(words not in text, "the log holds %s" % words, failures)

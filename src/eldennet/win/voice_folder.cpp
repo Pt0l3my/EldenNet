@@ -1,9 +1,9 @@
-// Sound files that the player puts into a character's own folder by hand (O277; proposal 0022 §3), as the DLL has them:
-// en-voice's PutIn on T6 says when to look and which file is next; T10 looks, reads and moves. A file goes the same way
-// as one from the page's drop zone (own_voices.cpp), and is moved into the folder's `taken` once it is somebody's voice.
-// Nothing of it is ever deleted here.
+// Sound files that the player puts into the voices folder's `custom` by hand (O277; proposal 0022 §3), as the DLL has
+// them: en-voice's PutIn on T6 says when to look and which file is next; T10 looks, reads and moves. A file goes the
+// same way as one from the page's drop zone (own_voices.cpp), and is moved into the folder's `taken` once its voice is
+// kept. Nothing of it is ever deleted here.
 //
-// The log has numbers and fixed words alone: never whose folder it is, nor what a file is called.
+// The log has numbers and fixed words alone: never what a file is called.
 #include <algorithm>
 #include <memory>
 #include <optional>
@@ -31,13 +31,11 @@ constexpr std::uint64_t kToldMs = 120'000;
 
 }  // namespace
 
-// For T10: one of the three, for one person's folder.
+// For T10: one of the three.
 struct PutWork {
-  std::string person;
   std::optional<ev::PutIn::File> read, move;  // neither: look
 };
 struct PutRead {
-  std::string person;
   std::vector<ev::PutIn::File> there;     // of a look
   std::optional<ev::PutIn::File> file;    // of a reading, with
   std::optional<std::string> bytes;       // what is in it; none: held by somebody
@@ -50,8 +48,8 @@ struct PutRun {
   bool out = false;                        // T10 has work of ours
   std::optional<PutWork> next;             // what it does after that
   std::optional<PutWork> taking;           // the file on its way to a voice
-  std::string told_of, told;               // whose folder the last file was in, and what came of it,
-  std::uint64_t told_at = 0;               // told for kToldMs, or until another page is opened
+  std::string told;                        // what came of the last file,
+  std::uint64_t told_at = 0;               // told for kToldMs, or until the page is left
   std::uint64_t change = 0;
 };
 PutRun* g_put = nullptr;
@@ -65,8 +63,7 @@ PutRun& run() {
 void ended(PutRun& r, const ov::FileEnded& how) {
   PutWork t = std::move(*r.taking);
   r.taking.reset();
-  r.told_of = t.person;
-  r.told = ov::file_end_words(how, t.person == ov::kVoiceYou);
+  r.told = ov::file_end_words(how);
   r.told_at = since_ms();
   ++r.change;
   using End = ov::FileEnd;
@@ -74,11 +71,11 @@ void ended(PutRun& r, const ov::FileEnded& how) {
   if (now_not) {
     r.in.later(since_ms());
   } else {
-    r.in.tried(t.person, *t.read);
+    r.in.tried(*t.read);
   }
-  log(Line("own_voice_put_in").flag("taken", how.end == End::InUse).flag("again", now_not));
-  // One that couldn't be written yet is theirs all the same: taken once more, it would be there twice.
-  if (how.end == End::InUse || how.end == End::NotKept) r.next = PutWork{std::move(t.person), std::nullopt, std::move(t.read)};
+  log(Line("own_voice_put_in").flag("taken", how.end == End::Kept).flag("again", now_not));
+  // One that couldn't be written yet is kept all the same: taken once more, it would be there twice.
+  if (how.end == End::Kept || how.end == End::NotKept) r.next = PutWork{std::nullopt, std::move(t.read)};
 }
 
 std::vector<ev::PutIn::File> there(const std::wstring& folder) {
@@ -126,10 +123,8 @@ void work_put(Shell& s) noexcept {
     const std::unique_ptr<PutWork> work(s.put_work.exchange(nullptr, std::memory_order_acq_rel));
     if (!work) return;
     auto read = std::make_unique<PutRead>();
-    read->person = work->person;
-    const std::wstring root = voices_folder(s), below = own_files_folder(work->person);
-    if (!root.empty() && !below.empty()) {
-      const std::wstring folder = root + L"\\" + below;
+    if (const std::wstring root = voices_folder(s); !root.empty()) {
+      const std::wstring folder = root + L"\\custom";
       if (work->move) {
         // Another file may have been put there by the same name meanwhile: that one hasn't been read.
         const std::vector<ev::PutIn::File> now = there(folder);
@@ -153,28 +148,28 @@ void put_in_asked(Shell& s, ov::Space& space) {
     r.out = false;
     if (read->file) {
       if (read->bytes && own_free()) {
-        own_put(s, {r.taking->person, std::vector<std::uint8_t>(read->bytes->begin(), read->bytes->end())});
+        const auto& bytes = *read->bytes;
+        own_put(s, {utf8_of(r.taking->read->name), std::vector<std::uint8_t>(bytes.begin(), bytes.end())});
       } else {
         r.taking.reset();  // held for the moment, or the page has sent one meanwhile: found again at the next look
       }
       if (read->bytes) std::ranges::fill(*read->bytes, '\0');
     } else if (!r.taking && !r.next && own_free()) {
-      std::erase_if(read->there, [&](const ev::PutIn::File& f) {
-        const std::uint32_t number = ev::PutIn::number(f.name);
-        return number != 0 && own_number(read->person, number);
-      });
-      if (std::optional<ev::PutIn::File> f = r.in.seen(read->person, std::move(read->there))) {
+      std::erase_if(read->there, [&](const ev::PutIn::File& f) { return own_place(utf8_of(f.name)); });
+      if (std::optional<ev::PutIn::File> f = r.in.seen(std::move(read->there))) {
         const bool large = f->size > kFileMost;
-        r.taking = PutWork{std::move(read->person), std::move(f), std::nullopt};
+        r.taking = PutWork{std::move(f), std::nullopt};
         if (large) {
-          ended(r, {ov::FileEnd::TooLarge});
+          ov::FileEnded how;
+          how.end = ov::FileEnd::TooLarge;
+          ended(r, how);
         } else {
           r.next = r.taking;
         }
       }
     }
   }
-  if (!r.told.empty() && (space.sample_person() != r.told_of || since_ms() - r.told_at > kToldMs)) {
+  if (!r.told.empty() && (!space.custom_shown() || since_ms() - r.told_at > kToldMs)) {
     r.told.clear();
     ++r.change;
   }
@@ -184,11 +179,8 @@ void put_in_asked(Shell& s, ov::Space& space) {
   if (r.out) return;
   if (!r.next && !r.taking && own_free()) {
     const ov::SampleFacts* const facts = voice_samples(s);
-    const std::string_view open = space.sample_person();
-    const bool ours = facts != nullptr && ov::file_refusal(*facts, open).empty();
-    if (std::optional<std::string> who = r.in.look(ours ? open : std::string_view(), since_ms())) {
-      r.next = PutWork{std::move(*who), std::nullopt, std::nullopt};
-    }
+    const bool room = facts != nullptr && ov::file_refusal(*facts).empty();
+    if (r.in.look(room && space.custom_shown(), since_ms())) r.next.emplace();
   }
   if (!r.next) return;
   s.put_work.store(new PutWork(*std::exchange(r.next, std::nullopt)), std::memory_order_release);
@@ -196,7 +188,7 @@ void put_in_asked(Shell& s, ov::Space& space) {
   if (s.watch_wake != nullptr) SetEvent(s.watch_wake);
 }
 
-std::string_view put_in_words(std::string_view person) { return run().told_of == person ? run().told : std::string_view(); }
+std::string_view put_in_words() { return run().told; }
 std::uint64_t put_in_change() { return run().change; }
 
 }  // namespace eldennet

@@ -119,7 +119,7 @@ namespace {
 std::optional<Folder> asked(Space& s) {
   const std::optional<FolderAsk> ask = s.take_folder();
   if (!ask) return std::nullopt;
-  CHECK(ask->person.empty());
+  CHECK_FALSE(ask->custom);
   return ask->which;
 }
 }  // namespace
