@@ -121,4 +121,4 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_has = ["unless struck down twice"]
+prompt_has = ["unless it is struck once more"]

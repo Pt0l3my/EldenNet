@@ -447,8 +447,9 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "academy_mine"
   topics  = ["raya lucaria crystal tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Raya", "Lucaria", "Crystal", "Tunnel", "Liurnia"]
-  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone there, and a warrior made of crystal guards the deepest part."
+  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and smithing stones there, and a warrior made of crystal guards the deepest part."
 
 # B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
 [[entry]]
