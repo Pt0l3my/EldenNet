@@ -1939,6 +1939,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1921 | 2026-12-25 | The game's lines in the person's own words: asked to make them anew, they copy a third less and drop a part more often; a reply takes half a second | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
 | 1922 | 2026-12-25 | Asked to go through the game's line piece by piece, they leave out as much and invent more: the shipped wording stays | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
 | 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
+| 1924 | 2026-12-26 | The recordings are asked of a second reader, one question at a time: a person's list must not hold up the talk that somebody waits for | FACT, DECIDED | `#engine` `#voice` `#devkit` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 
 ## Entries
@@ -27379,6 +27380,22 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   beyond chance), once the gaps are closed or meant, in the same landing as the test. Before it, one short run of the
   ordinary questions for the characters whose gaps were closed.
 - (METHOD) Two lines of the prompts had changed since the pack, the same in both wordings, so the comparison holds.
+
+### 1924. The recordings are asked of a second reader, one question at a time: a person's list must not hold up the talk that somebody waits for
+
+`2026-12-26` · FACT, DECIDED · `#engine` `#voice` `#devkit` · refs: O270, O267, WHY§1920, ARCH§4.13, proposal 0013 §21.7; engine 76741684
+
+- (DECIDED) The reader answers one question at a time, and who there is takes it LIKELY 10 to 20 s on the owner's PC,
+  once for each version of the game. The talk scripts' reader has somebody waiting at the other end. So the voices have a
+  process of their own; two of them at once cost up to 1 GiB each at the very most, and each ends when it is idle.
+- (DECIDED) An ask is either waited for (somebody is about to speak) or not (the page's list, the next person's sample).
+  The second kind waits while somebody is spoken to, and a long answer of it gives way between two pieces and begins
+  anew later. That costs a list read twice now and then, and no answer is ever half told.
+- (FACT) In the stand-in game with an invented game's files: opened in 1.4 s, who there is in 0.1 s, a list in 0.1 s, 7 s
+  of sound in 0.03 s. The real game is far larger: its times come with the first package that asks.
+- (METHOD) The asker was written before the reader's messages were there, against a header of guesses kept outside the
+  repository, and had passed its own tests by then. The real ones differed in a few fields and one ending, so
+  it stood ready within minutes of them.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 

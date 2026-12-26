@@ -48,8 +48,8 @@
 
 No helper process is spawned from inside the game, save two. Under another loader, EldenNet starts the crash watcher
 itself, `eldennet-launcher --watch <pid>` beside the DLL (O71; §4.14). And while the game's own talks are to be told in a
-person's own words (O267), the devkit's reader runs beside the game, `eldennet-devkit.exe`, the same program and under the
-same limits as with the game closed (§4.13). The out-of-process core stays a seam (`CoreTransport`, §2.2, DESIGN §13).
+person's own words (O267), or when the voices need a recording (O270), the devkit's reader runs beside the game,
+`eldennet-devkit.exe`, the same program and under the same limits as with the game closed (§4.13). The out-of-process core stays a seam (`CoreTransport`, §2.2, DESIGN §13).
 
 ### 1.2 Thread inventory
 
@@ -871,6 +871,15 @@ One that stops is started again after 30 s, three times a session at most, and o
 read this game not at all. Whatever goes wrong, the talk goes on as the game made it. The log has its steps, what it
 holds and has cost each minute, how far each script was followed and why it halted, in counts; a flag's number and a
 line's words stand in none.
+
+*The recordings of the game's people (O270; proposal 0013 §21.7; engine 76741684):* a second one of the same program
+answers T6 for the voices and their page, beside the running game and off game alike (en-shell's `recordings.hpp`):
+whose recordings there are, what each says and how long it lasts, and the sound of one. One question at a time: first
+what somebody waits for, the rest in the background and not while somebody is spoken to or there is danger; a long
+answer that nobody waits for gives way between two of its pieces. Who there is has 120 s, for every map is opened for it
+once; each other question 45 s; and the process ends a minute after its last answer. Whoever asks gets one answer in the
+end, or a word for why not. After three starts in a row that answered nothing, no more is started in the session. The
+words and the sound stay in memory; the log has what was asked, how long it took and how many there were.
 
 ### 4.14 The crash watcher, the watch block, the Mark and R1 (O71, O89, O90; as built)
 

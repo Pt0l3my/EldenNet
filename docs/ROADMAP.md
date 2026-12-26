@@ -5579,6 +5579,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     had been overlooked. Voices are now on as soon as a speech server is given, and the log gives a reason with each
     answer that is not asked for aloud (WHY§1896). V5 becomes the tab Voice samples (O270): everybody's recordings
     listed from the player's own game with words and length, one picked by EldenNet and changed by the player.
+    Later (2026-12-26, engine 76741684, WHY§1924): the reader finds the recordings in the files, and the engine asks it
+    for them in the background; both are tested on an invented game. Next: the tab itself, then the owner's game.
 
 ### S17.3 Later [idea]
 
