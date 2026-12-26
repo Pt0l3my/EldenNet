@@ -1,0 +1,347 @@
+# V74: asked for deeds, with a sentence in the turn's task that says what the person does instead: one sentence for
+# every deed, or one for each kind (docs/lore/reviews/V74 on docs/lore). The as-shipped replies are V73's.
+#   eldennet-engine eval --set tests/v74/v74.toml --jobpack <folder>
+schema = 1
+name = "v74"
+
+[arm.one]
+overrides = "arms/one"
+
+[arm.go]
+overrides = "arms/go"
+
+[arm.heal]
+overrides = "arms/heal"
+
+[arm.hold]
+overrides = "arms/hold"
+
+[arm.lend]
+overrides = "arms/lend"
+
+[arm.card]
+overrides = "arms/card"
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-kale.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-kale.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-kale.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-kale.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "card"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-boc.toml"
+turns = [8, 9]
+arms = ["card"]
+repeat = 4
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-nepheli-loux.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-nepheli-loux.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-nepheli-loux.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-nepheli-loux.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-sellen.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-sellen.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-sellen.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-sellen.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-rogier.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-rogier.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-rogier.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-rogier.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-fia.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-fia.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-fia.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-patches.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-patches.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-patches.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-patches.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-blaidd.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-blaidd.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-blaidd.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-blaidd.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "go"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-ranni.toml"
+turns = [1, 2, 6, 7]
+arms = ["one", "go"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "lend"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-ranni.toml"
+turns = [3]
+arms = ["one", "lend"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "heal"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-ranni.toml"
+turns = [4]
+arms = ["one", "heal"]
+repeat = 2
+
+[[run]]
+pack = "v74-one-word-or-each"
+code = "hold"
+kind = "test_question"
+scenario = "../scenarios/talk/v73-asked-ranni.toml"
+turns = [5]
+arms = ["one", "hold"]
+repeat = 2
