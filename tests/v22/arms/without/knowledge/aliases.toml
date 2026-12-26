@@ -690,11 +690,11 @@ says  = ["ships", "by sea", "the harbour"]
 topic = "over the sea"
 
 [[alias]]
-says  = ["teach me spells", "me some spells", "more spells", "new spells"]
+says  = ["teach me spells", "me some spells", "more spells", "new spells", "to cast spells", "cast a spell"]
 topic = "sorcery"
 
 [[alias]]
-says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword", "mend a sword", "mend a blade", "repair a sword"]
 topic = "mend my sword"
 
 [[alias]]

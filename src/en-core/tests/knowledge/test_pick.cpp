@@ -641,9 +641,9 @@ TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // Off without the key, and at 0.
   CHECK(asked(world(""), {"What is that brindled thing like a quern?"}) == kPost);
   CHECK(asked(world("described = 0\n"), {"What is that brindled thing like a quern?"}) == kPost);
-  // Two words that many of the library's units hold say too little: twice one by the root of 11 is 0.603, of 12 0.577.
-  CHECK(asked(world("described = 3\n", 10), {"What is that brindled thing like a quern?"}) == bridge);
-  CHECK(asked(world("described = 3\n", 11), {"What is that brindled thing like a quern?"}) == kPost);
+  // Two words that many of the library's units hold say too little: twice one by the root of 6 is 0.816, of 7 0.756.
+  CHECK(asked(world("described = 3\n", 5), {"What is that brindled thing like a quern?"}) == bridge);
+  CHECK(asked(world("described = 3\n", 6), {"What is that brindled thing like a quern?"}) == kPost);
 }
 
 TEST_CASE("B79: a question that points back keeps the lines of the turn before") {

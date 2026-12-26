@@ -51,7 +51,7 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   [[entry.part]]
   id      = "cult"
   audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
-  topics  = ["dragon cult", "knights' lightning", "dragon priestess", "lansseax"]
+  topics  = ["dragon cult", "knights' lightning", "knights throw lightning", "dragon priestess", "lansseax"]
   text    = "After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human shape taught them as a priestess."
 
   # Where he is and what he waits for are not here.

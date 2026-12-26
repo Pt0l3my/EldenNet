@@ -128,7 +128,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   [[entry.part]]
   id      = "knives"
   audience = ["kind:death_wise", "kind:learned"]
-  topics  = ["assassins", "who killed godwyn", "black knives"]
+  topics  = ["assassins", "who killed godwyn", "black knives", "sent the knives", "knives that night"]
   text    = "Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives they bore."
 
   # B54: the hand behind them is found out in the game, by those who follow it.

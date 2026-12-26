@@ -736,7 +736,7 @@ says  = ["teach me spells", "me some spells", "more spells", "new spells", "to c
 topic = "sorcery"
 
 [[alias]]
-says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword", "mend a sword", "mend a blade", "repair a sword"]
 topic = "mend my sword"
 
 [[alias]]

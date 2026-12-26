@@ -486,10 +486,12 @@ inline constexpr int kPickStrong = 4;
 inline constexpr std::size_t kPickFill = 6;
 // A thing described and not named (Lore's B57): what a question's own words must come to in a library line, and how many.
 inline constexpr std::size_t kDescribedWords = 2;
-inline constexpr double kDescribedSum = 0.6;  // each word gives one by the square root of the units that hold it
+// Each word gives one by the square root of the units that hold it. It was 0.6 until Lore's B143: over 5,574 turns on
+// people and creatures described, 0.8 loses 58 right lines and spares 225 turns that had only somebody else's.
+inline constexpr double kDescribedSum = 0.8;
 // More for a line that needs its looks (Lore's B142) to be found: they are everyday words, and somebody else's line in
-// the place of the one asked about is worse than none. Over 4,107 turns, at kDescribedSum they brought the right line to
-// 432 and only somebody else's to 309; at 1.0 to 310 and to 46.
+// the place of the one asked about is worse than none. Over 4,107 turns, at 0.6 they brought the right line to 432 and
+// only somebody else's to 309; at 1.0 to 310 and to 46.
 inline constexpr double kLooksSum = 1.0;
 // So many words of a line's looks make it what was asked about: in a turn full of what the talk named, the
 // best such line takes the last place.
