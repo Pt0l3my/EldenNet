@@ -76,6 +76,27 @@ stays and serves both; 0019's step 5, taking it out, is dropped.
 With this, `EldenNet.exe` may be started from wherever it was unpacked: E15, "this isn't the game's folder", goes, and
 the window is the installer. Unpacking into `Game` stays as good as before.
 
+Later (2026-12-26, GraceUI's D486), **an older GraceUI where a newer one was**. The launcher never does that, but a mod's
+zip unpacked by hand over the `Game` folder may. So `launcher.toml` keeps, for each copy, the newest GraceUI that lay
+there when the launcher looked: as its window opens, and at each start.
+
+- Where the one that will stand there after Launch is older, the copy's card says so, with both versions: another mod
+  may need the newer one, and unpacking that mod again brings it back. A start without the window says it once.
+- Nothing more is done about it. EldenNet's own goes in where it is the newer of the two, as before, and never over a
+  newer one.
+- Launch is the player's word that it may stay so: from then on the one that lies there counts, and nothing is said
+  again. In the game GraceUI itself names a mod that finds it too old.
+- It is kept for each copy by itself. What a mod brought into one copy is nothing to the others, and no copy's GraceUI
+  is taken from another copy or changed for its sake.
+- An update from the Updates page follows the same rule where `EldenNet.exe` lies in the game's own folder: GraceUI is
+  the game's there, and a newer one stays (0021 §8 has the launcher's own folder, where the one that came goes in).
+
+**The same version, but another build.** Two are of one build when their `graceui.toml` name the same files with the same
+sizes and SHA-256. One that is whole by its own list and of the same version stays, whoever built it: a mod's or a
+player's own build may be there for a reason, and two launchers that each put back their own would never come to rest.
+The card says "GraceUI 0.2.184, another build", and the log says so too. To have the one that came with EldenNet, delete
+`graceui.dll` in that `GraceUI` folder and press Launch: a damaged one is replaced, and its settings stay.
+
 ## 6. How it is made
 
 - Windows' own Direct2D and DirectWrite: sharp at every scale, no new dependency, nothing to install. No web view: it

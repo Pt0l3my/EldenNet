@@ -2051,6 +2051,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2033 | 2026-12-26 | A version that replaces one nobody has played yet carries its open questions | METHOD | `#packages` `#process` |
 | 2034 | 2026-12-26 | What is known at large is told instead of what is heard of the one asked for | FACT | `#knowledge` `#prompt` |
 | 2035 | 2026-12-26 | A place's name is read whole | DECIDED | `#knowledge` `#retrieval` |
+| 2036 | 2026-12-26 | What a mod brought into one copy of the game is nothing to another | DECIDED, FACT | `#launcher` `#graceui` `#install` |
 
 ## Entries
 
@@ -28882,3 +28883,19 @@ still names the person or the place.
   now count for nothing else, where the speaker can tell of that very place. A line that asks of such places at large as
   well is left as it was. The first trial took every kind of place and moved 352 of 22,256 test turns; with the closed
   list it is 9.
+
+### 2036. What a mod brought into one copy of the game is nothing to another
+
+`2026-12-26` · DECIDED, FACT · `#launcher` `#graceui` `#install` · refs: O269, O271, O274, WHY§1939
+
+- (DECIDED) GraceUI's D486 asks the launcher to remember the newest GraceUI it has seen, for a zip unpacked by hand puts
+  an older one over it before any launcher runs. It is kept for each copy of the game and not for the PC: with two
+  copies, the one would else be told of a mod that only the other ever held. The card says it until the player starts
+  that copy all the same; from then on the one there counts, or it would be said for ever of a GraceUI that was put
+  back on purpose.
+- (DECIDED) One of the same version whose list of files differs is somebody else's build, and stays: it may be there on
+  purpose, and two launchers that each put back their own would never come to rest. It is named on the card, so that
+  nobody looks for a fault in the wrong files.
+- (FACT) The Updates page put its GraceUI by the rule of the launcher's own folder, "whatever lies there", also where
+  EldenNet.exe lies in the game's own folder. There another mod's newer GraceUI would have gone. It asks now whether the
+  game's program lies in that folder.

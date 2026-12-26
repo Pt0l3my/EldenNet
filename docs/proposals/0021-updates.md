@@ -105,7 +105,9 @@ Where it differs from the plan above:
   zip unpacked over the folder while EldenNet ran, the window says so and what to do.
 - **The GraceUI that came with it always goes in** in the launcher's own folder, over an older, a newer or an unknown
   one; settings and files that aren't GraceUI's are kept. Only a link of that name is left alone, and the window says
-  so. In a copy of the game the rule of 0020 §5 stays: a newer GraceUI there is never replaced.
+  so. In a copy of the game the rule of 0020 §5 stays: a newer GraceUI there is never replaced. Since 2026-12-26 that
+  holds too where `EldenNet.exe` lies in the game's own folder, the one with `eldenring.exe` in it: the page puts its
+  update there, and another mod's newer GraceUI stays (WHY§2036).
 - GitHub's "too many questions" (403, 429) gets a sentence of its own: look again in an hour.
 - **The launcher's own look** (the owner's yes of the same day; for prealpha.15): once a day at most, as the window
   opens, on a thread beside it. The day stands in `launcher.toml` (`looked_on`) before GitHub is asked, and so does the

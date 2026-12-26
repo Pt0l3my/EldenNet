@@ -5557,6 +5557,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     page's first real answer from GitHub.
     Later the same day (WHY§1939): an update is on the disk before it takes the place of what was there, against a loss
     of power in those seconds.
+    Later the same day (WHY§2036; GraceUI's D486): the launcher remembers the newest GraceUI each copy held, says where
+    an older one took its place, and tells another build of the same version apart; an update never puts its GraceUI over
+    a newer one in the game's own folder.
 
 ## S16 v1.0 [planned]
 
