@@ -2,6 +2,7 @@
 // the same words in ordinary talk, and what stands beside them that makes them another matter.
 #include <doctest.h>
 
+#include <ostream>
 #include <string_view>
 #include <utility>
 #include <vector>

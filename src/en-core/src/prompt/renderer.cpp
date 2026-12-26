@@ -531,7 +531,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   for (auto line = context.recap.rbegin(); line != context.recap.rend(); ++line) {
     const std::string_view deed = name_of(asked_deed(*line));
     if (deed.empty()) continue;
-    if (std::find(does.begin(), does.end(), deed) == does.end()) d["asked_deed"] = deed;
+    const bool its_own = std::any_of(does.begin(), does.end(), [&](const json& e) { return e == json(deed); });
+    if (!its_own) d["asked_deed"] = deed;
     break;
   }
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
