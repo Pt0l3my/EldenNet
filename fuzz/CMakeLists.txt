@@ -40,6 +40,7 @@ en_fuzz_target(launcher_zip en_launcher_core)  # the launcher's reader of a down
 en_fuzz_target(launcher_update en_launcher_core)  # GitHub's list of releases; launcher.toml, read back
 en_fuzz_target(launcher_files en_launcher_core)   # Steam's texts, the launcher's record, a test's answers so far
 en_fuzz_target(speech en_voice)    # whatever answers as the player's speech server: its calls, and its sounds
+en_fuzz_target(voices_kept en_voice)  # the lists of whose voice is which, back from the player's disk
 foreach(name answers speech)  # their server is a script of the input's
   target_include_directories(en_fuzz_${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
