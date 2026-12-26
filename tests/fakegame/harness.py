@@ -885,12 +885,12 @@ def answers_of(path):
         return [json.loads(l) for l in f if l.strip()]
 
 
-def steps_home(result, n=1):
-    return os.path.join(result.paths["appdata"], "EldenNet", "steps", "play-harness-%d" % n)
+def steps_home(result, n=1, label="play-harness"):
+    return os.path.join(result.paths["appdata"], "EldenNet", "steps", "%s-%d" % (label, n))
 
 
-def steps_answers(result, n=1):
-    return answers_of(os.path.join(steps_home(result, n), "answers.jsonl"))
+def steps_answers(result, n=1, label="play-harness"):
+    return answers_of(os.path.join(steps_home(result, n, label), "answers.jsonl"))
 
 
 def check_steps(result):
@@ -1761,7 +1761,8 @@ case("launcher-window-at-once", ["--no-window"] + IGAME + ["--steam", "{steam}"]
                       ([] if not r.events("LAUNCHER", "window") or all("ok" not in e for e in r.events("LAUNCHER", "window"))
                        else ["a window was shown"]) + ([] if eldennet_in(r, 2) else ["EldenNet isn't in the copy"])),
      what="a copy the player ticked \"start this copy at once\" for: no window, the same start")
-case("launcher-window-at-once-taken-out", PRESSER + ["500,enter,1500,escape"] + ["--"] + IGAME + ["--steam", "{steam}"],
+case("launcher-window-at-once-taken-out", PRESSER + ["500,enter,1500,escape"] + ["--", "--no-window"] + IGAME +
+     ["--steam", "{steam}"],
      program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
      prepare=as_downloaded("game = {copy2}\nat_once = true\n"),
      check=window_case(lines=(("LAUNCHER", "home", {"at_once": 1, "has": "none"}),
@@ -2463,7 +2464,7 @@ def check_steps_in_picture(r):
     need(not [e for e in r.events("LAUNCHER", "mark") if e.get("released")], "EldenNet took the Pause key", failures)
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     need(seen[:1] == ["0"] and "1" in seen, "the list in the picture: %s" % seen, failures)
-    answers = steps_answers(r)
+    answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
 

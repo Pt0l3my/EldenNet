@@ -17,7 +17,7 @@ namespace en::overlay::steps {
 
 inline constexpr float kWidthPx = 430.0f;     // the list's, at 1080 lines and scale 1.0, as every size here
 inline constexpr float kWidthShare = 0.42f;   // of the screen's width at most
-inline constexpr float kTopPx = 72.0f;        // clear of GraceUI's notices at the top right (WHY§517)
+inline constexpr float kTopPx = 146.0f;       // clear of two of GraceUI's notices at the top right (WHY§517)
 inline constexpr float kEdgePx = 16.0f;
 inline constexpr float kPadPx = 12.0f;
 inline constexpr float kHeadingPx = 17.0f;
@@ -30,7 +30,7 @@ inline constexpr float kFootPx = 45.0f;
 inline constexpr float kFootEdgePx = 30.0f;
 inline constexpr float kHintsPx = 990.0f;     // what the menu's hints take from the left, at most, with a gap
 inline constexpr float kFootShare = 0.48f;    // of the screen's width at most
-inline constexpr float kStripPx = 14.0f;
+inline constexpr float kStripPx = 15.0f;
 inline constexpr std::size_t kStripLines = 4;  // of the step's words
 inline constexpr std::size_t kRowsWhole = 7;   // a list no longer than this is shown whole
 inline constexpr std::size_t kRowsBefore = 1;  // a longer one: so many before the step under way, and after it
