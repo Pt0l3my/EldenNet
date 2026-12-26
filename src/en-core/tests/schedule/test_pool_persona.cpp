@@ -505,7 +505,7 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
       {"dung_eater", {"in_the_hold", "key_given", "dead"}},
       {"melina", {"at_grace", "accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge",
                   "forsaken", "burnt"}},
-      {"bernahl", {}}, {"edgar", {}}, {"jerren", {}}, {"shabriri", {}}};
+      {"bernahl", {"dead"}}, {"edgar", {"dead"}}, {"jerren", {}}, {"shabriri", {}}};
   for (const auto& [who, stages] : barred) {
     CAPTURE(who);
     const std::size_t i = persona_index(pack, who);
