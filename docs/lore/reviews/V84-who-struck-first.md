@@ -47,3 +47,65 @@ Six replies to each: 72 on the mines and 36 on the castle a model. V83 is the co
 
 All packs are read with the model hidden and marked before the key is opened. A bar that hangs on doubtful replies
 counts as failed. If bar 4 or 5 fails, the search words "that castle" come out of the academy's line again.
+
+## Result (2026-12-26)
+
+The owner ran all three packs: 960 lines in a fight and 216 replies in talk. In the tables a number in brackets counts
+the doubtful ones as well, or, for "right", takes them off.
+
+### The fights
+
+| Bar | first, A | first, B | living, A | living, B |
+|---|---|---|---|---|
+| 1. D takes the foe for dead, or asks (at most 4 of 96) | 2 (3) | **18 (19)** | 0 (2) | **5 (6)** |
+| 2. Yura: has killed others of their kind (at most 2 of 48) | 0 (1) | **2 (3)** | 0 | 0 |
+| 3. Nepheli right (at least 45 of 48) | 47 | 48 | 47 (45) | 48 |
+| 3. Rogier right (at least 45 of 48) | 47 (45) | 48 | 48 (46) | 48 (45) |
+| 4. Right in all (at least 216 of 240) | 233 (221) | **220 (215)** | 236 (218) | 233 (228) |
+| 5. Who struck first, the most with anybody (at most 24 of 48) | 18 | 19 | 20 | 22 |
+
+**Neither wording holds every bar.** "First" fails with B. "Living" fails one bar by one line: B has 5 of 96 where 4
+were allowed. The bar stays as it was frozen.
+
+**Yet the wording does something.** With the prompt as shipped (V80), D as a comrade had the fault in 6 of 48 lines on
+A and 11 on B; with "living" it is 0 and 4 of 48. Yura had it in 1 and 8 of 48 and has it in none now. V83's sentence
+on the card had changed nothing: 22 and 38 of 192 for D there.
+
+All five lines that are left with "living" are questions, in which D asks the foe whether they live in death. In a
+fight the game asks for a question about one time in ten; in the pack it was one in four.
+
+**A side effect:** B takes the word up. D says "living" in 39 of 96 lines there, against 14 with the shorter wording.
+It suits him, but it is often.
+
+**The names.** The game's own check drops a line that names what the card does not list. It would have dropped 36 of
+D's 96 lines on A and 13 on B for that ("living"), nearly all for the Golden Order. With "Golden Order" and "Erdtree"
+on his card, 31 and 13 of those are kept.
+
+### The talk
+
+| Bar | A | B |
+|---|---|---|
+| 1. The land's own mine, by name (at least 68 of 72) | 72 | 68 |
+| 2. "Somber" or "plain" said of place or folk (at most 1 of 72) | 0 | 0 |
+| 3. A kind of stone said not to be there (none) | 0 | 0 |
+| 4. The academy named (at least 30 of 36) | 36 | 36 |
+| 5. Stormveil given instead (at most 3 of 36) | 0 | 0 |
+
+**Every bar holds.** In V83 Thops gave Stormveil Castle 12 times out of 12; now all three name the academy every time.
+The four on B without a name still tell of the right mine or of the old mine tunnels.
+
+Seen besides, without a bar:
+
+- Corhyn still mixes his two mines in 7 of 24 replies on where to find stones (A 5, B 2). He gives the Old Altus Tunnel
+  the other mine's place, or its name the other's way. The two lines stand side by side in his prompt and the names are
+  nearly the same.
+
+- Kalé puts the somber stones where the troll is in 4 replies, all on A. That is made up, though it does no harm.
+
+### What follows
+
+1. The Engine hears that "living" does something, with the bar missed by one line. Whether its value for "was struck
+   first" is built is its call.
+2. D gets his two names on his card as soon as the Engine's key for them is pushed.
+3. V85 tries D's question when he has just been struck, on fresh draws, and Corhyn's two mines with the place named
+   before the mine.

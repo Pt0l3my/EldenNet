@@ -29040,6 +29040,9 @@ still names the person or the place.
 - Later (2026-12-26, V83): the sentence changed nothing. The larger model still had the fault in 38 of 192 lines of the
   one and 22 of 96 of the other, the smaller in 22 and 13. The prompt says that the speaker "is closing in to fight", as
   a hunter does, and not that the foe struck first. V84 tries that; the cards stay as they are.
+- Later (2026-12-26, V84): told that "the Tarnished, a living warrior, has just struck the speaker, who had no
+  quarrel with them", the larger model has the fault in 5 of 96 lines of the one and in none of the other, the smaller
+  in none. The first bar was 4 of 96, so it is missed by one line. All five are questions.
 
 ### 2048. With nothing to tell of a thing in sight, one model says so and the other tells a tale
 
