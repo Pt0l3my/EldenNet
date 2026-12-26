@@ -165,6 +165,9 @@ struct PersonaRow {
   std::vector<NpcParamRow> npc_params;
   std::vector<EntityRow> entity_ids;
   std::vector<BarRow> bars;  // a character's only
+  // A character's only: the bodies that say their lines in the game, for their recordings alone (O270). Nobody is
+  // recognised by them: they are of those whose name the game keeps with the bar and not with the body.
+  std::vector<std::uint32_t> voice_rows;
   std::vector<SeenRecord> seen;  // of the player's own only
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only

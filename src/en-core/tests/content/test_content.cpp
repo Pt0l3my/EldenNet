@@ -301,6 +301,17 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("shabriri") == std::vector<std::string>{"taken", "past_capital"});
   REQUIRE(pack->row("shabriri") != nullptr);
   CHECK(pack->row("shabriri")->talk_code == pack->row("yura")->talk_code);
+  // The great foes whose name is their bar's: the bodies that say their lines are named for their recordings (O270), and
+  // nobody is recognised by them.
+  for (const char* id : {"margit", "godrick", "rykard", "morgott", "mohg", "malenia", "maliketh", "godfrey"}) {
+    CAPTURE(id);
+    REQUIRE(pack->row(id) != nullptr);
+    CHECK_FALSE(pack->row(id)->voice_rows.empty());
+    for (const std::uint32_t row : pack->row(id)->voice_rows) {
+      for (const NpcParamRow& bound : pack->row(id)->npc_params) CHECK(bound.param != row);
+    }
+  }
+  CHECK(pack->row("yura")->voice_rows.empty());
   // One body, two names: no row is in both.
   check_bound(*pack->row("shabriri"));
   for (const NpcParamRow& a : pack->row("shabriri")->npc_params) {

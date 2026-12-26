@@ -3,6 +3,9 @@
 # bar goes in once the game's own text has answered that its number is this one's name (O48; DataPiler's DP38), or once
 # it has been seen in game; with `bindings = []` nothing in the game reaches the profile yet, and the release lint names
 # it (PL10). `boss` is the Named NPCs page's tag and nothing else, and follows the first form met.
+# `voice_rows` are the bodies that say somebody's lines in the game's own files, for their recordings alone (O270):
+# those of the great foes, whose name is the bar's and not the body's. Nobody is recognised by them. Read in the game's
+# maps and scripts (docs/quarry/log.md y1.107); their proof is a player's log that names them among the voiced.
 schema = 1
 
 # The first batch (docs/authoring/lore/npcs/roster-batch-01.md). The tenth of it, D's twin, is a persona.
@@ -55,6 +58,7 @@ file = "characters/margit.toml"
 bindings = [
   { bar = 902130000, verified = true },
 ]
+voice_rows = [21300014]
 boss = true
 
 [[character]]
@@ -106,6 +110,7 @@ file = "characters/godrick.toml"
 bindings = [
   { bar = 904750000, verified = true },
 ]
+voice_rows = [47500014]
 boss = true
 
 [[character]]
@@ -495,6 +500,7 @@ file = "characters/rykard.toml"
 bindings = [
   { bar = 904710001, verified = true },
 ]
+voice_rows = [47100038, 47101038]
 boss = true
 
 [[character]]
@@ -544,6 +550,7 @@ bindings = [
   { bar = 902130002, verified = true },
   { bar = 902130003, verified = true },
 ]
+voice_rows = [21300534]
 boss = true
 
 [[character]]
@@ -552,6 +559,7 @@ file = "characters/mohg.toml"
 bindings = [
   { bar = 904800000, verified = true },
 ]
+voice_rows = [48000068]
 boss = true
 
 [[character]]
@@ -689,6 +697,7 @@ bindings = [
   { bar = 902120000, verified = true },
   { bar = 902120001, verified = true },
 ]
+voice_rows = [21200056]
 boss = true
 
 [[character]]
@@ -706,6 +715,7 @@ bindings = [
   { bar = 902110000, verified = true },
   { bar = 902110001, verified = true },
 ]
+voice_rows = [21100072, 21101072]
 boss = true
 
 [[character]]
@@ -714,6 +724,7 @@ file = "characters/godfrey.toml"
 bindings = [
   { bar = 904720001, verified = true },
 ]
+voice_rows = [47200070, 47210070]
 boss = true
 
 [[character]]

@@ -87,6 +87,7 @@ void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
       p.talk_code = row->talk_code.value_or(0);
       p.own = row->own;
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
+      p.rows.insert(p.rows.end(), row->voice_rows.begin(), row->voice_rows.end());
     }
     known.push_back(std::move(p));
   }
