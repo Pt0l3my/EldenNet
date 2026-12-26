@@ -3544,6 +3544,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     writes the archive. The page says first that requests and replies hold what was said, and that no key is in it.
     Built 2026-12-25: with GraceUI 0.2.171 the browser saves the archive as a download, with the game running or closed,
     and nothing of it is written on the PC; the menu in the game puts it beside the logs and opens their folder.
+    Later (2026-12-26, WHY§2041): and with the game closed, from the launcher's window (S15.3.d).
 - f The date and the time on every row of every log [done]
   - refs: O259
   - gives: the owner's wish of 2026-12-25, in the package 0.1.0-play.7. graceui.log gets the date with GraceUI 0.2.171.
@@ -5540,6 +5541,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     named only where a profile of it lies; Launch is grey until EldenNet is in the copy; the card names the GraceUI
     there. For prealpha.14.
     Later the same day (O275): both programs and the window have EldenNet's own icon.
+    Later the same day (WHY§2041, proposal 0020 §9): Logs in the window's head is a page, with Pack all logs for whoever
+    closed the game before packing them. For prealpha.17.
 - e Updates in the launcher: the newest release on GitHub, and a zip by drop zone or Add file [active]
   - refs: O274, O271, O269, O22, ARCH§4, WHY§1987
   - gives: a page of the launcher's window that finds the newest release and puts a new version in place from the zip

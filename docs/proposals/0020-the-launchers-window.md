@@ -154,3 +154,21 @@ button there; over an older or damaged one it reads **Update and launch** or **R
 there first" holds for those two alone. A copy ticked to start at once, from which EldenNet was taken out since, brings
 the window. The card names the GraceUI that lies in the copy, "older" or "newer" where it isn't this download's. The
 download holds one folder, `EldenNet`, and that folder is what EldenNet is started from.
+
+## 9. The logs, packed with the game closed (2026-12-26)
+
+The menu's **Pack all logs** (O258) needs the game, or the dashboard in the browser. Whoever has closed the game was left
+with a folder to pack by hand, as the owner was after a test. So **Logs** in the window's head opens a page, as Updates
+does, and no longer the folder alone:
+
+- **On this PC**: how many files there are and how large they are together, and **Open the logs folder**.
+- **To send them**: what the button does, that EldenNet sends the file to nobody, and that everything said is in it.
+- **Pack all logs**, the gold button: one `.7z` in the logs folder, which opens with the file chosen. The one packed
+  before goes, as with the menu's. While it packs, the window shows how far it is, and Cancel leaves nothing behind.
+- **What goes in is the menu's list, from the same code** (`src/en-logs`, ARCH §2.2): the logs of EldenNet and the
+  launcher, the crash records, a test's answers, notes and pictures, and GraceUI's own logs, taken from the copy of the
+  game started last, or the chosen one where none was. The files of the keys, settings, memories and saves are none of
+  them. The page speaks of keys and saves alone: a prompt in `requests.log` may quote what a character remembers.
+- **A forget meanwhile**, in the menu in the browser: the archive holds what was said, so it comes to nothing. The two
+  are different programs, so the launcher looks at the end whether each log that it packed is still there.
+- **The launcher's log** has counts, sizes and times, and neither a name nor a path.
