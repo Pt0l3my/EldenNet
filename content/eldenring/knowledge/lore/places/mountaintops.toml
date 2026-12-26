@@ -50,8 +50,9 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "castle"
   topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
   near    = ["castle", "chain"]
+  looks   = ["knights", "armoured", "halberd", "teleporting", "vanishing", "disappearing", "reappearing", "flickering"]
   lexicon = ["Castle", "Sol"]
-  text    = "Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges."
+  text    = "Castle Sol stands in the north of the Mountaintops, past great chains that serve as bridges. The shades of banished knights hold it, each gone from one spot and at once standing in another."
 
   # B28: a landmark.
   [[entry.part]]
