@@ -24,3 +24,9 @@ kinds = []
 to     = "lore.powers.dragons.ancient#lord"
 when   = ["false"]
 inside = true
+
+# Nor what everybody says of the lords (B134): he is the older one.
+[[belongs.tie]]
+to     = "lore.powers.ring_and_runes.ring#lord"
+when   = ["false"]
+inside = true

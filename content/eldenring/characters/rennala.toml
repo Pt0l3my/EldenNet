@@ -122,3 +122,14 @@ inside = true
 to     = "lore.places.liurnia.manor#siege"
 when   = ["false"]
 inside = true
+
+# Nor are her own sons, told of as others tell it (B132, B136).
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.radagon#children"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.half_siblings"
+when   = ["false"]
+inside = true

@@ -154,6 +154,7 @@ see = [
   "place.roads_of_limgrave", "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.volcano_manor",
   "power.erdtree", "power.elden_ring", "power.scarlet_rot", "thing.walking_mausoleums", "person.morgott",
   "person.rykard",
+  "person.radahn_and_malenia",
 ]
 opens = "part"
 
@@ -234,6 +235,15 @@ opens = "part"
   spoiler = 2
   when = ["world('general_fallen')"]
   text = "As a young man Radahn studied the sorcery of gravity, since he grew too heavy for the horse he loved. Later he used it to hold the stars themselves. The rot of the battle in Caelid cost him his mind. For years he roamed the dunes by his castle, feeding on the dead. His people wanted a better end for him, so they called a festival for any fighter who would come. The Tarnished went, and he fell in battle. With that the stars were free to move."
+
+[[record]]
+id = "person.radahn_and_malenia"
+kind = "person"
+title = "Radahn and Malenia"
+themes = ["rule", "war"]
+entries = ["lore.figures.golden_lineage.half_siblings"]
+see = ["person.shardbearers"]
+opens = "start"
 
 [[record]]
 id = "person.jerren"

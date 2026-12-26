@@ -116,6 +116,10 @@ to = "lore.places.volcano_manor.house#judge"
 
 [[belongs.tie]]                     # her father, and the powers that chose her: no hearsay to her (B119)
 to = "lore.figures.golden_lineage.radagon#base"
+[[belongs.tie]]                     # nor are his other children (B136)
+to = "lore.figures.golden_lineage.radagon#children"
+[[belongs.tie]]
+to = "lore.figures.golden_lineage.half_siblings"
 [[belongs.tie]]
 to = "lore.powers.fingers.two_fingers#base"
 
