@@ -331,17 +331,21 @@ TEST_CASE("the points of a body: the nearest are walked too, by the same way, an
   // The player steps up to them: the game offers a talk, and their distance reads below zero. They keep their slot.
   (void)seek.drain();
   const std::array<Seek::Near, 1> hand{{{g.w.npc_handles[1], g.w.npcs[1], 1234, 30002, -1.0f, false}}};
+  const std::array<std::byte, 3> empty{std::byte{9}, std::byte{1}, std::byte{0xFF}};
+  const auto let_go = [&](const std::vector<std::byte>& told) {
+    return std::search(told.begin(), told.end(), empty.begin(), empty.end()) != told.end();
+  };
+  const std::uint32_t before = seek.found().changes;
   seek.nearby(hand);
   theirs.head(g.w, 1.0f);
   g.look(seek, 3);
   CHECK(seek.found().subjects == 2);
-  CHECK(seek.found().changes >= 2);
+  CHECK(seek.found().changes >= before + 2);  // their head and the mark over it, and nobody else's moved
+  CHECK_FALSE(let_go(seek.drain()));
   // They leave: the slot is free, and nothing more is told of them.
   seek.nearby({});
   g.look(seek, 2);
-  const std::vector<std::byte> more = seek.drain();
-  const std::array<std::byte, 3> empty{std::byte{9}, std::byte{1}, std::byte{0xFF}};
-  CHECK(std::search(more.begin(), more.end(), empty.begin(), empty.end()) != more.end());
+  CHECK(let_go(seek.drain()));
 }
 
 TEST_CASE("the points of a body: a way that leads elsewhere is told, and a new world's bodies are walked anew") {
