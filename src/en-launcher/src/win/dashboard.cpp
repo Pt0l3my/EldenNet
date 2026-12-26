@@ -40,7 +40,6 @@ void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool 
     if (v) cmd += std::wstring(L" ") + name + L" \"" + fs::absolute(path_from_utf8(*v)).wstring() + L"\"";
   };
   pass(L"--appdata", o.appdata);
-  pass(L"--roaming", o.roaming);
   pass(L"--game", o.game);
   pass(L"--dll", o.dll);
   STARTUPINFOW si{};

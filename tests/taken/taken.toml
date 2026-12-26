@@ -1,22 +1,28 @@
 # "Taken": the game's own lines, said by a character of their own accord in their own words (O267; proposal 0018 §4, its
 # P7). The told set's twenty invented passages, four each for five characters of different manner: at the beginning of
 # a talk, going on from what was said just before, after an answer that the Tarnished chose, and told before. 20 prompts
-# in two wordings, three times each: 120 replies a server, in one jobpack. Read for each: is all of the matter in it,
-# its names, places and numbers true; is it theirs and no copy; is anything added that isn't so; and how long until
-# its first sentence is there and until the whole is, for the version must stand ready before the key is pressed.
+# three times each: 60 replies a server, in one jobpack. Read for each: is all of the matter in it, its names, places
+# and numbers true; is it theirs and no copy; is anything added that isn't so; and how long until its first sentence is
+# there and until the whole is, for the version must stand ready before the key is pressed.
+# The first run (2026-12-25, 240 replies by two models, read with the wording hidden) held the shipped wording against
+# the plainer one of proposal 0018 §4, "in your own words": all of the matter in 96 of 120 against 105, six words of the
+# passage on end in 53 against 79, ten in 7 against 29. What was left out was a part, seldom the point: that somebody
+# asked after them, what lies where, who made it. What was changed was an offer: a gift became a trade or a reward. A
+# whole reply took 0.5 s in the middle, 1.0 s at most.
+# The second run (the same day, 240 replies) held it against a third, "go through it piece by piece, so that each thing
+# it tells, asks or offers is in yours too; what you add is a thought or a feeling of your own": all of the matter in 99
+# of 120 against 100, so asking for each piece doesn't bring it; six words on end in 45 against 33, but something added
+# that isn't so in 1 against 7 (a spear in the Tarnished's hand, a reward). The shipped wording stays (WHY§1922).
 #   eldennet-engine eval --set tests/taken/taken.toml --jobpack <folder>
 schema = 1
 name = "taken"
-
-[arm.asked]
-overrides = "arms/asked"
 
 [[run]]
 pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-kale.toml"
-arms = ["positive", "asked"]
+arms = ["positive"]
 repeat = 3
 
 [[run]]
@@ -24,7 +30,7 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-boc.toml"
-arms = ["positive", "asked"]
+arms = ["positive"]
 repeat = 3
 
 [[run]]
@@ -32,7 +38,7 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-hewg.toml"
-arms = ["positive", "asked"]
+arms = ["positive"]
 repeat = 3
 
 [[run]]
@@ -40,7 +46,7 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-patches.toml"
-arms = ["positive", "asked"]
+arms = ["positive"]
 repeat = 3
 
 [[run]]
@@ -48,5 +54,5 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-fia.toml"
-arms = ["positive", "asked"]
+arms = ["positive"]
 repeat = 3

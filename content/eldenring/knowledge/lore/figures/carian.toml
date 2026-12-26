@@ -9,7 +9,7 @@ schema = 1
 [[entry]]
 id      = "lore.figures.carian.rennala"
 about   = "rennala"
-audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour"]
+audience = ["home:liurnia", "home:raya_lucaria", "heard"]
 subjects = ["boss:rennala", "w:queen_fallen", "region:raya_lucaria", "region:liurnia"]
 when    = ["true"]
 spoiler = 0
@@ -44,6 +44,7 @@ review  = "A1-the-late-state-audit"
   # B38: level 2: the others are not named, since one is met under another name.
   [[entry.part]]
   id      = "children"
+  audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour", "tie:lore.figures.carian.rennala"]
   topics  = ["rennala's children", "rennala's son", "radahn's mother", "radahn's parents"]
   lexicon = ["Rennala", "Radahn"]
   text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."

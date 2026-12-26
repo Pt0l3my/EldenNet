@@ -108,7 +108,7 @@ std::optional<DashText> dash_text(DashEnd e, Why why) {
           return DashText{kTitle, "An anti-cheat is running, and EldenNet never opens beside one. Close the game that "
                                   "uses it, then open the dashboard again."};
         case Why::Folder:
-          return DashText{kTitle, "EldenNet can't write to its own folder, Game\\EldenNet\\user. Check that the disk "
+          return DashText{kTitle, "EldenNet can't write to its own folder, %APPDATA%\\EldenNet. Check that the disk "
                                   "isn't full and that the folder isn't read-only."};
         case Why::GraceUi:
           return DashText{kTitle, "GraceUI, which shows the dashboard, didn't start. Unpack EldenNet's download into "
@@ -119,7 +119,7 @@ std::optional<DashText> dash_text(DashEnd e, Why why) {
       [[fallthrough]];
     case DashEnd::Silent:
       return DashText{kTitle, "EldenNet didn't answer. What happened is in dashboard.log, in "
-                              "Game\\EldenNet\\logs."};
+                              "%APPDATA%\\EldenNet\\logs."};
     case DashEnd::NoPort:
       return DashText{kTitle, "Another program uses the dashboard's address. Close that program, or choose another "
                               "address in the game, under GraceUI \xE2\x80\xBA Browser view."};
@@ -166,7 +166,6 @@ std::optional<DashOptions> parse_dash_options(const std::vector<std::string>& ar
                                        : a == "--steam"   ? &o.steam
                                        : a == "--dll"     ? &o.dll
                                        : a == "--appdata" ? &o.appdata
-                                       : a == "--roaming" ? &o.roaming
                                                           : nullptr;
     if (into != nullptr) {
       *into = value();

@@ -2832,7 +2832,7 @@ TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and i
   CHECK(answers[0].first == 8);
   CHECK(frame(answers[0].second)["ok"] == true);
   CHECK(frame(answers[0].second)["detail"] ==
-        "Saved as eldennet-report-2026-11-25-2.txt in Game\\EldenNet\\user\\reports.");
+        "Saved as eldennet-report-2026-11-25-2.txt in %APPDATA%\\EldenNet\\reports.");
   s.report_saved("again.txt");  // nothing waits: nothing said
   CHECK(s.take_answers().empty());
   // One that could not be written says so, and what to do instead.
@@ -2890,7 +2890,7 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   s.logs_packed({}, 0, 0);
   r = said();
   CHECK(r["error"] == "internal");
-  CHECK(r["detail"] == "The logs could not be packed. They are in Game\\EldenNet\\logs.");
+  CHECK(r["detail"] == "The logs could not be packed. They are in %APPDATA%\\EldenNet\\logs.");
 }
 
 TEST_CASE("space: Logs: a page in the browser gets the archive itself, where GraceUI hands over files (D464)") {
@@ -2965,7 +2965,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(frame(answers[0].second)["error"] == "internal");
-  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is Game\\EldenNet\\logs.");
+  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\logs.");
 }
 
 TEST_CASE("space: Bug report: what the DLL knows is masked wherever a foreign text comes in; the last look refuses") {

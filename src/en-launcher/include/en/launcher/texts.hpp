@@ -1,5 +1,5 @@
 #pragma once
-// What the launcher says to the player (ARCH §4.7, §4.8): the errors E01 to E12 in their original wording, E13 to E18;
+// What the launcher says to the player (ARCH §4.7, §4.8): the errors E01 to E12 in their original wording, E13 to E15;
 // the first-screen notices, and the explanation of a crash recorded in the last session (O71). Each error has an exit
 // code of its own, 10 + its number, for scripts and the tests.
 #include <cstdint>
@@ -17,11 +17,8 @@ namespace en::launcher {
 // the one the package carries; the tester starts anyway, or closes and copies the package's GraceUI folder first.
 // E14 (2026-12-24): the list of game builds beside the launcher is missing or damaged. E05 used to say so, and blamed
 // the game's build for it.
-// E15 to E18 (2026-12-25, O269; place.hpp): EldenNet.exe is not in the game's folder; its own folder can't be written to;
-// the files of the version before are to be moved, a question; and they could not be moved.
-enum class ErrorCode : std::uint8_t {
-  E01 = 1, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15, E16, E17, E18
-};
+// E15 (2026-12-25, O269; place.hpp): EldenNet.exe is not in the game's folder.
+enum class ErrorCode : std::uint8_t { E01 = 1, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15 };
 
 [[nodiscard]] constexpr int exit_code(ErrorCode e) noexcept { return 10 + static_cast<int>(e); }
 [[nodiscard]] std::string error_id(ErrorCode e);  // "E01"
@@ -31,7 +28,7 @@ enum class ErrorCode : std::uint8_t {
 inline constexpr std::uint32_t kDeleteThatFile = 1;
 // The buttons an error offers besides closing: E01's "Open eldenring.exe…", E05's "Launch anyway (EldenNet stays
 // inactive)" and E14's, the same, E07's "Continue without a backup", E10's "Start without EldenNet", E13's "Start
-// anyway", E17's "Move my files". Empty for the others.
+// anyway". Empty for the others.
 [[nodiscard]] std::string error_action(ErrorCode e);
 
 // The first-screen notices (ARCH §4.8), shown on the first run and whenever their version changes. The dashboard's

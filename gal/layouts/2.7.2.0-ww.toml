@@ -1126,8 +1126,9 @@ status = "confirmed"
 # four reports alike, whose decoding gives [param.NpcParam]'s own rows, size and mark: 7,565 of the sheet's numbers are
 # ids of table 1, 1,790 of table 360, and some 950 of neither (a row with no words). By counts and marks alone, no text
 # seen. The answers' numbers are ids of three tables taken together, 639 of 660 different ones, not counted by table; so
-# they are looked for in this order. LEADS, until EldenNet's own reader has read by them beside a survey. One that fails
-# its proof costs the talk's words and nothing else.
+# they are looked for in this order. By a survey's lengths table 466 holds one id with nine units, a placeholder: no
+# answer will be found in it, and whether it passes its proof changes nothing. LEADS, until EldenNet's own reader has
+# read by them beside a survey. One that fails its proof costs the talk's words and nothing else.
 [talk_words]
 lines = [360, 1]
 answers = [33, 366, 466]
@@ -1138,8 +1139,14 @@ rows = 10309
 row_size = 96
 type_mark = 0x5E7C7DED
 status = "lead"
+# The voice's number after the text's, and both once more for a female Tarnished: four fields hold a number in nearly
+# every row (+0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight), and in either pair the first is a
+# text's more often. Nothing of EldenNet's reads the last three; a round that needs them proves them first.
 [talk_words.sheet.fields]
 text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "lead" }
+text_f = { off = 0x28, ty = "i32", status = "lead" }
+voice_f = { off = 0x2C, ty = "i32", status = "lead" }
 
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's

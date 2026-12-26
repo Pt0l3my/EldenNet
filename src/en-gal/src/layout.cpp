@@ -86,12 +86,15 @@ const char* to_string(Verdict v) noexcept {
 
 bool ItemEntry::passed(ItemCheck c) const noexcept { return std::find(checks.begin(), checks.end(), c) != checks.end(); }
 
-const FieldLayout* ClassLayout::field(std::string_view name) const noexcept {
+static const FieldLayout* named(const std::vector<FieldLayout>& fields, std::string_view name) noexcept {
   for (const FieldLayout& f : fields) {
     if (f.name == name) return &f;
   }
   return nullptr;
 }
+
+const FieldLayout* ClassLayout::field(std::string_view name) const noexcept { return named(fields, name); }
+const FieldLayout* ParamLayout::field(std::string_view name) const noexcept { return named(fields, name); }
 
 std::optional<std::string_view> EnumTable::name_of(std::int64_t raw) const noexcept {
   const auto it =
@@ -1159,8 +1162,12 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     if (const toml::table* sheet = w.table("sheet", true)) {
       read_param(*sheet, "sheet", "talk_words.sheet", errors, out.sheet);
       const auto& f = out.sheet.fields;
-      if (f.size() != 1 || f.front().name != "text" || f.front().type != FieldType::I32 || f.front().is_far) {
-        errors.add("talk_words.sheet.fields", "must be text (i32) alone");
+      const auto known = [](const FieldLayout& x) {
+        return (x.name == "text" || x.name == "voice" || x.name == "text_f" || x.name == "voice_f") &&
+               x.type == FieldType::I32 && !x.is_far;
+      };
+      if (!out.sheet.field("text") || !std::all_of(f.begin(), f.end(), known)) {
+        errors.add("talk_words.sheet.fields", "must be text and, where known, voice, text_f and voice_f (all i32)");
       }
     }
     w.done();

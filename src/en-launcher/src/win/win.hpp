@@ -109,12 +109,11 @@ class OutOfPictures {
 struct Paths {
   fs::path exe_dir;  // the program's own folder
   fs::path home;     // where eldennet.dll, gal\ and the rest lie (place.hpp): Game\EldenNet, or the program's own folder
-  fs::path appdata;  // %APPDATA%, or --appdata, or --roaming
-  fs::path en;       // the player's folder: home\user, or --appdata's EldenNet
-  fs::path former;   // %APPDATA%\EldenNet, where the player's files were until O269; empty with --appdata
+  fs::path appdata;  // %APPDATA%, or --appdata
+  fs::path en;       // %APPDATA%\EldenNet: the player's own files
   fs::path config;   // …\config
-  fs::path logs;     // home\logs, or --appdata's EldenNet\logs
-  fs::path crashes;  // logs\crashes
+  fs::path logs;     // …\logs
+  fs::path crashes;  // …\crashes
   fs::path spikes;   // …\spikes
   fs::path backups;  // …\save-backups
   fs::path saves;    // %APPDATA%\EldenRing
@@ -123,21 +122,11 @@ struct Paths {
 
 // ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----
 
-// The folders of a run; nothing without an AppData folder, where the game's saves are. `appdata`, `roaming`: the
-// options of those names.
-[[nodiscard]] std::optional<Paths> find_paths(const std::optional<std::string>& appdata,
-                                              const std::optional<std::string>& roaming);
-// Whether this is a player's start, which belongs into the game's folder: no option points it elsewhere.
-[[nodiscard]] bool in_its_place(const std::optional<std::string>& game, const std::optional<std::string>& steam,
-                                const std::optional<std::string>& appdata);
-// The player's folder made ready before anything is written in it (O269; place.hpp): the program lies in the game's
-// folder, the former files are moved once, after asking, and the folder can be written to. False: the error was told,
-// and nothing goes on. The lines for the log come out in `lines`, since no log is open yet.
-struct Ready {
-  std::optional<ErrorCode> failed;
-  std::vector<std::string> lines;
-};
-[[nodiscard]] Ready make_ready(const Paths& p, const GameSpec& game, bool placed, bool game_runs);
+// The folders of a run; nothing without an AppData folder. `appdata`: --appdata's, in place of %APPDATA%.
+[[nodiscard]] std::optional<Paths> find_paths(const std::optional<std::string>& appdata);
+// Whether the program lies in the game's folder, where a player's start belongs (O269; place.hpp). False: E15 was told,
+// nothing goes on and no file is left. A start whose --game or --steam points it elsewhere isn't asked.
+[[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
 void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
 void save_config(const Paths& p, const LauncherConfig& c);
@@ -387,7 +376,6 @@ void close_game(HANDLE process, DWORD pid, DWORD grace_ms);
 // ---- Dialogs (dialogs.cpp) ----
 
 void set_dialogs(bool enabled, bool answer_yes);
-[[nodiscard]] bool dialogs_on();
 // An error with an action (E01, E05, E07, E10): true when the player chose the action.
 [[nodiscard]] bool ask(ErrorCode e, const std::string& text);
 void tell_error(ErrorCode e, const std::string& text);

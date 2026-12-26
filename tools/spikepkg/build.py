@@ -541,7 +541,7 @@ def read_cmd(label, name, job, word):
     line (its others say where the page lies, and stay on the console). The launcher itself leaves launcher-last.log
     there, its log with every private line withheld, for a job that ended before it had a folder."""
     _, sha, parsed = read_job(job)
-    probe = "user\\probe"  # in the package's own folder (O269), where the start file stands
+    probe = "%APPDATA%\\EldenNet\\probe"
     if word != needs_word(parsed):
         fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
                                                                  "does not need" if word else "needs"))
@@ -699,10 +699,10 @@ S0_RUNS = [
 
 
 def s0_report_line(spike):
-    """The run's .cmd line that runs spike-report over the spikes and recordings folders (in the package's own `user`),
-    writing its report beside the logs."""
-    return ("eldennet-engine.exe spike-report %s --spikes user\\spikes --recordings user\\recordings "
-            "--out user\\spikes\\report-%s.json" % (spike, spike))
+    """The run's .cmd line that runs spike-report over the spikes and recordings folders (both EldenNet's own, under
+    %APPDATA%), writing its report beside the logs."""
+    return ('eldennet-engine.exe spike-report %s --spikes "%%APPDATA%%\\EldenNet\\spikes" --recordings '
+            '"%%APPDATA%%\\EldenNet\\recordings" --out "%%APPDATA%%\\EldenNet\\spikes\\report-%s.json"' % (spike, spike))
 
 
 def s0_cmd(run, spike, what, options, label):
@@ -711,7 +711,8 @@ def s0_cmd(run, spike, what, options, label):
     return crlf("\n".join([
         "@echo off",
         "rem EldenNet's spike package %s, run %s: %s." % (label, run, what),
-        "rem README-SPIKES.txt has the run's steps. This file names nothing outside the package's own folder.",
+        "rem README-SPIKES.txt has the run's steps. This file names nothing outside the package's own folder but",
+        "rem EldenNet's own folder in %APPDATA%, where the launcher keeps the spikes' files.",
         "setlocal",
         "cd /d \"%~dp0\"",
         "eldennet-launcher.exe " + " ".join(options),

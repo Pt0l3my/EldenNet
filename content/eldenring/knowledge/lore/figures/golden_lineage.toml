@@ -35,7 +35,7 @@ text    = "Marika is the name of the queen who bore the Elden Ring."
 [[entry]]
 id      = "lore.figures.golden_lineage.godrick"
 about   = "godrick"
-audience = ["kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "home:stormhill", "kind:guided~rumour", "kind:folk~rumour"]
+audience = ["kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "home:stormhill", "heard"]
 subjects = ["boss:godrick", "w:castle_fallen", "region:stormveil", "region:stormhill"]
 when    = ["true"]
 spoiler = 0
@@ -157,7 +157,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
 [[entry]]
 id      = "lore.figures.golden_lineage.malenia"
 about   = "malenia"
-audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour"]
+audience = ["home:caelid", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["malenia", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
@@ -193,6 +193,7 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   # B55: an open question is said to be open (O237).
   [[entry.part]]
   id      = "why"
+  audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour", "tie:lore.figures.golden_lineage.malenia"]
   topics  = ["why did malenia", "malenia fight radahn", "malenia attack", "malenia come against", "malenia march"]
   lexicon = ["Malenia", "Radahn"]
   text    = "Why Malenia came against Radahn was never made known."
@@ -322,7 +323,7 @@ text    = "Morgott is the name given to Leyndell's unseen king."
 [[entry]]
 id      = "lore.figures.golden_lineage.radagon"
 about   = "radagon"
-audience = ["kind:learned", "home:liurnia~rumour"]
+audience = ["kind:learned", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["radagon", "second consort", "second husband", "rennala's husband", "marika's husband", "second elden lord"]
@@ -337,6 +338,7 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   # B38: so that whoever is asked has an answer that holds.
   [[entry.part]]
   id      = "since"
+  audience = ["kind:learned", "home:liurnia~rumour"]
   topics  = ["where is radagon", "what became of radagon", "radagon now"]
   lexicon = ["Radagon"]
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
@@ -353,6 +355,7 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   # B54: the pastor calls it a mystery to any visitor.
   [[entry.part]]
   id      = "why"
+  audience = ["kind:learned", "home:liurnia~rumour"]
   topics  = ["why did radagon leave", "why radagon left", "radagon leave rennala", "radagon left rennala"]
   lexicon = ["Radagon", "Rennala"]
   text    = "Why Radagon left Rennala, no one has ever learnt."

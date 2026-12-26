@@ -11,6 +11,7 @@ namespace msg = dk::messages;
 namespace {
 
 using What = TalkScripts::Note::What;
+using Said = ReaderTalk::Said;
 using Why = msg::LinesFound::Why;
 
 // A question in the reader's words; none for one that its rules don't take, which would end the talk with it.
@@ -81,121 +82,101 @@ TalkRoad road_of(msg::LinesFound& f) {
 }  // namespace
 
 TalkScripts::TalkScripts(ReaderProcess& process, std::string label, std::string game)
-    : process_(process), label_(std::move(label)), game_(std::move(game)) {}
+    : reader_(process, std::move(label), std::move(game), kOpenMs) {}
 
 void TalkScripts::forget() {
-  in_.clear();
   if (asked_) heard_.push_back({*asked_, std::nullopt});
   if (next_) heard_.push_back({next_->ref, std::nullopt});
   asked_.reset();
   next_.reset();
 }
 
-void TalkScripts::stop(std::string_view why, std::uint64_t now_ms, bool for_good) {
+void TalkScripts::stopped(const ReaderTalk::Said& said, std::uint64_t now_ms) {
   Note n;
   n.what = What::Stopped;
-  n.how = why;
-  n.ms = now_ms - started_ms_;
-  n.exit = process_.end();
+  n.how = said.why;
+  n.ms = said.ms;
+  n.exit = said.exit;
   notes_.push_back(n);
-  state_ = for_good || starts_ >= kMostStarts ? State::Off : State::Stopped;
+  off_ = said.for_good || starts_ >= kMostStarts;
+  stopped_ = true;
   stopped_ms_ = now_ms;
   forget();
 }
 
 void TalkScripts::start(std::uint64_t now_ms) {
-  started_ms_ = now_ms;
   ++starts_;
-  if (game_.empty()) return stop("no_game", now_ms, true);
-  switch (process_.start()) {
-    case ReaderProcess::Started::Yes: break;
-    case ReaderProcess::Started::NoProgram: return stop("no_program", now_ms, true);
-    case ReaderProcess::Started::No: return stop("no_start", now_ms);
-  }
+  stopped_ = false;
+  const ReaderTalk::Said said = reader_.start(now_ms);
+  // A program that isn't there, or didn't come up, never started.
+  if (said.what == Said::What::Ended) return stopped(said, now_ms);
   Note n;
   n.how = "ok";
   notes_.push_back(n);
-  state_ = State::Opening;
-  asked_ms_ = now_ms;
-  if (!process_.give(msg::bytes_of(msg::Question{msg::Open{game_}}))) stop("ended", now_ms);
 }
 
 void TalkScripts::step(bool wanted, std::uint64_t now_ms) {
   if (!wanted) {
-    if (runs()) {
+    if (reader_.runs()) {
+      const ReaderTalk::Said said = reader_.close(now_ms);
       Note n;
       n.what = What::Closed;
-      n.how = "ok";
-      n.ms = now_ms - started_ms_;
-      n.exit = process_.end();
+      n.how = said.why;
+      n.ms = said.ms;
+      n.exit = said.exit;
       notes_.push_back(n);
-      state_ = State::Closed;
       if (starts_ > 0) --starts_;  // an ending of ours isn't counted
     }
     forget();
     return;
   }
-  if (state_ == State::Closed || (state_ == State::Stopped && now_ms - stopped_ms_ >= kAgainMs)) start(now_ms);
-  if (runs()) read(now_ms);
-  if (state_ == State::Stopped || state_ == State::Off) return forget();  // nobody is there to ask
-  if (state_ != State::Open || asked_ || !next_ || now_ms - told_ms_ < kBetweenMs) return;
+  if (!off_ && !reader_.runs() && (!stopped_ || now_ms - stopped_ms_ >= kAgainMs)) start(now_ms);
+  read(now_ms);
+  if (!reader_.runs()) return forget();  // nobody is there to ask
+  if (!reader_.open() || asked_ || !next_ || now_ms - told_ms_ < kBetweenMs) return;
   const TalkQuestion q = *std::exchange(next_, std::nullopt);
-  id_ = id_ == 0xFFFF'FFFFu ? 1 : id_ + 1;
-  const std::optional<msg::Question> question = message_of(q, id_);
+  const std::optional<msg::Question> question = message_of(q, reader_.next_id());
   if (!question) {
     heard_.push_back({q.ref, std::nullopt});
     return;
   }
   asked_ = q.ref;
-  asked_ms_ = now_ms;
-  if (!process_.give(msg::bytes_of(*question))) stop("ended", now_ms);
+  if (const ReaderTalk::Said said = reader_.ask(*question, kAnswerMs, now_ms); said.what == Said::What::Ended) {
+    stopped(said, now_ms);
+  }
 }
 
 void TalkScripts::read(std::uint64_t now_ms) {
-  const bool more = process_.take(in_);
-  std::size_t at = 0;
   for (;;) {
-    NextAnswer next = next_answer(in_, at);
-    if (next.got == NextAnswer::Got::Broken) return stop("broken", now_ms);
-    if (next.got == NextAnswer::Got::Short) break;
-    if (!take(next.answer, now_ms)) return;
+    ReaderTalk::Said said = reader_.read(now_ms);
+    switch (said.what) {
+      case Said::What::Nothing: return;
+      case Said::What::Ended: return stopped(said, now_ms);
+      case Said::What::Opened: {
+        Note n;
+        n.what = What::Opened;
+        n.how = "ok";
+        n.ms = said.ms;
+        notes_.push_back(n);
+        break;
+      }
+      case Said::What::Answer:
+        if (!take(said, now_ms)) return;
+        break;
+    }
   }
-  in_.erase(0, at);
-  if (!more) return stop("ended", now_ms);
-  const bool waits = state_ == State::Opening || asked_.has_value();
-  if (waits && now_ms - asked_ms_ >= (state_ == State::Opening ? kOpenMs : kAnswerMs)) stop("no_answer", now_ms);
 }
 
-bool TalkScripts::take(msg::Answer& answer, std::uint64_t now_ms) {
-  const auto* fault = std::get_if<msg::Fault>(&answer);
-  Note n;
-  n.ms = now_ms - asked_ms_;
-  if (state_ == State::Opening) {
-    const auto* ready = std::get_if<msg::Ready>(&answer);
-    if (fault != nullptr && fault->id == 0) {
-      stop(msg::to_string(fault->why), now_ms, fault->why != msg::Outcome::Busy);
-      return false;
-    }
-    if (ready == nullptr) {
-      stop("broken", now_ms);
-      return false;
-    }
-    if (ready->label != label_) {
-      stop("release", now_ms, true);
-      return false;
-    }
-    state_ = State::Open;
-    n.what = What::Opened;
-    n.how = "ok";
-    notes_.push_back(n);
-    return true;
-  }
-  auto* found = std::get_if<msg::LinesFound>(&answer);
-  if (!asked_ || msg::id_of(answer) != id_ || (fault == nullptr && found == nullptr)) {
-    stop("broken", now_ms);
+bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
+  const auto* fault = std::get_if<msg::Fault>(&said.answer);
+  auto* found = std::get_if<msg::LinesFound>(&said.answer);
+  if (!asked_ || (fault == nullptr && found == nullptr)) {
+    stopped(reader_.refuse(now_ms), now_ms);
     return false;
   }
+  Note n;
   n.what = What::Road;
+  n.ms = said.ms;
   told_ms_ = now_ms;
   Heard h{*std::exchange(asked_, std::nullopt), std::nullopt};
   if (fault != nullptr) {

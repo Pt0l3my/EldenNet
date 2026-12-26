@@ -326,6 +326,8 @@ known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -1135,6 +1137,11 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 + known topic fact s0 text lore.places.stormhill.hill#giant
     A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
++ known topic fact s0 text lore.places.stormveil.within
+    Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
+    them.
++ known topic fact s0 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s0 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic fact s0 text lore.places.underground.rivers#ancestors
@@ -1317,6 +1324,11 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 + known topic fact s0 text lore.places.stormhill.hill#giant
     A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
++ known topic fact s0 text lore.places.stormveil.within
+    Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
+    them.
++ known topic fact s0 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s0 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic fact s0 text lore.places.underground.rivers#ancestors
@@ -1480,11 +1492,20 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 + known topic fact s0 text lore.places.stormhill.hill#giant
     A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
++ known topic fact s0 text lore.places.stormveil.within
+    Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
+    them.
++ known topic fact s0 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 + known topic fact s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
++ known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne rose against their masters and took it.
++ known topic fact s0 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 
 == melina @ midway
 = as @ fresh

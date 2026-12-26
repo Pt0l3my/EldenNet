@@ -273,7 +273,7 @@ eldennet-engine spike-report s0a|s0b|s0c|s0d [--spikes DIR] [--recordings DIR] [
 
 Each reads what the owner's PC wrote, numbers and fixed words only: eldennet.dll's recordings (`*.ensnap.jsonl`, linted
 first as `lint --recording` lints them, then read back with en_shell's `read_recorded_line`, the recorder's own words)
-and the launcher's spike logs (`Game\EldenNet\user\spikes\<spike>-<stamp>.jsonl`: a line per run with its load
+and the launcher's spike logs (`%APPDATA%\EldenNet\spikes\<spike>-<stamp>.jsonl`: a line per run with its load
 `mode`, then the tally), and, for spike-report, eldennet.dll's reports of S0 runs (`spike_run`, schema 1, which
 `lint --report` knows too). Each writes a numbers-only report through en-gal's writer, of the kinds `rec_stats`,
 `replay` (schema 1) and `spike` (schema 2 since 2026-11-23; `lint --report` checks them), to `--out` or, for rec-stats

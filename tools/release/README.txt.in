@@ -56,15 +56,13 @@ GOOD TO KNOW
 - What the characters say is written by an AI model. It can be wrong or strange.
 - Never take a save you played with mods into online play. To play online again,
   start the game from Steam as usual.
-- Your settings, keys, memories and save copies are in EldenNet\user, in the
-  game's folder, and nowhere else. Keep a copy of that folder before you delete
-  the game's folder. Never share it: your AI provider's key is in it.
-- The logs are in EldenNet\logs, with the records of crashes. That is the folder
-  to send when something went wrong.
-- If you used a version before this one, EldenNet asks once whether to move your
-  files here from %APPDATA%\EldenNet, where they used to be.
+- Your settings, keys, memories, logs and save copies are in %APPDATA%\EldenNet.
+  They stay there when you update EldenNet or remove the game. Never share the
+  folder in it named config: your AI provider's key is in it.
+- If you used a version before this one: your settings and memories are found by
+  themselves. Delete the folder that you had unpacked EldenNet into.
 - To remove EldenNet, close the game and delete EldenNet.exe and the folders
-  EldenNet and GraceUI.
+  EldenNet and GraceUI. To remove everything, delete %APPDATA%\EldenNet too.
 
 To read or change things while the game is closed, run eldennet-dashboard.exe in
 the folder EldenNet: it opens the same menu in your browser.

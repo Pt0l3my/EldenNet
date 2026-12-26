@@ -1,8 +1,0 @@
-{# The taken set's arm "asked" (tests/taken/taken.toml): the task in the words of proposal 0018 §4, before what the told
-   set taught (WHY§1876). Nothing of it ships. #}
-[ user ]
-{% if not empty(taken.after) %}You have just said to the Tarnished: {{ quote(taken.after) }}
-{% endif %}{% if not empty(taken.answered) %}They have just answered: {{ quote(taken.answered) }}
-{% endif %}Your turn:
-Now you say this to the Tarnished, as you have it in mind: {{ quote(taken.words) }} Say it in your own words. Whatever it tells, asks or offers must be in there, with its names and places. You may add a little of your own.{% if taken.again %} You have told them so before, and it may show.{% endif %}{% if empty(taken.after) and empty(taken.answered) %} They have only come up to you, so it answers nothing.{% else if empty(taken.answered) %} Go straight on from what you said.{% endif %}
-Begin with a short sentence. Speak as {{ name }}, in {{ possessive }} own voice, in at most {{ taken.most }} words.

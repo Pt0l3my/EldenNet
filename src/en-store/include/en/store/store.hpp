@@ -24,8 +24,8 @@
 namespace en::store {
 
 struct StoreCfg {
-  std::filesystem::path saves;     // Game\EldenNet\user\saves: under it, <SteamID64>\ per account (MEM §8.1)
-  // Game\EldenNet\user\pools.sqlite (MEM §8.1); empty: no pools file, and the pools' requests answer NotOpen.
+  std::filesystem::path saves;     // %APPDATA%\EldenNet\saves: under it, <SteamID64>\ per account (MEM §8.1)
+  // %APPDATA%\EldenNet\pools.sqlite (MEM §8.1); empty: no pools file, and the pools' requests answer NotOpen.
   std::filesystem::path pools;
   std::string build = "eldennet";  // meta's created_by and last_opened_by: the build's version, never a path
   // The clocks and the disk, the tests' own when they give them: wall time in seconds since the epoch (file names and

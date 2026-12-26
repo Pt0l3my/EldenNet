@@ -1,7 +1,7 @@
 #pragma once
 // eldennet.dll's report of an S0 run (DESIGN §16.1's S0-A to S0-D on the table-based start, roadmap S10.1.b): one
 // numbers-only report, `eldennet-spike.json`, of the kind `spike_run`, in the run's folder that the launcher makes
-// (`Game\EldenNet\user\spikes\<word>-<n>`, named to the game in ELDENNET_SPIKE_DIR). T1 writes it once its start has
+// (`%APPDATA%\EldenNet\spikes\<word>-<n>`, named to the game in ELDENNET_SPIKE_DIR). T1 writes it once its start has
 // stopped (Ready, a banner, inert), and T6 writes it again every 10 s with the reader's counts. The launcher reads it
 // to tell the owner in plain words what the start did, and `eldennet-engine spike-report` reads it beside the
 // launcher's logs and the recordings (DESIGN §16.1's pass rules).

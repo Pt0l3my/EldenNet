@@ -481,7 +481,7 @@ DWORD WINAPI writer_main(void*) noexcept {
           which == FolderOpen::Logs || which == FolderOpen::Voices) {
         const Shell* sh = shell();
         const bool logs = which == FolderOpen::Logs;
-        const std::wstring folder = sh == nullptr ? std::wstring() : logs ? sh->paths.logs : voices_folder(*sh);
+        const std::wstring folder = sh == nullptr ? std::wstring() : logs ? sh->paths.data + L"\\logs" : voices_folder(*sh);
         // The recordings' folder is the player's to fill, so nothing has made it before; T10 sees it come.
         if (!logs && !folder.empty()) CreateDirectoryW(folder.c_str(), nullptr);
         const bool ok = !folder.empty() && open_folder(folder);

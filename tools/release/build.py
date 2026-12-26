@@ -2,8 +2,7 @@
 """Builds EldenNet's own package, the one a player unpacks into the game's folder (O269, proposal 0019; DESIGN §3.2; ARCH
 §2.5, §12.1; the in-game page Installing): EldenNet.exe, which is eldennet-launcher.exe under its installed name; the
 folder EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and
-SHA256SUMS; and the folder GraceUI this EldenNet is pinned to. Nothing else lies at the top, and there is no user folder:
-the player's own files are never in a package. Run it with `python3 -I`, from anywhere:
+SHA256SUMS; and the folder GraceUI this EldenNet is pinned to. Nothing else lies at the top. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
@@ -116,6 +115,8 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
+    if b"eldennet-trial" in data:  # what writes to the running game is a test package's of its own, and no play's (O268)
+        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
 
@@ -309,7 +310,7 @@ def package(kind, build, graceui, engine, out):
     files = [(PROGRAM if name == "eldennet-launcher.exe" else name if name.startswith("GraceUI/") else HOME + name, data)
              for name, data in files]
     for name, data in files:
-        if not name.startswith(TOPS) or name.startswith((HOME + "user/", HOME + "logs/", "GraceUI/user/")):
+        if not name.startswith(TOPS) or name.startswith("GraceUI/user/"):
             raise Refused("%s has no place in the game's folder" % name)
         if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
                 shared.PERSONAL.search(data.decode("utf-8")):

@@ -130,7 +130,7 @@ settings to say.
 ## Your keys
 
 - A key is sent to its own provider alone, in each request's header, and never anywhere else.
-- It is kept in `EldenNet\user\config\secrets.toml`, which only your Windows user may read, or in an environment
+- It is kept in `%APPDATA%\EldenNet\config\secrets.toml`, which only your Windows user may read, or in an environment
   variable that your providers file names.
 - Once pasted, it is never shown again: the pages say only whether a key is set, refused or not needed. No log, page,
   report, recording or crash record holds it.

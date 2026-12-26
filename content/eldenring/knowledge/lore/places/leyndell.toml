@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.leyndell.capital"
-audience = ["home:leyndell", "home:altus~rumour", "kind:folk~rumour", "kind:guide~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+audience = ["home:leyndell", "heard"]
 subjects = ["boss:morgott", "w:capital_king_fallen", "w:capital_ashen"]
 when    = ["true"]
 spoiler = 0
@@ -71,6 +71,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   # B28: a landmark.
   [[entry.part]]
   id      = "towers"
+  audience = ["home:leyndell", "home:altus~rumour", "kind:folk~rumour", "kind:guide~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["divine tower", "divine towers", "tower of altus"]
   lexicon = ["Divine", "Towers"]
   text    = "Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east."

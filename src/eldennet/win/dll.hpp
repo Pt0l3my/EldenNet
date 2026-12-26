@@ -124,7 +124,7 @@ struct AiWrite {
   static AiWrite providers(en::llm::ProvidersEdit edit);
   static AiWrite secret(std::string name, std::optional<en::llm::Secret> key);
 };
-// T1: the folder providers.toml and secrets.toml live in (Game\EldenNet\user\config).
+// T1: the folder providers.toml and secrets.toml live in (%APPDATA%\EldenNet\config).
 void set_ai_folder(const std::wstring& config) noexcept;
 // T6: queued in order; T11 makes them in that order.
 void post_ai_write(AiWrite write) noexcept;
@@ -191,8 +191,7 @@ struct Paths {
   std::wstring dll;       // the DLL's own file
   std::wstring dll_dir;   // its folder: gal\ lies beside it (ARCH §3.1)
   std::wstring gal;
-  std::wstring data;      // dll_dir\user, or ELDENNET_APPDATA\EldenNet in development and tests
-  std::wstring logs;      // dll_dir\logs, or that folder's logs; empty with `data`
+  std::wstring data;      // %APPDATA%\EldenNet, or ELDENNET_APPDATA\EldenNet in development and tests
   bool data_overridden = false;
   std::wstring data_root;  // what `data` was made from (the launcher's --appdata for the watcher)
 };
@@ -594,7 +593,7 @@ struct ContentNext {
   std::uint64_t read_at = 0;  // when the folder was looked at (since_ms)
   en::core::Realm realm = en::core::Realm::Game;
 };
-// T1, on the main path: the overrides folder (Game\EldenNet\user\overrides\) and the realm (the game's, or the
+// T1, on the main path: the overrides folder (%APPDATA%\EldenNet\overrides\) and the realm (the game's, or the
 // tests' Eval in a probe build alone), handed to T6, and to T10, which watches the folder from then on.
 void read_content(Shell& s) noexcept;
 [[nodiscard]] std::wstring overrides_folder(const Shell& s);  // empty without a data folder
