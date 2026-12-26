@@ -1450,7 +1450,10 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
     REQUIRE(looks == 1);
     return feed.heads[0].joint_known ? std::optional(feed.heads[0].joint) : std::nullopt;
   };
-  CHECK_FALSE(told().has_value());  // no body made yet: the way leads nowhere
+  CHECK_FALSE(told().has_value());
+  CHECK(ended == "other_body");
+  r.w.mem.put<std::uint32_t>(who + 0x14, 0);
+  CHECK_FALSE(told().has_value());  // of the common body, and none made yet: the way leads nowhere
   CHECK(ended == "no_table");
   const std::array<float, 3> feet = feed.heads[0].pos;
   const float x = feet[0], y = feet[1], z = feet[2];
