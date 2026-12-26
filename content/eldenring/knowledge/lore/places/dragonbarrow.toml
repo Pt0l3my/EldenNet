@@ -84,6 +84,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "barrow_cave"
   topics  = ["dragonbarrow cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Dragonbarrow", "Cave", "Erdtree"]
   text    = "Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two beastmen with blades live at the back."
 

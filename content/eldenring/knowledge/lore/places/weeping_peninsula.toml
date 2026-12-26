@@ -117,12 +117,14 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "earthbore"
   topics  = ["earthbore cave", "earthbore"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Earthbore", "Cave", "Weeping", "Peninsula"]
   text    = "Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps at the back."
 
   [[entry.part]]
   id      = "tombsward_cave"
   topics  = ["tombsward cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Tombsward", "Cave", "Weeping", "Peninsula"]
   text    = "Tombsward Cave is hidden in the wooded cliffs in the west of the Weeping Peninsula. Its floor is a pool of poison, and a great poison flower grows inside."
 
@@ -153,12 +155,14 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "tombsward"
   topics  = ["tombsward catacombs", "tombsward"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Tombsward", "Catacombs", "Church", "Pilgrimage", "Erdtree"]
   text    = "The Tombsward Catacombs are in the hillside south of the Church of Pilgrimage, by the peninsula's lesser Erdtree. A pillar of rock hides their doors, and skeletons walk inside."
 
   [[entry.part]]
   id      = "impaler"
   topics  = ["impaler's catacombs", "impaler"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Impaler", "Catacombs", "Weeping", "Peninsula"]
   text    = "The Impaler's Catacombs have their doors in the tall cliffs on the east side of the Weeping Peninsula. Imps climb the walls, and one floor rises to press whoever stands on it against spikes."
 

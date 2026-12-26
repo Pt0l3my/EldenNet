@@ -137,12 +137,14 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "sages"
   topics  = ["sage's cave", "sages cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Sage", "Cave", "Altus"]
   text    = "Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are no walls at all."
 
   [[entry.part]]
   id      = "grotto"
   topics  = ["perfumer's grotto"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Perfumer", "Grotto", "Omen"]
   text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
 
@@ -193,30 +195,35 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "unsightly"
   topics  = ["unsightly catacombs", "unsightly"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Unsightly", "Catacombs", "Perfumer", "Ruins", "Altus", "Omen"]
   text    = "The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are kept there out of sight, and a perfumer stays to look after them."
 
   [[entry.part]]
   id      = "wyndham_tomb"
   topics  = ["wyndham catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Wyndham", "Catacombs", "Ruins"]
   text    = "The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a great stone cat guards the last hall."
 
   [[entry.part]]
   id      = "auriza"
   topics  = ["auriza hero's grave", "auriza"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Auriza", "Hero", "Grave", "Godfrey"]
   text    = "The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its passages, and two knights who served Godfrey guard the tomb."
 
   [[entry.part]]
   id      = "side_tomb"
   topics  = ["auriza side tomb", "side tomb"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Auriza", "Side", "Tomb"]
   text    = "The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from one part of the tomb to another."
 
   [[entry.part]]
   id      = "sainted"
   topics  = ["sainted hero's grave", "sainted"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Sainted", "Hero", "Grave", "Altus", "Plateau"]
   text    = "The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can only be hurt where light falls on it."
 

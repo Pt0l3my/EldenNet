@@ -117,6 +117,7 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   [[entry.part]]
   id      = "forlorn"
   topics  = ["cave of the forlorn", "forlorn cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Cave", "Forlorn", "Erdtree"]
   text    = "The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten live in it, and one of them carries a great holy sword."
 
@@ -130,6 +131,7 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   [[entry.part]]
   id      = "snow_tomb"
   topics  = ["snowfield catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Consecrated", "Snowfield", "Catacombs"]
   text    = "The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves walks there, eaten with rot."
 
@@ -148,18 +150,21 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "spiritcaller"
   topics  = ["spiritcaller's cave", "spiritcaller"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Spiritcaller", "Cave", "Mountaintops"]
   text    = "The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal. Snails in it call up shades to fight for them."
 
   [[entry.part]]
   id      = "giants_tomb"
   topics  = ["giants' mountaintop catacombs", "mountaintop catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Giants'", "Mountaintop", "Catacombs", "Zamor", "Erdtree"]
   text    = "The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul that grew from the Erdtree's roots lies in the last hall."
 
   [[entry.part]]
   id      = "conquering_grave"
   topics  = ["giant-conquering hero's grave", "giant conquering"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Giant-Conquering", "Hero", "Grave", "Mountaintops", "Zamor"]
   text    = "The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's seal bars part of it, and a warrior of Zamor guards the tomb."
 

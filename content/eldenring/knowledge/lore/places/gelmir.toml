@@ -86,17 +86,20 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "volcano_cave"
   topics  = ["volcano cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Volcano", "Cave", "Mount", "Gelmir"]
   text    = "Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of their own."
 
   [[entry.part]]
   id      = "seethewater"
   topics  = ["seethewater cave", "seethewater"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Seethewater", "Cave", "Mount", "Gelmir"]
   text    = "Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal shuts it. Poison fills it, and creatures of the rot live there."
 
   [[entry.part]]
   id      = "grave"
   topics  = ["gelmir hero's grave"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Gelmir", "Hero", "Grave", "Mount"]
   text    = "The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll through it."
