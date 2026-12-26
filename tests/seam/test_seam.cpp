@@ -347,7 +347,7 @@ TEST_CASE("seam: the shipped content's flags, in a tree as large as the game's, 
     REQUIRE(ids.size() > 100);
     flags_as_many_as_the_games(r.w, ids);
     const std::size_t people = many ? 48 : r.w.npcs.size();  // as many as a reading looks at
-    for (std::size_t i = 0; r.w.npcs.size() < people; ++i) r.w.npcs.push_back(r.w.npcs[i]);
+    r.w.crowd(people);
     r.title();
     r.seconds(5);
     r.load();

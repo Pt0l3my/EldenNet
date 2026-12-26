@@ -7,6 +7,7 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <set>
 
 #include "rig_gal.hpp"
 
@@ -1006,8 +1007,9 @@ TEST_CASE("backend: a near list longer than a snapshot walks is read for its nea
   // 119 elements, as the game's in the open world: the characters nearest first, a metre and a half apart.
   const std::uint64_t roster = r.w.instance("characters");
   const std::uint64_t run = r.w.mem.alloc(119 * 0x10);
+  r.w.crowd(119);
   for (std::uint32_t i = 0; i < 119; ++i) {
-    r.w.mem.put<std::uint64_t>(run + 0x10 * i, r.w.npcs[i % r.w.npcs.size()]);
+    r.w.mem.put<std::uint64_t>(run + 0x10 * i, r.w.npcs[i]);
     r.w.mem.put<float>(run + 0x10 * i + 0x8, 2.0f + 1.5f * static_cast<float>(i));
   }
   r.w.mem.put<std::uint64_t>(roster + 0x20, run);
@@ -1016,7 +1018,7 @@ TEST_CASE("backend: a near list longer than a snapshot walks is read for its nea
   CHECK(r.task.backend().near_all() == 119);
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
   CHECK(state_of(r, Group::World) == GroupState::Ok);
-  CHECK_FALSE(r.io.last().chars.empty());
+  CHECK(r.io.last().chars.size() == 26);  // those within 40 m
   // Bounds that make no sense are still a fault: the end before the start, three snapshots in a row.
   r.w.mem.put<std::uint64_t>(roster + 0x28, run - 0x10);
   r.run(1.0, 60);
@@ -1091,6 +1093,25 @@ TEST_CASE("backend: whoever is missing from the near list for a reading or two i
     r.run(1.0, 10);
     CHECK(r.near() == 0);
   }
+}
+
+TEST_CASE("backend: a near list caught as it is sorted tells nobody twice") {
+  OwnThread r;
+  NearList list(r);
+  list.lay({{r.w.npcs[0], 2.0f}, {r.w.npcs[1], 4.0f}, {r.w.npcs[2], 6.0f}});
+  r.run(1.0, 10);
+  REQUIRE(r.near() == 3);
+  // One is copied to a new place before whom it stood in for is put down again (Engine Support's reading).
+  SUBCASE("beside each other") { list.lay({{r.w.npcs[0], 2.0f}, {r.w.npcs[2], 6.0f}, {r.w.npcs[2], 6.0f}}); }
+  SUBCASE("somebody between them") {
+    list.lay({{r.w.npcs[2], 6.0f}, {r.w.npcs[0], 2.0f}, {r.w.npcs[1], 4.0f}, {r.w.npcs[2], 1.0f}});
+  }
+  r.run(0.1, 10);
+  const auto& chars = r.io.last().chars;
+  CHECK(chars.size() == 3);
+  std::set<std::uint64_t> who;
+  for (const auto& c : chars) who.insert(c.handle.raw);
+  CHECK(who.size() == chars.size());
 }
 
 TEST_CASE("backend: one body that can't be read hides nobody behind it") {

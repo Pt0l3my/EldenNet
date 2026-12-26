@@ -936,8 +936,8 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t stride = b_.stride_of(Cls::NearEntry);
   // ARCH §6.6 #4: bounds that make sense (aligned, the end not before the start, a whole number of entries, no
   // more than a megabyte of them; an empty list may be two nulls) or a fault. A list longer than a snapshot walks
-  // is no fault: the game's held 119 in the open world (WHY§572). It is nearest first, so its first kWalkEntries
-  // are walked and the rest are farther.
+  // is no fault: the game's held 119 in the open world (WHY§572). Its first kWalkMost entries are looked at, and of
+  // those within reach the nearest kWalkEntries are read.
   if (!begin || !end || stride == 0 || (*begin == 0 && *end != 0) || *begin % 8 != 0 || *end < *begin ||
       (*end - *begin) % stride != 0 || *end - *begin > kMaxNearListBytes) {
     fault(Group::World);
@@ -987,6 +987,17 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   std::sort(all.begin(), all.begin() + there, [](const Near& x, const Near& y) {
     return x.dist != y.dist ? x.dist < y.dist : x.place < y.place;
   });
+  // Caught as the game sorts it in place, the list can name one body twice, and another not at all (keep_missed's).
+  std::uint32_t once = 0;
+  for (std::uint32_t k = 0; k < there; ++k) {
+    const auto told = all.begin() + once;
+    if (std::any_of(all.begin(), told, [&](const Near& o) { return o.at == all[k].at; })) {
+      soft(Group::World);
+      continue;
+    }
+    all[once++] = all[k];
+  }
+  there = once;
   std::uint32_t examined = 0, mismatched = 0;
   for (std::uint32_t k = 0; k < std::min(there, kWalkEntries) && out.chars.size() < keep; ++k) {
     ++examined;
