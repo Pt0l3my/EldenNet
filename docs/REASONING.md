@@ -27149,6 +27149,8 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   end, the last hour adding 0.4 MB. The game's own memory as Linux counts it rises by about 0.06 MB a round in the second
   half, some 2 MB an hour. Handles, threads and the frame's mean don't move. No long play is endangered by it, but what
   still rises has not been named.
+- Later (2026-12-26, Engine Support, WHY§1928): counted by who asked for the memory, neither EldenNet's nor GraceUI's
+  part keeps growing. The 2 MB an hour are Wine's and the stand-in game's.
 
 ### 1912. The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's
 
@@ -27489,6 +27491,12 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   pages, the record of calls, the fates of lines not said, the newest events. None grows past it.
 - (FACT) So the 2 MB an hour of WHY§1911 are not EldenNet's. The process heap holds others' blocks as well: GraceUI's, the
   stand-in game's, and those of Wine's own libraries.
+- (FACT) GraceUI 0.2.176 counted the same way beside EldenNet, over another 40 minutes: 20.1 MB, then 21.8 from the
+  fifteenth round on. What came were the menu's own copy of each page's facts, which keeps the newest of each, and the
+  lists it draws from, which double when a page is larger than any before. Neither grows past the largest page seen.
+- (LIKELY) What still rises is Wine's and the stand-in game's, so the figure for a player's PC has to come from a player's
+  PC. The log's `cost` line, every ten minutes, tells the whole process's memory from now on (`process_mb`), and
+  `tools/calls/play.py` the first figure beside the last and the highest.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
