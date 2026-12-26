@@ -8,12 +8,16 @@
 #include <string>
 #include <vector>
 
+#include "characters_fixture.hpp"
 #include "devkit_fixture.hpp"
 #include "en/overlay/space.hpp"
 
 using namespace en::overlay;
 using nlohmann::json;
 using en::overlay::test::devkit_fixture;
+using en::overlay::test::ferryman;
+using en::overlay::test::lamplighter;
+using en::overlay::test::weaver;
 using State = DevkitFacts::State;
 using Why = DevkitFacts::Why;
 
@@ -776,7 +780,8 @@ TEST_CASE("devkit: Game models in words") {
   CHECK(sentence() == "Looking up number 77.");
   m.reading.reset();
   m.shown.reset();
-  CHECK(sentence() == "Your game has 12 characters with a model. Type a number, or press Next to see the first.");
+  CHECK(sentence() == "Your game has 12 characters with a model. Choose somebody under By name, type a number, or press Next to "
+                      "see the first.");
   m.count = 0;
   CHECK(sentence() == "The devkit found no character's model in your copy of the game.");
   m.why = DevkitFault::Busy;
@@ -798,6 +803,55 @@ TEST_CASE("devkit: Game models in words") {
   CHECK(b["sentence"] == "The devkit has stopped. Press Open my game again to start it again.");
   CHECK(bare(b));
   CHECK(devkit_shows(f, DevkitSheet::Model) == 0);
+}
+
+TEST_CASE("devkit: whose model it is, by the number of a character's row") {
+  CHECK(devkit_model_of(20100000) == 2010);
+  CHECK(devkit_model_of(46049999) == 4604);
+  CHECK(devkit_model_of(1000000) == 100);
+  CHECK(devkit_model_of(99999999) == 9999);
+  // The shared human body's rows, and the ones that nobody sees, tell nobody apart.
+  for (const std::uint32_t row : {0u, 9999u, 10000000u, 10003000u, 100000000u, 523130000u, 4294967295u}) {
+    CHECK_FALSE(devkit_model_of(row).has_value());
+  }
+}
+
+TEST_CASE("devkit: Game models by name: EldenNet's people with a model of their own") {
+  Page p;
+  CharacterFacts people;
+  people.rows = {ferryman(), lamplighter(), weaver()};
+  REQUIRE(people.rows[1].models.empty());
+  p.facts.characters = &people;
+  CHECK(p.space.body(kDevkitModels, p.facts)["people"]["rows"].empty());  // before the agreement
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  json b = p.space.body(kDevkitModels, p.facts);
+  REQUIRE(b["people"]["rows"].size() == 3);  // one of them has two
+  CHECK(b["people"]["rows"][0] == json{{"id", "person/50/persona.ferryman"}, {"name", "Old Bram"}, {"number", "50"}});
+  CHECK(b["people"]["rows"][2] == json{{"id", "person/61/persona.weaver"}, {"name", "Ysolde"}, {"number", "61"}});
+  for (const json& c : b["people"]["columns"]) CHECK(b["people"]["rows"][0].contains(c["id"].get<std::string>()));
+  CHECK(item(b, "Whose it is") == "Old Bram, Ysolde");  // the model shown is 50
+  p.devkit.models.shown->ask.number = 61;
+  CHECK(item(p.space.body(kDevkitModels, p.facts), "Whose it is") == "Ysolde");
+  p.devkit.models.shown->ask.number = 62;
+  CHECK(item(p.space.body(kDevkitModels, p.facts), "Whose it is").is_null());
+
+  // Show asks for the number, whole, and seen from where the last one was.
+  p.devkit.models.shown->ask.piece = 1;
+  CHECK(p.send(kDevkitModel, {{"id", "person/61/persona.weaver"}})["ok"] == true);
+  CHECK(p.space.take_devkit_model() == DevkitModelAsk{61, std::nullopt, 3, 1});
+  for (const char* id : {"person/", "person//persona.weaver", "person/-1/persona.weaver", "person/a/b", "person/99999999999/x"}) {
+    CHECK(p.send(kDevkitModel, {{"id", id}})["error"] == "invalid_value");
+  }
+  CHECK_FALSE(p.space.take_devkit_model().has_value());
+
+  // With no reader's answer yet the names are there all the same; with no game open, or no content, none is.
+  p.devkit.models = {};
+  CHECK(p.space.body(kDevkitModels, p.facts)["people"]["rows"].size() == 3);
+  p.devkit.state = State::Stopped;
+  CHECK(p.space.body(kDevkitModels, p.facts)["people"]["rows"].empty());
+  p.devkit.state = State::Open;
+  p.facts.characters = nullptr;
+  CHECK(p.space.body(kDevkitModels, p.facts)["people"]["rows"].empty());
 }
 
 TEST_CASE("devkit: Game models' commands: a number, those beside it, a piece, and each way to turn it") {

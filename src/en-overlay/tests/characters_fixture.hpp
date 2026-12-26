@@ -15,6 +15,7 @@ inline ProfileRow ferryman() {
   r.key = "persona.ferryman";
   r.name = "Old Bram";
   r.role = "a ferryman on the grey river";
+  r.models = {50};  // devkit_fixture.hpp's
   r.summary = "A stooped man in an oilskin coat who poles a flat boat across the river for a coin.";
   r.subjects = {"the river's moods", "coins and what they buy", "the weather over the water"};
   r.register_id = "colloquial";
@@ -28,6 +29,7 @@ inline ProfileRow weaver() {
   r.key = "persona.weaver";
   r.name = "Ysolde";
   r.role = "a weaver of fishing nets";
+  r.models = {50, 61};
   r.summary = "A quick-handed woman mending nets on a jetty, who looks up only when a stranger stops.";
   r.subjects = {"knots and the hands that tie them", "the catch this season"};
   r.register_id = "formal";
