@@ -429,8 +429,7 @@ void push_banner(Shell& s, en::core::BannerReason reason, std::string_view detai
 [[nodiscard]] std::wstring voices_folder(const Shell& s);
 // T10: the player's recordings, read whole; `last` is what stood in their folder then, and nothing is read while it does.
 void read_voices(Shell& s, std::wstring& last) noexcept;
-// T10, once: the samples kept out of the player's game (samples.cpp); false: their list is held, so not yet.
-bool read_samples(Shell& s) noexcept;
+void read_samples(Shell& s) noexcept;   // T10, once: the samples kept out of the player's game (samples.cpp)
 void write_samples(Shell& s) noexcept;  // T10: the new ones
 void read_own(Shell& s) noexcept;       // T10, once: the list of the player's own voice files (own_voices.cpp)
 void work_own(Shell& s) noexcept;       // T10: writes, reads and judges them

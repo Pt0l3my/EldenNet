@@ -82,7 +82,7 @@ struct Watched {
   int tries = 0;
   bool asked = false;  // T6 wants one whatever it holds
   bool config_held = false;  // a configuration file is there and can't be read
-  bool own_read = false, samples_read = false;
+  bool samples_read = false;
   std::wstring voices_read;  // what stood in the voices folder at its last read
 };
 
@@ -222,12 +222,10 @@ DWORD WINAPI watcher_main(void* param) noexcept {
       work_own(s);
       work_put(s);
       if (w && w->voices_settle.take(now)) {
-        if (!w->own_read) read_own(s);
-        w->own_read = true;
-        if (!w->samples_read) w->samples_read = read_samples(s);
+        if (!w->samples_read) read_samples(s), read_own(s);
+        w->samples_read = true;
         read_voices(s, w->voices_read);
         now = since_ms();
-        if (!w->samples_read) w->voices_settle.changed(now + kHeldAgainMs);
       }
 
       std::array<HANDLE, 5> on{};

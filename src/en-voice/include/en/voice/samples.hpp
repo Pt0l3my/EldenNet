@@ -114,9 +114,6 @@ class SampleBook {
   // The player's switch: off, nothing is asked for to speak from, and the samples there are go, their files too.
   void allow(bool on);
 
-  // Whether a kept file is one that read_kept() takes. Any other must not be written over: the player's choices may be
-  // in it.
-  [[nodiscard]] static bool is_list(std::string_view json);
   // What the kept file holds, for the game of version `game`. Another version's list of speakers is asked for anew; the
   // choices stay, as the numbers of a recording don't change.
   void read_kept(std::string_view json, std::string_view game);

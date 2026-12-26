@@ -243,11 +243,6 @@ void SampleBook::allow(bool on) {
   ++samples_change_;
 }
 
-bool SampleBook::is_list(std::string_view file) {
-  const json j = json::parse(file, nullptr, false);
-  return j.is_object() && number(j, "schema") == 1u;
-}
-
 void SampleBook::read_kept(std::string_view file, std::string_view game) {
   game_ = std::string(game);
   const json j = json::parse(file, nullptr, false);
