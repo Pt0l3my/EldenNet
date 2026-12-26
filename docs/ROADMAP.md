@@ -3974,6 +3974,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Reopened (2026-12-25) by the owner's play of 0.1.0-prealpha.11: over somebody who sits, the words stand a sitting
     person's height too high. First, whoever is known to sit gets them lower; then the head's own place, read in every
     frame, once a reading round has found it. The portraits take the same place.
+    Later (2026-12-26): the first is in 0.1.0-prealpha.12: lower over those who sit, kneel or lie, by the pose each
+    character's file gives. The second waits for the reading round that looks for the head's place.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -5444,6 +5446,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the program `EldenNet.exe`, no Steam number file beside the game, and packages that are unpacked straight into
     `Game`. The player's own files, logs included, stay in `%APPDATA%\EldenNet`, so that removing the game loses no
     memory (the owner, the same evening); with that the move of the old files and the locking of the keys are dropped.
+    Later (2026-12-26): 0.1.0-prealpha.12 is the first package of this form. Left: the old way, by which the launcher
+    puts GraceUI into the game's folder, is taken out once nobody starts an older package any more.
 
 ## S16 v1.0 [planned]
 
@@ -5586,6 +5590,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§1941, WHY§1942, WHY§1946): the tab is built: the list, hearing one, choosing one, and a sentence
     spoken from a recording out of the files, all through the page in the stand-in game. The owner's second hour with
     prealpha.11 passed all nine steps, with a voice of their own file; the real ones come with prealpha.12.
+    Later the same day (WHY§1949, WHY§1950): 0.1.0-prealpha.12, with GraceUI 0.2.176, is with the owner: everybody's
+    voice out of the owner's own game, chosen on the tab. The reader has run on invented files alone so far; this
+    session is its first on the real ones.
 
 ### S17.3 Later [idea]
 

@@ -1950,6 +1950,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1946 | 2026-12-26 | Two who share a voice number are told apart by the talk that says the line | LIKELY | `#voices` `#devkit` |
 | 1947 | 2026-12-26 | The word that opens the Recall line stands before the answer too, now and then | FACT | `#prompts` `#eldennet` |
 | 1948 | 2026-12-26 | A change of the invented game breaks a case that nobody ran | METHOD | `#tests` `#devkit` `#eldennet` |
+| 1949 | 2026-12-26 | A queue that only its answered ones leave stops behind those who have no answer | FACT | `#voice` `#names` |
+| 1950 | 2026-12-26 | A voice that stands beside strangers' bodies alone goes to whoever would have none, and not for sure | LIKELY | `#voice` `#identity` |
 
 ## Entries
 
@@ -27530,3 +27532,30 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   later.
 - An invented game that several cases share is shipped data to all of them: whoever changes it runs every case that
   opens it once (the devkit page's, the reader's, the recordings', the Voice samples').
+
+### 1949. A queue that only its answered ones leave stops behind those who have no answer
+
+`2026-12-26` · FACT · `#voice` `#names` · refs: O270, WHY§1941, WHY§1948
+
+- The page Voice samples asks the running game for the names of those EldenNet doesn't speak for, sixteen at a time, the
+  first sixteen without a name. The game has no name for 119 of the 417 rows that can talk (count en-0054). An empty
+  answer was passed over, so as soon as sixteen of those stood in front, nobody behind them was ever asked for: nearly
+  everybody would have stayed "Somebody unnamed". Quarry read it out of the code and the counts, not out of a run: the
+  invented game has five speakers.
+- Mended (test/samples-names, in prealpha.12): the names say when an empty answer is final, and whoever has none leaves
+  the queue. In the same branch: a kept file is taken only for the recording it was made of, and "Look again" reaches a
+  reader that had given up.
+- METHOD: a list built on an invented game of five gets one test with the real game's counts, those with no answer in
+  front.
+
+### 1950. A voice that stands beside strangers' bodies alone goes to whoever would have none, and not for sure
+
+`2026-12-26` · LIKELY · `#voice` `#identity` · refs: O270, WHY§1941
+
+- A speaker of the game's files is matched to one of ours by the rows of their bodies, and by the number their talks
+  begin with only where no body is known. The reader gives a body whose own talk begins like nobody's voices to whoever
+  its script says the most lines of. So a character with no body of their own, the guide at the graces first of all, may
+  stand beside a stranger's row, and the page would have said that the game has no recording of hers.
+- Now the number counts too where no row of ours names the speaker, but only for somebody who would have no voice
+  otherwise, and the page says that EldenNet isn't sure. Whether the owner's game has such a case, the log of
+  prealpha.12's session tells in part, and the next build names whom of ours it found nothing for (`samples_none`).
