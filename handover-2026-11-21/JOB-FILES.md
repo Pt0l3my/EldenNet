@@ -324,6 +324,23 @@ as long as the file is unchanged; `--steps-anew` begins at the first step.
 load, on the status page or the system page, or where no look came or the last is older than two seconds. The test
 picture is deleted at once, because that folder goes out with the tester's logs.
 
+## 6c. Before a package is built again, its worth is weighed against its time (the owner's word, 2026-12-26)
+
+In the owner's words: "next time justify redoing packs against time they take (if it's a minor thing or something we
+can bypass/get around let's not wait half a day for it)."
+
+So before a round is done again, even when the owner asks for it, they are told these four things first, in a few lines:
+
+1. What is missing, and who waits for it.
+2. The way around it, if there is one: a reading already held, a value good enough for now, or a step in a package that
+   goes out anyway.
+3. What it costs: the hours of the check, and the minutes of play.
+4. The recommendation: do it again, get around it, or let it ride with the next package.
+
+A small thing is not a reason for a package of its own. It goes on the list for the next package, whose check has to run
+in any case. A job file alone, with the programs unchanged, needs a dry run only (section 8), so that way is looked at
+first.
+
 ## 7. How the reader itself is proved, once, by a full verification
 
 - The four jobs of package 50 written as files must give the same steps, marks, folders apart, and roots as the
