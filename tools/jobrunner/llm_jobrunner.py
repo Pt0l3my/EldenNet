@@ -50,7 +50,7 @@ import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
     traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.12"
+VERSION = "1.12.1"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -3690,6 +3690,7 @@ class Runner:
         self.chats = {}                # key -> one conversation, in memory only
         self.chat_seq = 0
         self.scan = Scan(self)
+        self.syncing = threading.Lock()   # sync_servers, one at a time; never taken under self.lock
         self.providers = {}            # id -> a cloud provider as its lanes need it (never its key)
         self.key_bad = set()           # providers whose key did not read on this Windows account
         self.lives = {}                # a cloud lane ("id#n") -> the request it streams now
@@ -3703,6 +3704,12 @@ class Runner:
 
     # -- servers: the ones Settings lists, and PandorumLLM's when its folder is on this PC
     def sync_servers(self):
+        """The servers read again: on every save of Settings, and by monitor every 10 s. One at a time (1.12.1): a read
+        that began before a save would else end after it, and put a server just taken out back for ten seconds."""
+        with self.syncing:
+            self._sync_servers()
+
+    def _sync_servers(self):
         # Never: this PC's PandorumLLM folder is not read, as 1.2 did for servers on another PC (they are not its)
         d = panel_find(self.cfg) if self.cfg["panel_servers"] != "never" else ""
         slots, ld = [], ""
@@ -4621,7 +4628,9 @@ class Runner:
         """The job and the row of a line's run (1.12): its payloads open from the line, as from the job's table."""
         with self.lock:
             e = next((x for x in self.runlog if x["n"] == n), None)
-            j, r = self.jobs.get(e["job"]) if e else None, self.runlog_r.get(n)
+            if not e:                                           # a page that is read further up still shows it (1.12.1)
+                raise Bad("that run is no longer among the last 2,000; its jobpack's Items table still has it")
+            j, r = self.jobs.get(e["job"]), self.runlog_r.get(n)
             i = next((i for i, x in enumerate(j["runs"]) if x is r), None) if j else None
             if i is None:
                 raise Bad("that run has left its jobpack")
@@ -8628,6 +8637,8 @@ h2 .h2acts { margin-left: auto; display: inline-flex; gap: 6px; text-transform: 
 .servers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .card { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; }
 .srv .nm { font-weight: 650; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+/* as wide idle as at work, or a long name would take one line more with every request and move the page (1.12.1) */
+.srv .nm .st { flex: none; min-width: 7em; text-align: right; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--skip); flex: none; }
 .dot.ok { background: var(--ok); } .dot.busy { background: var(--warn); } .dot.run { background: var(--run); }
 .dot.err { background: var(--err); } .dot.game { background: var(--warn); box-shadow: 0 0 0 3px rgba(242,184,75,.18); }
@@ -8725,7 +8736,10 @@ td.prev.err { color: #ff9d9d; }
 .empty { color: var(--mute); padding: 14px 4px; }
 .card.empty { padding: 14px; }
 /* Running now (1.5.1): one box of fixed height, a terminal's log of recent runs; it never moves the page. Each run is a
-   small box of its own (1.12): its figures on the first line, its reply under them */
+   small box of its own (1.12): its figures on the first line, its reply under them. The browser keeps a page in place
+   by a thing in sight; .hold leaves the log's boxes out of that, or the page went up by as much as the log dropped of
+   its oldest (1.12.1). The log still keeps its own place by them. */
+.hold { overflow-anchor: none; }
 .runlog { background: #1f2024; border: 1px solid #343a46; border-radius: 10px; height: 460px; min-height: 120px;
   max-height: 85vh; resize: vertical; overflow: auto; padding: 8px; font: 12.5px/1.6 var(--mono); color: #e6e8ec; }
 .runlog .en { width: fit-content; max-width: 100%; margin: 0 0 9px; padding: 4px 10px; border: 1px solid #a9afba;
@@ -8960,7 +8974,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="msgs" id="msgs"></div>
 
     <h2>Running now</h2>
-    <div class="runlog" id="live" tabindex="0" aria-label="Running now: the last runs and their replies, newest at the bottom"></div>
+    <div class="hold"><div class="runlog" id="live" tabindex="0" aria-label="Running now: the last runs and their replies, newest at the bottom"></div></div>
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
     <h2>Queue and results <span class="hint">newest at the top; one runs at a time, in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
@@ -9455,7 +9469,8 @@ function loadDetail(id) {
 // the newest one unless you scroll up. Each run keeps a box of its own (1.12): when it was sent, its server, the tokens
 // read anew and written, how fast each went, how long it took and what the server had kept of its prompt; under it when
 // the answer was there, and the answer. They come from the tool's memory (the last 2,000) and are never written. Only a
-// box that changed is drawn again, so that a full log costs the page no more than a short one.
+// box that changed is drawn again, so that a full log costs the page no more than a short one. While you read further up,
+// the page holds on to up to 2,000 older ones too, so that nothing slides away under your eyes (1.12.1).
 let RLOG = { v: 0, by: {}, box: {}, chat: null, svw: 0 }, RFOLLOW = true;
 const RWORD = { running: "running", done: "done", failed: "failed", skipped: "skipped", again: "again" };
 function tail(t, n) { const x = String(t || "").replace(/\s+/g, " "); return x.length > n ? "\u2026" + x.slice(-n) : x; }
@@ -9502,7 +9517,10 @@ function paintLive(d) {
   }
   const L = d.live || {}, run = {}, chats = [];
   Object.keys(L).forEach((k) => { const x = L[k]; if (x.chat) chats.push(x); else run[x.job + "|" + x.id + "|" + x.run] = x; });
-  Object.keys(RLOG.box).forEach((n) => { if (+n < d.first) { RLOG.box[n].remove(); delete RLOG.box[n]; delete RLOG.by[n]; } });
+  const from = RFOLLOW ? d.first : d.first - 2000;
+  Object.keys(RLOG.box).forEach((n) => {
+    if (+n < from || (+n < d.first && RLOG.by[n].state === "running")) { RLOG.box[n].remove(); delete RLOG.box[n]; delete RLOG.by[n]; }
+  });
   d.log.forEach((e) => { if (e && e.n >= d.first) { RLOG.by[e.n] = e; if (e.state !== "running") logBox(e, null); } });
   const under = Object.keys(RLOG.by).filter((n) => RLOG.by[n].state === "running");
   under.forEach((n) => { const e = RLOG.by[n]; logBox(e, run[e.job + "|" + e.id + "|" + e.run]); });
@@ -9514,7 +9532,7 @@ function paintLive(d) {
     || (count ? "" : '<div class="none">Nothing has run yet. Each run gets a box here as it starts, and keeps it with its figures and its reply, or why it failed or was skipped.</div>');
   if (RLOG.chat.__h !== said) { RLOG.chat.__h = said; RLOG.chat.innerHTML = said; }
   if (RFOLLOW) box.scrollTop = box.scrollHeight;
-  $("liveCount").textContent = count ? count.toLocaleString("en-GB") + " run" + (count === 1 ? "" : "s") + " (the last 2,000 are kept, in this tool's memory only)" : "";
+  $("liveCount").textContent = count ? count.toLocaleString("en-GB") + " run" + (count === 1 ? "" : "s") + " (the last 2,000 are kept, in this tool's memory only" + (count > 2000 ? "; the older ones stay here until you jump to the newest" : "") + ")" : "";
   paintFollow();
 }
 function paintFollow() {

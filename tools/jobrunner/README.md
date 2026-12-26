@@ -1,4 +1,4 @@
-# LLM Jobrunner 1.12
+# LLM Jobrunner 1.12.1
 
 LLM Jobrunner runs jobpacks of prompts on your llama-servers, and on cloud models at the providers you add, and lets
 you chat with each of them, from a page in your browser. Since 1.5 it also tells a text model from a decision model
@@ -141,9 +141,9 @@ back, so LLM Jobrunner keeps them apart.
 - **Run from one folder:** the tool keeps its settings, port file, logs and update files beside itself. Keep the
   folder in your own user folder (Downloads, Documents...), which other accounts on the PC cannot read.
 
-## Moving from 1.11, 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
-- **From 1.11, 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.12.zip` on the Update pop-up. Everything carries over as it
-  is. A jobpack that is part way comes back paused, with every reply it has: press Resume.
+## Moving from 1.12, 1.11, 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
+- **From 1.12, 1.11, 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.12.1.zip` on the Update pop-up. Everything carries
+  over as it is. A jobpack that is part way comes back paused, with every reply it has: press Resume.
 - **From 1.8:** the same zip, on the Update pop-up. Everything carries over as it is; PandorumLLM's
   server list is blank, and read only once PandorumLLM serves it (above).
 - **From 1.7:** the same zip, on the Update pop-up. The settings, keys and job folders carry over, but
@@ -288,9 +288,10 @@ back, so LLM Jobrunner keeps them apart.
     skipped or a put-back run says why here.
 
   It follows the newest run unless you scroll up, says so, and **Jump to newest** follows again; drag its corner to make
-  it taller. It keeps the last 2,000 runs with up to 4,000 characters of each reply, in the tool's memory only, and none
-  of them at Quit. A reply in Chat shows as "answering in Chat", with no text. What is kept on disk of a run is its line
-  in the log below.
+  it taller. While you are scrolled up, the runs you read stay in sight, up to 2,000 older ones too (1.12.1). It keeps
+  the last 2,000 runs with up to 4,000 characters of each reply, in the tool's memory only, and none of them at Quit.
+  A reply in Chat shows as "answering in Chat", with no text. What is kept on disk of a run is its line in the log
+  below.
 - **Download logs** (1.10), at the top of the page: every log in one `.7z`, to send when something looks wrong. The
   tool keeps a log of what it does in `logs/jobrunner.log` beside itself, each line with its time to the millisecond:
   - the tool's own start, stop, update, saved settings (which, not what they hold) and any fault, with the file, the
@@ -543,6 +544,8 @@ header, the file's name is the jobpack's name and each item names its server.
   following while scrolled up and Jump to newest follows again), a running job's picker, a server switched to Decision
   leaving a running job's `"*"` tasks at once with no ⚠, and a decision server coming up after the page, looked at
   before any run, left out of a `"*"` chat file dropped then.
+- 1.12.1's page in Chromium (`tools/e2e/still.e2e.js`, against stand-in servers): 12 checks that the page and what is
+  read in Running now stay in place while a job runs and the log is full, the log in sight, half in sight and out of it.
 - 1.6's drop zone in Chromium (`tools/e2e/drop.e2e.js`, against stand-in servers), with no error in the page: 19
   checks of a folder chosen with Choose folder (subfolders, a zip inside it, a broken file refused with its reason,
   hidden and system files skipped, a hidden folder not looked in), a zip and a 7z dropped (a drop event carrying
@@ -553,12 +556,12 @@ header, the file's name is the jobpack's name and each item names its server.
   (`jobrunner-kinds.png`), a retried job's card with its Tasks and Running now from the redo run
   (`jobrunner-tasks.png`, `jobrunner-running.png`), and `sample-two-items-results.zip` from the two-item sample
   against fake servers: its replies are placeholders that show the format, not model output.
-- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.12.0.0, asInvoker), but
+- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.12.1.0, asInvoker), but
   it has not been started on Windows here.
 - DPAPI has not run here, off Windows. Its calls are checked against stand-ins, and before it keeps a key it must give
   a random probe back from a blob that does not hold it; otherwise no key is kept. `tests/test_keys.py` tests DPAPI
   itself on Windows.
-- The release zip passes 1.11's own update check, which installs it from its Update pop-up and comes up as 1.12.
+- The release zip passes 1.12's own update check, which installs it from its Update pop-up and comes up as 1.12.1.
 - PandorumLLM's server list is read here from a stand-in written to PandorumLLM's answer (format pandorum-fleet/1,
   every value invented): patch60 was not built when 1.9 was, so 1.9 has not read a real one.
 - Not yet run against the real servers or the real providers (NanoGPT, OpenRouter), nor against PandorumLLM's port
