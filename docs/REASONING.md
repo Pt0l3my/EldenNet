@@ -1952,6 +1952,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1948 | 2026-12-26 | A change of the invented game breaks a case that nobody ran | METHOD | `#tests` `#devkit` `#eldennet` |
 | 1949 | 2026-12-26 | A queue that only its answered ones leave stops behind those who have no answer | FACT | `#voice` `#names` |
 | 1950 | 2026-12-26 | A voice that stands beside strangers' bodies alone goes to whoever would have none, and not for sure | LIKELY | `#voice` `#identity` |
+| 1951 | 2026-12-26 | Beside an upscaler that a loader starts: EldenNet goes into that copy of the game, as a second entry | FACT, LIKELY | `#launcher` `#graceui` `#testing` |
 
 ## Entries
 
@@ -27559,3 +27560,22 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - Now the number counts too where no row of ours names the speaker, but only for somebody who would have no voice
   otherwise, and the page says that EldenNet isn't sure. Whether the owner's game has such a case, the log of
   prealpha.12's session tells in part, and the next build names whom of ours it found nothing for (`samples_none`).
+
+### 1951. Beside an upscaler that a loader starts: EldenNet goes into that copy of the game, as a second entry
+
+`2026-12-26` · FACT, LIKELY · `#launcher` `#graceui` `#testing` · refs: WHY§1940, O269, O71, O25
+
+- FACT, from GraceUI's session (its GR135; `eldennet-changes` there): on the owner's PC GraceUI 0.2.176 drew beside the
+  owner's upscaler with frame generation and three other overlays, in HDR, on 3,739 of 3,743 frames, with no crash.
+  A mod of GraceUI's own was the consumer. EldenNet's chat box and subtitles have not been seen beside it yet.
+- FACT: such an upscaler may lie in a second copy of the game, which ModEngine2 starts and whose `external_dlls` load
+  the upscaler. `EldenNet.exe` starts the game it lies beside (O269), and nothing puts the upscaler into
+  a game it starts: whoever wants both must let ModEngine2 start the game and load `EldenNet\eldennet.dll` too.
+- The sheet of prealpha.12 said to start `EldenNet.exe` alone, as the game would load the upscaler by itself. That was
+  right only for a loader that is a `dinput8.dll` in the game's folder, and wrong here; the owner was told. METHOD: ask
+  which program loads the other mod before writing how to start both.
+- FACT: until now a start by another loader was tried without GraceUI only. The case launcher-eldennet-graceui-loader
+  loads EldenNet as the game begins, with no launcher: it starts `EldenNet.exe`, a folder above its own, as the watcher,
+  loads GraceUI out of the game's folder, and the view opens and closes on the game's frame.
+- LIKELY that ModEngine2 is no different, as it loads a listed DLL before the game's own code runs. Nobody has tried it.
+- What such a start leaves out is the copy of the saves, which only the launcher makes: the guide says to make it first.
