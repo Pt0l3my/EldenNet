@@ -10,6 +10,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -26,6 +27,14 @@ namespace {
 std::string lower(std::string s) {
   std::ranges::transform(s, s.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   return s;
+}
+
+// The prompt's own line on what was asked about and nothing is held on, which has the name and says the opposite.
+void drop_unknown(std::string& prompt) {
+  constexpr std::string_view kUnknown = "You know nothing of this yourself:";
+  for (std::size_t at = prompt.find(kUnknown); at != std::string::npos; at = prompt.find(kUnknown, at)) {
+    prompt.erase(at, std::min(prompt.find('\n', at), prompt.size()) - at);
+  }
 }
 
 struct Name {
@@ -112,7 +121,9 @@ TEST_CASE("every character's prompt holds something on the names that people of 
       for (const nlohmann::json& m : built->items[i].messages) prompt += m["content"].get<std::string>() + "\n";
       const std::size_t asked = prompt.find(set.probes[probe].line);
       REQUIRE(asked != std::string::npos);
-      prompt = lower(prompt.erase(asked, set.probes[probe].line.size()));
+      prompt.erase(asked, set.probes[probe].line.size());
+      drop_unknown(prompt);
+      prompt = lower(std::move(prompt));
       const bool held = std::ranges::any_of(
           name.holds, [&](const std::string& w) { return prompt.find(w) != std::string::npos; });
       if (without.contains({who, name.name})) {
