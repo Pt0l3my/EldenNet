@@ -1585,7 +1585,8 @@ The files can't say whether P1 works (20.9), so the first package with it only l
 - **`stays`:** what is asked there. For each: whether it is asked by a part of the script that waits for the one it called, the question's kind, how its answer is held (the same, not, above, below ...), the number if it is a whole one up to 100, and how often. Of flags it says how many there are, never which. At most 32.
   It is for the log, so there is no line's number in it either.
 - **Idle answers** for the nine questions that more than one script asks before the talk's key: 0, 19, 26, 27, 52, 60, 205, 228 and 229, all 0. LIKELY right, by the scripts' own shape for 19 and 27. Seven more are asked by one script each; there the run stops and names the question. An asker that knows better says so in `known`.
-- **What to look for in the log,** for each talk that the player opens: how far the run got (`why`), what it waited for, how many flags it needed, and, on Engine's side, whether the line that the game said next is the first one that the run had named. Only that last answer proves the run right.
+- **Settled (K953, ESQ29):** it goes into the next package after prealpha.12, logging only, with `debug.game_talk` on. Engine Support writes the log's lines, as numbers alone, and never a flag's.
+- **What to look for in the log,** for each talk that the player opens: how far the run got (`why`), what it waited for, how many flags it needed, and, on Engine's side, whether the line that the game said next is the first one that the run had named, another of them or none. Only that last answer proves the run right.
 
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
@@ -1675,6 +1676,7 @@ Numbers alone: no recording, no recording's number, no line. After it V5 is LIKE
 - **The choice is the same each time:** one recording between 6 and 10 s, the nearest to 8 first, before several put together.
 - **The decoder** (libogg 1.3.5, libvorbis 1.3.7, the code books made from Xiph's own source) is in `eldennet-devkit.exe` alone, compiled unmodified, its own warnings off. Its licences go with the package.
 - **Checked** on invented banks with recordings that the tests encode themselves; the parser and the decoder each have a fuzz target. How a sample sounds, and whether calm lines come first, shows in the game alone.
+- *Later (2026-12-26):* both questions are gone with the messages' version 7, and the choice of a sample with them: nobody asked them any more (K953, ESQ29). Everybody's voices come from the texts and the banks alone (21.7), and which recording is used is EldenNet's choice or the player's. The decoder stays.
 
 ### 21.7 Everybody's recordings, for the Voice page (O270; K919, K925, K926, 2026-12-25)
 
