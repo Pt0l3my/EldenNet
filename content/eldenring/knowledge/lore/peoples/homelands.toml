@@ -91,7 +91,7 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
   [[entry.part]]
   id      = "leaving"
   topics  = ["leave this land", "leave the land", "out of this land", "escape this land", "way out of here", "sail home", "sail away", "ship", "anyone ever left", "anybody ever left", "go away from here"]
-  text    = "The way to other lands lies over the sea, through fog. People have come in by it since the war; nobody tells of anyone going out."
+  text    = "The way to other lands lies over the sea, through fog. Since the war people have come in by it, and nobody has been seen to go out."
 
 # B50: the realm, not the man from it.
 [[entry]]

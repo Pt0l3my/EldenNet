@@ -11,6 +11,7 @@ audience = ["home:mountaintops", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there"]
+near    = ["snow", "snowing", "cold"]
 see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.mountaintops.snows"]
 lexicon = ["Mountaintops", "Giants"]
@@ -24,6 +25,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
   topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands"]
+  near    = ["this road", "lift"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
 
@@ -32,6 +34,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "forge"
   topics  = ["giants' forge", "forge of the giants", "flame peak", "last giant", "to the forge", "at the forge", "the great forge", "giants' flame", "where is the forge", "guards the flame", "flame that burns"]
+  near    = ["forge", "bowl", "the fire", "giant"]
   lexicon = ["Flame", "Peak", "Forge"]
   text    = "On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the flame."
 
@@ -39,12 +42,14 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "lake"
   topics  = ["frozen lake", "lake on the mountaintops", "first church"]
+  near    = ["lake", "ice"]
   lexicon = ["Mountaintops", "First", "Church", "Marika"]
   text    = "A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge."
 
   [[entry.part]]
   id      = "castle"
   topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
+  near    = ["castle", "chain"]
   lexicon = ["Castle", "Sol"]
   text    = "Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges."
 
@@ -52,6 +57,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "zamor"
   topics  = ["zamor", "ruined town", "knights in the snow", "up in the snow", "live in the snow", "lives in the snow"]
+  near    = ["town", "the knights", "these knights", "those knights"]
   lexicon = ["Zamor", "Grand", "Lift", "Rold"]
   text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 
@@ -63,6 +69,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "garrison"
   topics  = ["guardians' garrison", "fire monks' fort"]
+  near    = ["monks", "fort"]
   lexicon = ["Guardians'", "Garrison", "Forge", "Giants"]
   text    = "The Guardians' Garrison stands high on the Mountaintops, on the way to the Forge of the Giants, and fire monks hold it."
 
@@ -70,6 +77,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "stargazers"
   topics  = ["stargazers' ruins", "stargazers up there"]
+  near    = ["ruins"]
   lexicon = ["Stargazers'", "Ruins"]
   text    = "The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges."
 
@@ -80,6 +88,7 @@ audience = ["home:snowfield", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('snowfield')"]
 spoiler = 3
 topics  = ["consecrated snowfield", "hidden snowfield", "snowfield"]
+near    = ["snow", "snowing"]
 see     = ["lore.places.mountaintops.snows"]
 src     = ["lore-note:places.mountaintops.hidden_field"]
 lexicon = ["Consecrated", "Snowfield", "Mountaintops", "Grand", "Lift", "Rold"]
@@ -91,6 +100,7 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   [[entry.part]]
   id      = "town"
   topics  = ["ordina", "liturgical town", "empty town", "sealed town", "town in the snowfield"]
+  near    = ["town", "village"]
   lexicon = ["Ordina"]
   text    = "In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it."
 
@@ -98,5 +108,6 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   [[entry.part]]
   id      = "yelough_anix"
   topics  = ["yelough anix ruins", "yelough anix", "yelough"]
+  near    = ["ruins"]
   lexicon = ["Yelough", "Anix", "Ruins", "Consecrated", "Snowfield"]
   text    = "The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their eyes keep to them."

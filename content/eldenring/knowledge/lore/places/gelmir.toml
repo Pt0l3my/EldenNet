@@ -7,10 +7,11 @@ schema = 1
 [[entry]]
 id      = "lore.places.gelmir.mountain"
 audience = ["home:gelmir", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
-subjects = ["boss:rykard", "w:manor_lord_fallen"]
+subjects = ["boss:rykard", "w:manor_lord_fallen", "region:volcano_manor"]
 when    = ["true"]
 spoiler = 0
 topics  = ["gelmir", "burnt mountain", "volcano"]
+near    = ["mountain"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.gelmir.mountain"]
 lexicon = ["Mount", "Gelmir", "Altus", "Plateau"]
@@ -24,18 +25,21 @@ text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slope
   id      = "war"
   audience = ["home:gelmir", "home:volcano_manor", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
   topics  = ["war on the mountain", "whose war", "war on the manor"]
+  near    = ["battle", "battlefield"]
   lexicon = ["Volcano", "Manor"]
   text    = "In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst fighting of that war."
 
   [[entry.part]]
   id      = "fire"
   topics  = ["molten rock", "lava"]
+  near    = ["mountain burn", "mountain burning", "mountain is on fire"]
   text    = "Molten rock runs down Mount Gelmir's sides."
 
   # B110: what is left of the war on its slopes.
   [[entry.part]]
   id      = "camps"
   topics  = ["ladder", "rope ladder", "camp on the mountain", "camps on the mountain", "still camp"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "camp"]
   lexicon = ["Mount", "Gelmir"]
   text    = "The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below the first of them."
 
@@ -44,6 +48,7 @@ id      = "lore.places.gelmir.fort_laiedd"
 when    = ["true"]
 spoiler = 0
 topics  = ["fort laiedd", "laiedd"]
+near    = ["fort", "monks"]
 see     = ["lore.places.gelmir.mountain"]
 src     = ["lore-note:places.gelmir.fort_laiedd"]
 lexicon = ["Fort", "Laiedd", "Mount", "Gelmir"]
@@ -57,6 +62,7 @@ id      = "lore.places.gelmir.hermit_village"
 when    = ["true"]
 spoiler = 0
 topics  = ["hermit village", "hermits"]
+near    = ["village"]
 see     = ["lore.places.gelmir.mountain"]
 src     = ["lore-note:places.gelmir.hermit_village"]
 lexicon = ["Hermit", "Village", "Mount", "Gelmir"]

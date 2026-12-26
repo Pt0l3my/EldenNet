@@ -13,6 +13,7 @@ when    = ["flag('boss.morgott') && reached('farum_azula')"]
 subjects = ["region:farum_azula"]
 spoiler = 3
 topics  = ["farum azula", "crumbling farum azula", "dragons' city", "city in the storm", "city in the sky", "falling city", "floating in the sky", "float in the sky", "floating rock", "floating ruin", "falls apart in the sky"]
+near    = ["city", "storm", "floating", "ruins"]
 see     = ["lore.powers.dragons.ancient"]
 src     = ["lore-note:places.farum_azula.city"]
 lexicon = ["Crumbling", "Farum", "Azula"]
@@ -24,5 +25,6 @@ text    = "Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in th
   [[entry.part]]
   id      = "beastmen"
   topics  = ["beastmen", "beastmen of farum azula", "who keeps the dragons' city", "lives in the falling city", "live in the falling city"]
+  near    = ["beasts", "wolf"]
   lexicon = ["Farum", "Azula"]
   text    = "Beastmen keep Farum Azula and revere its dragons; it is told that their kind did not always have the wit they have now."

@@ -711,8 +711,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     int score = 0;
   };
   std::map<std::string_view, Term> terms;  // by the topic as it is written, in the units and the stages
-  const auto term_of = [&](const std::string& topic) -> const Term& {
-    const auto [it, fresh] = terms.try_emplace(topic);
+  const auto term_in = [&](std::map<std::string_view, Term>& known, const std::string& topic) -> const Term& {
+    const auto [it, fresh] = known.try_emplace(topic);
     if (fresh) {
       Term& t = it->second;
       t.words = topic_words(topic);
@@ -725,6 +725,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     return it->second;
   };
+  const auto term_of = [&](const std::string& topic) -> const Term& { return term_in(terms, topic); };
+  // The words of the lands' places, kept apart: `terms` also says what the talk names (`asked`), and what stands
+  // around here isn't named by being looked up.
+  std::map<std::string_view, Term> land_terms;
+  const auto land_term = [&](const std::string& topic) -> const Term& { return term_in(land_terms, topic); };
   // "Who is his mother?" (Lore's B138): no line alone holds a search word that pairs a name with a matter ("radahn's
   // mother") once the talk says "he" for the name. So the newest line is read once more, with the name it points at in
   // the place of the word that points, and a phrase that reaches over the name counts as if the line had named it.
@@ -748,12 +753,12 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
   }
   // What the talk gives a set of topics: each distinct term once.
-  const auto said = [&](std::span<const std::string> topics) {
+  const auto said = [&](std::span<const std::string> topics, const auto& leave_out) {
     int s = 0;
     std::vector<const Term*> counted;  // distinct terms the talk holds; the others add nothing
     for (const std::string& t : topics) {
       const Term& term = term_of(t);
-      if (term.score == 0) continue;
+      if (term.score == 0 || leave_out(term)) continue;
       const bool again = std::any_of(counted.begin(), counted.end(),
                                      [&](const Term* c) { return same_phrase(c->words, term.words); });
       if (again) continue;
@@ -762,6 +767,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     return s;
   };
+  const auto none_out = [](const Term&) { return false; };
   // "What is this place?" holds no word of any topic (Lore's e357). Once the newest line asks of the place itself, the
   // words of the active stage's `where` count for what is about its region: a little less than what the line names, and,
   // as all that merely stands around, bringing no neighbours.
@@ -799,6 +805,105 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       }
     }
   }
+  // "What is that castle?" means the one at hand (Lore's B140). A place's `near` words find it only while the two stand
+  // in its land; and a word that this land's places answer to, one of those or a search word of one word, finds no
+  // place of another land. Of all the land's places, those the speaker can't tell of too: "that castle" is still not
+  // the one they know elsewhere. The talk goes before the ground: once a line names a place of another land, "that
+  // castle" may be there. And where the land isn't known for certain, no land's lines lose or gain a word.
+  const std::string ground = [&] {
+    if (met == nullptr || !fs.region || (met->at == "here" ? !fs.beside.empty() : met->at != *fs.region)) {
+      return std::string();
+    }
+    return "region:" + *fs.region;
+  }();
+  const auto in_land = [&](const std::vector<std::string>& subjects) {
+    return !ground.empty() && std::find(subjects.begin(), subjects.end(), ground) != subjects.end();
+  };
+  const auto a_place = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.places."); };
+  // The places by land: `use(topics, near words, whether they are this land's)`, an entry's own words with its text.
+  const auto each_place = [&](const auto& use) {
+    for (const LoreEntry& e : files_.entries) {
+      if (e.category != "places") continue;
+      const bool all_here = "region:" + e.subcategory == ground || in_land(e.subjects);
+      for (const KnPart& p : e.parts) {
+        const bool here_too = all_here || in_land(p.subjects);
+        if (&p == &e.parts.front() || all_here != here_too) use(e.topics, e.at_hand, here_too);
+        use(p.topics, p.at_hand, here_too);
+      }
+    }
+  };
+  std::vector<const Term*> at_hand;
+  if (!ground.empty()) {
+    each_place([&](const std::vector<std::string>& topics, const std::vector<std::string>& near_words, bool here_too) {
+      if (!here_too) return;
+      for (const std::string& t : topics) {
+        if (const Term& term = land_term(t); term.score != 0 && term.words.size() == 1) at_hand.push_back(&term);
+      }
+      for (const std::string& t : near_words) {
+        if (const Term& term = land_term(t); term.score != 0) at_hand.push_back(&term);
+      }
+    });
+  }
+  // Most talk names nothing that stands in the land: then no place's words count otherwise than they did.
+  bool on_ground = !at_hand.empty();
+  if (on_ground) {
+    std::vector<std::string_view> spoken;  // the names said, in the lines this pick reads
+    const auto names_of = [&](const Spoken& line) {
+      for (const std::string& w : line.words) {
+        if (spelling_.is_name(w)) spoken.push_back(w);
+      }
+    };
+    names_of(newest);
+    for (const Spoken& o : older) names_of(o);
+    enum : std::uint8_t { kNobody = 0, kThere = 1, kHere = 2 };
+    std::vector<std::uint8_t> answers(spoken.size(), kNobody);  // whether a place of this land or another has the name
+    std::vector<const Term*> longer;  // phrases of other lands' places that the talk holds
+    each_place([&](const std::vector<std::string>& topics, const std::vector<std::string>&, bool here_too) {
+      for (const std::string& t : topics) {
+        const Term& term = land_term(t);
+        for (std::size_t n = 0; n < spoken.size(); ++n) {
+          const auto is_it = [&](const std::string& w) { return same_word(w, spoken[n]); };
+          if (std::any_of(term.words.begin(), term.words.end(), is_it)) {
+            answers[n] = std::max(answers[n], here_too ? std::uint8_t{kHere} : std::uint8_t{kThere});
+          }
+        }
+        if (term.score != 0 && !here_too && term.words.size() > 1) longer.push_back(&term);
+      }
+    });
+    // A name that places of another land answer to, and none of this one: the talk is of that land.
+    on_ground = std::find(answers.begin(), answers.end(), kThere) == answers.end();
+    // A longer phrase takes its word with it, whether or not the speaker can tell of the place: "the Witchbane Ruins"
+    // are not the ruins at hand. One that is a word of this land too ("the manor") takes nothing.
+    const auto same = [](const Term* a) { return [a](const Term* b) { return same_phrase(a->words, b->words); }; };
+    std::erase_if(longer, [&](const Term* t) { return std::any_of(at_hand.begin(), at_hand.end(), same(t)); });
+    std::erase_if(at_hand, [&](const Term* h) {
+      return std::any_of(longer.begin(), longer.end(), [&](const Term* t) {
+        return t->words.size() > h->words.size() && phrase_in(h->words, t->words);
+      });
+    });
+  }
+  const auto touched = [&](const OpenUnit& u) {
+    if (!on_ground || !a_place(u)) return said(u.topics, none_out);
+    if (!in_land(u.subjects)) {
+      return said(u.topics, [&](const Term& t) {
+        return std::any_of(at_hand.begin(), at_hand.end(), [&](const Term* h) { return phrase_in(t.words, h->words); });
+      });
+    }
+    int s = said(u.topics, none_out);
+    std::vector<const Term*> counted;
+    for (const std::string& t : u.at_hand) {
+      const Term* const term = &land_term(t);
+      if (std::find(at_hand.begin(), at_hand.end(), term) == at_hand.end()) continue;
+      if (std::any_of(counted.begin(), counted.end(), [&](const Term* c) {
+            return phrase_in(c->words, term->words) || phrase_in(term->words, c->words);
+          })) {
+        continue;  // "manor" and "the manor" are one word said
+      }
+      counted.push_back(term);
+      s += term->score;
+    }
+    return s;
+  };
   const auto of_here = [&](const OpenUnit& u) {
     if (!where || std::find(u.subjects.begin(), u.subjects.end(), here) == u.subjects.end()) return 0;
     std::vector<const Term*> counted;
@@ -930,7 +1035,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<std::string_view> beside;   // the entries their `see` names
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
-    Scored s{&u, said(u.topics), meets(u)};
+    Scored s{&u, touched(u), meets(u)};
     if (in_book(u, named) || (of_kin && u.library && u.inside)) s.talk = std::max(s.talk, kPickNewest);
     s.met.around += of_here(u);
     scored.push_back(s);
@@ -1066,7 +1171,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     for (const KnownLine& l : known_lines(subject, fs, view, seen)) {
       if (l.line.empty() || l.known.item == talk.cued) continue;
       if (std::find(talk.offered.begin(), talk.offered.end(), l.known.item) == talk.offered.end()) continue;
-      const int s = said(topics_of(l.known.item));
+      const int s = said(topics_of(l.known.item), none_out);
       if (s <= 0) continue;
       keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);

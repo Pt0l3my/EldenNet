@@ -771,3 +771,107 @@ TEST_CASE("B138: a question that points back finds the search words that pair it
     CHECK(gives(w, r.player, r.reply) == r.meant);
   }
 }
+
+TEST_CASE("B140: a thing that stands in every land is the one at hand") {
+  // Two keeps in lands without shipped places: the Greykeep answers to the bare word everywhere, as the first lands'
+  // places do, the Redkeep and its guard to theirs in their own land alone. There, too, is a mill the speaker can't
+  // tell of.
+  const auto place = [](const std::string& id, const std::string& more, const std::string& says) {
+    return "[[entry]]\nid = \"lore.places." + id + "\"\nwhen = [\"true\"]\nspoiler = 0\nsrc = [\"lore-note:x\"]\n" +
+           "content = \"base\"\ndrafted = \"assisted\"\nreview = \"test\"\n" + more + "text = \"" + says + "\"\n";
+  };
+  const auto world = [&](const std::string& keep, const std::string& at = "here") {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\nnames = [\"redkeep\", \"greykeep\", \"milby\"]\n";
+        if (f.path == "knowledge/npcs/test_stake.toml") {
+          f.text += "\n[[segment]]\nid = \"keeps\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n" +
+                    std::string("link = [\"lore.places.shadow.redkeep\", \"lore.places.shadow_legacy.greykeep\"]\n");
+        }
+        if (f.path != "personas/test_stake.toml") continue;
+        const std::string base = "at = \"limgrave\"\n";
+        const std::size_t from = f.text.find(base);
+        REQUIRE(from != std::string::npos);
+        f.text.replace(from, base.size(), "at = \"" + at + "\"\n");
+      }
+      const std::string all = "audience = [\"all\"]\n";
+      const std::string grey = "topics = [\"greykeep\", \"castle\", \"soldiers\", \"mill on the cliff\"]\n";
+      const std::string guard = "  [[entry.part]]\n  id = \"guard\"\n  topics = [\"red guard\"]\n";
+      const std::string mill = "audience = [\"tie:lore.places.shadow.redkeep\"]\ntopics = [\"milby\", \"old mill\"]\n";
+      files.push_back({"knowledge/lore/places/shadow_legacy.toml",
+                       "schema = 1\n" + place("shadow_legacy.greykeep", all + grey, "A keep of grey stone."),
+                       ContentOrigin::Shipped});
+      files.push_back({"knowledge/lore/places/shadow.toml",
+                       "schema = 1\n" +
+                           place("shadow.redkeep", all + "topics = [\"redkeep\", \"red walls\"]\n" + keep,
+                                 "A keep of red stone.") +
+                           guard + (keep.empty() ? "" : "  near = [\"the soldiers\"]\n") +
+                           "  text = \"Its guard wears red.\"\n" +
+                           place("shadow.milby", mill + (keep.empty() ? "" : "near = [\"mill\"]\n"), "A mill."),
+                       ContentOrigin::Shipped});
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, std::vector<std::string> player, const std::string& region,
+                        std::vector<std::string> beside = {}) {
+    Moment m;
+    m.region = region;
+    m.player = std::move(player);
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      if (!region.empty()) fs.region = region;
+      fs.beside = std::move(beside);
+      const std::size_t speaker = units_subject(w, "test_stake");
+      const std::string all = shape(w.knowledge.knowledge_lines(speaker, fs, w.knowledge.derive(fs), talk));
+      // Whom the talk itself brings (4 in the newest line, 2 before), not what stands around.
+      const auto score = [&](const std::string& id) {
+        const auto at = (" " + all + " ").find(" " + id + "=");
+        return at == std::string::npos ? 0 : std::stoi(all.substr(at + id.size() + 1));
+      };
+      std::string out;
+      if (score("lore.places.shadow_legacy.greykeep") >= 4) out += "grey";
+      if (score("lore.places.shadow.redkeep") >= 4) out += "red";
+      if (score("lore.places.shadow.redkeep#guard") >= 4) out += "guard";
+      return out;
+    });
+  };
+  const std::string words = "near = [\"castle\", \"keep\"]\n";
+  const UnitsWorld w = world(words);
+  const UnitsWorld without = world("");
+  // As it was: the bare word is the Greykeep's in every land, and the Redkeep needs its name.
+  CHECK(asked(without, {"What is that castle?"}, "shadow") == "grey");
+  CHECK(asked(without, {"What is the Redkeep?"}, "shadow") == "redguard");
+  // In its own land the castle is the one at hand, and what stands in another keeps silent on it.
+  CHECK(asked(w, {"What is that castle?"}, "shadow") == "redguard");
+  CHECK(asked(w, {"Who are the soldiers?"}, "shadow") == "guard");
+  // In the Greykeep's land and in a third, all is as it was.
+  CHECK(asked(w, {"What is that castle?"}, "shadow_legacy") == "grey");
+  CHECK(asked(w, {"What is that castle?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Is that a keep?"}, "snowfield").empty());
+  // A soldier in general is nobody's guard: the Greykeep's bare word still finds it.
+  CHECK(asked(w, {"Were you a soldier?"}, "shadow") == "grey");
+  // By name, a place of another land answers wherever the two stand.
+  CHECK(asked(w, {"What is the Greykeep?"}, "shadow") == "grey");
+  CHECK(asked(w, {"What is the castle called Greykeep?"}, "shadow") == "grey");
+  // The talk goes before the ground: they spoke of the Greykeep, so "that castle" is that one.
+  CHECK(asked(w, {"Have you been to the Greykeep?", "Who holds that castle?"}, "shadow") == "grey");
+  CHECK(asked(w, {"Have you been to the Redkeep?", "Who holds that castle?"}, "shadow") == "redguard");
+  // The land isn't known: none read, the nearest site of grace alone, or the speaker's own place is another. As it was.
+  CHECK(asked(w, {"What is that castle?"}, "") == "grey");
+  CHECK(asked(w, {"What is that castle?"}, "shadow", {"limgrave"}) == "grey");
+  CHECK(asked(world(words, "limgrave"), {"What is that castle?"}, "shadow") == "grey");
+  CHECK(asked(world(words, "shadow"), {"What is that castle?"}, "shadow", {"limgrave"}) == "redguard");
+  // A longer phrase of another land's place takes its word with it, and the mill the speaker can't tell of is still
+  // not the one they know elsewhere.
+  CHECK(asked(w, {"Who owns the mill on the cliff?"}, "shadow") == "grey");
+  CHECK(asked(w, {"Is there a mill?"}, "shadow").empty());
+}
+
+TEST_CASE("B140: `near` is a place's alone") {
+  std::string errors;
+  for (const std::string& e : units_errors([](std::vector<ContentFile>& files) {
+         after(files, kBridgeFile, kBridgeId, "near = [\"span\"]\n");
+       })) {
+    errors += e + "\n";
+  }
+  CHECK(errors.find("only a place has words of its own land") != std::string::npos);
+}

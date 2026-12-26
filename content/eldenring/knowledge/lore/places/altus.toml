@@ -10,6 +10,7 @@ audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour",
 when    = ["true"]
 spoiler = 0
 topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "autumn"]
+near    = ["these trees", "those trees", "these leaves", "leaves fall", "woods"]
 see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.plateau"]
 lexicon = ["Altus", "Plateau"]
@@ -21,6 +22,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "ways"
   topics  = ["way up", "precipice", "mine in the cliff"]
+  near    = ["lift", "cliff"]
   lexicon = ["Ruin-Strewn", "Precipice"]
   text    = "Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the cliffs north of Liurnia's lake."
 
@@ -28,6 +30,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "dominula"
   topics  = ["dominula", "windmill village", "dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing"]
+  near    = ["village", "dance"]
   lexicon = ["Dominula"]
   text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
 
@@ -35,6 +38,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "second_church"
   topics  = ["second church", "church of marika"]
+  near    = ["church"]
   lexicon = ["Second", "Church", "Marika"]
   text    = "The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north."
 
@@ -44,6 +48,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "lux"
   topics  = ["lux ruins"]
+  near    = ["ruins"]
   lexicon = ["Lux", "Ruins"]
   text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
 
@@ -51,6 +56,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "wyndham"
   topics  = ["wyndham ruins", "wyndham"]
+  near    = ["ruins"]
   lexicon = ["Wyndham", "Ruins", "Mount", "Gelmir"]
   text    = "The Wyndham Ruins lie at the foot of Mount Gelmir, half sunk in water, and the dead rise there."
 
@@ -58,6 +64,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "stormcaller"
   topics  = ["stormcaller church", "stormcaller", "lightning strikes"]
+  near    = ["church", "lightning"]
   lexicon = ["Stormcaller", "Church"]
   text    = "The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again."
 
@@ -65,6 +72,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "woodfolk"
   topics  = ["woodfolk ruins", "woodfolk"]
+  near    = ["ruins"]
   lexicon = ["Woodfolk", "Ruins"]
   text    = "The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them."
 
@@ -75,6 +83,7 @@ audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:le
 when    = ["true"]
 spoiler = 0
 topics  = ["shaded castle", "castle in the marsh", "poison marsh"]
+near    = ["castle", "marsh", "swamp"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.altus.shaded_castle"]
 lexicon = ["Shaded", "Castle", "Altus", "Plateau"]
@@ -89,3 +98,19 @@ text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a mar
   topics  = ["marais", "headsman", "executioner"]
   lexicon = ["House", "Marais"]
   text    = "The Shaded Castle was long the seat of House Marais, headsmen from father to son."
+
+# B140: the soldiers in gold, whom one meets on every road up here.
+[[entry]]
+id      = "lore.places.altus.guard"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["soldiers in gold", "knights in gold", "gold armour", "capital's soldiers", "capital's knights", "leyndell's soldiers", "leyndell's knights"]
+near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "those knights", "the guards"]
+see     = ["lore.places.altus.plateau", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.altus.guard"]
+lexicon = ["Leyndell", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B140-what-is-that-castle"
+text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour lead them."

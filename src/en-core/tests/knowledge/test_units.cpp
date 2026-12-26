@@ -296,6 +296,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b91 = e.id == "lore.customs.daily.getting_by";
     // B139: how people live, and what they fear on the road.
     const bool b139 = e.id == "lore.customs.roads.perils";
+    // B140: the soldiers in gold on the plateau's roads.
+    const bool b140 = e.id == "lore.places.altus.guard";
     const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
@@ -395,6 +397,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b140 ? "B140-what-is-that-castle"
                         : b139 ? "B139-how-people-live"
                         : b91 ? "B91-getting-by"
                         : b50 ? "B50-the-wider-world"
@@ -520,7 +523,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.soldiery.banished", "lore.peoples.soldiery.militia",
                    "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk",
                    "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
-                   "lore.places.altus.shaded_castle",
+                   "lore.places.altus.shaded_castle", "lore.places.altus.guard",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
                    "lore.places.caelid.cathedral",

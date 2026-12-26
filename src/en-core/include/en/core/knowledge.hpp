@@ -426,6 +426,7 @@ struct OpenUnit {
                                        // place's region, a figure's profile, and its entry's and its part's keys
   std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
   std::vector<Call> names;             // a library unit, or what stands in for some: whom it names, and how
+  std::vector<std::string> at_hand;    // a place's unit: its `near`, search words in its own land alone (B140)
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
