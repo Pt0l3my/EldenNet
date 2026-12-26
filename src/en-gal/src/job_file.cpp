@@ -188,6 +188,11 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   out.bodies = seek.boolean("bodies", false).value_or(false);
   if (out.bodies && out.fields.empty()) errors.add(seek.where("bodies"), "needs fields");
   out.points = seek.boolean("points", false).value_or(false);
+  if (const auto from = seek.integer("points_from", false, 8, 0xFF8)) {
+    if (*from % 8 != 0) errors.add(seek.where("points_from"), "must be a multiple of 8");
+    if (!out.points) errors.add(seek.where("points_from"), "needs points");
+    out.points_from = static_cast<std::uint32_t>(*from);
+  }
   out.talk_words = seek.boolean("talk_words", false).value_or(false);
   seek.done();
 }

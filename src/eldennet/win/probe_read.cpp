@@ -3074,13 +3074,14 @@ class Round {
       }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;
+      if (job_->points_from != 0) o.only_word = job_->points_from;
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
       o.clock_self = s_.sys;
       points_ = new lodestar::PointsSeek(std::move(o));  // lives for the process
       for (std::uint32_t m = 0; m < marks_seen_; ++m) points_->mark();
       body_->set_points(points_);
     }
-    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_),
+    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 

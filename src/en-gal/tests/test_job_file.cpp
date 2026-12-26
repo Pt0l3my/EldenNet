@@ -144,6 +144,13 @@ TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that m
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
   CHECK(refusal(alone).find("seek.points: needs a [[watch]]") != std::string::npos);
+  // The one pointer a search may begin with, and none where the file names none.
+  std::string from(std::ranges::find(kAllJobs, std::string_view("p64-head-v2"), &JobText::name)->text);
+  CHECK(read_job(from, kBothWords)->points_from == 0);
+  from.replace(from.find("points = true\n"), 14, "points = true\npoints_from = 0x3B0\n");
+  const auto job = read_job(from, kBothWords);
+  REQUIRE(job);
+  CHECK(job->points_from == 0x3B0);
 }
 
 TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
@@ -352,6 +359,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
+      {"[[watch]]", "[seek]\npoints_from = 0x3B0\n[[watch]]", "seek.points_from: needs points"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x3B4\n[[watch]]", "seek.points_from: must be a multiple of 8"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},

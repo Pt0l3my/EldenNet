@@ -300,6 +300,50 @@ TEST_CASE("the points of a body: a turn as rows and as columns, and the numbers 
   }
 }
 
+TEST_CASE("the points of a body: a search told where to begin enters that one pointer of the body, and goes less deep") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  // A second way to the rig, a rig beside it, and a mark on the known road that is a step too deep.
+  g.w.mem.put<std::uint64_t>(g.w.player + 0x48, mine.rig);
+  const std::uint64_t beside = g.w.mem.alloc(0x80);
+  g.w.mem.put<std::uint64_t>(g.w.player + 0x50, beside);
+  std::uint64_t last = mine.rig;
+  const auto mark = [&](std::uint64_t object) {
+    g.w.mem.put<float>(object + 0x20, mine.feet[0]);
+    g.w.mem.put<float>(object + 0x24, mine.feet[1] + 1.2f);
+    g.w.mem.put<float>(object + 0x28, mine.feet[2]);
+  };
+  mark(beside);
+  std::array<std::uint64_t, 4> chain{};  // two to five steps from the body
+  for (std::uint64_t& at : chain) {
+    at = g.w.mem.alloc(0x80);
+    g.w.mem.put<std::uint64_t>(last + (last == mine.rig ? 0x48 : 0x8), at);
+    mark(last = at);
+  }
+  const auto steps = [&](std::uint32_t only) {
+    g.o.only_word = only;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    const File::Subject& s = file.subjects[0];
+    CHECK(s.whole == 1);
+    CHECK(File::at(s, Seek::kWorld, Rig::kMarkAt, {Rig::kAt, Rig::kMark}) != nullptr);
+    std::array<bool, 3> told{};
+    std::vector<std::uint32_t> path{Rig::kAt, 0x48, 0x8, 0x8};
+    told[0] = File::at(s, Seek::kWorld, 0x20, path) != nullptr;
+    path.push_back(0x8);
+    told[1] = File::at(s, Seek::kWorld, 0x20, path) != nullptr;
+    told[2] = File::at(s, Seek::kWorld, 0x20, {0x50}) != nullptr;
+    for (const auto& [node, ways] : s.ways) {
+      for (const auto& [parent, word] : ways) CHECK((only == Seek::kNotRead || parent != 0 || word * 8 == only));
+    }
+    return told;
+  };
+  CHECK(steps(Seek::kNotRead) == std::array{true, true, true});
+  CHECK(steps(Rig::kAt) == std::array{true, false, false});
+}
+
 TEST_CASE("the points of a body: the nearest are walked too, by the same way, and nobody's object is another's") {
   Game g;
   const Rig mine(g.w, g.w.player, g.feet(g.w.player));
