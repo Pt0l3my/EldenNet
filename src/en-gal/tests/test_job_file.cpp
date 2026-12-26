@@ -426,7 +426,9 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
     std::vector<Trial> out;
     for (const JobText& job : kAllJobs) {
       if (job.name != name) continue;
-      for (const Step& s : read_job(job.text, kBothWords)->steps) {
+      const auto read = read_job(job.text, kBothWords);
+      REQUIRE(read);
+      for (const Step& s : read->steps) {
         if (s.trial != Trial::None) out.push_back(s.trial);
       }
     }
