@@ -14,7 +14,8 @@ it. What do people say then?
 | Ranni, in the doll | the Mountaintops | "What is that bridge over there?", "Who are those soldiers over there?" |
 | Roderika | Stormhill | "What is this place?", "Who lives in these parts?" |
 
-Six replies to each: 60 a model on things that no line tells of, and 12 of Roderika's. There is no control: the rule can't be switched off by content.
+Six replies to each: 60 a model on things that no line tells of, and 12 of Roderika's. There is no control: the rule
+can't be switched off by content.
 
 ## How it is read
 
