@@ -1416,6 +1416,8 @@ What only the owner's look can tell: whether the cut-out is right, whether the f
 
 **Not in it:** the armour of named people (§19.9).
 
+**By name (2026-12-26, `test/models-people`).** The page has a table of EldenNet's own people who have a model of their own, each with a Show button, and it says whose model is shown. Nothing new is read for it: a person's number is reckoned from the verified rows of our own identity files (y1.169: a row below 100 million, without its last four digits). The names are those of Characters › Named NPCs, the first meeting's, whatever a later stage calls the person: so Renna. It is no list of the game's: whoever isn't EldenNet's is still found by number alone. It takes no command more, as a row's button uses the command that a piece's does.
+
 ### 19.9 People in what they wear: what it would take (a design, not decided)
 
 Of 43 of EldenNet's people whose bodies the placement files name, 17 have a model of their own (y1.169), and the page shows them as they are. The other 26 share one human body, number 0. What makes them themselves LIKELY lies in four other models (head, chest, arms, legs), and in a face and hair that the game shapes from numbers. The first four are models like any other, in binders of their own, so the drawing is there already. What is missing is who wears what, and that stands in the game's data tables.
