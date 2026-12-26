@@ -1,0 +1,44 @@
+# The library: peoples / omens (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
+# from the research note docs/authoring/lore/peoples/omens.md and never from the game's text. Reviewed by Lore, as
+# the owner delegated (O194). Since B46 what is past, or simply so, waits on nothing: its audience says who knows
+# it.
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.omens.horned"
+audience = ["kind:learned~rumour", "home:leyndell", "heard"]   # B134
+subjects = ["region:leyndell"]
+when    = ["true"]
+spoiler = 0
+topics  = ["omen", "horned child", "born with horns", "people with horns", "people with the horns", "folk with horns", "have horns"]
+see     = ["lore.powers.golden_order.order"]
+src     = ["lore-note:peoples.omens.horned"]
+content = "base"
+drafted = "assisted"
+review  = "B9-peoples-apart"
+text    = "Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it."
+
+  [[entry.part]]
+  id      = "hunters"
+  audience = ["kind:learned~rumour", "home:leyndell"]
+  topics  = ["omen hunter", "omenkiller", "masked hunter", "cleaver", "horned mask", "grinning mask"]
+  text    = "Hunters in grim masks make a trade of killing omens."
+
+  # B19: what was done with omens born to the royal house; told as past. Level 2: who they were is level 3 and is not
+  # here. It waits for the fall of the capital's king, by the flag: read beside the line on a king no one sees it
+  # would let that reveal be guessed, and after his fall the game has shown it. Old lore, not news, so no reach.
+  [[entry.part]]
+  id      = "royal"
+  audience = ["kind:learned~rumour"]
+  when    = ["flag('boss.morgott')"]
+  spoiler = 2
+  topics  = ["royal omens", "omens of the royal house", "shut away below"]
+  lexicon = ["Leyndell"]
+  text    = "Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight."
+
+  # B24: the first of the hunters.
+  [[entry.part]]
+  id      = "first_hunter"
+  audience = ["kind:learned~rumour", "home:leyndell"]
+  topics  = ["first omen hunter", "first omenkiller", "perfumer who hunted omens"]
+  text    = "The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver."
