@@ -2703,6 +2703,8 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - D plays one of two animations by the angle to the player, below 120 or not; Alexander, Fia and Seluvis have such a bound too (110, 90, 15). It LIKELY counts from 0 to 180 without a side.
 - **The heights of fifteen bodies** (`en-0115`) agree with the running game's for fourteen. For people of the common body the row's height isn't the body's: it says more than two metres, and the body has 1.5 (Lodestar's finding, in Engine from c23ce388).
 
+**Later (2026-12-26, Lodestar 49, seen in play):** the step without an animation turned none of the three it was tried on. Miriel, Rennala and Boc were taken through the talks that give it, the player right behind them or at their side, and their heading never changed. The order itself can't be seen, only that the talks went that way. So the step isn't to be called a turn of the body where it names no animation (17 of its 28 places); in the other 11 it names one, which speaks for a turn that needs an animation with it, and proves nothing.
+
 ### y1.156 A search that changes one answer at a time can't find two that lead on only together
 
 `2026-12-26` · FACT for the counts (`en-0114`); LIKELY for the cause; METHOD · `#devkit` `#dialogue` · refs: O256, O267, y1.126, y1.145; 0013 §20.9; DataPiler S137
@@ -2880,9 +2882,24 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - That file had been found on 2026-12-24, two days before the count, and the invented game had no such file, so no test could fail. Engine has mended the reader and given the invented game one.
 - **Where a count and the thing that is to be built on it find their files by two different ways, the count says nothing about the second.** Either the two share the list, or the invented game holds each kind of file that the real one was found to have.
 
+**Later (2026-12-26, K1033.4):** Engine's mend 368528f0 read, and it is sound: 14,799 more numbers, after all of the maps', so nothing that lies with a map is found later than before. Does it open that file for somebody who shouldn't have it, now that the game's next lines (O267) are told from a person's script? No: the
+reader takes the number of the talk from where the person's body is placed, and of the 543 placed bodies whose row has a name none has a talk number below 100,000,000 (`en-0050`). The five rows that have such a number are fixtures (y1.33, `en-0054`), and no profile is bound to them. The other way round it means that what Melina says at a grace isn't told
+ahead: the one body of hers that is placed has no talk number (11000730), and the graces' talk is a fixture's, for whom EldenNet doesn't speak. The bodies that `voice_rows` names for eight great foes are those of y1.107.
+
 ### y1.173 96 speakers and 9,405 recordings: the log counts what two of ours share twice
 
 `2026-12-26` · FACT for the counts and for the 96, LIKELY for the split · `#devkit` `#voices` · refs: K1030; `en-0111`, `en-0116`, `en-0117`; 0013 §21.10
 
 - `samples_found speakers=100 recordings=9405` and `recordings what=who people=96` are the same people: four keys are shared by two of ours each (Seluvis and Pidia, Irina and Hyetta, Yura and Shabriri, D and Devin), and the first line adds up what each of ours has. `unsure=8` is those eight.
 - Their lines are some 630, so LIKELY some 8,770 recordings are different ones: 7,126 of the game itself and some 1,650 of the expansion, where 1,590 had been expected and 1,651 can be read at most.
+
+### y1.174 What puts another folder right at its next start was never asked to put its own right
+
+`2026-12-26` · FACT (tried on invented files, and in the packed program under Wine) · `#launcher` `#updates` `#method` · refs: S15.3.e, proposal 0021 §4, §5; QY220; `test/update-mends`; `src/en-launcher/src/{eldennet_install,release_folder,update}.cpp`
+
+- An independent read of the launcher's updates on wip/b29. The zip's reader held: nothing found that writes outside the folder it unpacks into, or that takes a file its list doesn't name.
+- **An exchange that is cut short was finished or taken back for a copy of the game alone.** `install_eldennet` leaves "its own folder" at its first line, before it looks for what a stop left behind. An update exchanges just that folder. After a stop between its two renames there was no folder `EldenNet` beside `EldenNet.exe`, no copy could be served, and the Updates page refused as well.
+- **A download with the new folder and the old program was put into copies half way:** the folder was exchanged first, and only then was the program found to be another than the list names. A player gets such a download by unpacking a zip over the old folder while EldenNet's window is open, for Windows can't overwrite a program that runs.
+- The words after an update passed over a GraceUI that had to stay, and a file that nobody had held against GitHub's list was called newer without a word on whose it is.
+- **A test of "the next start puts it right" has to begin at the program's start, not at the function that does it.** The one there called the function for a copy of the game, and passed.
+- **Whose folder it is decides what may be replaced (K1033).** A copy of the game may hold a GraceUI that another mod needs, so an older or a newer kind stays there. In the launcher's own folder nobody else uses it, so the one that came with the update goes in over whatever lies there, a link apart.

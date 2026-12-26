@@ -1673,6 +1673,7 @@ for the steps that come right after one of up to three named kinds of question. 
 *Answered (2026-12-26, `en-0114`).* The numbers are the scripts' and not yet play's:
 
 - **The turn itself** (towards the player) comes right after the answers' list has given its 1, and with a line, for Boc and the bairn. Then the script waits until the turn is done (107 is 1) and a step has passed (102 above 1), and only then plays its animation. So "turn, wait for its end, then play" is the game's own order.
+  **Later (2026-12-26, Lodestar 49):** seen in play, the step without an animation turned neither Miriel nor Rennala nor Boc, so what it does there isn't known (y1.155).
 - **An angle to the player decides an animation** for four of ours, in degrees LIKELY from 0 to 180 without a side: D below 120 one, else another; Alexander below 110; Fia below 90, with two of her flags; Seluvis below 15, and farther than 1 m.
 - **The rest hang on something else:** Miriel's on a counter, Rennala's on the list's 2 (and not 1), Ranni's look on a flag.
 
