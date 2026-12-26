@@ -109,8 +109,8 @@ class Director {
 
   Director(Hands& hands, Rows& rows, std::span<const Span> spans);
   // The number a voice is led to: its own with the last three digits at 999, or nine nines. Never the row's own.
-  [[nodiscard]] static constexpr std::uint32_t soundless(std::uint32_t voice, bool far) noexcept {
-    const std::uint32_t to = far ? 999'999'999 : voice - voice % 1000 + 999;
+  [[nodiscard]] static constexpr std::uint32_t soundless(std::uint32_t voice, bool afar) noexcept {
+    const std::uint32_t to = afar ? 999'999'999 : voice - voice % 1000 + 999;
     return to != voice ? to : to - 1;
   }
   // One look of the reader's.
