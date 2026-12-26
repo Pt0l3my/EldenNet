@@ -76,6 +76,9 @@ title = "Stand still"
   - `bar`: a foe's bar came up.
   - `struck` (since package 57): someone near lost health and lived on.
   - `fewer` (since package 57): the list of `[seek.items]` holds fewer of one of its goods than before, or none.
+  - `points:player` and `points:talker` (since package 64 V2; they need `points = true`): the walk of the player's body,
+    or of somebody near who can speak, has ended, and its points were followed in this step's span. While a walk may
+    still end in the step's time, the panel says nothing of it rather than "Not gathered".
 
 `expect` is the part that helps the data and not only the pace: a step that gathered nothing says so on the panel at
 once, so it can be done again in the same sitting. A "not gathered" never stops the job and never takes a mark away:
@@ -138,7 +141,9 @@ end the steps that were not gathered by number, with a second run of the job, wh
   steps and offsets, millimetres from the feet, the body's place, turn and animation number, its kind and entity
   number. No byte of an object stands in it as it is, so no text can; the save data's object, the character's sheet and
   other characters' objects are not entered. The report has counts alone (`body_points`). A walk of the player's body
-  takes about half a minute, of another's half of that: give a step's wait the time for it, and do the poses after it.
+  ends after 25 seconds at the latest, of another's after 15, with what it has by then, the nearest objects first; those
+  who can speak come before beasts. Give a step's wait the time for it, and do the poses after it. (Package 64's walks
+  had no such end, and none ended: round 54.)
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
