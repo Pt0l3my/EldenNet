@@ -367,8 +367,10 @@ std::string eldennet_install_text(const HomeInstall& r) {
       return "The folder EldenNet in this copy of the game is a link to somewhere else, so nothing was changed there.";
     case HomeStep::Failed:
       if (r.failed_at == std::string_view("in_use")) {
-        return "EldenNet still runs in this copy of the game, so nothing was changed there. If that copy was played just "
-               "now, wait a moment, then try again.";
+        // Two causes that look alike from here, so both are named; the first is the common one.
+        return "Windows doesn't let EldenNet.exe in this copy of the game be replaced, so nothing was changed there. "
+               "If that copy was played just now, wait a moment, then try again. If not, the file or its folder may be "
+               "write-protected.";
       }
       if (r.failed_at == std::string_view("program")) {
         return "EldenNet's folder in this copy of the game is the new one, but the EldenNet.exe beside it could not be "
@@ -450,7 +452,8 @@ std::string eldennet_remove_text(HomeLeave s) {
     case HomeLeave::Kept:
       return "In this copy's Game folder there is an \"EldenNet\" that isn't this program's, so nothing was changed.";
     case HomeLeave::InUse:
-      return "Windows still uses EldenNet in this copy of the game. Close the game, wait a moment, then try again.";
+      return "Windows doesn't let go of EldenNet in this copy of the game. Close the game, wait a moment, then try "
+             "again. If it stays so, EldenNet.exe or its folder may be write-protected.";
   }
   return {};
 }

@@ -301,8 +301,8 @@ std::string text(const Done& d) {
            "a new folder.";
   }
   if (const std::string_view at = d.eldennet.failed_at; at == "program" || at == "in_use") {
-    return "EldenNet.exe could not be replaced, because it is still running. Close the game and every EldenNet window, "
-           "then try the update again.";
+    return "EldenNet.exe could not be replaced: it is still running, or the file or its folder is write-protected. Close "
+           "the game and every EldenNet window, then try the update again.";
   }
   return "The new version could not be put in place, and the one you had is unchanged. Close the game and every EldenNet "
          "window, then try again.";

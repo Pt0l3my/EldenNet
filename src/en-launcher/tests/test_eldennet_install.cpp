@@ -223,6 +223,8 @@ TEST_CASE("no copy is left with a folder and a program of two versions") {
   CHECK(r.step == HomeStep::Failed);
   CHECK(std::string(r.failed_at) == "in_use");
   CHECK(eldennet_install_text(r).find("nothing was changed") != std::string::npos);
+  CHECK(eldennet_install_text(r).find("write-protected") != std::string::npos);  // the other cause: no program runs
+  CHECK(eldennet_install_text(r).size() <= 240);                                 // the window's two lines
   CHECK(read_file(runs.home / "eldennet.dll") == "0.1.0-prealpha.12 dll");
 
   Pc bare;  // a build's own folder has no list to differ from
@@ -274,6 +276,7 @@ TEST_CASE("taken out of a copy again: its own files alone, and nothing where it 
   for (const HomeLeave s : {HomeLeave::Gone, HomeLeave::YoursLeft, HomeLeave::NotThere, HomeLeave::Own, HomeLeave::Kept,
                             HomeLeave::InUse}) {
     CHECK_FALSE(eldennet_remove_text(s).empty());
+    CHECK(eldennet_remove_text(s).size() <= 240);  // the window's two lines
   }
 }
 

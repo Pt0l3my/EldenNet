@@ -60,8 +60,8 @@ struct HomeInstall {
   std::string from;            // the version replaced or kept, where it was told
   std::string to;              // the carried one's
   std::string aside;           // files that were not EldenNet's are left in this folder, beside it
-  // With Failed: "in_use" (its EldenNet.exe runs: nothing was touched), "copy", "check", "rename", "program" (the folder
-  // is the new one, EldenNet.exe the old). Never a path.
+  // With Failed: "in_use" (its EldenNet.exe runs, or can't be written for another reason: nothing was touched), "copy",
+  // "check", "rename", "program" (the folder is the new one, EldenNet.exe the old). Never a path.
   const char* failed_at = "";
 };
 
