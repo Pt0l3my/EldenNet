@@ -29143,8 +29143,8 @@ still names the person or the place.
 - (METHOD) V86 tries the place first with the name made stronger.
 - Later (2026-12-26, V86): the name made stronger did not help. "The mine in the west … is the X" brought the names back
   with the larger model (47 of 50) and not with the smaller (36), which then took the mine pointed at for the other one
-  in 5 of 10 replies. The name told twice gave 46 and 36. The place first, as in V85, is what ships: nothing is mixed up,
-  and the way to both is told in 29 and 40 of 50 replies, where it was 0 and 19.
+  in 5 of 10 replies. The name told twice gave 46 and 36. The place first, as in V85, is what ships: nothing is mixed
+  up, and the way to both is told in 29 and 40 of 50 replies, where it was 0 and 19.
 
 ### 2055. One look at the game in seventy misses somebody who stands there
 
