@@ -34,6 +34,8 @@
 //   ring = ["..."]                         # the speaker's own last lines, at most 6
 //   may_name = true                        # the line may call the foe "Tarnished", as one in four may; never a call,
 //                                          #   nor a line against another foe
+//   struck_first = "now"                   # the Tarnished struck them, who had no quarrel with them, a moment ago
+//                                          #   (now) or earlier in this fight (earlier); never against another foe
 //
 // A moment the job would never fill for that speaker, or never against that opponent, is refused: pool_keys and
 // calm_keys say which there are. A mutter's keys (`idle`), which name a place and an hour, are not asked for here.
@@ -70,6 +72,7 @@ struct PoolAsk {
   std::vector<core::FightShape> shapes;
   core::LiveMoment moment;
   bool may_name = false;
+  core::StruckFirst::When struck_first = core::StruckFirst::When::No;
   std::size_t source_line = 0;
 };
 

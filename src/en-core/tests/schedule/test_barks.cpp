@@ -1098,6 +1098,31 @@ TEST_CASE("barks: a fighter's line as the fight goes (O262): one call for one mo
   CHECK(f.prompt(proto::Role::User).find("My arm is numb with it!") != std::string::npos);
 }
 
+TEST_CASE("barks: a fighter's call says that the Tarnished struck first where it was seen, and against them alone") {
+  const auto told = [](bool calm_before, bool other) {
+    Skirmish f;
+    for (ContentFile& p : f.prompts) {
+      if (p.path == "prompts/pool/02_task.j2") p.text += "\nStruck first: <{{ struck_first }}>";
+    }
+    f.live.prompts = f.prompts;
+    f.who(Camp::A).hostile = !calm_before;
+    f.who(Camp::A).hp = 1.0f;
+    f.run_to(3000);
+    f.who(Camp::A).hostile = true;
+    f.who(Camp::A).hp = 0.6f;
+    f.now += 100;
+    const augur::ActorRef by = other ? card_ref(0x777, 0) : augur::ActorRef::player();
+    f.step({f.event(augur::Struck{by, f.who(Camp::A).ref, true, false, 1, 0.4f, 0})});
+    if (f.asked.size() != 1) return std::string("no call");
+    const std::string task = f.prompt(proto::Role::User);
+    const std::size_t at = task.find("Struck first: ");
+    return at == std::string::npos ? std::string("no word") : task.substr(at, task.find('>', at) + 1 - at);
+  };
+  CHECK(told(true, false) == "Struck first: <now>");
+  CHECK(told(false, false) == "Struck first: <>");
+  CHECK(told(true, true) == "Struck first: <>");
+}
+
 TEST_CASE("barks: no line in a second and a half, a failure or a refused line: one of the fighter's written lines") {
   const auto ends = [](auto how) {
     Skirmish f;
