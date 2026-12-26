@@ -3968,6 +3968,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the package after 0.1.0-play.5 on. To watch in the owner's play: how often, and whether ever over the game's own.
     Later (2026-12-26, WHY§1988): in the owner's evening most greetings were asked for and never heard, for they were
     said only within 8 metres. One distance now, 25 metres by default, for noticing, speaking up and being heard.
+    Later the same day (WHY§1997): the 5 s for the game's own line are waited for from 10 metres on, not from 25, so that
+    somebody greets the player who runs up to them, too.
 - r The chat box opens with nobody at hand, and the line finds its listener when it is sent [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
@@ -4074,6 +4076,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, WHY§1986): the steps are drawn in the game's own picture, by EldenNet on GraceUI's topmost layer:
     a list beside the game, a strip at the menu's foot while the menu is open; and Pause answers there too. Tried on the
     stand-in game; for prealpha.14.
+    Later the same day (engine e6ff952a, WHY§1998): 0.1.0-prealpha.14, with GraceUI 0.2.180, is with the owner.
 
 ### S13.3 GraceUI 0.4
 
@@ -5507,6 +5510,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     first real answer from GitHub, once a version is published there.
     Later the same day: the fuzz target is in (`fuzz/launcher_zip`), and a fifth case repairs a folder with a damaged
     file and a missing one from the zip of the version it holds.
+    Later the same day (WHY§1998): an update cut short is put right by the next start, and two versions never stand side
+    by side in one folder; two cases more. With the owner in prealpha.14. Left: their word on looking by itself.
 
 ## S16 v1.0 [planned]
 

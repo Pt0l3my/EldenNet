@@ -2003,6 +2003,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1994 | 2026-12-26 | Search words hold a creature's name, and a player who has just met it doesn't know the name | METHOD | `#library` `#talk` |
 | 1995 | 2026-12-26 | Count the wrong finds, not only the right ones | METHOD | `#library` `#talk` |
 | 1996 | 2026-12-26 | Draw a test's turns from those that a change touches | METHOD | `#method` |
+| 1997 | 2026-12-26 | A wait that was timed near by says nothing of the ground farther off | FACT, DECIDED | `#dialogue` `#pacing` |
+| 1998 | 2026-12-26 | 0.1.0-prealpha.14: heard from where they speak | FACT | `#release` |
 
 ## Entries
 
@@ -28253,3 +28255,42 @@ WHY§1491
 - Fifty questions drawn from the whole set would have compared a prompt with itself in 39 cases. Drawn by lot from the
   turns whose prompt the change alters, all of them tell something, the bad ones too, and nobody has chosen among
   them.
+
+### 1997. A wait that was timed near by says nothing of the ground farther off
+
+`2026-12-26` · FACT, DECIDED · `#dialogue` `#pacing` · refs: WHY§1745, WHY§1988, NPC§5.8
+
+- (FACT, Quarry's reading of the change to 25 m) A line of ours waits 5 s for one of the game's own. The wait was timed
+  for somebody who begins 2 s after the player has come within 8 m, but it began wherever a visit begins, and that had
+  just moved from 8 to 25 m. At a run the 5 s were over beside the person: nobody was greeted from afar who didn't see
+  the player stop, and ours began in the last seconds before the game's own line and was taken down at once.
+- (DECIDED) Farther off than 10 m nothing is waited for but the end of what the game is saying, and 5 s more. The wait
+  begins at 10 m and again at 8. From 1 to 12 m/s at least 2 s then lie between the last moment ours can begin and the
+  game's line. The price: from somebody who has a greeting of the game's own, ours comes first and the game's second.
+- (METHOD) A distance that moves takes along every rule that began at it. Look for the rules that name the old distance
+  in no line of code, because they began "when the visit begins".
+- (METHOD) The stand-in game now lets somebody be run up to (`--comes-near`). The case that stood the person at 18 m
+  from the start showed no greeting at all, for nobody had come near.
+
+### 1998. 0.1.0-prealpha.14: heard from where they speak
+
+`2026-12-26` · FACT · `#release` · refs: WHY§1986, WHY§1987, WHY§1988, WHY§1989, WHY§1990, WHY§1991, WHY§1997, O274, O275
+
+- (FACT) Engine e6ff952a, GraceUI 0.2.180. New since prealpha.13: the steps in the game's own picture, the launcher's
+  Updates page, 25 m of hearing and greeting, the voices of the guide and eight great foes, the answer that was lost
+  while the game shouts, bold words as a switch, the dashboard's program that ends with the launcher and the game, the
+  icon.
+- (FACT) It was packed four times on the day. The second took in Quarry's mends of an update cut short: the launcher
+  alone was built again, the engine's file stayed the same to the last byte, and its cases stood. The third took the
+  greeting at a run, and that changed the engine's file alone, so the launcher's cases stood and those where somebody
+  speaks or hears were run again. The fourth took GraceUI's folder anew: the tool that reproduces its releases built the
+  browser's view before the view's nine fonts were cut, so prealpha.13's browser pages were drawn in the browser's
+  substitutes, and this one's would have been. Grace found it. A file that is the same byte for byte needs no second
+  run.
+- (METHOD) Nobody missed the fonts here, for every check of ours asked whether the files named in the list are there and
+  whole, and the list was made by the same tool that had left them out. A list made by what it checks finds nothing
+  missing; ours now asks for the nine by themselves.
+- (FACT) A changed distance changes every case that counts who hears: two of the chat box's cases failed because
+  somebody at 19 to 24 m now hears too, and the case was wrong, not the engine.
+- (FACT) Not shown yet: anything on Windows itself, the page's first answer from GitHub, and a greeting from afar by
+  somebody whom the game itself speaks for.

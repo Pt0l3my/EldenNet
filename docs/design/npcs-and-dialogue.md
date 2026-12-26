@@ -2045,7 +2045,7 @@ closed or the reply is out, both are the game's again, and no press stops a repl
 | Opening chat | Needs `hud == Default`, ≥ 3 s free of `PopupMenu` and the talk camera, and ≥ 3 s since this persona's `PersonaApproached` (time for a menu-less greeting to play) | Needs no native talk ≤ 8 m |
 | Native talk starts with our partner | `hud == PopupMenu` or the talk camera while the partner is ≤ 3 m → end, `native_talk` | `NativeTalkStarted{persona == partner}` → end. A line of theirs that nobody asked for (no pop-up, no talk camera, no menu, and our box open) → **hold** (WHY§1768) |
 | Native talk starts with someone else ≤ 20 m | Treated as "with our partner" if the partner is ≤ 3 m, else **hold** | **Hold** |
-| Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → after 5 s of quiet, or after the game's own line, or, where it calls again and again, after 25 s of its silence; WHY§1721, WHY§1745); ours fades if native talk starts |
+| Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → after 5 s of quiet, or after the game's own line, or, where it calls again and again, after 25 s of its silence; the 5 s begin as the Tarnished comes within 10 m, and again within 8 m, and farther off only what the game is saying is waited for; WHY§1721, WHY§1745, WHY§1997); ours fades if native talk starts |
 | Generic lines | Suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC | Suppressed if native talk or a scripted line ≤ 20 m, or an NPC of an unverified kind ≤ 20 m, those at peace who are named or merchants left out (DESIGN §9.4) |
 
 **Hold and resume:** unshown pages are held and the page timer pauses. They resume 1.5 s after `NativeTalkEnded`, or are dropped after 10 s of holding. Dropped text is never committed. Our lower third sits above the native subtitle band (§10.1). Resting in the grace menu reads as `PopupMenu`, so before S3, chat while seated at a grace is blocked (§14 item 1).
@@ -2502,8 +2502,8 @@ which code built (§9.2); never by the model that writes the line. Motive lines 
 
 | Motive | `motive_line` |
 |---|---|
-| `greet_player` | "The Tarnished has just come near." |
-| `stage_talk` | "The Tarnished is near, and there is a matter you would speak of with them: {{ beckon }}." |
+| `greet_player` | "The Tarnished has just come near."; from beyond 8 m "The Tarnished has just come into view, some way off." |
+| `stage_talk` | "The Tarnished is near, and there is a matter you would speak of with them: {{ beckon }}."; from beyond 8 m "The Tarnished is in view, some way off, and …" |
 | `greet_npc` | "{{ other }} is near you." |
 | `answer` | "{{ speaker }} has just said something you heard." |
 | `saw_kill`, `saw_victory` | "Something has just happened near you, and you may remark on it." (since 2026-12-23, Lore's T2; "before your eyes" before it) |
