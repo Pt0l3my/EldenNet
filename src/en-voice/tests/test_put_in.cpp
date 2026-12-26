@@ -14,12 +14,19 @@ using File = PutIn::File;
 
 }  // namespace
 
-TEST_CASE("put in: a sound file by its ending, and none of EldenNet's own numbers") {
-  for (const wchar_t* good : {L"a line.wav", L"A LINE.WAV", L"x.mp3", L"x.xwm", L"x.Fuz", L"12.mp3", L"1a.wav"}) {
-    CHECK(PutIn::theirs(good));
+TEST_CASE("put in: a sound file by its ending, and the number of one that is called as EldenNet's own are") {
+  for (const wchar_t* good : {L"a line.wav", L"A LINE.WAV", L"x.mp3", L"x.xwm", L"x.Fuz", L"12.mp3", L"1.wav"}) {
+    CHECK(PutIn::sound(good));
   }
-  for (const wchar_t* bad : {L"1.wav", L"12.WAV", L".wav", L"", L"wav", L"x.txt", L"x.wav.part", L"x.lip", L"files.json"}) {
-    CHECK_FALSE(PutIn::theirs(bad));
+  for (const wchar_t* bad : {L".wav", L"", L"wav", L"x.txt", L"x.wav.part", L"1.wav.part", L"x.lip", L"files.json"}) {
+    CHECK_FALSE(PutIn::sound(bad));
+    CHECK(PutIn::number(bad) == 0);
+  }
+  CHECK(PutIn::number(L"1.wav") == 1);
+  CHECK(PutIn::number(L"12.WAV") == 12);  // the same file to Windows
+  CHECK(PutIn::number(L"4294967295.wav") == 4294967295u);
+  for (const wchar_t* none : {L"4294967296.wav", L"99999999999.wav", L"0.wav", L"01.wav", L"1a.wav", L"1.mp3", L"1 .wav"}) {
+    CHECK(PutIn::number(none) == 0);
   }
 }
 
@@ -46,6 +53,13 @@ TEST_CASE("put in: one at a time, once it has stopped growing, and never the sam
   CHECK(p.seen("keeper", {{L"b.wav", 10, 1}, {L"a.mp3", 9, 2}}) == std::optional(File{L"a.mp3", 9, 2}));
   p.tried("keeper", {L"a.mp3", 9, 2});
   CHECK_FALSE(p.seen("keeper", {{L"b.wav", 10, 1}, {L"a.mp3", 9, 2}}));
+  // One that can't be opened yet keeps none of the others back, and comes round again.
+  REQUIRE(p.look("miller", 50));
+  CHECK_FALSE(p.seen("miller", {{L"a.wav", 5, 1}, {L"c.wav", 5, 1}, {L"d.wav", 5, 1}}));
+  for (const wchar_t* next : {L"a.wav", L"c.wav", L"d.wav", L"a.wav"}) {
+    CHECK(p.seen("miller", {{L"a.wav", 5, 1}, {L"c.wav", 5, 1}, {L"d.wav", 5, 1}}) == std::optional(File{next, 5, 1}));
+  }
+  REQUIRE(p.look("keeper", 60));
   // Another file by the same name is another file.
   CHECK_FALSE(p.seen("keeper", {{L"b.wav", 12, 7}}));
   CHECK(p.seen("keeper", {{L"b.wav", 12, 7}}) == std::optional(File{L"b.wav", 12, 7}));

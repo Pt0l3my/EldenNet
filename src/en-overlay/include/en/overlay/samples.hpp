@@ -61,6 +61,7 @@ struct SampleFacts {
     std::string other = {};  // with Choice::Other: whose voice
     std::uint32_t files = 0;
     bool unsure = false;    // some of the recordings may be another's
+    bool unread = false;    // the player's file in use couldn't be read
   };
   struct Line {
     std::uint32_t voice = 0, which = 0;
@@ -82,6 +83,7 @@ struct SampleFacts {
     std::uint32_t part = 0, parts = 1;         // which one of how many,
     std::string words;                         // and what it says, where the player wrote it
     bool in_use = false;
+    bool unread = false;                       // it is there and couldn't be read; Use tries once more
   };
   std::vector<File> files;  // of `open`
   std::string from_folder;  // of `open`: what came of the last file put into their folder, in words; empty for none

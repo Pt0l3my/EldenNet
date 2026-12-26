@@ -74,7 +74,8 @@ void ended(PutRun& r, const ov::FileEnded& how) {
     r.in.tried(t.person, *t.read);
   }
   log(Line("own_voice_put_in").flag("taken", how.end == End::InUse).flag("again", now_not));
-  if (how.end == End::InUse) r.next = PutWork{std::move(t.person), std::nullopt, std::move(t.read)};
+  // One that couldn't be written yet is theirs all the same: taken once more, it would be there twice.
+  if (how.end == End::InUse || how.end == End::NotKept) r.next = PutWork{std::move(t.person), std::nullopt, std::move(t.read)};
 }
 
 std::vector<ev::PutIn::File> there(const std::wstring& folder) {
@@ -84,11 +85,28 @@ std::vector<ev::PutIn::File> there(const std::wstring& folder) {
   if (h == INVALID_HANDLE_VALUE) return out;
   do {
     if ((f.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) != 0) continue;
-    if (!ev::PutIn::theirs(f.cFileName)) continue;
+    if (!ev::PutIn::sound(f.cFileName)) continue;
     out.push_back({f.cFileName, (std::uint64_t{f.nFileSizeHigh} << 32) | f.nFileSizeLow,
                    (std::uint64_t{f.ftLastWriteTime.dwHighDateTime} << 32) | f.ftLastWriteTime.dwLowDateTime});
   } while (out.size() < ev::PutIn::kMost && FindNextFileW(h, &f) != FALSE);
   FindClose(h);
+  return out;
+}
+
+// What is in it; nothing while anybody has it open for writing, as whoever still copies it has.
+std::optional<std::string> read_settled(const std::wstring& path) {
+  HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE) return std::nullopt;
+  std::optional<std::string> out;
+  LARGE_INTEGER size{};
+  if (GetFileSizeEx(f, &size) && size.QuadPart > 0 && static_cast<std::uint64_t>(size.QuadPart) <= kFileMost) {
+    std::string bytes(static_cast<std::size_t>(size.QuadPart), '\0');
+    DWORD got = 0;
+    if (ReadFile(f, bytes.data(), static_cast<DWORD>(bytes.size()), &got, nullptr) && got == bytes.size()) {
+      out = std::move(bytes);
+    }
+  }
+  CloseHandle(f);
   return out;
 }
 
@@ -121,7 +139,7 @@ void work_put(Shell& s) noexcept {
         if (!move_aside(folder, work->move->name)) log(Line("own_voice_left_in"), LogLevel::Warn);
       } else if (work->read) {
         read->file = work->read;
-        read->bytes = read_text(folder + L"\\" + work->read->name, kFileMost);
+        read->bytes = read_settled(folder + L"\\" + work->read->name);
       } else {
         read->there = there(folder);
       }
@@ -143,9 +161,18 @@ void put_in_asked(Shell& s, ov::Space& space) {
       }
       if (read->bytes) std::ranges::fill(*read->bytes, '\0');
     } else if (!r.taking && !r.next && own_free()) {
+      std::erase_if(read->there, [&](const ev::PutIn::File& f) {
+        const std::uint32_t number = ev::PutIn::number(f.name);
+        return number != 0 && own_number(read->person, number);
+      });
       if (std::optional<ev::PutIn::File> f = r.in.seen(read->person, std::move(read->there))) {
+        const bool large = f->size > kFileMost;
         r.taking = PutWork{std::move(read->person), std::move(f), std::nullopt};
-        r.next = r.taking;
+        if (large) {
+          ended(r, {ov::FileEnd::TooLarge});
+        } else {
+          r.next = r.taking;
+        }
       }
     }
   }

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <utility>
 
 namespace en::voice {
@@ -12,19 +13,29 @@ wchar_t small(wchar_t c) noexcept { return c >= L'A' && c <= L'Z' ? static_cast<
 
 }  // namespace
 
-bool PutIn::theirs(std::wstring_view name) noexcept {
+bool PutIn::sound(std::wstring_view name) noexcept {
   static constexpr auto kEnds = std::to_array<std::wstring_view>({L".wav", L".mp3", L".xwm", L".fuz"});
   if (name.size() < 5) return false;
-  const std::wstring_view end = name.substr(name.size() - 4), stem = name.substr(0, name.size() - 4);
-  if (!std::ranges::any_of(kEnds, [&](std::wstring_view e) { return std::ranges::equal(end, e, {}, small); })) return false;
-  const bool number = std::ranges::all_of(stem, [](wchar_t c) { return c >= L'0' && c <= L'9'; });
-  return !(number && small(end[1]) == L'w');
+  const std::wstring_view end = name.substr(name.size() - 4);
+  return std::ranges::any_of(kEnds, [&](std::wstring_view e) { return std::ranges::equal(end, e, {}, small); });
+}
+
+std::uint32_t PutIn::number(std::wstring_view name) noexcept {
+  if (name.size() < 5 || name.size() > 14 || name[0] == L'0') return 0;
+  if (!std::ranges::equal(name.substr(name.size() - 4), std::wstring_view(L".wav"), {}, small)) return 0;
+  std::uint64_t n = 0;
+  for (const wchar_t c : name.substr(0, name.size() - 4)) {
+    if (c < L'0' || c > L'9') return 0;
+    n = n * 10 + static_cast<std::uint64_t>(c - L'0');
+  }
+  return n > UINT32_MAX ? 0 : static_cast<std::uint32_t>(n);
 }
 
 std::optional<std::string> PutIn::look(std::string_view person, std::uint64_t now) {
   if (person != person_) {
     person_ = person;
     before_.clear();
+    last_.clear();
     next_ = 0;
   }
   if (person_.empty() || now < next_ || now < rests_until_) return std::nullopt;
@@ -36,12 +47,18 @@ std::optional<PutIn::File> PutIn::seen(std::string_view person, std::vector<File
   if (person != person_) return std::nullopt;  // another page has been opened since
   std::ranges::sort(files, {}, &File::name);
   const std::vector<File> before = std::exchange(before_, std::move(files));
+  const File* first = nullptr;
   for (const File& f : before_) {
     if (f.size == 0 || std::ranges::find(before, f) == before.end()) continue;
-    const bool old = std::ranges::any_of(tried_, [&](const Tried& t) { return t.person == person && t.file == f; });
-    if (!old) return f;
+    if (std::ranges::any_of(tried_, [&](const Tried& t) { return t.person == person && t.file == f; })) continue;
+    if (first == nullptr) first = &f;
+    if (f.name <= last_) continue;
+    first = &f;
+    break;
   }
-  return std::nullopt;
+  if (first == nullptr) return std::nullopt;
+  last_ = first->name;
+  return *first;
 }
 
 void PutIn::tried(std::string_view person, File file) {

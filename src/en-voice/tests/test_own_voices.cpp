@@ -153,22 +153,109 @@ TEST_CASE("own voices: to hear one, its sound is read first where it isn't held"
   CHECK_FALSE(v.hear("fia", 9));
 }
 
-TEST_CASE("own voices: a file that is gone from the disk, or holds no voice, is off the list") {
+TEST_CASE("own voices: a file that is gone from the disk is off the list") {
   OwnVoices v;
   (void)v.add("fia", talk(1));
   const auto kept = v.take_kept();
   OwnVoices w;
   w.read_kept(*kept);
-  w.told({"fia", 1}, std::nullopt);
+  w.gone({"fia", 1});
   CHECK(w.person("fia")->files.empty());
+  CHECK(w.person("fia")->use == 0);
   CHECK_FALSE(w.want());
   CHECK(w.take_kept());
+  CHECK(w.take_files().empty());  // there is nothing to remove
+  w.gone({"fia", 1});             // told twice
+  w.gone({"rya", 1});
+  CHECK_FALSE(w.take_kept());
+}
+
+TEST_CASE("own voices: a file that can't be read now stays theirs, and only its removal takes it from the disk") {
+  OwnVoices v;
+  (void)v.add("fia", talk(2));
+  const std::string wav = v.take_files()[0].wav;
+  const auto kept = v.take_kept();
+  OwnVoices w;
+  w.read_kept(*kept);
+  const auto stays = [&](OwnVoices& o) {
+    REQUIRE(o.file("fia", 1) != nullptr);
+    CHECK(o.file("fia", 1)->unread);
+    CHECK(o.person("fia")->use == 1);
+    CHECK_FALSE(sample(o, "fia"));
+    CHECK_FALSE(o.want());  // not asked for on and on
+    CHECK(o.take_files().empty());
+    CHECK_FALSE(o.take_kept());
+  };
+  const auto before = w.change();
+  w.told({"fia", 1}, std::nullopt);  // another program has it open
+  CHECK(w.change() != before);       // the page says so
+  stays(w);
+  CHECK(w.use("fia", 1));  // "Use" once more
+  CHECK(w.want() == OwnVoices::Want{"fia", 1});
+  w.told({"fia", 1}, std::nullopt);
+  (void)w.take_kept();
+  stays(w);
+  CHECK(w.hear("fia", 1));
+  CHECK(w.want() == OwnVoices::Want{"fia", 1});
+  w.told({"fia", 1}, std::nullopt);
+  CHECK_FALSE(w.take_heard());
+  stays(w);
+  CHECK(w.hear("fia", 1));  // and now it can be read: heard, and their voice again
+  w.told({"fia", 1}, read_wav(wav));
+  CHECK(w.take_heard());
+  CHECK(sample(w, "fia"));
+  CHECK_FALSE(w.file("fia", 1)->unread);
+  // The next start tries it anew.
   OwnVoices x;
   x.read_kept(*kept);
+  CHECK(x.want() == OwnVoices::Want{"fia", 1});
   x.told({"fia", 1}, Sound{8000, std::vector<std::int16_t>(80'000, 0)});  // silence where a voice was
-  CHECK(x.person("fia")->files.empty());
-  CHECK_FALSE(x.want());
-  x.told({"fia", 1}, std::nullopt);  // told twice
+  stays(x);
+  CHECK(x.next_part("fia", 1));  // its other part has none either, from what is held of it
+  (void)x.take_kept();
+  stays(x);
+  CHECK(x.remove("fia", 1));
+  const auto out = x.take_files();
+  REQUIRE(out.size() == 1);
+  CHECK(out[0].wav.empty());
+}
+
+TEST_CASE("own voices: a stretch that gives no voice costs nobody the file, and another part of it speaks") {
+  OwnVoices v;
+  v.read_kept(R"({"schema": 1, "people": {"fia": {"use": 1, "files": [{"number": 1, "length_ms": 14000, "part": 0,
+    "parts": [{"from_ms": 0, "to_ms": 1000}, {"from_ms": 7000, "to_ms": 13000}]}]}}})");
+  v.told({"fia", 1}, talk(2).sound);
+  CHECK(v.file("fia", 1)->unread);
+  CHECK_FALSE(sample(v, "fia"));
+  CHECK_FALSE(v.want());
+  CHECK(v.next_part("fia", 1));
+  CHECK(sample(v, "fia"));
+  CHECK_FALSE(v.file("fia", 1)->unread);
+  CHECK(v.take_files().empty());
+}
+
+TEST_CASE("own voices: a number that lies in the folder is given to no other file") {
+  OwnVoices v;
+  (void)v.add("fia", talk(1));
+  const auto kept = v.take_kept();
+  CHECK(OwnVoices::is_list(*kept));
+  for (const std::string& other : {std::string(), std::string("{"), kept->substr(0, kept->size() / 2),
+                                   std::string("{\"schema\": 2, \"people\": {}}"), std::string("{\"schema\": 1}")}) {
+    CHECK_FALSE(OwnVoices::is_list(other));
+  }
+  OwnVoices w;  // the list is lost, and seven files lie there
+  w.lies("fia", 7);
+  w.lies("..", 3);
+  CHECK(w.people().size() == 1);
+  CHECK(w.person("fia")->files.empty());
+  CHECK_FALSE(w.take_kept());
+  CHECK(w.add("fia", talk(1)) == 8);
+  OwnVoices x;
+  x.read_kept(*kept);
+  x.lies("fia", 1);
+  CHECK(x.add("fia", talk(1, 300)) == 2);
+  x.lies("rya", UINT32_MAX);
+  CHECK_FALSE(x.add("rya", talk(1)));  // written by hand: no number is left
 }
 
 TEST_CASE("own voices: somebody else's voice, and the game's own where nothing is chosen") {

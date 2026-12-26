@@ -323,6 +323,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
       p.choice = ov::SampleFacts::Choice::File;
       p.use_ms = at.to_ms - at.from_ms;
       p.ready = o->sample != nullptr;
+      p.unread = x->unread;
     } else if (!o->like.empty()) {
       p.choice = ov::SampleFacts::Choice::Other;
       p.other = o->like;
@@ -359,7 +360,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     for (const ev::OwnVoices::File& x : o->files) {
       const ev::OwnVoices::Part& q = x.parts[x.part];
       f.files.push_back({x.number, x.length_ms, q.at.from_ms, q.at.to_ms, x.part,
-                         static_cast<std::uint32_t>(x.parts.size()), q.words, x.number == o->use});
+                         static_cast<std::uint32_t>(x.parts.size()), q.words, x.number == o->use, x.unread});
     }
   }
   const std::vector<ev::GameLine>* lines = f.open.empty() ? nullptr : b.lines(f.open);

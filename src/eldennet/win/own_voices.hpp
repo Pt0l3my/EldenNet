@@ -30,6 +30,8 @@ void own_put(Shell& s, en::overlay::AddedFile file);
 [[nodiscard]] std::optional<en::overlay::FileEnded> own_put_ended();
 // Where a character's files lie, below the voices folder; empty for what is no id of ours.
 [[nodiscard]] std::wstring own_files_folder(std::string_view person);
+// Whether `<number>.wav` in their folder is EldenNet's own; if it isn't, no file of ours is given that number.
+[[nodiscard]] bool own_number(std::string_view person, std::uint32_t number);
 
 // voice_folder.cpp, T6's: what the player puts into the folder of the one whose page is open.
 void put_in_asked(Shell& s, en::overlay::Space& space);

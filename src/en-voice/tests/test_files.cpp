@@ -104,3 +104,25 @@ TEST_CASE("files: of a long file a minute round the best stretch are kept") {
   CHECK(whole->sound.seconds() == doctest::Approx(7.0));
   CHECK_FALSE(kept_voice({24000, {}}));
 }
+
+TEST_CASE("files: what is kept can be read again, to the sample: a hair over the minute as well") {
+  for (const std::size_t more : {0u, 1u, 12u, 23u, 24u, 240u}) {
+    Speaker s(24000);
+    s.says(8).rests(1).says(51);
+    s.s.samples.resize(static_cast<std::size_t>(kVoiceKeptS) * 24000 + more, 0);
+    const auto kept = kept_voice(s.s);
+    REQUIRE(kept);
+    CHECK(read_wav(write_wav(kept->sound)));
+  }
+}
+
+TEST_CASE("files: every stretch that is kept gives a sample: none that is three seconds by its frames alone") {
+  for (const std::size_t ms : {2'979u, 2'981u, 2'999u, 3'000u, 3'001u, 3'019u}) {
+    Speaker s(24000);
+    s.says(4);
+    s.s.samples.resize(ms * 24);  // it ends in the middle of the voice
+    const auto kept = kept_voice(s.s);
+    CHECK(kept.has_value() == (ms >= 3'000));
+    if (kept) CHECK(sample_of_stretch(kept->sound, kept->parts.front(), ""));
+  }
+}

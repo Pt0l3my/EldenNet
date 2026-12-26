@@ -98,6 +98,19 @@ void OwnVoices::changed(bool voice) {
   if (voice) ++samples_change_;
 }
 
+bool OwnVoices::is_list(std::string_view file) {
+  const json j = json::parse(file, nullptr, false);
+  if (!j.is_object() || number(j, "schema") != 1u) return false;
+  const auto people = j.find("people");
+  return people != j.end() && people->is_object();
+}
+
+void OwnVoices::lies(std::string_view id, std::uint32_t number) {
+  if (!good_id(id) || (find(id) == nullptr && people_.size() >= kPeopleMost)) return;
+  Person& p = people_[std::string(id)];
+  p.next = std::max(p.next, number == UINT32_MAX ? number : number + 1);
+}
+
 void OwnVoices::read_kept(std::string_view file) {
   const json j = json::parse(file, nullptr, false);
   if (!j.is_object() || number(j, "schema") != 1u) return;
@@ -151,13 +164,17 @@ std::optional<std::string> OwnVoices::take_kept() {
   return j.dump(1, ' ', false, json::error_handler_t::replace);
 }
 
-// The sample of the file in use, from the sound that is held; without it, want() asks for it.
+// The sample of the file in use, from the sound that is held; without it, want() asks for it. Every doing of the
+// player's with the file comes by here, so one that had failed is tried again.
 void OwnVoices::make(Person& p, std::string_view id) {
   p.sample.reset();
-  const File* const f = file(id, p.use);
-  if (f == nullptr || !open_ || open_->id != id || open_->number != p.use) return;
+  File* const f = find(id, p.use);
+  if (f == nullptr) return;
+  f->unread = false;
+  if (!open_ || open_->id != id || open_->number != p.use) return;
   const Part& q = f->parts[f->part];
   p.sample = sample_of_stretch(sound_, q.at, q.words);
+  f->unread = p.sample == nullptr;
 }
 
 std::optional<std::uint32_t> OwnVoices::add(std::string_view id, VoiceFile file) {
@@ -181,9 +198,10 @@ std::optional<std::uint32_t> OwnVoices::add(std::string_view id, VoiceFile file)
 }
 
 bool OwnVoices::use(std::string_view id, std::uint32_t number) {
-  if (find(id, number) == nullptr) return false;
+  const File* const f = find(id, number);
+  if (f == nullptr) return false;
   Person& p = *find(id);
-  if (p.use == number && p.like.empty()) return true;
+  if (p.use == number && p.like.empty() && !f->unread) return true;
   p.use = number;
   p.like.clear();
   make(p, id);
@@ -193,17 +211,20 @@ bool OwnVoices::use(std::string_view id, std::uint32_t number) {
 
 bool OwnVoices::remove(std::string_view id, std::uint32_t number) {
   if (find(id, number) == nullptr) return false;
-  Person& p = *find(id);
-  std::erase_if(p.files, [&](const File& f) { return f.number == number; });
   std::erase_if(files_, [&](const Out& o) { return o.id == id && o.number == number; });
   files_.push_back({std::string(id), number, {}});
-  const Want gone{std::string(id), number};
-  if (open_ == gone) open_.reset(), sound_ = {};
-  if (hear_ == gone) hear_.reset();
-  const bool was = p.use == number;
+  drop(*find(id), {std::string(id), number});
+  return true;
+}
+
+// Off the list, with what is held of it.
+void OwnVoices::drop(Person& p, const Want& of) {
+  std::erase_if(p.files, [&](const File& f) { return f.number == of.number; });
+  if (open_ == of) open_.reset(), sound_ = {};
+  if (hear_ == of) hear_.reset();
+  const bool was = p.use == of.number;
   if (was) p.use = 0, p.sample.reset();
   changed(was);
-  return true;
 }
 
 bool OwnVoices::next_part(std::string_view id, std::uint32_t number) {
@@ -268,27 +289,37 @@ bool OwnVoices::hear(std::string_view id, std::uint32_t number) {
 std::optional<OwnVoices::Want> OwnVoices::want() const {
   if (hear_) return hear_;
   for (const auto& [id, p] : people_) {
-    if (p.use != 0 && !p.sample) return Want{id, p.use};
+    if (p.use == 0 || p.sample) continue;
+    const File* const f = file(id, p.use);
+    if (f != nullptr && !f->unread) return Want{id, p.use};
   }
   return std::nullopt;
 }
 
 void OwnVoices::told(const Want& of, std::optional<Sound> sound) {
-  if (file(of.id, of.number) == nullptr) return;  // it was removed meanwhile
+  File* const f = find(of.id, of.number);
+  if (f == nullptr) return;  // it was removed meanwhile
   Person& p = *find(of.id);
-  const bool used = p.use == of.number;
-  if (sound) {
-    open_ = of;
-    sound_ = std::move(*sound);
-    if (used) make(p, of.id);
-  }
-  if (!sound || (used && !p.sample)) {
-    // Gone from the folder, or nothing that a voice can be made from any more: it is no file of theirs.
-    (void)remove(of.id, of.number);
+  if (!sound) {
+    // Another program has it open, or it is no sound any more: it stays theirs, for them to try again or to remove.
+    f->unread = true;
+    if (hear_ == of) hear_.reset();
+    ++change_;
     return;
   }
-  if (used) ++change_, ++samples_change_;
+  open_ = of;
+  sound_ = std::move(*sound);
+  if (std::exchange(f->unread, false)) ++change_;
+  if (p.use == of.number) {
+    make(p, of.id);
+    ++change_;
+    if (p.sample) ++samples_change_;
+  }
   if (hear_ == of) (void)hear(of.id, of.number);
+}
+
+void OwnVoices::gone(const Want& of) {
+  if (find(of.id, of.number) != nullptr) drop(*find(of.id), of);
 }
 
 void OwnVoices::put_into(Samples& game) const {

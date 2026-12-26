@@ -176,9 +176,9 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
              {"file", "File " + std::to_string(x.number)},
              {"length", clock(x.length_ms)},
              {"words", x.words}};
+    if (x.unread) row["mark"] = "Can't be read", row["tone"] = "ember";
     if (x.in_use) {
-      row["mark"] = "In use";
-      row["tone"] = "gold";
+      if (!x.unread) row["mark"] = "In use", row["tone"] = "gold";
       now.push_back(json{{"id", std::string(id)},
                          {"words", "File " + std::to_string(x.number) + (x.words.empty() ? "" : ": " + x.words)},
                          {"length", seconds(x.to_ms - x.from_ms)},
@@ -213,7 +213,10 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
   } else if (p->choice == Choice::File) {
     s = you ? "Your lines are spoken with the voice of the file in use."
             : "Their answers are made with the voice of your file in use.";
-    if (!p->ready) s = "Your file is being read.";
+    if (!p->ready) {
+      s = p->unread ? "The file you chose can't be read just now. Press Use on it to try again, or choose another."
+                    : "Your file is being read.";
+    }
   } else if (p->choice == Choice::Other) {
     s = "Your lines are spoken with this voice.";
   } else if (!p->ours) {
@@ -300,7 +303,10 @@ std::string sample_try_refusal(const SampleFacts& f, std::string_view person) {
   const SampleFacts::Person* p = person_of(f, person);
   if (p == nullptr || !p->ours) return "EldenNet doesn't speak for them.";
   using Choice = SampleFacts::Choice;
-  if (p->choice == Choice::File) return p->ready ? "" : "Your file is still being read.";
+  if (p->choice == Choice::File) {
+    return p->ready ? "" : p->unread ? "Your file can't be read just now. Press Use on it to try again."
+                                     : "Your file is still being read.";
+  }
   if (p->choice == Choice::Other) return {};
   if (p->id == kVoiceYou) return "You have no voice yet: add a file of your own, or take another's.";
   if (p->own_file) return {};
@@ -330,7 +336,7 @@ std::string file_end_words(const FileEnded& how, bool you) {
              (how.cut ? " Its best " + clock(how.length_ms) + " are kept." : "") +
              (how.longer ? " Only its first ten minutes were read." : "");
     case FileEnd::NotKept:
-      return file + " is " + voice + " now, but it couldn't be saved on this PC, so it is gone when the game ends.";
+      return file + " is " + voice + " now, but it couldn't be saved on this PC yet. EldenNet tries again while the game runs.";
     case FileEnd::NotSound:
       return "This is no sound file that EldenNet can read. WAV, MP3, XWM and FUZ files are.";
     case FileEnd::NoDecoder:

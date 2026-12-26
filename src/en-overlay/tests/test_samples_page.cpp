@@ -369,7 +369,7 @@ TEST_CASE("samples page: the player stands first, and somebody's own files are t
 
 TEST_CASE("samples page: somebody's own files, the part in use of the one in use, and what it says") {
   SampleFacts f = files_world();
-  const json b = samples_person_body(f, "lantern_keeper");
+  json b = samples_person_body(f, "lantern_keeper");
   CHECK(b["sentence"] == "Their answers are made with the voice of your file in use.");
   CHECK(rows_of(b["now"], {"id", "words", "length", "by"}) ==
         std::vector<std::string>{"lantern_keeper | File 2: Come in out of the rain. | 7.9 s | You"});
@@ -382,6 +382,17 @@ TEST_CASE("samples page: somebody's own files, the part in use of the one in use
   CHECK_FALSE(b.contains("others"));
   f.people[2].ready = false;
   CHECK(samples_person_body(f, "lantern_keeper")["sentence"] == "Your file is being read.");
+  // One that is there and can't be read says so, until Use has tried it again; at twenty, no more are taken.
+  const auto keeper = std::ranges::find(f.people, "lantern_keeper", &SampleFacts::Person::id);
+  f.files[1].unread = keeper->unread = true, keeper->ready = false;
+  b = samples_person_body(f, f.open);
+  CHECK(b["sentence"] == "The file you chose can't be read just now. Press Use on it to try again, or choose another.");
+  CHECK(b["files"]["rows"][1]["mark"] == "Can't be read");
+  CHECK_FALSE(b["files"]["rows"][0].contains("mark"));
+  CHECK(sample_try_refusal(f, f.open) == "Your file can't be read just now. Press Use on it to try again.");
+  keeper->files = 20;
+  CHECK(samples_person_body(f, f.open)["folder"]["rows"][0]["words"] ==
+        "20 files are the most one character can have. Remove one first.");
   // Nobody EldenNet doesn't speak for can be given one.
   f.open = "speaker-70", f.files.clear();
   CHECK_FALSE(samples_person_body(f, "speaker-70").contains("files"));

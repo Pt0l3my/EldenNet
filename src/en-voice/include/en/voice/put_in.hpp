@@ -1,8 +1,9 @@
 #pragma once
 // Sound files that the player puts into a character's folder by hand (O277; proposal 0022 §3): which of them is to be
 // taken next, and when to look. While somebody's page is open their folder is looked at every two seconds; a file is
-// taken once it stands as it stood at the look before, for one that is still being copied grows. One that couldn't be
-// taken is left alone until it changes, or the game starts again. Pure: the DLL looks, reads and moves.
+// taken once it stands as it stood at the look before, for one that is still being copied grows (and one whose size is
+// there at once is still held by whoever copies it: the DLL opens none that is). One that couldn't be taken is left
+// alone until it changes, or the game starts again. Pure: the DLL looks, reads and moves.
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -23,14 +24,16 @@ class PutIn {
     bool operator==(const File&) const = default;
   };
 
-  // Whether a file in a character's folder is one that the player put there: a sound file by its ending, and none of
-  // EldenNet's own, which are called by numbers.
-  [[nodiscard]] static bool theirs(std::wstring_view name) noexcept;
+  // Whether it is a sound file by its ending; and its number, if it is called as EldenNet's own files there are,
+  // `<number>.wav`, which a file of the player's may be too; 0 for any other.
+  [[nodiscard]] static bool sound(std::wstring_view name) noexcept;
+  [[nodiscard]] static std::uint32_t number(std::wstring_view name) noexcept;
 
   // Whose folder is to be looked at now, `person` being the one whose page is open (empty for none); once in kEveryMs,
   // and at once for another person.
   [[nodiscard]] std::optional<std::string> look(std::string_view person, std::uint64_t now);
-  // What stands there: the file to be taken now, if one is; by name, one at a time.
+  // What stands there, without EldenNet's own: the file to be taken now, if one is. One at a time, by name and in turn,
+  // so that one that can't be opened keeps no other from being taken.
   [[nodiscard]] std::optional<File> seen(std::string_view person, std::vector<File> files);
   // It was taken, or couldn't be: not to be asked for again as it is.
   void tried(std::string_view person, File file);
@@ -43,6 +46,7 @@ class PutIn {
     File file;
   };
   std::string person_;
+  std::wstring last_;  // the last one that was to be taken
   std::uint64_t next_ = 0, rests_until_ = 0;
   std::vector<File> before_;  // of person_
   std::vector<Tried> tried_;
