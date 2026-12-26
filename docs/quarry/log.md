@@ -2784,3 +2784,13 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 
 - **96 speakers, none of them unread,** where the count without the expansion's names had 60 (`en-0116`). The log is from the owner's copy with other mods. LIKELY the 36 are the expansion's people, whose numbers have one digit more.
 - The number of recordings isn't known yet: some 1,590 lines more are to be expected.
+
+### y1.165 Colours for the models viewer: a count comes before the drawing
+
+`2026-12-26` · METHOD; LIKELY for each step of the way · `#devkit` `#models` `#datapiler` · refs: S7.12.k, DP64, WHY§1779; 0013 §19.8; `test/model-colours`
+
+- **The owner asked for the game's own colours** ("Add colours") when they had seen the viewer's first picture, an invented figure in grey.
+- **A model holds no colours.** A piece names a material, the material's file names pictures, and these lie in packs elsewhere: four steps, each known from other projects' notes alone. If one is wrong the viewer shows grey and doesn't say why. The count follows
+  every piece and says at which step it stops, so one run finds the wrong one.
+- **The path in a material's file is the makers' own** and leads to no file of the player's. What can be used of it is whose the picture is (a character's, the bodies', an asset's) and the last part, its name in a pack.
+- **The Windows library's `std::map` may throw when it is moved,** and our `Expected` takes nothing that may. GCC's doesn't, so only clang-cl refused it. A count with maps in it is handed over by its place.

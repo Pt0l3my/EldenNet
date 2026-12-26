@@ -1367,6 +1367,33 @@ nothing is mirrored: the sword stays in its right hand.
 1. *Which way a file faces.* At the start the eye looks from +z. If characters stand with their back to it, the start is turned by half: one number.
 2. *People in armour (LIKELY).* Many named people share one body, and their armour comes from other files. Their number shows no picture of them. That matters for S17.3.i, not for this page.
 
+### 19.8 The game's own colours (the owner: "Add colours", 2026-12-26)
+
+**The way from a piece to its colours.** Every step is a lead from other projects' notes until the count below bears it out; the code is our own.
+
+| Step | Where | Lead |
+|---|---|---|
+| A piece names a material | the model | a number into the model's list of materials; each has a name, a path of the game's makers |
+| The material's file | `/material/allmaterial.matbinbnd.dcx`, and one binder for each expansion | found by the last part of that path, without its ending |
+| The picture of colours | the material's file | its list of pictures, each with a kind and a path; the kind says "albedo", or the name ends in `_a`. A path that the model gives itself goes before it |
+| The picture | a pack of pictures | beside the model; the character's own pack, in high quality or low; another character's, whom the path names; the one that bodies share; one piece of clothing's; an asset's. By the name alone, for the path leads to no file of the player's |
+| Where a corner lies in it | the model | two numbers with every corner, 2,048 for once across; beyond that the picture begins again |
+
+**The count first (DP64, job `en-0119`).** `colour_count` in the devkit, `count_colours` in DataPiler 0.2.76. Of the same up to 200 characters as DP57's: how many pieces get to their colours, where the others stop, whose the pictures are, in which
+kind of pack they lie, in what form the corners' places are, and the formats and sizes. Counts alone: no number of a character, no name, no path and nothing of a picture. Most pieces of a lead that fails stop at the same step, so one run says which
+step is wrong. Characters' pictures are BC7, BC1 and BC4 but for 25 of 2,928 (`en-0088`), and the reader unpacks the first two.
+
+**The drawing after it.**
+
+- The clay's light stays and lies over the colours, or a dark coat would show no shape. No shine, no roughness, no bumps, no glow: a picture to know somebody by, not the game's own.
+- A pixel is taken from the copy of the picture that fits the zoom, so a view of the whole model needs the small copies alone. Only the pictures of the pieces that are drawn are unpacked, within a bound, and they go with the model.
+- Where a picture is more than half clear, nothing is drawn, if the count finds such pictures: hair and cloth are often cut out so.
+- A piece that doesn't get to its colours is drawn in clay, and the page says how many are. Never a colour that we made up.
+- The page gets no command more (19.7): colours are shown where there are any.
+- The same rules as for the shape: nothing kept, nothing offered to save, no name of a picture in a log or on the page.
+
+**Not in it:** the armour of named people. Who wears what stands in the game's data tables, which the reader doesn't read (§12.1); it is a job of its own after this one.
+
 ## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)
 
 *A page for Engine (K807), 2026-12-25. Nothing of it is built but a trial of 20.2 (2) on invented scripts (20.6). A lead here is a guess that a count has to bear out.*
