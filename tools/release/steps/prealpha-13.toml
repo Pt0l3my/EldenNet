@@ -55,6 +55,14 @@ button = "It changed"
 minutes = 2
 
 [[step]]
+title = "The menu, here and in the browser"
+where = "Anywhere quiet: the grace Church of Elleh is good."
+do = "Press F5, open AI, Models and servers, and leave the menu open for one minute. Then look at the same page in your browser: GraceUI, Browser view gives its address. Do the two look alike enough?"
+should = "The same colours, letters and switches in both. The browser's page may be wider."
+button = "They look alike"
+minutes = 2
+
+[[step]]
 title = "Hard names: Sir Gideon"
 where = "Roundtable Hold, the grace Table of Lost Grace. Sir Gideon stands in his study, the room that Ensha stands before."
 do = "Press B, type: Where are the shardbearers? Then press Enter. Listen to the names, and take a picture while his words are over him."

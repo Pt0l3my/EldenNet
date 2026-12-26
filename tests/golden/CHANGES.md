@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26, tests/pages (topics.json of all six states, docs-1920x1080.txt): the guide on troubleshooting has one section on
+  a menu that does not open or looks wrong, made of the two that came together here.
 - 2026-12-26 `tests/pages/golden/*`, `tests/pages/browser/*` and topics.json of all six states: GraceUI 0.2.178, whose
   browser view looks as the menu in game does and grows with its window; and the guides on installing, starting and
   troubleshooting, for the launcher's window (O271), a start through a mod loader, and what to do about faded colours.
