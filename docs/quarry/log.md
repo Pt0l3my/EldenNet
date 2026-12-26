@@ -2939,3 +2939,10 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Who.** Rennala once she has fallen: six lines she knows and four later truths, ten of the default ten. Asked with three looks of each of the 147 library lines that have them, ten questions find somebody for her, and each would end the process. Aureliette has five standing and is told of nobody by looks; at the four test states looked at nobody else has four or more, the setting's least.
 - **What stays.** With ten of ten taken, a turn of hers holds nothing that a question names. That is for Lore: fewer standing lines, or some joined.
 - **For later reading.** A bound that was only ever a `resize` became a look at an element. Where a list is cut to a room, the room can be nought.
+
+### y1.179 The asked deed: what GCC takes and clang-cl refuses, and the signs held against 1,900 lines
+
+`2026-12-26` · FACT (compiled by clang-cl; the lines run through the function) · `#talk` `#build` `#tests` · refs: B148, dca8252f, `test/deed-windows` 3b403ab6
+
+- **Three things that only the Windows build shows**, all in one commit that passed on Linux: `const auto*` for the iterator that `std::find_if` gives out of a `std::array` (a pointer with GCC's library, a class with MSVC's); `std::find` of a `std::string_view` in a json list (its `==` is ambiguous there); a doctest `CHECK` that prints a `std::string_view` without `<ostream>`. A core file goes through clang-cl before it is pushed, or the package's build finds it.
+- **The signs.** Of the 1,610 different lines that the Tarnished says in tests/, 34 are taken for a request, and all 34 are one. Of some 290 made to trip them, about 20 fall wrong: "Take my hand." is read as an asking to be healed, "Give me back my sword." as one for a gift. Two signs could never match, since a line that begins with "why" or "how" is dropped before them. Told to Lore (86).
