@@ -58,6 +58,7 @@ with few pauses. Of a long file it keeps the minute around them.
 - **Use** changes between your files, and back to a recording of the game. **Back to EldenNet's choice** undoes all of
   it, and keeps your files.
 - **Remove** deletes EldenNet's copy. The file you added stays where it is.
+- A file marked **Can't be read** is still yours. Another program may have it open: press **Use** on it to try again.
 
 The files are called File 1, File 2 and so on, for EldenNet keeps no names of them. A character can have 20. XWM and FUZ
 files need a part of Windows that a few editions come without: the page says so then, and an MP3 or a WAV works.
@@ -68,7 +69,8 @@ files need a part of Windows that a few editions come without: the page says so 
 2. Put the file into it, and leave the character's page open.
 3. EldenNet takes it by itself, and the page says so: "From the folder: File 3 is their voice from now on."
 
-The file isn't deleted. Once it is in use it lies in the folder **taken**, beside it.
+The file isn't deleted. Once it is in use it lies in the folder **taken**, beside it. One that can't be used stays where
+it is, and the page says why: put a better one there, and EldenNet takes that.
 
 ## A voice for yourself
 

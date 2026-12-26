@@ -51,6 +51,19 @@ class Compare(unittest.TestCase):
         self.assertTrue(reproduce.compare(self.a, self.b, out))
         self.assertEqual(out.getvalue().count("the same"), len(reproduce.PROGRAMS))
 
+    def test_a_test_builds_dll_is_one_of_its_own_and_never_taken_for_the_releases(self):
+        self.fill(self.a)
+        os.makedirs(os.path.join(self.a, "src", "eldennet", "probe"))
+        os.replace(os.path.join(self.a, "src", "eldennet", "eldennet.dll"), os.path.join(self.a, reproduce.PROBE))
+        self.assertEqual(reproduce.programs(self.a)["probe/eldennet.dll"], os.path.join(self.a, reproduce.PROBE))
+        self.assertNotIn("eldennet.dll", reproduce.programs(self.a))
+        self.fill(self.b)
+        with self.assertRaises(reproduce.Refused):  # a test build against a release
+            reproduce.compare(self.a, self.b)
+        self.assertIn("eldennet_probe", reproduce.targets(True))
+        self.assertNotIn("eldennet", reproduce.targets(True))
+        self.assertEqual(reproduce.targets(False), reproduce.TARGETS)
+
     def test_says_in_which_sections_a_program_differs(self):
         self.fill(self.a)
         self.fill(self.b, eldennet_launcher=program(text=b"coda", data=b"dote"))
@@ -117,8 +130,9 @@ class Twice(unittest.TestCase):
             def build(label, commit, probe, jobs=0):
                 built.append(reproduce_named(commit, repo))
                 tree = os.path.join(held, f"tree{len(built)}")
-                os.makedirs(tree)
-                with open(os.path.join(tree, "eldennet.dll"), "wb") as f:
+                dll = os.path.join(tree, reproduce.PROBE if probe else "eldennet.dll")
+                os.makedirs(os.path.dirname(dll))
+                with open(dll, "wb") as f:
                     f.write(program(built[-1][:16].encode()))
                 self.commit(repo)
                 return tree
@@ -128,10 +142,13 @@ class Twice(unittest.TestCase):
             try:
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     self.assertTrue(reproduce.twice("0.1.0", "HEAD", False))
+                self.assertEqual(built, [before, before])
+                self.assertIn("commit " + before, out.getvalue())
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertTrue(reproduce.twice("0.1.0-prealpha.1", "HEAD", True))
+                self.assertIn("probe/eldennet.dll: the same", out.getvalue())
             finally:
                 reproduce.build, reproduce.named = kept, reproduce_named
-            self.assertEqual(built, [before, before])
-            self.assertIn("commit " + before, out.getvalue())
 
     def test_refuses_a_commit_that_is_not_there(self):
         with self.assertRaises(reproduce.Refused):

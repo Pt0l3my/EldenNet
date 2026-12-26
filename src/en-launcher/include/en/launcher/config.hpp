@@ -65,5 +65,7 @@ struct ConfigRead {
 // for the player to mend; while it is shut, or where that copy can't be made, nothing is written.
 [[nodiscard]] bool may_write_config(const std::filesystem::path& file, const LauncherConfig& c);
 [[nodiscard]] std::string config_text(const LauncherConfig& c);
+// What the window says of it as it opens; empty for a file that was read.
+[[nodiscard]] std::string config_note(ConfigFile file);
 
 }  // namespace en::launcher
