@@ -26,3 +26,7 @@ struck out here then.
   found a line on other people's children in "Do you have any brothers or sisters?". Refs: B135, B136.
 - 2026-12-26, METHOD, #library: phrases added on one half of eighty questions did nothing for the half that had been
   held back. Reach comes from new lines or broader topics, not from phrases fitted to known questions. Refs: B135.
+- 2026-12-26, FACT, #library #models: with the pair's own line behind a door of its own, the smaller model had 77 right
+  of 80 and the larger 80; without it 3 and 8, and 60 and 61 wrong or doubtful. Neither model can be relied on for a
+  kinship that the prompt doesn't state. Asked about the kinship, the smaller one gave it as the cause of the fight in
+  5 replies of 40, though nothing says so. Refs: V67, B136.
