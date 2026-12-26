@@ -1,5 +1,5 @@
-// What a file was given, asked to be on the disk (disk.hpp), and what goes on where the disk can't be asked. That a loss
-// of power leaves the old or the new one can't be shown here.
+// What a file was given, asked to be on the disk (disk.hpp), and what goes on where the disk can't be asked. That a
+// loss of power leaves the old or the new one can't be shown here.
 #include <doctest.h>
 
 #include "en/launcher/disk.hpp"
