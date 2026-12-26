@@ -2750,3 +2750,15 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **What was chosen and what is there are two facts.** The choice was kept at once and the sound came seconds later. A start in between took the old file for the new recording. The kept file now says which recording the file is of.
 - **A button that promises another try must reach the part that gave up.** "Look again" reset the page's list, and the reader's own "no more starts" stayed for the session.
 - **How it was found:** by holding each limit in the code (sixteen, four, three) against a number counted in the real game. The tests' invented game has five speakers, and only one of them needs a name.
+
+### y1.162 The models viewer is built, and a change to the invented game has to run every case that opens it
+
+`2026-12-26` · FACT (built and tested on invented models); LIKELY for people in armour; METHOD · `#devkit` `#pages` `#models` · refs: O78, S7.12.k, S17.3.i, K970, WHY§1779, WHY§1948; 0013 §19.7; `test/models-page`
+
+- **A picture goes to the page, a shape never does.** The reader draws one tile at a time on the square that the icons already use, so the page needed nothing new from GraceUI.
+- **A turn is a new view of the model that the reader still has.** Only tiles are asked for. A press is counted from what the player will see next (asked for, being read, or shown, in this order), or a quick second
+  press is lost and a turn during a long read goes back to the last number.
+- **The invented game is shared:** by the reader's own test, and by four cases in the stand-in game (the recordings, the voice samples, the reader as the DLL runs it, the page). My version 5 (f0cddbdf5) changed it and ran the
+  reader's own test alone; the page's case failed later, in the whole suites of another branch. Whoever changes it runs all that open it.
+- **A command is scarce.** GraceUI takes 24 sensitive ones from a space, and the closed game's pages have 23 now. The build refuses a twenty-fifth, but not the last free one.
+- **Known people are not in this viewer (LIKELY).** Many share one body and get their armour from other files. A picture of a person for a journey's step (S17.3.i) would need the armour put on first.

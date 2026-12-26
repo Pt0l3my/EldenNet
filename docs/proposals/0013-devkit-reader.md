@@ -1251,10 +1251,10 @@ views (O78, O79). The icons alone (K603).
 **Open, for later.** Which kinds come after icons (recommended: only those a mod's author looks up by a number), and
 models, a job of their own.
 
-## 19. A viewer for the game's models: a draft (O78)
+## 19. A viewer for the game's models (O78)
 
-*A draft, 2026-12-24, answered by Engine the same day (§19.6): the design stands, and it is built later. Nothing of it is built, and no layout named here is
-confirmed.*
+*A draft of 2026-12-24, answered by Engine the same day (§19.6). Built on 2026-12-26 after the owner's "go for it": §19.7 has what was built, and where it differs from
+§19.2.*
 
 O78 has the dashboard's tools show models as well, and S7.12.k has them last. The owner would also like a step of the journey to have a picture
 of its character, place or thing drawn from the game's own model, after the alpha (O213; S17.3.i). Both need the same drawing.
@@ -1334,6 +1334,37 @@ places out of a model. The count also tells how many pieces hang on a joint that
 2. **Does the reader draw?** Yes (§19.1): a picture is not the model, which is what O78 asks, and the same code serves S17.3.i.
 3. **Characters alone, in clay, in one pose, whole or by piece, at first?** Yes.
 4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Yes, with a DP entry of its own and the owner's Allow, asked together with that job and never alone.
+
+### 19.7 As built (`test/models-page`)
+
+Tools › Game models, the fourth and last viewer; off game, in the browser on this PC alone, behind Developer views and Safe use, as the other three.
+
+- **What it is for.** To see the character that a number in a mod, a table or a report means. One at a time: no list of the numbers, nothing to copy, save or download.
+- **The drawing** (`devkit/src/model_view.cpp`). Clay, lit from the eye: a grey of 45 where a triangle is seen edge on, 230 where it faces the eye. Seen from afar, without perspective, so a
+  length is the same near and far. The square fits the model's whole box however it is turned, so nothing jumps in size between two views. Each pixel is the mean of two by two points.
+- **A tile at a time, not one picture of 512 pixels** (another way than §19.2). The page shows the model on the same square as an icon: 16 by 16 tiles, five levels. So the page needed nothing new from
+  GraceUI, one can zoom in as far as 4,096 pixels a side, and no `near` is asked for. K970 agreed.
+- **What is asked** (the messages' version 8): `models` (how many, and the first), `model` (does it read, the numbers beside it, its size, its pieces) and `view` (one tile: number, piece or whole, turn, tilt, level, column,
+  row). There is no `kind`: characters alone. The reader keeps one model and one view of it, and lets go of them when another is asked for.
+- **How one chooses.** A number with Show; Previous and Next; a list of the ways to turn it, 15 degrees at a time to each side, up and down, half round, and back; a list of the pieces, with the whole at the top. Another
+  number keeps the side it is seen from. Two quick turns are two steps, also while a model is still being read.
+- **What goes when.** Every view is a revision of the square, so GraceUI lets the last one's tiles go, and a tile that is still on its way for it is not shown. While another model is read, no tile
+  of the last one is asked for: the reader keeps one model, and would read the last one a second time for it. The log has "models", "model" or "tiles", the time and "ok" or the
+  fault's word: no number.
+- **Words for what can't be shown.** No model under the number; one too large; one that can't be read, with the way on to its neighbours; a piece that can't be read, by itself or left out of the whole; a piece
+  without a shape.
+- **Commands.** Three, by letting one do three things' work (a number, a piece, a turn). A space may have 24 sensitive ones, and the closed game's pages now have 23: *the next page of tools has one left*.
+- **Time,** on this container: 10 to 14 ms a tile with 254,372 triangles, 115 ms the slowest with 4,047,272. The largest of the game's characters has 429,859.
+- **The checks.** No file of the game's in any: an invented model of three pieces, one of them broken, against a picture painted by the test's own arithmetic, to the byte, in the unit tests, through the
+  reader's process and through the page (`launcher-eldennet-devkit-page`); a fuzz target of its own (`fuzz/dk_model_view`).
+
+**Looked at:** an invented figure of rounded pieces, with a nose, a shield and a sword, from six sides on a dark ground. Its pieces are told apart by their edges, a turn to the right brings the near side to the right, and
+nothing is mirrored: the sword stays in its right hand.
+
+**Not seen yet:** a real character on the page. Two things wait for the owner's first look:
+
+1. *Which way a file faces.* At the start the eye looks from +z. If characters stand with their back to it, the start is turned by half: one number.
+2. *People in armour (LIKELY).* Many named people share one body, and their armour comes from other files. Their number shows no picture of them. That matters for S17.3.i, not for this page.
 
 ## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)
 
