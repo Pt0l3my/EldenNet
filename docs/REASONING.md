@@ -2061,6 +2061,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2044 | 2026-12-26 | A button that would do nothing isn't there | DECIDED | `#pages` `#ui` |
 | 2045 | 2026-12-26 | A window that is out of use is taken down, not hidden | FACT for the mend, SPECULATION for the cause | `#launcher` `#steps` |
 | 2046 | 2026-12-26 | A drop is shown before it falls, and only where it can be taken | FACT | `#launcher` `#ui` |
+| 2047 | 2026-12-26 | A card that names one kind of foe makes every foe one of them | FACT | `#content` `#combat` |
+| 2048 | 2026-12-26 | With nothing to tell of a thing in sight, one model says so and the other tells a tale | FACT | `#prompt` `#knowledge` |
+| 2049 | 2026-12-26 | A title in the encyclopedia counts as a name | FACT | `#retrieval` |
 
 ## Entries
 
@@ -29021,3 +29024,30 @@ still names the person or the place.
 - (FACT) A window with administrator rights gets no drag from the desktop, which has none. There the older way is
   opened instead. Wine counts every program as one with those rights, so the test asks how the window stands towards
   the desktop, not whether it has the rights.
+
+### 2047. A card that names one kind of foe makes every foe one of them
+
+`2026-12-26` · FACT · `#content` `#combat` · refs: V80, B159
+
+- (FACT) Eight fighters were asked for 48 lines each against the Tarnished. The larger model had 19 faults, and all of
+  them stood with the two whose card tells whom they hunt: one took the living foe for one of the dead, the other
+  accused the foe of killing their own kind. The six without such a sentence had none.
+- (METHOD) V83 tries one sentence more on how the two meet anybody else, before their cards change.
+
+### 2048. With nothing to tell of a thing in sight, one model says so and the other tells a tale
+
+`2026-12-26` · FACT · `#prompt` `#knowledge` · refs: B158, V82
+
+- (FACT) Asked about a thing pointed at that no line in the prompt tells of, the larger model said that it doesn't know
+  in 38 of 60 replies, the smaller one in 8. The smaller told what the thing is or is for in 13 and gave it a wrong name
+  in 2; the larger did neither.
+- (LIKELY) An empty prompt is safer than one with another land's place in it, and a line of its own is better than both.
+
+### 2049. A title in the encyclopedia counts as a name
+
+`2026-12-26` · FACT · `#retrieval` · refs: B158, B159
+
+- (FACT) A general line, such as the one on churches at large, is found "by name" once its page in the encyclopedia
+  bears the bare word as its title. So "was it named?" can't tell a name from a common word.
+- (DECIDED) The rule on things pointed at asks what is left of a line's score without the word pointed at, and a test
+  holds a page with such a title.
