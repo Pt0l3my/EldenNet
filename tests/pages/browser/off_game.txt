@@ -301,6 +301,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -775,6 +776,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -1251,6 +1253,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -1398,6 +1401,7 @@ page tools.report:
 page tools.devkit:
   Devkit
   I agree to Safe use
+  On
   Check my game
   EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
   NOW
@@ -1456,6 +1460,7 @@ page tools.devkit:
 page tools.texts:
   Game texts
   I agree to Safe use
+  On
   Open my game again
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
   THE TEXT
@@ -1496,6 +1501,7 @@ page tools.texts:
 page tools.map:
   Game map
   I agree to Safe use
+  On
   Open my game again
   The map of your own copy of Elden Ring, with every piece of it found, for making and checking mods.
   ABOVE GROUND
@@ -1529,6 +1535,7 @@ page tools.map:
 page tools.pictures:
   Game pictures
   I agree to Safe use
+  On
   Open my game again
   An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
   THE PICTURE

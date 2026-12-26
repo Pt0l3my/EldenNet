@@ -249,6 +249,7 @@ text    ink.hi        365, 272  244x28   clip1 glyphs 23 "Talk with named charac
 text    ink.mute      365, 306 1072x25   clip1 glyphs 106 "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once. Default: On."
 fill    gold         1805, 272   50x28   r14 clip1
 circle  on.gold      1831, 276   20x20   clip1
+text    ink.hi       1773, 274   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 376 1540x130  r5 clip1
 stroke  rule          340, 376 1540x130  r5 w1 clip1
 text    gold          365, 396   77x20   clip1 glyphs 8 "Call-out"
@@ -258,6 +259,7 @@ line    rule          365, 431 1490x1    clip1
 text    ink.hi        365, 447  253x28   clip1 glyphs 23 "Call out to common fighters"
 fill    gold         1805, 447   50x28   r14 clip1
 circle  on.gold      1831, 451   20x20   clip1
+text    ink.hi       1773, 449   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 526 1540x310  r5 clip1
 stroke  rule          340, 526 1540x310  r5 w1 clip1
 text    gold          365, 546   96x20   clip1 glyphs 10 "Companions"
@@ -267,18 +269,22 @@ line    rule          365, 581 1490x1    clip1
 text    ink.hi        365, 597  216x28   clip1 glyphs 20 "Melina speaks at graces"
 fill    gold         1805, 597   50x28   r14 clip1
 circle  on.gold      1831, 601   20x20   clip1
+text    ink.hi       1773, 599   17x25   clip1 glyphs 2 "On"
 line    rule          365, 641 1490x1    clip1
 text    ink.hi        365, 657  272x28   clip1 glyphs 25 "Ranni speaks through the doll"
 fill    gold         1805, 657   50x28   r14 clip1
 circle  on.gold      1831, 661   20x20   clip1
+text    ink.hi       1773, 659   17x25   clip1 glyphs 2 "On"
 line    rule          365, 701 1490x1    clip1
 text    ink.hi        365, 717  366x28   clip1 glyphs 33 "Latenna speaks from the ashes you carry"
 fill    gold         1805, 717   50x28   r14 clip1
 circle  on.gold      1831, 721   20x20   clip1
+text    ink.hi       1773, 719   17x25   clip1 glyphs 2 "On"
 line    rule          365, 761 1490x1    clip1
 text    ink.hi        365, 777  403x28   clip1 glyphs 37 "Sellen speaks from the glintstone you carry"
 fill    gold         1805, 777   50x28   r14 clip1
 circle  on.gold      1831, 781   20x20   clip1
+text    ink.hi       1773, 779   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 856 1540x130  r5 clip1
 stroke  rule          340, 856 1540x130  r5 w1 clip1
 text    gold          365, 876  125x20   clip1 glyphs 12 "Their replies"
@@ -327,4 +333,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 308 items, 9996 vertices, 34284 indices, 4 commands; check_draw_list: passes
+# 314 items, 10044 vertices, 34356 indices, 4 commands; check_draw_list: passes

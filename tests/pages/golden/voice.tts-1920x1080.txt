@@ -247,6 +247,7 @@ text    ink.mute      365, 306 1460x25   clip1 glyphs 142 "Characters with a voi
 text    ink.mute      365, 331  346x25   clip1 glyphs 35 "effect from the next answer. Default: On."
 fill    gold         1805, 272   50x28   r14 clip1
 circle  on.gold      1831, 276   20x20   clip1
+text    ink.hi       1773, 274   17x25   clip1 glyphs 2 "On"
 line    rule          365, 366 1490x1    clip1
 text    ink.hi        365, 382   56x28   clip1 glyphs 6 "Volume"
 text    ink.body     1814, 384   26x25   clip1 glyphs 3 "80%"
@@ -258,6 +259,7 @@ line    rule          365, 474 1490x1    clip1
 text    ink.hi        365, 490  197x28   clip1 glyphs 18 "Voices from your game"
 fill    gold         1805, 490   50x28   r14 clip1
 circle  on.gold      1831, 494   20x20   clip1
+text    ink.hi       1773, 492   17x25   clip1 glyphs 2 "On"
 text    ink.body      365, 547  405x25   clip1 glyphs 41 "Your game's recordings wait for a speech server."
 fill    ground.2      340, 617 1540x296  r5 clip1
 stroke  rule          340, 617 1540x296  r5 w1 clip1
@@ -326,4 +328,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 300 items, 10896 vertices, 34176 indices, 4 commands; check_draw_list: passes
+# 302 items, 10912 vertices, 34200 indices, 4 commands; check_draw_list: passes
