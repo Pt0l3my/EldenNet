@@ -27475,7 +27475,7 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 
 ### 1927. Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named
 
-`2026-12-26` · DECIDED, METHOD · `#engine` `#devkit` `#logs` · refs: O267, WHY§1920, proposal 0013 §20.13, proposal 0018 §8
+`2026-12-26` · DECIDED, METHOD · `#engine` `#devkit` `#logs` · refs: O267, WHY§1920, proposal 0013 §20.13 and §20.14, proposal 0018 §8
 
 - (METHOD) The reader follows a talk's script in the player's files and names the lines ahead. The files can't say whether
   it is right; the next line that the game says can. For each stretch of a talk, up to the player's next answer, the log
@@ -27488,6 +27488,12 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   nobody's line, one that came late, or words that could not be read. Without it a first talk that shows nothing leaves
   three causes open (Quarry's QS46).
 - `tools/calls/play.py` tells both in words, so the first package with it answers the question by itself.
+- (FACT) Read once more from the core to the reader and back before its first run in the game, it had two faults, both
+  after the player's first answer (Quarry; proposal 0013 §20.14). The reader handed back the lines from the talk's
+  beginning, not those behind the answer. And EldenNet read the flags anew, though the reader runs the script from its
+  beginning each time: a greeting had set that the two have met, so the second run took the way of somebody who comes
+  again. A talk keeps the flags that it began with now; while it is only offered, they are looked at every three seconds.
+  Neither could have hidden a wrong line; both would have made a right reading look wrong in the first log.
 
 ### 1928. Counted block by block, EldenNet's own memory does not grow in play
 
