@@ -1,29 +1,31 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-WHERE THE GAME KEEPS ITS VOICE VOLUME AND ITS SUBTITLES. One job, about 5 minutes, no fight. EldenNet only reads. YOU
-change two of the game's own settings by hand, and set them back at the end. Delete the older packages' folders.
+WHERE IJI'S HEAD IS, AND KALE'S. One job, about 6 minutes, no fight. EldenNet only reads, and nothing changes for your
+character. Delete the older packages' folders; keep package 67's if its save job is still to be run once more.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
-What for: your own test in package 66 showed that with the voice volume at 0 and the subtitles off every line keeps its
-length and the talk runs on. EldenNet is to do the same for the length of one talk, so that you hear and read its own
-words alone, without touching your saved settings. For that it has to know where the running game keeps the two.
+What for: you told us that the words over Iji stand over the middle of his back, and that the words over Kale, who
+sits by his fire, float far too high. For people of the common build EldenNet has known since package 64 V2 where the
+head is. These two are built otherwise: Iji is a troll who sits, and Kale has a body of his own. This job looks for
+their heads, so that the words can hang over them too.
 
 
 Which character
 ---------------
 
-  1-voice.cmd: the TEST character of package 66, for whom White Mask Varre still stands at the start.
+  1-heads.cmd: a character for whom SMITHING MASTER IJI still sits at his place in Liurnia, and MERCHANT KALE in the
+  Church of Elleh. The graces Road to the Manor and Church of Elleh must both be lit.
 
 
 The jobs
 --------
 
-  about 5 minutes   1-voice.cmd   voice volume 0, 10 and 5, subtitles off and on twice, and two talks with Varre
+  about 6 minutes   1-heads.cmd   half round Iji and back, one talk with him, then the same with Kale
 
 
 Before you start
@@ -64,15 +66,20 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-voice.cmd:
+   1-heads.cmd:
 
-     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. WHITE MASK VARRE, in
-     white robes and a smooth white mask, stands beside it.
-     NOTE YOUR VOICE VOLUME before the first change: the last row asks you to set it back to that.
-     THIS TIME the game's System menu is part of the job: nothing of ours is undone by it. Change only what the row
-     names, one setting a row, close every menu, wait until you can move, and only then press Pause.
-     In the two talks let every line run out by itself.
-     If you stop before the end, set the voice volume and the subtitles back yourself: the game keeps what you set.
+     FIRST, IJI. WHERE: the grace Road to the Manor, in the north-west of Liurnia of the Lakes, on the road from the
+     Kingsrealm Ruins north to Caria Manor. He is the troll smith who sits by the road near it, with a great helmet.
+     THEN, KALE. WHERE: the grace Church of Elleh in Limgrave, inside the ruined church. (From The First Step, the first
+     grace in the open, it is straight ahead to the north.) He sits by his fire, with his donkey beside him.
+     THE TWO LONG WAITS ARE THE WORK of this job, 45 seconds in front of Iji and 45 in front of Kale. While you stand
+     still, the program goes through what their bodies lead to, and keeps the places where a head could be. Hands off
+     then: no step, no talk.
+     THE WALK HALF ROUND THEM shows which of those places turns after you as the head does. Slowly, near them, and with
+     no talk.
+     "NOT GATHERED" AT A WALK means that the search found nothing at that one. Do the rest all the same, and tell me.
+     One of them is not there? Press Pause for each of their rows and do the other one: it still counts.
+     Buy nothing and strengthen nothing: leave their lists with Back.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -105,12 +112,13 @@ The steps
      %APPDATA%\EldenNet\probe
 
    the same place as last time (type %APPDATA%\EldenNet into Explorer's address bar), with the folder of the job
-   you ran in it: job-p67-voice. The older jobs' folders can stay out.
+   you ran in it: job-p68-heads. The older jobs' folders can stay out.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
    answers.jsonl (how each row ended: as expected, went wrong or skipped), notes.txt (your notes, and the steps you
-   were asked about: open it, and change or remove any line you like) and lodestar-tape.bin (the tape).
+   were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape) and
+   lodestar-points.bin (the places near a body, in millimetres).
    LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
    foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
    with 7-Zip.
@@ -119,8 +127,8 @@ The steps
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
-6. TELL ME IN THE CHAT, in a line or two for each person: did the whole body turn, or the head alone, and did it turn
-   back? And whether the game stuttered.
+6. TELL ME IN THE CHAT, in a line or two for each of the two: did the head follow you as you walked round, and how
+   far? Did the body turn, or the head alone? And whether the game stuttered.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line
@@ -132,11 +140,10 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHAT TURNS A BODY (all three). Which of a person's numbers changes before the first stride of the turn, and where the
-  direction is kept that they are to take. Compared are the seconds before the talk, the talk, and the time after it.
-  THE WORDS OF A LINE (all three). For the talks in which people are to answer you in their own words, EldenNet has to
-  find the text of the line that is spoken. Its reader proves the game's list of lines and the lists of their texts,
-  and looks up each line it hears once. The report has counts alone: how many lines, and how many had their words.
+  WHERE THE HEAD IS. For the common build it lies three steps behind one pointer of a character. The program enters
+  that one pointer for you, for Iji, for Kale and for others near you, and keeps every place behind it that could be a
+  joint of the body. The head's is the one that turns after you as you walk round them; the neck's is the one it turns
+  about. From these come the height of the words over each of the two, and how far in front of the body they stand.
 
 
 What it reads, and what goes into the files
@@ -144,7 +151,7 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). None of the three reads the sheet or the save data.
+data on 22 December ("Allow from now on"). This job reads neither the sheet nor the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
@@ -158,14 +165,19 @@ that name a character; and the numbers that say which menu is up.
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
   a second, from the moment your save is loaded until two seconds after the last press. In it is, of the four characters
-  nearest to you, what drives them, and the game's record of the talk.
+  nearest to you, their own objects and what drives them, and the game's record of the talk.
   Each tape also has the camera and the objects of the older tapes. Before anything reaches a tape, text is blanked,
   and so are your character's name and your account's number. The name is read for that at every look; where it cannot
   be read, that look is not kept. A tape is 512 MB at the very most.
 
-  THE WORDS of the lines you hear are read for the count above, and stay in memory: no word of a line goes into any
-  file, and no number of one into the report or a log. (The tape has the game's record of the talk, and with it the
-  number of the line that is spoken.)
+  THE POINTS (lodestar-points.bin), as in package 64 V2. For your character and up to four near you: by which steps
+  from the body a place is reached (places in objects, by number), where that place is in millimetres from the feet,
+  about ten times a second, and with it where the body stands, how it is turned and the number of its animation.
+  Nothing else can be written there: no value of the game's as it stands, so no text and no name. The save data and
+  your character's sheet are not entered. 384 MB at the very most.
+
+  No word of a line goes into any file. (The tape has the game's record of the talk, and with it the number of the line
+  that is spoken.)
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each
@@ -198,8 +210,7 @@ What it never does
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone. The programs are labelled @LABEL@: that is their own number, and not the package's. They are the same as in
-package 64 V2.
+alone. The programs are labelled @LABEL@.
 
 
 What is in it
