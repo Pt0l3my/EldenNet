@@ -672,12 +672,12 @@ DevkitModelAsked devkit_model_ask(std::string_view command, const json& args, co
       return {number(*of), {}, {}};
     }
     // A piece is of the model shown: not of one that is on its way.
-    const auto piece = id.starts_with(kPiece) ? whole_number(id.substr(kPiece.size())) : std::nullopt;
+    const std::int32_t piece = id.starts_with(kPiece) ? whole_number(id.substr(kPiece.size())).value_or(-1) : -1;
     const bool known = shown && shown->ask.number == from.number &&
-                       (id == kWhole || (piece && *piece >= 0 && static_cast<std::size_t>(*piece) < shown->pieces.size()));
+                       (id == kWhole || (piece >= 0 && static_cast<std::size_t>(piece) < shown->pieces.size()));
     if (!known) return {std::nullopt, "invalid_value", "That piece is not in the list any more."};
     DevkitModelAsk ask = from;
-    ask.piece = piece ? std::optional(static_cast<std::uint32_t>(*piece)) : std::nullopt;
+    ask.piece = piece >= 0 ? std::optional(static_cast<std::uint32_t>(piece)) : std::nullopt;
     return {ask, {}, {}};
   }
   if (command == kDevkitModel) {

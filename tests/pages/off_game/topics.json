@@ -319,7 +319,7 @@
     "items": [
       {
         "label": "Whose it is",
-        "value": "Old Bram, Ysolde"
+        "value": "Old Bram"
       },
       {
         "label": "Size of the whole",
@@ -368,14 +368,14 @@
           "number": "50"
         },
         {
-          "id": "person/50/persona.weaver",
-          "name": "Ysolde",
-          "number": "50"
-        },
-        {
           "id": "person/61/persona.weaver",
           "name": "Ysolde",
           "number": "61"
+        },
+        {
+          "id": "person/62/persona.weaver",
+          "name": "Ysolde",
+          "number": "62"
         }
       ]
     },
