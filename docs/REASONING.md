@@ -27433,6 +27433,11 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - (FACT) Seen on the way: a reply that begins "So it is said: thou art" lost those words, for the filter took them for a
   speaker's name before a colon. 2 of 3,592 replies. A name that is not the character's own now has to begin every word
   with a capital, and be followed by a sentence of its own.
+- Later (2026-12-26): Lore gave Gurranq and Albus words for not knowing, where each had had a growl or a plea, which a
+  model can't speak. Asked again with the former notes beside the new ones, 288 replies (`tests/guard/broken.toml`):
+  told as if true at the smaller model, Albus's 9 of 24 became 5, Gurranq's 12 became 9. But the larger model takes
+  Gurranq's line at its word: of twelve ordinary questions five now get "Know not", against one before, twice with the
+  answer in its own Recall line. A line that lets a character not know has to say of what (Lore's to word).
 
 ### 1926. A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long
 
