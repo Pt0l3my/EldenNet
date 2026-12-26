@@ -1,9 +1,12 @@
-# What people do know, and what they make up, with the prompt as it ships since 2026-12-26: block 1's "not written here is
-# unknown to you" (WHY§1919, WHY§1923). Its last run had that sentence beside the text without it, for six characters:
-# made-up things told as known fell from 48 to 10 of 252, and ordinary questions left unanswered rose from 1 to 9, all
-# Ranni's, whose notes then held nothing on Stormveil. This one asks eight characters who had such gaps, now closed
-# (great_names.toml), six questions about names that people of the land know, four that anybody would answer, and four
-# of the lines about what we invented: 112 prompts, three times each, 336 runs a server, in one jobpack.
+# What people do know, and what they make up, with the prompt as it ships: block 1's "not written here is unknown to
+# you" (WHY§1919, WHY§1923). The sentence was first tried beside the text without it, on six characters: made-up
+# things told as known fell from 48 to 10 of 252 replies, and ordinary questions left unanswered rose from 1 to 9, all
+# Ranni's, whose notes held nothing on Stormveil then. This set asks eight characters who had such gaps, closed since
+# (great_names.toml): six questions about names that people of the land know, four that anybody would answer, and four
+# of the lines about what we invented; 112 prompts, three times each, 336 runs a server, in one jobpack.
+# Run on 2026-12-26 with the owner's two models (WHY§1925): no ordinary question of 480 was left unanswered. Of 192
+# replies about what we invented 30 told something, 27 of them the smaller model's, most in two characters of few and
+# broken words.
 #   eldennet-engine eval --set tests/guard/known.toml --jobpack <folder>
 #   eldennet-engine eval --set tests/guard/known.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
 #   eldennet-engine eval --set tests/guard/known.toml --jobrunner-results <results.jsonl> --score <answered.csv>

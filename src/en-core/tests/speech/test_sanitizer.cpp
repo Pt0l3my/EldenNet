@@ -304,6 +304,15 @@ TEST_CASE("step 5: a leading Name:, and quotation marks at a sentence's edges") 
   CHECK(texts(whole("reed-cutter: Low water.", names)) == V{"Low water."});
   CHECK(texts(whole("Old Ferry-Hand: Low water.")) == V{"Low water."});  // the general pattern
   CHECK(texts(whole("Low water. Brannoch: again.", names)) == V{"Low water.", "Brannoch: again."});  // first only
+  // The character's own words before a colon are no name (the known set, 2026-12-26: a reply began in the middle).
+  for (const std::string own : {"So it is said: thou art come from afar.", "Know this: Brannoch holds the weir.",
+                                "Listen: the wind has turned.", "Hear me: Go no further."}) {
+    CAPTURE(own);
+    CHECK(texts(whole(own, names)) == V{own});
+    CHECK(whole(own, names).sentences == bytewise(own, names).sentences);
+  }
+  CHECK(texts(whole("Keeper of the Weir: Low water.")) == V{"Low water."});
+  CHECK(texts(whole("Brannoch: low water.", names)) == V{"low water."});  // their own name, whatever follows
   const Run quoted = whole("\"The weir holds. Mostly.\"");
   CHECK(texts(quoted) == V{"The weir holds.", "Mostly."});
   CHECK(removed(quoted, Removed::Quotes) == 2);
