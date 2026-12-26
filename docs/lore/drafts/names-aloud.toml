@@ -9,8 +9,8 @@
 # Names that any voice reads right are left out: Alexander, Edgar, Gideon, Kenneth, Patches, Torrent and the like. The
 # Engine session wants only those that a voice gets wrong, once one has said them (K871.5); this is what to check against.
 #
-# `heard`: in how many of 19,792 stored replies the name stands, whole words only (sheet B128, 2026-12-26). It is no fair
-# sample of play, but it tells what to listen to first.
+# `heard`: in how many of 19,792 stored replies the name stands, whole words only (sheet B128, 2026-12-26). It is no
+# fair sample of play, but it tells what to listen to first.
 schema = 1
 
 # ---- People with a voice ----
