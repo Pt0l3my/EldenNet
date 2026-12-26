@@ -1,10 +1,20 @@
 # What to test in 0.1.0-prealpha.16, drawn in the game's own picture (O265): voice files of the player's own for a
 # character, and a voice for the player (O277, proposal 0022). A real XWM or FUZ has never been read by us, for Windows'
-# own decoder does it: that step is the one that only play can answer. In a copy of the game without other mods alone
-# (O272). Every step says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+# own decoder does it: that step is the one that only play can answer. The first, the third and the last carry
+# prealpha.15's open answers (Melina's voice, scrolling, somebody from afar, words at the head's joint), so that whoever
+# hasn't played that one can leave it out. In a copy of the game without other mods alone (O272). Every step says where,
+# who and the nearest grace, and none takes more than two minutes. ASCII alone.
 schema = 1
 id = "prealpha-16"
 what = "voice files of your own"
+
+[[step]]
+title = "Scrolling, and Melina's voice"
+where = "The menu in the game: F5, Voice, Voice samples."
+do = "Turn the wheel over the list of people, then pull the bar at its right with the mouse. Choose Melina, and press Hear at two or three of hers."
+should = "The list follows the wheel and the bar. Melina has recordings now, and it is her voice."
+button = "Both are right"
+minutes = 1
 
 [[step]]
 title = "Give Kale a voice of your own"
@@ -17,8 +27,8 @@ minutes = 2
 [[step]]
 title = "He speaks with it"
 where = "Limgrave, the grace The First Step. The ruined church where Merchant Kale sits is straight ahead, a short walk."
-do = "Look at Kale, press B, type: What do you sell today? Then press Enter."
-should = "He answers in the voice of your file, and no longer in his own."
+do = "Stop about twenty steps before Kale and look at him. Press B, type: Kale, what do you sell today? Press Enter, then walk up to him."
+should = "The box names Kale, and nobody who travels with you. He answers in the voice of your file, and no longer in his own."
 button = "It was that voice"
 minutes = 2
 
@@ -69,6 +79,14 @@ do = "Ask him: What do you know of Groveside Cave?"
 should = "He tells of wolves in it, just north of his church. Wrong is: he knows no such place, or tells of another cave."
 button = "He knew the place"
 minutes = 1
+
+[[step]]
+title = "Words over their heads"
+where = "The Roundtable Hold, the grace Table of Lost Grace. Gideon stands in his study, through the door behind the great table. Fia sits in her room along the corridor. If she has left, Gideon will do."
+do = "Ask each of them: How are you today? Press F9 for a picture while the words are over them."
+should = "The words stand just over the head, whether they stand or sit, and move with it."
+button = "Just over the head"
+minutes = 2
 
 [end]
 title = "That was all. Thank you!"
