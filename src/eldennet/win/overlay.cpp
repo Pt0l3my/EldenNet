@@ -1001,6 +1001,7 @@ std::uint64_t overlay_events_seen() noexcept { return g_events.seen(); }
 std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, const en::proto::WorldSnapshot* w,
                                                    en::overlay::floating::Statures& kept, std::uint64_t now) {
   namespace fl = en::overlay::floating;
+  kept.look(now);  // whether anybody is in it or not: the log says who the newest one had
   if (w == nullptr) return kept.list(now);
   for (const en::proto::Chr& c : w->chars) {
     fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};

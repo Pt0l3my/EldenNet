@@ -117,6 +117,7 @@ class Statures {
   static constexpr std::uint64_t kKeptMs = 5000;  // for somebody no snapshot has
   static constexpr std::size_t kMost = 128;       // bodies at once; past them the one unseen longest goes
 
+  void look(std::uint64_t at) noexcept;  // a snapshot came, also one with nobody in it
   void seen(proto::ChrHandle body, Stature now, std::uint64_t at) noexcept;  // height 0: not known now
   [[nodiscard]] std::vector<Tall> list(std::uint64_t now);  // those whose head isn't where most people's is
   [[nodiscard]] bool newest_has(proto::ChrHandle body) const noexcept;  // the newest snapshot told of them

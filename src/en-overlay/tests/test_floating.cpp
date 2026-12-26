@@ -135,6 +135,10 @@ TEST_CASE("floating: a giant's words stand over their head, and most people's al
   CHECK(all.list(1100) == std::vector<Tall>{{kA, {7.2f}}});
   CHECK(all.list(1100 + Statures::kKeptMs) == std::vector<Tall>{{kA, {7.2f}}});
   CHECK(all.list(1101 + Statures::kKeptMs).empty());
+  all.seen(kA, {7.2f}, 8000);
+  all.look(8100);  // a snapshot with nobody in it: the game was at its list of who is near
+  CHECK_FALSE(all.newest_has(kA));
+  CHECK(all.list(8100) == std::vector<Tall>{{kA, {7.2f}}});
   // How somebody rests is as last told, their height beside it.
   all.seen(kA, {7.2f, kSeat}, 9000);
   all.seen(kA, {0.0f, 1.0f}, 9100);
