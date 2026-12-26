@@ -2019,6 +2019,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2009 | 2026-12-26 | A rule in the shared part isn't heard; a sentence beside the question is | FACT | `#prompt` `#talk` |
 | 2010 | 2026-12-26 | A sentence for every case takes away more than it was meant to | FACT | `#prompt` `#talk` |
 | 2011 | 2026-12-26 | What follows from a loss has to stand on the card, not the loss alone | FACT | `#persona` |
+| 2012 | 2026-12-26 | The number of the talk that says somebody's lines is not the number their lines begin with | FACT | `#voices` |
+| 2013 | 2026-12-26 | The talk key asks first who would hear and is looked at, then who travels along | FACT | `#conversation` |
+| 2014 | 2026-12-26 | Another program's window in front of the game no longer brings the steps' old window back | FACT | `#launcher` `#packages` |
+| 2015 | 2026-12-26 | Antivirus stopped the one file of ours that does not say whose it is | LIKELY | `#packages` `#graceui` |
 
 ## Entries
 
@@ -28204,6 +28208,8 @@ WHY§1491
   nobody is recognised by them.
 - **METHOD:** the invented game of the reader's own tests had its talks in a map's file, as the reader expected them. It
   has one in the file of no map now.
+- Later (2026-12-26, WHY§2012): in the owner's session with prealpha.14 the eight great foes had their voices, and the
+  guide still had none.
 
 ### 1990. The dashboard's program ends with the launcher: a thing without a window must not outlive every window
 
@@ -28455,3 +28461,60 @@ allowed.
 (Lore; V73, V74 and its B117.) "His sewing things were taken from him" kept the larger model from offering to mend, and
 the smaller one still offered in 8 of 36 replies. "He can mend nothing now, for his needle and thread were taken from
 him" left 2 of 36. A small model doesn't draw the conclusion by itself.
+
+### 2012. The number of the talk that says somebody's lines is not the number their lines begin with
+
+`2026-12-26` · FACT · `#voices` · refs: O270, WHY§1989, S17.2.a
+
+- The owner on prealpha.14: the guide still has no voice samples, though the reader now reads the file of talks that
+  belongs to no map. WHY 1989 took a talk's number by ten as the code of whoever says it. In the real game her lines
+  begin with one number and the talk that says them has another, whose tenth is somebody else's code. So her
+  recordings went to that other person, who has a voice already, and nothing in the log showed it (Quarry, QY230).
+- Mended: a speaker's key, which is the number their lines begin with, is compared with our persona's talk code, and the
+  talk's number with nothing. A body's row still goes first. The test now holds the real trap: two people, and the
+  talk of the one numbered like the lines of the other.
+- The log names every speaker of the game's whom nobody of ours has, in numbers alone (`samples_left`).
+- METHOD: the invented game of the test had been made by the same wrong idea as the code, so the test could only agree.
+  A stand-in for the game takes its numbers' shape from a count of the real one.
+
+### 2013. The talk key asks first who would hear and is looked at, then who travels along
+
+`2026-12-26` · FACT · `#conversation` · refs: O255, O242, WHY§1988, NPC§5.2
+
+- The owner on prealpha.14: somebody greeted them from 19 m, and the chat box did not offer them. The key takes whoever
+  is near and in front, or else the companion who travels along. With such a companion there is always somebody, so the
+  free box, which finds everybody who hears, was never reached.
+- Now one who would hear a line typed at that moment, and whom the Tarnished looks at, goes before the companion. Who
+  hears is Augur's rule and no new one: within 16 m, or on the screen and within the talking range.
+
+### 2014. Another program's window in front of the game no longer brings the steps' old window back
+
+`2026-12-26` · FACT · `#launcher` `#packages` · refs: O265, WHY§1986, S13.2.z
+
+- The owner on prealpha.14: the old list kept coming back over the new one. Their log shows it twenty-three times in a
+  quarter of an hour, for up to a minute at a time, each time the game lost the focus. The launcher took the picture for
+  away whenever another program stood in front, or no frame had shown the list for a second.
+- Now the window stands in until the picture has had the list once. After that it shows only while the game is
+  minimised, or for good once the picture was without the list for 20 s with the game in front.
+- A case brings a window of another program in front three times. With prealpha.14's launcher it fails as the owner
+  saw it.
+
+### 2015. Antivirus stopped the one file of ours that does not say whose it is
+
+`2026-12-26` · LIKELY · `#packages` `#graceui` · refs: O276, ARCH§12.1, WHY§1957
+
+- Windows Defender called `graceui.dll` of prealpha.14 a trojan, by a name whose ending says that a learned model
+  guessed it. The file in the package is byte for byte what was built. The owner: "at least try to look into what
+  could've trigger that and do something about it so it doesn't happen."
+- FACT, from the files of prealpha.12 to .14: the version before had the same sections and the same imports and passed.
+  Of the five programs in the package four hold version details (maker, purpose, version, licence) and passed, the
+  launcher among them, whose imports are worse; the fifth holds none and was stopped. None had its checksum filled in.
+- LIKELY the cause: it reads the mouse, the keys and the clipboard, pauses threads to set its hooks, lists programs to
+  find an anti-cheat, serves pages, and names nobody. It can't be proved here: Defender runs on Windows alone.
+- Done: the packer refuses a file without version details or with a wrong checksum, and release builds are linked with
+  /RELEASE. Asked of GraceUI: the details, the same link option, no import without need, no new build of the file for a
+  package in which nothing of it changed.
+- Not done, and never: hiding imports, packing a file, or telling a player to turn their antivirus off.
+- What helps most is LIKELY a signature (DESIGN K4, ARCH §12.1). It is put to the owner as O276.
+- The same session's first start ended by itself after some 10 to 20 s, at the title: 0xC0000005 on the game's own
+  thread, at eldenring.exe+0x1F64F4D, a place no earlier crash file names. Cause unknown; the second start held.

@@ -6714,3 +6714,26 @@ one chosen: "use this one, and don't simplify it for the icon, keep it as is."
 sizes are in `src/en-launcher/icon`. The game's own ring and its runes are FromSoftware's marks and are in none of it.
 
 **Follows from.** O271.
+
+## O276
+
+**Do we sign our programs, and in whose name?** · *2026-12-26 · Open*
+
+**Question.** Windows and antivirus programs doubt a program that nobody has signed. Defender stopped `graceui.dll` of
+prealpha.14 on a guess (WHY§2015). The design signs the programs "when a certificate exists" (DESIGN K4, ARCH §12.1),
+and says nothing of where it comes from.
+
+**Options.** (a) The free signing for open-source projects of the SignPath Foundation. The name that Windows shows is
+the foundation's, not the owner's. By what others report of its terms, it asks for a public repository, an open licence,
+builds made by GitHub's own machines and a login in two steps, and the owner has to apply. Its site can't be reached
+from the session that wrote this, so its terms are read in full before anybody applies; whether it takes a mod that
+loads itself into a game is not known. (b) A certificate of the owner's own. It costs money each year, and it shows its
+holder's real name to everybody who downloads EldenNet. (c) None. Every file names itself in its version details, and
+each false alarm is reported to Microsoft by hand.
+
+**Recommendation.** (a), applied for in time for the first public release, and (c) until then. Not (b): the owner's name
+stays out of everything published.
+
+**What it changes.** The release's build and its page; the risk K4; GraceUI's release in the same way.
+
+**Follows from.** O22, O269, K4.

@@ -1845,6 +1845,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers
+  - refs: O276, ARCH§12.1, WHY§2015
+  - gives: Later (2026-12-26, WHY§2015): the packer takes no file that doesn't say whose it is or whose checksum is
+    wrong. Whose name signs the programs waits on O276.
 - d One hook library in the process, GraceUI's; EldenNet's imports and symbols free of any; two consumers each way round; a second GraceUI copy idling [done]
   - refs: G15, GraceUI:DESIGN§10, WHY§581, WHY§583, WHY§590
   - gives: on 2026-11-24, with Grace (the owner's request): dll_checks.py (no hook library's symbol, imports against a
@@ -4081,6 +4084,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     a list beside the game, a strip at the menu's foot while the menu is open; and Pause answers there too. Tried on the
     stand-in game; for prealpha.14.
     Later the same day (engine e6ff952a, WHY§1998): 0.1.0-prealpha.14, with GraceUI 0.2.180, is with the owner.
+    Later the same day (the owner's session with it, WHY§2014): another program's window in front of the game brought the
+    launcher's old window back each time. Mended for prealpha.15.
 
 ### S13.3 GraceUI 0.4
 
@@ -5675,6 +5680,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     After the owner's evening with it (WHY§1989): all of it passed. Nine people whose recordings the game has stayed
     without a voice, for one file of talks was never read, and a foe known by its health bar had no body to match. Both
     are mended.
+    Later the same day (WHY§2012): the guide still had none, for her recordings went to somebody else by the number of
+    the talk that says them. Mended for prealpha.15.
 
 ### S17.3 Later [idea]
 
