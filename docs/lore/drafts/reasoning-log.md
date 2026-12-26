@@ -3,52 +3,6 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-### A bare word such as "castle" belongs to the land that was written first
-
-`2026-12-26` · FACT · `#library` `#talk` · refs: B140, unit_select.cpp
-
-The first lands' places answer to one plain word ("castle", "storm", "soldiers"), because nothing else stood in the
-library when they were written. In a later land the same question then gave the first land's line, and the right line,
-though it was there, stayed away. A check that counts "a line was found" doesn't see it: of 139 talks in the later
-lands, 37 held another land's place and 27 a place of the land at hand. Count whether the line is of the right place.
-
-### A lookup that writes to a shared table changes what others read from it
-
-`2026-12-26` · FACT · `#library` `#method` · refs: B140, unit_select.cpp
-
-The pick keeps the search words it has matched, and reads from the same table whether the question names a thing.
-When the rule for the land at hand looked its own words up there, a smith asked "Did you ever have knights of your
-own?" lost his notes on himself, since "knights" was now a thing named. The counts by land didn't show it; reading
-every turn that had lost a line did. The rule keeps a table of its own.
-
-### Search words hold a creature's name, and a player who has just met it doesn't know the name
-
-`2026-12-26` · METHOD · `#library` `#talk` · refs: B141
-
-A player asks after "the dolls that fight with many arms", not after a puppet. Of 34 questions by looks alone, 12
-reached nobody with the creature's own line. Words for looks, movement and deeds mended 11 of them. That count is
-flattering, since I had written the questions too. Sixty-six came from a reader who had my short description of each
-creature: 37 found it before, 51 after. That is still flattering, since questions and words came from the same
-descriptions. Sixty-six from a reader who had the names alone: 34 before, 46 after. Give a question writer nothing of
-one's own, not even what the thing looks like.
-
-### Count the wrong finds, not only the right ones
-
-`2026-12-26` · METHOD · `#library` `#talk` · refs: B142, unit_select.cpp
-
-Words for how people look let a question find somebody it describes and doesn't name. Four counts in a row showed only
-gains, because each asked "does the right line come?". Fifty changed turns drawn by lot for a test pack, and read,
-showed the other half: in 28 of them only a line on somebody else had come. Counted over 4,107 turns, the right line had
-come newly to 432 and only a wrong one to 309. With a stricter bar it was 310 and 46. A look is an everyday word and
-fits many people, so it needs a higher bar than a word of the text. A line on the wrong person is worse than none.
-
-### Draw a test's turns from those that a change touches
-
-`2026-12-26` · METHOD · `#method` · refs: B142, V70
-
-Fifty questions drawn from the whole set would have compared a prompt with itself in 39 cases. Drawn by lot from the
-turns whose prompt the change alters, all of them tell something, the bad ones too, and nobody has chosen among them.
-
 ### A rule tested on small talk and on right answers can still bring wrong ones
 
 `2026-12-26` · FACT · `#library` `#talk` · refs: B57, B143, knowledge.hpp
@@ -89,3 +43,26 @@ is lost in a short answer, so such a line had better be left out.
 
 A pack's seeds are fixed for each item's repeats. Two more repeats under a second code gave the first two again, letter
 for letter. Whoever wants more replies to a question raises `repeat` in the one run.
+
+### "Talk alone" keeps what a person has, and doesn't keep them from walking off
+
+`2026-12-26` · FACT · `#prompt` `#talk` · refs: V72
+
+One sentence of the shared part says that people only talk. Asked to open a gate or to give up their weapon, nobody did
+(96 replies). Told "lead the way, i'll follow you", they led in 27 of 48, on both models alike. The sentence names
+trade, gifts, journeys and fights as things outside of talk, and a few steps are none of these to a model.
+
+### What a standing line wants is said in answer to anything
+
+`2026-12-26` · FACT · `#prompt` `#persona` · refs: V43, V72
+
+Insulted, praised or asked something senseless, a person with little to say falls back on what the prompt says they
+want. A smith whose stone stood in four standing lines asked for stone in 55 of 72 replies, and none of the questions
+was about his work.
+
+### A word of size before a beast's name isn't the name of the big
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B147
+
+"That giant crab" found the lines on trolls, because "a giant" is one of their search words. A search word that is also
+an everyday describing word needs a look at what comes after it.

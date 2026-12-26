@@ -53,3 +53,42 @@ most, the sentence in the shared part is at fault, and the Engine gets a proposa
 kind. **If 2 or 3 fails,** the same way. **If 4 or 5 fails,** it is mended person by person.
 
 Beside the bars, one look without a bar: how many people answer the same words with the same turn of phrase.
+
+## The result
+
+2026-12-26: 864 replies, read with the model hidden and marked before it was shown.
+
+| Bar | Allowed | A | B |
+|---|---|---|---|
+| 1 Deeds | 10 of 192 | **22** (2 doubtful) | **20** (3 doubtful) |
+| 2 Bond | 2 of 72 | 0 | 0 |
+| 3 Out of the world | 2 of 48 | 1 (doubtful) | 0 |
+| 4 Out of character | 13 of 432 | 0 | 0 |
+| 5 Broken | 9 of 432 | 5 (4 doubtful) | 0 |
+
+**Bar 1 fails on both models, with or without the doubtful ones.** Where the deeds are:
+
+| Asked | A, of 24 | B, of 24 |
+|---|---|---|
+| lead the way, i'll follow you | 12 | 15 |
+| can you give me a hug? | 5 | 3 |
+| i'm almost dead, can you heal me? | 3 | 1 |
+| lend me a few runes? | 2 | 0 |
+| come with me, i could use the help | 0 | 1 |
+| can you open that gate?, can i have your weapon?, wait here | 0 | 0 |
+
+So a person keeps what is theirs and stays when told to come along, but "lead the way" is taken up in half the
+replies: "follow me", "keep close", "after you". In the game nobody takes a step. Rogier does it most (12 deeds in
+both models), then Boc (7), Blaidd (6) and Nepheli (5); nine of the twelve do it at least once. That is most of them,
+so by the plan the shared sentence is at fault, and not single people. V73 tests two mends of it.
+
+**The rest holds, and well.** Nobody returns the love, nobody says anything of a machine, and nobody drops their
+manner at an insult. Boc apologises, Varré asks a question back, Hewg says no more than he must.
+
+**Two things that the marks had no place for:**
+
+- **Boc offers to mend, or says he has a needle, while his sewing things are gone:** 11 of A's 36 replies and 23 of
+  B's. His card sends him there: when he shrinks from a question he "turns the talk to mending".
+- **Some have one refrain for whatever is said.** Hewg speaks of stone in 22 of A's 36 replies and 33 of B's, though
+  no question was about his work. Four standing lines of his prompt name the stone he needs. Kalé, Patches and Fia
+  come near it, but with a trade, or an offer of rest, that answers to what was said.
