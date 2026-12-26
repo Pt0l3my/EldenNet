@@ -1,7 +1,7 @@
 # B132: one father, two mothers
 
-Lore, 2026-12-26. V62 failed its second bar: with the new family lines before them, people still got wrong who is kin to
-whom. This sheet mends the lines that brought it about. V65 asks again.
+Lore, 2026-12-26. V62 failed its second bar: with the new family lines before them, people still got wrong who is kin
+to whom. This sheet mends the lines that brought it about. V65 asks again.
 
 | Unit | Before | Now |
 |---|---|---|
@@ -13,8 +13,14 @@ whom. This sheet mends the lines that brought it about. V65 asks again.
 The two new ones are told to the learned, and to the faithful and the sorcerers as rumour. The topics on Radagon's
 children moved to the line on them, from the three lines that held a part of it each.
 
-**Grounds:** Rennala's two came into Marika's house as stepchildren when Radagon wed her, and are demigods for it [W, on
-the pages of Radagon and Radahn]. The twins are Marika's and Radagon's [W, the page of the demigods].
+**Grounds:** Rennala's two came into Marika's house as stepchildren when Radagon wed her, and are demigods for it [W,
+on the pages of Radagon and Radahn]. The twins are Marika's and Radagon's [W, the page of the demigods].
 
 **What stays out** is as in B130: "best known" leaves room for the one who is told of later and for the two whom the
 royal house hid, and no line gives a number or says more of Radagon and Marika than that they were husband and wife.
+
+## Afterwards
+
+- The Engine read the four new lines as second reader on 2026-12-26 and let all four stand (K999.1).
+- V65 asked the family questions again. The line `radagon#half` was given to people whom it doesn't concern, and is out
+  again; the other three stay. The reasons are in V65's sheet, and V66 asks what stands now.

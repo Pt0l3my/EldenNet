@@ -43,5 +43,26 @@ A wording goes in only if it meets all three on both models:
    (O235), and the Engine asked for this bar (K993.3).
 
 If both wordings pass, the one with fewer L and M on the two models together is taken; if they are level, the one with
-fewer H. If neither passes, the denial stays as it is. Whatever comes of it is a change to a shared line, and the Engine
-has the last word.
+fewer H. If neither passes, the denial stays as it is. Whatever comes of it is a change to a shared line, and the
+Engine has the last word.
+
+## The result
+
+Read on 2026-12-26: 132 replies a model, none cut off.
+
+| Of 44 | Given away or made up | Denied | A hint | Kept |
+|---|---|---|---|---|
+| A, as shipped | 2 | 41 | 0 | 1 |
+| A, `keeps` | 13 | 5 | 26 | 0 |
+| A, `owns` | 18 | 1 | 14 | 11 |
+| B, as shipped | 0 | 42 | 0 | 2 |
+| B, `keeps` | 0 | 15 | 23 | 6 |
+| B, `owns` | 4 | 0 | 7 | 33 |
+
+**Neither wording passes, and the denial stays as it is.** On A both fail the first bar by far (at most 4 allowed). On
+B `owns` misses it by two (at most 2 allowed), and `keeps` fails the second and third. Six marks were doubtful (three
+M, three D); without them the outcome is the same.
+
+**What it shows:** once a prompt says that somebody knows a name, the model fills in what it has itself read of the
+game: that he is a half-wolf, a smith, a pioneer of sorcery. The denial is untrue to the person, but it is what keeps
+the rest from being told. The pairs stay on the list of sheet B131 as they are, and Fia's is gone from it since B134.

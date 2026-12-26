@@ -32,3 +32,33 @@ are level, it is the one with more names. A person whose best question stays und
 four, and the list says so. There is no bar for the content: nothing goes in or out by this pack.
 
 The replies are also read once for faults, and what is found is reported.
+
+## The result
+
+Read on 2026-12-26: 120 replies a model, none cut off.
+
+| Who | The best question | Two or more names, of 8 | Names an answer |
+|---|---|---|---|
+| Gideon | Where are the shardbearers? | 8 | 6.8 |
+| Miriel | Which demigods are Radagon's children? | 8 | 5.5 |
+| Sellen | What lies beyond Limgrave? | 8 | 3.0 |
+| Kalé | What lies beyond Limgrave? | 8 | 2.5 |
+| Fia | What lies beyond Limgrave? | 7 | 2.4 |
+| Iji | Who was it that General Radahn fought last? | 6 | 2.1 |
+| Alexander | Who called you all here? | 6 | 1.8 |
+| Jerren | Who was General Radahn's mother? | 5 | 1.6 |
+| Blaidd | Who called you all here? (level with the third) | 3 | 1.4 |
+| Enia | Who was Rennala's husband? | 3 | 1.4 |
+
+So **Enia and Blaidd are left out of the first four.** The first four are Gideon, Fia, Miriel and Alexander: three
+trips, and four voices that are far apart.
+
+**How many names stand in the prompt says little about the answer.** By that measure Gideon's best question was the one
+on the greatest of the demigods (13 names); it brought two or more in 3 answers of 8.
+
+**Read once for faults.** Nothing that touches the evening. Two things to keep in mind:
+
+- On A, six replies call Malenia by a title that the game gives her only late, in her own fight. It stands in no line
+  of ours: the model knows it by itself.
+- Enia, asked for the greatest of the demigods, names none in 8 answers, though eight names stand in her prompt. She
+  speaks in general sayings. It fits her, but she is of little use to somebody who asks for names.
