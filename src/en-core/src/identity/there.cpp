@@ -20,7 +20,13 @@ void There::mark(proto::WorldSnapshot& s) {
   const Mono now = s.mono_ms;
   // First, so that whoever comes back after so long is looked at anew.
   std::erase_if(shown_, [&](const auto& kv) { return now - kv.second >= kForgetMs; });
-  for (const proto::Chr& c : s.chars) {
+  std::erase_if(on_, [&](const auto& kv) { return now - kv.second >= kOffHoldMs; });
+  for (proto::Chr& c : s.chars) {
+    if (c.off == false) {
+      on_.insert_or_assign(c.handle.raw, now);
+    } else if (c.off == true && on_.contains(c.handle.raw)) {
+      c.off = false;
+    }
     drawn_read_ = drawn_read_ || c.on_screen;
     const auto it = shown_.find(c.handle.raw);
     if (it != shown_.end()) {
