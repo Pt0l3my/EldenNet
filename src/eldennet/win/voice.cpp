@@ -437,6 +437,7 @@ void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     run_of(s).samples_page = space.samples_shown();
     samples_asked(space);
+    own_asked(s, space);
   });
 }
 

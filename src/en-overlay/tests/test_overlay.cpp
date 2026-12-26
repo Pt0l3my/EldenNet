@@ -815,19 +815,19 @@ TEST_CASE("overlay: a voice file from the browser comes whole with its command, 
   CHECK_FALSE(space.take_voice_file());
   // One at a time: the next is told so while the first is read.
   CHECK(detail(send("you", bytes, 1100)) == "Another file is still being read.");
-  space.voice_file_ended(FileEnd::InUse, 3, 84'000);
+  space.voice_file_ended({FileEnd::InUse, 3, 58'000, true, true});
   CHECK(o->answer_later(space) == 1);
   CHECK(parsed(g.answers.at(first))["ok"] == true);
-  CHECK(detail(first) == "File 3, 1:24 long, is their voice from now on.");
-  space.voice_file_ended(FileEnd::NoVoice);  // nothing waits
+  CHECK(detail(first) == "File 3 is their voice from now on. Its best 0:58 are kept. Only its first ten minutes were read.");
+  space.voice_file_ended({FileEnd::NoVoice});  // nothing waits
   CHECK(o->answer_later(space) == 0);
 
   const std::uint64_t mine = send("you", bytes, 1200);
   REQUIRE(space.take_voice_file());
-  space.voice_file_ended(FileEnd::NoVoice);
+  space.voice_file_ended({FileEnd::NoVoice});
   CHECK(o->answer_later(space) == 1);
   CHECK(parsed(g.answers.at(mine))["error"] == "invalid_value");
-  CHECK(detail(mine) == "It holds no 3 seconds of somebody speaking.");
+  CHECK(detail(mine) == "Nobody is heard speaking in it for 3 seconds on end.");
 
   CHECK(detail(send("speaker-70", bytes, 1300)) == "EldenNet doesn't speak for them.");
   CHECK(detail(send("nobody", bytes, 1400)) == "Nobody EldenNet knows is meant.");

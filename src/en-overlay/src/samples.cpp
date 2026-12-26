@@ -304,24 +304,34 @@ std::string file_refusal(const SampleFacts& f, std::string_view person) {
   return {};
 }
 
-std::string file_end_words(FileEnd end, bool you, std::uint32_t number, std::uint32_t length_ms) {
-  const std::string file = "File " + std::to_string(number), voice = you ? "your voice" : "their voice";
-  switch (end) {
+std::string file_end_words(const FileEnded& how, bool you) {
+  const std::string file = "File " + std::to_string(how.number), voice = you ? "your voice" : "their voice";
+  switch (how.end) {
     case FileEnd::InUse:
-      return file + ", " + clock(length_ms) + " long, is " + voice + " from now on.";
+      return file + " is " + voice + " from now on." +
+             (how.cut ? " Its best " + clock(how.length_ms) + " are kept." : "") +
+             (how.longer ? " Only its first ten minutes were read." : "");
     case FileEnd::NotKept:
       return file + " is " + voice + " now, but it couldn't be saved on this PC, so it is gone when the game ends.";
     case FileEnd::NotSound:
-      return "This isn't a sound EldenNet can read. WAV, MP3, XWM and FUZ files are.";
-    case FileEnd::Unsupported:
-      return "Windows on this PC has nothing to read this kind of file with. The same sound as an MP3 or a WAV works.";
+      return "This is no sound file that EldenNet can read. WAV, MP3, XWM and FUZ files are.";
+    case FileEnd::NoDecoder:
+      return "Windows on this PC has nothing to read this kind of sound with. The same sound as an MP3 or a WAV works.";
+    case FileEnd::OtherWav:
+      return "This WAV is packed in a way that isn't read. Saved as a plain WAV of 16 bits, or as an MP3, it works.";
+    case FileEnd::Damaged:
+      return "No sound in it can be read. The file may be cut off or damaged.";
+    case FileEnd::TooLarge:
+      return "The file is larger than 32 MB. A minute of one voice speaking is plenty.";
     case FileEnd::NoVoice:
-      return "It holds no 3 seconds of somebody speaking.";
+      return "Nobody is heard speaking in it for 3 seconds on end.";
     case FileEnd::Full:
       return "20 files are the most one character can have. Remove one first.";
     case FileEnd::NoReader:
-      return "EldenNet's program that reads sound files doesn't run. Close the game, start EldenNet.exe in the folder you "
+      return "EldenNet's program that reads sound files is missing. Close the game, start EldenNet.exe in the folder you "
              "unpacked and press Launch: it puts back what is missing.";
+    case FileEnd::Stopped:
+      return "The program that reads sound files stopped. Try once more; if it stops again, another file may work.";
   }
   return {};
 }

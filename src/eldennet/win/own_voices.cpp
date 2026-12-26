@@ -10,7 +10,9 @@
 #include <vector>
 
 #include "dll.hpp"
+#include "en/overlay/space.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/recordings.hpp"
 #include "own_voices.hpp"
 
 namespace eldennet {
@@ -18,8 +20,10 @@ namespace eldennet {
 namespace {
 
 namespace ev = en::voice;
+namespace ov = en::overlay;
 using en::shell::Line;
 using en::shell::LogLevel;
+using en::shell::PlayerFile;
 using Want = ev::OwnVoices::Want;
 
 // Somebody's sound that is to be judged, and what came of it.
@@ -39,6 +43,7 @@ struct OwnRead {
   std::optional<Want> of;
   std::optional<ev::Sound> sound;  // of `of`: none, and the file is gone
   std::optional<Judged> judged;
+  std::optional<bool> wrote;  // the work's files and their list, all of them
 };
 struct OwnWork {
   std::vector<ev::OwnVoices::Out> files;
@@ -50,6 +55,7 @@ struct OwnWork {
 namespace {
 
 constexpr std::size_t kListMax = std::size_t{4} << 20;  // files.json
+constexpr std::uint64_t kAddMs = 80'000;  // for a file that is added, before GraceUI answers for us (90 s)
 
 struct OwnRun {
   ev::OwnVoices book;
@@ -59,8 +65,22 @@ struct OwnRun {
   std::vector<Unjudged> judge;
   std::optional<Want> asked;  // what T10 reads now
   bool judging = false;
-  std::optional<OwnAdded> added;
+  bool writing = false;
   std::uint64_t given = 0;
+
+  // The file being added, one at a time as the page has it: with the reader, then with T10, then written.
+  struct Adding {
+    std::string person;
+    std::uint64_t since = 0;
+    std::uint32_t ref = 0;      // the reader's, until it has answered
+    std::uint32_t millis = 0;
+    bool longer = false;
+    std::uint32_t number = 0;   // once it is theirs
+    std::uint32_t kept_ms = 0;
+    bool given = false;         // to T10, to be written
+    std::optional<ov::FileEnd> end;
+  };
+  std::optional<Adding> adding;
 };
 OwnRun* g_own = nullptr;
 
@@ -117,7 +137,6 @@ void work_own(Shell& s) noexcept {
       const std::wstring folder = root + L"\\" + id, path = folder + L"\\" + std::to_wstring(f.number) + L".wav";
       if (f.wav.empty()) {
         DeleteFileW(path.c_str());
-        RemoveDirectoryW(folder.c_str());  // once nothing is in it
         ++gone;
         continue;
       }
@@ -128,8 +147,9 @@ void work_own(Shell& s) noexcept {
       log(Line("own_voices_kept").num("wrote", wrote).num("gone", gone).num("failed", failed),
           failed != 0 ? LogLevel::Warn : LogLevel::Debug);
     }
-    if (!work->want && !work->judge) return;
     auto read = std::make_unique<OwnRead>();
+    if (!work->files.empty() || work->kept) read->wrote = failed == 0;
+    if (!work->want && !work->judge && !read->wrote) return;
     if (work->want) {
       read->of = work->want;
       const std::wstring id = wide_id(work->want->id);
@@ -166,13 +186,24 @@ bool own_tick(Shell& s) {
       r.asked.reset();
       r.book.told(*read->of, std::move(read->sound));
     }
+    if (read->wrote) {
+      r.writing = false;
+      if (r.adding && r.adding->given) r.adding->end = *read->wrote ? ov::FileEnd::InUse : ov::FileEnd::NotKept;
+    }
     if (read->judged) {
       r.judging = false;
-      const bool voice = read->judged->file.has_value();
-      const ev::OwnVoices::Person* const p = r.book.person(read->judged->person);
-      const bool full = p != nullptr && p->files.size() >= ev::OwnVoices::kFilesEach;
-      const bool added = voice && r.book.add(read->judged->person, std::move(*read->judged->file)).has_value();
-      r.added = added ? OwnAdded::Good : !voice ? OwnAdded::NoVoice : full ? OwnAdded::Full : OwnAdded::NotKept;
+      // Whoever asked may have gone; the file is kept all the same, as it was added.
+      std::optional<OwnRun::Adding>& a = r.adding;
+      const bool theirs = a && a->ref == 0 && a->person == read->judged->person;
+      if (!read->judged->file) {
+        if (theirs) a->end = ov::FileEnd::NoVoice;
+      } else if (const auto number = r.book.add(read->judged->person, std::move(*read->judged->file)); !number) {
+        if (theirs) a->end = ov::FileEnd::Full;
+      } else if (theirs) {
+        const ev::OwnVoices::File* const f = r.book.file(read->judged->person, *number);
+        a->number = *number;
+        a->kept_ms = f != nullptr ? f->length_ms : 0;
+      }
     }
   }
   if (!r.read) return false;
@@ -183,10 +214,12 @@ bool own_tick(Shell& s) {
     r.files.push_back(std::move(f));
   }
   if (std::optional<std::string> kept = r.book.take_kept()) r.kept = std::move(kept);
-  if (s.own_work.load(std::memory_order_acquire) == nullptr && !r.asked && !r.judging) {
+  if (s.own_work.load(std::memory_order_acquire) == nullptr && !r.asked && !r.judging && !r.writing) {
     auto work = std::make_unique<OwnWork>();
     work->files = std::exchange(r.files, {});
     work->kept = std::exchange(r.kept, std::nullopt);
+    r.writing = !work->files.empty() || work->kept;
+    if (r.writing && r.adding && r.adding->number != 0) r.adding->given = true;
     if (!r.judge.empty()) {
       work->judge = std::move(r.judge.front());
       r.judge.erase(r.judge.begin());
@@ -203,11 +236,72 @@ bool own_tick(Shell& s) {
 
 ev::OwnVoices& own_voices() { return run().book; }
 
-void own_add(std::string_view person, ev::Sound sound) {
-  run().added.reset();
-  run().judge.push_back({std::string(person), std::move(sound)});
+namespace {
+
+// Why the reader has no sound for us, in the page's words.
+ov::FileEnd unread(const PlayerFile& f) {
+  switch (f.why) {
+    case PlayerFile::Why::Unsupported:
+      return f.kind == PlayerFile::Kind::Other ? ov::FileEnd::NotSound
+             : f.kind == PlayerFile::Kind::Wav ? ov::FileEnd::OtherWav
+                                               : ov::FileEnd::NoDecoder;
+    case PlayerFile::Why::TooLarge:
+      return ov::FileEnd::TooLarge;
+    default:
+      return ov::FileEnd::Damaged;
+  }
 }
 
-std::optional<OwnAdded> own_added() { return std::exchange(run().added, std::nullopt); }
+ev::Sound sound_of(const PlayerFile& f) {
+  ev::Sound out{static_cast<int>(en::shell::kPlayerFileRate), {}};
+  out.samples.reserve(f.samples.size() / 2);
+  for (std::size_t i = 0; i + 1 < f.samples.size(); i += 2) {
+    const auto low = static_cast<unsigned char>(f.samples[i]), high = static_cast<unsigned char>(f.samples[i + 1]);
+    out.samples.push_back(static_cast<std::int16_t>(static_cast<std::uint16_t>(low | (high << 8))));
+  }
+  return out;
+}
+
+}  // namespace
+
+void own_asked(Shell& s, ov::Space& space) {
+  OwnRun& r = run();
+  en::shell::Recordings& reader = recordings(s);
+  if (std::optional<ov::AddedFile> f = space.take_voice_file()) {
+    if (r.adding && r.adding->ref != 0) reader.drop(r.adding->ref);  // of pages that are gone: nobody waits for it
+    r.adding.emplace();
+    r.adding->person = std::move(f->person);
+    r.adding->since = since_ms();
+    r.adding->ref = reader.file(std::string(f->bytes.begin(), f->bytes.end()));
+    std::ranges::fill(f->bytes, std::uint8_t{0});
+  }
+  if (!r.adding) return;
+  OwnRun::Adding& a = *r.adding;
+  std::optional<en::shell::Recordings::Heard> heard;
+  if (a.ref != 0) heard = reader.take_heard(a.ref);
+  if (!heard && !a.end && since_ms() - a.since > kAddMs) {
+    if (a.ref != 0) reader.drop(a.ref);
+    a.end = ov::FileEnd::Stopped;
+  }
+  if (heard) {
+    a.ref = 0;
+    if (const auto* const file = std::get_if<PlayerFile>(&heard->what)) {
+      a.millis = file->millis;
+      a.longer = file->longer;
+      if (file->why == PlayerFile::Why::Ok) {
+        r.judge.push_back({a.person, sound_of(*file)});
+      } else {
+        a.end = unread(*file);
+      }
+    } else {
+      const auto* const word = std::get_if<std::string_view>(&heard->what);
+      const bool missing = word != nullptr && (*word == "no_program" || *word == "release");
+      a.end = missing ? ov::FileEnd::NoReader : ov::FileEnd::Stopped;
+    }
+  }
+  if (!a.end) return;
+  space.voice_file_ended({*a.end, a.number, a.kept_ms, a.millis > a.kept_ms + 1000, a.longer});
+  r.adding.reset();
+}
 
 }  // namespace eldennet

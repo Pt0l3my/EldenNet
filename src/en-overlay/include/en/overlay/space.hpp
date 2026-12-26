@@ -572,7 +572,7 @@ class Space {
   [[nodiscard]] std::vector<SampleRequest> take_sample_requests() { return std::exchange(sample_requests_, {}); }
   // T6: a file of the player's for a character (voice.add), once, and what became of it: its answer waits for that.
   [[nodiscard]] std::optional<AddedFile> take_voice_file() { return std::exchange(voice_file_, std::nullopt); }
-  void voice_file_ended(FileEnd end, std::uint32_t number = 0, std::uint32_t length_ms = 0);
+  void voice_file_ended(const FileEnded& how);
   [[nodiscard]] std::string_view sample_person() const;
   [[nodiscard]] bool samples_shown() const { return watching(kVoicePeople) || !sample_person().empty(); }
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }

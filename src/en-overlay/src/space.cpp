@@ -3403,15 +3403,16 @@ void Space::folder_opened(bool ok) {
   opening_.reset();
 }
 
-void Space::voice_file_ended(FileEnd end, std::uint32_t number, std::uint32_t length_ms) {
+void Space::voice_file_ended(const FileEnded& how) {
   if (!adding_) return;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", adding_->id}};
-  if (end == FileEnd::InUse || end == FileEnd::NotKept) {
+  if (how.end == FileEnd::InUse || how.end == FileEnd::NotKept) {
     r["ok"] = true;
   } else {
-    r["error"] = end == FileEnd::NoReader ? "internal" : end == FileEnd::Full ? "not_now" : "invalid_value";
+    const bool ours = how.end == FileEnd::NoReader || how.end == FileEnd::Stopped;
+    r["error"] = ours ? "internal" : how.end == FileEnd::Full ? "not_now" : "invalid_value";
   }
-  r["detail"] = file_end_words(end, adding_->you, number, length_ms);
+  r["detail"] = file_end_words(how, adding_->you);
   answers_.emplace_back(adding_->reply, text_of(r));
   adding_.reset();
 }

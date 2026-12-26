@@ -99,13 +99,24 @@ struct AddedFile {
 enum class FileEnd : std::uint8_t {
   InUse,        // kept, and their voice from now on
   NotKept,      // their voice, but it couldn't be written to the disk: it lasts as long as the game runs
-  NotSound,     // no sound that can be read
-  Unsupported,  // a kind this Windows has nothing to read with
+  NotSound,     // no kind of sound file that is read
+  NoDecoder,    // a kind this Windows has nothing to read with
+  OtherWav,     // a WAV packed in a way that isn't read
+  Damaged,      // no sound in it that can be read
+  TooLarge,
   NoVoice,      // not three seconds of anybody speaking
   Full,         // as many files as one character may have
-  NoReader,     // the program that reads sound isn't there, or stopped
+  NoReader,     // the program that reads sound files isn't there
+  Stopped,      // it stopped, or gave no answer
 };
-[[nodiscard]] std::string file_end_words(FileEnd end, bool you, std::uint32_t number, std::uint32_t length_ms);
+struct FileEnded {
+  FileEnd end = FileEnd::Stopped;
+  std::uint32_t number = 0, length_ms = 0;  // of one that is kept, as much of it as is kept
+  bool cut = false;                         // it had more sound than that
+  bool longer = false;                      // and only its beginning was read, for there is a most
+};
+// In words that may follow the file's own name and a colon, as the page shows them where several were added.
+[[nodiscard]] std::string file_end_words(const FileEnded& how, bool you);
 // Why no file can be added for `person` now; empty when one can.
 [[nodiscard]] std::string file_refusal(const SampleFacts& f, std::string_view person);
 
