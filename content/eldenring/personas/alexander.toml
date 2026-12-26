@@ -178,6 +178,7 @@ journey = "He was wedged fast in a hole in the ground, and called for someone st
 
 [[stages]]
 id = "tunnel"
+summary = "A great living jar who calls himself a warrior, cheerful and eager to test himself against strong foes."   # B125: for whom a line is
 when = "passed('alexander.tunnel')"   # +6, a lead (ER07 §4.7); kept, as +7 is no step of ours
 at = "caelid"                       # LIKELY (NPC §3.6)
 road = "Freed at last, you have set off for the festival of arms at Redmane Castle in Caelid, to test yourself against the strongest."
