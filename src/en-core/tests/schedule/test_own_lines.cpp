@@ -962,7 +962,7 @@ TEST_CASE("own lines: two greeters at one step: the next-speaker decision, each 
   CHECK(call->options[2].key == "none");
   CHECK(call->rule == "A");
   REQUIRE(call->state.size() == 3);
-  CHECK(call->state[0].text == "The Tarnished has just come near.");
+  CHECK(call->state[0].text == "The Tarnished has just come into view, some way off.");  // the nearest is at 15 m
   CHECK(call->state[1].name == "A");
   CHECK(call->state[1].text == "A lamp keeper on the road. Stirred by: a lamp gone out; travellers' news.");
   CHECK(call->state[2].text == "A gate warden who trusts no one. Stirred by: a stranger at the gate.");
