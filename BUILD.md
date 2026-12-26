@@ -674,7 +674,7 @@ On Linux with Clang (`-DCMAKE_CXX_COMPILER=clang++`, with Clang's compiler-rt: U
   could not link. This build links the shared runtime instead, found through an rpath to Clang's runtime folder, and
   the program's own forms take precedence.
 - `-DEN_FUZZ=ON`: the libFuzzer targets in `fuzz/`, built with `address;undefined`, every module compiled with
-  libFuzzer's coverage (`-fsanitize=fuzzer-no-link`).
+  libFuzzer's coverage (`-fsanitize=fuzzer-no-link`), the C ones too: Clang for C as well as for C++.
 
 Each sanitizer ends a program it reported on with a failing status, so CTest fails on any report:
 
@@ -709,7 +709,8 @@ CTest replays each corpus once (`en_fuzz_<target>_corpus`), and `--target en_fuz
 | `en_fuzz_archive` | A byte for the size of the pieces, then a text in which 0xFF stands for a run copied from what came before it: a `.7z`'s LZMA stream packed by our own writer and read back by the tests' strict decoder | A text that does not come back to the byte; a size that is not the stream's own |
 
 ```sh
-cmake -S . -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-O1 -DEN_FUZZ=ON
+cmake -S . -B build-fuzz -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+  -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-O1 -DEN_FUZZ=ON
 cmake --build build-fuzz --target en_fuzz
 mkdir -p build-fuzz/work/sse && build-fuzz/fuzz/en_fuzz_sse build-fuzz/work/sse fuzz/sse/corpus \
   -dict=fuzz/sse/sse.dict -max_total_time=120 -max_len=8192 -timeout=10

@@ -22,8 +22,8 @@ server nothing is sent and nobody speaks.
 
 ## Voices from your game
 
-Voice › Voice samples lists everybody your game has recordings of. Choose somebody to see each recording with its
-words and its length, and the one in use.
+Voice › Voice samples lists everybody your game has recordings of, and EldenNet's other characters too. Choose
+somebody to see each recording with its words and its length, and the one in use.
 
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
@@ -40,8 +40,9 @@ from your game** off, under Text-to-speech, and they are deleted.
 You can give a character another voice, or one to somebody who has none. Take only a voice that is yours to use: your
 own, or that of somebody who agreed. One voice alone is best: no music, no second speaker and little noise.
 
-1. Open the dashboard in the browser on this PC. The menu in the game takes no files.
-2. On Voice › Voice samples, choose the character.
+1. Open the dashboard in the browser on this PC. In the game's own menu there is no Add file: use the folder instead,
+   as below.
+2. On Voice › Voice samples, choose the character. You can do so before your game's recordings are read.
 3. Drop a file on **Add file**, or press it and pick one. WAV, MP3, XWM and FUZ files work, of 32 MB each at most, and
    several at once. EldenNet turns them into what a speech server takes.
 4. The page says that the file is their voice from now on, or why it can't be. The last one you add is in use.
@@ -58,8 +59,16 @@ with few pauses. Of a long file it keeps the minute around them.
   it, and keeps your files.
 - **Remove** deletes EldenNet's copy. The file you added stays where it is.
 
-The files are called File 1, File 2 and so on, for EldenNet doesn't learn their names. A character can have 20. XWM and
-FUZ files need a part of Windows that a few editions come without: the page says so then, and an MP3 or a WAV works.
+The files are called File 1, File 2 and so on, for EldenNet keeps no names of them. A character can have 20. XWM and FUZ
+files need a part of Windows that a few editions come without: the page says so then, and an MP3 or a WAV works.
+
+**From a folder**, also while you play: each character has a folder for such files.
+
+1. On Voice › Voice samples, choose the character and press **Open the folder**, under Your own voice files.
+2. Put the file into it, and leave the character's page open.
+3. EldenNet takes it by itself, and the page says so: "From the folder: File 3 is their voice from now on."
+
+The file isn't deleted. Once it is in use it lies in the folder **taken**, beside it.
 
 ## A voice for yourself
 
@@ -72,8 +81,9 @@ it short. **Back to EldenNet's choice** makes you silent again.
 
 ## Files in the voices folder
 
-You can also put a recording into the voices folder yourself. It goes before those from your game, and a file you added
-on Voice samples goes before it. **Open the folder**, under Text-to-speech, shows where it is.
+There is one more folder, for all characters together: **Open the folder** under Text-to-speech shows it. Nothing is
+taken out of it or changed: a recording there is used just as it is, for as long as it lies there, and has to be right
+already. It goes before those from your game, and a file from Voice samples goes before it.
 
 - It is one WAV file of 3 to 30 seconds, best 6 to 10, and 5 MB at most. All of it is used, so choose the part
   yourself.
