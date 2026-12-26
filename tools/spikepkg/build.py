@@ -170,18 +170,18 @@ def crlf(text):
 PERSONAL = re.compile(r"(?i)(/home/|/root/|/tmp/|[A-Z]:\\Users\\|scratchpad)")
 
 
-def pack(files, folder, out, label):
-    """SHA256SUMS of every file, then the zip: one folder, entries sorted and dated DATE, so the same inputs give the
-    same zip."""
+def pack(files, folder, out, label, sums_in=""):
+    """SHA256SUMS of every file, then the zip: one folder (or, with none, the files' own), entries sorted and dated DATE,
+    so the same inputs give the same zip."""
     if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
         fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
-    files.append(("SHA256SUMS", sums.encode()))
+    files.append((sums_in + "SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     tmp = out + ".part"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in sorted(files, key=lambda f: f[0]):
-            info = zipfile.ZipInfo("%s/%s" % (folder, name), DATE)
+            info = zipfile.ZipInfo("%s/%s" % (folder, name) if folder else name, DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, data)

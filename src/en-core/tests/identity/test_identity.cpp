@@ -211,6 +211,53 @@ entity_ids = [ { id = 77001, verified = true } ]
   }
 }
 
+// How somebody is where this body of theirs is found, for the height of the words over their head (O257).
+TEST_CASE("a row's pose goes with its binding, and only the four words are one") {
+  const std::string index = R"toml(schema = 1
+[[persona]]
+id = "wren"
+file = "personas/wren.toml"
+npc_params = [
+  { param = 4100, form = "default" },
+  { param = 4101, form = "default", pose = "ground" },
+  { param = 4102, form = "default", pose = "seat" },
+  { param = 4103, form = "default", pose = "kneels" },
+  { param = 4104, form = "default", pose = "lies" },
+]
+)toml";
+  const ContentFile wren{"personas/wren.toml", kWren, ContentOrigin::Shipped};
+  const ContentPack pack = pack_from({ContentFile{"identity/personas.toml", index, ContentOrigin::Shipped}, wren});
+  const IdentityIndex ix = IdentityIndex::build(pack, Realm::Game);
+  const Pose poses[] = {Pose::Stands, Pose::Ground, Pose::Seat, Pose::Kneels, Pose::Lies};
+  for (std::uint32_t i = 0; i < 5; ++i) CHECK(ix.resolve(chr(4100 + i)).value().pose == poses[i]);
+
+  const auto bad = load_content(std::vector<ContentFile>{
+      ContentFile{"identity/personas.toml", with_replaced(index, "\"seat\"", "\"sits\""), ContentOrigin::Shipped}, wren});
+  REQUIRE_FALSE(bad.has_value());
+  REQUIRE(bad.error().size() == 1);
+  CHECK(describe(bad.error()[0]).find("pose is ground, seat, kneels or lies") != std::string::npos);
+}
+
+TEST_CASE("the core tells how somebody is where they are found, and whoever fights, has died or was called stands") {
+  stubs::StubSpeech speech;
+  Core core(speech.parts());
+  const proto::Chr sits = chr(32000010);  // the pilot by his fire
+  CHECK(core.pose_of(sits) == Pose::Stands);  // before any content
+  REQUIRE(core.load_content(builtin_content(), Realm::Game).empty());
+  CHECK(core.pose_of(sits) == Pose::Ground);
+  CHECK(core.pose_of(chr(32000020)) == Pose::Stands);  // another body of his, of which nothing is told
+  CHECK(core.pose_of(chr(4711)) == Pose::Stands);      // no one of ours
+  proto::Chr c = sits;
+  c.dead = true;
+  CHECK(core.pose_of(c) == Pose::Stands);
+  c = sits;
+  c.noticed = true;
+  CHECK(core.pose_of(c) == Pose::Stands);
+  c = sits;
+  c.kind = proto::kChrTypeWhiteSummonNpc;
+  CHECK(core.pose_of(c) == Pose::Stands);
+}
+
 TEST_CASE("the core follows a persona's stage to its next body, and back in another playthrough") {
   stubs::StubSpeech speech;
   Core core(speech.parts());

@@ -1,7 +1,8 @@
 # Voices
 
 Characters can say their answers aloud, through a speech server of your own. This page takes you from nothing to the
-first spoken answer, and says what to do when nobody is heard. Voices are off until you turn them on.
+first spoken answer, and says what to do when nobody is heard. Without a speech server nothing is sent and nobody
+speaks.
 
 ## What you need
 
@@ -18,7 +19,7 @@ Take only a voice that is yours to use: your own, or that of somebody who agreed
 2. Press F5 and open Voice › Text-to-speech. Type the server's address as its window shows it, with its port.
 3. Press **Open the folder**. Put a recording there: `everyone.wav` for everybody, or one that bears a character's name.
 4. Press **Try it**. You hear one sentence, or the page says what is in the way.
-5. Turn **Spoken voices** on. The next answer is heard from where its speaker stands.
+5. That is all. The next answer is heard from where its speaker stands. **Spoken voices** turns them off again.
 
 ## Recordings
 

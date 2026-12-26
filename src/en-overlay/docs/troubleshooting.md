@@ -50,8 +50,8 @@ usual, or start the game from Steam.
 ### Files for this game build incomplete
 
 **"EldenNet inactive: its files for game build ‹build› are incomplete. Reinstall EldenNet, or look for an update."**
-EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Replace
-`<EldenNet folder>` with a fresh copy of the download, and if that does not help, look for an update.
+EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Unpack
+the download into the game's folder again, and if that does not help, look for an update.
 
 ### Cannot read this game build yet
 
@@ -66,7 +66,7 @@ read it in time. Start the game again. If it happens every time, keep the log fo
 ### Easy Anti-Cheat is running
 
 **"EldenNet inactive: Easy Anti-Cheat is running. EldenNet only runs offline; start the game with the EldenNet
-launcher."** EldenNet never runs beside anti-cheat. Close the game, then start it with `eldennet-launcher.exe`, which
+launcher."** EldenNet never runs beside anti-cheat. Close the game, then start it with `EldenNet.exe`, which
 starts it without Easy Anti-Cheat.
 
 ### Offline solo session not confirmed
@@ -372,7 +372,8 @@ until an update arrives." **Launch anyway (EldenNet stays inactive)** starts the
 ### E06: the appid file could not be written
 
 "The launcher could not write steam_appid.txt into the game folder (‹reason›). Move the game to a folder you can write
-to." The game's folder must be one your Windows user may write to.
+to." The game's folder must be one your Windows user may write to. The launcher needs this file only where the game does
+not start without it.
 
 ### E07: your save could not be backed up
 
@@ -381,8 +382,8 @@ game anyway. Check that `%APPDATA%` has room, and that no other program holds th
 
 ### E08: eldennet.dll was not found
 
-"eldennet.dll was not found next to the launcher (or at the --dll path)." Keep `eldennet.dll` in the same folder as
-`eldennet-launcher.exe`.
+"eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Unpack EldenNet's
+download into the game's folder again." Antivirus software may have taken it away: look there too.
 
 ### E09: the game could not be started
 
@@ -402,25 +403,30 @@ without EldenNet instead?" **Start without EldenNet** starts the game with nothi
 ### E12: GraceUI is missing or damaged
 
 "GraceUI, which shows EldenNet in the game, is missing or damaged: ‹what›. The game starts, and EldenNet runs with
-nothing shown in the game. Copy the GraceUI folder from EldenNet's download into the game's folder again (see the
-install guide)." See [Updating GraceUI](doc:installing#Updating GraceUI).
+nothing shown in the game. Unpack EldenNet's download into the game's folder again (see the install guide)." Where a
+file too many is all that is wrong, it asks you to delete that file. See
+[Updating GraceUI](doc:installing#Updating GraceUI).
 
 ### E14: EldenNet's own files are incomplete
 
-"EldenNet's own files are incomplete: ‹what›. Replace EldenNet's folder with a fresh copy of the download. Launch
-anyway? EldenNet will stay inactive." Your settings and memories are kept elsewhere, so a fresh copy loses nothing.
+"EldenNet's own files are incomplete: ‹what›. Unpack EldenNet's download into the game's folder again. Launch anyway?
+EldenNet will stay inactive." The download holds none of your settings and memories: unpacking it again loses nothing.
+
+### E15: not in the game's folder
+
+EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installing](doc:installing#Installing).
 
 ## Command-line tools
 
-### eldennet-launcher
+### EldenNet.exe
 
-Run it from a command prompt in `<EldenNet folder>`, or add an option to a shortcut's target. `--help` lists every
-option.
+The launcher. Run it from a command prompt in the game's folder, or add an option to a shortcut's target. `--help`
+lists every option.
 
 ```
-eldennet-launcher [options] [-- game arguments]
-  --game PATH          the game's executable or its folder (remembered); else found through Steam
-  --dll PATH           load this DLL instead of eldennet.dll beside the launcher
+EldenNet [options] [-- game arguments]
+  --game PATH          the game's executable or its folder, instead of the one it lies beside
+  --dll PATH           load this DLL instead of EldenNet's own
   --no-backup          skip the save backup
   --vanilla-offline    start offline without EAC and load nothing
   --backup-only        back up the saves and exit
@@ -432,7 +438,7 @@ eldennet-launcher [options] [-- game arguments]
 `--backup-only`, `--cleanup`, `--print-diagnostics` and `--watch` each go alone. Anything after `--` is passed to the
 game. `--help` also lists the options for development and tests apart: they change nothing unless given. The launcher
 ends with 0 when the game started and ended, 2 for a mistake in the options, 3 when there was nothing it could do, and
-11 to 21 for the errors E01 to E11.
+11 to 25 for the errors E01 to E15.
 
 ### eldennet-engine
 

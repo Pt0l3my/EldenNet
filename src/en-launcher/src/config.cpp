@@ -35,6 +35,7 @@ ConfigRead read_config(std::string_view text) {
     return r;
   }
   const toml::table& t = parsed.table();
+  const bool before = t["schema"].value_or(std::int64_t{1}) < 2;
   for (const auto& [key, value] : t) {
     const std::string_view k = key.str();
     if (k == "game") {
@@ -46,7 +47,7 @@ ConfigRead read_config(std::string_view text) {
     } else if (k == "appid_method") {
       const auto s = value.value<std::string>();
       if (const auto m = s ? appid_method_named(*s) : std::nullopt) {
-        r.config.appid_method = *m;
+        if (!before || *m != AppidMethod::File) r.config.appid_method = *m;
       } else {
         r.problems.emplace_back("launcher.toml: appid_method is \"file\" or \"env\"");
       }
@@ -74,12 +75,13 @@ ConfigRead read_config(std::string_view text) {
 std::string config_text(const LauncherConfig& c) {
   std::string out =
       "# EldenNet's launcher settings (ARCH 4.1, 4.5, 4.8). The launcher writes this file; you may edit it.\n"
-      "schema = 1\n";
+      "schema = 2\n";
   if (c.game) {
     out += "# The game's executable or folder, remembered from --game.\ngame = " + toml_quoted(path_to_utf8(*c.game)) +
            "\n";
   }
-  out += "# How the game starts without Easy Anti-Cheat: \"file\" (steam_appid.txt beside the game) or \"env\".\n";
+  out += "# How the game starts without Easy Anti-Cheat: \"env\" (nothing is written) or \"file\" (steam_appid.txt "
+         "beside the game, for a moment).\n";
   out += std::string("appid_method = \"") + to_string(c.appid_method) + "\"\n";
   out += "# When the launcher removes a steam_appid.txt it created: \"window\", \"exit\" or \"never\".\n";
   out += std::string("remove_after = \"") + to_string(c.remove_after) + "\"\n";

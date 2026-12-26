@@ -66,8 +66,5 @@ holds = ["golden order"]
 name = "the Shattering"
 holds = ["shatter"]
 
-# Who has nothing on a name, and why. The test asks these too: once a prompt holds something, its line goes.
-[[without]]
-who = []
-name = "Stormveil"
-why = "a place holder"
+# Who has nothing on a name, and why, as [[without]] with who, name and why. The test asks these too: once a prompt holds
+# something, its line goes. Nobody since 2026-12-26: Lore closed the 31 gaps of the first run (B118, B119).

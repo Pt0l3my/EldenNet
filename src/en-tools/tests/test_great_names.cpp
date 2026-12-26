@@ -81,7 +81,9 @@ TEST_CASE("every character's prompt holds something on the names that people of 
   }
   REQUIRE(names.size() >= 20);
   std::set<std::pair<std::string, std::string>> without;
-  for (const toml::node& n : *file["without"].as_array()) {
+  const toml::array none;
+  const toml::array* gaps = file["without"].as_array();  // none of them: the best there is
+  for (const toml::node& n : gaps != nullptr ? *gaps : none) {
     const toml::table& t = *n.as_table();
     const auto name = t["name"].value<std::string>().value();
     CHECK_MESSAGE(std::ranges::find(names, name, &Name::name) != names.end(), name);

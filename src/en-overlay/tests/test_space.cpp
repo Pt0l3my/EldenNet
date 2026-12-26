@@ -743,7 +743,7 @@ TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy,
   REQUIRE(told["checks"].size() == 1);
   CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
   CHECK(told["checks"][0]["detail"].get<std::string>() ==
-        "Replace EldenNet's folder with a fresh copy of the download. The game itself runs as usual.");
+        "Unpack EldenNet's download into the game's folder again. The game itself runs as usual.");
   const json status = s.body("system.status", f);
   CHECK(status.dump().find("not supported yet") == std::string::npos);
   CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");
@@ -830,7 +830,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}, {"voice.on", false}, {"voice.volume", 80},
+                {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
                 {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());

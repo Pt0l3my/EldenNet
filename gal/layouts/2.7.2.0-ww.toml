@@ -1024,9 +1024,11 @@ hops = [0x80, 0x80]
 refs_off = 0x40
 status = "confirmed"
 
-# height is a LEAD (Quarry's QY190, Lodestar 365): a float in metres, here its 32 bits, since a look-up takes whole
-# numbers only. Thirteen rows' heights come from the owner's file (job en-0108); the place in the row is LIKELY and not
-# yet seen in the game. [selftest]'s npc_heights prove it at each start: EldenNet uses no height unless every one of
+# height is a float in metres, here its 32 bits, since a look-up takes whole numbers only (Quarry's QY190). Confirmed on
+# 2026-12-26 (Lodestar 374): fourteen of fifteen rows of the owner's file (job en-0115) agree, height and radius, with
+# the bodies on two tapes of the game. The fifteenth is one of the people built like the Tarnished (model 0): their rows
+# say more than two metres and their bodies 1.5, all seven on the tapes, so EldenNet uses no such height
+# (Core::height_of). [selftest]'s npc_heights prove the place at each start, and no height is used unless every one of
 # those rows reads as it should (names.hpp).
 [param.NpcParam]
 slot = 6
@@ -1034,7 +1036,7 @@ rows = 7045
 row_size = 736
 type_mark = 0xF6DAC4C0
 status = "confirmed"
-fields = { name_id = { off = 0xC, ty = "i32" }, height = { off = 0x14, ty = "u32", status = "lead" } }
+fields = { name_id = { off = 0xC, ty = "i32" }, height = { off = 0x14, ty = "u32" } }
 
 # THE PLACES (Engine's K439): two more tables of the same list, the map's points and the graces, each row with its square
 # (the map's number byte by byte), its place in it, the number of its name and an event flag's number. A grace's area is
@@ -1139,8 +1141,14 @@ rows = 10309
 row_size = 96
 type_mark = 0x5E7C7DED
 status = "lead"
+# The voice's number after the text's, and both once more for a female Tarnished: four fields hold a number in nearly
+# every row (+0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight), and in either pair the first is a
+# text's more often. Nothing of EldenNet's reads the last three; a round that needs them proves them first.
 [talk_words.sheet.fields]
 text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "lead" }
+text_f = { off = 0x28, ty = "i32", status = "lead" }
+voice_f = { off = 0x2C, ty = "i32", status = "lead" }
 
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's

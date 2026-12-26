@@ -954,13 +954,22 @@ void overlay_event(const en::augur::Event& ev) noexcept { g_events.push(view_eve
 
 std::uint64_t overlay_events_seen() noexcept { return g_events.seen(); }
 
-// Those near who are taller than the place where words stand by default leaves free, by the game's own table.
+// Those near whose head is not where most people's is: taller, by the game's own table, or sitting, kneeling or lying
+// where they are found, by our own (personas.toml's `pose`), as long as they fight nobody.
 std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, const en::proto::WorldSnapshot* w) {
-  std::vector<en::overlay::floating::Tall> out;
+  namespace fl = en::overlay::floating;
+  std::vector<fl::Tall> out;
   if (w == nullptr) return out;
   for (const en::proto::Chr& c : w->chars) {
-    const std::optional<float> m = core.names().height_of(c.param);
-    if (m && *m + en::overlay::floating::kOverTallM > en::overlay::barks::kLabelHeightM) out.push_back({c.handle, *m});
+    fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
+    switch (core.pose_of(c)) {
+      case en::core::Pose::Stands: break;
+      case en::core::Pose::Ground: is.share = fl::kGround; break;
+      case en::core::Pose::Seat: is.share = fl::kSeat; break;
+      case en::core::Pose::Kneels: is.share = fl::kKneels; break;
+      case en::core::Pose::Lies: is.share = fl::kLies; break;
+    }
+    if (is.tall_m > fl::kMostM || is.share != 1.0f) out.push_back({c.handle, is});
   }
   return out;
 }

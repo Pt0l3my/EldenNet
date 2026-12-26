@@ -133,7 +133,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
       return out;
     };
     talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
-                             &words->sheet.fields.front(), proofs(words->lines), proofs(words->answers)});
+                             words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
   }
 }
 

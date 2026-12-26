@@ -3343,7 +3343,7 @@
         "steps": [
           "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
           "Give characters their voices: put a recording for each into the folder, under Recordings.",
-          "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+          "That is all: the next answer is heard from where its speaker stands. Turn Spoken voices off to have silence.",
           "When the server fails or is too slow, the words show as they do without it.",
           "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right."
         ]

@@ -1027,6 +1027,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   r.record.session_ms = r.ms;
   r.record.modules_age_ms = modules_at == 0 ? r.ms : end - modules_at;
   // The game's window gone for two polls or more before the end: the player had quit and the game was closing (O115).
+  r.window_seen = window_seen;
   r.record.after_window = window_seen && end > window_last && end - window_last >= 400;
   if (!appid_done) say("appid removal=%s at=end", to_string(remove_if_ours(*plan.appid, plan.appid_value)));
   if (plan.remove_appid && *plan.remove_appid == RemoveAfter::Exit && plan.appid) {

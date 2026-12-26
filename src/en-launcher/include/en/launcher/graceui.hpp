@@ -69,6 +69,11 @@ struct GraceReport {
   std::string problem;      // with Unreadable: what read_graceui_toml said
 };
 
+// A file of the page an earlier GraceUI was built with, whose names change with what they hold
+// (`web/assets/<name>-<8 letters or digits>.js` and its like). A newer GraceUI unpacked over it leaves it there: GraceUI
+// serves none that its list does not name, so the check minds none of them, and nothing of ours deletes in that folder.
+[[nodiscard]] bool of_an_earlier_page(std::string_view name) noexcept;
+
 // The check on `folder`, the game's `GraceUI` folder: the ABI and the version first, then the files as GraceUI's own
 // `manifest.py check` reports them (D349), the first one it would name: a listed file missing, then a file present but
 // not listed (its top-level `user/`, which GraceUI writes at run time, D84, and graceui.toml itself left out), then a

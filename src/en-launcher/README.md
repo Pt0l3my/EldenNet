@@ -42,19 +42,35 @@ development and tests:
 `--help` prints the list. Arguments that are no option (Proton's forwarded `%command%`, ARCH §4.9) are set aside and
 counted; everything after `--` goes to the game (the tests' fake game takes its options so). Exit codes: 0 done (the
 game started and ended, whatever its own exit), 1 a spike's runs did not all pass its rule, 2 a usage error, 3 nothing
-could be done (no AppData folder, nothing to watch), and 11 to 21 the errors E01 to E11 (10 + the error's number);
+could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 25 E15);
 E12, GraceUI's pre-flight, is told and never ends the launcher.
 
 The development options are built into every launcher and listed apart: they change nothing unless given. `--also`
 loads a DLL that is not ours (a stand-in for another mod, such as the tests' `vehprobe.dll`), before EldenNet's.
 
+## Where it lies (O269, proposal 0019; `place.hpp`)
+
+The target `eldennet-launcher` ships as `EldenNet.exe`, in the game's own `Game` folder; everything else of ours is in
+`Game\EldenNet`, and GraceUI in `Game\GraceUI`. The player's own files, logs among them, are in
+`%APPDATA%\EldenNet`: whoever removes the game keeps them. So a player's start (no `--game` or `--steam`, no round of
+its own) finds the game beside itself and nowhere else:
+
+- **E15**: it doesn't lie in the game's folder. The text names the folder to unpack into where it can tell (one below or
+  one above, or the one Steam names), and nothing is written.
+- Both programs load Windows' libraries from Windows' own folder alone (`/DEPENDENTLOADFLAG:0x800` and
+  `SetDefaultDllDirectories`), since the game's folder is where other mods put DLLs under those names. The packer refuses
+  a program without it.
+
+A development build runs from its build folder with `--game` or `--steam`, as before.
+
 ## What a start does (ARCH §4.2 to §4.6)
 
 1. **Explains the last session**: a record the watcher kept and no start has explained yet (below) is shown once.
-2. **Finds the game**: `--game` (the executable or a folder holding it, remembered in `launcher.toml`), else the
-   remembered path, else Steam: the registry's Steam folder (`--steam` in its place), `steamapps\libraryfolders.vdf`
-   in either of its forms, each library's `appmanifest_1245620.acf` and its one-folder `installdir`, and
-   `steamapps\common\<installdir>\Game\eldenring.exe`. Nothing found: E01, with "Open eldenring.exe…".
+2. **Finds the game**: beside itself (above); a development start: `--game` (the executable or a folder holding it,
+   remembered in `launcher.toml`), else the remembered path, else Steam: the registry's Steam folder (`--steam` in its
+   place), `steamapps\libraryfolders.vdf` in either of its forms, each library's `appmanifest_1245620.acf` and its
+   one-folder `installdir`, and `steamapps\common\<installdir>\Game\eldenring.exe`. Nothing found: E01, with "Open
+   eldenring.exe…".
 3. **Removes a stale `steam_appid.txt`** its record says it made, if the game is not running (`--cleanup` does only
    this).
 4. **The first-screen notices** (ARCH §4.8), on the first run and when their version changes; "Don't show again" is
@@ -92,10 +108,12 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
    ever written. A failure is E07 (continue without a backup?). BLAKE3 is our own, from the specification, in en-proto
    since v0.3 (`en/proto/blake3.hpp`, which the store's fingerprint uses too), checked there against its published test
    vectors; `blake3.cpp` here holds the digest's hex form and a file's digest.
-8. **Without EAC** (ARCH §4.5), for each run: the file method writes `1245620` into `steam_appid.txt` beside the
+8. **Without EAC** (ARCH §4.5), for each run: the env method, the default since O269, sets `SteamAppId` and `SteamGameId`
+   in the game's environment, and no file of ours lies beside the game. A game that ends by itself within 60 s with no
+   window is taken for one that wants the file: `appid_method = "file"` is kept in `launcher.toml` and the game started
+   once more (`appid method=env held=0 run_ms=…`). The file method writes `1245620` into `steam_appid.txt` beside the
    game if it is absent (recorded in `launcher-state.toml` as ours), uses one that holds the id as it is, and leaves
-   one with anything else alone, starting that run with the environment instead; it cannot write: E06. The env
-   method (`appid_method = "env"`, pending S0-C) sets `SteamAppId` and `SteamGameId` in the game's environment. Ours
+   one with anything else alone, starting that run with the environment instead; it cannot write: E06. Ours
    is removed once the game's window shows (or after 120 s), at the game's exit, or never (`remove_after`), and only
    while it still holds the id.
 9. **Start and inject** (ARCH §4.6): `CreateProcessW` suspended in the game's folder, no handles inherited; the watch

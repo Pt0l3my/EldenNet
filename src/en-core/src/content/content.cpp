@@ -228,7 +228,7 @@ constexpr Spec kPersonaSpec{kPersona};
 
 // ---- identity/personas.toml ----
 
-constexpr std::array<Field, 7> kNpcParam = {
+constexpr std::array<Field, 8> kNpcParam = {
     required(integer("param", 1, 0xFFFFFFFF)),
     required(text("form", 0, 32)),
     integer("expect_name_id", 0, 0xFFFFFFFF),
@@ -236,6 +236,7 @@ constexpr std::array<Field, 7> kNpcParam = {
     text("reveal_stage", 0, 32),
     text("from_stage", 0, 32),
     text("until_stage", 0, 32),
+    text("pose", 1, 8),
 };
 constexpr Spec kNpcParamSpec{kNpcParam};
 constexpr std::array<Field, 3> kEntity = {required(integer("id", 1, 0xFFFFFFFF)), boolean("verified"), text("note", 0, 200)};
@@ -371,6 +372,13 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
           row.reveal_stage = pt["reveal_stage"].value_or(std::string());
           row.from_stage = pt["from_stage"].value_or(std::string());
           row.until_stage = pt["until_stage"].value_or(std::string());
+          if (const auto word = pt["pose"].value<std::string>()) {
+            if (const auto pose = read_pose(*word)) {
+              row.pose = *pose;
+            } else {
+              errors.add(file.path, line_of(p), "persona.npc_params: pose is ground, seat, kneels or lies");
+            }
+          }
           const auto [it, fresh] = params.emplace(row.param, r.id);
           if (!fresh && it->second != r.id) {
             errors.add(file.path, line_of(p), "persona.npc_params: a param row is bound to two personas");
@@ -702,6 +710,14 @@ std::uint64_t fnv1a(std::string_view bytes, std::uint64_t h) {
 }
 
 }  // namespace
+
+std::optional<Pose> read_pose(std::string_view word) noexcept {
+  if (word == "ground") return Pose::Ground;
+  if (word == "seat") return Pose::Seat;
+  if (word == "kneels") return Pose::Kneels;
+  if (word == "lies") return Pose::Lies;
+  return std::nullopt;
+}
 
 std::string describe(const ContentError& e) {
   if (e.file.empty()) return e.problem;

@@ -30,13 +30,16 @@ costs a few answers.
 {{/dry}}
 INSTALL
 
-1. Unpack the folder EldenNet anywhere outside the game's own folder, and keep
-   its files together.
-2. Start Steam. Do not start the game.
-3. Run eldennet-launcher.exe. It finds the game, shows a few notices the first
-   time, puts the GraceUI folder (GraceUI @GRACE_VERSION@) into the game's
-   folder, copies your saves to a safe place, and starts the game offline.
-4. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
+1. Open the game's folder: in Steam, right-click ELDEN RING, choose Manage, then
+   Browse local files, and open the folder Game. It holds eldenring.exe.
+2. Unpack this download into it. EldenNet.exe, the folder EldenNet and the
+   folder GraceUI must lie beside eldenring.exe. For an update, let them replace
+   the ones that are there: your settings and memories stay.
+3. Start Steam. Do not start the game.
+4. Run EldenNet.exe. It shows a few notices the first time, copies your saves to
+   a safe place, and starts the game offline, with EldenNet and with GraceUI
+   @GRACE_VERSION@, the mod its menu is drawn by.
+5. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
    your lines go to, a short test, and how much the characters speak.
 
 If Windows says that it protected your PC: it says so of any program without a
@@ -53,12 +56,16 @@ GOOD TO KNOW
 - What the characters say is written by an AI model. It can be wrong or strange.
 - Never take a save you played with mods into online play. To play online again,
   start the game from Steam as usual.
-- To remove EldenNet, close the game, run "eldennet-launcher.exe --cleanup",
-  and delete this folder and the GraceUI folder in the game's folder. Your
-  settings, logs and save copies are in %APPDATA%\EldenNet.
+- Your settings, keys, memories, logs and save copies are in %APPDATA%\EldenNet.
+  They stay there when you update EldenNet or remove the game. Never share the
+  folder in it named config: your AI provider's key is in it.
+- If you used a version before this one: your settings and memories are found by
+  themselves. Delete the folder that you had unpacked EldenNet into.
+- To remove EldenNet, close the game and delete EldenNet.exe and the folders
+  EldenNet and GraceUI. To remove everything, delete %APPDATA%\EldenNet too.
 
-To read or change things while the game is closed, run eldennet-dashboard.exe:
-it opens the same menu in your browser.
+To read or change things while the game is closed, run eldennet-dashboard.exe in
+the folder EldenNet: it opens the same menu in your browser.
 
 The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
 troubleshooting. Every message of the launcher has a code, such as E05, which
@@ -66,7 +73,13 @@ the troubleshooting guide explains.
 
 THE FILES
 
-- eldennet-launcher.exe, eldennet.dll: EldenNet.
+- EldenNet.exe: starts the game with everything below.
+- GraceUI: a mod of its own, which draws EldenNet's menu and on-screen layer.
+- EldenNet: all the rest.
+
+In the folder EldenNet:
+
+- eldennet.dll: EldenNet in the game.
 - eldennet-dashboard.exe: its menu in the browser while the game is closed.
 {{#play}}
 - steps.toml: what to test in this build, for the panel.
@@ -74,7 +87,6 @@ THE FILES
 - eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
   It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.
-- GraceUI: the menu and on-screen layer it draws through, a mod of its own.
 - LICENSE.txt, THIRD_PARTY.md, THIRD-PARTY-NOTICES.txt: the licences.
 - SHA256SUMS: the checksum of every file here.
 

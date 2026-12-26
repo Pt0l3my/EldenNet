@@ -1899,6 +1899,17 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
   return out;
 }
 
+Pose Core::pose_of(const proto::Chr& c) const {
+  if (!content_loaded_ || c.dead || c.noticed.value_or(false)) return Pose::Stands;
+  const auto bound = directory_.index().resolve(c);
+  return bound && bound->form != "summon" ? bound->pose : Pose::Stands;
+}
+
+std::optional<float> Core::height_of(const proto::Chr& c) const noexcept {
+  constexpr std::uint32_t kCommonBody = 0;  // c0000, the Tarnished's own and most people's; also one that can't be read
+  return c.model == kCommonBody ? std::nullopt : names_.height_of(c.param);
+}
+
 std::vector<proto::LineFate> Core::fates() const {
   return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
 }

@@ -320,6 +320,20 @@ void voice_try(Shell& s) noexcept {
   });
 }
 
+const char* voice_word(Shell& s, std::string_view persona) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, "unknown", [&]() -> const char* {
+    const VoiceRun& v = run_of(s);
+    if (!v.settings.on) return "off";
+    if (v.address.base.empty()) return v.settings.server.empty() ? "no_server" : "server_too_far";
+    if (!v.voices) return "not_begun";
+    const std::vector<std::string>& voiced = v.voices->now().voiced;
+    if (std::find(voiced.begin(), voiced.end(), persona) != voiced.end()) {
+      return v.settings.volume == 0 ? "volume_0" : "asked";
+    }
+    return v.resting ? "server_rests" : "no_recording";
+  });
+}
+
 std::string voice_own_host(Shell& s) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, std::string(), [&] {
     const VoiceRun& v = run_of(s);

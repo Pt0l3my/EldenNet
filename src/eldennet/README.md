@@ -383,7 +383,8 @@ as the launcher's `--appdata` does).
 
 ## A saved bug report
 
-A bug report saved in game (Tools › Bug report) is written by T11 to `%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
+A bug report saved in game (Tools › Bug report) is written by T11 to
+`%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
 (`win/report.cpp`, `logger.cpp`), or under the next free name of the day, never over another.
 
 ## The recorder (ARCH §7.5, numbers only)

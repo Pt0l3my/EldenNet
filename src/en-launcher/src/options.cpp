@@ -327,10 +327,10 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
 }
 
 std::string usage_text() {
-  return "usage: eldennet-launcher [options] [-- game arguments]\n"
+  return "usage: EldenNet.exe [options] [-- game arguments]\n"
          "Starts ELDEN RING offline without Easy Anti-Cheat, loads EldenNet into it and stays as the crash watcher.\n"
-         "  --game PATH          the game's executable or its folder (remembered); else found through Steam\n"
-         "  --dll PATH           load this DLL instead of eldennet.dll beside the launcher\n"
+         "  --game PATH          the game's executable or its folder, instead of the one it lies beside\n"
+         "  --dll PATH           load this DLL instead of EldenNet's own\n"
          "  --no-backup          skip the save backup\n"
          "  --vanilla-offline    start offline without EAC and load nothing\n"
          "  --backup-only        back up the saves and exit\n"
@@ -371,7 +371,7 @@ std::string usage_text() {
          "                       the panel lists the run's steps too\n"
          "  --no-dialogs [--yes] lines instead of dialogs; questions answered no (or yes)\n"
          "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR\n"
-         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 21 the errors E01 to E11\n";
+         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 25 the errors E01 to E15\n";
 }
 
 }  // namespace en::launcher

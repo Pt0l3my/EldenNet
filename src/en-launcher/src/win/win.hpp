@@ -107,22 +107,26 @@ class OutOfPictures {
 // ---- The context of one launcher run (main.cpp) ----
 
 struct Paths {
-  fs::path exe_dir;  // the launcher's folder
+  fs::path exe_dir;  // the program's own folder
+  fs::path home;     // where eldennet.dll, gal\ and the rest lie (place.hpp): Game\EldenNet, or the program's own folder
   fs::path appdata;  // %APPDATA%, or --appdata
-  fs::path en;       // %APPDATA%\EldenNet
+  fs::path en;       // %APPDATA%\EldenNet: the player's own files
   fs::path config;   // …\config
   fs::path logs;     // …\logs
   fs::path crashes;  // …\crashes
   fs::path spikes;   // …\spikes
   fs::path backups;  // …\save-backups
   fs::path saves;    // %APPDATA%\EldenRing
-  fs::path gal;      // gal/ beside the launcher, or --gal
+  fs::path gal;      // home\gal, or --gal
 };
 
 // ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----
 
 // The folders of a run; nothing without an AppData folder. `appdata`: --appdata's, in place of %APPDATA%.
 [[nodiscard]] std::optional<Paths> find_paths(const std::optional<std::string>& appdata);
+// Whether the program lies in the game's folder, where a player's start belongs (O269; place.hpp). False: E15 was told,
+// nothing goes on and no file is left. A start whose --game or --steam points it elsewhere isn't asked.
+[[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
 void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
 void save_config(const Paths& p, const LauncherConfig& c);
@@ -136,7 +140,8 @@ struct Found {
   const char* how = "none";
   std::size_t libraries = 0, manifests = 0;
 };
-// The option's game, else the remembered one, else Steam's; `remember` keeps the option's in launcher.toml.
+// The option's game, else the one EldenNet lies with (place.hpp), else the remembered one, else Steam's; `remember` keeps
+// the option's in launcher.toml.
 [[nodiscard]] Found find_game(const GameAsk& ask, const Paths& p, LauncherConfig& cfg, const GameSpec& game,
                               bool remember);
 // E01, and the player's pick, which launcher.toml then remembers.
@@ -360,6 +365,7 @@ struct WatchResult {
   SessionRecord record;
   std::optional<S0Facts> s0;  // an S0 run: eldennet.dll's report of it, as last written
   bool panel_shown = false;   // the tester's panel was shown beside the game
+  bool window_seen = false;   // the game's window showed
 };
 
 // Watches the game until it ends (O71): the crash event, EldenNet's status, the Marks, the module lists.

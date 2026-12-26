@@ -730,8 +730,10 @@ TEST_CASE("settings: Floating Text's size, height and names, within their bounds
   }
 }
 
-TEST_CASE("settings: the spoken voices, off until the player turns them on, and back from the pages' edits (O260)") {
-  CHECK_FALSE(parse_settings("", false).settings.voice.on);
+TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {
+  CHECK(parse_settings("", false).settings.voice.on);
+  CHECK(parse_settings("", false).settings.voice.server.empty());
+  CHECK_FALSE(parse_settings("[voice]\non = false\n", false).settings.voice.on);
   const LoadedSettings s = parse_settings(
       "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n", false);
   REQUIRE(s.problems.empty());

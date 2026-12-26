@@ -28,7 +28,7 @@ void end_dashboard() {
 
 void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development) {
   if (!dash_after(tabs, development)) return;
-  const fs::path exe = p.exe_dir / L"eldennet-dashboard.exe";
+  const fs::path exe = p.home / L"eldennet-dashboard.exe";
   if (!is_ours(exe)) {
     say("dashboard started=0 tabs=%u error=\"not here\"", tabs);
     return;
@@ -45,7 +45,7 @@ void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool 
   STARTUPINFOW si{};
   si.cb = sizeof si;
   PROCESS_INFORMATION pi{};
-  const BOOL ok = CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, p.exe_dir.c_str(), &si, &pi);
+  const BOOL ok = CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, p.home.c_str(), &si, &pi);
   say("dashboard started=%d tabs=%u error=%lu", ok ? 1 : 0, tabs, ok ? 0ul : GetLastError());
   if (!ok) return;
   CloseHandle(pi.hThread);

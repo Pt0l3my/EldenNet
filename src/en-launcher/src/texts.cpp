@@ -31,7 +31,8 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
     case ErrorCode::E07:
       return "Your save could not be backed up (" + str + "). Continue without a backup?";
     case ErrorCode::E08:
-      return "eldennet.dll was not found next to the launcher (or at the --dll path).";
+      return "eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Unpack "
+             "EldenNet's download into the game's folder again.";
     case ErrorCode::E09:
       return "The game could not be started: " + str + " (code " + num + ").";
     case ErrorCode::E10:
@@ -42,15 +43,18 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
       return "EldenNet does not run under Proton yet.";
     case ErrorCode::E12:
       return "GraceUI, which shows EldenNet in the game, is missing or damaged: " + str +
-             ". The game starts, and EldenNet runs with nothing shown in the game. Copy the GraceUI folder from "
-             "EldenNet's download into the game's folder again (see the install guide).";
+             (code == kDeleteThatFile ? ". Delete that file. The game starts all the same."
+                                      : ". The game starts, and EldenNet runs with nothing shown in the game. Unpack "
+                                        "EldenNet's download into the game's folder again (see the install guide).");
     case ErrorCode::E13:
       return "The GraceUI in the game's folder is not the one this test package carries: " + str +
              ". This run would test the wrong GraceUI. Close this, copy the GraceUI folder from this package into the "
              "game's folder (the folder that holds eldenring.exe), replacing the one there, and start this run again.";
     case ErrorCode::E14:
       return "EldenNet's own files are incomplete: " + str +
-             ". Replace EldenNet's folder with a fresh copy of the download. Launch anyway? EldenNet will stay inactive.";
+             ". Unpack EldenNet's download into the game's folder again. Launch anyway? EldenNet will stay inactive.";
+    case ErrorCode::E15:
+      return str;  // place.hpp's sentences
   }
   return {};
 }
