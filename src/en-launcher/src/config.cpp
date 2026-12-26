@@ -86,7 +86,8 @@ ConfigRead read_config(std::string_view text) {
   }
   const toml::table& t = parsed.table();
   r.config.look_daily = !t.contains("look_for_updates");
-  const bool before = t["schema"].value_or(std::int64_t{1}) < 2;
+  // Whole numbers are read as such and nothing else as one: the library's looser way casts a number like 4e62 unchecked.
+  const bool before = t["schema"].value_exact<std::int64_t>().value_or(1) < 2;
   for (const auto& [key, value] : t) {
     const std::string_view k = key.str();
     if (k == "game") {
@@ -110,7 +111,7 @@ ConfigRead read_config(std::string_view text) {
         r.problems.emplace_back("launcher.toml: remove_after is \"window\", \"exit\" or \"never\"");
       }
     } else if (k == "notices_seen") {
-      const auto n = value.value<std::int64_t>();
+      const auto n = value.value_exact<std::int64_t>();
       if (n && *n >= 0 && *n <= 0xFFFF) {
         r.config.notices_seen = static_cast<std::uint32_t>(*n);
       } else {

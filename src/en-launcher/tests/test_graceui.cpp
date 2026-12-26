@@ -220,6 +220,11 @@ TEST_CASE("graceui.toml: what it must hold, each refusal in fixed words") {
     return m ? std::string() : m.error();
   };
   CHECK(refused("graceui = \"0.1.0\"\nabi = [1, 0]\n[files]\n" + dll).empty());
+  // A whole number is one that is written as such: 1.0 is none, and nor is one past any range.
+  CHECK(refused("graceui = \"0.1.0\"\nabi = [1.0, 0]\n[files]\n" + dll) == "graceui.toml names no ABI");
+  CHECK(refused("graceui = \"0.1.0\"\nabi = [1, 4e62]\n[files]\n" + dll) == "graceui.toml names no ABI");
+  CHECK(refused("graceui = \"0.1.0\"\nabi = [1, 0]\n[files]\n\"graceui.dll\" = { size = 4e62, sha256 = \"" +
+                std::string(64, 'a') + "\" }\n") == "graceui.toml lists a file without its size and hash");
   CHECK(refused("abi = [1, 0]\n[files]\n" + dll) == "graceui.toml names no version");
   CHECK(refused("graceui = \"0.1\"\nabi = [1, 0]\n[files]\n" + dll) == "graceui.toml names no version");
   CHECK(refused("graceui = \"0.1.0.4\"\nabi = [1, 0]\n[files]\n" + dll) == "graceui.toml names no version");

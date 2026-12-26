@@ -192,6 +192,41 @@ TEST_CASE("speech page: one without a prefix is known too") {
   CHECK(c.door() == Door::Page);
 }
 
+TEST_CASE("speech page: a prefix that doesn't begin with a slash leads to nobody else") {
+  // Every answer is the page's word for its prefix; what counts is where the next request goes.
+  struct Wire final : en::llm::Transport {
+    explicit Wire(std::vector<std::string>& to) : urls(to) {}
+    int start(const en::llm::HttpRequest& r) override {
+      urls.push_back(r.url);
+      return 1;
+    }
+    void cancel(int /*exchange*/) override {}
+    void wait(std::chrono::milliseconds /*most*/, std::vector<en::llm::TransportEvent>& out) override {
+      using Kind = en::llm::TransportEventKind;
+      for (const Kind kind : {Kind::Head, Kind::Data, Kind::Done}) {
+        en::llm::TransportEvent e;
+        e.exchange = 1;
+        e.kind = kind;
+        e.status = 200;
+        if (kind == Kind::Data) e.data = R"({"api_prefix":"7/gradio_api"})";
+        out.push_back(std::move(e));
+      }
+    }
+    std::vector<std::string>& urls;
+  };
+  struct Wires final : en::llm::TransportFactory {
+    std::unique_ptr<en::llm::Transport> open() override { return std::make_unique<Wire>(urls); }
+    std::vector<std::string> urls;
+  };
+  const auto wires = std::make_shared<Wires>();
+  Server server;
+  server.base = "http://localhost:80";
+  Client c(std::move(server), wires);
+  CHECK(c.speak(line("Well met.", "", sample())).fault != Fault::None);
+  REQUIRE(wires->urls.size() > 1);
+  for (const std::string& url : wires->urls) CHECK(url.starts_with("http://localhost:80/"));
+}
+
 TEST_CASE("speech page: a proxy that takes the page's calls and doesn't say so; a recording's name is its sound's") {
   PageStandIn p;
   p.bare = true;

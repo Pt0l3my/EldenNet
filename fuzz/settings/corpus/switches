@@ -1,0 +1,6 @@
+# mine
+schema = 2
+enabled = false
+debug = { log_level = "debug", panel = true }
+[features]
+greetings = false

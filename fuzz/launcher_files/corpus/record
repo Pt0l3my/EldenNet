@@ -1,0 +1,6 @@
+schema = 1
+
+[appid]
+file = "C:\\Invented\\Game\\steam_appid.txt"
+created_by_us = true
+created_at = "20261226-120000"

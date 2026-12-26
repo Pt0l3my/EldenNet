@@ -850,6 +850,8 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
 
 std::vector<std::string> check_expects(const Scenario& sc, const std::vector<augur::Event>& events,
                                        const Names& names) {
+  // Nothing asks for an event: nothing is made of them, or a long play's test would measure this list and not the engine.
+  if (std::ranges::none_of(sc.expects, [](const Expect& x) { return x.what < Expect::What::Line; })) return {};
   const augur::HandleNamer namer = [&](augur::ChrHandle h) { return name_of(names, h.raw); };
   std::vector<nlohmann::ordered_json> js;
   js.reserve(events.size());

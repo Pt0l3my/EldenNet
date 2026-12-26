@@ -15,6 +15,7 @@ function(en_fuzz_target name)
 endfunction()
 
 en_fuzz_target(sse en_llm)         # en-llm's SSE line parser and stream assembler
+en_fuzz_target(answers en_llm)     # a model server's other answers: its list, what is loaded, a decision's pick
 en_fuzz_target(json en_proto)      # en-proto's parse_json with its caps, and read_json
 en_fuzz_target(game en_proto)      # en-proto's JSON forms of the game messages: snapshot, lifecycle, command, feed
 en_fuzz_target(template en_prompt) # en-prompt's template compile from a memory source
@@ -27,13 +28,21 @@ en_fuzz_target(derive en_gal)      # en-gal's derivation over arbitrary executab
 en_fuzz_target(config en_llm)      # en-llm's readers of the player's TOML files, checked before toml++ reads them
 en_fuzz_target(tomlkeep en_proto)  # en-proto's changes to a player's TOML file, the rest of it kept
 en_fuzz_target(sanitize en_core)   # en-core's sanitizer on a reply streamed in pieces (NPC 8.2, the first conversation)
+en_fuzz_target(typed en_core)      # the player's own line: made safe, then read for a deed or their own harm
 en_fuzz_target(pager en_core)      # en-core's pager: the caps, the page splitter and lazy sealing (NPC 8.5, 8.6)
 en_fuzz_target(content en_core)    # en-core's whole load of the content, over a file a player wrote into the overrides
 en_fuzz_target(memory en_core)     # en-core's reader of a model's answer to a memory job
 en_fuzz_target(command en_overlay) # EldenNet's space: a view's commands, over the fixture states' invented facts
 target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)
+en_fuzz_target(settings en_shell)   # the shell's settings.toml: read, and the pages' values written back into it
 en_fuzz_target(archive en_shell)    # the archive of all logs, packed and read back
 en_fuzz_target(launcher_zip en_launcher_core)  # the launcher's reader of a download's zip file, and its inflating
+en_fuzz_target(launcher_update en_launcher_core)  # GitHub's list of releases; launcher.toml, read back
+en_fuzz_target(launcher_files en_launcher_core)   # Steam's texts, the launcher's record, a test's answers so far
+en_fuzz_target(speech en_voice)    # whatever answers as the player's speech server: its calls, and its sounds
+foreach(name answers speech)  # their server is a script of the input's
+  target_include_directories(en_fuzz_${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+endforeach()
 en_fuzz_target(dk_keys en_devkit)  # the devkit's quick searches for public keys, over arbitrary files
 en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, its blocks, and look-ups and reads in it
 en_fuzz_target(dk_dcx en_devkit)   # the devkit's packed files: the header, and the unpacking behind a stand-in

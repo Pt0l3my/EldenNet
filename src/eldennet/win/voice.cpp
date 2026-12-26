@@ -82,7 +82,8 @@ void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
   std::vector<ev::SamplePerson> known;
   for (std::size_t i = 0; i < d.size(); ++i) {
     const en::core::PersonaRow* const row = d.pack().row(d.persona(i).id);
-    if (row != nullptr && row->test_only) continue;  // the self-test's own; nobody meets them in the game
+    // The self-test's own person: nobody meets them in the game, but the tests' realm does.
+    if (row != nullptr && row->test_only && d.index().realm() != en::core::Realm::Eval) continue;
     v.people.push_back({d.persona(i).id, d.persona(i).display_name_fallback});
     ev::SamplePerson p{d.persona(i).id, core.shown_name(i), {}, 0};
     if (row != nullptr) {
