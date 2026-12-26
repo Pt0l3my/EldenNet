@@ -8,6 +8,10 @@ offset, enum value and number is invented here, shaped only by what the design d
 
 `tests/vehprobe/vehprobe.dll` is our own stand-in for a crash reporter with a vectored exception handler (S0-D, O91).
 
+`fakeloader.exe` (`fakeloader.cpp`) stands in for a mod loader of a player's own: it makes the fake game's process
+suspended, holds it for a while, notes whether anybody else touched it meanwhile, lets it run and ends. The launcher
+joins such a start in the `launcher-loader-*` cases (O271).
+
 ## What each part stands in for
 
 | Part | Stands in for |

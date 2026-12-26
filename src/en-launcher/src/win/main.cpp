@@ -352,7 +352,7 @@ ListFolder make_steps_folder(const Ctx& c) {
 }
 
 Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe, const std::string& build,
-             bool inject_dll, AppidMethod method, RemoveAfter remove_after) {
+             bool inject_dll, AppidMethod method, RemoveAfter remove_after, const Starter* starter) {
   Run out;
   out.result.run = run;
   const std::string started_stamp = local_stamp();
@@ -374,9 +374,12 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   }
 
   // Starting without EAC (ARCH §4.5).
-  bool env_appid = method == AppidMethod::Env;
+  // A start of the player's own gives the game its number itself.
+  bool env_appid = method == AppidMethod::Env && starter == nullptr;
   std::optional<AppidRecord> created;
-  if (method == AppidMethod::File) {
+  if (starter != nullptr) {
+    say("appid method=starter");
+  } else if (method == AppidMethod::File) {
     const AppidPrepared prep = prepare_appid_file(exe.parent_path(), c.game.appid, started_stamp);
     say("appid method=file step=%s", to_string(prep.step));
     if (prep.step == AppidStep::Unwritable) {
@@ -399,7 +402,21 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   };
 
   if (env_appid) env.appid = c.game.appid;
-  Started s = start_game(exe, c.o.game_args, env);
+  Started s;
+  if (starter != nullptr) {
+    const Joined j = join_game(*starter, exe);
+    say("joined end=%.*s by_job=%d found_ms=%llu code=%lu", static_cast<int>(to_string(j.end).size()),
+        to_string(j.end).data(), j.by_job ? 1 : 0, static_cast<unsigned long long>(j.found_ms), j.code);
+    if (j.end != JoinEnd::Game) {
+      out.result.outcome = RunOutcome::StartFailed;
+      out.error_exit = fail(ErrorCode::E17, join_problem(j.end, narrow(starter->file.filename().wstring()), j.code));
+      return out;
+    }
+    s.pi.hProcess = j.process;
+    s.pi.dwProcessId = j.pid;
+  } else {
+    s = start_game(exe, c.o.game_args, env);
+  }
   if (!s.ok() && s.error == ERROR_ELEVATION_REQUIRED && !is_admin() && admin_tick(exe) &&
       ask(ErrorCode::E16, error_text(ErrorCode::E16, {}, kTickToRemove), kTickToRemove)) {
     const bool gone = remove_admin_tick(exe);
@@ -425,9 +442,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   }
   const DWORD pid = s.pi.dwProcessId;
   const InjectAt at = inject_dll ? c.o.inject_at : InjectAt::Suspended;
-  out.result.mode = inject_dll ? to_string(at) : "vanilla";
+  const char* const mode = !inject_dll ? "vanilla" : starter != nullptr ? "joined" : to_string(at);
+  out.result.mode = mode;
   say("started ok=1 run=%u mode=%s inject=%d also=%zu eldennet=%d as_invoker=%d", run,
-      inject_dll ? to_string(at) : "vanilla", inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
+      mode, inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
   auto wb = WatchBlock::open(pid);
   if (!wb) say("watch_block ok=0 error=%lu", GetLastError());
   if (wb && inject_dll) {
@@ -455,6 +473,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   if (ours) dlls.push_back(dll_path(c));
   const auto load_all = [&]() -> std::optional<Injected> {
     for (const fs::path& d : dlls) {
+      if (starter != nullptr && module_loaded(pid, d.filename())) {
+        say("inject dll=%s already=1", dll_label(d).c_str());  // the loader's own configuration names it
+        continue;
+      }
       const Injected inj = inject(s.pi.hProcess, pid, d);
       say("inject dll=%s ok=%d step=\"%.*s\" code=%lu", dll_label(d).c_str(), inj.ok ? 1 : 0,
           static_cast<int>(inj.step.size()), inj.step.data(), inj.code);
@@ -466,7 +488,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     // A half-loaded game never runs on (ARCH §4.6): it is ended, and E10 says which step failed.
     TerminateProcess(s.pi.hProcess, kClosedByLauncher);
     WaitForSingleObject(s.pi.hProcess, 10000);
-    CloseHandle(s.pi.hThread);
+    if (s.pi.hThread != nullptr) CloseHandle(s.pi.hThread);
     CloseHandle(s.pi.hProcess);
     drop_appid();
     out.result.outcome = RunOutcome::InjectFailed;
@@ -480,13 +502,26 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     abandon("watch block", GetLastError());
     return out;
   }
+  if (starter != nullptr) {
+    // The block stands from here on, so eldennet.dll begins no watcher of its own where the loader brings it.
+    const std::uint64_t t = mono_ms();
+    const bool ready = wait_for_libraries(s.pi.hProcess, pid, 60000);
+    say("joined ready=%d wait_ms=%llu", ready ? 1 : 0, static_cast<unsigned long long>(mono_ms() - t));
+    if (!ready) {
+      CloseHandle(s.pi.hProcess);
+      out.result.outcome = RunOutcome::StartFailed;
+      out.error_exit =
+          fail(ErrorCode::E17, join_problem(JoinEnd::NotReady, narrow(starter->file.filename().wstring())));
+      return out;
+    }
+  }
   if (at == InjectAt::Suspended) {
     if (const auto failed = load_all()) {
       abandon(failed->step, failed->code);
       return out;
     }
   }
-  if (ResumeThread(s.pi.hThread) == static_cast<DWORD>(-1)) {
+  if (s.pi.hThread != nullptr && ResumeThread(s.pi.hThread) == static_cast<DWORD>(-1)) {
     abandon(kStepResume, GetLastError());
     return out;
   }
@@ -576,11 +611,11 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   rec.build = build;
   rec.started = started_stamp;
   rec.ended = local_stamp();
-  rec.mode = inject_dll ? to_string(at) : "vanilla";
+  rec.mode = mode;
   rec.spike = c.o.spike;
   const bool kept = worth_keeping(rec);
   if (kept) keep_record(c.p, rec, pid);
-  CloseHandle(s.pi.hThread);
+  if (s.pi.hThread != nullptr) CloseHandle(s.pi.hThread);
   CloseHandle(s.pi.hProcess);
 
   RunResult& r = out.result;
@@ -766,18 +801,29 @@ int do_start(Ctx& c) {
     }
   }
 
+  // A start of the player's own (O271): what they chose for this copy, in a plain start alone. A research round, a spike
+  // and a start with options of its own start the game themselves.
+  const CopySetting* const chosen = c.cfg.copy(*exe);
+  const bool plain = !c.o.vanilla && !c.o.read && c.o.spike == w::Spike::None && c.o.game_args.empty() &&
+                     c.o.inject_at == InjectAt::Suspended;
+  const Starter* const starter = plain && chosen != nullptr && chosen->starter ? &*chosen->starter : nullptr;
+  if (starter != nullptr && !may_start(starter->file, c.game)) {
+    return fail(ErrorCode::E17, join_problem(JoinEnd::NotStarted, narrow(starter->file.filename().wstring()),
+                                             ERROR_FILE_NOT_FOUND));
+  }
   const AppidMethod method = c.o.appid_method.value_or(c.cfg.appid_method);
   const RemoveAfter remove_after = c.o.remove_after.value_or(c.cfg.remove_after);
   // A start that the game ends by itself this soon, with no window shown, was refused by Steam's own check.
   constexpr std::uint64_t kNoWindowMs = 60000;
-  const bool may_fall_back = method == AppidMethod::Env && !c.o.appid_method && c.o.spike == w::Spike::None;
+  const bool may_fall_back =
+      method == AppidMethod::Env && !c.o.appid_method && c.o.spike == w::Spike::None && starter == nullptr;
   const std::uint32_t runs = (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) ? c.o.runs : 1;
   const std::string spike_log = c.o.spike == w::Spike::None
                                     ? std::string{}
                                     : std::string(w::to_string(c.o.spike)) + "-" + local_stamp() + ".jsonl";
   std::vector<RunResult> results;
   for (std::uint32_t run = 1; run <= runs; ++run) {
-    Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after);
+    Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after, starter);
     if (r.handed_on) return kExitDone;
     if (may_fall_back && r.no_window && r.error_exit == 0 && r.result.run_ms < kNoWindowMs) {
       // The number in the environment did not hold (O269; proposal 0019 §3.4): this start and every later one take the
@@ -789,11 +835,11 @@ int do_start(Ctx& c) {
       const auto now = list_processes();
       if (running(now, "start_protected_game.exe")) return fail(ErrorCode::E04);
       if (running(now, narrow(exe->filename().wstring()))) return fail(ErrorCode::E03);
-      r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after);
+      r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after, nullptr);
     }
     if (r.start_vanilla && c.o.spike == w::Spike::None) {
       say("start_without_eldennet=1");
-      r = run_once(c, run, runs, *exe, g.build, false, method, remove_after);
+      r = run_once(c, run, runs, *exe, g.build, false, method, remove_after, starter);
     }
     say("run n=%u outcome=%s end=%s exit_code=0x%08X record=%d crash_filter=%d run_ms=%llu", run,
         to_string(r.result.outcome), to_string(r.result.end), r.result.exit_code, r.result.record_kept ? 1 : 0,

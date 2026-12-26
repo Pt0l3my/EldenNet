@@ -426,6 +426,12 @@ administrator" is ticked for `eldenring.exe`, EldenNet starts the game without t
 offers to take the tick off: **Turn it off and start**. Where something else asks for those rights, **Start as
 administrator** starts EldenNet once more with them.
 
+### E17: your mod loader did not bring the game you chose
+
+EldenNet started the file you chose for this copy, and joined no game. The message says why: another copy came up, no
+game came up within three quarters of a minute, the game came with its anti-cheat, or it runs as administrator. Start
+the file once without EldenNet to see whether it works. A game that did come up plays on, without EldenNet.
+
 ## Command-line tools
 
 ### EldenNet.exe
@@ -448,7 +454,7 @@ EldenNet [options] [-- game arguments]
 `--backup-only`, `--cleanup`, `--print-diagnostics` and `--watch` each go alone. Anything after `--` is passed to the
 game. `--help` also lists the options for development and tests apart: they change nothing unless given. The launcher
 ends with 0 when the game started and ended, 2 for a mistake in the options, 3 when there was nothing it could do, and
-11 to 26 for the errors E01 to E16.
+11 to 27 for the errors E01 to E17.
 
 ### eldennet-engine
 

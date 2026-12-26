@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #include <tlhelp32.h>
 
@@ -14,6 +15,7 @@
 #include <system_error>
 #include <utility>
 
+#include "en/launcher/join.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 namespace en::launcher::win {
@@ -80,6 +82,12 @@ bool is_admin() {
   const bool ok = GetTokenInformation(token, TokenElevation, &e, sizeof e, &size) != FALSE;
   CloseHandle(token);
   return ok && e.TokenIsElevated != 0;
+}
+
+std::wstring command_line(const std::vector<std::string>& args) {
+  std::wstring out;
+  for (const std::string& a : args) out += (out.empty() ? L"" : L" ") + quoted_argument(widen(a));
+  return out;
 }
 
 bool start_again_as_admin(const std::vector<std::string>& args) {

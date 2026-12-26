@@ -391,6 +391,19 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
   CHECK(notices().size() == 4);
 }
 
+TEST_CASE("texts: a start of the player's own that brought no game says what came of it, by the file's name") {
+  for (const JoinEnd e : {JoinEnd::OtherCopy, JoinEnd::AntiCheat, JoinEnd::NoGame, JoinEnd::NotStarted,
+                          JoinEnd::NotReady, JoinEnd::Closed}) {
+    const std::string s = join_problem(e, "start it.cmd", 5);
+    CHECK(s.find("\"start it.cmd\"") != std::string::npos);
+    CHECK(error_text(ErrorCode::E17, s) == s);
+  }
+  CHECK(join_problem(JoinEnd::NotStarted, "a.exe", 5).find("(code 5)") != std::string::npos);
+  CHECK(join_problem(JoinEnd::Game, "a.exe").empty());
+  CHECK(error_action(ErrorCode::E17).empty());
+  CHECK(exit_code(ErrorCode::E17) == 27);
+}
+
 TEST_CASE("records: how a session ended") {
   CHECK(classify_end(0, false) == EndKind::Clean);
   CHECK(classify_end(42, false) == EndKind::Exit);

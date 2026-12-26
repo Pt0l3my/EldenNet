@@ -18,6 +18,7 @@
 
 #include "en/launcher/answers.hpp"
 #include "en/launcher/config.hpp"
+#include "en/launcher/join.hpp"
 #include "en/launcher/notes.hpp"
 #include "en/launcher/options.hpp"
 #include "en/launcher/record.hpp"
@@ -193,6 +194,25 @@ struct Started {
 // administrator (the player's tick on eldenring.exe) is started a second time with the launcher's own rights.
 [[nodiscard]] Started start_game(const fs::path& exe, const std::vector<std::string>& args,
                                  const GameEnvironment& env);
+
+// The game's environment as a block (spikes.hpp's game_environment over the launcher's own): SteamAppId and SteamGameId
+// for ARCH §4.5's env method, and ELDENNET_SPIKE_DIR in an observer's run, never left over from the launcher's own
+// environment otherwise.
+[[nodiscard]] std::wstring environment_block(const GameEnvironment& edit);
+
+// A start file or program of the player's own, run as they would, and the game it begins (join.cpp; join.hpp). `process`
+// is the caller's to close, and is there only for JoinEnd::Game.
+struct Joined {
+  JoinEnd end = JoinEnd::NoGame;
+  HANDLE process = nullptr;
+  DWORD pid = 0;
+  DWORD code = 0;       // Windows' number, for NotStarted and Closed
+  bool by_job = false;  // the job told of it, before the look through the running processes did
+  std::uint64_t found_ms = 0;
+};
+[[nodiscard]] Joined join_game(const Starter& starter, const fs::path& exe);
+// Until the process has its first libraries, which its own first thread brings: false when it ended or none came.
+[[nodiscard]] bool wait_for_libraries(HANDLE process, DWORD pid, DWORD at_most_ms);
 
 struct Injected {
   bool ok = false;

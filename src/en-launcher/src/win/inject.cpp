@@ -5,36 +5,13 @@
 #include <cstring>
 #include <string>
 
+#include "en/launcher/join.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/texts.hpp"
 #include "win.hpp"
 
 namespace en::launcher::win {
 
-namespace {
-
-// One argument quoted as the C runtime's command-line parser reads it back.
-std::wstring quote(const std::wstring& arg) {
-  if (!arg.empty() && arg.find_first_of(L" \t\"") == std::wstring::npos) return arg;
-  std::wstring out = L"\"";
-  std::size_t slashes = 0;
-  for (const wchar_t c : arg) {
-    if (c == L'\\') {
-      ++slashes;
-      continue;
-    }
-    out.append(c == L'"' ? slashes * 2 + 1 : slashes, L'\\');
-    slashes = 0;
-    out.push_back(c);
-  }
-  out.append(slashes * 2, L'\\');
-  out.push_back(L'"');
-  return out;
-}
-
-// The game's environment as a block (spikes.hpp's game_environment over the launcher's own): SteamAppId and
-// SteamGameId for ARCH §4.5's env method, and ELDENNET_SPIKE_DIR in an observer's run, never left over from the
-// launcher's own environment otherwise.
 std::wstring environment_block(const GameEnvironment& edit) {
   std::vector<std::wstring> entries;
   LPWCH env = GetEnvironmentStringsW();
@@ -48,14 +25,6 @@ std::wstring environment_block(const GameEnvironment& edit) {
   block.push_back(L'\0');
   if (block.size() == 1) block.push_back(L'\0');  // an empty block is two NULs
   return block;
-}
-
-}  // namespace
-
-std::wstring command_line(const std::vector<std::string>& args) {
-  std::wstring out;
-  for (const std::string& a : args) out += (out.empty() ? L"" : L" ") + quote(widen(a));
-  return out;
 }
 
 namespace {
@@ -84,8 +53,8 @@ class AsInvoker {
 
 Started start_once(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
   Started s;
-  std::wstring cmd = quote(exe.wstring());
-  for (const std::string& a : args) cmd += L" " + quote(widen(a));
+  std::wstring cmd = quoted_argument(exe.wstring());
+  for (const std::string& a : args) cmd += L" " + quoted_argument(widen(a));
   std::wstring env = environment_block(env_edit);
   const DWORD flags = CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT;
   STARTUPINFOW si{};

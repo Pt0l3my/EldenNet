@@ -1436,6 +1436,124 @@ case("launcher-installed-deep", IGAME, program="{installed}", needs=EN_NEEDS, to
      what="a download unpacked into a folder of its own in the game's: refused, one level too deep, nothing written")
 
 
+# --- A start of the player's own, which the launcher joins (O271; proposal 0020 §4): a start file or program they chose
+# for this copy, in launcher.toml, begins the game, and EldenNet comes into it once it runs.
+LOADER_NEEDS = EN_NEEDS + ("loader",)
+LOADED_GAME = ["--frames", "600", "--fps", "60"]
+
+
+def with_starter(kind, exe="Game", args=(), load=False, idle_as=None):
+    """A case's prepare: as_installed, and for its copy a start of the player's own: a start file ("cmd") or the loader
+    itself with its arguments ("exe"), which starts the game in the folder `exe` of the library ("Game" is the chosen
+    copy, "Second" another one, None no game at all). `load`: the loader's game loads eldennet.dll by itself too.
+    `idle_as`: the file starts a program of this name that merely runs."""
+    def prepare(paths):
+        as_installed()(paths)
+        library = os.path.join(paths["case"], "Library")
+        mods = os.path.join(library, "a loader & more")
+        os.makedirs(mods)
+        loader = os.path.join(mods, idle_as or "loader.exe")
+        shutil.copy2(paths["loader"], loader)
+        wide = lambda p: windows_path(p, os.name == "nt")
+        paths["loader_report"] = os.path.join(paths["case"], "loader.txt")
+        words = []
+        if idle_as:
+            words = ["--idle", "8000"]
+        elif exe is not None:
+            game_dir = os.path.join(library, exe)
+            if not os.path.isdir(game_dir):
+                os.makedirs(game_dir)
+                shutil.copy2(paths["game"], os.path.join(game_dir, "eldenring.exe"))
+            words = ["--exe", wide(os.path.join(game_dir, "eldenring.exe")), "--hold", "700",
+                     "--report", wide(paths["loader_report"]), "--"] + LOADED_GAME + [
+                         "--status-file", wide(paths["status"])]
+            if load:
+                words += ["--load", "boot:" + wide(os.path.join(paths["gamedir"], "EldenNet", "eldennet.dll"))]
+            words += list(args)
+        config = "schema = 3\nnotices_seen = 1\n[[copies]]\nexe = %s\n" % json.dumps(
+            wide(os.path.join(paths["gamedir"], "eldenring.exe")))
+        if kind == "cmd":
+            start = os.path.join(mods, "start it.cmd")
+            with open(start, "w", newline="\r\n") as f:
+                f.write("@echo off\n")
+                if words:
+                    f.write(" ".join('"%s"' % w if " " in w or "&" in w else w
+                                     for w in [".\\" + os.path.basename(loader)] + words) + "\n")
+            config += "starter = %s\n" % json.dumps(wide(start))
+        else:
+            config += "starter = %s\nstarter_args = %s\n" % (json.dumps(wide(loader)), json.dumps(words))
+        with open(os.path.join(paths["appdata"], "EldenNet", "config", "launcher.toml"), "w") as f:
+            f.write(config)
+        paths["before"] = files_under(paths["case"])
+    return prepare
+
+
+def untouched_by_us(r):
+    """The loader had the new process to itself, and nothing of the player's was changed or left behind."""
+    failures = []
+    with open(r.paths["loader_report"]) as f:
+        line = f.read().strip()
+    need(line.startswith("FAKELOADER started ok=1 ") and line.endswith("threads=1 libraries=0"),
+         "the loader found somebody in its game: %s" % line, failures)
+    after = files_under(r.paths["case"])
+    own = os.path.relpath(os.path.join(r.paths["appdata"], "EldenNet"), r.paths["case"]).replace(os.sep, "/") + "/"
+    changed = [n for n, d in r.paths["before"].items() if after.get(n) != d and not n.startswith(own)]
+    need(not changed, "changed or gone: %s" % changed[:8], failures)
+    new = [n for n in after if n not in r.paths["before"] and not n.startswith(own)]
+    need(set(new) <= {"loader.txt", os.path.basename(r.paths["status"])}, "files elsewhere: %s" % new[:8], failures)
+    return failures
+
+
+def check_joined(interpreter):
+    def check(r):
+        failures = check_lines(("LAUNCHER", "starter", {"ok": 1, "interpreter": interpreter, "job": 1}),
+                               ("LAUNCHER", "appid", {"method": "starter"}),
+                               ("LAUNCHER", "joined", {"end": "game", "by_job": 1}),
+                               ("LAUNCHER", "joined", {"ready": 1}),
+                               ("LAUNCHER", "started", {"ok": 1, "mode": "joined", "inject": 1}),
+                               ("ELDENNET", "safety", {"watched": 1, "watcher_started": 0}),
+                               ("ELDENNET", "init", {"state": "ready"}),
+                               ("LAUNCHER", "end", {"kind": "clean"}))(r)
+        need(len([e for e in r.events("ELDENNET", "init") if e.get("state") == "ready"]) == 1,
+             "EldenNet was there twice, or not at all", failures)
+        need(len(os.listdir(os.path.join(r.paths["appdata"], "EldenNet", "save-backups"))) == 2,
+             "the saves were not copied", failures)
+        return failures + untouched_by_us(r) + no_appid_file(r)
+    return check
+
+
+def check_not_joined(end, plays=False):
+    def check(r):
+        failures = (any_line(r, "LAUNCHER", "joined", end=end) + any_line(r, "LAUNCHER", "error", code="E17"))
+        need(not r.events("LAUNCHER", "started"), "EldenNet went on", failures)
+        need(not r.events("ELDENNET", "init"), "EldenNet was loaded", failures)
+        if plays:
+            need(any(l.startswith("FAKEGAME ") for l in r.lines), "the other copy did not play on", failures)
+        return failures
+    return check
+
+
+case("launcher-loader-joined", IGAME, program="{installed}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=240,
+     env=EN_ENV, prepare=with_starter("cmd"), check=check_joined(1),
+     what="a start file of the player's own begins a mod loader, which begins the game: EldenNet joins it once its own "
+          "first thread has run, never before the loader is done, and changes no file of theirs")
+case("launcher-loader-brings-ours", IGAME, program="{installed}", needs=LOADER_NEEDS, toolchains=("clang-cl",),
+     timeout=240, env=EN_ENV, prepare=with_starter("exe", load=True), check=check_joined(0),
+     what="a loader started with its arguments, whose own configuration loads eldennet.dll too: it is there once, "
+          "watched by the launcher that started it all, and starts no watcher of its own")
+case("launcher-loader-other-copy", IGAME, program="{installed}", needs=LOADER_NEEDS, toolchains=("clang-cl",), exit=27,
+     timeout=180, env=EN_ENV, settle=True, prepare=with_starter("cmd", exe="Second"),
+     check=check_not_joined("other_copy", plays=True),
+     what="the loader starts another copy than the one chosen: E17 says so, and that copy plays on without EldenNet")
+case("launcher-loader-anti-cheat", IGAME, program="{installed}", needs=LOADER_NEEDS, toolchains=("clang-cl",), exit=27,
+     timeout=180, env=EN_ENV, settle=True, prepare=with_starter("cmd", idle_as="start_protected_game.exe"),
+     check=check_not_joined("anti_cheat"),
+     what="the start file begins the anti-cheat's starter: E17, and EldenNet stays out")
+case("launcher-loader-no-game", IGAME, program="{installed}", needs=LOADER_NEEDS, toolchains=("clang-cl",), exit=27,
+     timeout=180, env=EN_ENV, prepare=with_starter("cmd", exe=None), check=check_not_joined("no_game"),
+     what="a start file that begins no game: E17 three quarters of a minute after it ended")
+
+
 def chr_sets_confirmed(gal):
     """The sets' section in the DLL's table (CHR_SETS below), as a round's reading will have confirmed it."""
     with open(os.path.join(gal, "layouts", "fakegame.toml"), "a") as f:

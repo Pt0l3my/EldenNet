@@ -62,12 +62,37 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
                    "nothing else about it changes."
                  : "Windows starts this copy of the game only as administrator, so EldenNet has to be started that way "
                    "too. Windows will ask you to allow it.";
+    case ErrorCode::E17:
+      return str;  // join_problem's sentence
   }
   return {};
 }
 
 ErrorCode start_failure(std::uint32_t windows_error) noexcept {
   return windows_error == 740 ? ErrorCode::E16 : ErrorCode::E09;
+}
+
+std::string join_problem(JoinEnd end, std::string_view file, std::uint32_t code) {
+  const std::string name = "\"" + std::string(file) + "\"";
+  switch (end) {
+    case JoinEnd::Game:
+      break;
+    case JoinEnd::OtherCopy:
+      return name + " started another copy of the game than the one you chose. That copy plays on without EldenNet.";
+    case JoinEnd::AntiCheat:
+      return name + " starts the game with Easy Anti-Cheat, and EldenNet stays out of such a start. Choose a start file "
+                    "that leaves it off, as those of mod loaders do.";
+    case JoinEnd::NoGame:
+      return name + " was started, and no game came up. Start it once without EldenNet to see whether it works.";
+    case JoinEnd::NotStarted:
+      return name + " could not be started (code " + std::to_string(code) + ").";
+    case JoinEnd::NotReady:
+      return "The game that " + name + " started ended before it had loaded.";
+    case JoinEnd::Closed:
+      return "The game that " + name + " started runs as administrator, so EldenNet can't join it. Turn off \"Run this "
+             "program as an administrator\" for the game and for " + name + ".";
+  }
+  return {};
 }
 
 std::string error_action(ErrorCode e, std::uint32_t code) {
