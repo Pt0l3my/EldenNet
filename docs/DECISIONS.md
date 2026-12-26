@@ -1313,6 +1313,11 @@ we condemn.
 
 **Owner's words.** "Also asset viewers".
 
+*Note (2026-12-26).* **The viewer for the game's models is built too**, the last of the viewers (S7.12.k, proposal 0013
+§19): characters alone, off game, in the Developer views, drawn in clay in one pose, whole or by piece; nothing is kept
+and nothing offered to save. The Quarry session had left it until the owner says yes. **Owner's words** (relayed by the
+Quarry session, its QY209): "go for it".
+
 ## O79
 
 **Where does the devkit live?** · *2026-11-15 · Decided by the owner, with an addition*
