@@ -1908,6 +1908,29 @@ case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," 
      env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"),
      prepare=as_downloaded(menu=True), check=both(window_case(left=(2,), none=(("LAUNCHER", "started"),)), menu_ended_first),
      what="EldenNet taken out of a copy while its menu is open in the browser: the menu's program ends first")
+
+
+def menu_ended_with(r):
+    """The menu in the browser runs only while the launcher is open (the owner, 2026-12-26): its program saw the window
+    close, stopped what it served and was gone, with nobody to tell it."""
+    path = os.path.join(r.paths["appdata"], "EldenNet", "logs", "dashboard-program.log")
+    d, failures = Result(0, "", "", False, log_from(path, 0)), []
+    failures += any_line_kv(d, "DASHBOARD", "begin", {"launcher": "1"})
+    need(any(e.get("port") != "0" for e in d.events("DASHBOARD", "served")), "it never served the pages", failures)
+    need([e.get("why") for e in d.events("DASHBOARD", "end")] == ["closed"],
+         "its end: %s" % d.events("DASHBOARD", "end"), failures)
+    failures += any_line_kv(d, "DASHBOARD", "stopped", {"ok": "1"})
+    need(not r.events("LAUNCHER", "dashboard", "asked"), "the launcher asked it to end", failures)
+    return failures
+
+
+case("launcher-window-closes-with-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,9000,escape"] +
+     HOMEARGS + ["--steam", "{steam}"], program="{loader}", needs=LOADER_NEEDS + ("graceui", "dashboard"),
+     toolchains=("clang-cl",), timeout=120, settle=True,
+     env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"), prepare=as_downloaded(menu=True),
+     check=both(window_case(left=(2,), lines=(("LAUNCHER", "dashboard", {"started": 1}),),
+                            none=(("LAUNCHER", "started"),)), menu_ended_with),
+     what="the launcher's window closed while the menu is open in the browser: the menu's program ends by itself")
 case("launcher-window-closed", PRESSER + ["500,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
      needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),), none=(("LAUNCHER", "started"),)),
@@ -6924,14 +6947,15 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
 # and EldenNet with no game and serves the pages. A second start of it has the first open the browser and ends; a
 # browser of the tests' own reads the pages and the saved character's journey; and it ends by itself once no tab has
 # been on it for a while. Then it is started again, and the launcher asks it to end before it looks at the files of the
-# game it starts; a tab is on that game's dashboard as the game ends, so the launcher starts the program again, and the
-# tab finds the pages at the address it had. A last start of the launcher ends it. No start of it changes a saved file.
+# game it starts; a tab is on that game's dashboard as the game ends, and all the same nothing serves the pages after it
+# (the owner, 2026-12-26). Started by hand, without the launcher's window, it only says where the dashboard is opened. No
+# start of it changes a saved file.
 DASH_IDLE_MS = 6000
 
 
 def dash_program(r, *more):
     """The command line of the dashboard's program, over the case's own files, with no dialog and no browser."""
-    return [r.paths["dashboard"], "--no-dialogs", "--no-browser", "--appdata", r.as_win(r.paths["appdata"]), "--game",
+    return [r.paths["dashboard"], "--alone", "--no-dialogs", "--no-browser", "--appdata", r.as_win(r.paths["appdata"]), "--game",
             r.as_win(r.paths["game"]), "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
 
 
@@ -6974,8 +6998,7 @@ def free_port():
 def beside(r, argv, timeout=100):
     """A second program in the prefix a first one runs in (launch() ends the prefix's programs before its own)."""
     cmd = argv if r.args.native else [r.args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", r.args.wine] + argv
-    # Into a file, not a pipe: the dashboard's program that the launcher starts after a session holds the launcher's
-    # output, and a pipe would only end with it.
+    # Into a file, not a pipe: a program that this one starts holds its output, and a pipe would only end with that.
     with tempfile.TemporaryFile() as out:
         done = subprocess.run(cmd, stdout=out, stderr=subprocess.DEVNULL, env=r.env, timeout=timeout, check=False)
         out.seek(0)
@@ -7049,8 +7072,8 @@ def dash_served(r, d, out):
 
 
 def dash_gives_way(r, d, out):
-    """Beside the next start: the launcher and a game with a tab on its dashboard, then the pages once it has ended, then
-    the launcher once more, with no tab."""
+    """Beside the next start: the launcher and a game with a tab on its dashboard, then the address once it has ended, then
+    a start by hand."""
     port = DASH_PORTS[r.paths["case"]]
     start = lambda frames: [r.paths["launcher"]] + [
         r.as_win(r.paths[a[1:-1]]) if re.fullmatch(r"\{\w+\}", a) else a
@@ -7081,19 +7104,17 @@ def dash_gives_way(r, d, out):
             pass
         session.join(timeout=60)
         out["played"] = played
-        out["again"] = d.wait("begin", after_game=1)
-        deadline, view = time.monotonic() + 60, None
+        out["begun"] = len(d.result().events("DASHBOARD", "begin"))
+        deadline, view = time.monotonic() + 8, None
         while view is None and time.monotonic() < deadline:  # as the page does: it tries the same address again
             try:
-                view = browser.Browser(port, timeout=5)
+                view = browser.Browser(port, timeout=2)
             except (browser.BrowserError, OSError):
                 time.sleep(0.5)
         out["back"] = view is not None
         if view is not None:
-            view.sub("eldennet", "status")
-            out["after"] = view.state("eldennet", "status", timeout=10)
             view.close()
-        out["last"] = beside(r, start(300), 200)
+        out["by_hand"] = beside(r, [a for a in dash_program(r) if a != "--alone"])
     except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
         out["error"] = repr(e)
 
@@ -7161,11 +7182,11 @@ def check_dashboard(r):
     shown = out.get("in_game", {}).get("body") or {}
     need(shown and shown.get("word") != "Game closed", "the game's dashboard was not at the same address: %s" % shown,
          failures)
-    failures += any_line_kv(two, "LAUNCHER", "dashboard", {"started": "1", "tabs": "1"})
-    need(out.get("again") is not None and out.get("back"), "after the session the tab found nothing: %s" % out, failures)
+    need(not two.events("LAUNCHER", "dashboard", "started") and out.get("begun") == 1 and out.get("back") is False,
+         "after the session the dashboard runs: %s" % out, failures)
     need(len(two.events("DASHBOARD", "browser")) == 1, "a browser was opened after the session", failures)
-    need(out.get("last", (None,))[0] == 0 and len(two.events("LAUNCHER", "dashboard", "asked")) == 2,
-         "the last start of the launcher: %s" % (out.get("last"),), failures)
+    need(out.get("by_hand", (None,))[0] == 3, "a start by hand: %s" % (out.get("by_hand"),), failures)
+    failures += any_line_kv(two, "DASHBOARD", "first", {"step": "alone"})
     return failures + store_log_is_clean(one) + store_log_is_clean(two)
 
 
@@ -7178,7 +7199,7 @@ case("launcher-eldennet-graceui-dashboard", LGAME + ["--dll", "{eldennetdll}", "
                                                                              install_dashboard(paths))),
      check=check_dashboard,
      what="eldennet-dashboard.exe: the pages with the game closed, a second start, its tabs counted, its end by itself, "
-          "its end when the launcher starts the game, and its start after a session with a tab open")
+          "its end when the launcher starts the game, no start after a session though a tab was open, and a start by hand")
 
 
 # Settings › General's "EldenNet on" (PAGES §4.5's `enabled`; roadmap S15.2.b), as its help says it: turned off from the

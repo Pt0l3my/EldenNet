@@ -297,7 +297,7 @@ and a text and those beside it, Tools › Game map's tiles to the byte, and a fa
  `launcher-eldennet-graceui-dashboard` (O232): the same
 with `eldennet-dashboard.exe` itself, at one address throughout (`GRACEUI_TEST_PORT`): a second start, a browser that
 reads the saved journey, its end once no tab is left; then the launcher ends it before it starts a game, whose dashboard
-has the address next, and starts it again after that game, where the browser finds it.
+has the address next, and nothing serves it after that game, though a tab was open.
  `launcher-eldennet-graceui-callout`: nobody to
 talk with, a common character 15 m ahead (`--foe-ahead`): the hint, T, the call-out's small box with the camera still
 the player's, a line sent and the soldier's answer as a line of its own; then, locked on, T opens nothing and says why.

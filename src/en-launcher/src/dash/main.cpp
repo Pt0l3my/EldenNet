@@ -1,7 +1,7 @@
 // eldennet-dashboard.exe: the dashboard with the game closed (O76, O232; proposal 0014 §3 to §5). It loads GraceUI from
 // the game's folder and EldenNet from its own, in the game's place, opens the player's browser at the dashboard and ends
-// by itself: ten minutes after the last tab closed, or at once when the game starts. It has no window and no icon. What
-// it does and when is dash.hpp's; this file looks and acts. It links no module of the engine: eldennet.dll is loaded.
+// by itself: half a minute after the last tab closed, or at once when the launcher closes or the game starts. It has no
+// window. What it does and when is dash.hpp's; this file looks and acts. It links no module of the engine: eldennet.dll is loaded.
 #include "../win/win.hpp"  // windows.h first
 
 #include <objbase.h>
@@ -58,6 +58,7 @@ struct Dash {
   std::wstring game_exe;  // its full path, as the export has it (offgame.hpp)
   HANDLE show = nullptr;  // auto-reset: opened again by the player
   HANDLE end = nullptr;   // manual-reset: the launcher asks for the end
+  HANDLE launcher = nullptr;  // its process; null in a test without one
 };
 
 DWORD game_process(const Dash& d) {
@@ -107,9 +108,8 @@ class EndsMeanwhile {
   HANDLE wait_ = nullptr;
 };
 
-// What it says when it cannot serve; never after a session, where nobody asked for the dashboard.
+// What it says when it cannot serve.
 void say_text(const Dash& d, const DashText& t) {
-  if (d.o.quiet) return;
   const EndsMeanwhile guard(d.end);
   tell(t.title, t.text);
 }
@@ -124,6 +124,7 @@ HMODULE load(const char* what, const fs::path& dll) {
 DashFound look_around(const Dash& d, bool another) {
   DashFound f;
   f.another = another;
+  f.launcher = d.o.alone || (d.launcher != nullptr && WaitForSingleObject(d.launcher, 0) == WAIT_TIMEOUT);
   const DWORD pid = game_process(d);
   f.game = pid != 0;
   if (const auto g = f.game ? game_dashboard(pid) : std::nullopt) {
@@ -139,7 +140,7 @@ std::optional<int> load_all(Dash& d) {
   const Found found = find_game(GameAsk{d.o.game, d.o.steam}, d.p, d.cfg, d.game, false);
   say("discovery how=%s found=%d", found.how, found.exe ? 1 : 0);
   std::optional<fs::path> exe = found.exe;
-  if (!exe && !d.o.quiet) {
+  if (!exe) {
     const EndsMeanwhile guard(d.end);
     exe = ask_for_game(d.p, d.cfg, d.game);
   }
@@ -179,17 +180,18 @@ std::optional<int> load_all(Dash& d) {
 // Serves until dash.hpp says the end; answers the exit code, with both DLLs told to stop.
 int serve(Dash& d) {
   og::Host& host = eldennet_off_game;
-  DashLife life(mono_ms(), d.o.quiet, d.o.idle_ms);
-  const HANDLE waits[] = {d.end, d.show};
+  DashLife life(mono_ms(), d.o.idle_ms);
+  const HANDLE waits[] = {d.end, d.show, d.launcher};
   DashStep step;
   bool open = false;
   std::uint32_t port = 0, tabs = 0;
   std::uint64_t last_list = 0;
   DashLook look;
   while (step.end == DashEnd::None) {
-    const DWORD r = WaitForMultipleObjects(2, waits, FALSE, port != 0 ? kLookMs : kFirstLookMs);
+    const DWORD r = WaitForMultipleObjects(d.launcher != nullptr ? 3 : 2, waits, FALSE, port != 0 ? kLookMs : kFirstLookMs);
     look.asked = r == WAIT_OBJECT_0;
     look.show = r == WAIT_OBJECT_0 + 1;
+    look.closed = r == WAIT_OBJECT_0 + 2;
     look.now = mono_ms();
     look.state = static_cast<og::State>(host.state.load(std::memory_order_acquire));
     look.port = host.port.load(std::memory_order_acquire);
@@ -255,9 +257,11 @@ int run_dash() {
   d.p = std::move(*paths);
   // eldennet.dll looks for the same folder by itself (the launcher's --appdata reaches it the same way).
   if (d.o.appdata) SetEnvironmentVariableW(L"ELDENNET_APPDATA", d.p.appdata.c_str());
-  if (!d.o.quiet && !d.o.game && !d.o.steam && !in_its_place(d.p, d.game)) return kCannot;
+  if (!d.o.game && !d.o.steam && !in_its_place(d.p, d.game)) return kCannot;
   open_log(d.p.logs);
-  say("begin version=%s after_game=%d", EN_LAUNCHER_VERSION, d.o.quiet ? 1 : 0);
+  const Handle launcher(d.o.launcher != 0 ? OpenProcess(SYNCHRONIZE, FALSE, d.o.launcher) : nullptr);
+  d.launcher = launcher.h;
+  say("begin version=%s launcher=%d", EN_LAUNCHER_VERSION, d.launcher != nullptr ? 1 : 0);
   d.cfg = load_config(d.p);
   d.exe_name = game_exe_name(d.o.game, d.cfg, d.game);
   (void)CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);  // the shell's, for the browser
@@ -289,12 +293,13 @@ int run_dash() {
       SetEvent(show.h);
       return kDone;
     case DashFirst::InGame:
-      if (!d.o.quiet) open_browser(d, found.port);
+      open_browser(d, found.port);
       return kDone;
     case DashFirst::NotYet:
     case DashFirst::Without:
+    case DashFirst::Alone:
       if (const auto text = dash_text(first)) say_text(d, *text);
-      return d.o.quiet ? kDone : kCannot;
+      return kCannot;
     case DashFirst::Serve:
       break;
   }

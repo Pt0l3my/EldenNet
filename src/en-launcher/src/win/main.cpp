@@ -309,7 +309,6 @@ struct Run {
   RunResult result;
   int error_exit = 0;          // an E-code's exit when the run could not start or load
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
-  std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
   bool no_window = false;      // the game ended by itself and never showed a window
   bool handed_on = false;      // this program was started once more, as administrator, and goes on there
   bool stopped = false;        // the player pressed Cancel before the game was there
@@ -642,7 +641,6 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
   plan.appid = created;
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
-  out.tabs = wb->block().dash_tabs.load(std::memory_order_acquire);
   out.no_window = !res.window_seen && !res.closed_by_us && !res.timed_out &&
                   (res.record.kind == EndKind::Clean || res.record.kind == EndKind::Exit);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
@@ -915,10 +913,7 @@ int do_start(Ctx& c) {
         r.result.crash_filter ? 1 : 0, static_cast<unsigned long long>(r.result.run_ms));
     results.push_back(r.result);
     if (!spike_log.empty()) append_line(c.p.spikes / widen(spike_log), to_json(r.result, c.o.spike).dump());
-    if (c.o.spike == w::Spike::None) {
-      dashboard_after(c.p, c.o, r.tabs, c.o.read);
-      return r.error_exit != 0 ? r.error_exit : kExitDone;
-    }
+    if (c.o.spike == w::Spike::None) return r.error_exit != 0 ? r.error_exit : kExitDone;
     if (run < runs) Sleep(2000);  // the game's own processes and files settle between runs
   }
   const Tally t = tally(results);
@@ -1522,7 +1517,6 @@ int do_watch(const Ctx& c) {
   rec.build = "unknown";
   rec.mode = "watch";
   if (worth_keeping(rec)) keep_record(c.p, rec, c.o.watch_pid);
-  dashboard_after(c.p, c.o, wb->block().dash_tabs.load(std::memory_order_acquire), false);
   return kExitDone;
 }
 

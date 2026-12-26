@@ -375,8 +375,8 @@ struct Block {
   std::array<char, 32> probe_job_id;
   std::array<std::uint8_t, 32> probe_job_sha256;
   // Appended (version 7): the game's dashboard (proposal 0014 §3). EldenNet's, once a second: the port GraceUI serves
-  // it at, 0 while it is not served, and how many browser tabs are on it. The launcher starts the dashboard's program
-  // after a session in which a tab was open, and that program opens the browser here while the game runs.
+  // it at, 0 while it is not served, and how many browser tabs are on it (for the tests). The dashboard's own program
+  // opens the browser here while the game runs.
   std::atomic<std::uint32_t> dash_port;
   std::atomic<std::uint32_t> dash_tabs;
 };

@@ -65,8 +65,8 @@ GOOD TO KNOW
   copy's card; delete the folder GraceUI there if no other mod uses it. To
   remove everything, delete %APPDATA%\EldenNet too.
 
-To read or change things while the game is closed, run eldennet-dashboard.exe in
-the folder EldenNet: it opens the same menu in your browser.
+To read or change things while the game is closed, press Dashboard in the window
+of EldenNet.exe: the same menu opens in your browser.
 
 The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
 troubleshooting. Every message of the launcher has a code, such as E05, which

@@ -237,14 +237,12 @@ struct Injected {
 
 // Asks it to end, if it runs, and waits for it, kDashAskMs at most.
 void end_dashboard();
-// Starts it after a session whose game had a browser tab on its dashboard (dash_after).
-void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development);
-// Starts it because the player asked for it, in the launcher's window. False: it isn't there or didn't start.
+// Starts it because the player asked for it, in the launcher's window; it ends with this process at the latest. False: it
+// isn't there or didn't start.
 bool open_dashboard(const Paths& p, const Options& o);
 // What a running game's watch block says of its dashboard, read and never written; nothing without a block.
 struct GameDashboard {
   std::uint32_t port = 0;  // 0 while it is not served
-  std::uint32_t tabs = 0;
   bool inactive = false;   // EldenNet has stopped itself in that game
 };
 [[nodiscard]] std::optional<GameDashboard> game_dashboard(DWORD pid);
