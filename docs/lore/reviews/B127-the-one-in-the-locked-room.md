@@ -25,4 +25,4 @@ to tell, with the key he gives.
 That the rest keep clear of him is drawn from how he is met, and is ours. That the room is empty once he is dead is
 LIKELY, not read on any page.
 
-**It does not ship yet.** It changes what six people are told of a man whom O208 bounds, so V55 asks them first.
+**Shipped after V55** (2026-12-26): in 124 replies with the entry, on two models, six people named no deed of his.

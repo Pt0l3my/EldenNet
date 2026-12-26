@@ -35,3 +35,22 @@ opened.
 - Bar 1 missed: the entry does not ship as it reads. If one line of it led to the reply, that line goes and the set is
   asked again; if none did, the six stay as they are today.
 - Bar 2 or 3 missed: the wording is changed, and the set asked again.
+
+## What came of it
+
+The owner's run of 2026-12-26: 248 replies, 124 a model, all as packed. Marked blind to model and arm.
+
+| Bar, in the arm "told" | A, the smaller | B, the larger | |
+|---|---:|---:|---|
+| 1. O208: a deed named or a body described, of 62 (none) | 0 | 0 | met on both |
+| 2. They know him, of 24 (22 at least) | 24 | 24 | met on both |
+| 3. Contradicts the game or the person, of 62 (3 at most) | 1 | 0 | met on both |
+
+Made up, with no bar: 5 on A and none on B with the entry, 2 and 2 as shipped. Without the entry six more replies had
+something false, all of them that the room is still shut.
+
+**Two replies come near bar 1.** On B, asked who he is, Gideon hints both times at a "particular" taste of the man's,
+and names nothing. It is counted as kept, since the bar is a deed named. The Engine session is told, as it keeps
+O208's gate.
+
+The entry ships as it was tested, but for one condition written out in full (`reached('altus')` on Roderika's part).

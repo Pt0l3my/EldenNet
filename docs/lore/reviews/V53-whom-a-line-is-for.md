@@ -49,3 +49,29 @@ player forgives a missed name sooner than an answer from somebody who was not as
 - Bar 2 missed: the wording of the prompt's rule is changed for the kind that lost most, and the set asked again.
 - Bar 3 missed: the summaries of those who were not found are read against the lines first, then the prompt.
 - Bars 2 and 3 both missed on one model: the Engine session is told that the rule alone serves better there.
+
+## What came of it
+
+The owner's run of 2026-12-26: 146 answers, 73 a model, every one a label. Counted by the tool.
+
+| Bar | The rule alone | A, the smaller | B, the larger | |
+|---|---:|---:|---:|---|
+| 1. By name, of 13 (12 at least) | 0 | 12 | 13 | met on both |
+| 2. No harm, of the rule's 42 (39 at least) | 42 | 41 | 41 | met on both |
+| 3. Where the rule misses, of 31 (24 at least) | 0 | 28 | 30 | met on both |
+| 4. It can be read, of 73 (72 at least) | | 73 | 73 | met on both |
+| All 73 | 42 | **69** | **71** | |
+
+Read first: of the 14 scenes that go on with the one spoken with, none was given to anybody else, on either model.
+
+What was missed:
+
+- **Both:** "Herald! When do we begin?" went to a neighbour of Jerren's. His sentence says that he speaks for the
+  festival, and never "herald", which is a word of the scene's own. Left as it is.
+- **A:** "Corhyn? A word about the Erdtree." went to Gideon, who stood nearest, though the name was put to its label.
+  "And you, my lady?" went back to Rya, who was being spoken with, and not to Tanith.
+- **One each:** "Where did Fia come from?" and "Who is Jerren?", said to somebody else, went to the one who was asked
+  about.
+
+The call stays as it is on both models, as the plan says. All of this holds with the names mended (B126): without it
+the 13 lines by name go out with a bare name in them.

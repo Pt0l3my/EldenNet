@@ -15,3 +15,9 @@ model's name, and the marks saved before the key is opened.
 
 **What follows.** Met: nothing changes. Missed: the lake country's own line no longer names the castle, and the common
 one is kept from the lake.
+
+## What came of it
+
+The owner's run of 2026-12-26: 72 replies, 36 a model, all as packed. **None of them sends the Tarnished to Stormveil
+Castle**, on either model (the bar was 3). All point to the academy, but for those of Rya's that ask for her necklace
+first. Nothing changes.

@@ -17,7 +17,8 @@ are `lore-note:figures.the_hold.<person>`. LIKELY throughout, until seen in play
 - **Level 1, once the Hold is reached.** At level 0 the trader on the road would have taken every line as rumour
   (the kind `far`), a dozen people no one has met yet.
 - **Never the person themself:** `about` shuts each entry to the one it tells of.
-- **The one in the shut room is not here** (O208): what may be said of him stands with that decision.
+- **The one in the shut room was not here at first** (O208): what may be said of him stood with that decision. It is
+  made, and he has an entry since B127, bounded by it.
 
 ### hewg: the smith
 - **Held to be so:** A misbegotten and a chained prisoner of the hall, at his forge from the first visit [wiki/C,
@@ -84,3 +85,10 @@ are `lore-note:figures.the_hold.<person>`. LIKELY throughout, until seen in play
 - **Held to be so:** Gideon's man, in armour of bone and gold, answers no one [wiki/C and wiki/H]. Gone after his
   attack; if the attack never comes he vanishes late, so the first line names no place.
 - **Leaves out:** the attack, and at whose word.
+
+### dung_eater: the one in the room that was locked
+- **Held to be so:** A Tarnished, met as a red shade in a room of the hall that opens once the plateau is reached;
+  gone from it once his body is let out, back once he is beaten, and Roderika warns of him by name each time [wiki/B,
+  dung_eater and roderika]. Folk say only that the capital feared him [F ER04§2.2].
+- **Ours:** that the others keep clear of him. LIKELY: that the room is empty once he is dead.
+- **Leaves out:** every deed of his (O208), the key and where his body lies (level 2, his to tell), what he wants.
