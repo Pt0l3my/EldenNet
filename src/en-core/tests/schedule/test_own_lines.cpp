@@ -428,7 +428,7 @@ TEST_CASE("own lines: a live greeting on the dialogue slot; its answer paged to 
   CHECK(r.requests[0].id < kOwnLineRequests * 2);
   const auto& chat = std::get<proto::ChatRequest>(r.requests[0].body);
   CHECK(chat.slot == proto::kDialogue);
-  CHECK(chat.messages.back().joined() == "The Tarnished has just come near.");
+  CHECK(chat.messages.back().joined() == "The Tarnished has just come into view, some way off.");  // 15 m
   r.answer("Ah, a traveller at last. Sit, if you will.");
   REQUIRE(r.page);  // as soon as it is there: at 15 m, as it was asked for
   CHECK(r.page->text.find("Ah, a traveller at last.") == 0);
@@ -869,24 +869,40 @@ const proto::DecisionCall* decision_of(const proto::LlmRequest& r) { return std:
 TEST_CASE("own lines: the game speaks first: a greeting waits by the Tarnished until nothing was said for 5 s") {
   Road r;
   r.approach = Approach::Unknown;
-  r.dist = 15.0f;
-  r.at(1000);  // the visit begins as they notice the Tarnished
+  r.dist = 9.0f;
+  r.at(1000);
   REQUIRE(r.count(BarkNote::What::Admitted) == 1);  // asked for meanwhile
   r.dist = 7.0f;
-  r.at(2000, {r.came_near()});
+  r.at(2000, {r.came_near()});  // from here on the game may greet them
   CHECK_FALSE(r.page);
-  r.at(1000 + kGameFirstMs - 1);
+  r.at(2000 + kGameFirstMs - 1);
   CHECK_FALSE(r.page);
   CHECK(r.count(BarkNote::What::Dropped) == 0);
-  r.at(1000 + kGameFirstMs);
+  r.at(2000 + kGameFirstMs);
   REQUIRE(r.page);
   CHECK(r.page->text == "Well met, traveller.");
+}
+
+TEST_CASE("own lines: the game speaks first: near by alone; from afar the greeting comes as soon as it is ready") {
+  Road r;
+  r.approach = Approach::Unknown;
+  r.live = true;
+  r.dist = 24.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.dist = 14.0f;
+  r.at(3000);
+  CHECK_FALSE(r.page);
+  r.answer("There you are.");
+  r.step();
+  REQUIRE(r.page);
+  CHECK(r.page->text == "There you are.");
 }
 
 TEST_CASE("own lines: the game speaks first: its line lets the prepared one go, and a later remark comes after it") {
   Road r;
   r.approach = Approach::Unknown;
-  r.dist = 15.0f;
+  r.dist = 9.0f;
   r.at(1000);
   r.dist = 7.0f;
   r.at(2000, {r.came_near()});
@@ -946,7 +962,7 @@ TEST_CASE("own lines: two greeters at one step: the next-speaker decision, each 
   CHECK(call->options[2].key == "none");
   CHECK(call->rule == "A");
   REQUIRE(call->state.size() == 3);
-  CHECK(call->state[0].text == "The Tarnished has just come near.");
+  CHECK(call->state[0].text == "The Tarnished has just come into view, some way off.");  // the nearest is at 15 m
   CHECK(call->state[1].name == "A");
   CHECK(call->state[1].text == "A lamp keeper on the road. Stirred by: a lamp gone out; travellers' news.");
   CHECK(call->state[2].text == "A gate warden who trusts no one. Stirred by: a stranger at the gate.");
