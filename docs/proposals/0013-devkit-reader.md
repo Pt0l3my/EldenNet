@@ -4,8 +4,10 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).
-§19, answered by Engine (K688), is built later; nothing of it is built yet.**
+(§15.5), §16 (§16.7) and §17 (§17.6). §18, icons, is built with its page (§18.8, §18.9), and so is §19, characters' models,
+in the game's own colours (§19.7, §19.8); both wait for a first look at the real game's. Of §20 the reader follows the
+game's own talk as it goes on (§20.13, §20.14). §21, voices, is in use since prealpha.12 (§21.7 to §21.10). §22 is built as
+far as it was worth having (§22.5), and §23 waits on `test/own-words` for the package after prealpha.14.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1416,6 +1418,8 @@ What only the owner's look can tell: whether the cut-out is right, whether the f
 
 **Not in it:** the armour of named people (§19.9).
 
+**By name (2026-12-26, `test/models-people`).** The page has a table of EldenNet's own people who have a model of their own, each with a Show button, and it says whose model is shown. Nothing new is read for it: a person's number is reckoned from the verified rows of our own identity files (y1.169: a row below 100 million, without its last four digits). The names are those of Characters › Named NPCs, the first meeting's, whatever a later stage calls the person: so Renna. **A model can tell more than a name does,** so two rules keep people off the list (Engine Support's, on merging): whoever also has a row on the shared human body, at any time, as `rya`, `sellen` and `boc` have; and whoever's model another of our people has too, as `albus` and `pidia` do. That leaves 19 people and 23 numbers. "Whose it is" follows the same list, and a number typed by hand shows its model with no name. It is no list of the game's: whoever isn't EldenNet's is still found by number alone. It takes no command more, as a row's button uses the command that a piece's does.
+
 ### 19.9 People in what they wear: what it would take (a design, not decided)
 
 Of 43 of EldenNet's people whose bodies the placement files name, 17 have a model of their own (y1.169), and the page shows them as they are. The other 26 share one human body, number 0. What makes them themselves LIKELY lies in four other models (head, chest, arms, legs), and in a face and hair that the game shapes from numbers. The first four are models like any other, in binders of their own, so the drawing is there already. What is missing is who wears what, and that stands in the game's data tables.
@@ -1671,6 +1675,7 @@ for the steps that come right after one of up to three named kinds of question. 
 *Answered (2026-12-26, `en-0114`).* The numbers are the scripts' and not yet play's:
 
 - **The turn itself** (towards the player) comes right after the answers' list has given its 1, and with a line, for Boc and the bairn. Then the script waits until the turn is done (107 is 1) and a step has passed (102 above 1), and only then plays its animation. So "turn, wait for its end, then play" is the game's own order.
+  **Later (2026-12-26, Lodestar 49):** seen in play, the step without an animation turned neither Miriel nor Rennala nor Boc, so what it does there isn't known (y1.155).
 - **An angle to the player decides an animation** for four of ours, in degrees LIKELY from 0 to 180 without a side: D below 120 one, else another; Alexander below 110; Fia below 90, with two of her flags; Seluvis below 15, and farther than 1 m.
 - **The rest hang on something else:** Miriel's on a counter, Rennala's on the list's 2 (and not 1), Ranni's look on a flag.
 
@@ -1819,6 +1824,9 @@ A number counts only where the banks have a voice of its name, and a body only w
 
 - **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together, each recording with the bodies whose script says it since version 6 (21.9). **No digit more parts them** (en-0116, below): Pidia's talks begin 3071 and Devin's 3192, but none of their lines does. What parts these two pairs is whose script says a line. Nothing parts the other two: Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
 - **Melina** has no body on a map, and her talk's number is 1000. Since version 6 that talk is among those of her key, by the lines that its script says (21.9).
+  *Later (2026-12-26, y1.180): wrong. 1000 is the talk of the sites of grace. Hers is LIKELY 3000, in the same file of no map, and the key her talk code, 100.*
+  *Later (2026-12-26):* it wasn't, up to prealpha.13, so she had none there. Her talk is in the one file of talks that belongs to no map (found with DataPiler, 17), and the reader's `TalkScripts` went through the maps' files alone. The count of 21.10 had been given that file by DataPiler, which is why it told her 41 lines.
+  Engine found it in the owner's log and mended it (`every_talks_file`, K1030): that file is now read beside the maps', with a talk in such a file in both tests.
 - **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
 
 **What settles it: a count on the owner's PC** (DataPiler's DP62, asked on 2026-12-25; job en-0116). `en_dk_count_speakers` tells, as counts alone, how many of the talk sheet's voices the texts find, how many of each character's lines begin as their talks do, and how long each part takes. After it
@@ -1834,6 +1842,7 @@ Melina is tied by the lines that her script says, and the two questions of versi
 - **60 speakers with 7,126 recordings,** 4,948 of them longer than 3 s and shorter than 10. 51 of the 60 stand on a map.
 - **No recording of theirs:** azur, ensha, lusat, therolina, the twin maidens and vyke. The page says so (K942).
 - **Melina** has 60 voices with one beginning in common, which isn't her talk's. So she gets the key that her own script's lines begin with, as anybody would whose talk has no body on a map (K942).
+  *Later (2026-12-26, y1.180): the 41 of en-0117 are what the graces' talk says, and nobody asked for hers. Whoever has no body is found by the speaker whose key is their talk code.*
 - **Whose script says a line** parts Seluvis from Pidia and D from Devin. Each recording is to come with the talks that say it, where that can be told, and one without any stays with everybody of its key (K942). In 8,885 rows a voice is ten times the number of its row, so a script leads to
   the voices of its own lines.
 - **The expansion's voices aren't found:** 60 of its 1,790 numbers with a text, against 7,090 of 8,287 of the game itself. The recordings are there: 17 banks in the additions' archive with 1,651 that can be read (en-0111).
@@ -1853,7 +1862,7 @@ agrees, and for each of our people how many are theirs and begin as their talks 
 `test/whose-line` d46d19bd2. Two things change; no question does.
 
 - **Each recording in `says` has `rows`:** those of the table of characters whose bodies on the maps have a talk whose script says the line. Rising, 64 at most, and empty when no script is known to say it, when the talk that does has no body, or when there are more than 64.
-- **The talks in `speakers` take in those that no body has,** and a body whose talk begins like nobody's voices is somebody's too: both go to the speaker whose voices the script says the most of. So talk 1000 stands among those of Melina's key.
+- **The talks in `speakers` take in those that no body has,** and a body whose talk begins like nobody's voices is somebody's too: both go to the speaker whose voices the script says the most of. So talk 1000 stands among those of Melina's key. *(Later, y1.180: not known whose key it is.)*
 
 `unread` now counts the talks and the binders of talks that couldn't be read too: a line may then have fewer rows than it should.
 
@@ -1872,9 +1881,42 @@ On the owner's PC, game 2.7.2.0. `test/expansion-voices` cb6687bb0.
 - **When it learns nothing:** from fewer than ten numbers; when fewer than half of them get a sound; or when another beginning does nearly as well. The last matters: where every line has a neighbour, a wrong beginning leads each line to its neighbour's sound, and gets as many. The game's lines have gaps enough (471 to 139).
 - **The speaker's key** is the number without its last six digits, here four digits long. Its bodies' talks begin otherwise (401 to 460), so it is the scripts that tie them to it (21.9). That part no count has seen: LIKELY.
   *Later (2026-12-26):* prealpha.12 told 96 speakers in the owner's game, none of them unread, where `en-0116` had 60 without the expansion's names. So the reader found that name by itself there (FACT for the counts, LIKELY for the 36 being the expansion's).
+  *Later (2026-12-26, K1030):* its log line `samples_found` had 100 speakers and 9,405 recordings, for it counts a key twice where two of ours share it: 96 and the four pairs of 21.7. Those pairs' lines are some 630 (21.10), so LIKELY some 8,770 are different ones: `en-0116`'s 7,126 and some 1,650 of the expansion, where
+  its 17 banks have 1,651 that can be read (en-0111). 45 of ours had a voice where the talk sheet gives 46: LIKELY Melina is the one that lacks (21.7).
 - **Whose line it is, by the scripts,** agrees with the talk sheet in 12,970 of 13,210 pairs of a talk and a voice, and leaves out 349. Of 7,238 voices with a recording 1,105 have no script that is known to say them.
 - **Seluvis has 155 lines and Pidia 25, D 126 and Devin 36, and none of these is the other's too.** Melina has 41 of her 60.
 - **Irina and Hyetta have the same 154 lines,** and Yura and Shabriri LIKELY too (137 and 135, all of Shabriri's another talk's as well). No file tells them apart, so they stay with both.
+
+### 21.11 Voices whose text has another number (`test/script-voices` 2caf41d3, 2026-12-26)
+
+The reader looks up the numbers of the talk texts alone, for it reads no talk sheet. Of the sheet's 6,924 voices with a recording that finds 6,796 (en-0116). The other 128 have a number
+that no text has. Now it also asks the banks for ten times each row that a talk script names, and the rows behind it up to a gap (`numbered_voices`). How many of the 128 that gives isn't
+known: what no script names stays out.
+
+- **Their words aren't known to the reader.** Such a recording goes out without words and as not `sure`, so EldenNet picks one with its words before it.
+- No question and no version changes.
+
+### 21.12 Sounds that nobody hears (DataPiler's DP65; `test/silent-count`, 2026-12-26)
+
+Proposal 0018 wants one person's recorded voice silent while they say the line in their own words. A line lasts as long as its sound (Lodestar's package 67, y1.188), so a line
+can be held up without its voice only by a sound that is there, is silent and is long enough. The count asks whether the game has such sounds. It is built and waits for the
+owner's yes and for the next run they make anyway.
+
+| What | Told as |
+|---|---|
+| Sounds that are made as they play | How many by the number of what makes them, by how many bytes it is told and by length in six steps |
+| Recordings | How many by bytes a second, largest packet and length, each in steps |
+| Silent ones of both | How many of any length told, and of 3, 5, 15 and 30 s or more |
+| Of use? | For each of these: in how many banks an event plays one, and how many rows of the talk sheet lead there. For the silent ones also how many of EldenNet's people have one in a bank with a voice of theirs, and whether the one bank that goes by no number has one: LIKELY that one is loaded everywhere, so its sounds would do for everybody |
+
+- **Nothing is decoded.** A recording's head tells its bytes and its largest packet, and libvorbis packs a stretch without any sound in packets of one byte (tried with its own
+  encoder: 141 bytes a second at 48 kHz, against 4,500 and more as soon as there is a faint noise). A recording counts as silent when no packet of it is above 4 bytes.
+- **A lead, not a fact:** that the maker with the number 101 makes silence, and that its first setting is the length. Sounds of 101 whose lengths make sense would bear it out.
+- **Why the rows matter.** The game finds a sound by a name made of the row's number for a voice, and the banks hold only that name's sum. A silent sound that some row leads to
+  has a number that can be put into another row. One that no row leads to has none that we know.
+- **What it wouldn't settle:** whether that sound's bank is loaded where the speaker stands. LIKELY only the speaker's own is and the one that goes by no number, hence the count by people and by that one. In play the reader would
+  look in the bank of the one who speaks, and hand over a number or say that there is none.
+- If there is none, what is left is the voices' loudness (Lodestar's first way), which quietens everybody who speaks just then.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
@@ -1916,3 +1958,72 @@ the owner's ordinary play confirms them one after another, with no run made for 
 - **They are of the kind `state`,** for the game takes the mark back before the next try. The step watch therefore tells each one's first rise in a journey, by its number, and that is the evidence: beside the log's lines of the fight it needs no code of its own.
 - **What a turn changes today: nothing** that a player sees. No stage and no lore asks for it. `foe_turned` can read it as the falls are read, from clear to set in play.
 - **What it costs the reader:** the list goes from 68 groups to 89, and a reading with the flags from 267 copies to 309. The first after a load goes from 1,041 to 1,319, or 1,527 with 48 characters near, of the 4,096 there are (`tests/seam`, a tree as large as the game's). The test keeps half of them free, so there is room for some 40 more groups.
+
+## 23. EldenNet's own texts against the game's, on the Devkit page (2026-12-26, `test/own-words`)
+
+MEM §5.6 asks that no text of ours repeats the game's wording. `devkit words` checks that (WHY§1912), but it is a command that wants a folder of ours beside the game's files, and it had never seen the real game. Now the dashboard's reader makes the same comparison, so the
+owner opens a page that they open anyway, and no package is made for it.
+
+- **What is compared.** All of the content that ships (`content/eldenring`: every `.toml`, `.md` and `.j2` but its README, 336 files and some 246,000 words) with every English text of the newest layer's two files, menus and items. **The content is built into
+  `eldennet-devkit.exe`,** 1.7 MB of it: the reader still opens no file but the game's, and nothing has to go through the pipe. So the page speaks of the content of its own build, never of what the player has changed.
+- **When.** Once a visit, after the self-test is answered, for the player waits for that one. The reader answers one question after another. For an invented game of the real one's size (130,000 texts, 20 MB) it takes 0.4 s and 145 MB; the player's own unpacker comes on top.
+  The dashboard waits for a minute.
+- **What is told** (`words`, the messages' version 10): how many files, words and texts were compared, and each place where six words of ours on end, or more, stand in a text of the game too: our file, the line, the word it begins at, how many on end, and in how many of the game's
+  texts. A place is part of a text, all of one, or all of one that reads as a name; names stand last, for long names have to be alike. A hundred places at most, and the counts are of all. The row and the log's line
+  (`beyond=`) say how many there were beyond those (K1030).
+- **What is never told:** a word of either text, and which text of the game it was. The message has no field for them, so neither the page nor the log can have them. The launcher's case looks for the words in both.
+- **Where it shows.** Tools › Devkit has a row more, "EldenNet's own texts", and a section "Same words" with the list. The log has a line `own_words` with the counts and one `same_words` for each place, so a pack of logs from an ordinary visit brings what is to be rewritten.
+  A place found doesn't make the self-test fail: it says something about EldenNet, not about the player's game.
+
+**Still open:** the first answer from the real game.
+
+## 24. A sound file of the player's own, read by the reader (O277; proposal 0022 §4; 2026-12-26, `test/voice-files`)
+
+A player may give a character, or their own, a voice from a file of theirs. The file, the page and the choice of the stretch are EldenNet's (proposal 0022). This is what the reader's program does with the file's bytes: one channel, 24,000 samples a second, 16 bits, in memory alone.
+
+### 24.1 What is read
+
+A file is told by what it holds, never by its name. At most 32 MiB, and of what is longer than ten minutes the first ten.
+
+| Kind | What of it |
+|---|---|
+| WAV | 8, 16, 24 and 32 bits, floats of 32 and 64 bits, 1 to 8 channels (their mean), 8,000 to 192,000 samples a second, the extended form, MP3 inside a WAV. A length of nothing, of 0xFFFFFFFF or past the file's end means the rest of the file: programs that write as they go leave such |
+| MP3 | by dr_mp3 0.7.4 (THIRD_PARTY.md). Names and pictures before and behind the sound are passed over. It counts as an MP3 only if it begins as one, and with three frames at least, for a chance find lies in many a file |
+| XWM | the packets go to Windows' own decoder (`wmadmod.dll`), handed the head that the file has |
+| FUZ | the lips are passed over, and what is behind them is read as above |
+| OGG | where it holds Vorbis (`test/voice-ogg` d373568c8, K1123), by libogg 1.3.5 and libvorbis 1.3.7, which the game's own recordings need anyway. The first such stream of the file; its title and pictures are passed over unread. A page that is torn costs its own sound alone, and a file that was cut off is read as far as it goes. Code books of more than 16,384 entries, or of 4 million numbers together, are refused before they are made: an encoder's largest has 6,561 |
+| else | Opus and FLAC, in an Ogg or not, M4A, WMA and everything besides: "unsupported" |
+
+- **From one rate to another** goes a windowed sinc (`one_rate`). What isn't the tone lies 64 to 83 dB under it (8-bit files apart, which are no better themselves), and what 24,000 samples can't hold is gone instead of standing somewhere it doesn't belong.
+- Quiet at the ends, loudness and the best stretch are Engine's side, on what comes back.
+
+### 24.2 How it is asked (the messages' version 12, since the kind "ogg")
+
+- **`file`**: the whole length, where this piece begins, and up to 128 KiB. A piece from 0 puts the file before it away; a piece out of its turn puts away the one on its way, and the answer is a fault.
+- **Its answer** says whether the file is whole now, and then the kind, its own rate and channels, how it read, how many samples came of it and whether it was longer.
+- **`file_sound`**: up to 20 s from a given sample on, answered as a recording's sound is. The program keeps the sound of the last whole file, until the next one begins or it ends.
+- **`no_game`**, as the first message instead of `open`: a talk about the player's own files alone. No game is looked for; the files are answered and the self-test, and of everything else the answer is that it isn't there.
+- **In `eldennet.dll`** (`PlayerFiles`, asked through `Recordings::file`) the files have a process of their own, which begins that way. So a file waits neither for a game that can't be opened nor for a long question about its recordings, and one that brings the reader down takes only itself with it. One piece goes at a time, one file after the other, at most four wait, and the process ends five seconds after the last.
+- **What it tells:** once for each file, all of its sound together with what was read, or a word when the program isn't there or stopped. The log has one line a file: its kind, how it went, how long it took and how long its sound lasts.
+
+### 24.3 How it stays harmless
+
+- It is a stranger's file, so it is read where the game's recordings are: in the program of its own that has given up the right to write, with a limit on its memory (§13.2). `eldennet.dll` and the dashboard can't link the decoders: the configuration stops otherwise.
+- No name of a file is in a message or in the log, and the reader itself logs nothing.
+- **The message itself is held to it** (`messages.cpp`): of a sound that was read, a rate under 8,000 or no channel or more than 8 is refused, and so is more than ten minutes of sound. Whoever asks can trust the numbers without looking at them again.
+- A fuzz target over all of it (`dk_voice_file`), and every cut and many a changed byte in the tests.
+
+### 24.4 XWM: what is known and what isn't
+
+- **FACT here, under Wine with GStreamer's decoder behind the same interface:** sound that we packed ourselves goes the whole way, as XWM and as FUZ, and comes out as the tone it was made of.
+- **An XWM leaves out ten bytes that the decoder has to be told.** Those of Microsoft's own encoder are, LIKELY, always the same, with 0x1F as the options, and the reader puts them in. Our own packer uses other options, so this couldn't be proved here. **A real XWM of 212.7 s was read on the owner's PC with `prealpha.16` in 0.8 s, and sounded as it should** (K1131, FACT). No real FUZ has been read yet.
+- **A Windows without the decoder** (LIKELY the N editions without their media pack): "unsupported", and the page can say so. The program loads COM only for such a file.
+
+### 24.5 What EldenNet keeps of it (`test/own-voices-read` 52a554056; the DLL's side is Engine's)
+
+The reader forgets a file when its process ends. What is kept stands in EldenNet's own folder on that PC, `voices\custom`: a folder for each person, the files by number, and `files.json` beside them. The player may have no other copy of what they gave us, so:
+
+- **Only the player's own removal takes a file from the disk.** One that is there and can't be read stays on the list and says so; one that isn't there goes off the list.
+- **A list that can't be read is never written over.** One that is held is asked for again. One that is broken, or a later EldenNet's, is moved aside to `files.old.json` first. A number that lies in a person's folder, listed or not, is given to no other file.
+- **A new file is never put over another.** The player copies files into the same folder, also while EldenNet works on one. What already stands at a new file's name is theirs and gets a free name first, `4 (2).wav` for `4.wav` (`test/put-in-read`, in `prealpha.16`).
+- **What couldn't be written is tried again** while the game runs, with longer pauses each time.
