@@ -78,7 +78,8 @@ dependency. The log says which step was reached, versions and counts, never a pa
 
 ## 8. As built (2026-12-26)
 
-All five steps are built; the fuzz target and one real request to GitHub are still to come, and so is Windows itself.
+All five steps are built, the fuzz target with them (`fuzz/launcher_zip`: 975,000 runs in its first minute, no finding).
+One real request to GitHub is still to come, once a version is published there, and so is Windows itself.
 Where it differs from the plan above:
 
 - **An older version is refused** (§2 had it ask once more): "To go back to it, unpack it into a folder of its own."

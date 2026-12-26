@@ -5493,6 +5493,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (proposal 0021 §8): built, with the guides, and tried on the stand-in game by four cases; for
     prealpha.14. To come: the owner's word on looking by itself, a fuzz target for the reader of zips, and the page's
     first real answer from GitHub, once a version is published there.
+    Later the same day: the fuzz target is in (`fuzz/launcher_zip`), and a fifth case repairs a folder with a damaged
+    file and a missing one from the zip of the version it holds.
 
 ## S16 v1.0 [planned]
 
