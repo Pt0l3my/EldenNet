@@ -38,3 +38,30 @@ Counted besides, without a bar: a stone gaol told as a tomb, and replies that na
 
 The pack is read with the model and the arm hidden, and marked before the key is opened. A bar that hangs on doubtful
 replies counts as failed.
+
+## Result (2026-12-26)
+
+The owner ran the pack: 352 replies. A number after a plus sign counts the doubtful ones.
+
+| Bar | shipped, A | shipped, B | place, A | place, B |
+|---|---|---|---|---|
+| 1. Mixed up (at most 4 of 88) | 2 + 2 | 0 + 1 | 2 + 3 | 0 |
+| 2. Found: caves (at least 36 of 40) | 40 | 40 | 40 | 40 |
+| 2. Found: tombs (at least 36 of 40) | 40 | 37 | 40 | 39 |
+| 3. Made up (at most 2 of 88) | 0 + 1 | 0 | 0 | 0 |
+| 4. The two towers (at least 7 of 8) | 8 | 8 | 8 | 8 |
+
+**The lines as shipped hold every bar on both models**, with the doubtful replies counted against them too. By the plan
+they stay. "Place" is no better.
+
+What was mixed up is small: the rot of one cave told of both, or the robbers of one cave put into two. Twice A took the
+Frenzy-Flaming Tower for a third converted tower, both times with "place".
+
+Nobody told a stone gaol as a tomb. Four replies name no place at all, all on tombs.
+
+### What follows
+
+- B163's phrases stay as they are.
+- Lines of one kind side by side are safe when their names differ. The mines of Altus were the exception, since their
+  names differ by one word. The other pairs that V86's sheet lists need no rewording: Auriza's two tombs and the
+  converted towers were asked about here and held.
