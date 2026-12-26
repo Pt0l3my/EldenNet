@@ -821,14 +821,14 @@ TEST_CASE("overlay: a voice file from the browser comes whole with its command, 
   CHECK(parsed(g.answers.at(first))["ok"] == true);
   CHECK(detail(first) ==
         "Added as “Old Marrec 2”. Its best 0:58 are kept. Only its first ten minutes were read.");
-  space.voice_file_ended({FileEnd::NoVoice});  // nothing waits
+  space.voice_file_ended({FileEnd::NoVoice, {}});  // nothing waits
   CHECK(o->answer_later(space) == 0);
 
   const std::uint64_t mine = send(nameless, bytes, 1200);
   const auto unnamed = space.take_voice_file();
   REQUIRE(unnamed);
   CHECK(unnamed->name.empty());
-  space.voice_file_ended({FileEnd::NoVoice});
+  space.voice_file_ended({FileEnd::NoVoice, {}});
   CHECK(o->answer_later(space) == 1);
   CHECK(parsed(g.answers.at(mine))["error"] == "invalid_value");
   CHECK(detail(mine) == "Nobody is heard speaking in it for 3 seconds on end.");
