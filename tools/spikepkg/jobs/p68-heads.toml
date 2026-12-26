@@ -1,6 +1,7 @@
 # Package 68: where the head of two other bodies is (Engine's K1135; the owner's word on the war counsellor, that the
 # words over him stand over the middle of his back). Round 55 found the bones of the common body behind one pointer of a
-# character, +0x3B0; of these two, model 4604 (a troll who sits) and model 100 (the first merchant), nothing is known.
+# character, +0x3B0; of these two, model 4604 (a troll who sits) and model 3200 (the first merchant), nothing is known.
+# (By him stand his pack animal, model 3210, and one more who can speak, row 500010000, model 100: told by the row.)
 # Reading alone, of the kind that p64-head-v2 did: the search enters that one pointer and goes four steps deep, and with
 # it places up to 4 m aside and 8 m above the feet are kept. The head's row is told by what turns after the player as they
 # walk half round, and by what moves as the person speaks; the neck's is the row it turns about, at a length that never
