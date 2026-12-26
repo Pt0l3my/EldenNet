@@ -2641,10 +2641,10 @@ def check_graceui_pages(r):
     text = json.dumps(content, ensure_ascii=False)
     need("\\" not in text and ":/" not in text and "Users" not in text and "AppData" not in text and
          os.environ.get("USER", "\0") not in text, "Content packs' body holds a path or a name: %s" % text, failures)
-    # Docs (PAGES §4.6.9; GraceUI D251): the eleven documents in their order, bundled in the DLL; About with the versions
+    # Docs (PAGES §4.6.9; GraceUI D251): the twelve documents in their order, bundled in the DLL; About with the versions
     # and the build's label filled in; a document whole, within GraceUI's 64 KiB.
     ids = [row.get("id") for row in body("docs.list").get("rows", [])]
-    need(ids[:1] == ["getting-started"] and ids[-1:] == ["about"] and len(ids) == 11 and
+    need(ids[:1] == ["getting-started"] and ids[-1:] == ["about"] and len(ids) == 12 and
          all(row.get("title") and row.get("headings") for row in body("docs.list").get("rows", [])),
          "Docs' list: %s" % ids, failures)
     about = {}
