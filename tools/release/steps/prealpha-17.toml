@@ -1,0 +1,84 @@
+# What to test in 0.1.0-prealpha.17, drawn in the game's own picture (O265): the custom voices in the shape the owner
+# described (O277, WHY 2042 to 2045), buttons that answer the mouse (GraceUI 0.2.185), and words over a giant who sits
+# bent over (WHY 2052). The minute beside somebody who stands with the common human body settles the reader's rows for the
+# head's joint. In a copy of the game without other mods alone (O272). Every step says where, who and the nearest grace,
+# and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-17"
+what = "custom voices, one place for all"
+
+[[step]]
+title = "Add several voices at once"
+where = "Anywhere. Have two or three sound files at hand, each with one person speaking for ten seconds or more."
+do = "Press F5, then Open in browser at the top. There: Voice, Custom voice samples. Drop all the files into the box at once, or take them all with Add file."
+should = "Each file stands under Your voices with its own name. The files you gave to Kale and to yourself before are there too."
+button = "They are all there"
+minutes = 2
+
+[[step]]
+title = "Choose one for Kale"
+where = "The menu in the game or the browser page: Voice, Voice samples, Merchant Kale."
+do = "Press Choose a voice. A window opens with your voices. Click one, then OK. Then press Try it."
+should = "Under In use stands that voice, and nothing beside it. Try it speaks with it."
+button = "It is his now"
+minutes = 1
+
+[[step]]
+title = "Hear him with it"
+where = "Limgrave, the grace The First Step. The ruined church where Merchant Kale sits is straight ahead, a short walk."
+do = "Go to him, press B, type: Kale, what do you sell today? Press Enter. Take a voice that sounds nothing like his own, so that you can tell."
+should = "He answers in the voice you chose."
+button = "It was that voice"
+minutes = 2
+
+[[step]]
+title = "Off, on, and taken away"
+where = "The page of Merchant Kale again."
+do = "Under Custom voice sample turn the switch off and press Try it. Turn it on and press Try it. Then press Remove there."
+should = "Off: his own voice. On: yours. After Remove he has his own voice, and your file still stands under Custom voice samples."
+button = "All three are right"
+minutes = 2
+
+[[step]]
+title = "Buttons that answer"
+where = "Any page of the menu, in the game and in the browser."
+do = "Move the mouse over a few buttons and press one or two. Find a grey one and rest the mouse on it."
+should = "A button lights up under the mouse and moves as you press it. A grey one says why it can't be used."
+button = "They answer"
+minutes = 1
+
+[[step]]
+title = "One list alone"
+where = "Here, with the menu closed."
+do = "Press F5 twice, so that the menu opens and closes. Look at the place where this list stands."
+should = "Only this list is there. No grey or older window lies over it."
+button = "Only this one"
+minutes = 1
+
+[[step]]
+title = "A minute beside Varre"
+where = "Limgrave, the grace The First Step. White Mask Varre stands beside it. If he has gone, press F8."
+do = "Stand three steps before him, press B and ask: What is this place? Stay for a minute, walk once around him, and press F9 while his words are up."
+should = "His words stand just over his head and move with it."
+button = "Just over the head"
+minutes = 2
+
+[[step]]
+title = "Iji's words"
+where = "Liurnia, the grace Road to the Manor. War Counselor Iji sits at his anvil beside the road there. If you haven't found him, press F8."
+do = "Ask him twice: What are you forging? Press F9 while his words are up, and once more if they jump."
+should = "They stay high over him. They may still stand over his back and not his head, but they never fall into his lap."
+button = "They stayed up"
+minutes = 2
+
+[[step]]
+title = "Names said aloud"
+where = "The browser page: Voice, Voice samples, somebody whose voice you know well."
+do = "Copy the names from the sheet into Or words of your own and press Say it. Write down with Scroll Lock which names sound wrong."
+should = "You hear them one after the other. Any name that sounds wrong is worth a note, and so is one said in two ways."
+button = "Heard them all"
+minutes = 2
+
+[end]
+title = "That was all. Thank you!"
+detail = "Close the game. In EldenNet's own window open Logs and press Pack all logs, then send me that one file. No voice file of yours is in it, nor its name."
