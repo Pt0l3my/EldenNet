@@ -3415,3 +3415,281 @@ src = ["tracks.md §30", "B59"]
 verified = false
 spoiler = 3
 note = "The prisoner's body given the potion meant for another. Held with the bodies (§20)."
+
+# ---- The great fights' turn (K853.6, K875; docs/proposals/0013-devkit-reader.md §22) ----
+#
+# A mark that the game sets in the middle of a great fight and takes back before the next try, so it is a flag of the kind
+# state and nobody's step. Its name is that of the foe's fall, `boss.`, in a group of its own. It tells something only when
+# it is seen to rise in a fight that is on: never when it is found set. Each number was read in the game's scripts, which
+# set it; where verified = true it was seen in play.
+
+[[flag]]
+alias = "turn.godrick"
+id = 10002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 1
+note = "The fight with the castle's lord has turned."
+
+[[flag]]
+alias = "turn.margit"
+id = 10002852
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = true
+evidence = ["l5 round 51"]
+spoiler = 1
+note = "The fight with the castle's gatekeeper has turned."
+
+[[flag]]
+alias = "turn.morgott"
+id = 11002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the capital's king has turned."
+
+[[flag]]
+alias = "turn.gold_warrior"
+id = 11002852
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the golden warrior in the capital has turned."
+
+[[flag]]
+alias = "turn.first_lord"
+id = 11052802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the first Elden Lord has turned."
+
+[[flag]]
+alias = "turn.gideon"
+id = 11052852
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the one who called himself all-knowing has turned."
+
+[[flag]]
+alias = "turn.dream_dragon"
+id = 12032852
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the dragon within the sleeper's dream has turned."
+
+[[flag]]
+alias = "turn.mohg_lord"
+id = 12052802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the lord of blood has turned."
+
+[[flag]]
+alias = "turn.antlered_spirit"
+id = 12092802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the great antlered spirit has turned."
+
+[[flag]]
+alias = "turn.maliketh"
+id = 13002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the beast in the crumbling city has turned."
+
+[[flag]]
+alias = "turn.placidusax"
+id = 13002832
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the dragon lord in the crumbling city has turned."
+
+[[flag]]
+alias = "turn.godskin_duo"
+id = 13002852
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the two godskins in the crumbling city has turned."
+
+[[flag]]
+alias = "turn.rennala"
+id = 14002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 1
+note = "The fight with the academy's queen has turned."
+
+[[flag]]
+alias = "turn.malenia"
+id = 15002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the blade of the hidden tree has turned."
+
+[[flag]]
+alias = "turn.within_erdtree"
+id = 19002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with who waits within the Erdtree has turned."
+
+[[flag]]
+alias = "turn.assassin_liurnia_catacomb"
+id = 30052852
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 1
+note = "The fight with the hidden blade in a catacomb of the lake country has turned."
+
+[[flag]]
+alias = "turn.ordovis"
+id = 30102802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the two crucible knights in the Altus hero's grave has turned."
+
+[[flag]]
+alias = "turn.assassin_stormhill_catacomb"
+id = 30112802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 1
+note = "The fight with the hidden blade in a catacomb of Stormhill has turned."
+
+[[flag]]
+alias = "turn.tricia"
+id = 30122802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the perfumer and her companion has turned."
+
+[[flag]]
+alias = "turn.crystal_knight"
+id = 31052802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 1
+note = "The fight with the hunting knight in the crystal cave has turned."
+
+[[flag]]
+alias = "turn.margot"
+id = 31092802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the queen of the small folk in the volcano's cave has turned."
+
+[[flag]]
+alias = "turn.assassin_altus_cave"
+id = 31192802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the hidden blade in a cave of the plateau has turned."
+
+[[flag]]
+alias = "turn.astel_dark"
+id = 32112802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 3
+note = "The fight with the star-born creature at the end of the snowfield's tunnel has turned."
+
+[[flag]]
+alias = "turn.sewer_omen"
+id = 35002802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the great omen under the capital has turned."
+
+[[flag]]
+alias = "turn.shaded_lord"
+id = 1039542802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the one who holds the Shaded Castle has turned."
+
+[[flag]]
+alias = "turn.snow_commander"
+id = 1051572802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the commander of the castle in the snow has turned."
+
+[[flag]]
+alias = "turn.fire_giant"
+id = 1252522802
+kind = "state"
+ng = "unknown"
+src = ["y1.134", "en-0104"]
+verified = false
+spoiler = 2
+note = "The fight with the fire giant has turned."
