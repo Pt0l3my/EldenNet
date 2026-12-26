@@ -1142,6 +1142,8 @@ the last trimmed first. `kb.groups` gives a template the three groups in this or
   *Since 2026-12-24 (WHY§1756; engine 46266572):* KN18 warns of a library text, or of one version of it, that no character is
   given at any fixture state: a line whose news reaches nobody, a link that was forgotten, or a state the fixtures lack.
   It needs every character's file, so `--npc` leaves it out.
+  *Since 2026-12-26 (Lore's sheet B151):* KN21 warns where a character's `knows` and `knows_when` come to more than six
+  lines together: they stand in every one of their turns, and a turn has room for ten.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);

@@ -575,6 +575,10 @@ watcher record a crash with its place (§4.14).
 - **Chained** to the filter it replaces, and one record per process: a fault inside the filter, or a second at once,
   goes straight on. It writes the code, the thread (game, init or other), whether it chained, and the faulting module's
   file name and offset (no folder) into the watch block, wakes the watcher and waits for it at most 2 s.
+- **The calls that led there** (since 2026-12-26, WHY§2020): once the record stands, the filter follows the stack up by
+  each program's own unwind tables, at most sixteen calls, and writes for each the module's file name and the offset
+  it returns to, and nothing else of the stack. Every step is guarded, a caller must lie higher up than the one it
+  called, and after a stack overflow none is followed.
 - **A few KB of stack.** It allocates nothing, takes no lock and calls nothing of the C runtime, so it works in the
   little stack a thread has left after an overflow; after a stack overflow it skips the module look-up too.
 - **A stack overflow ends the process.** For `EXCEPTION_STACK_OVERFLOW` alone the filter, once the watcher has its
@@ -914,7 +918,8 @@ allocate or do I/O in its filter).
 **The crash watcher** (O71). While EldenNet's filter waits, the watcher lists the game's modules by file name and
 answers. When the game ends it reads the exit code and keeps a record in `%APPDATA%\EldenNet\crashes\` of any end that
 was not clean: the kind, the codes, EldenNet's last status and crash record, the modules (each name reduced to its file
-name and to letters, digits and `._-+ `), the session's length and the Marks. Numbers, fixed words and module file names
+name and to letters, digits and `._-+ `), the session's length and the Marks; since 2026-12-26 also the calls that led
+to the crash (module and offset; the log's `crash_call` lines). Numbers, fixed words and module file names
 only: no dump, no path, no user or account name, nothing of the game's or the player's text. A crash EldenNet's filter
 never saw (a fast fail, or a game that replaced the filter) still leaves its exit code and the last module list, taken
 every 5 s. The newest 20 records are kept, and the next start explains the newest one. EldenNet's last log lines join

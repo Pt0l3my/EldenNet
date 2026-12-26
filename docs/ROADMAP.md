@@ -1842,6 +1842,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of them, and with them C2's banner for an unknown build. Left: the three routes and the ten hours in the real game.
     Later (2026-12-25, WHY§1906): a game closed while a thread of a DLL's opens a file no longer ends as a crash; the
     stand-in game closes six so in every run (engine 5259379e).
+    Later (2026-12-26, WHY§2020): a crash's record keeps the calls that led there, as program file and offset, since
+    the owner's first start of prealpha.14 ended by itself at a place that none of us could explain.
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers

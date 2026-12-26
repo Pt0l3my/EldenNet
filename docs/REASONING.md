@@ -2027,6 +2027,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2017 | 2026-12-26 | Blind lines say how often a word list is right, and a reader who tries to trip it says why it is wrong | METHOD | `#talk` `#method` |
 | 2018 | 2026-12-26 | A refusal in the talk holds by itself | FACT | `#prompt` `#talk` |
 | 2019 | 2026-12-26 | A line kept from somebody because it is their own makes the prompt deny it | FACT | `#knowledge` `#prompt` |
+| 2020 | 2026-12-26 | A crash's record tells the calls that led there, for the place alone says nothing of who asked | DECIDED | `#launcher` `#crash` `#privacy` |
 
 ## Entries
 
@@ -28560,3 +28561,17 @@ their own kin, told as strangers tell it, is rightly kept from them, and with it
 mother was so told that she knows nothing of her son. Asking every title of the encyclopedia of everybody, with the
 engine's own code, showed all such cases at once. Whoever keeps such a line away has to look whether the file itself
 still names the person or the place.
+
+### 2020. A crash's record tells the calls that led there, for the place alone says nothing of who asked
+
+`2026-12-26` · DECIDED · `#launcher` `#crash` `#privacy` · refs: O71, ARCH§3.2, ARCH§4.14, WHY§196, WHY§2015
+
+- FACT: the owner's first start of prealpha.14 ended by itself at the title, and our record held one place in the game's
+  own program. Four of us looked at it and none knew it. Nothing in the record could say whether one of our files, or
+  GraceUI's, had called the code that failed.
+- DECIDED: EldenNet's crash filter follows the stack up after it has written its record, by the unwind tables that every
+  64-bit program carries: at most sixteen calls, each kept as a module's file name and an offset. No other word of the
+  stack is kept, so the record stays what the guide on privacy promises: numbers and names of program files.
+- METHOD: the record is whole before the first step up, so a stack that can't be followed costs the calls alone. Each
+  step is guarded, and each caller must lie higher up than the one it called, so that a torn stack ends the walk.
+- After a stack overflow none is followed: there is no room for it.
