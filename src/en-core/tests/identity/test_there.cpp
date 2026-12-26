@@ -66,7 +66,7 @@ TEST_CASE("there: nobody is marked where nothing was ever drawn, and a reader's 
   CHECK(s.chars[1].off == true);
 }
 
-TEST_CASE("there: the offer, a blow, the lock and a bar each show that someone is there; the dead are left alone") {
+TEST_CASE("there: the offer, a blow, the lock, a call and a bar each show that someone is there; the dead are left alone") {
   const auto off = [](auto&& change) {
     There there;
     auto s = at(1000, {body(2, true), body(3)});
@@ -80,6 +80,7 @@ TEST_CASE("there: the offer, a blow, the lock and a bar each show that someone i
   CHECK(off([&](proto::WorldSnapshot& s) { s.player->locked_on = who; }) == false);
   CHECK(off([&](proto::WorldSnapshot& s) { s.player->last_hit_by = who; }) == false);
   CHECK(off([&](proto::WorldSnapshot& s) { s.chars[1].last_hit_by = proto::ChrHandle{1}; }) == false);
+  CHECK(off([&](proto::WorldSnapshot& s) { s.chars[1].called = true; }) == false);
   CHECK(off([&](proto::WorldSnapshot& s) { REQUIRE(s.boss.bars.try_push_back(proto::BossBar{who, 9, 0})); }) == false);
   CHECK_FALSE(off([&](proto::WorldSnapshot& s) { s.chars[1].dead = true; }).has_value());
 }

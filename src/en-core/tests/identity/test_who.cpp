@@ -187,6 +187,14 @@ TEST_CASE("built-in rules (a) and (c): a bar holder and a persona's summon row s
   CHECK_FALSE(summon.may_speak);
   CHECK(summon.rule == Rule::Summon);
   CHECK(summon.slots.type == "summon:npc");
+  // The same of one whose type stays an ordinary one, by the reader's word (round 53); without it, nothing of the kind.
+  proto::Chr helper = npc(4, 12000000, kFriendly, 0, 0, 5);
+  CHECK(id.resolve_now(helper, {}, "").rule != Rule::Summon);
+  helper.called = true;
+  const Resolved by_word = id.resolve_now(helper, {}, "");
+  CHECK_FALSE(by_word.may_speak);
+  CHECK(by_word.rule == Rule::Summon);
+  CHECK(by_word.slots.type == "summon:npc");
 }
 
 TEST_CASE("built-in rules (b) and (d): invaders and spirit summons by S1's signal alone; the mount always") {

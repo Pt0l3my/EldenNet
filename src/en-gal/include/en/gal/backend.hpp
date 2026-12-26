@@ -615,20 +615,25 @@ class ErBackend final : public proto::GameBackend {
   std::optional<std::uint32_t> first_pair(const proto::GameThread& gt, std::uint64_t handle, std::uint32_t len,
                                           std::uint32_t& hint);
   std::size_t summoned_at(const proto::GameThread& gt, std::span<std::uint64_t> out);
-  // Adds the body to the snapshot, with its mark, where it carries that handle; `called`: and is called to a fight.
+  // Adds the body to the snapshot, with its mark, where it carries that handle. kCalled: and is called to a fight;
+  // kWasCalled: and was, until the fight ended, and still stands there.
+  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled };
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
-              bool called = false);
+              Follow how = Follow::kAnyone);
   void read_followed(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // Those called to a fight stand in the slots of the place it is fought in, and the near list may leave them out. The
   // place is the one that the handle of the great foe's bar names: looked through eight slots a snapshot, while the
-  // bar is up and ten seconds after, until two passes have met nobody new.
+  // bar is up and ten seconds after, until two passes have met nobody new, and then by a pass every few seconds, for in
+  // some fights people are called one after another. Those met stay a minute after the bar: the game keeps the helpers
+  // of a won fight there for some forty seconds (round 53).
   static constexpr std::size_t kCalledMost = 8, kSlotsALook = 8;
-  static constexpr std::uint64_t kCalledForMs = 10'000;
+  static constexpr std::uint64_t kCalledForMs = 10'000, kStayForMs = 60'000, kSearchAgainMs = 4'000;
   static constexpr std::uint64_t kSearchWithinUs = 300;  // no look in a snapshot that has taken longer than this already
   static constexpr std::uint8_t kQuietPasses = 2;
   struct Called {
     std::uint64_t foe = 0;       // the bar's holder, whose handle names the place; 0: no fight
     std::uint64_t until_ms = 0;  // looked for until then
+    std::uint64_t again_ms = 0;  // when the next pass is due after the quiet ones
     std::uint64_t next = 0;      // where the next look begins: a slot, or in the open field a handle
     std::uint32_t pair = 0, first = 0;  // in the open field: that handle's pair, and the first of the foe's block
     std::uint8_t quiet = 0;      // passes that have ended with nobody new since the last one was met
@@ -639,18 +644,22 @@ class ErBackend final : public proto::GameBackend {
     bool wide = false, all = false;
     std::uint64_t bar = 0;
     std::array<std::uint64_t, 2 * kCalledMost> who{};
+    std::array<bool, 2 * kCalledMost> there{};  // called, by the last look while the bar was up
     std::size_t n = 0;
     [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
     [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
   };
   void look_for_the_called(const proto::GameThread& gt, Called& fight);
   static void meet(Called& fight, std::uint64_t handle) noexcept;
-  // A body's own handle and its type, by one copy; nothing where it is refused.
+  // A body's own handle, and whether it is called to a fight, by one copy; nothing where it is refused. `leads`: by
+  // fields that the table doesn't call confirmed too, as a job's look may.
   struct Stands {
     std::uint64_t handle = 0;
-    std::int64_t type = 0;
+    bool called = false;
   };
-  std::optional<Stands> stands_at(const proto::GameThread& gt, std::uint64_t at);
+  std::optional<Stands> stands_at(const proto::GameThread& gt, std::uint64_t at, bool leads = false);
+  // Whether the fields that tell a called one of an ordinary type can be asked.
+  [[nodiscard]] bool call_told(bool leads) const noexcept;
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
   [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.

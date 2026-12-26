@@ -8,7 +8,7 @@ namespace {
 
 // What shows that someone is there without their being drawn at this step.
 bool shows(const proto::WorldSnapshot& s, const proto::Chr& c) {
-  if (c.on_screen || c.last_hit_by || s.ui.offer_at_hand == c.handle) return true;
+  if (c.on_screen || c.called || c.last_hit_by || s.ui.offer_at_hand == c.handle) return true;
   if (s.player && (s.player->last_hit_by == c.handle || s.player->locked_on == c.handle)) return true;
   return std::any_of(s.boss.bars.begin(), s.boss.bars.end(),
                      [&](const proto::BossBar& b) { return b.handle == c.handle; });

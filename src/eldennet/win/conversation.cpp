@@ -249,6 +249,10 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
     // The talk key, before what it opened: a press that opens nothing may say nothing on the screen. Whom it was for by
     // the content's own id; with no one, the nearest character's row, which the content may not know.
     if (out.filmed) log(Line("filmed").flag("on", *out.filmed));  // a scene of the game's own (scene.hpp)
+    for (const en::core::CalledNote& n : out.called) {  // to a fight, or gone from it again (Lodestar's round 53)
+      log(Line("called").flag("here", n.here).word("who", n.who.empty() ? std::string_view("none") : std::string_view(n.who))
+              .num("row", n.row).num("type", n.type).flag("near", !n.followed));
+    }
     if (out.spoke) log(Line("not_silent").num("row", *out.spoke));  // recorded as having no line of the game's own
     for (const en::core::TakenNote& n : out.taken) {  // the game's own talk (O267), in numbers alone
       Line l("game_talk");

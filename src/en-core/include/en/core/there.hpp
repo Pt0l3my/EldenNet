@@ -2,7 +2,7 @@
 // game keeps all but one of them switched off; it asks after that mark itself before it offers a talk (ER03). The
 // snapshot can't say it yet (`Chr::off` is empty where no reader reads it), so the core tells it here by what it can
 // see: whom the game has not drawn once since they came into the list is not there, unless something else shows that
-// they are: the game's own offer, a blow given or taken, the lock, a boss's bar.
+// they are: the game's own offer, a blow given or taken, the lock, a boss's bar, a call to its fight.
 //
 // It fails towards "there": where nothing has ever been drawn, the mark is not read, and nobody is marked.
 #pragma once

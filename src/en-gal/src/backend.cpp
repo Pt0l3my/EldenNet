@@ -868,6 +868,11 @@ ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, cons
   ch.team = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrTeam)).value_or(0));
   ch.block = proto::BlockId{static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrBlock)).value_or(0))};
   ch.on_screen = c.bit(b_.field(Fld::ChrOnScreen)).value_or(false);
+  // Asked only while a great foe's fight is on, where a helper's team may be the only thing that tells; and never of the
+  // spirits, who have a set of their own.
+  if (called_.foe != 0 && call_told(false) && set_of(ch.handle.raw) != d_.layout().chr_sets()->summoned) {
+    ch.called = called_by(ch.kind, ch.team, c.bit(b_.field(Fld::ChrSwitchedOn)));
+  }
   if (const auto h = c.u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
   if (combat) {
     if (const auto h = c.u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
