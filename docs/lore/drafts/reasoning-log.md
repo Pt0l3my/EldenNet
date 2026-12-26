@@ -15,13 +15,16 @@ same empty list was read at its end and stopped the process.
 
 ### Blind lines say how often a word list is right, and a reader who tries to trip it says why it is wrong
 
-`2026-12-26` · METHOD · `#talk` `#method` · refs: B148, B150
+`2026-12-26` · METHOD · `#talk` `#method` · refs: B148, B150, B152
 
 The signs for an asked deed had been tried on 600 lines of ordinary talk that nobody had read, and took 3 wrongly. A
 reader who knew the list and wrote lines to trip it found 13 at once, and the 54 sayings I then wrote in the same
 manner were taken 26 times. Neither figure is wrong: the first says what players mostly type, the second shows which
 causes are left (verbs that take any part of the body, sayings that begin as an asking does). One wants both, the blind
-lines for the figure and the tripping ones for the mend.
+lines for the figure and the tripping ones for the mend. A third reading, blind again, showed what neither had: the
+commonest asking of all, the hurt told first and the help asked after it, was not known. Two of the 420 askings of the
+first sets had been of that kind, and were passed over as two misses among fifty. A miss is worth reading for its kind,
+not only for the count.
 
 ### A refusal in the talk holds by itself
 

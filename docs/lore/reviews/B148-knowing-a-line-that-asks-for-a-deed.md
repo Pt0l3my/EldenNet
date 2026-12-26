@@ -90,3 +90,39 @@ the 24 found. So the list was mended by cause and not by line:
 
 **These lines had all been read when the list was mended,** so the last column says that nothing broke, and not how
 well it does on new ones. For that Quarry is asked to try it once more with lines I have not seen.
+
+## Read a third time by Quarry, and widened (B152, 2026-12-26)
+
+Quarry wrote 45 lines of ordinary talk and 22 askings that I had not seen, and only then ran them. Of the talk one was
+taken ("Take me back to the beginning"), of the askings 6 were found, and none under a wrong deed. So the list takes
+hardly anything it should not, and misses much of what is put as an offer or behind one more phrase.
+
+Among the missed stood the one that matters most: the hurt told in one piece and the help asked in the next. "I'm
+wounded, can you help me?" was not known, and it is what a player says who needs healing. The first four sets had held
+two such lines ("help me, im hurt"), both missed, and I had passed over them as two of fifty.
+
+| Cause | Mend |
+|---|---|
+| "I'm hurt. Can you help me?" | Who says that they are hurt, wherever in the line, and asks for help or to have "it" mended, asks to be healed |
+| An offer ("Shall we head up to the castle together?", "Shall we dance?", "tag along to") | Signs of their own |
+| One more phrase in front ("Any chance", "Could I ask you to", "Is there anything you can", "Would it be all right if") | Taken off like the other words of asking |
+| "to spare", "keep that map for a while", "off your hands" | *Lend* |
+| "Take me back to the beginning", "back to where we were" | A turn of the talk and no road |
+
+"I'd feel safer if you came with me" and "There's room for one more" stay as they are, as Quarry advised, and so does
+"show me where the cellar is", which one can answer by telling.
+
+| | Before | After |
+|---|---|---|
+| Quarry's askings that were missed: found, of 16 | 0 | 13 |
+| Quarry's ordinary line that was taken | 1 | 0 |
+| My askings, written before the mend: right, of 21 | 0 | 21 |
+| My ordinary lines, written before the mend: taken, of 45 | 0 | 0 |
+| The four earlier sets: found, of 420 | 370 | 372 |
+| The four earlier sets: ordinary talk taken, of 700 | 0 | 0 |
+
+Then I wrote 44 more ordinary lines to trip the new signs. Eight were taken at first. After the mend it is three: two
+that do ask to go along ("Shall we go north or south?"), and one that is odd ("I'm bleeding runes at this merchant. Can
+you help?"). Among 2,782 questions and lines of the test talks the new list takes one more than the old, and rightly.
+
+**All of these are read now too.** What the list does on unread lines, Quarry's next reading says.
