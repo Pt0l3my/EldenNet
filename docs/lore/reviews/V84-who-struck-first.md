@@ -67,8 +67,9 @@ the doubtful ones as well, or, for "right", takes them off.
 **Neither wording holds every bar.** "First" fails with B. "Living" fails one bar by one line: B has 5 of 96 where 4
 were allowed. The bar stays as it was frozen.
 
-**Yet the wording does something.** With the prompt as shipped, D had the fault in 22 of 192 lines on A and 38 of 192
-on B (V83), and Yura in 13 and 22 of 96. With "living" D has 0 and 5 of 96, and Yura none.
+**Yet the wording does something.** With the prompt as shipped (V80), D as a comrade had the fault in 6 of 48 lines on
+A and 11 on B; with "living" it is 0 and 4 of 48. Yura had it in 1 and 8 of 48 and has it in none now. V83's sentence
+on the card had changed nothing: 22 and 38 of 192 for D there.
 
 All five lines that are left with "living" are questions, in which D asks the foe whether they live in death. In a
 fight the game asks for a question about one time in ten; in the pack it was one in four.
