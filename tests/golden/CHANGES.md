@@ -11,6 +11,10 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26 `tests/pages/golden/*` (15 files) and `tests/pages/browser/*`: GraceUI 0.2.177 (G53). In game the mark WIP
+  stands on the rail beside the pages for later versions, and one stroke and one text more on each page that shows it;
+  the browser's tables have their heads in small letters, as the menu in game. The guides' new words (docs-1920x1080.txt,
+  and the document's topic in all six states), and one sentence on AI › Models and servers.
 - 2026-12-26 `tests/pages/golden/*` (17 files with `browser/*`): GraceUI 0.2.176, the owner's wish. Every switch has On or Off
   beside it and a grey knob while off. Nothing else moves.
 - 2026-12-26, tests/pages (topics.json of all six states, voice.tts, tools.report, browser/): the page Voice samples

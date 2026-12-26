@@ -25,6 +25,8 @@ fill    gold            0, 185    3x40
 text    gold.hi        68, 193  152x25   glyphs 16 "Models and servers"
 text    ink.mute       68, 233   68x25   glyphs 8 "Payloads"
 text    ink.mute       68, 273   68x25   glyphs 8 "Director"
+stroke  edge          146, 274   39x23   r3 w1
+text    ink.mute      152, 275   29x20   glyphs 3 "WIP"
 line    rule           30, 305  240x1   
 segment ink.faint      38, 325    0x5    w2 v
 segment ink.faint      45, 325    0x5    w2 v
@@ -284,8 +286,8 @@ stroke  rule          340, 772 1540x120  r5 w1 clip1
 text    gold          365, 792  144x20   clip1 glyphs 14 "Another service"
 segment ink.mute     1843, 800    4x4    w2 clip1 v
 segment ink.mute     1847, 800    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 817 1468x25   clip1 glyphs 137 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models "
-text    ink.mute      365, 842  236x25   clip1 glyphs 25 "and servers, under Advanced."
+text    ink.mute      365, 817 1468x25   clip1 glyphs 138 "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does "
+text    ink.mute      365, 842  363x25   clip1 glyphs 36 "what, Advanced, on AI › Models and servers."
 fill    ground.2      340, 912 1540x445  r5 clip1
 stroke  rule          340, 912 1540x445  r5 w1 clip1
 text    gold          365, 932  125x20   clip1 glyphs 11 "Who does what"
@@ -367,4 +369,4 @@ stroke  edge          508,1044   42x28   r3 w1
 text    ink.body      516,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     558,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 364  435x44   r5 w3 clip1
-# 305 items, 12268 vertices, 36198 indices, 4 commands; check_draw_list: passes
+# 307 items, 12376 vertices, 36504 indices, 4 commands; check_draw_list: passes

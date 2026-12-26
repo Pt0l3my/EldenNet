@@ -166,6 +166,8 @@ fill    tint.select     0, 645  300x40
 fill    gold            0, 645    3x40  
 text    gold.hi        68, 653   51x25   glyphs 6 "Pacing"
 text    ink.mute       68, 693   34x25   glyphs 4 "Acts"
+stroke  edge          112, 694   39x23   r3 w1
+text    ink.mute      118, 695   29x20   glyphs 3 "WIP"
 line    rule           30, 725  240x1   
 segment ink.faint      33, 750    4x0    w2 v
 segment ink.faint      37, 744    3x6    r1 w2 ^
@@ -367,4 +369,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 396  356x41   r5 w3 clip1
-# 343 items, 10180 vertices, 34812 indices, 4 commands; check_draw_list: passes
+# 345 items, 10240 vertices, 35046 indices, 4 commands; check_draw_list: passes
