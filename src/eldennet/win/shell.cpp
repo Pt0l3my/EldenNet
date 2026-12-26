@@ -251,6 +251,16 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
           .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
           .num("odd_slots", of(st.odd_slots)));
+  // How often the words over somebody's head hung from its own place, and what refused the other looks: a session that
+  // drew none has none.
+  std::uint64_t looks = 0;
+  Line joints("joints");
+  for (std::size_t i = 0; i < en::gal::kJointLooks; ++i) {
+    const std::uint64_t n = of(st.joint_looks[i]);
+    joints.num(en::gal::to_string(static_cast<en::gal::JointLook>(i)), n);
+    looks += n;
+  }
+  if (looks != 0) log(joints);
   return true;
 }
 

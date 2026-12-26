@@ -51,6 +51,13 @@ inline constexpr std::uint32_t kPhaseATicks = 8;
 inline constexpr std::uint32_t kObjectsEvery = 5;     // the snapshots between two looks at which objects are there
 inline constexpr std::uint32_t kProofReadings = 600;  // a world's for the texts and the tables, proved in parts
 
+// How a look for the place of somebody's head ended (head_joint): found; not the common human body; no table where the
+// layout says; a row that is no turn and place; and the three bounds that somebody of flesh keeps.
+enum class JointLook : std::uint8_t { Good, OtherBody, NoTable, NoTurn, Neck, Height, Aside };
+inline constexpr std::size_t kJointLooks = 7;
+using JointCounts = std::array<std::uint64_t, kJointLooks>;
+[[nodiscard]] const char* to_string(JointLook l) noexcept;  // "good", "other_body", "no_table", "no_turn", ...
+
 struct BackendOptions {
   ReadBudget budget;
   std::uint32_t keep = 32;            // characters kept, nearest first (DESIGN §5.1)
@@ -152,6 +159,8 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::uint64_t flags_short() const noexcept { return flags_short_; }
   // Slots of a fight's place whose body did not carry the slot's own handle, or could not be read: passed over.
   [[nodiscard]] std::uint64_t odd_slots() const noexcept { return odd_slots_; }
+  // The looks for the place of somebody's head, by how each ended (JointLook), one look a frame for everybody asked for.
+  [[nodiscard]] const JointCounts& joint_looks() const noexcept { return joint_looks_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -894,6 +903,7 @@ class ErBackend final : public proto::GameBackend {
   std::size_t pair_hint_next_ = 0;
   std::uint64_t reading_since_us_ = 0;  // when the snapshot under way began
   std::uint64_t odd_slots_ = 0;
+  JointCounts joint_looks_{};
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;
   // The watch list and its order by group (preallocated), the retired lists, the pending look-ups.

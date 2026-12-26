@@ -21,6 +21,11 @@ using roles::Enum;
 using roles::Fld;
 using roles::Item;
 
+const char* to_string(JointLook l) noexcept {
+  static constexpr const char* k[kJointLooks] = {"good", "other_body", "no_table", "no_turn", "neck", "height", "aside"};
+  return static_cast<std::size_t>(l) < kJointLooks ? k[static_cast<std::size_t>(l)] : "none";
+}
+
 const char* to_string(ReadMode m) noexcept {
   switch (m) {
     case ReadMode::Full: return "full";
@@ -2193,7 +2198,11 @@ std::optional<std::array<float, 3>> ErBackend::head_joint(const GameThread& gt, 
   for (const Fld f : {Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints, Fld::JointNeck, Fld::JointHead}) {
     if (b_.field(f) == nullptr || (!opts_.joint_leads && !confirmed(f))) return std::nullopt;
   }
-  if (chr.integer(b_.field(Fld::ChrModel)) != kCommonBody) return std::nullopt;
+  const auto none = [&](JointLook why) {
+    ++joint_looks_[static_cast<std::size_t>(why)];
+    return std::nullopt;
+  };
+  if (chr.integer(b_.field(Fld::ChrModel)) != kCommonBody) return none(JointLook::OtherBody);
   const auto next = [&](const std::optional<ObjView>& of, Fld by, Cls c, std::size_t slot) -> std::optional<ObjView> {
     const auto at = of ? of->ptr(b_.field(by)) : std::nullopt;
     if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
@@ -2202,16 +2211,16 @@ std::optional<std::array<float, 3>> ErBackend::head_joint(const GameThread& gt, 
   const auto figure = next(chr, Fld::ChrFigure, Cls::Figure, kRenderFigure);
   const auto pose = next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
   const auto joints = next(pose, Fld::PoseJoints, Cls::Joints, kRenderJoints);
-  if (!joints) return std::nullopt;
+  if (!joints) return none(JointLook::NoTable);
   const auto neck = joint_of(*joints, b_.field(Fld::JointNeck)), head = joint_of(*joints, b_.field(Fld::JointHead));
-  if (!neck || !head) return std::nullopt;
+  if (!neck || !head) return none(JointLook::NoTurn);
   const auto length = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
   const std::array<float, 3>&h = *head, &n = *neck;
   const float long_m = length(h[0] - n[0], h[1] - n[1], h[2] - n[2]), up = h[1] - feet[1];
-  if (!(long_m >= kNeckFromM && long_m <= kNeckToM && up >= kHeadLowM && up <= kHeadHighM &&
-        length(h[0] - feet[0], 0.0f, h[2] - feet[2]) <= kHeadAsideM)) {
-    return std::nullopt;
-  }
+  if (!(long_m >= kNeckFromM && long_m <= kNeckToM)) return none(JointLook::Neck);
+  if (!(up >= kHeadLowM && up <= kHeadHighM)) return none(JointLook::Height);
+  if (!(length(h[0] - feet[0], 0.0f, h[2] - feet[2]) <= kHeadAsideM)) return none(JointLook::Aside);
+  ++joint_looks_[static_cast<std::size_t>(JointLook::Good)];
   return head;
 }
 

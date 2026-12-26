@@ -129,6 +129,15 @@ class PlayTest(unittest.TestCase):
         self.assertIn("An error inside EldenNet at 46.0 s, in talks (out_of_range).", a)
         self.assertIn("at 47.0 s, in talks (out_of_range): switched off for the rest of the run.", a)
 
+    def test_words_that_hung_from_the_head_and_the_looks_that_found_none(self):
+        run = ("ELDENNET floating_run frames=600 moved=580 on_head=410 spent_us=9000 mean_us=15 gap_us=33400 t=43000\n"
+               "ELDENNET joints good=%d other_body=90 no_table=0 no_turn=0 neck=%d height=0 aside=0 t=%d\n")
+        a = answer(PLAYED + run % (300, 4, 100000) + run % (900, 120, 700000))
+        self.assertIn("in 820 the words hung from the head's own place; looks for that place that found none: "
+                      "neck 120, other_body 90.", a)  # its counts run on: the last line holds the whole session's
+        whole = answer(PLAYED + run.replace("other_body=90", "other_body=0") % (300, 0, 100000))
+        self.assertIn("in 410 the words hung from the head's own place.", whole)
+
     def test_the_measures_of_the_release_from_a_runs_last_lines(self):
         cost = ("ELDENNET cost steps=900 mean_us=%d p99_us=%d max_us=2000 readings=300 reading_mean_us=90 "
                 "reading_p99_us=300 core_steps=1200 core_mean_us=40 core_p99_us=250 core_max_us=5300 t=%d\n")

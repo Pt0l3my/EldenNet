@@ -1435,13 +1435,23 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   const auto gt = en::proto::GameThread::issue();
   const en::proto::ChrHandle want[] = {en::proto::ChrHandle{r.w.npc_handles[1]}};
   en::proto::RenderFeed feed;
+  std::string_view ended;  // how the last look did: one look a frame for each, counted for the log
   const auto told = [&]() -> std::optional<std::array<float, 3>> {
+    const JointCounts before = r.task.backend().joint_looks();
     REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
     REQUIRE(feed.heads.size() == 1);
     REQUIRE(feed.heads[0].present);  // the place on the ground stays, whatever becomes of the head
+    std::size_t looks = 0;
+    for (std::size_t i = 0; i < kJointLooks; ++i) {
+      if (r.task.backend().joint_looks()[i] == before[i]) continue;
+      ++looks;
+      ended = to_string(static_cast<JointLook>(i));
+    }
+    REQUIRE(looks == 1);
     return feed.heads[0].joint_known ? std::optional(feed.heads[0].joint) : std::nullopt;
   };
   CHECK_FALSE(told().has_value());  // no body made yet: the way leads nowhere
+  CHECK(ended == "no_table");
   const std::array<float, 3> feet = feed.heads[0].pos;
   const float x = feet[0], y = feet[1], z = feet[2];
   Joints j(r.w, who, x + 0.1f, y + 1.48f, z);
@@ -1458,19 +1468,26 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   CHECK((*told())[1] == doctest::Approx(y + 0.65f));
   // What stands there is no neck and head of somebody at that place: too near each other or too far, over the roof,
   // under the ground, or somebody else's.
-  for (const auto& [dx, up, neck] : {std::array{0.0f, 1.48f, 0.05f}, std::array{0.0f, 1.48f, 0.3f}, std::array{0.0f, 2.6f, 0.105f},
-                                     std::array{0.0f, 0.1f, 0.105f}, std::array{1.4f, 1.48f, 0.105f}}) {
-    CAPTURE(dx);
-    CAPTURE(up);
-    CAPTURE(neck);
-    put(dx, up, neck);
+  struct Odd {
+    float dx, up, neck;
+    std::string_view why;
+  };
+  for (const Odd& o : {Odd{0.0f, 1.48f, 0.05f, "neck"}, Odd{0.0f, 1.48f, 0.3f, "neck"}, Odd{0.0f, 2.6f, 0.105f, "height"},
+                       Odd{0.0f, 0.1f, 0.105f, "height"}, Odd{1.4f, 1.48f, 0.105f, "aside"}}) {
+    CAPTURE(o.dx);
+    CAPTURE(o.up);
+    CAPTURE(o.neck);
+    put(o.dx, o.up, o.neck);
     CHECK_FALSE(told().has_value());
+    CHECK(ended == o.why);
   }
   put(0.0f, 1.48f);
   REQUIRE(told().has_value());
+  CHECK(ended == "good");
   SUBCASE("a row that holds no turn") {
     r.w.mem.put<float>(j.at + 0x90, 0.7f);
     CHECK_FALSE(told().has_value());
+    CHECK(ended == "no_turn");
   }
   SUBCASE("a number that is none") {
     r.w.mem.put<float>(j.at + 0x90 + 28, std::numeric_limits<float>::quiet_NaN());
@@ -1479,6 +1496,7 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   SUBCASE("another body") {  // its joints are counted another way
     r.w.mem.put<std::uint32_t>(who + 0x14, 4490);
     CHECK_FALSE(told().has_value());
+    CHECK(ended == "other_body");
   }
   SUBCASE("the way ends") {
     r.w.mem.release(j.at);
@@ -1497,6 +1515,7 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
     REQUIRE(plain.task.backend().render_feed(gt, one, feed).has_value());
     CHECK(feed.heads[0].present);
     CHECK_FALSE(feed.heads[0].joint_known);
+    CHECK(plain.task.backend().joint_looks() == JointCounts{});  // no look at all, and so no line in the log
   }
 }
 
