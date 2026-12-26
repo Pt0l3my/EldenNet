@@ -27,6 +27,8 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Later (B140, 2026-12-26):** `guard`. [W] Leyndell's soldiers and knights stand on the Altus Plateau and in the
   capital, in groups and in pairs; the knights wear gilded armour with a tree on the helm. Told as what anyone sees up
   there.
+- **Later (B159, 2026-12-26):** `guard#bridge`. [WIKI s0] A great bridge leads eastward into the capital, and the
+  Perfumer's Grotto lies on its north side (that place's page).
 
 ### caves: caves, mines and lesser ruins by name (B154)
 - **Held to be so:**
@@ -49,6 +51,9 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
   the start.
 - **Leaves out:** which walls are false in the Sage's Cave, and who hides there.
+- **Later (B159, 2026-12-26):** [WIKI s0] both mines hold plain and somber smithing stones, and their miners still dig:
+  the Old Altus Tunnel and the Altus Tunnel, by the lists on their pages. The Altus Tunnel's line had left the stones
+  out.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**

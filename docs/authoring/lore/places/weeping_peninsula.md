@@ -45,6 +45,9 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   left out.
 - **Who would know it, and from when:** as for the headland, from the start.
 - **Leaves out:** the ruins of the Demi-Human Forest, and what the graves hold.
+- **Later (B159, 2026-12-26):** [WIKI s0] the page of the Morne Tunnel lists plain and somber smithing stones, and
+  miners at work: both are told, with "still". "That tower" on the peninsula is the Tower of Return, which has a page
+  of its own.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**

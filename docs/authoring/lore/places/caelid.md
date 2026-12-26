@@ -135,6 +135,8 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
   left out.
 - **Who would know it, and from when:** as for the land's other lines, from the start.
 - **Leaves out:** the tunnel by the highway (told already) and the chest that leads to the Sellia Crystal Tunnel.
+- **Later (B159, 2026-12-26):** [WIKI s0] the page of the Gael Tunnel lists plain and somber smithing stones, and
+  miners at work: both are told, with "still".
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**

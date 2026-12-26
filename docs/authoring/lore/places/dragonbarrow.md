@@ -16,6 +16,8 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Lexicon:** Dragonbarrow.
 - **Later (B28, 2026-12-22):** [W] Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead. [W]
   The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
+- **Later (B159, 2026-12-26):** the Divine Tower of Caelid stands in the Dragonbarrow and is the tower asked of in
+  Caelid too. LIKELY: that it is in sight from there follows from where it stands, at the edge of the high ground.
 
 ### sanctum: the hall at the far end (B18)
 - **Held to be so:**

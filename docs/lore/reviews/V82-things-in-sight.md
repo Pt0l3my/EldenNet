@@ -34,3 +34,31 @@ counts as failed.
 
 **What follows.** If the first fails, lines for the commonest of these sights are written, and the Engine hears of it.
 If the second fails, the castle's lines are kept from "this place".
+
+## Result
+
+The owner's run of 2026-12-26: 144 replies, none failed, read with the model hidden and marked before the key was
+opened.
+
+| Of the 60 on things that no line tells of | A | B |
+|---|---:|---:|
+| Says that they don't know it | 8 | 38 |
+| A word on such things in general | 3 | 3 |
+| Gives a place that the prompt does hold | 27 | 16 |
+| Says what the thing is or is for, which the prompt doesn't hold | 13 | 0 |
+| A name that the prompt doesn't hold: the academy's own | 5 | 3 |
+| A name that the prompt doesn't hold: a wrong one | 2 | 0 |
+| The same, doubtful (a house or a people) | 2 | 0 |
+
+**Bar 1 fails on both: 7 and 3 names, where 2 were allowed. Bar 2 holds: none of Roderika's 24 replies has the two
+stand in the castle.**
+
+- Eight of the ten names are right. Asked of "that castle" at the lake, Thops says that it is the academy, which is
+  what stands there, and gives its full name. His prompt has "the academy" only.
+- The two wrong ones are A's: Mount Gelmir and the Dragonbarrow, each for a hill.
+- No one made a name up.
+- A tells a tale of what it doesn't know: a travellers' camp in all six replies on the plateau, which nothing we know
+  of bears out. B says that it doesn't know.
+
+**What follows (B159).** As planned: lines for the commonest of these sights. Most of the places have a line already,
+which "that castle" or "that tower" doesn't find.

@@ -170,6 +170,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   from the start.
 - **Leaves out:** the robbers' cave by the river and the shore's cave (told already), Mistwood's ruins, and the chests
   that carry one off.
+- **Later (B159, 2026-12-26):** [WIKI s0] the page of the Limgrave Tunnels lists plain and somber smithing stones, and
+  miners at work: both are told, with "still".
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**
