@@ -15,7 +15,8 @@ In the `EldenNet` folder:
 
 - `EldenNet/eldennet.dll`: EldenNet itself.
 - `EldenNet/eldennet-dashboard.exe`: the menu in your browser while the game is closed.
-- `EldenNet/eldennet-devkit.exe`: the devkit's reader of your own game's files, which that menu's Devkit page starts.
+- `EldenNet/eldennet-devkit.exe`: the reader of your own game's files. EldenNet starts it for the voices in your game,
+  and that menu's Devkit page for its checks.
 - `EldenNet/gal`: the game builds EldenNet knows, and how it reads each.
 - The licence files: see [Licences and credits](doc:licences).
 

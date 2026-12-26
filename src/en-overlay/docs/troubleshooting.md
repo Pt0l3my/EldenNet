@@ -364,6 +364,9 @@ eldenring.exe…** and choose the game's executable; the launcher remembers it.
 
 "Easy Anti-Cheat is running (start_protected_game.exe). Close the game, then start it from this launcher."
 
+This one, or E03, may also come some seconds after the launcher started the game: Steam then started it once more in its
+own way. Close the game and start it from the launcher again, which from then on uses the small file beside the game.
+
 ### E05: this game build is not supported yet
 
 "This game build (‹build›) is not supported by this EldenNet version yet. Launch anyway? EldenNet will stay inactive
