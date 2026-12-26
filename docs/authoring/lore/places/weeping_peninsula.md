@@ -48,6 +48,7 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Later (B159, 2026-12-26):** [WIKI s0] the page of the Morne Tunnel lists plain and somber smithing stones, and
   miners at work: both are told, with "still". "That tower" on the peninsula is the Tower of Return, which has a page
   of its own.
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**
