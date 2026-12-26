@@ -38,7 +38,7 @@ struct AddresseeOption {
   std::string summary;  // who its persona is at its stage (Persona::summary_at)
   int metres = 0;       // how far off they stand; 0: not told
   bool companion = false;  // travels along with no body (O242)
-  std::vector<std::string> also;  // what else the line may call them by (called_by), replaced alike
+  std::vector<std::string> also{};  // what else the line may call them by (called_by), replaced alike
 };
 
 struct AddresseeInput {
