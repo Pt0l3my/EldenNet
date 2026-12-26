@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 namespace en::overlay::surfaces {
 
@@ -296,6 +297,7 @@ Face Face::of(const GraceUiGlyphTable& t) noexcept {
   f.ascent = t.ascent;
   f.descent = t.descent;
   if (t.glyphs != nullptr && t.glyph_count != 0) f.glyphs = std::span<const GraceUiGlyph>(t.glyphs, t.glyph_count);
+  if (t.pairs != nullptr && t.pair_count != 0) f.pairs = std::span<const GraceUiPair>(t.pairs, t.pair_count);
   return f;
 }
 
@@ -325,6 +327,50 @@ const GraceUiGlyph* Face::find(char32_t cp) const noexcept {
   if (const GraceUiGlyph* g = at(0xFFFD)) return g;
   return at(U'?');
 }
+
+const GraceUiPair* Face::pair(char32_t first, char32_t second) const noexcept {
+  const auto before = [](const GraceUiPair& p, std::pair<char32_t, char32_t> v) {
+    return p.first < v.first || (p.first == v.first && p.second < v.second);
+  };
+  const auto it = std::lower_bound(pairs.begin(), pairs.end(), std::pair(first, second), before);
+  return it != pairs.end() && it->first == first && it->second == second ? &*it : nullptr;
+}
+
+namespace {
+
+// Each glyph of `text` with its pen, in pixels from the text's start; answers the whole advance. The one walk for what
+// is measured and what is drawn, so that a caret, a wrapped line and a centred one stand where the letters do. Two
+// characters whose ink would touch stand apart (Face::pairs), or are drawn as the font's own glyph for both where the
+// text has no tracking.
+template <class Glyph>
+float walk(const Face& face, float px, float tracking, std::u32string_view text, Glyph&& glyph) {
+  const float scale = px / face.pixel_height;
+  const float track = tracking * px;
+  float pen = 0;
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    const GraceUiGlyph* g = face.find(text[i]);
+    if (g == nullptr) continue;
+    char32_t last = text[i];
+    const auto beside = [&]() -> const GraceUiPair* {
+      return i + 1 < text.size() ? face.pair(last, text[i + 1]) : nullptr;
+    };
+    const GraceUiPair* pair = beside();
+    while (pair != nullptr && pair->joined != 0 && track == 0.0f) {
+      const GraceUiGlyph* both = face.find(pair->joined);
+      if (both == nullptr || both->code_point != pair->joined) break;
+      g = both;
+      last = pair->joined;
+      ++i;
+      pair = beside();
+    }
+    glyph(*g, pen);
+    pen += g->advance * scale + track;
+    if (pair != nullptr) pen += std::max(0.0f, pair->room * scale - track);
+  }
+  return pen;
+}
+
+}  // namespace
 
 // ---- The type ----
 
@@ -434,12 +480,7 @@ std::size_t utf8_fit(std::string_view utf8, std::size_t max) noexcept {
 
 float measure(const Face& face, float px, std::u32string_view text, float tracking) noexcept {
   if (!face.usable()) return 0;
-  const float scale = px / face.pixel_height;
-  float w = 0;
-  for (const char32_t c : text) {
-    if (const GraceUiGlyph* g = face.find(c)) w += g->advance * scale + tracking * px;
-  }
-  return w;
+  return walk(face, px, tracking, text, [](const GraceUiGlyph&, float) {});
 }
 
 std::vector<std::u32string> wrap(const Face& face, float px, std::u32string_view text, float width,
@@ -714,21 +755,16 @@ float Painter::text(const Face& face, float px, float x, float y, std::u32string
                     float tracking) {
   if (!face.usable()) return x;
   const float scale = px / face.pixel_height;
-  for (const char32_t c : s) {
-    const GraceUiGlyph* g = face.find(c);
-    if (g == nullptr) continue;
-    if (g->x1 > g->x0 && g->y1 > g->y0) {
-      const std::size_t before = vertices_.size();
-      quad(face.atlas, x + g->x0 * scale, y + g->y0 * scale, x + g->x1 * scale, y + g->y1 * scale, g->u0, g->v0, g->u1,
-           g->v1, colour);
-      if (vertices_.size() != before) {
-        ++glyphs_;
-        generation_ = face.generation;
-      }
-    }
-    x += g->advance * scale + tracking * px;
-  }
-  return x;
+  return x + walk(face, px, tracking, s, [&](const GraceUiGlyph& g, float pen) {
+    if (!(g.x1 > g.x0) || !(g.y1 > g.y0)) return;
+    const std::size_t before = vertices_.size();
+    const float at = x + pen;
+    quad(face.atlas, at + g.x0 * scale, y + g.y0 * scale, at + g.x1 * scale, y + g.y1 * scale, g.u0, g.v0, g.u1, g.v1,
+         colour);
+    if (vertices_.size() == before) return;
+    ++glyphs_;
+    generation_ = face.generation;
+  });
 }
 
 GraceUiDrawList Painter::view() const noexcept {

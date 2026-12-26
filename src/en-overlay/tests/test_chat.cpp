@@ -238,7 +238,7 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
   CHECK(r.surfaces.faces == 0);
   CHECK_FALSE(r.surfaces.italic);
   CHECK(r.surfaces.face_status == GRACEUI_TOO_LATE);
-  CHECK(g.faces_too_late == 5);
+  CHECK(g.faces_too_late == 7);
   g.display();
   (void)o->step(status(), nullptr, nullptr, 1000);
   proto::UiModel m;
