@@ -11,6 +11,9 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   - [GK s0] South of the grassland a long bridge leads to the Weeping Peninsula, where it rains more days than not:
     a poor country of small villages.
   - [GK s0] The long bridge is the only road onto the headland, and soldiers have been seen holding it.
+  - [GK s0] They are Godrick's, and so are those at the Tower of Return in the south-west: the wiki lists his soldiers
+    and foot soldiers at the bridge, and a knight of his besides at the tower (B162). The garrison of Castle Morne is
+    left out.
   - [GK s0] A great tomb of stone walks the headland on legs of its own, tolling a bell, and headless knights keep
     near it.
   - [GK s0] Castle Morne stands at the peninsula's far tip.

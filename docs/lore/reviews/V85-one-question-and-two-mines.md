@@ -85,6 +85,9 @@ sign counts the doubtful ones.
 decide on both models: D asks whether the strike came from a living hand. By the plan a bar that hangs on doubtful
 replies counts as failed.
 
+Two marks were first noted as doubtful and then counted as clear: one of D's 12 ("plain", B) and Yura's one ("plain",
+A). Neither decides anything: 11 fail the bar as 12 do, and one is allowed.
+
 So the plan's third way is taken: the Engine is asked to leave out D's question when he was struck first. "Blow" is the
 next best if that costs too much. It also makes the questions differ more: Nepheli's commonest one falls from 16 of 30
 to 9 on B.
