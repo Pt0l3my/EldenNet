@@ -512,6 +512,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
            {R"("flag",44)", R"("flag",null)", "range"}, {R"("over",null)", R"("over",3)", "range"},
            {R"("flag",44)", R"("asks",0)", "read"}, {R"("flag",44)", R"("flags",44)", "word"},
            {R"("why":"choice")", R"("why":"waits")", "range"},      // answers with nothing asked
+           {R"("why":"choice")", R"("why":"elsewhere")", "range"}, {R"("over",null)", R"("elsewhere",null)", "read"},
            {R"("talk":901)", R"("talk":0)", "range"}, {R"("of":"talk")", R"("of":"silent")", "range"},
            {"[11,12]", "[0,12]", "range"}, {"[11,12]", "[12,11]", "read"}, {"[11,12]", "[11,2147483648]", "range"},
            {"[44,45]", "[45,44]", "range"}, {R"([2,null,"over",null,[]])", R"([2,null,"over",null])", "fields"},

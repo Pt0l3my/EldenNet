@@ -133,8 +133,12 @@ def fights(hours):
 
 def run(command, cwd):
     """The run's exit code, what it printed, its peak memory in MB and its own time in seconds."""
+    # A build with the address sanitizer keeps what was freed for a while, 256 MB of it, which is no growth of ours: a
+    # small store there lets the same bar stand for that build too. Any other build doesn't read this.
+    small = "quarantine_size_mb=1:thread_local_quarantine_size_kb=16"
+    env = dict(os.environ, ASAN_OPTIONS=":".join(filter(None, (os.environ.get("ASAN_OPTIONS"), small))))
     with subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, text=True) as child:
+                          stderr=subprocess.STDOUT, text=True, env=env) as child:
         said = child.stdout.read()
         _, status, used = os.wait4(child.pid, 0)
         child.returncode = os.waitstatus_to_exitcode(status)

@@ -6,6 +6,10 @@
 //
 // - **Two questions at most.** The first tells which flags the script asks about; they are read, and the second has
 //   them. The next time for the same person the flags are read first, and one question does.
+// - **The flags are those that the talk began with.** The reader runs the script from the talk's beginning, also for
+//   what stands behind an answer, and the talk sets flags as it goes: that the two have met, for one. So a choice made
+//   reads none of them again. While the game offers the talk, and so none runs, they are looked at every kTalkLookMs, and
+//   where one has changed the lines are asked for anew: an event may have come after the last talk.
 // - **What isn't known is not known** (0017 §3). A line whose words can't be read ends the lines there, and what stands
 //   behind the choice goes with it. Where the reader no longer knows the way, the lines up to there hold and nothing
 //   after them does: the game says the rest as it made it.
@@ -25,6 +29,7 @@
 namespace en::shell {
 
 inline constexpr std::uint64_t kTalkReadMs = 20'000;  // the first look for a body in a session may take seconds
+inline constexpr std::uint64_t kTalkLookMs = 3'000;
 inline constexpr std::size_t kMostTalkFlags = 512;
 inline constexpr std::size_t kMostTalkLines = 32;    // before the choice, and behind each answer
 inline constexpr std::size_t kMostTalkAnswers = 16;
@@ -71,7 +76,8 @@ class TalkReading {
     std::uint32_t questions = 0;
     std::uint32_t ms = 0;
     // Of Unknown: "failed" (the reader had no answer; its own line says why), "empty" (it read, and nobody speaks before
-    // the place where the script stays), "flags" or "words" (the game's could not be read).
+    // the place where the script stays), "flags" or "words" (the game's could not be read). Of Wanted: "changed" (a
+    // flag did, and the lines are asked for anew).
     std::string_view why;
   };
 
@@ -83,20 +89,24 @@ class TalkReading {
   // The reader's answer to the question `ref`; none: it failed.
   void road(std::uint32_t ref, std::optional<TalkRoad> road, std::uint64_t now_ms);
   void told(const proto::TalkTold& told, std::uint64_t now_ms);
-  void tick(std::uint64_t now_ms);
-  // The lines for the core, once.
+  // `offered`: the game offers a talk with them now, so none has begun.
+  void tick(std::uint64_t now_ms, bool offered = false);
+  // The lines for the core, once. None at all, where a flag has changed and what comes now isn't known.
   [[nodiscard]] std::optional<core::CoreInput::GameLines> lines();
   [[nodiscard]] std::vector<Note> notes() { return std::exchange(notes_, {}); }
 
  private:
-  enum class Step : std::uint8_t { Idle, Flags, Asking, Words };
+  enum class Step : std::uint8_t { Idle, Flags, Asking, Words, Look };
   struct Word {
     std::uint32_t id = 0;
     bool answer = false;
     std::optional<proto::TalkTold::Got> got;
     std::string text;
   };
-  void read_flags(std::vector<std::uint32_t> ids);
+  void read_flags();
+  void look(std::uint64_t now_ms);
+  void leave_look(std::uint64_t now_ms);
+  void looked(std::uint64_t now_ms);
   void put_question();
   void words_read(std::uint64_t now_ms);
   void end(Note::What what, std::uint64_t now_ms, std::string_view why = {});
@@ -111,7 +121,11 @@ class TalkReading {
   TalkWhose needs_of_;
   std::vector<proto::TalkAsk> asks_;      // to be given out
   std::vector<proto::TalkAsk> awaiting_;  // the flags', given out and not answered
-  std::vector<std::pair<std::uint32_t, bool>> flags_;
+  std::vector<std::pair<std::uint32_t, bool>> flags_;  // as the talk begins
+  std::vector<std::pair<std::uint32_t, bool>> seen_;   // by a look
+  std::uint64_t looked_ms_ = 0;
+  bool offered_ = false;
+  bool anew_ = false;  // a flag changed: what the core was told before holds no longer
   std::optional<TalkQuestion> question_;
   TalkRoad road_;
   std::vector<Word> words_;

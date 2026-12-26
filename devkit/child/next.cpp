@@ -74,6 +74,15 @@ Told told(const NextLines& run, std::size_t from) {
   return out;
 }
 
+// The lines behind the last answer that the player gave: what stands before it has been said. A run that comes to its end
+// or stays before that choice took another way than the game did, and what it says is nothing to go by.
+Told since_last_choice(const NextLines& run, std::size_t chosen) {
+  if (run.choices == chosen) return told(run, run.since);
+  Told out = told(run, run.lines.size());
+  if (out.why == Why::Over || out.why == Why::Again || out.why == Why::Round || out.why == Why::Waits) out.why = Why::Elsewhere;
+  return out;
+}
+
 // What is asked where the run stays, with no number above kMostWith.
 std::vector<LinesFound::Stay> stays(const Talk& talk, const NextLines& run, bool& more) {
   using How = LinesFound::Stay::How;
@@ -131,7 +140,7 @@ LinesFound lines_of(const Talk& talk, std::uint32_t number, const messages::Line
     out.more = out.more || t.cut;
     if (t.why == Why::Flag) needs.insert(*t.asks);
   };
-  Told first = told(run.first, 0);
+  Told first = since_last_choice(run.first, question.chosen.size());
   take(first);
   out.lines = std::move(first.lines), out.why = first.why, out.asks = first.asks;
   if (out.why == Why::Waits || out.why == Why::Round) out.stays = stays(talk, run.first, out.more);

@@ -526,7 +526,7 @@ def main():
     behind = [[1, 900, "over", None, [5010]], [2, 777, "over", None, []]]
     here_ = {"map": 0x0C010000}
     said = [lines(9, "talk", 712_000_010, [5000], "choice", behind=behind, entity=77, row=12, **here_),
-            lines(10, "talk", 712_000_010, [5000, 5010], chosen=[1], talk=712_000_010),
+            lines(10, "talk", 712_000_010, [5010], chosen=[1], talk=712_000_010),
             lines(11, "talk", 712_000_011, [5001, 5002], talk=712_000_011), lines(12, "silent", row=14, **here_),
             lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
             lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]

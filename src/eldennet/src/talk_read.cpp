@@ -23,6 +23,9 @@ std::vector<TalkAsk> asks_for(std::uint32_t ref, TalkAsk::Kind kind, std::span<c
 
 void TalkReading::want(const std::optional<core::TalkWant>& want, const TalkWhose& whose, std::uint64_t now_ms) {
   if (want == want_ && (!want || whose == whose_)) return;
+  // Behind an answer the talk is the same one.
+  const bool goes_on = want && want_ && !want->chosen.empty() && want->body == want_->body &&
+                       want->talk == want_->talk && whose == whose_;
   want_ = want;
   whose_ = whose;
   ++ref_;
@@ -30,22 +33,26 @@ void TalkReading::want(const std::optional<core::TalkWant>& want, const TalkWhos
   questions_ = 0;
   asks_.clear();
   awaiting_.clear();
-  flags_.clear();
+  if (!goes_on) flags_.clear();
   question_.reset();
   road_ = {};
   words_.clear();
   lines_.reset();
+  offered_ = anew_ = false;
   if (!want_) return;
-  since_ms_ = now_ms;
+  since_ms_ = looked_ms_ = now_ms;
   notes_.push_back({});
   if (needs_of_ != whose_) needs_.clear();
   needs_of_ = whose_;
-  read_flags(needs_);
+  read_flags();
 }
 
-// The flags as they stand now, then the question; with none to read the question goes at once.
-void TalkReading::read_flags(std::vector<std::uint32_t> ids) {
-  flags_.clear();
+// The flags that aren't known for this talk yet, then the question; with none to read the question goes at once.
+void TalkReading::read_flags() {
+  std::vector<std::uint32_t> ids;
+  for (const std::uint32_t id : needs_) {
+    if (std::ranges::find(flags_, id, &std::pair<std::uint32_t, bool>::first) == flags_.end()) ids.push_back(id);
+  }
   asks_ = asks_for(ref_, TalkAsk::Kind::Flags, ids);
   step_ = Step::Flags;
   if (asks_.empty()) put_question();
@@ -77,7 +84,7 @@ void TalkReading::road(std::uint32_t ref, std::optional<TalkRoad> road, std::uin
     }
     if (questions_ < 2) {
       ++ref_;
-      return read_flags(needs_);
+      return read_flags();
     }
   }
   if (!road->known) road->answers.clear();
@@ -111,13 +118,15 @@ void TalkReading::road(std::uint32_t ref, std::optional<TalkRoad> road, std::uin
 void TalkReading::told(const TalkTold& told, std::uint64_t now_ms) {
   if (told.ref != ref_) return;
   if (told.kind == TalkAsk::Kind::Flags) {
-    if (step_ != Step::Flags || awaiting_.empty()) return;
+    const bool look = step_ == Step::Look;
+    if ((!look && step_ != Step::Flags) || awaiting_.empty()) return;
     const TalkAsk asked = awaiting_.front();
     awaiting_.erase(awaiting_.begin());
-    if (told.got != TalkTold::Got::Read) return end(Note::What::Unknown, now_ms, "flags");
-    for (std::size_t i = 0; i < asked.ids.size(); ++i) flags_.emplace_back(asked.ids[i], (told.set >> i & 1u) != 0);
-    if (asks_.empty() && awaiting_.empty()) put_question();
-    return;
+    if (told.got != TalkTold::Got::Read) return look ? leave_look(now_ms) : end(Note::What::Unknown, now_ms, "flags");
+    auto& into = look ? seen_ : flags_;
+    for (std::size_t i = 0; i < asked.ids.size(); ++i) into.emplace_back(asked.ids[i], (told.set >> i & 1u) != 0);
+    if (!asks_.empty() || !awaiting_.empty()) return;
+    return look ? looked(now_ms) : put_question();
   }
   if (step_ != Step::Words) return;
   const bool answer = told.kind == TalkAsk::Kind::Answers;
@@ -162,8 +171,49 @@ void TalkReading::words_read(std::uint64_t now_ms) {
   end(Note::What::Known, now_ms);
 }
 
-void TalkReading::tick(std::uint64_t now_ms) {
-  if (step_ != Step::Idle && now_ms - since_ms_ > kTalkReadMs) end(Note::What::Late, now_ms);
+void TalkReading::tick(std::uint64_t now_ms, bool offered) {
+  offered_ = offered;
+  if (step_ == Step::Look) {
+    if (!offered_ || now_ms - since_ms_ > kTalkReadMs) leave_look(now_ms);
+    return;
+  }
+  if (step_ != Step::Idle) {
+    if (now_ms - since_ms_ > kTalkReadMs) end(Note::What::Late, now_ms);
+    return;
+  }
+  if (offered_ && want_ && want_->chosen.empty() && !flags_.empty() && now_ms - looked_ms_ >= kTalkLookMs) look(now_ms);
+}
+
+void TalkReading::look(std::uint64_t now_ms) {
+  since_ms_ = now_ms;
+  seen_.clear();
+  std::vector<std::uint32_t> ids;
+  for (const auto& [id, on] : flags_) ids.push_back(id);
+  asks_ = asks_for(++ref_, TalkAsk::Kind::Flags, ids);
+  step_ = Step::Look;
+}
+
+void TalkReading::leave_look(std::uint64_t now_ms) {
+  ++ref_;
+  step_ = Step::Idle;
+  asks_.clear();
+  awaiting_.clear();
+  looked_ms_ = now_ms;
+}
+
+void TalkReading::looked(std::uint64_t now_ms) {
+  leave_look(now_ms);
+  // Once the talk has begun, a flag that changed may be its own.
+  if (!offered_ || seen_ == flags_) return;
+  flags_ = std::move(seen_);
+  questions_ = 0;
+  since_ms_ = now_ms;
+  lines_.reset();
+  anew_ = true;
+  Note n;
+  n.why = "changed";
+  notes_.push_back(n);
+  put_question();
 }
 
 std::optional<core::CoreInput::GameLines> TalkReading::lines() { return std::exchange(lines_, std::nullopt); }
@@ -179,8 +229,14 @@ void TalkReading::end(Note::What what, std::uint64_t now_ms, std::string_view wh
   n.ms = static_cast<std::uint32_t>(now_ms - since_ms_);
   n.why = why;
   notes_.push_back(n);
+  if (std::exchange(anew_, false) && !lines_) {
+    lines_.emplace();
+    lines_->body = want_->body;
+    lines_->talk = want_->talk;
+  }
   ++ref_;
   step_ = Step::Idle;
+  looked_ms_ = now_ms;
   asks_.clear();
   awaiting_.clear();
   question_.reset();
