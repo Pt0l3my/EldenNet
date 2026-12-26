@@ -1607,8 +1607,8 @@ page tools.models:
   Number
   Show
   ANOTHER SIDE
-  TURN IT BY
-  ACTIONS
+  Turn it By
+  Actions
   To the left 15 degrees Turn
   To the right 15 degrees Turn
   Half round 180 degrees Turn
@@ -1616,8 +1616,8 @@ page tools.models:
   Seen from lower down 15 degrees Turn
   Back to how it stood first As the file has it Turn
   ITS PIECES
-  PIECE TRIANGLES
-  ACTIONS
+  Piece Triangles
+  Actions
   The whole model 1500 Show
   1 1200 Show
   2 300 Show
