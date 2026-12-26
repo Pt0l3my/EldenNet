@@ -39,6 +39,7 @@ struct FakeVersion {
   std::array<std::uint16_t, 4> file_version{9, 8, 7, 0};
   std::array<std::uint16_t, 4> product_version{9, 8, 0, 0};
   std::optional<std::u16string> product_name = u"INVENTED GAME";
+  std::optional<std::u16string> product_version_text;  // the string table's ProductVersion, after the name
   std::optional<Translation> translation = Translation{0x0409, 0x04B0};
   std::uint16_t language = 0x0409;
   std::string table_key;  // the StringTable's key; empty: the translation's, as hex

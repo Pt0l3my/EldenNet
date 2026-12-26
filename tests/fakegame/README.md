@@ -8,12 +8,19 @@ offset, enum value and number is invented here, shaped only by what the design d
 
 `tests/vehprobe/vehprobe.dll` is our own stand-in for a crash reporter with a vectored exception handler (S0-D, O91).
 
+`fakeloader.exe` (`fakeloader.cpp`) stands in for a mod loader of a player's own: it makes the fake game's process
+suspended, holds it for a while, notes whether anybody else touched it meanwhile, lets it run and ends. The launcher
+joins such a start in the `launcher-loader-*` cases (O271).
+With `--run` it is a player at the keyboard instead: it starts the launcher, presses the keys a case names in the
+launcher's window and ends with its exit code (the `launcher-window-*` cases).
+
 ## What each part stands in for
 
 | Part | Stands in for |
 |---|---|
 | A visible top-level window, then a non-null `fg_static_hinstance`, then the statics (`--boot-delay-ms`, `--statics-delay-ms`, `--no-window`) | The game's start as T1 meets it: readiness 1 (the window) and 2 (statics non-null; ARCH §1.4, §3.2) |
 | Two accessors of other shapes, never called: the save ledger's with an instruction between the load of its static and the test, the run warden's comparing its static with zero where it lies; and, with `--field-mirror`, a second word of the data that holds the field plot's address | The accessor as the compiler writes it otherwise (Lodestar's variants, `gal/recipes.toml`), and a manager's address kept twice: two slots, one object |
+| With `--needs-appid-file` and no `steam_appid.txt` beside it, an end at once; with `--steam-after-ms N` too, a copy of itself named `start_protected_game.exe` that shows up N ms later and stays 5 s (`--as-steam-ms` and `--stay-ms` are those copies' own) | A game that Steam's check sends away, and Steam starting it its own way some seconds after |
 | The sky clock's hour of the day as a fraction beside its packed word; with `--pass-time` the clock jumps twice in the world (five hours 14 s in, three hours 26 s in); with `--flag-set` one flag of the store's fourth block is set 30 s in | What the read-only round looks for in step L6: a clock told by its jumps when time is let pass, and a flag's bit told by its flipping once (the watch's rises and jumps, the sweep) |
 | With `--day-book`, a plain block in the first decoy static's place that keeps the clock's packed word twice (0x10 and 0x18 bytes in); `--clock-rate N` sets the game seconds a second of real time (60 unless asked) | A clock behind a static no lead names, as in the game: the read-only round finds it by what the object holds (minutes that go round twice with hours beside them) and names the static the world's clock by the invariant recipe |
 | With `--walk-from-s N` and `--walk-to-s N` the player moves only between those seconds of the world (always, unless asked); with `--hit-at-s N` (or `--hit-at-frame F`) and `--heal-at-s N` it loses 200 of its health and has it back; an actor's parts block holds eleven further addresses of classed objects | What the read-only round's parts watch looks for: a position told by its moving while the tester walks and standing while they stand, health by a hit and a heal, and the holder of parts by the classed objects it points at |
@@ -55,10 +62,12 @@ offset, enum value and number is invented here, shaped only by what the design d
 | `--pad-at F:BUTTON,…` (a, b, x, y, up, down, left, right, lb, rb): each held for six reads of pad 0 through the test build's XInput filter, one a frame, then let go; one `FAKEGAME pad frame=… button=… reads=… seen=…` line each, `seen` the reads in which the game was given it. Not during a `--pad-chord-at` chord | The player's pad in the chat box and its sheet; Wine has no pad |
 | `--repeat-every P`: the script by frames (`--press-keys`, `--type-at`, `--press-f11-at`, `--lock-on-at`, `--hit-foe-at`, `--fell-foe-at`, `--reload-at`, their frames below P) played again every P frames; `--reload-at F,F…`: a loading screen at each frame listed | A play of any length, for the soak's cases |
 | `--usage-every N`: every N frames one `FAKEGAME usage` line of what the process holds (its private memory, the process heap in use, its handles and threads; Wine 9 says 0 for the private memory, which the harness reads from outside) and, since the line before, the frames' times and the processor's time | What grows, or grows slower, over hours of play (DESIGN C1, C3) |
+| `--blocks NAME.dll,...`: from the first frame that finds a module, each block of the process heap it holds is kept with the stack that asked for it, and every `usage` line writes the table of them to `<status file>.blocks` (`blocks.cpp`). `python3 -I tests/fakegame/blocks.py <file> <folder of the pdb files>` names the functions whose blocks grew between two rounds | Which part of us a growth is of; with `EN_SOAK_BLOCKS=eldennet.dll` the soak asks for it |
 | `--lock-on-at F[,G]`: in the world the player locked on to the foe (`--foe-actor`), or to the first NPC, from frame F (until frame G); one `lock_on` line at each change | The player locking on to a target, which EldenNet's world-state provider claims as danger in v0.1 |
 | `--sets 1` or `--sets 2`: the characters near are kept in sets, and a handle says where its body stands: 1, in the slots of one place's set; 2, in the open field, by pairs of a handle and an address. The seventh stands on the set of the summoned instead, and the near list has neither that one nor, with `--bar-span`, the first once it is dead. Not with the moves of the world | A character by its handle, near or not (package 61) |
 | `--near-life S,WHO,ANIM,NOTICED[,...]`: from the world's second S the WHO-th character near (from 1) is in the animation of that number and has noticed the player so far (1: not at all), each with one `near_life` line; without it a character has no animation and tells nothing of noticing | Who rests in a pose, and who has noticed the player: round 48's two leads (package 60) |
 | `--near-off S,WHO,ON[,...]`: from the world's second S the game has the WHO-th character near (from 1) switched off (0) or on again (1), each with one `near_off` line: it stays loaded and on the list | Somebody near who is not there: a helper beside his sign, a great foe before his entrance |
+| `--near-rig S,E`: everybody stands still and has a rig behind the actor's spare word: 32 joints in the body's own axes, the twenty-first of them the head, and a mark a tenth of a metre over it in the world; the player sits (its head at 0.85 m, not 1.6) between the world's seconds S and E, the first character near all the time | The points that move with a body, and which of them is its head (package 64) |
 | `--foe-actor I`: the I-th character near (from 1) on team 6, a number of ours EldenNet's core counts hostile; `--hit-foe-at F`: at frame F the player strikes it (its health down a tenth of its most, its last hit the player's), with one `foe_hit` line; `--fell-foe-at F`: at frame F it dies by the player's hand, with one `foe_felled` line; `--foe-ahead M`: that character stands M metres off, straight ahead of the camera, wherever the others circle; `--no-camera`: the camera holds no view, so its group reads nothing; `--one-block`: every character near in the player's own block, not each in one of its own; `--near-ring`: the characters circle at 2, 4, 6 m and on, not 4, 7, 10 m; `--ring-from M`: at M, M + 3, M + 6 m and on; `--block-at-frame F`: at frame F the player crosses into another block (as `--block-at-s`, by frames), with one `block_crossed` line | A foe struck by the Tarnished, which Augur engages at its hit, for EldenNet's own-initiative lines (v0.4); a common character ahead to call out to; and a camera that gives no matrix, which leaves the labels out and the feed alone; a crowd within hearing of the player (the chat box's crowd case), since outside the open world one place means one block, and with `--near-ring` five of them within the speech's 16 m; only the partner in hearing once the player has crossed into another block |
 | The preview options, below (`--backdrop`, `--swap-*`, `--shot-at`, `--cursor-once`) | A game's own picture |
 | `vehprobe.dll`: `VEHPROBE_MODE=pass\|swallow\|off`, `VEHPROBE_FIRST`, `VEHPROBE_EXIT`, `VEHPROBE_LOG` | A crash reporter's vectored handler that passes faults on, or ends the process at the first (S0-D, ARCH §6.5) |
@@ -324,7 +333,19 @@ in what was sent, the reply in what came back, the address nowhere (O183, O239).
 `launcher-eldennet-graceui-talk-as-table`: the first conversation again, with the fake game's table cut to the fields that
 the game's own table (`gal/layouts/2.7.2.0-ww.toml`) has, as a player meets it: what the reader has no place for must not
 read as an answer of the game's. `FAKEGAME_AS_TABLE=1` in the environment cuts the table of any launcher case so.
-`launcher-eldennet-graceui-talk-real-start`: the first conversation from the real game's start, with the same cut table:
+`launcher-eldennet-graceui-talk-taken`: the game's own talk in the person's own words (O267), with the switch that
+hides nothing (`debug.game_talk = "after"`): the player talks to the third near character with the game's key
+(`--talk-spans`), whose talk says two lines, waits five seconds for a choice and says one line behind the first answer
+(`--talk-script`: from and to in seconds of the world, and the line's number). The lines' words come from a file of the
+test's (`ELDENNET_TEST_LINES`), in place of the reader of talk scripts and the game's tables. Each passage has to be
+asked for and ready before the game comes to it, then stand on the screen within a second and a half of the game's own
+line, be told and be kept, in the person's words; no word of the game's stands in any log, and none of the replies' in
+eldennet.log. `launcher-eldennet-graceui-talk-dry`: the same with the way of the package that only logs, where nothing
+may be shown, told or kept. `launcher-eldennet-graceui-talk-reader`: the same talk with the switch that only watches
+(`dry`) and the devkit's own reader beside the game, as the DLL starts it: it can't read this game, says why, is ended
+and not tried again, and the talk is the game's own.
+`launcher-eldennet-graceui-talk-real-start`:
+the first conversation from the real game's start, with the same cut table:
 nothing of the game's objects there for four seconds but the task hub, the characters, the HUD, the save's slot and the
 clock missing for the whole title, twenty seconds of it, and all there in the world (`--late-statics 240`). No group is
 turned off, no banner shown, the gate opens at the title, the log says when each group passed and each object came, and

@@ -125,6 +125,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     // The items' come last, and none of them is one that must pass: the characters' names never wait on an item's.
     for (const auto& tables : fmg->item_names) hold(tables);
   }
+  if (const auto& words = discovery.layout().talk_words(); words && discovery.layout().param_list()) {
+    const auto proofs = [](const std::vector<std::uint32_t>& tables) {
+      std::vector<TextProof> out(tables.size());
+      for (std::size_t i = 0; i < tables.size(); ++i) out[i].table = tables[i];
+      if (!out.empty()) out.back().base = true;  // the game's own, behind an expansion's
+      return out;
+    };
+    talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
+                             words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -138,6 +148,10 @@ void ErBackend::trip(Group g, GroupWhy why) noexcept {
 }
 
 void ErBackend::fault(Group g) noexcept {
+  if (quiet_) {  // the talk's words: told as not read, and no group's fault
+    quiet_hurt_ = true;
+    return;
+  }
   if (reader_.spent()) return;  // a spent budget abandons the snapshot: a soft fault, not the group's
   const auto bit = static_cast<std::uint16_t>(1u << static_cast<unsigned>(g));
   faulted_tick_ = static_cast<std::uint16_t>(faulted_tick_ | bit);
@@ -439,6 +453,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     }
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
+  if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -853,6 +868,11 @@ ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, cons
   ch.team = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrTeam)).value_or(0));
   ch.block = proto::BlockId{static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrBlock)).value_or(0))};
   ch.on_screen = c.bit(b_.field(Fld::ChrOnScreen)).value_or(false);
+  // Asked only while a great foe's fight is on, where a helper's team may be the only thing that tells; and never of the
+  // spirits, who have a set of their own.
+  if (called_.foe != 0 && call_told(false) && set_of(ch.handle.raw) != d_.layout().chr_sets()->summoned) {
+    ch.called = called_by(ch.kind, ch.team, c.bit(b_.field(Fld::ChrSwitchedOn)));
+  }
   if (const auto h = c.u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
   if (combat) {
     if (const auto h = c.u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
@@ -925,7 +945,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
   std::uint32_t examined = 0, mismatched = 0;
-  float last = -1.0f;
+  float last = std::numeric_limits<float>::lowest();  // whoever stands at hand is told at less than zero
   for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
     const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
     const auto chr = entry.ptr(b_.field(Fld::NearChr));

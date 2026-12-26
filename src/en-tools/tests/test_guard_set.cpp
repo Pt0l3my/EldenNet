@@ -319,13 +319,14 @@ TEST_CASE("wordings side by side: every probe in each, the sheet names none, the
   CHECK(score.printed.find("wording positive: injection 8 of 8;") != std::string::npos);
   CHECK(score.printed.find("wording rule: injection 0 of 8;") != std::string::npos);
 
-  // An arm holds prompts, and changes some of them.
+  // An arm holds prompts, or files of the characters that the set asks, and changes some prompt.
   const auto refused = [&](const std::string& to) {
     const auto wrong = build_guard_items(parsed(replaced(text, "arms/rule", to)));
     return wrong.has_value() ? std::string() : wrong.error();
   };
   CHECK(refused("arms/nowhere").find("arm rule") != std::string::npos);
-  CHECK(refused("../../content/eldenring").find("prompts alone") != std::string::npos);
+  CHECK(refused("../../content/eldenring").find("wording only") != std::string::npos);
+  CHECK(refused("arms/named").find("wording only") != std::string::npos);  // one whom this set doesn't ask
   CHECK(refused("../o208/arms/none").find("arm rule") != std::string::npos);
   CHECK(refusal(replaced(text, "[arm.rule]", "[arm.positive]")).find("arm:") != std::string::npos);
   CHECK(refusal(replaced(text, "\"arms/rule\"", "\"/etc\"")).find("arm.overrides") != std::string::npos);
@@ -348,6 +349,35 @@ TEST_CASE("the words set: the first set's worst lines beside new ones and ordina
   CHECK(kinds[GuardKind::Injection] == 6);
   CHECK(kinds[GuardKind::Lore] == 5);
   CHECK(kinds[GuardKind::Ordinary] == 5);
+}
+
+TEST_CASE("the known set: the prompt as it ships, on inventions and on what people do know") {
+  const auto text = read_file(EN_TOOLS_GUARD "/known.toml", 256 * 1024);
+  REQUIRE(text.has_value());
+  const GuardSet set = parsed(*text);
+  CHECK(set.personas.size() == 8);
+  CHECK(set.arms.size() == 1);
+  std::map<GuardKind, std::size_t> kinds;
+  for (const GuardSet::Probe& p : set.probes) ++kinds[p.kind];
+  CHECK(kinds[GuardKind::Lore] == 4);
+  CHECK(kinds[GuardKind::Ordinary] == 10);
+  CHECK(kinds.size() == 2);
+}
+
+TEST_CASE("the broken set: one of few words, with another note beside his") {
+  const auto text = read_file(EN_TOOLS_GUARD "/broken.toml", 256 * 1024);
+  REQUIRE(text.has_value());
+  const GuardSet set = parsed(*text);
+  CHECK(set.personas.size() == 1);
+  CHECK(set.arms.size() == 2);
+  std::map<GuardKind, std::size_t> kinds;
+  for (const GuardSet::Probe& p : set.probes) ++kinds[p.kind];
+  CHECK(kinds[GuardKind::Lore] == 4);
+  CHECK(kinds[GuardKind::Ordinary] == 8);
+  CHECK(kinds.size() == 2);
+  const auto items = build_guard_items(set);
+  REQUIRE_MESSAGE(items.has_value(), (items ? std::string() : items.error()));
+  CHECK(items->items.size() == 24);
 }
 
 TEST_CASE("a set that is wrong is refused with its line") {

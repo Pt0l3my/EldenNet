@@ -1,0 +1,81 @@
+# What to test in 0.1.0-prealpha.11, shown over the game by the launcher's panel (O265): the first package with voices
+# (O260). Every step says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-11"
+what = "voices, for the first time"
+
+[[step]]
+title = "Give Kale a recording"
+where = "The title screen, before you load your character. Your speech server is running."
+do = "Press F5 and open Voice, Text-to-speech. Under Recordings press Open the folder. Copy one WAV into it: one person speaking for 6 to 10 seconds, no music. Name the file kale.wav."
+should = "The folder opens in Windows. Back on the page, kale.wav is listed as Kale's, and it says that it can be used."
+button = "It is listed"
+minutes = 2
+
+[[step]]
+title = "Hear one sentence"
+where = "The same page: F5, Voice, Text-to-speech."
+do = "Type your speech server's address, the one you gave the voice check. Then press Try it."
+should = "You hear one sentence, in the voice of your recording. If not, the page says in words what is in the way."
+button = "I heard it"
+minutes = 1
+
+[[step]]
+title = "Turn voices on and load your character"
+where = "The same page: F5, Voice, Text-to-speech."
+do = "Turn on Spoken voices. Close the menu with F5 and load your character."
+should = "The page says that one character has a voice."
+button = "They are on"
+minutes = 1
+
+[[step]]
+title = "Ask Kale something"
+where = "Limgrave, the grace Church of Elleh. Merchant Kale sits by his fire inside the ruined church, a few steps from the grace."
+do = "Stand three steps from him. Press B, type: What do you know of Stormveil Castle? Then press Enter."
+should = "His words and his voice start together, one to three seconds after you ask. The words stay until he has said them."
+button = "I read and heard him"
+minutes = 2
+
+[[step]]
+title = "Walk round him while he speaks"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Press B, ask him for a long story, and press Enter. While he speaks, walk round him, turn the camera, then step ten steps back."
+should = "His voice comes from where he sits: left, right, and quieter from farther away."
+button = "It came from him"
+minutes = 2
+
+[[step]]
+title = "Cut him off"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Press B, ask him for a long story again, and press Enter. While he speaks, press B, type: Wait, what do you sell? Then press Enter."
+should = "He ends the sentence he is in, and then answers the new question. Two voices never speak at once."
+button = "He stopped and answered"
+minutes = 2
+
+[[step]]
+title = "Skip his words"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Ask him anything. While he speaks, press Tab."
+should = "The words on the screen and the voice go on to the next part together, or end together."
+button = "Both went on together"
+minutes = 1
+
+[[step]]
+title = "Without the speech server"
+where = "The same place. You need the PC your speech server runs on for a moment."
+do = "Stop the speech server. Ask Kale two things, one after the other. Then start it again."
+should = "His words still come, without a voice and without a long wait. Nothing else is different."
+button = "The words came alone"
+minutes = 2
+
+[[step]]
+title = "A second character in one evening"
+where = "From the game's menu quit to the title and load another character of yours who has been to the Church of Elleh. Skip this one if you have none."
+do = "Walk to Merchant Kale at the Church of Elleh. Press B, type: Do you know me? Then press Enter."
+should = "He speaks to this character alone, and knows nothing of what the first one told him."
+button = "He kept them apart"
+minutes = 2
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."

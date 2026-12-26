@@ -170,18 +170,18 @@ def crlf(text):
 PERSONAL = re.compile(r"(?i)(/home/|/root/|/tmp/|[A-Z]:\\Users\\|scratchpad)")
 
 
-def pack(files, folder, out, label):
-    """SHA256SUMS of every file, then the zip: one folder, entries sorted and dated DATE, so the same inputs give the
-    same zip."""
+def pack(files, folder, out, label, sums_in=""):
+    """SHA256SUMS of every file, then the zip: one folder (or, with none, the files' own), entries sorted and dated DATE,
+    so the same inputs give the same zip."""
     if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
         fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
-    files.append(("SHA256SUMS", sums.encode()))
+    files.append((sums_in + "SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     tmp = out + ".part"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name, data in sorted(files, key=lambda f: f[0]):
-            info = zipfile.ZipInfo("%s/%s" % (folder, name), DATE)
+            info = zipfile.ZipInfo("%s/%s" % (folder, name) if folder else name, DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, data)
@@ -451,13 +451,15 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
+    ("1-head.cmd", "p64-head", False),
+    ("2-hold.cmd", "p64-hold", False),
+]
+# The jobs of packages 63 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# file does what the compiled job did (JOB-FILES.md, section 7).
+PROOF_JOBS = [
     ("1-blaidd.cmd", "p63-blaidd", False),
     ("2-castle.cmd", "p63-castle", False),
     ("3-radahn.cmd", "p63-radahn", False),
-]
-# The jobs of packages 62 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
-# file does what the compiled job did (JOB-FILES.md, section 7).
-PROOF_JOBS = [
     ("1-turn.cmd", "p62-turn", False),
     ("2-hold.cmd", "p62-hold", False),
     ("1-people.cmd", "p61-people", False),

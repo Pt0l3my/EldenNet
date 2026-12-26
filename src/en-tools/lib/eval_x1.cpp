@@ -336,6 +336,7 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
         item.player = u.motive + (u.about.empty() ? "" : ": " + u.about);
         item.messages = llm::render_messages(u.prompt, llm::CacheMarks::None);
         item.context = u.context;
+        item.passage = u.passage;
         if (auto e = add(std::move(item), ui + 1)) return proto::Unexpected{std::move(*e)};
       }
     }
@@ -883,7 +884,8 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     m.line = &l;
     m.item = it->second;
     const auto said = l.reply.find_first_not_of(" \t\r\n");
-    m.silent = it->second->kind == "unasked" && said != std::string::npos && l.reply[said] == '.' &&
+    m.silent = it->second->kind == "unasked" && it->second->passage.empty() && said != std::string::npos &&
+               l.reply[said] == '.' &&
                l.reply.find_first_not_of(" \t\r\n", said + 1) == std::string::npos;
     if (l.ok && !l.reply.empty() && !m.silent) {
       m.pass = run_speech(tap, it->second->context, l.reply);

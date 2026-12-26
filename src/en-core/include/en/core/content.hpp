@@ -99,6 +99,11 @@ inline constexpr std::string_view kDisablePath = "disable.toml";  // the overrid
 
 // ---- identity/personas.toml (NPC §2.1) ----
 
+// How somebody is where this body of theirs is found, where it is not standing: on the ground, on a seat, on their knees,
+// lying down. Their words then stand lower (Floating Text, O257), until the head's own place can be read.
+enum class Pose : std::uint8_t { Stands, Ground, Seat, Kneels, Lies };
+[[nodiscard]] std::optional<Pose> read_pose(std::string_view word) noexcept;  // "ground", "seat", "kneels", "lies"
+
 struct NpcParamRow {
   std::uint32_t param = 0;           // the NpcParam row
   std::string form;                  // default, summon, boss, hostile, later, ...
@@ -109,6 +114,7 @@ struct NpcParamRow {
   // it (empty: from the start, to the end). Outside them the row is no one's and silent (identity.hpp).
   std::string from_stage;
   std::string until_stage;
+  Pose pose = Pose::Stands;
 
   friend bool operator==(const NpcParamRow&, const NpcParamRow&) = default;
 };
@@ -294,6 +300,9 @@ struct PersonaStage {
   // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
   // line prepared for it.
   bool fights = true;
+  // True where the persona says only its written lines in a fight (`fights = "written"`, at the stage or for the whole
+  // persona): no line is made ready for it there and no model asked, for one whose own words no model has kept to.
+  bool written = false;
   std::optional<StageSelf> self;  // `[stages.self]`, as this stage sets it; read through Persona's `_at` readers
   std::size_t line = 0;
 

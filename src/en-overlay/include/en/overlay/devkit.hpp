@@ -22,6 +22,11 @@
 // after it. It lies on a map of its own, a square of 4,096 pixels, at the size that just fits it; the map's revision goes
 // up with each picture shown. A picture's name in its pack is the game's own word: it stands on the page alone.
 //
+// Tools › Game models, the fourth and last: the shape of one character at a time, by its number, on a map like that one.
+// The reader draws it in the game's own colours, or a piece whose colours aren't found as grey clay, and hands over a
+// picture's tiles, never a shape. It is looked at from one of 24 sides and 13 heights, whole or by the piece, and each such
+// view is a revision of its own.
+//
 // The pages say kinds of files and what to do, never a file's name or a path. Every word a player reads here is a draft
 // for the owner's review.
 #include <array>
@@ -47,21 +52,33 @@ inline constexpr std::string_view kDevkitBefore = "devkit.before";  // sensitive
 inline constexpr std::string_view kDevkitAfter = "devkit.after";    // sensitive
 
 inline constexpr std::string_view kDevkitMap = "devkit.map";  // members agreed, sentence, items
-enum class DevkitSheet : std::uint8_t { Base, Under, Expansion, Picture };
-// Each map's id in the page data, and its revision's topic, whose body is {"rev"}: the game's own maps, then the square
-// that Game pictures shows its picture on.
-inline constexpr std::array<std::string_view, 4> kDevkitSheets = {"devkit.map.base", "devkit.map.under",
-                                                                  "devkit.map.expansion", "devkit.picture"};
+enum class DevkitSheet : std::uint8_t { Base, Under, Expansion, Picture, Model };
+// Each map's id in the page data, and its revision's topic, whose body is {"rev"}: the game's own maps, then the squares
+// that Game pictures shows its picture on, and Game models its model.
+inline constexpr std::array<std::string_view, 5> kDevkitSheets = {
+    "devkit.map.base", "devkit.map.under", "devkit.map.expansion", "devkit.picture", "devkit.model"};
 inline constexpr std::size_t kDevkitMaps = 3;
 // The columns, and the rows, of each level of a map, the finest first: as the page data has them.
 inline constexpr std::array<std::uint32_t, 3> kDevkitPlaces = {41, 31, 9};
-inline constexpr std::array<std::uint32_t, 5> kDevkitPicturePlaces = {16, 8, 4, 2, 1};  // each half the one before
+inline constexpr std::array<std::uint32_t, 5> kDevkitPicturePlaces = {16, 8, 4, 2, 1};  // each half the one before; both squares'
 
 inline constexpr std::string_view kDevkitPictures = "devkit.pictures";  // members agreed, sentence, items, columns, rows
 // {"number": "100"}; or {"id": a row's}, of the pack shown; sensitive.
 inline constexpr std::string_view kDevkitPicture = "devkit.picture";
 inline constexpr std::string_view kDevkitPictureBefore = "devkit.picture.before";  // sensitive
 inline constexpr std::string_view kDevkitPictureAfter = "devkit.picture.after";    // the first, if none is shown; sensitive
+
+// members agreed, sentence, items, ways and pieces, each of the two with columns and rows
+inline constexpr std::string_view kDevkitModels = "devkit.models";
+// {"number": "1000"}; or {"id": a row's}, a piece of the model shown, or a way to turn it: one command for the three, as
+// GraceUI takes 24 sensitive ones at most from a space; sensitive.
+inline constexpr std::string_view kDevkitModel = "devkit.model";
+inline constexpr std::string_view kDevkitModelBefore = "devkit.model.before";  // sensitive
+inline constexpr std::string_view kDevkitModelAfter = "devkit.model.after";    // the first, if none is shown; sensitive
+// A model is seen from steps of 15 degrees round it, and from as many above and below its middle.
+inline constexpr std::uint32_t kDevkitTurns = 24;
+inline constexpr std::int32_t kDevkitTilts = 6;  // to straight above, and to straight below
+inline constexpr std::uint32_t kDevkitDegrees = 15;
 
 // How the reading of one kind of file went: the reader's own words (0013 §7), as the page tells them apart.
 enum class DevkitFault : std::uint8_t {
@@ -156,6 +173,44 @@ struct DevkitPictures {
 // The picture shown, when there is one that can be drawn.
 [[nodiscard]] const DevkitPictures::Image* devkit_picture(const DevkitPictures& p) noexcept;
 
+struct DevkitModelAsk {
+  std::int32_t number = 0;             // never below 0
+  std::optional<std::uint32_t> piece;  // its turn in the list; none for the whole model
+  std::uint32_t turn = 0;              // below kDevkitTurns; each step brings what is nearest further to the right
+  std::int32_t tilt = 0;               // -kDevkitTilts to kDevkitTilts, from below to above
+  friend bool operator==(const DevkitModelAsk&, const DevkitModelAsk&) = default;
+};
+
+struct DevkitModels {
+  struct Piece {
+    DevkitFault why = DevkitFault::None;
+    std::uint32_t corners = 0, triangles = 0;
+    bool coloured = false;  // drawn in the game's own colours, and not as clay
+  };
+  struct Shown {  // the last answer
+    DevkitModelAsk ask;
+    DevkitFault why = DevkitFault::None;
+    bool has = false;                           // the game has a model under the number
+    std::optional<std::int32_t> before, after;  // the nearest numbers it has
+    std::array<std::uint32_t, 3> size{};        // across, up and from front to back, in millimetres
+    std::uint32_t triangles = 0;                // of all its pieces
+    std::vector<Piece> pieces;
+    std::uint32_t more = 0;  // pieces left out of the list
+  };
+  bool known = false;    // `count` and `first`, or `why` there are none
+  bool listing = false;  // they are asked for
+  DevkitFault why = DevkitFault::None;
+  std::uint32_t count = 0;  // of the numbers with a model
+  std::optional<std::int32_t> first;
+  std::optional<DevkitModelAsk> reading;  // what the reader is asked for
+  std::optional<Shown> shown;
+  std::uint32_t views = 0;   // goes up with every view shown, over all openings of the game
+  std::uint32_t failed = 0;  // tiles of the view shown that could not be drawn
+  DevkitFault last = DevkitFault::None;
+};
+// What the view shown is of, when there is something to draw.
+[[nodiscard]] const DevkitModelAsk* devkit_model(const DevkitModels& m) noexcept;
+
 struct DevkitTile {  // by its column and row from the top left
   DevkitSheet sheet = DevkitSheet::Base;
   std::uint8_t level = 0, column = 0, row = 0;
@@ -200,6 +255,7 @@ struct DevkitFacts {
   DevkitTexts texts;
   DevkitMap map;
   DevkitPictures pictures;
+  DevkitModels models;
 };
 
 // The topics' bodies; `agreed` is the space's.
@@ -207,8 +263,9 @@ struct DevkitFacts {
 [[nodiscard]] nlohmann::json devkit_texts_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_map_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_pictures_body(const DevkitFacts& f, bool agreed);
+[[nodiscard]] nlohmann::json devkit_models_body(const DevkitFacts& f, bool agreed);
 
-// Whose tiles a map has now: a number for the opening of the game, or for the picture shown; 0: it has none.
+// Whose tiles a map has now: a number for the opening of the game, or for the picture or the view shown; 0: it has none.
 [[nodiscard]] std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept;
 // The tile a view asks for, from the event's frame; none when it isn't one of these maps'.
 [[nodiscard]] std::optional<DevkitTile> devkit_tile(const nlohmann::json& frame);
@@ -228,5 +285,15 @@ struct DevkitPictureAsked {
 };
 [[nodiscard]] DevkitPictureAsked devkit_picture_ask(std::string_view command, const nlohmann::json& args,
                                                     const DevkitPictures& pictures);
+// And of Game models. `waiting` is what the last command asked for and the reader hasn't been told of yet: a turn goes on
+// from there, so that no press is lost.
+struct DevkitModelAsked {
+  std::optional<DevkitModelAsk> ask;
+  std::string_view error;
+  std::string_view words;
+};
+[[nodiscard]] DevkitModelAsked devkit_model_ask(std::string_view command, const nlohmann::json& args,
+                                                const DevkitModels& models,
+                                                const std::optional<DevkitModelAsk>& waiting);
 
 }  // namespace en::overlay

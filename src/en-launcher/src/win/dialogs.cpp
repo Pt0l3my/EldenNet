@@ -11,6 +11,7 @@ namespace {
 
 bool g_dialogs = true;
 bool g_yes = false;
+HWND g_owner = nullptr;
 
 using TaskDialogFn = HRESULT(WINAPI*)(const TASKDIALOGCONFIG*, int*, int*, BOOL*);
 
@@ -31,10 +32,11 @@ bool dialog(const std::string& title, const std::string& text, const std::string
   const auto fn = task_dialog();
   if (fn == nullptr) {
     const UINT type = (action.empty() ? MB_OK : MB_OKCANCEL) | (warning ? MB_ICONWARNING : MB_ICONINFORMATION);
-    return MessageBoxW(nullptr, wtext.c_str(), L"EldenNet", type) == IDOK && !action.empty();
+    return MessageBoxW(g_owner, wtext.c_str(), L"EldenNet", type) == IDOK && !action.empty();
   }
   TASKDIALOGCONFIG c{};
   c.cbSize = sizeof c;
+  c.hwndParent = g_owner;
   c.dwFlags = TDF_ALLOW_DIALOG_CANCELLATION;
   c.pszWindowTitle = L"EldenNet";
   c.pszMainInstruction = wtitle.c_str();
@@ -62,12 +64,14 @@ void set_dialogs(bool enabled, bool answer_yes) {
   g_yes = answer_yes;
 }
 
-bool ask(ErrorCode e, const std::string& text) {
+void set_owner(HWND owner) { g_owner = owner; }
+
+bool ask(ErrorCode e, const std::string& text, std::uint32_t code) {
   if (!g_dialogs) {
     say("error code=%s exit=%d asked=1 answer=%s", error_id(e).c_str(), exit_code(e), g_yes ? "yes" : "no");
     return g_yes;
   }
-  return dialog(error_id(e), text, error_action(e), true, nullptr);
+  return dialog(error_id(e), text, error_action(e, code), true, nullptr);
 }
 
 void tell_error(ErrorCode e, const std::string& text) {
@@ -102,6 +106,7 @@ std::optional<fs::path> pick_game(const std::string& exe_name) {
   std::wstring filter = name + L'\0' + name + L'\0' + L'\0';
   OPENFILENAMEW o{};
   o.lStructSize = sizeof o;
+  o.hwndOwner = g_owner;
   o.lpstrFilter = filter.c_str();
   o.lpstrFile = file;
   o.nMaxFile = MAX_PATH;

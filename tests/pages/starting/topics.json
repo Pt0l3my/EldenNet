@@ -118,7 +118,7 @@
       },
       {
         "about": "What is in the download, and what each part does",
-        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "headings": "What is in the download · Installing · Coming from an earlier version · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
         "title": "Installing, starting and updating"
       },
@@ -148,13 +148,13 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Recordings · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Recordings of your own · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · E16: this copy of the game starts only as administrator · E17: your mod loader did not bring the game you chose · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -422,7 +422,7 @@
           ],
           [
             {
-              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+              "text": "Nobody speaks aloud until you give EldenNet a speech server of your own. Then they do, each with the voice your game gave them, as "
             },
             {
               "doc": "voices",
@@ -439,7 +439,7 @@
           ],
           [
             {
-              "text": "Some parts of the menu have no pages yet, and are not shown."
+              "text": "A page marked WIP is for a later version. It says what is to come, and nothing on it can be changed yet."
             }
           ],
           [
@@ -494,11 +494,18 @@
           ],
           [
             {
-              "text": "Start the game with "
+              "text": "Run "
             },
             {
               "code": true,
-              "text": "eldennet-launcher.exe"
+              "text": "EldenNet.exe"
+            },
+            {
+              "text": ", choose your copy of the game in its window and press "
+            },
+            {
+              "strong": true,
+              "text": "Launch"
             },
             {
               "text": ". The first time, read the notices it shows before the game starts."
@@ -1038,7 +1045,7 @@
             "value": "Read"
           },
           {
-            "label": "All 97",
+            "label": "All 99",
             "value": "As shipped"
           }
         ],
@@ -1356,9 +1363,25 @@
       ],
       "rows": []
     },
+    "game": {
+      "sentence": "Your game's recordings wait for a speech server."
+    },
     "names": {},
     "sentence": "Voices are off: characters are read, not heard.",
     "tried": {}
+  },
+  "voice.people": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "count",
+        "label": "Recordings"
+      }
+    ],
+    "rows": []
   },
   "wizard": {
     "checks": [

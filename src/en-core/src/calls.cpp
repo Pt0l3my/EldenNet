@@ -178,6 +178,9 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
   if (by_request(n.request) != nullptr) return;
   if (n.conv == 0) {  // an NPC's own line: no conversation, so no reply for a regeneration to join
     sent(n.request, CallStart{n.slot, pr::CallPurpose::OwnInitiative, n.speaker}, at_ms);
+    if (Entry* own = by_request(n.request); own != nullptr && !n.text.empty()) {
+      own->game_words.emplace_back(n.request, n.text);
+    }
     return;
   }
   if (e == nullptr) {

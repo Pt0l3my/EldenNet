@@ -166,6 +166,8 @@ fill    gold            0, 605    3x40
 text    gold.hi        68, 613   76x25   glyphs 9 "Reactions"
 text    ink.mute       68, 653   51x25   glyphs 6 "Pacing"
 text    ink.mute       68, 693   34x25   glyphs 4 "Acts"
+stroke  edge          112, 694   39x23   r3 w1
+text    ink.mute      118, 695   29x20   glyphs 3 "WIP"
 line    rule           30, 725  240x1   
 segment ink.faint      33, 750    4x0    w2 v
 segment ink.faint      37, 744    3x6    r1 w2 ^
@@ -256,6 +258,7 @@ text    ink.hi        365, 331  131x28   clip1 glyphs 12 "Enters a fight"
 text    ink.mute      365, 365  717x25   clip1 glyphs 70 "Someone calls out as they join a fight. Takes effect from the next line. Default: On."
 fill    gold         1347, 331   50x28   r14 clip1
 circle  on.gold      1373, 335   20x20   clip1
+text    ink.hi       1315, 333   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 331   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 333   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 343  213x5    r2 clip1
@@ -265,6 +268,7 @@ line    rule          365, 400 1490x1    clip1
 text    ink.hi        365, 416  169x28   clip1 glyphs 15 "Takes a heavy blow"
 fill    gold         1347, 416   50x28   r14 clip1
 circle  on.gold      1373, 420   20x20   clip1
+text    ink.hi       1315, 418   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 416   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 418   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 428  213x5    r2 clip1
@@ -274,6 +278,7 @@ line    rule          365, 460 1490x1    clip1
 text    ink.hi        365, 476   94x28   clip1 glyphs 9 "Badly hurt"
 fill    gold         1347, 476   50x28   r14 clip1
 circle  on.gold      1373, 480   20x20   clip1
+text    ink.hi       1315, 478   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 476   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 478   35x25   clip1 glyphs 3 "60 s"
 fill    ground.well  1520, 488  213x5    r2 clip1
@@ -283,6 +288,7 @@ line    rule          365, 520 1490x1    clip1
 text    ink.hi        365, 536  244x28   clip1 glyphs 21 "Sees one of their own fall"
 fill    gold         1347, 536   50x28   r14 clip1
 circle  on.gold      1373, 540   20x20   clip1
+text    ink.hi       1315, 538   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 536   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 538   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 548  213x5    r2 clip1
@@ -292,6 +298,7 @@ line    rule          365, 580 1490x1    clip1
 text    ink.hi        365, 596  103x28   clip1 glyphs 9 "Fells a foe"
 fill    gold         1347, 596   50x28   r14 clip1
 circle  on.gold      1373, 600   20x20   clip1
+text    ink.hi       1315, 598   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 596   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 598   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 608  213x5    r2 clip1
@@ -301,6 +308,7 @@ line    rule          365, 640 1490x1    clip1
 text    ink.hi        365, 656  122x28   clip1 glyphs 11 "Sees you fall"
 fill    gold         1347, 656   50x28   r14 clip1
 circle  on.gold      1373, 660   20x20   clip1
+text    ink.hi       1315, 658   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 656   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1814, 658   26x25   clip1 glyphs 2 "0 s"
 fill    ground.well  1520, 668  213x5    r2 clip1
@@ -310,6 +318,7 @@ line    rule          365, 700 1490x1    clip1
 text    ink.hi        365, 716  159x28   clip1 glyphs 14 "A foe breaks away"
 fill    gold         1347, 716   50x28   r14 clip1
 circle  on.gold      1373, 720   20x20   clip1
+text    ink.hi       1315, 718   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 716   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 718   35x25   clip1 glyphs 3 "30 s"
 fill    ground.well  1520, 728  213x5    r2 clip1
@@ -319,6 +328,7 @@ line    rule          365, 760 1490x1    clip1
 text    ink.hi        365, 776  103x28   clip1 glyphs 9 "A foe heals"
 fill    gold         1347, 776   50x28   r14 clip1
 circle  on.gold      1373, 780   20x20   clip1
+text    ink.hi       1315, 778   17x25   clip1 glyphs 2 "On"
 text    ink.hi       1437, 776   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 778   35x25   clip1 glyphs 3 "30 s"
 fill    ground.well  1520, 788  213x5    r2 clip1
@@ -372,4 +382,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1344, 328   56x34   r5 w3 clip1
-# 372 items, 11560 vertices, 38346 indices, 4 commands; check_draw_list: passes
+# 382 items, 11684 vertices, 38676 indices, 4 commands; check_draw_list: passes

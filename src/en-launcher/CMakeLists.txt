@@ -14,13 +14,21 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/blake3.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/sha256.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/release_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui_install.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/eldennet_install.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/vdf.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steam.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/installs.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/mods.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/home.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/copies.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/join.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backup.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/appid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/dash.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/place.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/options.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/texts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
@@ -49,6 +57,7 @@ if(WIN32)
   set(EN_LAUNCHER_MANIFEST_RC "1 24 \"${EN_LAUNCHER_MANIFEST}\"")
   set(_en_manifest_source "")
   set(EN_PROGRAM eldennet-launcher)
+  set(EN_PROGRAM_FILE EldenNet.exe)  # what a package calls it (O269)
   set(EN_PROGRAM_IS "EldenNet launcher and crash watcher")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc @ONLY)
   set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
@@ -56,7 +65,7 @@ if(WIN32)
     ${_en_manifest_source})
   # The report's vocabulary, with which the launcher lints the read-only round's report after its session (--read), is
   # en-gal's offline part's (lodestar.hpp), which en_launcher_core brings.
-  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi)
+  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi)
   # The foes watch's pictures of the game's window (plan 19; the owner's O221, Engine's K264): compiled only into the
   # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
   # either launcher to it by its imports.
@@ -64,10 +73,12 @@ if(WIN32)
     target_sources(eldennet-launcher PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/shots.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/src/win/probe/note.cpp)
     target_compile_definitions(eldennet-launcher PRIVATE EN_LAUNCHER_SHOTS=1)
-    target_link_libraries(eldennet-launcher PRIVATE gdi32 dwmapi)
+    target_link_libraries(eldennet-launcher PRIVATE gdi32)
   endif()
   if(MSVC)
-    target_link_options(eldennet-launcher PRIVATE /MANIFEST:NO)
+    # /DEPENDENTLOADFLAG: the libraries it is linked to come from Windows' own folder, never from the program's. Installed,
+    # it lies beside the game, where other mods put libraries under Windows' names (O269; Quarry's QY194).
+    target_link_options(eldennet-launcher PRIVATE /MANIFEST:NO /DEPENDENTLOADFLAG:0x800)
   endif()
   target_compile_definitions(eldennet-launcher PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00
     EN_LAUNCHER_VERSION="${EN_VERSION_LABEL}")
@@ -78,6 +89,7 @@ if(WIN32)
   # eldennet-dashboard.exe: the dashboard with the game closed (O232; proposal 0014). It loads graceui.dll and
   # eldennet.dll and links neither, nor anything of the engine; what it shares with the launcher is named here.
   set(EN_PROGRAM eldennet-dashboard)
+  set(EN_PROGRAM_FILE eldennet-dashboard.exe)
   set(EN_PROGRAM_IS "EldenNet's dashboard, with the game closed")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc @ONLY)
   set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
@@ -89,7 +101,7 @@ if(WIN32)
   target_compile_definitions(eldennet-dashboard PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00
     EN_LAUNCHER_VERSION="${EN_VERSION_LABEL}")
   if(MSVC)
-    target_link_options(eldennet-dashboard PRIVATE /MANIFEST:NO)
+    target_link_options(eldennet-dashboard PRIVATE /MANIFEST:NO /DEPENDENTLOADFLAG:0x800)
   else()
     target_link_options(eldennet-dashboard PRIVATE -municode)
   endif()

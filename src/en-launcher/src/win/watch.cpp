@@ -190,6 +190,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
                                     : observer_who(plan.spike);
   std::optional<TaskList> tasks;
   TaskPanel panel;
+  std::uint64_t stands_at = 0;  // how the panel stands on the screen: looked at once a second, told when it changes
+  std::optional<std::pair<TaskPanel::Stands, unsigned>> stands_told;
   bool panel_placed = false;
   std::uint64_t placed_at = 0;
   std::string panel_footer;
@@ -804,6 +806,19 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       const bool key_works = hotkey || (listed && w::mark_source(b.marks) == w::MarkSource::EldenNet);
       panel.show(rows, panel_footer.empty() ? gathered_line : panel_footer, key_works, note, asks,
                  more_buttons(more, rows));
+      if (panel.is_open() && now - stands_at >= 1000) {
+        stands_at = now;
+        const TaskPanel::Stands stands = panel.stands(pid);
+        if (!stands.there || !stands.on_top || stands.over != '-') panel.raise();
+        const HWND game = main_window(pid);
+        const unsigned mode = game != nullptr ? game_window_flags(game).mode : 9u;
+        if (!stands_told || *stands_told != std::pair{stands, mode}) {
+          stands_told = std::pair{stands, mode};
+          say("panel there=%d on_top=%d over=%s full_screen=%d window_mode=%u", stands.there ? 1 : 0,
+              stands.on_top ? 1 : 0, stands.over == 'g' ? "game" : stands.over == 'o' ? "other" : "none",
+              stands.full_screen ? 1 : 0, mode);
+        }
+      }
       // A list's tester plays on after its last step: a minute later the panel is out of their way. The keys stay.
       const std::uint32_t stays_s = plan.steps_pace_s != 0 ? plan.steps_pace_s : kListStaysS;
       if (plan.steps != nullptr && panel.is_open() && panel_placed && rows.back().state == TaskState::Now &&
@@ -860,6 +875,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       window_seen = true;
       window_last = now;
       say("window after_ms=%llu", static_cast<unsigned long long>(now - t0));
+      if (plan.on_window) plan.on_window();
       take_modules(false);
     } else if (window_seen && main_window(pid) != nullptr) {
       window_last = now;
@@ -1027,6 +1043,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   r.record.session_ms = r.ms;
   r.record.modules_age_ms = modules_at == 0 ? r.ms : end - modules_at;
   // The game's window gone for two polls or more before the end: the player had quit and the game was closing (O115).
+  r.window_seen = window_seen;
   r.record.after_window = window_seen && end > window_last && end - window_last >= 400;
   if (!appid_done) say("appid removal=%s at=end", to_string(remove_if_ours(*plan.appid, plan.appid_value)));
   if (plan.remove_appid && *plan.remove_appid == RemoveAfter::Exit && plan.appid) {

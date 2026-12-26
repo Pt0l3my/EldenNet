@@ -31,7 +31,8 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
     case ErrorCode::E07:
       return "Your save could not be backed up (" + str + "). Continue without a backup?";
     case ErrorCode::E08:
-      return "eldennet.dll was not found next to the launcher (or at the --dll path).";
+      return "eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). " +
+             std::string(kPutBack);
     case ErrorCode::E09:
       return "The game could not be started: " + str + " (code " + num + ").";
     case ErrorCode::E10:
@@ -42,20 +43,60 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
       return "EldenNet does not run under Proton yet.";
     case ErrorCode::E12:
       return "GraceUI, which shows EldenNet in the game, is missing or damaged: " + str +
-             ". The game starts, and EldenNet runs with nothing shown in the game. Copy the GraceUI folder from "
-             "EldenNet's download into the game's folder again (see the install guide).";
+             (code == kDeleteThatFile ? ". Delete that file. The game starts all the same."
+                                      : ". The game starts, and EldenNet runs with nothing shown in the game. " +
+                                            std::string(kPutBack));
     case ErrorCode::E13:
       return "The GraceUI in the game's folder is not the one this test package carries: " + str +
              ". This run would test the wrong GraceUI. Close this, copy the GraceUI folder from this package into the "
              "game's folder (the folder that holds eldenring.exe), replacing the one there, and start this run again.";
     case ErrorCode::E14:
       return "EldenNet's own files are incomplete: " + str +
-             ". Replace EldenNet's folder with a fresh copy of the download. Launch anyway? EldenNet will stay inactive.";
+             ". " + std::string(kPutBack) + " Launch anyway? EldenNet will stay inactive.";
+    case ErrorCode::E15:
+      return str;  // place.hpp's sentences
+    case ErrorCode::E16:
+      return code == kTickToRemove
+                 ? "\"Run this program as an administrator\" is ticked for this copy of the game, and Windows would not "
+                   "start it without. Neither the game nor EldenNet needs it. EldenNet can turn it off for this copy; "
+                   "nothing else about it changes."
+                 : "Windows starts this copy of the game only as administrator, so EldenNet has to be started that way "
+                   "too. Windows will ask you to allow it.";
+    case ErrorCode::E17:
+      return str;  // join_problem's sentence
   }
   return {};
 }
 
-std::string error_action(ErrorCode e) {
+ErrorCode start_failure(std::uint32_t windows_error) noexcept {
+  return windows_error == 740 ? ErrorCode::E16 : ErrorCode::E09;
+}
+
+std::string join_problem(JoinEnd end, std::string_view file, std::uint32_t code) {
+  const std::string name = "\"" + std::string(file) + "\"";
+  switch (end) {
+    case JoinEnd::Game:
+    case JoinEnd::Stopped:  // the player's own wish
+      break;
+    case JoinEnd::OtherCopy:
+      return name + " started another copy of the game than the one you chose. That copy plays on without EldenNet.";
+    case JoinEnd::AntiCheat:
+      return name + " starts the game with Easy Anti-Cheat, and EldenNet stays out of such a start. Choose a start file "
+                    "that leaves it off, as those of mod loaders do.";
+    case JoinEnd::NoGame:
+      return name + " was started, and no game came up. Start it once without EldenNet to see whether it works.";
+    case JoinEnd::NotStarted:
+      return name + " could not be started (code " + std::to_string(code) + ").";
+    case JoinEnd::NotReady:
+      return "The game that " + name + " started ended before it had loaded.";
+    case JoinEnd::Closed:
+      return "The game that " + name + " started runs as administrator, so EldenNet can't join it. Turn off \"Run this "
+             "program as an administrator\" for the game and for " + name + ".";
+  }
+  return {};
+}
+
+std::string error_action(ErrorCode e, std::uint32_t code) {
   switch (e) {
     case ErrorCode::E01:
       return "Open eldenring.exe…";
@@ -68,6 +109,8 @@ std::string error_action(ErrorCode e) {
       return "Start without EldenNet";
     case ErrorCode::E13:
       return "Start anyway";
+    case ErrorCode::E16:
+      return code == kTickToRemove ? "Turn it off and start" : "Start as administrator";
     default:
       return {};
   }

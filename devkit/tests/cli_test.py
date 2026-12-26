@@ -64,12 +64,12 @@ def index(rng, count):
 
 def archive(rng, files, key):
     """The closed index and the .bdt of {path: bytes}, the digest over what is stored."""
-    data, entries = b"", []
+    data, entries = bytearray(), []
     for path, content in files.items():
         stored = content.ljust((len(content) + 15) // 16 * 16, b"\0")
         entries.append((path_hash(path), len(stored), len(content), len(data), hashlib.sha256(stored).digest()))
         data += stored
-    return close(index_of(rng, entries), *key), data
+    return close(index_of(rng, entries), *key), bytes(data)
 
 
 def index_of(rng, files):
@@ -93,7 +93,9 @@ def index_of(rng, files):
 
 def dcx(content):
     """A packed file, its packing the tests' stand-in for Kraken: a count, then the byte that stands there so often."""
-    packed = b"".join(bytes([1, b]) for b in content)
+    head = content.rstrip(b"\0") if len(content) > 1 << 20 else content  # a large file is nearly all nothing
+    times, rest = divmod(len(content) - len(head), 255)
+    packed = b"".join(bytes([1, b]) for b in head) + b"\xff\0" * times + bytes([rest, 0]) * bool(rest)
     return (b"DCX\0" + struct.pack(">IIIII", 0x11000, 0x18, 0x24, 0x44, 0x4C) + b"DCS\0" +
             struct.pack(">II", len(content), len(packed)) + b"DCP\0KRAK" + struct.pack(">I", 0x20) + bytes(0x14) +
             b"DCA\0" + struct.pack(">I", 8) + packed)
@@ -125,17 +127,19 @@ def log_of(report):
     return open(at, encoding="utf-8").read() if os.path.exists(at) else ""
 
 
-def text_table(texts):
-    """A text table: one run of numbers from 100 on, each with its text."""
+def text_table(texts, first=100):
+    """A text table: one run of numbers from the first on, each with its text, or None for a number that has none."""
     head = 0x28 + 16
     out, at = b"", head + 8 * len(texts)
     places = b""
     for t in texts:
-        places += struct.pack("<Q", at + len(out))
+        places += struct.pack("<Q", 0 if t is None else at + len(out))
+        if t is None:
+            continue
         out += t.encode("utf-16-le") + b"\0\0"
     size = head + len(places) + len(out)
     return (struct.pack("<BBBBIBBHIII", 0, 0, 2, 0, size, 1, 0xFF, 0, 1, len(texts), 0xFF) + struct.pack("<QQ", head, 0)
-            + struct.pack("<IiiI", 0, 100, 99 + len(texts), 0) + places + out)
+            + struct.pack("<IiiI", 0, first, first - 1 + len(texts), 0) + places + out)
 
 
 def binder(files):

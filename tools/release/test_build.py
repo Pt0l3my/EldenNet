@@ -34,6 +34,19 @@ def cache(tree, **values):
           "".join("%s:STRING=%s\n" % kv for kv in {**base, **values}.items()))
 
 
+def program(flags):
+    """The least of a Windows program that names its rule for libraries (/DEPENDENTLOADFLAG): one section, a load
+    configuration in it."""
+    head = bytearray(0x400)
+    head[0:2], head[60:64], head[64:68] = b"MZ", (64).to_bytes(4, "little"), b"PE\0\0"
+    head[64 + 6:64 + 8], head[64 + 20:64 + 22] = (1).to_bytes(2, "little"), (240).to_bytes(2, "little")
+    head[64 + 24 + 192:64 + 24 + 196] = (0x1000).to_bytes(4, "little")
+    for k, value in ((8, 0x100), (12, 0x1000), (16, 0x100), (20, 0x300)):
+        head[64 + 24 + 240 + k:64 + 24 + 240 + k + 4] = value.to_bytes(4, "little")
+    head[0x300 + 0x4E:0x300 + 0x50] = flags.to_bytes(2, "little")
+    return bytes(head)
+
+
 class Package(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -67,18 +80,20 @@ class Package(unittest.TestCase):
               % (self.asked, code, text))
         os.chmod(self.eng, os.stat(self.eng).st_mode | stat.S_IXUSR)
 
-    def eldennet(self, kind, label, dll=b"", **options):
+    def eldennet(self, kind, label, dll=b"", flags=0x800, **options):
         cache(self.tree, EN_VERSION_LABEL=label, EN_PROBE="ON" if kind == "play" else "OFF", **options)
         with open(os.path.join(build.REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             manifest = f.read()
         for name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
-            write(os.path.join(self.tree, "src", "en-launcher", name), b"MZ" + label.encode() + manifest)
-        write(os.path.join(self.tree, "devkit", "eldennet-devkit.exe"), b"MZ" + label.encode())
+            write(os.path.join(self.tree, "src", "en-launcher", name), program(flags) + label.encode() + manifest)
+        write(os.path.join(self.tree, "devkit", "eldennet-devkit.exe"), program(0x800) + label.encode())
         body = b"MZ" + label.encode() + b" cloud-budget " + dll
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), body)
         write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), body + build.SPECIAL_BUILD)
         for lib in ("nlohmann/LICENSE.MIT", "tomlplusplus/LICENSE", "imgui-1.93.0/LICENSE.txt"):
             write(os.path.join(self.tree, "_deps", *lib.split("/")), "A licence.\n")
+        for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):
+            write(os.path.join(self.tree, "_deps", lib, "COPYING"), "The licence of %s.\n" % lib)
 
     def graceui(self, version=VERSION, dll=b"MZ grace", listed=None, more=None, **options):
         cache(self.grace, **options)
@@ -115,28 +130,33 @@ class Package(unittest.TestCase):
             self.assertRegex(f.read(), r"^lint --gal \S+ --for talk --release\n"
                                        r"lint --knowledge \S+eldenring --states \S+flagstates --release\n$")
         with zipfile.ZipFile(self.out) as z:
-            files = {n[len("EldenNet/"):]: z.read(n) for n in z.namelist()}
-        self.assertTrue({"eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe", "eldennet.dll",
-                         "gal/builds.toml", "GraceUI/graceui.dll", "GraceUI/graceui.toml", "README.txt", "LICENSE.txt", "THIRD_PARTY.md",
-                         "THIRD-PARTY-NOTICES.txt", "SHA256SUMS"} <= set(files))
+            files = {n: z.read(n) for n in z.namelist()}
+        # Unpacked into the game's folder, it adds one program and two folders (O269), and no file of the player's own.
+        self.assertEqual({n.split("/")[0] for n in files}, {"EldenNet.exe", "EldenNet", "GraceUI"})
+        self.assertEqual([n for n in files if n.split("/")[1:2] == ["user"]], [])
+        self.assertTrue({"EldenNet.exe", "GraceUI/graceui.dll", "GraceUI/graceui.toml"} | {"EldenNet/" + n for n in (
+            "eldennet-dashboard.exe", "eldennet-devkit.exe", "eldennet.dll", "gal/builds.toml", "README.txt", "LICENSE.txt",
+            "THIRD_PARTY.md", "THIRD-PARTY-NOTICES.txt", "SHA256SUMS")} <= set(files))
         # Every file but the sums themselves is in them, at its own hash.
-        sums = dict(reversed(line.split("  ", 1)) for line in files["SHA256SUMS"].decode().splitlines())
-        self.assertEqual(set(sums), set(files) - {"SHA256SUMS"})
+        sums = dict(reversed(line.split("  ", 1)) for line in files["EldenNet/SHA256SUMS"].decode().splitlines())
+        self.assertEqual(set(sums), set(files) - {"EldenNet/SHA256SUMS"})
         for name, digest in sums.items():
             self.assertEqual(hashlib.sha256(files[name]).hexdigest(), digest, name)
-        text = files["README.txt"].decode()
+        for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):  # the voices' decoder in eldennet-devkit.exe
+            self.assertIn("The licence of %s.\r\n" % lib, files["EldenNet/THIRD-PARTY-NOTICES.txt"].decode())
+        text = files["EldenNet/README.txt"].decode()
         self.assertTrue(text.startswith("EldenNet 0.1.0\r\n==============\r\n"))
         self.assertNotIn("TEST BUILD", text)
         self.assertNotIn("steps.toml", text)
-        self.assertNotIn("steps.toml", files)
-        self.assertIn("GraceUI %s" % VERSION, text)
+        self.assertNotIn("EldenNet/steps.toml", files)
+        self.assertIn("GraceUI %s" % VERSION, " ".join(text.split()))
         self.assertEqual([line for line in text.split("\r\n") if len(line) > 80], [])
         # What the in-game page Installing says the download holds, it holds.
         with open(os.path.join(build.REPO, "src", "en-overlay", "docs", "installing.md"), encoding="utf-8") as f:
             page = f.read().split("## What is in the download", 1)[1].split("\n## ", 1)[0]
         named = re.findall(r"^- (?:The )?`([^`]+)`", page, re.M)
-        self.assertEqual(named, ["eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe",
-                                 "eldennet.dll", "gal", "GraceUI"])
+        self.assertEqual(named, ["EldenNet.exe", "EldenNet", "GraceUI", "EldenNet/eldennet.dll",
+                                 "EldenNet/eldennet-dashboard.exe", "EldenNet/eldennet-devkit.exe", "EldenNet/gal"])
         for name in named:
             self.assertTrue(any(f == name or f.startswith(name + "/") for f in files), name)
         with open(self.out, "rb") as f:
@@ -158,6 +178,13 @@ class Package(unittest.TestCase):
             self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/README.txt"))
             self.assertIn(b"Ring the bell", z.read("EldenNet/steps.toml"))
             self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/eldennet.dll"))
+
+    def test_a_package_that_only_logs_the_games_talk_says_so(self):
+        for talk, said in (("off", False), ("dry", True)):
+            self.eldennet("play", "0.1.0-prealpha.3", EN_GAME_TALK=talk)
+            self.assertEqual(self.run_build("play")[0], 0)
+            with zipfile.ZipFile(self.out) as z:
+                self.assertEqual(b"ONE THING RUNS OUT OF SIGHT" in z.read("EldenNet/README.txt"), said)
 
     def test_what_to_test_is_of_this_build_and_short(self):
         self.eldennet("play", "0.1.0-prealpha.4")
@@ -195,6 +222,8 @@ class Package(unittest.TestCase):
         for label in ("0.1.0-prealpha.1", "0.1.0-lodestar.52", "0.1"):
             self.eldennet("player", label)
             self.refused("EN_VERSION_LABEL")
+        self.eldennet("player", "0.1.0", EN_GAME_TALK="dry")
+        self.refused("EN_GAME_TALK must be off")
         self.eldennet("player", "0.1.0", CMAKE_BUILD_TYPE="Debug")
         self.refused("Release one")
         self.eldennet("player", "0.1.0", CMAKE_TOOLCHAIN_FILE="cmake/mingw.cmake")
@@ -205,11 +234,17 @@ class Package(unittest.TestCase):
         self.commit = "abc1234+changes"
         self.refused("clean checkout")
 
+    def test_a_program_that_takes_libraries_from_its_folder(self):
+        self.eldennet("player", "0.1.0", flags=0)
+        self.refused("eldennet-launcher.exe would take Windows' libraries from the folder it lies in")
+
     def test_the_wrong_dll(self):
         self.eldennet("player", "0.1.0", dll=build.SPECIAL_BUILD)
         self.refused("the probe build")
         self.eldennet("player", "0.1.0", dll=b"MH_CreateHook")
         self.refused("GraceUI's alone")
+        self.eldennet("play", "0.1.0-prealpha.3", dll=build.SPECIAL_BUILD + b" eldennet-trial.dll")
+        self.refused("knows the trial that writes to the game", "play")
         self.eldennet("player", "0.1.0")
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), b"MZ 0.1.0")
         self.refused("no presets")

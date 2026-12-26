@@ -2,6 +2,8 @@
 // environment (spikes.hpp).
 #include "en/launcher/spikes.hpp"
 
+#include <algorithm>
+
 #include "en/launcher/s0.hpp"
 
 namespace en::launcher {
@@ -50,11 +52,67 @@ std::string next_spike_folder(proto::watch::Spike spike, std::span<const std::st
   return word + "-" + std::to_string(highest < 999'999'999u ? highest + 1 : highest);
 }
 
+namespace {
+
+constexpr std::wstring_view kInvoker = L"RunAsInvoker";
+
+bool same_word(std::wstring_view a, std::wstring_view b) noexcept {
+  return a.size() == b.size() &&
+         std::equal(a.begin(), a.end(), b.begin(), [](wchar_t x, wchar_t y) { return lower(x) == lower(y); });
+}
+
+bool admin_word(std::wstring_view word) noexcept {
+  return same_word(word, L"RunAsAdmin") || same_word(word, L"RunAsHighest");
+}
+
+// Layers are words apart by spaces.
+std::vector<std::wstring_view> words(std::wstring_view line) {
+  std::vector<std::wstring_view> out;
+  for (std::size_t at = 0; at < line.size();) {
+    const std::size_t end = std::min(line.find(L' ', at), line.size());
+    if (end > at) out.push_back(line.substr(at, end - at));
+    at = end + 1;
+  }
+  return out;
+}
+
+}  // namespace
+
+std::wstring compat_as_invoker(std::wstring_view before) {
+  std::wstring out;
+  for (const std::wstring_view word : words(before)) {
+    if (!admin_word(word) && !same_word(word, kInvoker)) out.append(word).push_back(L' ');
+  }
+  return out.append(kInvoker);
+}
+
+bool asks_for_admin(std::wstring_view layers) {
+  const auto all = words(layers);
+  return std::any_of(all.begin(), all.end(), admin_word);
+}
+
+std::wstring layers_without_admin(std::wstring_view layers) {
+  std::wstring out;
+  bool left = false;
+  for (const std::wstring_view word : words(layers)) {
+    if (admin_word(word)) continue;
+    left = left || (word != L"~" && word != L"$");  // Windows' own marks in front, no tick of anybody's
+    if (!out.empty()) out.push_back(L' ');
+    out.append(word);
+  }
+  return left ? out : std::wstring{};
+}
+
 std::vector<std::wstring> game_environment(std::span<const std::wstring> entries, const GameEnvironment& edit) {
   std::vector<std::wstring> out;
-  out.reserve(entries.size() + 3);
+  out.reserve(entries.size() + 4);
+  std::wstring compat;
   for (const std::wstring& entry : entries) {
     if (named(entry, kSpikeDirVariable)) continue;
+    if (edit.as_invoker && named(entry, kCompatVariable)) {
+      compat = entry.substr(entry.find(L'=') + 1);
+      continue;
+    }
     if (edit.appid && (named(entry, L"SteamAppId") || named(entry, L"SteamGameId"))) continue;
     out.push_back(entry);
   }
@@ -63,6 +121,7 @@ std::vector<std::wstring> game_environment(std::span<const std::wstring> entries
     out.push_back(L"SteamAppId=" + id);
     out.push_back(L"SteamGameId=" + id);
   }
+  if (edit.as_invoker) out.push_back(std::wstring(kCompatVariable) + L"=" + compat_as_invoker(compat));
   if (edit.spike_dir) out.push_back(std::wstring(kSpikeDirVariable) + L"=" + *edit.spike_dir);
   return out;
 }

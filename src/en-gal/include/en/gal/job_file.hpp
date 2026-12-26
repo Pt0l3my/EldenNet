@@ -137,6 +137,9 @@ struct JobFile {
   // [seek] bodies: the characters that a great foe's bar, the talk or the set of the summoned names, and whoever is called
   // to a fight, asked for by their handles through the build's [chr_sets], near or not. It needs fields.
   bool bodies = false;
+  // [seek] points: the points that move with the player's body and with those nearest, and the ways to them
+  // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
+  bool points = false;
   std::vector<Watch> watches;
   std::vector<Step> steps;
   std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty

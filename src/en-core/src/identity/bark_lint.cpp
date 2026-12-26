@@ -109,14 +109,21 @@ std::string normalised_line(std::string_view text) {
 }
 
 std::size_t bark_sentences(std::string_view line) {
-  std::size_t sentences = 1;
+  std::size_t sentences = 1, last = 0;  // where the last one begins
+  bool cry = false;
+  const auto cried = [](std::string_view s) {
+    return s.size() > 1 && s.back() == '!' && s.find(' ') == std::string_view::npos;
+  };
   for (std::size_t i = 0; i + 2 < line.size(); ++i) {
     const char c = line[i];
     const bool end =
         c == '.' || c == '!' || c == '?' || (c == '\xA6' && i >= 2 && line.substr(i - 2, 3) == "\xE2\x80\xA6");
-    if (end && line[i + 1] == ' ' && line[i + 2] >= 'A' && line[i + 2] <= 'Z') ++sentences;
+    if (!end || line[i + 1] != ' ' || line[i + 2] < 'A' || line[i + 2] > 'Z') continue;
+    if (sentences == 1) cry = cried(line.substr(0, i + 1));
+    ++sentences;
+    last = i + 2;
   }
-  return sentences;
+  return sentences > 1 && (cry || cried(line.substr(last))) ? sentences - 1 : sentences;
 }
 
 std::size_t bark_words(std::string_view line) {

@@ -141,7 +141,8 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   // Verified are the aliases whose ids were seen in play to come at their moment, and no other (Lore's B72). Since O209
   // the game reads every alias with an id from research all the same, and one with no id never (MEM §6.2), save a step
   // made of others, all of them read.
-  const std::vector<std::string> seen = {"iji.told_of_death", "melina.accord", "ranni.bell_given", "ranni.order_told"};
+  const std::vector<std::string> seen = {"iji.told_of_death", "melina.accord", "ranni.bell_given", "ranni.order_told",
+                                         "turn.margit"};
   std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
     const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
@@ -943,6 +944,40 @@ TEST_CASE("through the core: a step once seen set is kept with the journey, thou
   std::vector<std::string> kept = {"f" + std::to_string(cat.flags[met].id), "f" + std::to_string(cat.flags[sworn].id)};
   std::sort(kept.begin(), kept.end());
   CHECK(s.core.store().reached() == kept);
+}
+
+TEST_CASE("through the core: a great fight's turn is told once as it rises, not when it is found set, and moves nobody") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(builtin_content(), Realm::Game).empty());
+  const Catalogue& cat = s.core.knowledge().catalogue();
+  const std::size_t gate = *cat.find("turn.margit"), hall = *cat.find("turn.godrick");
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  s.flags = {{"turn.godrick", true}};
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  CHECK(s.steps.empty());
+  const auto stages = [&] {
+    std::vector<std::size_t> out;
+    for (const auto& p : s.core.known_view().personas) out.push_back(p.stage);
+    return out;
+  };
+  const auto before = stages();
+  s.flags["turn.margit"] = true;
+  s.world(4);
+  REQUIRE(s.steps.size() == 1);
+  CHECK(s.steps[0].what == StepSeen::What::Rose);
+  CHECK(s.steps[0].number == cat.flags[gate].id);
+  CHECK(s.steps[0].also == std::vector<std::uint32_t>{cat.flags[hall].id});
+  CHECK(s.core.flags().flag(gate) == Tri::T);
+  CHECK(stages() == before);
+  s.flags = {};  // the next try
+  s.world(4);
+  CHECK(s.core.flags().flag(gate) == Tri::F);
+  CHECK(s.core.flags().past(gate) == Tri::T);
+  s.flags["turn.margit"] = true;
+  s.world(4);
+  CHECK(s.steps.size() == 1);
 }
 
 TEST_CASE("through the core: a step's number is told as it rises, and borne out or not by the body it puts there") {

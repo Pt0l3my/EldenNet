@@ -166,6 +166,8 @@ text    gold.hi        68, 573   76x25   glyphs 9 "Awareness"
 text    ink.mute       68, 613   76x25   glyphs 9 "Reactions"
 text    ink.mute       68, 653   51x25   glyphs 6 "Pacing"
 text    ink.mute       68, 693   34x25   glyphs 4 "Acts"
+stroke  edge          112, 694   39x23   r3 w1
+text    ink.mute      118, 695   29x20   glyphs 3 "WIP"
 line    rule           30, 725  240x1   
 segment ink.faint      33, 750    4x0    w2 v
 segment ink.faint      37, 744    3x6    r1 w2 ^
@@ -249,6 +251,7 @@ text    ink.hi        365, 272  206x28   clip1 glyphs 18 "They know how they are
 text    ink.mute      365, 306 1148x25   clip1 glyphs 110 "A character you talk with knows when they are wounded or in a fight, and may speak of it. Takes effect from the next reply. Default: On."
 fill    gold         1805, 272   50x28   r14 clip1
 circle  on.gold      1831, 276   20x20   clip1
+text    ink.hi       1773, 274   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 376 1540x130  r5 clip1
 stroke  rule          340, 376 1540x130  r5 w1 clip1
 text    gold          365, 396  115x20   clip1 glyphs 11 "Their memory"
@@ -258,6 +261,7 @@ line    rule          365, 431 1490x1    clip1
 text    ink.hi        365, 447  159x28   clip1 glyphs 15 "They remember you"
 fill    gold         1805, 447   50x28   r14 clip1
 circle  on.gold      1831, 451   20x20   clip1
+text    ink.hi       1773, 449   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 526 1540x370  r5 clip1
 stroke  rule          340, 526 1540x370  r5 w1 clip1
 text    gold          365, 546   77x20   clip1 glyphs 8 "Statuses"
@@ -268,30 +272,35 @@ text    ink.hi        365, 597  197x28   clip1 glyphs 18 "They know of statuses"
 text    ink.faint     577, 600  177x25   clip1 glyphs 17 "Waits on a game check"
 fill    gold         1805, 597   50x28   r14 clip1
 circle  on.gold      1831, 601   20x20   clip1
+text    ink.hi       1773, 599   17x25   clip1 glyphs 2 "On"
 line    rule          365, 641 1490x1    clip1
 text    ink.hi        365, 657  150x28   clip1 glyphs 14 "Suffers a status"
 text    ink.faint     530, 660  177x25   clip1 glyphs 17 "Waits on a game check"
 text    gold         1323, 659  152x25   clip1 glyphs 16 "Lives in Reactions"
 fill    gold         1805, 657   50x28   r14 clip1
 circle  on.gold      1831, 661   20x20   clip1
+text    ink.hi       1773, 659   17x25   clip1 glyphs 2 "On"
 line    rule          365, 701 1490x1    clip1
 text    ink.hi        365, 717  253x28   clip1 glyphs 22 "Asks for help with a status"
 text    ink.faint     633, 720  177x25   clip1 glyphs 17 "Waits on a game check"
 text    gold         1323, 719  152x25   clip1 glyphs 16 "Lives in Reactions"
 fill    gold         1805, 717   50x28   r14 clip1
 circle  on.gold      1831, 721   20x20   clip1
+text    ink.hi       1773, 719   17x25   clip1 glyphs 2 "On"
 line    rule          365, 761 1490x1    clip1
 text    ink.hi        365, 777  159x28   clip1 glyphs 14 "Warns of a status"
 text    ink.faint     539, 780  177x25   clip1 glyphs 17 "Waits on a game check"
 text    gold         1323, 779  152x25   clip1 glyphs 16 "Lives in Reactions"
 fill    gold         1805, 777   50x28   r14 clip1
 circle  on.gold      1831, 781   20x20   clip1
+text    ink.hi       1773, 779   17x25   clip1 glyphs 2 "On"
 line    rule          365, 821 1490x1    clip1
 text    ink.hi        365, 837  234x28   clip1 glyphs 21 "Remarks on a foe's status"
 text    ink.faint     614, 840  177x25   clip1 glyphs 17 "Waits on a game check"
 text    gold         1323, 839  152x25   clip1 glyphs 16 "Lives in Reactions"
 fill    gold         1805, 837   50x28   r14 clip1
 circle  on.gold      1831, 841   20x20   clip1
+text    ink.hi       1773, 839   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 916 1540x188  r5 clip1
 stroke  rule          340, 916 1540x188  r5 w1 clip1
 text    gold          365, 936   67x20   clip1 glyphs 7 "Related"
@@ -338,4 +347,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 338 items, 11640 vertices, 37440 indices, 4 commands; check_draw_list: passes
+# 347 items, 11756 vertices, 37758 indices, 4 commands; check_draw_list: passes

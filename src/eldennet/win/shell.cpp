@@ -6,6 +6,9 @@
 #include <deque>
 
 #include "dll.hpp"
+
+#include <psapi.h>
+
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/record.hpp"
 
@@ -43,6 +46,15 @@ class Io final : public en::gal::TaskIo {
     render.publish(feed);
     s_.heads.publish(feed);
     renders.fetch_add(1, std::memory_order_relaxed);
+  }
+
+  // The game's own talk (O267): what T6 asks, and what the game says to it.
+  bool pop_talk(en::proto::TalkAsk& out) noexcept override { return s_.talk_asks.try_pop(out); }
+  bool push_talk(const en::proto::TalkTold& told) noexcept override {
+    en::proto::TalkTold copy = told;
+    if (!s_.talk_tolds.try_push(copy)) return false;  // told again at the next reading
+    SetEvent(s_.wake);
+    return true;
   }
 
   en::shell::SnapSlot snaps;
@@ -240,9 +252,16 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
   return true;
 }
 
+// What the whole process holds, in MB; 0 where Windows doesn't say.
+std::uint64_t process_mb() noexcept {
+  PROCESS_MEMORY_COUNTERS memory{};
+  return K32GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof memory) ? memory.PagefileUsage >> 20 : 0;
+}
+
 // At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
 // figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
-// A real game's are known only from a player's log.
+// With them the memory of the whole process, the game's own and every mod's: hours of play show there whether it only
+// rises. A real game's are known only from a player's log.
 void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
   const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
   const en::proto::PerfView p = perf_view(s, core);
@@ -251,7 +270,7 @@ void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
           .num("reading_p99_us", p.reading.p99_us).num("core_steps", p.core.steps).num("core_mean_us", mean(p.core))
           .num("core_p99_us", p.core.p99_us).num("core_max_us", p.core.max_us).num("frames", p.frame.steps)
           .num("frame_mean_us", mean(p.frame)).num("frame_p99_us", p.frame.p99_us)
-          .num("frame_max_us", p.frame.max_us));
+          .num("frame_max_us", p.frame.max_us).num("process_mb", process_mb()));
   const en::proto::TraceSummary& t = ai_traces(s).summary;
   if (t.calls == 0) return;
   Line answers("answers");
@@ -585,6 +604,10 @@ DWORD core_loop(void* param) noexcept {
       llm_in.clear();
       ai_pump(s, may_call(s, *core), llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
+      // The game's own lines for the talk at hand (O267), once they are read.
+      if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*lines)}, now);
+      }
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);
@@ -718,6 +741,7 @@ DWORD core_loop(void* param) noexcept {
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }
+      recordings_tick(s, *core, now);  // for the voices and their page (recordings.cpp)
       overlay_served(s, now);  // the browser's view: its port and its tabs, once a second
       // The program ends the dashboard (offgame.hpp): GraceUI's server first, so that no command comes after it and its
       // port is free for the game's; the file read is closed, and once the store has nothing left and T11 has written

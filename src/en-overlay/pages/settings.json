@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "130aa4e32f3c4602"
+    "hash": "99cc549d462544e4"
   },
   "settings": [
     {
@@ -116,6 +116,25 @@
       "sensitive": true
     },
     {
+      "key": "features.game_talks",
+      "type": "bool",
+      "default": false,
+      "label": "EldenNet speaks the game's talks",
+      "help": "When you talk to someone with the game's own key, they say their lines in their own words, with EldenNet's subtitles and voice. The game's choices stay. The words of those lines go to the AI model you use for dialogue. Takes effect at once.",
+      "synonyms": [
+        "original lines",
+        "own words",
+        "takeover",
+        "dialogue",
+        "subtitles",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "features.labels",
       "type": "bool",
       "default": true,
@@ -209,9 +228,9 @@
     {
       "key": "voice.on",
       "type": "bool",
-      "default": false,
+      "default": true,
       "label": "Spoken voices",
-      "help": "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer.",
+      "help": "Characters with a voice say their answers aloud, from where they stand, once you give a speech server below. Their words show as before, and stay until they are said. Takes effect from the next answer.",
       "synonyms": [
         "voice",
         "voices",
@@ -275,6 +294,28 @@
       "locked": false,
       "sensitive": true,
       "example": "127.0.0.1:7860"
+    },
+    {
+      "key": "voice.own",
+      "type": "bool",
+      "default": true,
+      "label": "Voices from your game",
+      "help": "Each character speaks with the voice your game gave them: EldenNet takes one of their recordings out of your game's files for your speech server to speak from. It is kept in EldenNet's folder on this PC, and turning this off deletes it. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "voices",
+        "sample",
+        "samples",
+        "own",
+        "original",
+        "actor",
+        "recording",
+        "clone"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "voice.everyone",

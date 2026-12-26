@@ -15,10 +15,11 @@ std::string seconds(std::uint32_t ms) {
   return text;
 }
 
-std::string state_words(const VoiceFacts& f) {
+std::string state_words(const VoiceFacts& f, bool waits) {
   if (!f.on) return "Voices are off: characters are read, not heard.";
   if (f.address == VoiceFacts::Address::None) return "Voices wait for the address of your speech server.";
   if (f.address == VoiceFacts::Address::Elsewhere) return voice_trouble_words(VoiceTrouble::Address);
+  if (f.own == 0 && !f.everyone && waits) return "Nobody has a voice yet.";
   if (f.own == 0 && !f.everyone) {
     return "Nobody has a voice yet: put a recording into the folder, or name one of your server's voices under "
            "Advanced.";
@@ -57,6 +58,7 @@ std::string tried_words(const VoiceFacts& f) {
   if (f.try_trouble != VoiceTrouble::None) return voice_trouble_words(f.try_trouble);
   std::string s = "Made in " + seconds(f.try_took_ms) + ", " + seconds(f.try_length_ms) + " long";
   s += f.no_device ? ", but Windows has no sound device to play it on." : ": you should hear it now.";
+  if (!f.on) s += " In play nobody speaks, though: Spoken voices is off.";
   return s;
 }
 
@@ -121,7 +123,11 @@ std::string voice_trouble_words(VoiceTrouble trouble) {
   return {};
 }
 
-json voice_body(const VoiceFacts& f) {
+std::string voice_tried(const VoiceFacts& f, std::string_view person) {
+  return f.tried_as == person ? tried_words(f) : std::string();
+}
+
+json voice_body(const VoiceFacts& f, std::string_view game, bool waits) {
   json rows = json::array();
   for (const VoiceFile& v : f.files) {
     rows.push_back(json{{"file", v.name + ".wav"},
@@ -133,13 +139,14 @@ json voice_body(const VoiceFacts& f) {
                                json{{"id", "state"}, {"label", "State"}}})},
       {"rows", std::move(rows)}};
   json tried = json::object();
-  if (std::string s = tried_words(f); !s.empty()) tried["sentence"] = std::move(s);
+  if (std::string s = voice_tried(f, {}); !s.empty()) tried["sentence"] = std::move(s);
   json names = json::object();
   if (f.names != 0) {
     names["sentence"] = std::to_string(f.names) + (f.names == 1 ? " name is" : " names are") +
                         " said as names.txt has " + (f.names == 1 ? "it." : "them.");
   }
-  return json{{"sentence", state_words(f)},
+  return json{{"sentence", state_words(f, waits)},
+              {"game", game.empty() ? json::object() : json{{"sentence", game}}},
               {"tried", std::move(tried)},
               {"names", std::move(names)},
               {"files", std::move(files)}};

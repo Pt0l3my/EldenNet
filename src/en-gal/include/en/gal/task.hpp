@@ -22,6 +22,7 @@
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/render.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/proto/talk_read.hpp"
 
 namespace en::gal {
 
@@ -38,6 +39,10 @@ class TaskIo {
   // is full, and the task holds it back for the next tick: it never frees one on the game thread.
   virtual bool retire(std::shared_ptr<const std::vector<std::uint32_t>>& list) noexcept = 0;
   virtual void push_render(const proto::RenderFeed& feed) noexcept = 0;  // C3
+  // The talk's asks and what they were told (en/proto/talk_read.hpp; O267): a channel of their own, for the words are
+  // the game's, and commands and snapshots are recorded. False: there is none, or no room, and it is told later.
+  virtual bool pop_talk(proto::TalkAsk&) noexcept { return false; }
+  virtual bool push_talk(const proto::TalkTold&) noexcept { return true; }
 };
 
 struct TaskOptions {
@@ -104,6 +109,7 @@ struct TaskStatus {
   std::atomic<std::uint64_t> unconfirmed_faults{0};
   std::atomic<std::uint64_t> flags_short{0};  // flag frames given up for want of budget, their readings standing
   std::atomic<std::uint64_t> odd_slots{0};    // ErBackend::odd_slots
+  std::atomic<std::uint64_t> talk_asks{0};    // the talk's, taken up
   Histogram task_us;   // every invocation, µs
   Histogram build_us;  // every snapshot build, µs
 };
@@ -125,6 +131,7 @@ class GalTask final : public TaskBody {
   void go_inert(InertWhy why) noexcept;
   void tick_running(const proto::GameThread& gt, const FrameCtx& frame);
   void build(const proto::GameThread& gt, const FrameCtx& frame);
+  void talk() noexcept;
   void flush(const proto::GameThread& gt);
 
   SysLayer& sys_;
@@ -137,6 +144,8 @@ class GalTask final : public TaskBody {
   std::uint64_t acc_us_ = 0;
   std::uint64_t seq_ = 0;
   bool gap_ = false;
+  proto::TalkAsk talk_ask_;    // the one taken up last
+  std::size_t talk_told_ = 0;  // of the last reading's answers, those the channel has taken
   std::uint32_t later_ = 0;  // the steps running at which a torn reading was put off to the next
   std::uint32_t slow_in_row_ = 0;
   bool throttled_ = false;

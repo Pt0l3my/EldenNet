@@ -43,7 +43,7 @@ Bytes model(const ModelSpec& s) {
   std::uint32_t sets = 0, buffers = 0;
   for (const Mesh& m : s.meshes) {
     sets += static_cast<std::uint32_t>(m.sets.size());
-    buffers += m.other_first ? 2 : 1;
+    buffers += (m.other_first ? 2 : 1) + (m.spots_apart ? 1 : 0);
   }
   // The data first, as the tables point into it.
   Out data;
@@ -53,7 +53,11 @@ Bytes model(const ModelSpec& s) {
   };
   std::vector<Buffer> buffer;
   std::vector<std::size_t> numbers_at;
-  std::vector<std::array<std::uint32_t, 3>> layout;  // type, place, whether it holds the position
+  // The position's or the normal's type and place, and which of the two it is; then the spots' type and place, or none.
+  struct Members {
+    std::uint32_t type, place, holds, spot_type = 0, spot_place = 0;
+  };
+  std::vector<Members> layout;
   for (const Mesh& m : s.meshes) {
     const auto count = static_cast<std::uint32_t>(m.corners.size());
     if (m.other_first) {
@@ -61,14 +65,31 @@ Bytes model(const ModelSpec& s) {
       layout.push_back({0x02, 0, 0});
       data.zeros(8u * count);
     }
-    const std::uint32_t each = m.before + (m.four ? 16 : 12) + m.after;
+    const std::uint32_t spot_bytes = m.spots.empty() ? 0 : 4 * m.spots_each;
+    const auto spots_of = [&](std::size_t corner) {
+      for (std::size_t i = 0; i < 2 * m.spots_each; ++i) {
+        data.num(static_cast<std::uint16_t>(m.spots[corner * 2 * m.spots_each + i]), 2);
+      }
+    };
+    const std::uint32_t with = m.spots_apart ? 0 : spot_bytes;
+    const std::uint32_t each = m.before + (m.four ? 16 : 12) + with + m.after;
     buffer.push_back({data.here(), std::size_t{each} * count, each, count, static_cast<std::uint32_t>(layout.size())});
     layout.push_back({m.four ? 0x03u : 0x02u, m.before, 1});
-    for (const en::dk::Point& p : m.corners) {
+    if (with != 0) layout.back().spot_type = m.spot_form, layout.back().spot_place = m.before + (m.four ? 16 : 12);
+    for (std::size_t c = 0; c < m.corners.size(); ++c) {
+      const en::dk::Point& p = m.corners[c];
       for (unsigned i = 0; i < m.before; ++i) data.num(0xa5, 1);
       data.point(p);
       if (m.four) data.f32(1);
+      if (with != 0) spots_of(c);
       for (unsigned i = 0; i < m.after; ++i) data.num(0x5a, 1);
+    }
+    if (m.spots_apart) {
+      data.round(16);
+      buffer.push_back({data.here(), std::size_t{spot_bytes} * count, spot_bytes, count,
+                        static_cast<std::uint32_t>(layout.size())});
+      layout.push_back({0x02, 0, 0, m.spot_form, 0});
+      for (std::size_t c = 0; c < m.corners.size(); ++c) spots_of(c);
     }
     data.round(16);
     for (const Set& x : m.sets) {
@@ -77,6 +98,9 @@ Bytes model(const ModelSpec& s) {
       data.round(16);
     }
   }
+  std::uint32_t pictures = 0;
+  for (const ModelMaterial& m : s.worn) pictures += static_cast<std::uint32_t>(m.pictures.size());
+  const auto materials = s.worn.empty() ? s.materials : static_cast<std::uint32_t>(s.worn.size());
   Out o;
   o.letters("FLVER");
   o.num(0, 1);
@@ -85,25 +109,32 @@ Bytes model(const ModelSpec& s) {
   o.u32(s.version);
   o.u32(0);  // where the data begins
   o.u32(data.b.size());
-  o.u32(s.dummies), o.u32(s.materials), o.u32(s.bones), o.u32(s.meshes.size()), o.u32(buffers);
+  o.u32(s.dummies), o.u32(materials), o.u32(s.joints.empty() ? s.bones : s.joints.size()), o.u32(s.meshes.size()), o.u32(buffers);
   o.point(s.box.low), o.point(s.box.high);
   o.u32(0), o.u32(0);
   o.num(s.bits, 1), o.num(1, 1), o.num(0, 2);
   o.u32(0);
-  o.u32(sets), o.u32(layout.size()), o.u32(0);
+  o.u32(sets), o.u32(layout.size()), o.u32(pictures);
   o.zeros(0x80 - o.here());
-  o.zeros(64u * s.dummies + 32u * s.materials + 128u * s.bones);
+  o.zeros(64u * s.dummies);
+  const std::size_t materials_at = o.here();
+  o.zeros(32u * materials + (s.joints.empty() ? 128u * s.bones : 0u));
+  for (const auto& j : s.joints) {
+    o.point(j.place), o.u32(0), o.point(j.turn), o.num(static_cast<std::uint16_t>(j.parent), 2), o.num(0, 2);
+    o.point(j.scale), o.zeros(128 - 44);
+  }
   // Behind the tables stand the lists the meshes point to, then the layouts' members.
-  const std::size_t tables = o.here() + 48 * s.meshes.size() + 32u * sets + 32u * buffers + 16 * layout.size();
+  const std::size_t tables = o.here() + 48 * s.meshes.size() + 32u * sets + 32u * buffers + 16 * layout.size() +
+                             32u * pictures;
   Out lists;
   std::uint32_t next_set = 0, next_buffer = 0;
   for (const Mesh& m : s.meshes) {
     const std::size_t set_list = tables + lists.here();
     for (std::size_t i = 0; i < m.sets.size(); ++i) lists.u32(next_set++);
     const std::size_t buffer_list = tables + lists.here();
-    const std::uint32_t own = m.other_first ? 2 : 1;
+    const std::uint32_t own = (m.other_first ? 2 : 1) + (m.spots_apart ? 1 : 0);
     for (std::uint32_t i = 0; i < own; ++i) lists.u32(next_buffer++);
-    o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0);
+    o.u32(m.weighted), o.u32(m.material), o.u32(0), o.u32(0), o.u32(static_cast<std::uint32_t>(m.joint)), o.u32(0), o.u32(0), o.u32(0);
     o.u32(m.sets.size()), o.u32(set_list), o.u32(own), o.u32(buffer_list);
   }
   std::size_t which = 0;
@@ -119,15 +150,55 @@ Bytes model(const ModelSpec& s) {
     o.u32(i), o.u32(f.layout), o.u32(f.each), o.u32(f.count), o.u32(0), o.u32(0), o.u32(f.bytes), o.u32(f.at);
   }
   for (std::size_t i = 0; i < layout.size(); ++i) {
-    o.u32(2), o.u32(0), o.u32(0), o.u32(tables + lists.here());
+    const Members& own = layout[i];
+    o.u32(own.spot_type != 0 ? 3 : 2), o.u32(0), o.u32(0), o.u32(tables + lists.here());
     // Something else of the corner, then the position, or a normal where this buffer has none.
     lists.u32(0), lists.u32(0), lists.u32(0x13), lists.u32(10), lists.u32(0);
-    lists.u32(0), lists.u32(layout[i][1]), lists.u32(layout[i][0]), lists.u32(layout[i][2] != 0 ? 0 : 3), lists.u32(0);
+    lists.u32(0), lists.u32(own.place), lists.u32(own.type), lists.u32(own.holds != 0 ? 0 : 3), lists.u32(0);
+    if (own.spot_type != 0) {
+      lists.u32(0), lists.u32(own.spot_place), lists.u32(own.spot_type), lists.u32(5), lists.u32(0);
+    }
+  }
+  // The materials' pictures, and the names, which the records before them point to.
+  const auto name = [&](std::string_view text) {
+    const std::size_t at = tables + lists.here();
+    lists.text(text);
+    return at;
+  };
+  std::uint32_t next_picture = 0;
+  for (std::size_t i = 0; i < s.worn.size(); ++i) {
+    const ModelMaterial& m = s.worn[i];
+    const std::size_t at = materials_at + i * 32;
+    set(o.b, at, name("a piece"), 4), set(o.b, at + 4, name(m.file), 4);
+    set(o.b, at + 8, m.pictures.size(), 4), set(o.b, at + 12, next_picture, 4);
+    next_picture += static_cast<std::uint32_t>(m.pictures.size());
+    for (const en::dk::MaterialPicture& p : m.pictures) {
+      o.u32(name(p.path)), o.u32(name(p.kind)), o.f32(1), o.f32(1), o.zeros(16);
+    }
   }
   append(o.b, lists.b);
   o.round(16);
   set(o.b, 0x0c, o.here(), 4);
   append(o.b, data.b);
+  return o.b;
+}
+
+Bytes material(const MaterialSpec& s) {
+  Out o, names;
+  const std::size_t tables = 56 + 40u * s.numbers + 48 * s.pictures.size();
+  const auto name = [&](std::string_view text) {
+    const std::size_t at = tables + names.here();
+    names.text(text);
+    return at;
+  };
+  o.letters("MAB");
+  o.num(0, 1), o.u32(s.version), o.u64(name("a:\\shader.x")), o.u64(name("a:\\source.y")), o.u32(77), o.u32(s.numbers);
+  o.u32(s.pictures.size()), o.zeros(20);
+  for (std::uint32_t i = 0; i < s.numbers; ++i) o.u64(name("a number")), o.u64(8), o.u32(i), o.u32(1), o.zeros(16);
+  for (const en::dk::MaterialPicture& p : s.pictures) {
+    o.u64(name(p.kind)), o.u64(name(p.path)), o.u32(5), o.f32(1), o.f32(1), o.zeros(20);
+  }
+  append(o.b, names.b);
   return o.b;
 }
 

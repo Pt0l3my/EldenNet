@@ -276,7 +276,20 @@ en::overlay::floating::Style floating_style(const en::shell::FloatingSettings& f
   return en::overlay::floating::Style{f.size, f.height, f.name};
 }
 
+// What this build does with the game's own talk (O267), for the pages: from debug.game_talk or the test build's own way.
+en::overlay::GameTalk talk_shown(const Shell& s) noexcept {
+  switch (s.settings.behaviour.game_talk) {
+    case en::core::TakenWay::Off: return en::overlay::GameTalk::None;
+    case en::core::TakenWay::Dry: return en::overlay::GameTalk::Tries;
+    case en::core::TakenWay::After:
+    case en::core::TakenWay::Over: return en::overlay::GameTalk::Speaks;
+  }
+  return en::overlay::GameTalk::None;
+}
+
 struct SpaceState {
+  explicit SpaceState(en::overlay::GameTalk talk) : space(en::overlay::described(false, talk).settings) {}
+
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
   std::uint64_t changed_ms = 0;                           // the last change, for D14's 300 ms of quiet
@@ -299,7 +312,7 @@ nlohmann::json page_value(const en::shell::SettingsEdit& e) {
 
 SpaceState& space_state(const Shell& s) {
   if (g_space == nullptr) {
-    g_space = new SpaceState();
+    g_space = new SpaceState(talk_shown(s));
     // The values settings.toml gave at Settings (the defaults if it was refused).
     en::overlay::Space& sp = g_space->space;
     for (const en::shell::SettingsEdit& v : en::shell::page_values(s.settings)) {  // the space keeps its own keys alone
@@ -762,7 +775,8 @@ void take_config(Shell& s, SpaceState& st) {
   // Read before the pages' last change was written: that write brings another reading.
   if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
   if (const Unsaved left = unsaved(); left.settings || (left.saved_ms != 0 && again->at_ms <= left.saved_ms)) return;
-  const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
+  const en::shell::LoadedSettings now =
+      en::shell::parse_settings(*again->settings, kProbeBuild, en::shell::game_talk_of(kGameTalk));
   const bool was_refused = std::exchange(s.settings_refused, now.refused);
   std::size_t taken = 0;
   if (now.refused) {
@@ -890,6 +904,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
                           : banner_path ? GRACEUI_VIEW_GAME
                                         : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     options.closed = off_game;
+    options.talk = talk_shown(s);
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && !off_game && found.api) {
       options.surfaces = true;
@@ -939,13 +954,22 @@ void overlay_event(const en::augur::Event& ev) noexcept { g_events.push(view_eve
 
 std::uint64_t overlay_events_seen() noexcept { return g_events.seen(); }
 
-// Those near who are taller than the place where words stand by default leaves free, by the game's own table.
+// Those near whose head is not where most people's is: taller, by the game's own table, or sitting, kneeling or lying
+// where they are found, by our own (personas.toml's `pose`), as long as they fight nobody.
 std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, const en::proto::WorldSnapshot* w) {
-  std::vector<en::overlay::floating::Tall> out;
+  namespace fl = en::overlay::floating;
+  std::vector<fl::Tall> out;
   if (w == nullptr) return out;
   for (const en::proto::Chr& c : w->chars) {
-    const std::optional<float> m = core.names().height_of(c.param);
-    if (m && *m + en::overlay::floating::kOverTallM > en::overlay::barks::kLabelHeightM) out.push_back({c.handle, *m});
+    fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
+    switch (core.pose_of(c)) {
+      case en::core::Pose::Stands: break;
+      case en::core::Pose::Ground: is.share = fl::kGround; break;
+      case en::core::Pose::Seat: is.share = fl::kSeat; break;
+      case en::core::Pose::Kneels: is.share = fl::kKneels; break;
+      case en::core::Pose::Lies: is.share = fl::kLies; break;
+    }
+    if (is.tall_m > fl::kMostM || is.share != 1.0f) out.push_back({c.handle, is});
   }
   return out;
 }
@@ -1097,6 +1121,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       perf = perf_view(s, core);
       facts.perf = &perf;
       facts.voice = voice_facts(s);  // Voice › Text-to-speech (voice.cpp)
+      facts.samples = voice_samples(s);  // Voice › Voice samples (samples.cpp)
       // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
@@ -1149,7 +1174,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       if (space->space.take_setup_invite()) link->invite = true;
-      if (space->space.take_voice_try()) voice_try(s);
+      if (const auto as = space->space.take_voice_try()) voice_try(s, *as);
+      voice_samples_asked(s, space->space);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",
@@ -1376,6 +1402,7 @@ void overlay_served(Shell& s, std::uint64_t now) noexcept {
 
 void overlay_stop(Shell& s, std::uint64_t now) noexcept {
   devkit_stop(now);
+  recordings_stop(now);
   // Two guards: whatever becomes of the last write, GraceUI is told that nothing is served any more.
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (g_space == nullptr || !g_space->unwritten) return;

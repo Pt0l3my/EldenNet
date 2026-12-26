@@ -27,6 +27,7 @@
       "icon": "voice",
       "pages": [
         "voice.tts",
+        "voice.samples",
         "voice.stt"
       ]
     },
@@ -718,6 +719,18 @@
           ]
         },
         {
+          "id": "game_talk",
+          "title": "The game's own talks",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.game_talks"
+              ]
+            }
+          ]
+        },
+        {
           "id": "pictures",
           "title": "Your journey's pictures",
           "description": "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed mods.",
@@ -892,7 +905,7 @@
                 "topic": "ai.where",
                 "field": "cloud"
               },
-              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
+              "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.",
               "collapsed": true,
               "blocks": [
                 {
@@ -1252,7 +1265,7 @@
             "topic": "ai.where",
             "field": "cloud"
           },
-          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.",
+          "description": "Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.",
           "collapsed": true,
           "blocks": [
             {
@@ -3330,16 +3343,16 @@
         "purpose": "Let characters say their answers aloud. A speech server of yours makes the sound, on this PC or on another one of your home.",
         "steps": [
           "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
-          "Give characters their voices: put a recording for each into the folder, under Recordings.",
-          "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+          "Characters speak with the voices of your own game: Voice samples shows them all, and lets you choose. A recording of yours in the folder, under Recordings, goes before the game's.",
+          "That is all: the next answer is heard from where its speaker stands. Turn Spoken voices off to have silence.",
           "When the server fails or is too slow, the words show as they do without it.",
           "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right."
         ]
       },
       "related": [
+        "voice.samples",
         "behaviour.conversation",
-        "settings.interface",
-        "ai.models"
+        "settings.interface"
       ],
       "increment": "0.4",
       "sections": [
@@ -3358,6 +3371,20 @@
               "kind": "component",
               "component": "computed_sentence",
               "topic": "voice"
+            },
+            {
+              "kind": "settings",
+              "keys": [
+                "voice.own"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice",
+              "props": {
+                "field": "game"
+              }
             }
           ]
         },
@@ -3434,6 +3461,150 @@
           ]
         }
       ]
+    },
+    {
+      "id": "voice.samples",
+      "category": "voice",
+      "name": "Voice samples",
+      "description": "The recordings your own game holds of each character, and the one their voice is made from.",
+      "help": {
+        "purpose": "See and hear what your game holds of each character's voice, and choose the recording their answers are made from.",
+        "steps": [
+          "Choose a character: the recording in use stands first, and all of theirs below it, with the words and the length.",
+          "Hear plays one, on the PC the game runs on. Use makes it the one their answers are made from, from the next one on.",
+          "Try it, beside the one in use, has your speech server say a sentence with it: so will they sound.",
+          "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours.",
+          "A file of your own in the recordings' folder, under Text-to-speech, goes before all of these."
+        ]
+      },
+      "related": [
+        "voice.tts"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "again",
+          "label": "Look again",
+          "command": "voice.again",
+          "tone": "secondary"
+        }
+      ],
+      "master": {
+        "topic": "voice.people",
+        "key": "id",
+        "detail": "voice.person",
+        "label": "Characters",
+        "group": "group",
+        "filter_bar": {
+          "search": {
+            "columns": [
+              "name"
+            ],
+            "label": "Find a character"
+          }
+        },
+        "empty": "Nobody's recordings have been read yet.",
+        "none": "Choose a character to see their recordings."
+      },
+      "sections": [
+        {
+          "id": "now",
+          "title": "In use",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice.person"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "now",
+                "empty": "None is in use."
+              },
+              "row_actions": [
+                {
+                  "id": "try",
+                  "label": "Try it",
+                  "command": "voice.try",
+                  "key": "id",
+                  "tone": "primary"
+                },
+                {
+                  "id": "back",
+                  "label": "Back to EldenNet's choice",
+                  "command": "voice.back",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice.person",
+              "props": {
+                "field": "tried",
+                "empty": "Try it has your speech server say a sentence in this voice."
+              }
+            }
+          ]
+        },
+        {
+          "id": "samples",
+          "title": "Recordings",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "samples",
+                "empty": "No recording of theirs."
+              },
+              "row_actions": [
+                {
+                  "id": "hear",
+                  "label": "Hear",
+                  "command": "voice.hear",
+                  "key": "id",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "use",
+                  "label": "Use",
+                  "command": "voice.use",
+                  "key": "id",
+                  "tone": "primary"
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "words"
+                  ],
+                  "label": "Find words"
+                },
+                "sort": [
+                  {
+                    "key": "at",
+                    "label": "The game's order",
+                    "direction": "ascending"
+                  },
+                  {
+                    "key": "ms",
+                    "label": "Length",
+                    "direction": "descending"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
     },
     {
       "id": "voice.stt",
@@ -3633,6 +3804,16 @@
     {
       "id": "voice",
       "shape": "state"
+    },
+    {
+      "id": "voice.people",
+      "shape": "state"
+    },
+    {
+      "id": "voice.person",
+      "shape": "state",
+      "family": true,
+      "private": true
     },
     {
       "id": "wizard",
@@ -3884,7 +4065,11 @@
     "logs.open",
     "logs.pack",
     "voice.try",
-    "voice.folder"
+    "voice.folder",
+    "voice.hear",
+    "voice.use",
+    "voice.back",
+    "voice.again"
   ],
   "slow_commands": [
     "profile.draft",
@@ -3904,7 +4089,8 @@
     "logs.open",
     "logs.pack",
     "voice.try",
-    "voice.folder"
+    "voice.folder",
+    "voice.hear"
   ],
   "download_commands": [
     "logs.pack"

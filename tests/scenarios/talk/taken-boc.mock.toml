@@ -1,0 +1,24 @@
+# The scripted model for taken-boc.toml (mockllm): each passage in the person's own words, so that the scripted run
+# goes from asking to saying. Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "It's you! Oh, I've been so frightened. There were rats, enormous ones, all the way along the Tallow Steps. Do take care if you go down there."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I sewed up your sleeve while you were asleep. The thread was my mother's, the blue one. I hope you don't mind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It was Master Orrin who threw me out. He said my stitches were crooked, and they weren't! If you're ever by his shop in Candlewick, would you let him see your coat?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There's singing at night. It comes from the well, the one behind the old kiln. I went and looked, but nobody was there."
+first_token_ms = 600
+chunk_ms = 40

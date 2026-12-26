@@ -163,6 +163,25 @@ TEST_CASE("bark pool: each validation step has a line it rejects") {
   CHECK_FALSE(b.ok());
 }
 
+TEST_CASE("bark pool: a cry of one word at a line's start or end is no sentence of its own (rule 6)") {
+  const auto count = [](std::string_view line) { return bark_sentences(line); };
+  CHECK(count("Ha! You bleed. Good.") == 2);
+  CHECK(count("You bleed. Not enough. Ha!") == 2);
+  CHECK(count("Ha! You bleed. Not enough. Die!") == 3);  // one a line
+  CHECK(count("You bleed. Ha! Not enough.") == 3);       // at its start or its end alone
+  CHECK(count("Run. Hide. Fight.") == 3);                // a word with a full stop is said, not cried
+  CHECK(count("Got you! Stay down. Fool.") == 3);        // two words are a sentence
+  CHECK(count("Ha! Fool.") == 1);
+  CHECK(count("Die!") == 1);
+  CHECK(count("!") == 1);
+  CHECK(count("") == 1);
+  const Rig r;
+  const PoolBatch b = r.run(r.key("engaged", "vs:tarnished"), {"Ha! Run now. Hide well.", "Ha! Run. Hide. Fight."});
+  CHECK(b.accepted == std::vector<std::string>{"Ha! Run now. Hide well."});
+  REQUIRE(rejection(b, 1));
+  CHECK(rejection(b, 1)->rule == BarkRule::Sentences);
+}
+
 TEST_CASE("bark pool: said to the Tarnished, a line never speaks of them as of someone else (Lore's V15)") {
   for (const char* line : {"The Tarnished is mine!", "Cut the Tarnished down.", "This Tarnished bleeds like any other.",
                            "I'll have that Tarnished on my blade!", "Tarnished hits hard, watch it!",

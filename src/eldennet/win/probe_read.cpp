@@ -267,6 +267,8 @@ constexpr std::uint64_t kFoesEveryUs = 200'000;         // a look five times a s
 constexpr std::uint64_t kFoesFlagsEveryUs = 1'000'000;  // its flags once a second
 constexpr std::uint64_t kFoesShareUs = 1'000'000;       // its tally is handed to T1 no more often
 constexpr std::uint64_t kFoesReportEveryMs = 10'000;    // and its report is written this often
+constexpr std::uint32_t kTurnBeforePos = 0x20;  // in a body's motion part: its turn, four numbers, before its feet
+                                                // (round 52's tape; a lead: read only where its length is one)
 constexpr std::uint64_t kSmallWaitMs = 20'000;          // the small numbers' watch waits this long for its three names
 constexpr std::uint64_t kSearchShareUs = 4'000;  // of each step of the reader's thread, for all the searches together
 
@@ -539,6 +541,12 @@ class Body final : public en::gal::TaskBody {
         tape_warm_looks_.fetch_add(1, std::memory_order_relaxed);
       }
       tape->took(quiet_.now_us() - began);
+    }
+    // The points that move with a body (the head's job): ten looks a second, each within its own times.
+    if (auto* points = points_.load(std::memory_order_acquire); points != nullptr && points->due(quiet_.now_us())) {
+      quiet_.asks().across_now(true);
+      points->step(gt, reader_, quiet_.now_us());
+      quiet_.asks().across_now(false);
     }
     // The focused jobs' two (Engine's K303): the watch of small numbers, one copy of each of its objects ten times
     // a second (plan 21), and the tables' survey, a share of its walk a step (plan 20).
@@ -1080,6 +1088,7 @@ class Body final : public en::gal::TaskBody {
   void set_tape(lodestar::TapeSeek* tape) noexcept { tape_.store(tape, std::memory_order_release); }
   void set_tables(lodestar::TablesSeek* tables) noexcept { tables_.store(tables, std::memory_order_release); }
   void set_small(lodestar::SmallWatch* small) noexcept { small_.store(small, std::memory_order_release); }
+  void set_points(lodestar::PointsSeek* points) noexcept { points_.store(points, std::memory_order_release); }
   void set_layout_watch(lodestar::LayoutWatch* watch) noexcept { layout_watch_.store(watch, std::memory_order_release); }
   // The summoned spirits through the layout and the subtitles' two states so far, for T1 (copies, under the lock
   // T2 only ever tries): kinds never seen are left out.
@@ -1242,6 +1251,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::TapeSeek*> tape_{nullptr};
   std::atomic<lodestar::TablesSeek*> tables_{nullptr};
   std::atomic<lodestar::SmallWatch*> small_{nullptr};
+  std::atomic<lodestar::PointsSeek*> points_{nullptr};
   std::atomic<lodestar::LayoutWatch*> layout_watch_{nullptr};
   std::array<en::gal::LayoutValue, lodestar::LayoutWatch::kMaxFields> layout_values_{};
   std::array<en::gal::LayoutNear, en::gal::ErBackend::WorldAlone::kNearOnes> layout_near_{};  // the last frame's
@@ -1468,6 +1478,15 @@ class Body final : public en::gal::TaskBody {
                                                        (one.summoned ? 4u : 0u))};
         }
         tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
+      }
+      if (auto* points = points_.load(std::memory_order_acquire)) {
+        std::array<lodestar::PointsSeek::Near, lodestar::PointsSeek::kMaxNear> nears{};
+        std::size_t near_n = 0;
+        for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
+          const auto& one = a.near_ones[i];
+          nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance, one.dead};
+        }
+        points->nearby(std::span<const lodestar::PointsSeek::Near>(nears.data(), near_n));
       }
       // The characters within three metres, one by one (the thirty-second round; Engine's K119, B): the first
       // four different ones of the span, each by its handle, with counts of the frames it stood there.
@@ -2957,6 +2976,7 @@ class Round {
                 .num("marks", marks_seen_));
       }
     }
+    if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
     if (!job_->small_numbers.empty() && small_ == nullptr) {
       lodestar::SmallWatch::Options o;
       o.image = &s_.sys->image();
@@ -2977,6 +2997,47 @@ class Round {
       body_->set_small(small_);
       log(Line("read").word("stage", "small").num("objects", n).num("marks", marks_seen_));
     }
+  }
+
+  // The points that move with a body (the head's job; Engine's K915), made once the build's table is bound. Without a
+  // way to the character's sheet or to a body's feet it is not made (fail closed), and the log says so.
+  void make_points() {
+    points_tried_ = true;
+    namespace roles = en::gal::roles;
+    const auto field = [&](roles::Fld f) { return discovery_->bound().field(f); };
+    const std::uint64_t base = s_.sys->module_base();
+    const auto save = discovery_->address(roles::Item::SaveData), chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout *sheet = field(roles::Fld::SavePlayerData), *player = field(roles::Fld::MainPlayer),
+                               *parts = field(roles::Fld::ChrParts), *motion = field(roles::Fld::PartsMotion),
+                               *pos = field(roles::Fld::Pos), *part = field(roles::Fld::PartsAnimation),
+                               *number = field(roles::Fld::AnimationNumber);
+    const bool made = save && *save >= base && chars && *chars >= base && sheet != nullptr && player != nullptr &&
+                      parts != nullptr && motion != nullptr && pos != nullptr;
+    if (made) {
+      lodestar::PointsSeek::Options o;
+      o.image = &s_.sys->image();
+      o.image_base = base;
+      o.image_size = s_.sys->image().size();
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.main_player_word = player->off;
+      o.parts_at = parts->off;
+      o.motion_at = motion->off;
+      o.pos_at = pos->off;
+      if (pos->off >= kTurnBeforePos) o.turn_at = pos->off - kTurnBeforePos;
+      if (part != nullptr && number != nullptr) {
+        o.animation_at = part->off;
+        o.number_at = number->off;
+      }
+      o.save_slot = static_cast<std::uint32_t>(*save - base);
+      o.sheet_word = sheet->off;
+      o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
+      o.clock_self = s_.sys;
+      points_ = new lodestar::PointsSeek(std::move(o));  // lives for the process
+      for (std::uint32_t m = 0; m < marks_seen_; ++m) points_->mark();
+      body_->set_points(points_);
+    }
+    log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_),
+        made ? LogLevel::Info : LogLevel::Warn);
   }
 
   // The thirtieth round's tape (plan 12, "the narrow tape"; the owner's words of 2026-12-07, Engine's K81 and K82).
@@ -3249,30 +3310,40 @@ class Round {
     for (; tape_ != nullptr && tape_marks_ < marks_seen_; ++tape_marks_) tape_->mark(marks_kept_[tape_marks_]);
   }
 
-  // The tape's file: what the tape gained goes to probe\lodestar-tape.bin, made anew with the round's first bytes
-  // and appended to after. Bytes the file refused are kept and tried again with the next.
+  // The two files a round writes as it goes, lodestar-tape.bin and a head's job's lodestar-points.bin in probe\: each
+  // made anew with the round's first bytes and appended to after. Bytes a file refused are kept and tried again with
+  // the next.
+  struct Written {
+    const wchar_t* name;
+    const char* label;
+    std::vector<std::byte> waiting;  // not yet in the file
+    bool made = false;               // the file was made
+    std::uint64_t failures = 0;      // the writes it refused
+  };
   void write_tape() {
-    if (tape_ == nullptr) return;
-    std::vector<std::byte> more = tape_->drain();
-    if (more.empty() && tape_unwritten_.empty()) return;
-    tape_unwritten_.insert(tape_unwritten_.end(), more.begin(), more.end());
-    const std::wstring path = folder_ + L"\\lodestar-tape.bin";
-    HANDLE f = CreateFileW(path.c_str(), tape_file_ ? FILE_APPEND_DATA : GENERIC_WRITE, FILE_SHARE_READ, nullptr,
-                           tape_file_ ? OPEN_EXISTING : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (tape_ != nullptr) write_more(tape_written_, tape_->drain());
+    if (points_ != nullptr) write_more(points_written_, points_->drain());
+  }
+  void write_more(Written& to, const std::vector<std::byte>& more) {
+    if (more.empty() && to.waiting.empty()) return;
+    to.waiting.insert(to.waiting.end(), more.begin(), more.end());
+    const std::wstring path = folder_ + L"\\" + to.name;
+    HANDLE f = CreateFileW(path.c_str(), to.made ? FILE_APPEND_DATA : GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+                           to.made ? OPEN_EXISTING : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     std::size_t done = 0;
     if (f != INVALID_HANDLE_VALUE) {
-      tape_file_ = true;
-      while (done < tape_unwritten_.size()) {
-        const DWORD want = static_cast<DWORD>(std::min<std::size_t>(tape_unwritten_.size() - done, std::size_t{1} << 20));
+      to.made = true;
+      while (done < to.waiting.size()) {
+        const DWORD want = static_cast<DWORD>(std::min<std::size_t>(to.waiting.size() - done, std::size_t{1} << 20));
         DWORD wrote = 0;
-        if (!WriteFile(f, tape_unwritten_.data() + done, want, &wrote, nullptr) || wrote == 0) break;
+        if (!WriteFile(f, to.waiting.data() + done, want, &wrote, nullptr) || wrote == 0) break;
         done += wrote;
       }
       CloseHandle(f);
     }
-    tape_unwritten_.erase(tape_unwritten_.begin(), tape_unwritten_.begin() + static_cast<std::ptrdiff_t>(done));
-    if (!tape_unwritten_.empty() && tape_failures_++ % 30 == 0) {
-      log(Line("read").word("tape", "lost").num("failures", tape_failures_).num("waiting", tape_unwritten_.size()),
+    to.waiting.erase(to.waiting.begin(), to.waiting.begin() + static_cast<std::ptrdiff_t>(done));
+    if (!to.waiting.empty() && to.failures++ % 30 == 0) {
+      log(Line("read").word(to.label, "lost").num("failures", to.failures).num("waiting", to.waiting.size()),
           LogLevel::Error);
     }
   }
@@ -4864,6 +4935,7 @@ class Round {
     if (tape_ != nullptr) found_.tape = tape_->found();
     if (tables_ != nullptr) found_.tables = tables_->found();
     if (small_ != nullptr) found_.small = small_->found();
+    if (points_ != nullptr) found_.points = points_->found();
     if (layout_watch_ != nullptr) found_.layout = layout_watch_->found();
     if (stores_ != nullptr) found_.stores = stores_->found();
     if (voice_plan() && body_ != nullptr) {
@@ -5221,7 +5293,8 @@ class Round {
     }
     write_tape();
     write(false);
-    log(Line("read").word("stage", "left").flag("reader_parked", parked).num("tape_waiting", tape_unwritten_.size())
+    log(Line("read").word("stage", "left").flag("reader_parked", parked).num("tape_waiting", tape_written_.waiting.size())
+            .num("points_waiting", points_written_.waiting.size())
             .num("ms", (s_.sys->now_us() - left_us_) / 1000));
     s_.round_left.store(true, std::memory_order_release);
     arm_allocation_watch(true);
@@ -5295,6 +5368,7 @@ class Round {
           // A focused job has none of the older plans' parts: its presses go to its own readers. The tables' survey
           // makes a second pass at the first press, in the world.
           if (small_ != nullptr) small_->mark();
+          if (points_ != nullptr) points_->mark();
           if (layout_watch_ != nullptr) layout_watch_->mark();
           make_job_seeks();  // (one made now has the marks gone by, this one among them)
           if (tables_ != nullptr && marks_seen_ == 1) tables_->again();
@@ -5512,9 +5586,11 @@ class Round {
   lodestar::ListsSeek* lists_ = nullptr;            // the talk's plan: the manager's other lists
   lodestar::TalkSeek* talk_ = nullptr;              //   and the talk's number and the line's text
   lodestar::FollowSeek* follow_ = nullptr;          // the voice's plan: the follow
-  lodestar::TapeSeek* tape_ = nullptr;              // the tape's plan: the tape, its bytes not yet in the file,
-  std::vector<std::byte> tape_unwritten_;           //   whether the file was made, and the writes it refused
-  bool tape_file_ = false;
+  lodestar::TapeSeek* tape_ = nullptr;              // the tape's plan: the tape, and its file
+  Written tape_written_{L"lodestar-tape.bin", "tape", {}};
+  lodestar::PointsSeek* points_ = nullptr;          // the head's job (Engine's K915): the points that move with a body
+  Written points_written_{L"lodestar-points.bin", "points", {}};
+  bool points_tried_ = false;                       //   and whether its making was tried (once)
   std::uint32_t tables_said_ = 0;                   // the survey's passes told on the log
   lodestar::StoresWatch* stores_ = nullptr;         // the tables' job: the names EldenNet's own reader looks up
   lodestar::TablesSeek* tables_ = nullptr;          // the tables' job (plan 20): the survey of the two stores
@@ -5526,7 +5602,6 @@ class Round {
   std::uint32_t gone_looks_ = 0;  // looks on end that found no window, after it stood
   bool tape_tried_ = false;                         //   and whether its making was tried (once)
   std::uint32_t tape_marks_ = 0;                    //   and how many of the marks it has had
-  std::uint64_t tape_failures_ = 0;
   lodestar::CameraSeek* camera_ = nullptr;          // the camera's plan's two searches
   lodestar::HandleSeek* handles_ = nullptr;
   bool seeks_tried_ = false;

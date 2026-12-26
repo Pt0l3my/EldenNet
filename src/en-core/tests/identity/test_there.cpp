@@ -66,7 +66,32 @@ TEST_CASE("there: nobody is marked where nothing was ever drawn, and a reader's 
   CHECK(s.chars[1].off == true);
 }
 
-TEST_CASE("there: the offer, a blow, the lock and a bar each show that someone is there; the dead are left alone") {
+TEST_CASE("there: the game's switch must read off for a second before somebody who was there is gone") {
+  const auto told = [](std::uint64_t h, bool off) {
+    proto::Chr c = body(h, true);
+    c.off = off;
+    return c;
+  };
+  There there;
+  const auto look = [&](std::uint64_t ms, bool off) {
+    auto s = at(ms, {told(4, off)});
+    there.mark(s);
+    return s.chars[0].off;
+  };
+  CHECK(look(900, true) == true);  // just come, and not switched on yet: not there
+  CHECK(look(1000, false) == false);
+  CHECK(look(1100, true) == false);  // three looks off, and on again
+  CHECK(look(1300, true) == false);
+  CHECK(look(1500, false) == false);
+  CHECK(look(1500 + There::kOffHoldMs - 1, true) == false);  // counted from the last look that read it on
+  CHECK(look(1500 + There::kOffHoldMs, true) == true);
+  CHECK(look(2600, true) == true);
+  CHECK(look(2700, false) == false);
+  there.clear();  // a load: the same handle is another body
+  CHECK(look(2800, true) == true);
+}
+
+TEST_CASE("there: the offer, a blow, the lock, a call and a bar each show that someone is there; the dead are left alone") {
   const auto off = [](auto&& change) {
     There there;
     auto s = at(1000, {body(2, true), body(3)});
@@ -80,6 +105,7 @@ TEST_CASE("there: the offer, a blow, the lock and a bar each show that someone i
   CHECK(off([&](proto::WorldSnapshot& s) { s.player->locked_on = who; }) == false);
   CHECK(off([&](proto::WorldSnapshot& s) { s.player->last_hit_by = who; }) == false);
   CHECK(off([&](proto::WorldSnapshot& s) { s.chars[1].last_hit_by = proto::ChrHandle{1}; }) == false);
+  CHECK(off([&](proto::WorldSnapshot& s) { s.chars[1].called = true; }) == false);
   CHECK(off([&](proto::WorldSnapshot& s) { REQUIRE(s.boss.bars.try_push_back(proto::BossBar{who, 9, 0})); }) == false);
   CHECK_FALSE(off([&](proto::WorldSnapshot& s) { s.chars[1].dead = true; }).has_value());
 }

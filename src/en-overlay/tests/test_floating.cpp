@@ -106,18 +106,31 @@ TEST_CASE("floating: the settings within their bounds, and what they do to the s
   CHECK(lift(Style{100, 0.5f, false}) == doctest::Approx(barks::kLabelHeightM + 0.5f));
 }
 
-TEST_CASE("floating: a giant's words stand over their head, and nobody's lower than everybody's") {
-  CHECK(lift(Style{}, 7.0f) == doctest::Approx(7.0f + kOverTallM));
-  CHECK(lift(Style{100, -0.5f, false}, 7.0f) == doctest::Approx(6.5f + kOverTallM));  // the player's setting on top
-  CHECK(lift(Style{}, 1.7f) == doctest::Approx(barks::kLabelHeightM));  // most people
-  CHECK(lift(Style{}, 0.9f) == doctest::Approx(barks::kLabelHeightM));  // one who crouches
+TEST_CASE("floating: a giant's words stand over their head, and most people's all at one height") {
+  // The gap over the head grows with the body, as the head does.
+  CHECK(lift(Style{}, {7.0f}) == doctest::Approx(8.0f));
+  CHECK(lift(Style{100, -0.5f, false}, {7.0f}) == doctest::Approx(7.5f));  // the player's setting on top
+  CHECK(lift(Style{}, {1.9f}) == doctest::Approx(1.9f + kGapM * 1.9f / kMostM));
+  CHECK(lift(Style{}, {1.7f}) == doctest::Approx(barks::kLabelHeightM));  // most people
+  CHECK(lift(Style{}, {0.9f}) == doctest::Approx(barks::kLabelHeightM));  // a low number is a beast's back
   for (const float no : {0.0f, -3.0f, 400.0f, std::numeric_limits<float>::quiet_NaN(),
                          std::numeric_limits<float>::infinity()}) {
-    CHECK(lift(Style{}, no) == doctest::Approx(barks::kLabelHeightM));
+    CHECK(lift(Style{}, {no}) == doctest::Approx(barks::kLabelHeightM));
   }
-  CHECK(tall_of({{kB, 3.0f}, {kA, 4.5f}}, kA) == 4.5f);
-  CHECK(tall_of({{kB, 3.0f}}, kA) == 0.0f);
-  CHECK(tall_of({}, kA) == 0.0f);
+  CHECK(tall_of({{kB, {3.0f}}, {kA, {4.5f}}}, kA) == Stature{4.5f});
+  CHECK(tall_of({{kB, {3.0f}}}, kA) == Stature{});
+  CHECK(tall_of({}, kA) == Stature{});
+}
+
+TEST_CASE("floating: the words of one who sits, kneels or lies stand over their head as they are") {
+  const float ground = lift(Style{}, {0.0f, kGround}), seat = lift(Style{}, {0.0f, kSeat});
+  const float kneels = lift(Style{}, {0.0f, kKneels}), lies = lift(Style{}, {0.0f, kLies});
+  CHECK(ground == doctest::Approx(1.18f).epsilon(0.01));  // a head at about 0.93 m, and the gap
+  CHECK(seat == doctest::Approx(1.55f).epsilon(0.01));
+  CHECK(kneels == doctest::Approx(1.48f).epsilon(0.01));
+  CHECK(lies == doctest::Approx(0.78f).epsilon(0.01));
+  CHECK(lift(Style{}, {7.2f, kSeat}) == doctest::Approx(6.36f).epsilon(0.01));  // a giant on a seat
+  CHECK(lift(Style{100, 0.5f, false}, {0.0f, kGround}) == doctest::Approx(ground + 0.5f));
 }
 
 TEST_CASE("floating: lines as even as their words allow, and nothing of a page left out") {
@@ -482,7 +495,7 @@ TEST_CASE("floating: a page stands over a giant's head where that is in sight, t
   PagePlace person, giant;
   person.update(&p, camera, kHd, Style{}, true, kNow);
   CHECK_FALSE(person.over());
-  giant.update(&p, camera, kHd, Style{}, true, kNow, 9.0f + barks::kLabelHeightM);
+  giant.update(&p, camera, kHd, Style{}, true, kNow, {9.0f});
   CHECK(giant.over());
 }
 

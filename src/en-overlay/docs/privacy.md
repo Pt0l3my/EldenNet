@@ -15,7 +15,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
-| voices | The recordings you gave characters for their voices, and how you want names said |
+| voices | The recordings you gave characters, those taken from your game, and how you want names said |
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
@@ -24,10 +24,12 @@ of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
-which of its notices you have read and whether it left a `steam_appid.txt` beside the game.
+which of its notices you have read, how it tells the game its Steam number, and whether it left a `steam_appid.txt`
+beside the game.
 
 GraceUI keeps its own settings, such as the menu's size and your key bindings, in a `user` folder inside its folder in
-the game's folder. While the launcher starts the game, it also leaves a small file, `steam_appid.txt`, beside the game.
+the game's folder. Where the game does not start without it, the launcher leaves a small file, `steam_appid.txt`, beside
+the game until its window shows.
 
 ## The logs
 
@@ -68,15 +70,16 @@ Lines are shown on screen: in the chat box and as the character speaks, and afte
 which reads them from your character's file in saves. No title, notice history or search holds them, and of the logs
 only the two told of below. They go to your provider as
 [What a conversation sends](doc:provider#What a conversation sends) says, a character's own also to your speech server
-if you turned voices on, and nowhere else.
+if you gave one, and nowhere else.
 
 With Developer views on, Tools › Workshop, in the browser, also shows the newest request as it was sent and its reply
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
-Tools › Devkit, Game texts, Game map and Game pictures, in the browser while the game is closed and with Developer
-views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
-and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
+Tools › Devkit, Game texts, Game map, Game pictures and Game models, in the browser while the game is closed and with
+Developer views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to
+you alone and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no
+file.
 
 AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
 your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
@@ -96,9 +99,13 @@ and a packed one in the same folder. A packed one your browser saved is yours to
 ## Voices
 
 The recordings you put into the voices folder are yours: EldenNet reads them, and sends one to your own speech server
-with what a character says, when you have turned voices on. No log, report or packed file holds a recording, a file's
+with what a character says, once you gave its address. No log, report or packed file holds a recording, a file's
 name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
 its file. Your server may have a copy of its own.
+
+**Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
+Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
+They go to your speech server and nowhere else. Turn it off, and the recordings are deleted.
 
 ## Your characters' memories
 

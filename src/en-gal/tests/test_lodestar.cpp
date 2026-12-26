@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 50") != std::string::npos);
+  CHECK(text->find("\"schema\": 51") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -787,6 +787,27 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       }
       with.tables.reset();
       with.small.reset();
+
+      // The points that move with a body (package 64): counts alone.
+      lodestar::PointsFound points;
+      points.looks = 900;
+      points.subjects = 2;
+      points.objects = 70'000;
+      points.points = 41;
+      points.changes = 5'000;
+      points.breaks = 3;
+      points.walked = {0, 0, 7, 60'000, 6, 12, 30, 1};
+      with.points = points;
+      const auto moving = lodestar::write_report(with);
+      REQUIRE(moving.has_value());
+      for (const std::string_view word :
+           {"\"point_looks\": 900", "\"point_subjects\": 2", "\"point_objects\": 70000", "\"points_held\": 41",
+            "\"point_changes\": 5000", "\"point_breaks\": 3", "\"point_full\": false",
+            "\"point_walks\": [0, 0, 7, 60000, 6, 12, 30, 1]"}) {
+        CAPTURE(word);
+        CHECK(moving->find(word) != std::string::npos);
+      }
+      with.points.reset();
     }
 
     // Every row filled, every number at its longest.
@@ -891,7 +912,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 50);
+  CHECK(v.schema == 51);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

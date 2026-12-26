@@ -187,6 +187,7 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   }
   out.bodies = seek.boolean("bodies", false).value_or(false);
   if (out.bodies && out.fields.empty()) errors.add(seek.where("bodies"), "needs fields");
+  out.points = seek.boolean("points", false).value_or(false);
   seek.done();
 }
 
@@ -425,6 +426,7 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
   read_end(root, errors, out);
   root.done();
   if (!errors.empty()) return Unexpected{errors.take()};
+  if (out.points && out.watches.empty()) errors.add("seek.points", "needs a [[watch]]");
   // The totals, once every part is right by itself.
   if (const std::uint32_t marks = out.marks(); marks == 0 || marks > kMaxMarks) {
     errors.add("step", "must have 1 to " + std::to_string(kMaxMarks) + " steps that end with a mark");

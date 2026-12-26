@@ -317,8 +317,8 @@ json errors_body(const SpaceFacts& f) {
   json checks = json::array();
   if (f.stop != Stop::None && !f.stop_text.empty()) {
     checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail",
-                           f.stop_own_files ? "Replace EldenNet's folder with a fresh copy of the download. The game "
-                                              "itself runs as usual."
+                           f.stop_own_files ? "Close the game, start EldenNet.exe in the folder you unpacked "
+                                              "and press Launch: it puts back what is missing."
                                             : fix_words(f.stop)));
   }
   for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -1894,6 +1894,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kVoiceTopic) return 250;         // the try's end is waited for
+  if (topic == kVoicePeople) return 1000;       // it grows while the game's files are read
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1902,7 +1903,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 39> kStates = {
+constexpr std::array<std::string_view, 40> kStates = {
     "settings",
     "status",
     "errors",
@@ -1913,6 +1914,7 @@ constexpr std::array<std::string_view, 39> kStates = {
     kBudgets,
     kPoolsTopic,
     kVoiceTopic,
+    kVoicePeople,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -1929,7 +1931,8 @@ constexpr std::array<std::string_view, 39> kStates = {
     kDevkitTopic,
     kDevkitTexts,
     kDevkitMap,
-    kDevkitPictures};
+    kDevkitPictures,
+    kDevkitModels};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -2648,7 +2651,41 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       if (!facts.gate_open) {
         return refuse("not_now", "The try waits until EldenNet has confirmed that this session is offline and solo.");
       }
-      voice_try_ = true;
+      const auto as = args.is_object() ? args.find("id") : args.end();
+      std::string whose;
+      if (args.is_object() && as != args.end()) {
+        if (!as->is_string() || as->get_ref<const std::string&>().empty()) return refuse("invalid_value", "");
+        whose = as->get<std::string>();
+        const std::string why = facts.samples == nullptr ? "EldenNet is still starting."
+                                                         : sample_try_refusal(*facts.samples, whose);
+        if (!why.empty()) return refuse("not_now", why);
+      }
+      voice_try_ = std::move(whose);
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
+    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain) {
+      const auto refuse = [&](const char* code, const std::string& words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      if (facts.samples == nullptr) return refuse("not_now", "EldenNet is still starting.");
+      const auto given = args.is_object() ? args.find("id") : args.end();
+      const std::string which = args.is_object() && given != args.end() && given->is_string() ? given->get<std::string>()
+                                                                                             : std::string();
+      SampleRequest r;
+      using What = SampleRequest::What;
+      if (name == kSampleHear || name == kSampleUse) {
+        const auto read = read_sample_id(which);
+        if (!read) return refuse("invalid_value", "");
+        r = *read;
+        r.what = name == kSampleHear ? What::Hear : What::Use;
+      } else {
+        r.what = name == kSampleBack ? What::Back : What::Again;
+        if (r.what == What::Back) r.person = which;
+      }
+      if (const std::string why = sample_refusal(*facts.samples, r); !why.empty()) return refuse("not_now", why);
+      sample_requests_.push_back(std::move(r));
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
@@ -2927,6 +2964,8 @@ json Space::book_body(std::string_view topic, const SpaceFacts& facts) const {
   return json::object();
 }
 
+std::string voice_try_of(const SpaceFacts& facts, std::string_view person);  // below, with the samples
+
 json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "settings") return settings_body();
   if (topic == "status") return status_body(facts);
@@ -2937,7 +2976,18 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kWhereKey) return where_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
-  if (topic == kVoiceTopic) return facts.voice == nullptr ? json::object() : voice_body(*facts.voice);
+  if (topic == kVoiceTopic) {
+    if (facts.voice == nullptr) return json::object();
+    if (facts.samples == nullptr) return voice_body(*facts.voice);
+    const SampleFacts& s = *facts.samples;
+    return voice_body(*facts.voice, samples_words(s), s.on && s.reader != SampleFacts::Reader::None);
+  }
+  if (topic == kVoicePeople) return facts.samples == nullptr ? json::object() : samples_people_body(*facts.samples);
+  if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
+    return facts.samples == nullptr ? json::object()
+                                    : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1),
+                                                          voice_try_of(facts, topic.substr(kVoicePerson.size() + 1)));
+  }
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
     json b = setup_.body(setup_facts(facts));
@@ -2975,6 +3025,9 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kDevkitPictures) {
     return facts.devkit != nullptr && workshop_on() ? devkit_pictures_body(*facts.devkit, devkit_agreed_)
                                                     : json::object();
+  }
+  if (topic == kDevkitModels) {
+    return facts.devkit != nullptr && workshop_on() ? devkit_models_body(*facts.devkit, devkit_agreed_) : json::object();
   }
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {
@@ -3017,6 +3070,46 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return Characters::document_body(facts.characters, topic.substr(kProfilesFamily.size() + 1));
   }
   return json::object();
+}
+
+// ---- Voice › Voice samples (samples.hpp) ----
+
+// How the try in this person's voice went, if theirs was the last one.
+std::string voice_try_of(const SpaceFacts& facts, std::string_view person) {
+  return facts.voice == nullptr ? std::string() : voice_tried(*facts.voice, person);
+}
+
+std::string_view Space::sample_person() const {
+  const std::string member = std::string(kVoicePerson) + "/";
+  for (const std::string& topic : watched_) {
+    if (topic.rfind(member, 0) == 0) return std::string_view(topic).substr(member.size());
+  }
+  return {};
+}
+
+// One person's, some hundreds of rows: built when something of the recordings or of their try changed, at most four times a second.
+void Space::collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
+  const std::string member = std::string(kVoicePerson) + "/";
+  std::erase_if(samples_sent_, [&](const auto& s) { return watched_.count(s.first) == 0; });
+  for (const std::string& topic : watched_) {
+    if (topic.rfind(member, 0) != 0 || facts.samples == nullptr) continue;
+    Topic& t = topics_[topic];
+    const auto sent = samples_sent_.find(topic);
+    std::pair<std::uint64_t, std::string> state{facts.samples->change,
+                                                voice_try_of(facts, std::string_view(topic).substr(member.size()))};
+    const bool same = sent != samples_sent_.end() && sent->second == state;
+    if (!t.fresh && (same || now_ms - t.last_ms < 250)) continue;
+    json b = body(topic, facts);
+    if (b.empty() && t.rev == 0) continue;  // their lines are still being read
+    samples_sent_[topic] = std::move(state);
+    std::string text = text_of(b);
+    if (!t.fresh && text == t.last) continue;
+    t.fresh = false;
+    t.last = std::move(text);
+    t.last_ms = now_ms;
+    ++t.rev;
+    frames.push_back(state_head(topic) + std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
+  }
 }
 
 void Space::collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
@@ -3107,7 +3200,7 @@ std::string Space::workshop_command(const json& id, const json& args) {
   return answer(id, "", "");
 }
 
-// ---- Tools › Game map and Game pictures, on the map block (devkit.hpp).
+// ---- Tools › Game map, Game pictures and Game models, on the map block (devkit.hpp).
 
 std::uint32_t Space::devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const {
   return facts.devkit != nullptr && devkit_allowed() ? devkit_shows(*facts.devkit, static_cast<DevkitSheet>(sheet)) : 0;
@@ -3147,10 +3240,10 @@ Space::TileGiven Space::tile(std::string_view frame, const SpaceFacts& facts, st
   return TileGiven::Later;
 }
 
-// Tools › Devkit's, Game texts' and Game pictures' (devkit.hpp): the agreement to Safe use, which any page's switch gives
-// and takes back, and, refused without it, a check of the game's files and the text or the picture to show. None of them
-// is there in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device.
-// The log has the command and how it went, never the table or the number.
+// Tools › Devkit's and the viewers' (devkit.hpp): the agreement to Safe use, which any page's switch gives and takes back,
+// and, refused without it, a check of the game's files and the text, the picture or the model to show. None of them is there
+// in the game, nor while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device. The log has
+// the command and how it went, never the table or the number.
 std::string Space::devkit_command(const json& id, std::string_view name, const json& args, const SpaceFacts& facts) {
   SpaceNote& note = notes_.back();
   const auto refuse = [&](std::string_view error, std::string_view detail) {
@@ -3167,6 +3260,7 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
       devkit_check_ = false;
       devkit_ask_.reset();
       devkit_picture_.reset();
+      devkit_model_.reset();
     }
     note.key = devkit_agreed_ ? "on" : "off";
   } else if (!devkit_agreed_) {
@@ -3181,6 +3275,10 @@ std::string Space::devkit_command(const json& id, std::string_view name, const j
     const DevkitPictureAsked asked = devkit_picture_ask(name, args, facts.devkit->pictures);
     if (!asked.ask) return refuse(asked.error, asked.words);
     devkit_picture_ = asked.ask;
+  } else if (name == kDevkitModel || name == kDevkitModelBefore || name == kDevkitModelAfter) {
+    const DevkitModelAsked asked = devkit_model_ask(name, args, facts.devkit->models, devkit_model_);
+    if (!asked.ask) return refuse(asked.error, asked.words);
+    devkit_model_ = asked.ask;
   } else {
     return refuse("unknown_command", "");
   }
@@ -3568,6 +3666,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   collect_devkit_maps(facts, frames);
+  collect_samples(facts, now_ms, frames);
   collect_docs(facts, now_ms, frames);
   collect_workshop(facts, now_ms, frames);
   collect_payloads(facts, now_ms, frames);

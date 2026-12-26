@@ -1,0 +1,9 @@
+{# Block 11 for a line of the game's own talk, said in the person's own words (O267; proposal 0018 §4): it replaces
+   blocks 10 and 11. The Tarnished has asked nothing, or has chosen one of the game's answers. The passage is the
+   game's own and is told whole: names, places, numbers, and what it asks or offers. At most 520 tokens with it. #}
+[ user ]
+{% if not empty(taken.after) %}You have just said to the Tarnished: {{ quote(taken.after) }}
+{% endif %}{% if not empty(taken.answered) %}They have just answered: {{ quote(taken.answered) }}
+{% endif %}Your turn:
+Now you say this to the Tarnished, as you have it in mind: {{ quote(taken.words) }} Say it anew, as you would put it yourself: sentences of your own making, other words than these. All that it tells, asks or offers is in there, its names, places and numbers true and whole, and you may add a little of your own.{% if taken.again %} You have told them so before, and it may show.{% endif %}{% if empty(taken.after) and empty(taken.answered) %} They have only come up to you, so it answers nothing.{% else if empty(taken.answered) %} Go straight on from what you said.{% endif %}
+Begin with a short sentence. Speak as {{ name }}, in {{ possessive }} own voice, in at most {{ taken.most }} words.

@@ -33,6 +33,7 @@
 #include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
+#include "en/overlay/samples.hpp"
 #include "en/overlay/voice.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
@@ -55,6 +56,15 @@ inline constexpr std::string_view kSpaceId = "eldennet";
 [[nodiscard]] std::string_view space_pages() noexcept;
 [[nodiscard]] std::string_view off_game_pages() noexcept;  // the dashboard's with the game closed (pages/off_game.toml)
 [[nodiscard]] std::string_view settings_description() noexcept;
+
+// The two as this build registers them (described.cpp). `talk` is what it does with the game's own talk (O267): nothing,
+// and the switch is on no page, as proposal 0018 §7 asks; it only tries, and the switch says so; or it speaks it.
+enum class GameTalk : std::uint8_t { None, Tries, Speaks };
+struct Described {
+  std::string pages;
+  std::string settings;
+};
+[[nodiscard]] Described described(bool closed, GameTalk talk);
 
 // What EldenNet knows, mirrored in en-overlay's own enums (it links neither en-core nor en-gal, ARCH §2.3): the DLL
 // maps en-core's and en-gal's into these, a switch per enum, on T6.
@@ -299,6 +309,8 @@ struct SpaceFacts {
   const proto::TracesView* traces = nullptr;
   // Voice › Text-to-speech (voice.hpp): how the voices stand; null before the DLL has any (the topic publishes nothing).
   const VoiceFacts* voice = nullptr;
+  // Voice › Voice samples (samples.hpp): the recordings in the player's game; null before the DLL has any.
+  const SampleFacts* samples = nullptr;
   // System › Performance's (en-proto's perf.hpp): EldenNet's own steps' times and what it keeps, filled by the DLL each
   // wake; null before it does (the topic publishes nothing).
   const proto::PerfView* perf = nullptr;
@@ -552,7 +564,12 @@ class Space {
   void folder_opened(bool ok);
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
-  [[nodiscard]] bool take_voice_try() { return std::exchange(voice_try_, false); }  // T6: voice.try, for the DLL to make
+  // T6: voice.try, for the DLL to make: as whom the sentence is said (empty: as nobody).
+  [[nodiscard]] std::optional<std::string> take_voice_try() { return std::exchange(voice_try_, std::nullopt); }
+  // Voice samples': what the player asked for, and whose recordings are shown now ("": nobody's, or the list alone).
+  [[nodiscard]] std::vector<SampleRequest> take_sample_requests() { return std::exchange(sample_requests_, {}); }
+  [[nodiscard]] std::string_view sample_person() const;
+  [[nodiscard]] bool samples_shown() const { return watching(kVoicePeople) || !sample_person().empty(); }
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
   // `pictures` of them are a test's (O265), and `left` more had no room.
   void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
@@ -583,18 +600,23 @@ class Space {
   [[nodiscard]] std::vector<RecordingRequest> take_recording_requests();
   [[nodiscard]] nlohmann::json workshop_rows() const { return workshop_.rows(); }
 
-  // ---- Tools › Devkit, Game texts, Game map and Game pictures (devkit.hpp), for the DLL: whether the reader may run at all
-  // (Developer views are on and the player has agreed to Safe use, since the dashboard opened), which of its tools is
-  // open in a view, and, once each, whether the player asked for a check, and the text and the picture asked for last.
+  // ---- Tools › Devkit, Game texts, Game map, Game pictures and Game models (devkit.hpp), for the DLL: whether the reader
+  // may run at all (Developer views are on and the player has agreed to Safe use, since the dashboard opened), which of its
+  // tools is open in a view, and, once each, whether the player asked for a check, and the text, the picture and the model
+  // asked for last.
   [[nodiscard]] bool devkit_allowed() const { return devkit_agreed_ && workshop_on(); }
   [[nodiscard]] bool devkit_open() const { return watching(kDevkitTopic); }
   [[nodiscard]] bool devkit_texts_open() const { return watching(kDevkitTexts); }
   [[nodiscard]] bool devkit_map_open() const { return watching(kDevkitMap); }
   [[nodiscard]] bool devkit_pictures_open() const { return watching(kDevkitPictures); }
+  [[nodiscard]] bool devkit_models_open() const { return watching(kDevkitModels); }
   [[nodiscard]] bool take_devkit_check() noexcept { return std::exchange(devkit_check_, false); }
   [[nodiscard]] std::optional<DevkitAsk> take_devkit_ask() noexcept { return std::exchange(devkit_ask_, std::nullopt); }
   [[nodiscard]] std::optional<DevkitPictureAsk> take_devkit_picture() noexcept {
     return std::exchange(devkit_picture_, std::nullopt);
+  }
+  [[nodiscard]] std::optional<DevkitModelAsk> take_devkit_model() noexcept {
+    return std::exchange(devkit_model_, std::nullopt);
   }
   // A map's tile a view asks for (GraceUI D298), `frame` as the event has it. Every one is answered once: now, with
   // none or as a stale one, or later by the DLL, which has it from take_devkit_tiles.
@@ -647,6 +669,7 @@ class Space {
   [[nodiscard]] static nlohmann::json log_row(const Row& r);
   // Docs' documents (docs.hpp): `docs.list` and each watched `docs/<id>`, published when watched and, for About, when
   // its slots' values change.
+  void collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
   void collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
   // Tools › Bug report: its three commands, and the preview's body.
   std::string report_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args,
@@ -658,7 +681,7 @@ class Space {
   // and no longer is: that is what lets GraceUI's tiles go once the reader has.
   void collect_devkit_maps(const SpaceFacts& facts, std::vector<std::string>& frames);
   [[nodiscard]] std::uint32_t devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const;
-  // The commands of Tools › Devkit, Game texts and Game pictures.
+  // The commands of Tools › Devkit and its viewers.
   std::string devkit_command(const nlohmann::json& id, std::string_view name, const nlohmann::json& args,
                              const SpaceFacts& facts);
   // AI › Payloads' members (payloads.hpp): each watched one when its call changed, at most every 250 ms; for a call
@@ -702,7 +725,10 @@ class Space {
   std::optional<Folder> folder_;                                           // the folder to open, until taken
   Folder opening_which_ = Folder::Logs;                                    // the one on its way
   std::optional<std::pair<std::uint64_t, nlohmann::json>> opening_;        // its reply, its id
-  bool voice_try_ = false;                                                 // one sentence to try, until taken
+  std::optional<std::string> voice_try_;                                   // one sentence to try, until taken
+  std::vector<SampleRequest> sample_requests_;                             // Voice samples', until taken
+  // Each watched voice.person as last published: SampleFacts::change, and how their try stood.
+  std::map<std::string, std::pair<std::uint64_t, std::string>> samples_sent_;
   std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
   std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as opening_
@@ -724,12 +750,13 @@ class Space {
   bool devkit_check_ = false;        // Check my game was pressed
   std::optional<DevkitAsk> devkit_ask_;  // Game texts: the text asked for
   std::optional<DevkitPictureAsk> devkit_picture_;  // Game pictures: the picture asked for
+  std::optional<DevkitModelAsk> devkit_model_;      // Game models: the model and the view asked for
   struct DevkitRevision {
     std::uint32_t rev = 0;  // published last; 0: none yet
     std::uint32_t of = 0;   // whose tiles it has (devkit_shows); 0: nobody's
   };
   std::array<DevkitRevision, kDevkitSheets.size()> devkit_revisions_{};
-  std::vector<DevkitTileAsked> devkit_tiles_;  // of Game map and Game pictures: asked for by the views
+  std::vector<DevkitTileAsked> devkit_tiles_;  // of the maps and the two squares: asked for by the views
   bool valid_ = false;
 };
 

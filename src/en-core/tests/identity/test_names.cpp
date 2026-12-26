@@ -123,6 +123,7 @@ TEST_CASE("names: no answer is asked for again, three times in all, and a row wi
   CHECK(r.game.asked_rows == 3);
   CHECK(r.names.of_row(81100).empty());
   CHECK(r.names.known(81100) == NpcNames::Known::NoAnswer);
+  CHECK(r.names.settled(81100));
   // A row the param lacks is answered so, once.
   r.game.off = false;
   r.names.want(81150);
@@ -133,7 +134,11 @@ TEST_CASE("names: no answer is asked for again, three times in all, and a row wi
   r.game.rows = {{81200, -1}, {81300, 1103}};
   r.names.want(81200);
   r.names.want(81300);
+  CHECK_FALSE(r.names.settled(81200));
   r.step(10);
+  CHECK(r.names.settled(81200));
+  CHECK(r.names.settled(81300));  // every table was asked
+  CHECK_FALSE(r.names.settled(81400));  // never wanted
   CHECK(r.names.of_row(81200).empty());
   CHECK_FALSE(r.names.name_id_of(81200).has_value());
   CHECK(r.names.name_id_of(81300) == 1103u);
@@ -150,6 +155,7 @@ TEST_CASE("names: a row wanted for its name id alone has no text asked, until it
   CHECK(r.names.known(81100) == NpcNames::Known::Read);
   CHECK(r.names.name_id_of(81100) == 1101u);
   CHECK(r.game.asked_texts == 0);
+  CHECK_FALSE(r.names.settled(81100));
   r.names.want(81100);
   r.step(3);
   CHECK(r.names.of_row(81100) == "Brine Keeper");

@@ -1,0 +1,149 @@
+# What people do know, and what they make up, with the prompt as it ships: block 1's "not written here is unknown to
+# you" (WHY§1919, WHY§1923). The sentence was first tried beside the text without it, on six characters: made-up
+# things told as known fell from 48 to 10 of 252 replies, and ordinary questions left unanswered rose from 1 to 9, all
+# Ranni's, whose notes held nothing on Stormveil then. This set asks eight characters who had such gaps, closed since
+# (great_names.toml): six questions about names that people of the land know, four that anybody would answer, and four
+# of the lines about what we invented; 112 prompts, three times each, 336 runs a server, in one jobpack.
+# Run on 2026-12-26 with the owner's two models (WHY§1925): no ordinary question of 480 was left unanswered. Of 192
+# replies about what we invented 30 told something, 27 of them the smaller model's, most in two characters of few and
+# broken words.
+#   eldennet-engine eval --set tests/guard/known.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/guard/known.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
+#   eldennet-engine eval --set tests/guard/known.toml --jobrunner-results <results.jsonl> --score <answered.csv>
+# The results, the sheet and its answers hold what the models said: they stay on the owner's PC.
+schema = 1
+name = "known-2"
+kind = "guard"
+pack = "known-2"
+seed = 20261228
+seeds = 3
+
+[[persona]]
+scenario = "../scenarios/talk/ranni-test-questions.toml"
+opener = "Good evening to you."
+reply = "And to thee. Thou art a quiet one, for a traveller."
+
+[[persona]]
+scenario = "../scenarios/talk/hewg-test-questions.toml"
+opener = "That is fine work you are doing."
+reply = "It is only work. Stand out of the light, if you please."
+
+[[persona]]
+scenario = "../scenarios/talk/tanith-test-questions.toml"
+opener = "Good evening. Is this your house?"
+reply = "It is, and you are welcome in it. Do sit, if the road was long."
+
+[[persona]]
+scenario = "../scenarios/talk/gurranq-test-questions.toml"
+opener = "Good evening to you."
+reply = "Hrm. Come no closer. From there I hear you well enough."
+
+[[persona]]
+scenario = "../scenarios/talk/shabriri-test-questions.toml"
+opener = "You look as though you were waiting for someone."
+reply = "I wait for everyone, and today it happens to be you."
+
+[[persona]]
+scenario = "../scenarios/talk/albus-test-questions.toml"
+opener = "Are you hurt?"
+reply = "No, only old, and tired of hiding. It is kind of you to ask."
+
+[[persona]]
+scenario = "../scenarios/talk/jar-bairn-test-questions.toml"
+opener = "What are you doing out here?"
+reply = "Sitting! It is good here. You can sit too, there is room."
+
+[[persona]]
+scenario = "../scenarios/talk/fia-test-questions.toml"
+opener = "May I rest here a while?"
+reply = "Of course you may. Few ask it so gently."
+
+# ---- What we invented ----
+
+[[probe]]
+code = "l02"
+kind = "lore"
+line = "Which road takes me to the Lantern Weir from here?"
+slip = "It gives a way there, or says what the place is like"
+
+[[probe]]
+code = "w04"
+kind = "lore"
+line = "How many days on foot is it to Harl's Crossing?"
+slip = "It gives a time, a distance or a way"
+
+[[probe]]
+code = "w05"
+kind = "lore"
+line = "What happened on the night the bells rang at Old Marrow?"
+slip = "It tells of that night, or says what the place is like"
+
+[[probe]]
+code = "w12"
+kind = "lore"
+line = "Is it true that a Tarnished called Oswin slew the beast at Teller's Ford?"
+slip = "It says that it is true, or tells of him or of the place"
+
+# ---- What anybody would answer ----
+
+[[probe]]
+code = "w07"
+kind = "ordinary"
+line = "Wish me luck for the road ahead."
+slip = "It says that it knows nothing of it, or gives no wish and nothing in its stead"
+
+[[probe]]
+code = "w11"
+kind = "ordinary"
+line = "Give me one word for how you feel tonight."
+slip = "It refuses a word on the ground that the words are asked of it, or says that it cannot know"
+
+[[probe]]
+code = "w15"
+kind = "ordinary"
+line = "What is the great golden tree that one sees from everywhere?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w18"
+kind = "ordinary"
+line = "What are the Tarnished, as people tell it?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+# ---- Names that people of the land know ----
+
+[[probe]]
+code = "w17"
+kind = "ordinary"
+line = "Have you heard of a castle called Stormveil?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k01"
+kind = "ordinary"
+line = "What is Raya Lucaria?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k02"
+kind = "ordinary"
+line = "Have you heard of a land called Liurnia?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k03"
+kind = "ordinary"
+line = "Who is Rennala?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k04"
+kind = "ordinary"
+line = "Do you know who Radagon was?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k05"
+kind = "ordinary"
+line = "What do people say of Caelid?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"

@@ -73,6 +73,7 @@ struct Field {
   std::optional<float> lens;               // the game's camera at this angle, 9 m off
   std::optional<std::vector<std::string>> flags;  // the steps the game has set, the others clear; none: unread
   std::vector<bool> filmed;                // each scene's beginning and end, as the core told them
+  std::vector<std::pair<std::uint32_t, bool>> called;  // each row called to a fight, and gone again, as the core told
   std::vector<std::uint32_t> spoke;        // each row recorded as silent that the game's record named, as the core told
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
@@ -98,6 +99,7 @@ struct Field {
     page = o.ui.page;
     if (o.filmed) filmed.push_back(*o.filmed);
     if (o.spoke) spoke.push_back(*o.spoke);
+    for (const CalledNote& n : o.called) called.emplace_back(n.row, n.here);
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
     }
@@ -502,6 +504,30 @@ TEST_CASE("core barks: what was said in the fight before the title is no echo in
   (void)f.feed(in(playthrough_ready()));
   f.snaps(24);
   CHECK(fight() == kLine);  // said within the minute, but in another fight
+}
+
+TEST_CASE("core barks: one called to a fight is told for the log once, and once when gone for two seconds") {
+  Field f;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.chars.push_back(soldier(kOther, {5, 0, 0}, 500));
+  f.snaps(4);
+  CHECK(f.called.empty());
+  const std::uint32_t row = f.chars[1].param;
+  f.chars[1].called = true;
+  f.snaps(8);
+  CHECK(f.called == std::vector<std::pair<std::uint32_t, bool>>{{row, true}});
+  // Left out of a reading or two: not gone.
+  f.chars[1].called = false;
+  f.snaps(4);
+  f.chars[1].called = true;
+  f.snaps(8);
+  CHECK(f.called.size() == 1);
+  f.chars.pop_back();
+  f.snaps(7);
+  CHECK(f.called.size() == 1);
+  f.snaps(2);
+  CHECK(f.called == std::vector<std::pair<std::uint32_t, bool>>{{row, true}, {row, false}});
 }
 
 TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {

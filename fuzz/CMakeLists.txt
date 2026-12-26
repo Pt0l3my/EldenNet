@@ -38,6 +38,8 @@ en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, 
 en_fuzz_target(dk_dcx en_devkit)   # the devkit's packed files: the header, and the unpacking behind a stand-in
 en_fuzz_target(dk_bnd4 en_devkit)  # the devkit's binders, in one file and in two: their headers, inner files and names
 en_fuzz_target(dk_model en_devkit) # the devkit's models of the map's pieces: corners, and triangles that name them
+en_fuzz_target(dk_material en_devkit)    # the devkit's materials: which pictures one names, and where such a picture lies
+en_fuzz_target(dk_model_view en_devkit)  # the devkit's picture of a model's triangles, from any side
 en_fuzz_target(dk_placement en_devkit)  # the devkit's placement files: a map's models and parts
 en_fuzz_target(dk_texture en_devkit)    # the devkit's texture packs, and the images in them
 en_fuzz_target(dk_pixels en_devkit)     # the devkit's packed pixels, BC1 and BC7, of any size
@@ -46,6 +48,13 @@ en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number
 en_fuzz_target(dk_heights en_devkit)    # the ground under a sheet of the map, and the caves' floors, over any triangles
 en_fuzz_target(dk_script en_devkit)     # the devkit's event scripts, and the great fights in them
 en_fuzz_target(dk_talk en_devkit)       # the devkit's talk scripts, and the flags they set and clear
+en_fuzz_target(dk_next_lines en_devkit_next_lines)  # what follows a talk script to its next lines
+en_fuzz_target(dk_next_answer en_devkit_next_lines en_dk_messages)  # and what the reader's process answers of them
+target_sources(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/next.cpp)
+target_include_directories(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
+en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
+en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
+en_fuzz_target(dk_voice_sound en_devkit_sound)      # the voices' decoder, with libvorbis behind it
 en_fuzz_target(dk_messages en_dk_messages)  # what the dashboard and the devkit's reader send each other, both ways
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)

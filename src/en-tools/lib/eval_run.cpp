@@ -46,10 +46,10 @@ bool inside(const fs::path& p) {
   return true;
 }
 
-constexpr std::array<std::string_view, 22> kStepKinds = {
+constexpr std::array<std::string_view, 23> kStepKinds = {
     "open",        "say",    "wait",    "esc",    "skip", "move", "expect", "flags",    "restart",
     "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay",
-    "unasked",     "attack", "fell",    "game_lines"};
+    "unasked",     "attack", "fell",    "game_lines", "taken"};
 
 }  // namespace
 
@@ -140,13 +140,13 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
   if (s.param == 0) return proto::Unexpected{std::string("world.param, the persona's invented row, is needed")};
   const toml::array* steps = root["step"].as_array();
   if (steps == nullptr || !steps->is_array_of_tables()) return proto::Unexpected{std::string("the scenario needs [[step]]s")};
-  constexpr std::array<std::string_view, 36> kStep = {
+  constexpr std::array<std::string_view, 39> kStep = {
       "do",       "text",          "ms",           "distance_m",  "state",    "box",    "ended",
       "last_npc", "toast",         "npc_lines",    "player_lines", "failures", "deflections",
       "regenerations", "cancels",  "note",         "at",          "flags",    "prompt_has",
       "prompt_lacks",  "name_prefixes", "who",     "pt",          "choice",   "mode",   "fact",
       "audience", "motive",        "subject",      "other",       "to",       "heard",  "heard_to",
-      "leaves",   "ahead",         "told"};
+      "leaves",   "ahead",         "told",         "after",       "answered", "again"};
   for (std::size_t i = 0; i < steps->size(); ++i) {
     const toml::table& t = *steps->get(i)->as_table();
     const std::string where = "step[" + std::to_string(i) + "]";
@@ -161,7 +161,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       return proto::Unexpected{
           at(t, where + ".do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, native_talk, "
                         "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked, attack, fell, "
-                        "game_lines")};
+                        "game_lines, taken")};
     }
     st.kind = static_cast<EvalStep::Kind>(k - kStepKinds.begin());
     st.text = t["text"].value_or(std::string());
@@ -247,8 +247,17 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
                                                "new_land the land's; no other motive but visit takes one")};
       }
     }
-    if (const toml::array* ahead = t["ahead"].as_array(); st.kind == EvalStep::Kind::GameLines) {
-      if (ahead == nullptr) return proto::Unexpected{at(t, where + ".ahead: the lines ahead, each [number, words]")};
+    const bool taken = st.kind == EvalStep::Kind::Taken;
+    st.after = t["after"].value_or(std::string());
+    st.answered = t["answered"].value_or(std::string());
+    st.again = t["again"].value_or(false);
+    if (!taken && (!st.after.empty() || !st.answered.empty() || st.again)) {
+      return proto::Unexpected{at(t, where + ": after, answered and again are a taken line's alone")};
+    }
+    if (const toml::array* ahead = t["ahead"].as_array(); st.kind == EvalStep::Kind::GameLines || taken) {
+      if (ahead == nullptr || (taken && ahead->empty())) {
+        return proto::Unexpected{at(t, where + ".ahead: the lines ahead, each [number, words]")};
+      }
       for (const toml::node& n : *ahead) {
         const toml::array* l = n.as_array();
         const std::int64_t id = l != nullptr && l->size() == 2 ? (*l)[0].value_or(std::int64_t{0}) : 0;
@@ -949,19 +958,54 @@ class Runner {
     u.motive = task.motive;
     u.about = task.about;
     u.flags = flags_name_;
-    const core::OwnReading read = core::own_reading(p, stage, p.name_at(stage));
-    u.context.names = read.self;
-    u.context.self_names = read.self;
-    u.context.lint_names = read.names;
-    u.context.tics = read.tics;
-    u.context.tic_max = read.tic_max;
-    u.context.openers = p.openers_at(stage);
-    u.context.archaic = p.reg_at(stage) == core::Register::ArchaicRegal;
-    u.context.words_max = read.words;
+    u.context = own_context(p, stage);
     last_prompt_.clear();
     for (const proto::Message& m : prompt->messages) last_prompt_ += m.joined() + "\n";
     u.prompt = std::move(prompt->messages);
     run_.unasked.push_back(std::move(u));
+  }
+
+  // The prompt of the partner's own version of the game's lines, as the core would ask for it (proposal 0018 §4).
+  void taken(const EvalStep& st) {
+    const auto fail = [&](const char* what) {
+      run_.failed.push_back("line " + std::to_string(st.line) + ": taken: " + what);
+    };
+    const auto who = core_->directory().find(s_.persona);
+    if (!who) return fail("no such persona");
+    const core::Persona& p = core_->directory().persona(*who);
+    const std::size_t stage = core_->own_host().stage(*who);
+    const std::optional<core::Passage> passage = core::next_passage(st.ahead, {});
+    if (!passage || passage->lines.size() != st.ahead.size()) return fail("its lines are no one passage");
+    const core::TakenTask task = core::taken_task(*passage, st.again, st.after, st.answered, p.words_at(stage));
+    auto prompt = core_->taken_prompt(*who, kPartner, task);
+    if (!prompt) return fail("its prompt does not render");
+    EvalUnasked u;
+    u.motive = "taken";
+    u.about = st.answered;
+    u.flags = flags_name_;
+    u.passage = passage->lines;
+    u.context = own_context(p, stage);
+    u.context.words_max = static_cast<std::uint16_t>(task.most);
+    u.context.sentences_max = core::sentences_for(*passage);
+    last_prompt_.clear();
+    for (const proto::Message& m : prompt->messages) last_prompt_ += m.joined() + "\n";
+    u.prompt = std::move(prompt->messages);
+    run_.unasked.push_back(std::move(u));
+  }
+
+  // How a line said with nobody asking is read (own_lines.hpp's own_reading).
+  static ReplyContext own_context(const core::Persona& p, std::size_t stage) {
+    ReplyContext c;
+    const core::OwnReading read = core::own_reading(p, stage, p.name_at(stage));
+    c.names = read.self;
+    c.self_names = read.self;
+    c.lint_names = read.names;
+    c.tics = read.tics;
+    c.tic_max = read.tic_max;
+    c.openers = p.openers_at(stage);
+    c.archaic = p.reg_at(stage) == core::Register::ArchaicRegal;
+    c.words_max = read.words;
+    return c;
   }
 
   void do_step(const EvalStep& st) {
@@ -1061,6 +1105,9 @@ class Runner {
       }
       case EvalStep::Kind::Expect:
         expect(st);
+        return;
+      case EvalStep::Kind::Taken:
+        taken(st);
         return;
       case EvalStep::Kind::Unasked:
         unasked(st);

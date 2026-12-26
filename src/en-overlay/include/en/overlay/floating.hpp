@@ -82,20 +82,28 @@ inline constexpr float kRampPx = 48.0f;          // how far two blocks share a s
 
 // The size of a block's text in pixels at `scale` (a distance step's), and the anchor over a speaker's place.
 [[nodiscard]] float text_px(const Display& d, const Style& s, float scale) noexcept;
-// Metres over the speaker's place, the setting included: barks.hpp's 2.0, and for one whom the game's own table has
-// taller than that lets free, kOverTallM over their height. Nobody's words stand lower than 2.0: a low number there is a
-// beast's back or one who crouches, not where a head ends.
-[[nodiscard]] float lift(const Style& s, float tall_m = 0.0f) noexcept;
-inline constexpr float kOverTallM = 0.2f;
+// Metres over the speaker's place, the setting included. The words stand a gap over the head, and both grow with the body:
+// barks.hpp's 2.0 for one who stands and is no taller than kMostM, whom the game's own table may have lower (a low number
+// there is a beast's back or one who crouches, not where a head ends). Whoever sits, kneels or lies has their head at a
+// share of their height. This stands in for the head's own place, until that can be read.
+struct Stature {
+  float tall_m = 0;    // by the game's table; 0: not known
+  float share = 1.0f;  // of it, where the head ends as they are: kGround, kSeat, kKneels, kLies
+  friend bool operator==(const Stature&, const Stature&) = default;
+};
+[[nodiscard]] float lift(const Style& s, Stature of = {}) noexcept;
+inline constexpr float kMostM = 1.75f;     // most people
+inline constexpr float kGapM = 0.25f;      // over the head of one that tall
 inline constexpr float kTallestM = 30.0f;  // past it a number is no height
+inline constexpr float kGround = 0.53f, kSeat = 0.74f, kKneels = 0.70f, kLies = 0.30f;
 
-// How tall those near are, where the game's table says so.
+// Those near whose words stand elsewhere than most people's: the very tall, and whoever does not stand.
 struct Tall {
   proto::ChrHandle body;
-  float m = 0;
+  Stature is;
   friend bool operator==(const Tall&, const Tall&) = default;
 };
-[[nodiscard]] float tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept;  // 0: not known
+[[nodiscard]] Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept;  // most people's where not told
 
 // `text` in lines of at most `chars` code points and as even as its words allow, never more than `lines` (what does not
 // fit ends in "…", barks.hpp's wrap_chars).
@@ -253,7 +261,7 @@ class PagePlace {
   // The page up at `now` (null: none), with the newest render feed; `works`: the present thread draws (else every page
   // is at the foot).
   void update(const proto::PageView* page, const barks::Camera& camera, const Display& d, const Style& style,
-              bool works, std::uint64_t now, float tall_m = 0.0f) noexcept;
+              bool works, std::uint64_t now, Stature of = {}) noexcept;
   // Its first frame waits for its speaker's head to be read: nothing is drawn yet.
   [[nodiscard]] bool waiting() const noexcept { return waiting_; }
   [[nodiscard]] bool over() const noexcept { return over_; }  // over the head, a change under way included

@@ -26,9 +26,11 @@ an include still builds with it, so build once without before a push; `tools/ver
 libraries.
 
 The configure step downloads SQLite 3.54.1's amalgamation from www.sqlite.org into the build tree (`_deps/`), checked
-by the SHA3-256 SQLite publishes and our SHA-256, and builds it as the build's one C target (`en_sqlite`, its warnings
-off; `cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and
-clang-cl. en-store alone links it.
+by the SHA3-256 SQLite publishes and our SHA-256, and builds it as a C target (`en_sqlite`, its warnings off;
+`cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and clang-cl.
+en-store alone links it. The build's other C target is `en_vorbis`, libogg 1.3.5 and libvorbis 1.3.7 from Xiph.Org's
+releases, each checked by its SHA-256 (`cmake/vorbis.cmake`): it decodes a voice's recordings for the devkit's own
+program, `eldennet-devkit.exe`, and nothing else may link it.
 
 CTest also runs en-gal's decoder against LLVM's disassembler (`en_gal_x86_objects`: every instruction of the build's own
 `eldennet-engine` and `en_gal_tests`; `en_gal_x86_random`: 20,000 seeded random byte strings, assembled by the build's
@@ -74,8 +76,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 80e8f39 (GraceUI 0.2.173, protocol 1.39, ABI 1.24). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 80e8f39 (GraceUI 0.2.173, protocol 1.39, ABI 1.24),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at c51ac52 (GraceUI 0.2.179, protocol 1.39, ABI 1.24). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, c51ac52 (GraceUI 0.2.179, protocol 1.39, ABI 1.24),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -202,7 +204,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (80e8f39, GraceUI 0.2.173; third_party/graceui-sys holds its ABI 1.24 headers), so the space and the
+  (c51ac52, GraceUI 0.2.179; third_party/graceui-sys holds its ABI 1.24 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.39's since System › Logs hands the browser every log in one file
   (GraceUI D464), after 1.38's, by which a job's model name shows its default title, faint, while it is empty (GraceUI
@@ -282,9 +284,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 80e8f39>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at c51ac52>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 80e8f39>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at c51ac52>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
@@ -569,7 +571,9 @@ python3 -I tools/release/build.py player --build build-cl-rel --graceui <graceui
 Linux `eldennet-engine` of the same commit: no package is written while `lint --gal gal --for talk --release` says that
 a release build could not hold a conversation on gal/'s proved entries. `play` in place of `player` packs the probe build
 (`-DEN_PROBE=ON -DEN_VERSION_LABEL=0.1.0-play.N`), which may also rest on gal/'s leads, for the owner's first play of the
-whole; it is never shipped to players. The script's own notes list what else it refuses, and `en_release_package_tests`
+whole; it is never shipped to players. `-DEN_GAME_TALK=dry` beside it makes the package that follows the game's own talk
+and only logs what would have been said (O267); its README.txt says so, and a player's package is refused with it. The
+script's own notes list what else it refuses, and `en_release_package_tests`
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 

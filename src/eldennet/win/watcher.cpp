@@ -82,6 +82,8 @@ struct Watched {
   int tries = 0;
   bool asked = false;  // T6 wants one whatever it holds
   bool config_held = false;  // a configuration file is there and can't be read
+  bool samples_read = false;
+  std::wstring voices_read;  // what stood in the voices folder at its last read
 };
 
 void look_again(Shell& s, Watched& w) {
@@ -216,8 +218,11 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         w->config_held = held;
       }
 
+      write_samples(s);
       if (w && w->voices_settle.take(now)) {
-        read_voices(s);
+        if (!w->samples_read) read_samples(s);
+        w->samples_read = true;
+        read_voices(s, w->voices_read);
         now = since_ms();
       }
 

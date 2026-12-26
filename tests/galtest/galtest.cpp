@@ -179,6 +179,7 @@ struct Summary {
       boss_bars{-1}, subtitles{-1}, player_set{-1}, play_ms{-1}, gap{0};
   std::atomic<std::uint64_t> flag_frames{0}, flag_bits{0}, flag_valid{0}, flag_version{0};
   std::atomic<std::uint64_t> texts{0}, text_named{0}, text_empty{0}, params{0}, param_name_id{0};
+  std::uint8_t name_field = 0xFF;  // the name id's place among an NpcParam row's fields; set before the first reading
   std::atomic<std::uint64_t> renders{0}, render_present{0};
   std::atomic<std::uint64_t> data_ready{0}, playthroughs{0}, trips{0}, trip_groups{0}, name_len{0};
   std::atomic<std::uint64_t> published{0}, dropped{0}, full{0};
@@ -288,7 +289,9 @@ class Io final : public TaskIo {
     }
     for (const auto& p : w.new_params) {
       s_.params.fetch_add(1, std::memory_order_relaxed);
-      if (!p.fields.empty()) s_.param_name_id.store(static_cast<std::uint64_t>(p.fields[0].value));
+      for (const auto& f : p.fields) {
+        if (f.index == s_.name_field) s_.param_name_id.store(static_cast<std::uint64_t>(f.value));
+      }
     }
   }
   bool push_lifecycle(const en::proto::Lifecycle& l) noexcept override {
@@ -543,6 +546,11 @@ DWORD WINAPI t1(void*) noexcept {
       for (; polls < 300 && !set(item); ++polls) Sleep(100);
     }
     static Summary summary;  // constant-initialised atomics; lives for the process
+    if (const auto* npc = d->layout().find_param("NpcParam")) {
+      for (std::size_t i = 0; i < npc->fields.size() && i < 8; ++i) {
+        if (npc->fields[i].name == "name_id") summary.name_field = static_cast<std::uint8_t>(i);
+      }
+    }
     auto* io = new Io(summary);
     auto* task = own ? new GalTask(*sys, *d, *io, own_thread_options(), own_thread_backend({}))
                      : new GalTask(*sys, *d, *io);

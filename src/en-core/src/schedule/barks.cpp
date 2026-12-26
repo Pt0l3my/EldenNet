@@ -465,7 +465,8 @@ const Card* Barks::fighter(const Trigger& t, const BarkActor& sp) const {
   }
   if (sp.card != nullptr) return sp.card->may_speak() ? sp.card : nullptr;
   const PersonaStage* st = stage_of(sp);
-  if (st == nullptr || !st->fights || !fight_->persona_card) return nullptr;  // K278: a stage at which it cannot fight
+  // K278: a stage at which it cannot fight; and one at which it says its written lines alone.
+  if (st == nullptr || !st->fights || st->written || !fight_->persona_card) return nullptr;
   const Card* c = fight_->persona_card(sp.persona);
   return c != nullptr && persona_trigger(*c, t) && variant_index(*c, st->id) ? c : nullptr;
 }

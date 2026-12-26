@@ -1,5 +1,6 @@
 // Whom the Tarnished has met (met.hpp; S15.1.c): someone who can be talked to, by a name of their own and after two
 // seconds in reach; a great foe as its bar shows; never a nameless one, a foe, the dead or the mount. Invented rows.
+#include <bit>
 #include <doctest.h>
 
 #include <algorithm>
@@ -203,4 +204,20 @@ TEST_CASE("met: a line sent beside somebody who is mute comes back saying they h
   w.chars = {someone(0x700, kReed, 30)};  // out of reach
   w.snaps(20);
   CHECK(say(w) == kNobody);
+}
+
+TEST_CASE("heights: the game's table holds for a body of its own, and not for the people of the common one") {
+  const auto bits = [](float m) { return std::int64_t{std::bit_cast<std::uint32_t>(m)}; };
+  World w;
+  NameTables tables{{7}, std::uint8_t{1}, std::uint8_t{2}};
+  tables.known_heights = {{81100, 190}};
+  w.core.set_name_tables(tables);
+  w.game.heights = {{81100, bits(1.9f)}, {kReed, bits(2.1f)}, {kGiant, bits(7.25f)}};
+  proto::Chr reed = someone(0x700, kReed, 5), giant = someone(0x701, kGiant, 9);
+  reed.model = 0, giant.model = 7030;
+  w.chars = {reed, giant};
+  w.snaps(12);
+  CHECK(w.core.names().height_of(kReed) == 2.1f);  // what the table says of one built like the Tarnished
+  CHECK_FALSE(w.core.height_of(reed).has_value());
+  CHECK(w.core.height_of(giant) == 7.25f);
 }

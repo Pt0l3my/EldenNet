@@ -49,7 +49,7 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
       continue;
     }
     for (const NpcParamRow& p : row.npc_params) {
-      ix.by_param_.emplace(p.param, Binding{*at, p.form, p.verified, Binding::Path::Param});
+      ix.by_param_.emplace(p.param, Binding{*at, p.form, p.verified, Binding::Path::Param, false, p.pose});
       if (p.expect_name_id != 0) ix.checks_.push_back(CheckedRow{p.param, p.expect_name_id, false});
       if (p.from_stage.empty() && p.until_stage.empty()) continue;
       const std::vector<PersonaStage>& stages = pack.personas[*at].stages;
@@ -119,7 +119,7 @@ std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
     b = ce->second;
   }
   // Summoned, whatever its row's form: its summon form, which holds no conversation (built-in rule (c), who.hpp).
-  if (b && chr.kind == kChrTypeWhiteSummonNpc) b->form = "summon";
+  if (b && proto::is_called(chr)) b->form = "summon";
   return b;
 }
 

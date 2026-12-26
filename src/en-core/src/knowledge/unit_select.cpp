@@ -136,16 +136,16 @@ std::size_t first_pointing(std::span<const std::string> words) {
 // Someone named by what they are to another ("Radahn's mother"): whether that makes them a woman or a man.
 enum class Kin { None, Woman, Man, Either };
 
-Kin kin_of(const std::string& word) {
-  static const std::vector<std::string> kWoman = {"mother", "sister", "wife", "daughter", "queen", "lady", "mistress",
-                                                  "widow", "bride", "maiden"};
-  static const std::vector<std::string> kMan = {"father", "brother", "husband", "son", "king"};
-  static const std::vector<std::string> kEither = {
-      "parent", "child", "children", "twin", "sibling", "spouse", "consort", "lover", "heir", "lord", "master",
-      "teacher", "tutor", "pupil", "student", "servant", "knight", "friend", "companion", "foe", "enemy", "rival",
-      "killer", "maker", "ruler", "leader"};
-  const auto in = [&](const std::vector<std::string>& list) {
-    return std::any_of(list.begin(), list.end(), [&](const std::string& w) { return same_word(w, word); });
+Kin kin_of(std::string_view word) {
+  static constexpr auto kWoman = std::to_array<std::string_view>(
+      {"mother", "sister", "wife", "daughter", "queen", "lady", "mistress", "widow", "bride", "maiden"});
+  static constexpr auto kMan = std::to_array<std::string_view>({"father", "brother", "husband", "son", "king"});
+  static constexpr auto kEither = std::to_array<std::string_view>(
+      {"parent",  "child",  "children", "twin",   "sibling", "spouse", "consort", "lover",     "heir",
+       "lord",    "master", "teacher",  "tutor",  "pupil",   "student", "servant", "knight",   "friend",
+       "companion", "foe",  "enemy",    "rival",  "killer",  "maker",  "ruler",   "leader"});
+  const auto in = [&](std::span<const std::string_view> list) {
+    return std::any_of(list.begin(), list.end(), [&](std::string_view w) { return same_word(w, word); });
   };
   return in(kWoman) ? Kin::Woman : in(kMan) ? Kin::Man : in(kEither) ? Kin::Either : Kin::None;
 }

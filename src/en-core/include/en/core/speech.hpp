@@ -44,7 +44,8 @@ enum class Removed : std::uint8_t {
   Quotes,      // 5: quotation marks around a whole sentence or reply, and every double one of quoted speech
   Character,   // 6: a character outside the whitelist
   LongToken,   // 6: a token of more than 24 chars
-  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech
+  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech; 6: a
+               // sentence that is a direction alone ("Growl.")
   RecallLine,  // 1: a first line beginning "Recall:" (O181), to its line break; the whole stream when none comes
 };
 inline constexpr std::size_t kRemovedKinds = 13;
@@ -180,6 +181,8 @@ struct LintContext {
   // The light check's keys that may fire in this reply (light_check.hpp: the persona's, without those the turn's
   // prompt silenced); none: the check is off, or the persona has no keys.
   std::shared_ptr<const LightKeys> light;
+  // A line of the game's own, said anew (O267): what it promises, the game does, so the promise patterns don't hold.
+  bool promises = false;
 };
 
 // One reply's lint: its sentences in order, each checked once.

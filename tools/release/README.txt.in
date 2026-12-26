@@ -19,15 +19,27 @@ send the packed logs: F5, System, Logs, Pack all logs. If the game covers the
 panel, set it to borderless window.
 
 {{/play}}
+{{#dry}}
+ONE THING RUNS OUT OF SIGHT, once you turn it on: F5, Settings, Interface,
+"EldenNet speaks the game's talks". When you then talk to someone with the
+game's own talk key, EldenNet asks your AI provider how they would say the same
+in their own words, and only writes down in its log how long that took. The
+game looks and sounds as it always does. With a paid provider, each such talk
+costs a few answers.
+
+{{/dry}}
 INSTALL
 
-1. Unpack the folder EldenNet anywhere outside the game's own folder, and keep
-   its files together.
+1. Unpack this whole download into a folder of your own, outside the game's.
+   Keep it: it is where you start EldenNet from.
 2. Start Steam. Do not start the game.
-3. Run eldennet-launcher.exe. It finds the game, shows a few notices the first
-   time, puts the GraceUI folder (GraceUI @GRACE_VERSION@) into the game's
-   folder, copies your saves to a safe place, and starts the game offline.
-4. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
+3. Run EldenNet.exe. Its window lists the copies of ELDEN RING on this PC, and
+   the mods found in each. Press "Install EldenNet" on the ones to play with
+   it. An older EldenNet there is replaced; your settings and memories stay.
+4. Choose the copy to play and press Launch. EldenNet copies your saves to a
+   safe place and starts the game offline, with GraceUI @GRACE_VERSION@, the mod
+   its menu is drawn by. (Launch installs too, where you haven't yet.)
+5. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
    your lines go to, a short test, and how much the characters speak.
 
 If Windows says that it protected your PC: it says so of any program without a
@@ -44,12 +56,17 @@ GOOD TO KNOW
 - What the characters say is written by an AI model. It can be wrong or strange.
 - Never take a save you played with mods into online play. To play online again,
   start the game from Steam as usual.
-- To remove EldenNet, close the game, run "eldennet-launcher.exe --cleanup",
-  and delete this folder and the GraceUI folder in the game's folder. Your
-  settings, logs and save copies are in %APPDATA%\EldenNet.
+- Your settings, keys, memories, logs and save copies are in %APPDATA%\EldenNet.
+  They stay there when you update EldenNet or remove the game. Never share the
+  folder in it named config: your AI provider's key is in it.
+- If you used a version before this one: your settings and memories are found by
+  themselves. Delete the folder that you had unpacked that one into.
+- To remove EldenNet, close the game, run EldenNet.exe and press "Remove" on the
+  copy's card; delete the folder GraceUI there if no other mod uses it. To
+  remove everything, delete %APPDATA%\EldenNet too.
 
-To read or change things while the game is closed, run eldennet-dashboard.exe:
-it opens the same menu in your browser.
+To read or change things while the game is closed, run eldennet-dashboard.exe in
+the folder EldenNet: it opens the same menu in your browser.
 
 The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
 troubleshooting. Every message of the launcher has a code, such as E05, which
@@ -57,7 +74,13 @@ the troubleshooting guide explains.
 
 THE FILES
 
-- eldennet-launcher.exe, eldennet.dll: EldenNet.
+- EldenNet.exe: starts the game with everything below.
+- GraceUI: a mod of its own, which draws EldenNet's menu and on-screen layer.
+- EldenNet: all the rest.
+
+In the folder EldenNet:
+
+- eldennet.dll: EldenNet in the game.
 - eldennet-dashboard.exe: its menu in the browser while the game is closed.
 {{#play}}
 - steps.toml: what to test in this build, for the panel.
@@ -65,7 +88,6 @@ THE FILES
 - eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
   It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.
-- GraceUI: the menu and on-screen layer it draws through, a mod of its own.
 - LICENSE.txt, THIRD_PARTY.md, THIRD-PARTY-NOTICES.txt: the licences.
 - SHA256SUMS: the checksum of every file here.
 

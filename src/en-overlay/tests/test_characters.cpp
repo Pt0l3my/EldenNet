@@ -95,9 +95,9 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
   // named and profiles; NPC types' three (types_page.hpp); Docs' documents (docs.hpp); the memory pages' seven, the
-  // journey graph's two and its step family (memory.hpp); AI › Payloads' payload; and the Encyclopedia's list and
-  // record (encyclopedia.hpp)
-  CHECK(families == 19);
+  // journey graph's two and its step family (memory.hpp); AI › Payloads' payload; the Encyclopedia's list and record
+  // (encyclopedia.hpp); and one person's recordings (samples.hpp)
+  CHECK(families == 20);
   // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
   // private, so they are drawn only in their own blocks (D274).
   bool step_private = false;
@@ -108,11 +108,12 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(pages["slow_commands"] == json{"profile.draft", "logs.pack"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
-  // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263).
+  // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263). A voice tried or a
+  // recording heard sounds on this PC.
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
                                             "memory.forget_journey", "report.save", "logs.open", "logs.pack",
-                                            "voice.try", "voice.folder"});
+                                            "voice.try", "voice.folder", "voice.hear"});
   CHECK(pages["minor"] == 39);  // the floor's (GraceUI 0.2.171, D464), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());

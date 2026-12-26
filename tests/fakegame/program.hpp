@@ -30,6 +30,10 @@ struct Options {
   bool forever = false;
   std::uint32_t fps = 60;      // 0: as fast as it goes
   bool window = true;
+  bool needs_appid_file = false;  // ends at once, unless steam_appid.txt lies beside it: Steam's check sends it away
+  std::uint32_t steam_after_ms = 0;  // ... and the game's own start comes so much later, as when Steam starts it
+  std::uint32_t as_steam_ms = 0;     // this copy waits so long, then starts one named start_protected_game.exe
+  std::uint32_t stay_ms = 0;         // this copy does nothing but stay so long
   std::uint32_t boot_delay_ms = 0;     // before the window
   std::uint32_t statics_delay_ms = 0;  // between the window and the statics
   bool field_mirror = false;           // a second word of the data holds the FieldPlot's address (a copy of one address)
@@ -156,6 +160,10 @@ struct Options {
   // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
   // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
   bool talk_record = false;
+  // The game's own talk taken over (O267; proposal 0018), with talk_lines and talk_record: the lines as they are given,
+  // threes of (from, to, number; whole seconds of the world), in the place of a talk's two; between them nobody speaks,
+  // as at a choice. A number stands in the record as long as its line does.
+  std::vector<std::uint32_t> talk_script;
   // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
   // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
   // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character
@@ -230,6 +238,10 @@ struct Options {
   // near_off: triples (second, who, on): from then on the game has the who-th character near (from 1) switched off (0)
   // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
   std::vector<std::uint32_t> near_off;
+  // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
+  // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
+  // the first character near sits all the time.
+  std::vector<std::uint32_t> near_rig;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
@@ -424,6 +436,7 @@ struct Options {
   std::uint64_t repeat_every = 0;
   std::vector<std::uint64_t> reload_at;
   std::uint64_t usage_every = 0;
+  std::wstring blocks;  // --blocks NAME.dll,...: whose blocks in the heap are counted by who asked for them (blocks.cpp)
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -444,6 +457,9 @@ std::uint64_t script_frame(std::uint64_t frame) noexcept;
 // --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
 // waits in it, so the line leaves it out); one `usage` line at each frame asked for.
 void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
+// --blocks: called every frame, until each module is found; and at each `usage` line, whose table it writes.
+void blocks_frame();
+void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.

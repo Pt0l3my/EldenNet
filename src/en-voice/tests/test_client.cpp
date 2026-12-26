@@ -242,9 +242,11 @@ TEST_CASE("speech queue: sentences come back in their order; what isn't wanted d
   got = all(1);
   REQUIRE(got.size() == 1);
   CHECK(got[0].job == after);
+  s.wait_ms = 3000;  // a server that answers at once would empty the queue while it is being filled
   for (std::size_t i = 0; i < Speech::kQueueMost + 2; ++i) (void)speech.ask(line("Many."));
   CHECK(speech.ask(line("One too many.")) == 0);
   speech.drop_all();
+  s.wait_ms = 0;
   for (int i = 0; i < 200 && !speech.idle(); ++i) std::this_thread::sleep_for(10ms);
   CHECK(speech.idle());
 }

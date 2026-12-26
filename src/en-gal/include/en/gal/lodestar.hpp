@@ -1609,6 +1609,21 @@ struct SmallFound {
   std::uint32_t events_more = 0;
 };
 
+// The points that move with a body (the head's job; Engine's K915; lodestar_trial.hpp's PointsSeek). What the walks
+// found and what the file beside this report holds; the points themselves are in the file alone.
+//   walked: rows of 8: the subject, its slot (0 the player), its kind, the objects read, the deepest step, the objects
+//     kept, the points in them, and whether the walk was whole (1) or stopped at its cap (0).
+struct PointsFound {
+  std::uint32_t looks = 0, subjects = 0, subjects_more = 0;  // looks; bodies followed; and those beyond the room for them
+  std::uint64_t objects = 0, refused = 0;                    // objects read by the walks; and addresses that did not read
+  std::uint32_t kept = 0, points = 0, points_more = 0;       // objects with a point; points; and points beyond the cap
+  std::uint64_t changes = 0, bytes = 0;                      // a point's new places written; the file's bytes
+  std::uint32_t breaks = 0;                                  // steps of a way that led elsewhere later on
+  std::uint32_t turns_cut = 0;                               // looks whose time did not reach every kept object
+  bool full = false;                                         // the file's cap was met
+  std::vector<std::uint32_t> walked;
+};
+
 struct TapeFound {
   std::uint32_t looks = 0;          // looks taken
   std::uint32_t held = 0;           // looks not taken: the name was not read (fail closed)
@@ -1766,6 +1781,7 @@ struct Found {
   std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
   std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
   std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
+  std::optional<PointsFound> points;  // the points that move with a body (the head's job)
   std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
   std::optional<StoresFound> stores;  // and what EldenNet's own reader made of the two stores of tables (package 52)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout

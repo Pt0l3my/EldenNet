@@ -6,6 +6,7 @@ With --wine the Windows build's program runs under it."""
 import argparse
 import importlib.util
 import json
+import math
 import os
 import random
 import shutil
@@ -74,6 +75,45 @@ def icon_pictures():
             picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF))
 
 
+def upright(half, low, high):
+    """A piece as wide and as high as twice `half`, whose foot is at the depth `low` and whose top is at `high`."""
+    return [(-half, -half, low), (half, -half, low), (half, half, high), (-half, half, high)], [0, 1, 2, 0, 2, 3]
+
+
+# Somebody made up: a wall, a piece that names a corner it doesn't have, and before the wall one that leans by 45 degrees.
+COAT = 0xA2B7  # the colour of the first piece, as a picture has it
+PIECES = [upright(1, 0, 0), ([(0, 0, 0)] * 3, [0, 1, 3]), upright(0.5, 0.25, 1.25)]
+SIDE = 256
+
+
+def walls():
+    """The two pieces that are drawn, as view() takes them. The wall faces the eye: its colours as they are. The other is
+    clay and leans by 45 degrees: 45 + 185 / sqrt(2)."""
+    return [(1, helpers("library_test").pixels_of([COAT])[:3]), (0.5, (176,) * 3)]
+
+
+def view(across, column, row, walls, reach):
+    """The tile of a model's picture that the reader has to draw: how many pixels are seen, and all of them. `walls` are
+    seen from the front, each by half its side and its colour, the nearest last; `reach` is half the way through the whole
+    model, which is what half the picture stands for."""
+    size, seen, out = across * SIDE, 0, bytearray()
+
+    def far(at, turned):  # from the picture's middle, in metres
+        return ((-2 if turned else 2) * at / size + (1 if turned else -1)) * reach
+
+    points = [[(at + part) for part in (0.25, 0.75)] for at in range(size)]
+    for y in range(row * SIDE, (row + 1) * SIDE):
+        for x in range(column * SIDE, (column + 1) * SIDE):
+            on = []
+            for down in points[y]:
+                for right in points[x]:
+                    on += [c for half, c in walls if max(abs(far(right, False)), abs(far(down, True))) <= half][-1:]
+            seen += bool(on)
+            out += bytes((2 * sum(c[i] for c in on) + len(on)) // (2 * len(on)) if on else 0 for i in range(3))
+            out.append((2 * 255 * len(on) + 4) // 8)
+    return seen, bytes(out)
+
+
 def model():
     """A model without a mesh."""
     head = b"FLVER\0L\0" + struct.pack("<9I", 0x2001A, 0, 0, 0, 0, 0, 0, 0, 0)[:36]
@@ -132,9 +172,38 @@ class Talk:
         return code, took, rest, printed
 
 
-def games(work, oodle):
+
+SPOKEN = ["Marrow, fen?", "", "Nobody hears this.", "Härrow \u2014 westfennel.", "Quillonberry!"]
+
+
+def silence(seconds):
+    """A recording of the game's kind that can be read to its end, and has no sound in it: every block says so."""
+    rate, block, bits = 48_000, 13, []
+    samples = int(seconds * rate)
+    packets = samples // (1 << block - 1) + 2
+
+    def put(*fields):
+        for n, count in fields:
+            bits.extend(n >> i & 1 for i in range(count))
+    put((0, 8), (0, 10))  # one book, the first of libvorbis's
+    put((0, 6), (0, 5), (0, 2), (5, 4))  # one floor, without a part
+    put((0, 6), (1, 2), (0, 24), (0, 24), (0, 24), (0, 6), (0, 8), (0, 3), (0, 1))  # one residue, of nothing
+    put((0, 6), (0, 1), (0, 1), (0, 2), (0, 8), (0, 8), (0, 8))  # one mapping
+    put((0, 6), (0, 1), (0, 8))  # one mode, of small blocks
+    books = bytes(sum(bit << i for i, bit in enumerate(bits[at:at + 8])) for at in range(0, len(bits), 8))
+    first = 2 + len(books)
+    data = struct.pack("<H", len(books)) + books + struct.pack("<HB", 1, 0) * packets
+    head = struct.pack("<HHIIHHHHI", 0xFFFF, 1, rate, 9_000, 0, 0, 0x30, 0, 0x4104)
+    head += struct.pack("<IIIIIIH", samples, 0, len(data), 0, 0, first, 1) + bytes(14) + bytes((block, block))
+    inner = b"WAVEfmt " + struct.pack("<I", len(head)) + head + b"data" + struct.pack("<I", len(data)) + data
+    return b"RIFF" + struct.pack("<I", len(inner)) + inner
+
+
+def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
     """Two invented games: one with all that the tools need, and one with a fault nearly everywhere. The harness of
-    tests/fakegame takes them from here too."""
+    tests/fakegame takes them from here too, with rows of EldenNet's own for the two who have a talk (`bodies`) and a
+    recording that isn't silent for the 7 seconds of one line (`heard`). The list of materials has `rest` bytes of nothing
+    beside its one material."""
     h, lib = helpers("cli_test"), helpers("library_test")
     rng = random.Random(13)
     key = h.pair(rng)
@@ -152,7 +221,9 @@ def games(work, oodle):
     whole = {"/msg/engus/item.msgbnd.dcx": b"never read, as a newer layer stands beside it",
              "/msg/engus/item_dlc01.msgbnd.dcx": h.binder(
                  [("A.fmg", bytes(bare)), ("B.fmg", h.text_table(["Marrow"] * 30))]),
-             "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first))]),
+             # The second is the table of what people say: 712000001 to 712000005, and the third of these has no voice.
+             "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)),
+                                                     ("B.fmg", h.text_table(SPOKEN, 712_000_001))]),
              # The writer calls every model a character's: its type 2 becomes 0, a piece of the map.
              "/map/mapstudio/m60_42_36_00.msb.dcx": lib.placement(
                  models, [(2, 1, 0, (1, 2), (0, 0, 0), (0, 0, 0))]).replace(
@@ -175,6 +246,26 @@ def games(work, oodle):
                          ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
+    # Four characters: one with a shape and colours for the first of its pieces, one whose binder has no model, one that is
+    # no binder, and one without a shape.
+    coat = ("x\\coat.matbin", lib.material([("albedo", "x\\chr\\c2010\\Tile.tif")]))
+    materials = h.binder([coat, ("x\\rest.txt", bytes(rest))] if rest else [coat])
+    whole["/material/allmaterial.matbinbnd.dcx"] = h.dcx(materials) if oodle else materials
+    whole["/chr/c2010_h.texbnd.dcx"] = h.binder([("x\\c2010.tpf", lib.tile([COAT] * 4))])
+    for number, content in ((2010, h.binder([("x\\skeleton.hkx", b"no model"), ("x\\c2010.flver", lib.shape(PIECES, "x\\Coat.matxml", (2,)))])),
+                            (3000, h.binder([("x\\c3000.hkx", b"no model")])), (3251, b"no binder at all, of any kind"),
+                            (9999, h.binder([("x\\c9999.flver", model())]))):
+        whole["/chr/c%04d.chrbnd.dcx" % number] = content
+    # Somebody with a talk, one whose talk has no script, and one without a talk; the script lies with another map.
+    whole["/map/mapstudio/m12_01_00_00.msb.dcx"] = lib.placement(
+        ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
+                    ((77, bodies[0], 712_000_010), (78, bodies[1], 712_000_099), (0, 14, 0))])
+    whole["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder(
+        [("x\\t712000010.esd", lib.talk_script(lib.SPEAKS)), ("x\\t712000011.esd", lib.talk_script(lib.SPEAKS_TOO))])
+    whole["/enus/vc123.bnk"] = lib.sound_bank([(712_000_001, 123_456), (712_000_002, 234_567), (712_000_004, 345_678),
+                                                   (712_000_005, 567_890)])  # the last isn't there
+    for number, seconds in ((123_456, 7), (234_567, 9.5), (345_678, 2)):
+        whole["/enus/wem/%s/%d.wem" % (str(number)[:2], number)] = heard if heard and seconds == 7 else silence(seconds)
     faulty = {"/msg/engus/item.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))])),
               "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)), ("Odd.fmg", b"\1no table" * 12)]),
               "/map/mapstudio/m60_42_36_00.msb.dcx": lib.placement(models[1:], []),
@@ -194,6 +285,28 @@ def games(work, oodle):
             shutil.copy(oodle, os.path.join(folder, "oo2core_6_win64.dll"))
         out.append(os.path.join(folder, "agame.exe"))
     return *out, first, lib.pixels_of(COLOURS, WIDE), lib.pixels_of([0] * 4096, WIDE)
+
+
+def voices_alone(work, name, words, bodies, talks, plays):
+    """A game with voices alone. `words` are a first number and the texts from there on, `bodies` have an entity, a row and a
+    talk, `talks` a number and the rows that they say, and `plays` are the names of voices of 4 seconds, or their numbers."""
+    h, lib = helpers("cli_test"), helpers("library_test")
+    rng = random.Random(17)
+    key = h.pair(rng)
+    files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])), ("B.fmg", h.text_table(words[1], words[0]))]),
+             "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
+                 ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in bodies]),
+             "/script/talk/m12_09_00_00.talkesdbnd.dcx": h.binder(
+                 [("x\\t%09d.esd" % talk, lib.talk_script([([], [lib.says(row) for row in rows_])])) for talk, rows_ in talks]),
+             "/enus/vc123.bnk": lib.sound_bank([(voice, 123_456) for voice in plays]),
+             "/enus/wem/12/123456.wem": silence(4)}
+    folder = os.path.join(work, name)
+    os.makedirs(folder)
+    bhd, bdt = h.archive(rng, files, key)
+    for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", h.executable(h.der(key[0])))):
+        with open(os.path.join(folder, "agame" + end), "wb") as f:
+            f.write(data)
+    return os.path.join(folder, "agame.exe")
 
 
 def cut(pixels, columns):
@@ -221,7 +334,22 @@ def main():
     shutil.rmtree(a.work, ignore_errors=True)
     here = os.path.join(a.work, "here")
     os.makedirs(here)
-    whole, faulty, first, plain, dark = games(os.path.abspath(a.work), a.oodle)
+    whole, faulty, first, plain, dark = games(
+        os.path.abspath(a.work), a.oodle, rest=74 << 20)  # as much as the game's own list takes, unpacked
+    # Its voices' numbers are ten times their rows': two people whose talks begin alike and who say two lines each, one of
+    # them with two bodies, and a talk that no body has, which says the fifth line.
+    voiced = voices_alone(os.path.abspath(a.work), "shared voices", (712_000_000, ["fen", *[""] * 39, "marrow"]),
+                          [(77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010)],
+                          [(1_000, [71_200_004]), (712_000_010, [71_200_000]), (712_100_010, [71_200_002])],
+                          [712_000_000 + n for n in range(0, 50, 10)])
+    # Longer numbers, whose names begin as nobody told the reader. Most of the texts have no words, and the last of those
+    # that do has no voice.
+    blocks = [1_712_000_000 + n for n in (0, 130, 340, 770, 1_290, 2_050, 3_110, 4_870)]
+    tens = [n + more for n in blocks for more in (0, 10, 20)]
+    later = voices_alone(os.path.abspath(a.work), "later voices",
+                         (tens[0], ["fen" if n in tens else None for n in range(tens[0], tens[-1] + 1)]),
+                         [(77, 41, 401_000_010)], [(401_000_010, [n // 10 for n in blocks])],
+                         ["Play_Odd01_%d" % n for n in tens[:-1]] + ["Rustle_%d" % n for n in range(7)])
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
     soon = a.soon or (5 if a.wine else 1)  # seconds to end in
@@ -231,7 +359,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 2}, path_of(exe))
+        return message({"t": "open", "v": 9}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -269,7 +397,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 2, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 9, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -300,7 +428,7 @@ def main():
          ({"t": "tile", "id": 11, "seen": 65536}, plain)),
         ({"t": "tables", "id": 12, "binder": "items"},
          {"t": "tables", "id": 12, "refused": 0, "tables": [[0, 4, 3], [1, 30, 30]]}),
-        ({"t": "tables", "id": 13, "binder": "menus"}, {"t": "tables", "id": 13, "refused": 0, "tables": [[0, 4, 4]]}),
+        ({"t": "tables", "id": 13, "binder": "menus"}, {"t": "tables", "id": 13, "refused": 0, "tables": [[0, 4, 4], [1, 5, 5]]}),
     ]
     texts = [(0, 100, "text", None, 101, first[0]), (0, 101, "text", 100, 103, ""), (0, 102, "no_text", 101, 103, ""),
              (0, 103, "text", 101, None, first[3]), (0, 104, "no_number", 103, None, ""),
@@ -346,10 +474,40 @@ def main():
         image(72, 12, 0, 0, 0, 0, "malformed"),
     ]
 
+    def person(id_, number, before_, after, has=True, why="ok", size=(0, 0, 0), pieces=()):
+        return ({"t": "model", "id": id_, "number": number},
+                {"t": "model", "id": id_, "has": has, "why": why, "before": before_, "after": after, "size": list(size),
+                 "triangles": sum(p[2] for p in pieces), "pieces": [list(p) for p in pieces], "more": 0})
+
+    def seen(id_, number, level, column, row, want, piece=None, turn=0, tilt=0):
+        answer = ({"t": "fault", "id": id_, "why": want} if isinstance(want, str) else
+                  ({"t": "view", "id": id_, "seen": want[0]}, want[1] if want[0] else b""))
+        return {"t": "view", "id": id_, "number": number, "piece": piece, "turn": turn, "tilt": tilt, "level": level,
+                "column": column, "row": row}, answer
+
+    # From behind the wall hides the other piece.
+    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), walls(), math.sqrt(0.75)
+    people = [
+        ({"t": "models", "id": 80}, {"t": "models", "id": 80, "models": 4, "first": 2010}),
+        person(81, 2010, None, 3000, size=(2000, 2000, 1250), pieces=[("ok", 4, 2, True), ("malformed", 0, 0, False), ("ok", 4, 2, False)]),
+        person(82, 3000, 2010, 3251, why="not_found"), person(83, 3251, 3000, 9999, why="malformed"),
+        person(84, 9999, 3251, None), person(85, 3001, 3000, 3251, has=False),
+        person(86, 4294967295, 9999, None, has=False), person(87, 0, None, 2010, has=False),
+        seen(88, 2010, 4, 0, 0, view(1, 0, 0, both, reach)), seen(89, 2010, 3, 1, 0, view(2, 1, 0, both, reach)),
+        seen(90, 2010, 2, 1, 2, view(4, 1, 2, both, reach)), seen(91, 2010, 0, 0, 0, (0, b"")),
+        seen(92, 2010, 4, 0, 0, view(1, 0, 0, both[:1], reach), turn=12),
+        seen(93, 2010, 4, 0, 0, view(1, 0, 0, both[1:], lone), piece=2),
+        seen(94, 2010, 4, 0, 0, (0, b""), piece=1), seen(95, 2010, 4, 0, 0, "not_found", piece=3),
+        seen(96, 9999, 4, 0, 0, (0, b"")), seen(97, 3000, 4, 0, 0, "not_found"), seen(98, 3251, 4, 0, 0, "malformed"),
+        seen(99, 3001, 4, 0, 0, "not_found"),
+        seen(100, 2010, 4, 0, 0, view(1, 0, 0, both[:1], math.sqrt(2)), piece=0),
+        seen(101, 2010, 4, 0, 0, (0, b""), piece=0, tilt=-6),
+    ]
+
     start = opening(whole)
     questions = [message(q) for q, _ in asked]
     answers = [w for _, w in asked]
-    # Never more than 16 without their answer: a dozen in one write, then the rest one by one, each in two pieces.
+    # Never more than 18 without their answer: a dozen in one write, then the rest one by one, each in two pieces.
     talk("a dozen at once", start + b"".join(questions[:12]), [ready, *answers[:12]], 0)
     pieces = [start[:3], start[3:11], start[11:]]
     for q in questions[12:]:
@@ -358,6 +516,63 @@ def main():
     for i in range(0, len(pictures), 12):
         talk("pictures from %d" % i, start + b"".join(message(q) for q, _ in pictures[i:i + 12]),
              [ready, *(w for _, w in pictures[i:i + 12])], 0)
+    for i in range(0, len(people), 12):
+        talk("models from %d" % i, start + b"".join(message(q) for q, _ in people[i:i + 12]),
+             [ready, *(w for _, w in people[i:i + 12])], 0)
+    # A talk's next lines (0013 section 20): of a body, or of a talk by its number.
+    def lines(id_, of, talk_=0, said=(), why="over", asks=None, behind=(), needs=(), chosen=(), **who):
+        body = {"map": 0, "entity": 0, "row": 0, "talk": 0, **who}
+        return (message({"t": "lines", "id": id_, **body, "on": [6001], "off": [], "known": [[57, 1]],
+                         "chosen": list(chosen)}),
+                {"t": "lines", "id": id_, "of": of, "talk": talk_, "lines": list(said), "why": why, "asks": asks,
+                 "behind": list(behind), "stays": [], "needs": list(needs), "more": False})
+
+    behind = [[1, 900, "over", None, [5010]], [2, 777, "over", None, []]]
+    here_ = {"map": 0x0C010000}
+    said = [lines(9, "talk", 712_000_010, [5000], "choice", behind=behind, entity=77, row=12, **here_),
+            lines(10, "talk", 712_000_010, [5010], chosen=[1], talk=712_000_010),
+            lines(11, "talk", 712_000_011, [5001, 5002], talk=712_000_011), lines(12, "silent", row=14, **here_),
+            lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
+            lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]
+    talk("the next lines", start + b"".join(q for q, _ in said) + questions[1], [ready, *(w for _, w in said), answers[1]], 0)
+    # Everybody with a voice, by the texts and the banks alone: one speaker, whose bodies stand on one map.
+    def says(id_, key, from_, count, total, *said):
+        return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
+                ({"t": "says", "id": id_, "total": total, "language": "engus",
+                  "sayings": [[712_000_000 + n, 0, millis, True, len(SPOKEN[n - 1].encode()), 0] for n, millis in said]},
+                 b"".join(SPOKEN[n - 1].encode() for n, _ in said)))
+
+    def sound(id_, voice_, from_, seconds, whole_):
+        return (message({"t": "sound", "id": id_, "voice": voice_, "which": 0, "from": from_}),
+                ({"t": "sound", "id": id_, "rate": 48_000 if whole_ else 0, "total": int(48_000 * whole_)},
+                 bytes(2 * int(48_000 * seconds))))
+
+    theirs = struct.pack("<IIII", 712, 3, 2, 2 | 2 << 16) + struct.pack("<iiII", 12, 13, 712_000_010, 712_000_099)
+    heard = [says(40, 712, 0, 100, 3, (1, 7_000), (2, 9_500), (4, 2_000)),
+             (message({"t": "speakers", "id": 41}), ({"t": "speakers", "id": 41, "unread": 0, "more": False}, theirs)),
+             says(42, 712, 1, 1, 3, (2, 9_500)), says(43, 712, 3, 100, 3), says(44, 5, 0, 100, 0),
+             sound(45, 712_000_004, 0, 2, 2), sound(46, 712_000_002, 456_000 - 48_000, 1, 9.5),
+             sound(47, 712_000_002, 456_000, 0, 9.5), sound(48, 712_000_003, 0, 0, 0), sound(49, 712_000_005, 0, 0, 0)]
+    talk("everybody's voices", start + b"".join(q for q, _ in heard) + questions[1],
+         [ready, *(w for _, w in heard), answers[1]], 0)
+    # Whose line it is, where two people's voices begin alike: by the scripts, also for whoever asks for the lines first.
+    whose, spoken = [[40, 41], [40, 41], [50], [50], []], ["fen", "", "", "", "marrow"]
+    said = ({"t": "says", "id": 50, "total": 5, "language": "engus",
+             "sayings": [[712_000_000 + 10 * i, 0, 4_000, True, len(spoken[i]), len(rows_)] for i, rows_ in enumerate(whose)]},
+            b"".join(struct.pack("<%di" % len(rows_), *rows_) + spoken[i].encode() for i, rows_ in enumerate(whose)))
+    all_ = struct.pack("<IIII", 712, 5, 5, 3 | 3 << 16) + struct.pack("<iiiIII", 40, 41, 50, 1_000, 712_000_010, 712_100_010)
+    talk("shared voices", opening(voiced) + message({"t": "says", "id": 50, "key": 712, "from": 0, "count": 100}) +
+         message({"t": "speakers", "id": 51}),
+         [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_)], 0)
+    # Voices with longer numbers: their sound asked for first of all, then whose they are and what they say.
+    whole_ = 4 * 48_000
+    said = ({"t": "says", "id": 62, "total": 23, "language": "engus",
+             "sayings": [[n, 0, 4_000, True, 3, 1] for n in tens[:-1]]}, (struct.pack("<i", 41) + b"fen") * 23)
+    talk("later voices", opening(later) + message({"t": "sound", "id": 60, "voice": tens[3], "which": 0, "from": whole_ - 5}) +
+         message({"t": "speakers", "id": 61}) + message({"t": "says", "id": 62, "key": 1_712, "from": 0, "count": 100}),
+         [lambda fields, body: fields["t"] == "ready", ({"t": "sound", "id": 60, "rate": 48_000, "total": whole_}, bytes(10)),
+          ({"t": "speakers", "id": 61, "unread": 0, "more": False},
+           struct.pack("<IIIIiI", 1_712, 23, 23, 1 | 1 << 16, 41, 401_000_010)), said], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
     not_oodle = "ok" if a.oodle else "no_oodle"
@@ -367,11 +582,13 @@ def main():
          message({"t": "tables", "id": 2, "binder": "items"}) + message({"t": "tables", "id": 3, "binder": "menus"}) +
          message({"t": "tile", "id": 4, "map": "base", "level": 0, "column": 1, "row": 39}) +
          message({"t": "maps", "id": 5}) + message({"t": "packs", "id": 6, "kind": "icons"}) +
-         message({"t": "pack", "id": 7, "kind": "icons", "number": 3}),
+         message({"t": "pack", "id": 7, "kind": "icons", "number": 3}) + message({"t": "models", "id": 8}) +
+         message({"t": "model", "id": 9, "number": 7}),
          [ready, checked(1, tile="unsupported", items=not_oodle, menus="unsupported", model="not_found"), items,
           {"t": "tables", "id": 3, "refused": 1, "tables": [[0, 4, 4]]}, {"t": "fault", "id": 4, "why": "unsupported"},
           {"t": "maps", "id": 5, "base": 1, "under": 0, "expansion": 0}, {"t": "fault", "id": 6, "why": "not_found"},
-          {"t": "fault", "id": 7, "why": "not_found"}], 0)
+          {"t": "fault", "id": 7, "why": "not_found"}, {"t": "models", "id": 8, "models": 0, "first": None},
+          person(9, 7, None, None, has=False)[1]], 0)
 
     gone = os.path.join(os.path.dirname(whole), "no such.exe")
     talk("no such program", opening(gone), [{"t": "fault", "id": 0, "why": "not_found"}], 1, close=False)
@@ -384,10 +601,10 @@ def main():
 
     for what, data in (
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
-            ("a body too long", struct.pack("<II", 18, 131073)), ("nonsense", b"open the game please"),
+            ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 2})),
-            ("not a full path", message({"t": "open", "v": 2}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 9})),
+            ("not a full path", message({"t": "open", "v": 9}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

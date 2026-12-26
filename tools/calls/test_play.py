@@ -153,6 +153,13 @@ class PlayTest(unittest.TestCase):
         self.assertIn("Words over heads: 5240 frames of the game's, 0.01 ms of each on average, 99 in 100 within "
                       "0.03 ms, within the target (C3).", a)
         self.assertIn("over the target (C3)", answer(PLAYED + with_words % (120, 480, 5240, 639, 80000)))
+        # The memory of the whole process, from the first of these lines to the last; one alone says nothing.
+        with_memory = cost.replace(" t=", " process_mb=%d t=")
+        a = answer(PLAYED + with_memory % (120, 480, 9100, 600000) + with_memory % (120, 480, 9400, 1200000) +
+                   with_memory % (120, 480, 9250, 1800000))
+        self.assertIn("The whole game, its mods with it, held 9100 MB at 10 minutes and 9250 MB at 30, 9400 MB at "
+                      "most.", a)
+        self.assertNotIn("The whole game", answer(PLAYED + with_memory % (120, 480, 9100, 600000)))
         # The world left for the title and entered again: the time at the title is no play.
         a = answer(START + "ELDENNET change what=phase to=in_world t=60000\n"
                    "ELDENNET change what=phase to=title t=360000\n"
@@ -183,6 +190,56 @@ class PlayTest(unittest.TestCase):
                       answer(PLAYED + "ELDENNET not_silent row=48100 t=30000\nELDENNET not_silent row=48101 t=31000\n"))
         self.assertNotIn("Recorded as having no line", answer(PLAYED))
 
+    def test_the_games_own_talk_taken_over_and_what_its_reader_cost(self):
+        self.assertNotIn("The game's own talk", answer(PLAYED))
+        rows = ["game_lines what=words state=ready", "game_lines what=reader does=started how=ok ms=0",
+                "game_lines what=reader does=opened how=ok ms=2400",
+                "game_lines what=reader does=road how=asks ms=30 lines=0 answers=0 needs=70 asks=4",
+                "game_lines what=reader does=road how=choice ms=40 lines=3 answers=2 needs=0",
+                "game_lines what=reader does=road how=waits ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:3,c27:same:0:1",
+                "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:1",
+                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900",
+                "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=empty",
+                "game_lines what=said named=0 said=2 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
+                "game_lines what=unseen",
+                "game_lines what=known ms=410 questions=2 flags=70 lines=3 answers=2",
+                "game_lines what=texts of=lines table=360 read=3 none=0 unread=0 longest=118",
+                "game_lines what=texts of=answers table=33 read=1 none=0 unread=0 longest=9",
+                "game_lines what=late ms=8010 questions=1 flags=0 lines=0 answers=0",
+                "game_lines what=texts of=lines table=360 read=2 none=0 unread=1 longest=140",
+                "game_lines what=texts of=answers table=0 read=0 none=1 unread=0 longest=0",
+                "game_talk what=begun ok=1 lines=0 more=0 ms=0", "game_talk what=asked ok=1 lines=2 more=0 ms=0",
+                "game_talk what=asked ok=1 lines=1 more=0 ms=0", "game_talk what=answered ok=1 lines=2 more=31 ms=1800",
+                "game_talk what=answered ok=0 lines=1 more=0 ms=900", "game_talk what=met ok=1 lines=2 more=0 ms=3200",
+                "game_talk what=met ok=0 lines=1 more=0 ms=0", "game_talk what=chosen ok=1 lines=0 more=0 ms=0",
+                "game_lines what=reader_use held_kb=30720 most_kb=61440 cpu_ms=2500",
+                "game_lines what=reader does=stopped how=ended ms=60000 exit=0x5"]
+        a = answer(PLAYED + "".join(f"ELDENNET {r} t={30000 + i}\n" for i, r in enumerate(rows)))
+        for s in ("The game's own talk: 1 time, and 2 passages of it reached; a version stood ready for 1 of them, half "
+                  "of the time 3.2 s before it was needed, at least 3.2 s.",
+                  "Passages asked of the model: 2; 1 came back good, half within 1.8 s, the slowest after 1.8 s, 1 failed "
+                  "or were refused.", "Answers chosen in the game's lists: 1, 1 of them known.",
+                  "What the talk's reading came to: 1 known (half within 0.4 s), 1 late (half within 8.0 s).",
+                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1), round (1), waits (1).",
+                  "The game itself spoke 5 times; with its lines named beforehand 2 times: it began with the first of "
+                  "them 1 time, with another 0 times and with none of them 1 time; 3 of its 5 lines came as named, in "
+                  "their order.",
+                  "Where none of its lines was named: no answer in time (2), read, and no line found (1).",
+                  "Talks with somebody whose body the readings didn't have: 1.",
+                  "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
+                  "15:bare:- (2), c27:same:0 (1).",
+                  "Questions of the scripts that it can't answer, by their number: 4 (1).",
+                  "Words of its lines in the game's table 360: 5 read, 1 without words or not read, the longest 140 "
+                  "characters.", "Words of its answers in the game's table 33: 1 read, the longest 9 characters.",
+                  "Words of its answers in none of the tables: 0 read, 1 without words or not read.",
+                  "It stopped: ended (1).", "It held 60 MB at most and used 2.5 s of the processor.",
+                  "The game's own words could be read."):
+            self.assertIn(s, a)
+        a = answer(PLAYED + "ELDENNET game_lines what=words state=off sheet=3 text=0 table=0 t=30000\n")
+        self.assertIn("The game's own words could not be read (sheet 3, text 0, table 0).", a)
+
     def test_the_reader_that_never_began(self):
         a = answer(START + "ELDENNET first_reading state=inert why=phase_a t=600\n")
         self.assertIn("The reader never began: inert (phase_a).", a)
@@ -210,6 +267,38 @@ class PlayTest(unittest.TestCase):
         self.assertNotIn("Run 1 of 2", text)
         self.assertIn("key what=nobody who=none row=4100 model=41 dm=25  (2 times)", text)
         self.assertNotIn("pid=7", text)
+
+    def test_graceuis_own_log_says_what_drawing_took_the_last_of_each_kind_and_the_newest_session_alone(self):
+        at = "[2030-01-02 03:04:05.678] GraceUI: "
+        log = (at + "GraceUI 9.9.9 starting (ABI 1.24)\n" +
+               at + "frame times in 900 s: the menu open: 5 frames, 9.00 ms median, 9.00 p99, 9.00 worst, 5 over 0.80\n" +
+               at + "GraceUI 9.9.9 starting (ABI 1.24)\n" +
+               at + "frame times in 60 s: the menu open: 900 frames, 0.30 ms median, 0.95 p99, 1.10 worst, 9 over 0.80\n" +
+               at + "frame times in 600 s: the start: 4 frames, 212.40 ms worst\n" +
+               at + "frame times in 600 s: the menu open: 25810 frames, 0.21 ms median, 0.52 p99, 1.90 worst, 11 over 0.80; "
+                    "the driver 0.12 p99\n" +
+               at + "frame times in 600 s: panels alone: 100 frames, 0.05 ms median, 1.11 p99, 1.40 worst, 2 over 1.00; "
+                    "the driver 0.06 p99\n" +
+               at + "frame times in 600 s: the mods' own drawing: 180230 frames, 0.01 ms median, 0.03 p99, 0.40 worst\n" +
+               at + "frame times in 600 s: the game: 59.8 frames a second with the menu closed, 59.7 with it open\n")
+        said = play.drawn(log)
+        self.assertEqual(said[0], "GraceUI's drawing in 10 minutes:")
+        self.assertIn("  the menu open: 25810 frames, 99 in 100 within 0.52 ms, the longest 1.90 ms, "
+                      "within the target of 0.80 ms", said)
+        self.assertIn("  panels alone: 100 frames, 99 in 100 within 1.11 ms, the longest 1.40 ms, "
+                      "over the target of 1.00 ms", said)
+        self.assertIn("  the mods' own drawing: 180230 frames, 99 in 100 within 0.03 ms, the longest 0.40 ms", said)
+        self.assertIn("  the game: 59.8 frames a second with the menu closed, 59.7 with it open", said)
+        self.assertEqual(len(said), 6)
+        self.assertEqual(play.drawn(at + "GraceUI 9.9.9 started\n"), [])
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "eldennet.log").write_text(START + PLAYED, encoding="utf-8")
+            (pathlib.Path(d) / "GraceUI").mkdir()
+            (pathlib.Path(d) / "GraceUI" / "graceui.log").write_text(log, encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(play.main([d, "--last", "--short"]), 0)
+        self.assertIn("GraceUI's drawing in 10 minutes:", out.getvalue())
 
 
 if __name__ == "__main__":

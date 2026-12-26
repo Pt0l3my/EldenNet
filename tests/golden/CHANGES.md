@@ -11,6 +11,34 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26, tests/pages (topics.json of all six states, docs-1920x1080.txt): the guide on troubleshooting has one section on
+  a menu that does not open or looks wrong, made of the two that came together here.
+- 2026-12-26 `tests/pages/off_game/topics.json` and `tests/pages/browser/off_game.txt`: Tools › Game models draws a model
+  in the game's own colours, and its pieces' table says which piece is drawn in them and which as grey clay (O78).
+- 2026-12-26 `tests/pages/golden/*`, `tests/pages/browser/*` and topics.json of all six states: GraceUI 0.2.178, whose
+  browser view looks as the menu in game does and grows with its window; and the guides on installing, starting and
+  troubleshooting, for the launcher's window (O271), a start through a mod loader, and what to do about faded colours.
+- 2026-12-26, tests/pages (topics.json of all six states, voice.samples.world): Voice samples has Try it, a sentence of
+  ours in a character's own voice, and a golden of its own; the guide on installing says how a loader of the player's
+  own loads EldenNet.
+- 2026-12-26 `tests/pages/browser/off_game.txt` and `tests/pages/off_game/topics.json`: the page Tools › Game models (O78).
+- 2026-12-26 `tests/pages/golden/*` (15 files) and `tests/pages/browser/*`: GraceUI 0.2.177 (G53) and 0.2.178. In game the mark WIP
+  stands on the rail beside the pages for later versions, and one stroke and one text more on each page that shows it;
+  the browser's tables have their heads in small letters, as the menu in game. The guides' new words (docs-1920x1080.txt,
+  and the document's topic in all six states), and one sentence on AI › Models and servers.
+- 2026-12-26 `tests/pages/golden/*` (17 files with `browser/*`): GraceUI 0.2.176, the owner's wish. Every switch has On or Off
+  beside it and a grey knob while off. Nothing else moves.
+- 2026-12-26, tests/pages (topics.json of all six states, voice.tts, tools.report, browser/): the page Voice samples
+  (O270) and its setting, so 99 settings, a tab beside Text-to-speech and the page in the lists.
+- 2026-12-26, tests/pages (voice.tts and voice.tts.world): voices are on by themselves once a speech server is given
+  (O260), and the page says so. Drawn by GraceUI 0.2.173, as is the docs' page of the entry below.
+- 2026-12-26, tests/pages (topics.json of all six states): the guides on installing, starting and removing EldenNet say
+  where it lies now, in the game's own folder with one program beside the game (O269), and Troubleshooting has one error
+  more (E15).
+- 2026-12-25, tests/pages (topics.json, settings.interface, tools.report, browser/): the switch for the game's own talks
+  (O267), a section of its own on Settings › Interface, off at first; a report counts 98 settings where it counted 97.
+  The goldens show the page as a build has it that speaks them; the others leave the section out (space.hpp's
+  described()). Drawn by GraceUI 0.2.173.
 - 2026-12-25, tests/pages (topics.json, voice.tts and voice.tts.world, docs): names.txt, the player's own list of how
   names are said (WHY§1890): the page counts its names or says how to write one. A twelfth guide, on voices, and the
   guides on the start, providers, privacy and troubleshooting say what voices are and what they send, where they said

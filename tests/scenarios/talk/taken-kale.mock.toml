@@ -1,0 +1,24 @@
+# The scripted model for taken-kale.toml (mockllm): each passage in the person's own words, so that the scripted run
+# goes from asking to saying. Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Harrow Ford's bridge is down. Two nights past, the flood took it. If you mean to cross, go by the reeds, and by day."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I once had a mule, Tarnished, a clever beast. Neither oats nor the stick would get her into Weeper's Hollow. I heed her still, and I suggest you do the same."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There was a woman asking after you. A grey cloak, and no name given. She'll wait at the Low Chapel until the moon wanes, she said."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "If you find this bell, take it. It was my father's, and it lies with him under the Stooped Oak. I'd not ask, but my kin are few, and none of them near."
+first_token_ms = 600
+chunk_ms = 40

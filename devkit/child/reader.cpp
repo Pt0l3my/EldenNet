@@ -2,15 +2,22 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
+#include <span>
 #include <type_traits>
 #include <utility>
 #include <variant>
 
+#include "en/dk/characters.hpp"
 #include "en/dk/map_area.hpp"
 #include "en/dk/model.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
+#include "en/dk/talk_leads.hpp"
+#include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
+#include "en/dk/voice_sound.hpp"
+#include "next.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -28,10 +35,11 @@ constexpr Limits limits() noexcept {
   return out;
 }
 
-// A pack of textures may be larger, though not as large as the whole process may be.
-constexpr Limits pack_limits() noexcept {
-  Limits out = limits();
-  out.max_unpacked = std::uint64_t{256} << 20;
+// A pack of textures, a character's model or the list of all materials (74 MiB in 2.7.2.0) may be larger, though not as
+// large as the whole process may be.
+constexpr Limits large_limits() noexcept {
+  Limits out;
+  out.max_stored = out.max_unpacked = std::uint64_t{256} << 20;
   return out;
 }
 
@@ -49,6 +57,9 @@ Outcome word(FaultKind kind) noexcept {
     case FaultKind::Stopped: return Outcome::Stopped;
   }
   return Outcome::Failed;
+}
+std::uint32_t millimetres(float low, float high) noexcept {
+  return static_cast<std::uint32_t>(std::min((double{high} - double{low}) * 1'000 + 0.5, double{messages::kMostLength}));
 }
 Unexpected<Outcome> no(const Fault& fault) { return Unexpected{word(fault.kind)}; }
 
@@ -90,12 +101,28 @@ std::string shown(std::string name) {
   return name;
 }
 
+bool is_spoken(std::int32_t table) noexcept {
+  return std::find(kSpokenTables.begin(), kSpokenTables.end(), table) != kSpokenTables.end();
+}
+
+// Each sample a signed number of 16 bits, low byte first.
+std::string bytes_of(std::span<const std::int16_t> samples) {
+  std::string out;
+  out.reserve(samples.size() * 2);
+  for (const std::int16_t sample : samples) {
+    const auto n = static_cast<std::uint16_t>(sample);
+    out += static_cast<char>(n & 0xff), out += static_cast<char>(n >> 8);
+  }
+  return out;
+}
+
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
 
 }  // namespace
 
 proto::Expected<Reader, Outcome> Reader::open(const std::filesystem::path& executable) {
-  auto game = open_player_game(executable, limits());
+  // An archive keeps the bound for what it stores from here on; each reading has its own for what comes out unpacked.
+  auto game = open_player_game(executable, large_limits());
   if (!game) return no(game.error());
   return Reader(std::move(*game));
 }
@@ -203,7 +230,7 @@ Reader::Read<const Reader::OnePack*> Reader::pack(std::uint32_t number) {
   if (!list) return Unexpected{list.error()};
   const Icons::Place* const place = (*list)->find(number);
   if (place == nullptr) return Unexpected{Outcome::NotFound};
-  auto bytes = (*list)->read({game_.install, game_.oodle.get(), pack_limits()}, *place);
+  auto bytes = (*list)->read({game_.install, game_.oodle.get(), large_limits()}, *place);
   if (!bytes) return no(bytes.error());
   OnePack out{number, std::move(*bytes), {}, 0};
   const auto textures = open_textures(out.bytes);
@@ -223,6 +250,48 @@ Reader::Read<const Reader::OnePack*> Reader::pack(std::uint32_t number) {
     if (image->format != PixelFormat::Bc1 && image->format != PixelFormat::Bc7) picture.why = Outcome::Unsupported;
   }
   return &pack_.emplace(std::move(out));
+}
+
+Reader::Read<const std::vector<std::uint16_t>*> Reader::characters() {
+  if (!characters_) {
+    game_.install.keep_rows();  // each number is looked up
+    auto read = characters_with_model(files());
+    if (!read) return no(read.error());
+    characters_.emplace(std::move(*read));
+  }
+  return &*characters_;
+}
+
+// What the models' colours are found by: a hundred MiB, and read for the first model alone.
+const Materials* Reader::materials() {
+  if (!materials_known_) {
+    auto read = Materials::open({game_.install, game_.oodle.get(), large_limits()});
+    if (read) materials_.emplace(std::move(*read));
+    materials_known_ = true;
+  }
+  return materials_ ? &*materials_ : nullptr;
+}
+
+// The character's model, which has to be there. One is kept, as a pack is.
+Reader::Read<Reader::OneModel*> Reader::model(std::uint32_t number) {
+  if (model_ && model_->number == number) return model_.get();
+  model_.reset();
+  const auto list = characters();
+  if (!list) return Unexpected{list.error()};
+  if (number > 9'999 || !std::binary_search((*list)->begin(), (*list)->end(), number)) return Unexpected{Outcome::NotFound};
+  const GameFiles large{game_.install, game_.oodle.get(), large_limits()};
+  const auto character = static_cast<std::uint16_t>(number);
+  const auto binder = large.read(character_model_path(character));
+  if (!binder) return no(binder.error());
+  auto read = model_in(*binder, ModelParts::Colours);
+  if (!read) return no(read.error());
+  auto one = std::make_unique<OneModel>();
+  one->number = number;
+  one->normals = model_normals(*read);
+  one->colours = ModelColours(large, materials(), character, *binder, *read);
+  one->model = std::move(*read);
+  model_ = std::move(one);
+  return model_.get();
 }
 
 // How a map's placement file reads, or the first of its own pieces that has a model.
@@ -250,7 +319,8 @@ messages::Answer Reader::reply(const messages::Check& question) {
   out.id = question.id;
   const auto part = [&out](Part p) -> Outcome& { return out.parts[static_cast<std::size_t>(p)]; };
   // Read anew: what is kept from before says nothing of how the files are now.
-  drawn_.reset(), texts_.reset(), icons_.reset(), pack_.reset();
+  drawn_.reset(), texts_.reset(), icons_.reset(), pack_.reset(), characters_.reset(), model_.reset();
+  materials_.reset(), materials_known_ = false;
   part(Part::Masks) = outcome(whole_tiles());
   const auto tiles = MapTiles::open(files());
   part(Part::Tiles) = tiles ? Outcome::Ok : word(tiles.error().kind);
@@ -395,6 +465,218 @@ messages::Answer Reader::reply(const messages::Image& question) {
   if (!tile) return messages::Fault{question.id, word(tile.error().kind)};
   out.seen = tile->seen;
   if (out.seen != 0) out.pixels.assign(tile->pixels.begin(), tile->pixels.end());
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Models& question) {
+  const auto list = characters();
+  if (!list) return messages::Fault{question.id, list.error()};
+  messages::ModelsFound out{question.id, static_cast<std::uint32_t>((*list)->size()), std::nullopt};
+  if (!(*list)->empty()) out.first = (*list)->front();
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Model& question) {
+  const auto list = characters();
+  if (!list) return messages::Fault{question.id, list.error()};
+  messages::ModelFound out;
+  out.id = question.id;
+  const auto from = std::lower_bound((*list)->begin(), (*list)->end(), question.number);
+  const auto to = std::upper_bound(from, (*list)->end(), question.number);
+  if (from != (*list)->begin()) out.before = *std::prev(from);
+  if (to != (*list)->end()) out.after = *to;
+  if (from == to) return out;
+  out.has = true;
+  const auto read = model(question.number);
+  if (!read) {
+    out.why = read.error();
+    return out;
+  }
+  if (const auto box = shape_box((*read)->model, std::nullopt)) {
+    out.size = {millimetres(box->low.x, box->high.x), millimetres(box->low.y, box->high.y),
+                millimetres(box->low.z, box->high.z)};
+  }
+  const dk::Model& found = (*read)->model;
+  for (std::size_t i = 0; i < found.meshes.size(); ++i) {  // the reader's limits keep both counts within 32 bits
+    const dk::Model::Mesh& mesh = found.meshes[i];
+    const auto triangles = static_cast<std::uint32_t>(mesh.triangles.size() / 3);
+    out.triangles += triangles;
+    if (out.pieces.size() == messages::kMostPieces) {
+      ++out.more;
+      continue;
+    }
+    out.pieces.push_back({mesh.fault ? word(mesh.fault->kind) : Outcome::Ok,
+                          static_cast<std::uint32_t>(mesh.corners.size()), triangles, (*read)->colours.of(i) != nullptr});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::View& question) {
+  const auto read = model(question.number);
+  if (!read) return messages::Fault{question.id, read.error()};
+  OneModel& one = **read;
+  if (question.piece && *question.piece >= one.model.meshes.size()) return messages::Fault{question.id, Outcome::NotFound};
+  if (!one.picture || question.piece != one.from.piece || question.turn != one.from.turn || question.tilt != one.from.tilt) {
+    one.picture.reset();  // its room first
+    one.picture.emplace(one.model, question.piece, ModelEye{question.turn, question.tilt},
+                        ModelLook{&one.normals, &one.colours});
+    one.from = question;
+  }
+  const auto tile = one.picture->tile(messages::view_tiles(question.level), question.column, question.row,
+                                      std::uint32_t{messages::kTileSide});
+  if (!tile) return messages::Fault{question.id, word(tile.error().kind)};
+  messages::ViewDrawn out{question.id, tile->seen, {}};
+  if (out.seen != 0) out.pixels.assign(tile->pixels.begin(), tile->pixels.end());
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Lines& question) {
+  messages::LinesFound out;
+  out.id = question.id;
+  std::uint32_t number = question.talk;
+  std::optional<MapId> map;
+  if (number == 0) {
+    map = map_of_block(question.map);
+    const auto talk = talks_->standing.talk_of(files(), *map, question.entity, question.row);
+    if (!talk) return messages::Fault{question.id, word(talk.error().kind)};
+    if (!*talk) return out;
+    if (**talk == 0) {
+      out.of = messages::LinesFound::Of::Silent;
+      return out;
+    }
+    number = **talk;
+  }
+  game_.install.keep_rows();  // the first look may ask for every map
+  const auto script = talks_->scripts.script(files(), number, map);
+  if (!script && script.error().kind == FaultKind::NotFound) return out;
+  if (!script) return messages::Fault{question.id, word(script.error().kind)};
+  return lines_of(**script, number, question);
+}
+
+const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
+  if (!talks_->named) {
+    game_.install.keep_rows();
+    const TalkNow leads = talk_leads();
+    talks_->named.emplace();
+    talks_->unread += talks_->scripts.each(files(), [&](std::uint32_t talk, const Talk& script) {
+      talks_->named->emplace(talk, named_rows(script, leads).rows);
+    });
+  }
+  return *talks_->named;
+}
+
+Reader::Read<const VoiceBanks*> Reader::banks() {
+  if (!talks_->banks) {
+    game_.install.keep_rows();  // each recording is looked for in several places
+    auto read = VoiceBanks::open(game_.install);
+    if (!read) return no(read.error());
+    talks_->banks.emplace(std::move(*read));
+  }
+  return &*talks_->banks;
+}
+
+Reader::Read<const VoiceBanks*> Reader::named_banks() {
+  const auto known = banks();
+  if (!known || talks_->spoken) return known;
+  const auto spoken = texts(TextBinder::Menus);
+  if (!spoken) return Unexpected{spoken.error()};
+  std::vector<std::int32_t> numbers, worded;
+  for (const Table& t : (*spoken)->tables) {
+    if (!is_spoken(t.number)) continue;
+    t.table.each([&](std::int32_t n) {
+      numbers.push_back(n);
+      if (t.table.has(n) == TextTable::Has::Text) worded.push_back(n);
+    });
+  }
+  static_cast<void>(talks_->banks->learn(worded));
+  talks_->spoken.emplace(std::move(numbers));
+  return known;
+}
+
+Reader::Read<VoicePeople*> Reader::people() {
+  if (!talks_->people) {
+    const auto known = named_banks();
+    if (!known) return Unexpected{known.error()};
+    auto found = VoicePeople::open(game_.install, **known, *talks_->spoken);
+    if (!found) return no(found.error());
+    const std::vector<std::int32_t> voices = found->voices();
+    const TalkingBodies all = talking_bodies(files());
+    found->stand(all.bodies, talks_of_voices(named(), [&](std::int64_t row) { return numbered_line(row, voices); }));
+    talks_->unread += all.unread;
+    talks_->people.emplace(std::move(*found));
+  }
+  return &*talks_->people;
+}
+
+messages::Answer Reader::reply(const messages::Speakers& question) {
+  static_assert(kVoicesOfOne == kTalksOfOne);
+  const auto found = people();
+  if (!found) return messages::Fault{question.id, found.error()};
+  messages::SpeakersFound out;
+  out.id = question.id, out.unread = talks_->unread;
+  for (const VoiceBanks::Bank& b : talks_->banks->banks()) out.unread += b.why.has_value();
+  const auto some = [&out](const auto& all) {
+    out.more = out.more || all.size() > messages::kMostBodies;
+    return std::vector(all.begin(), all.begin() + static_cast<std::ptrdiff_t>(std::min(all.size(), messages::kMostBodies)));
+  };
+  for (const VoicePeople::Person& p : (*found)->people()) {
+    if (out.speakers.size() == messages::kMostSpeakers || p.count > messages::kMostSayingsOfOne) {
+      out.more = true;
+      continue;
+    }
+    out.speakers.push_back({p.key, p.count, p.fitting, some(p.rows), some(p.talks)});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Says& question) {
+  const auto found = people();
+  if (!found) return messages::Fault{question.id, found.error()};
+  messages::SaysFound out;
+  out.id = question.id, out.language = std::string(kLanguage);
+  const VoicePeople::Person* const p = (*found)->find(question.key);
+  if (p == nullptr || p->count > messages::kMostSayingsOfOne) return out;
+  out.total = p->count;
+  const auto spoken = texts(TextBinder::Menus);
+  if (!spoken) return messages::Fault{question.id, spoken.error()};
+  std::size_t bytes = 0;
+  const auto theirs = (*found)->sayings(*p);
+  for (std::size_t i = question.from; i < theirs.size() && out.sayings.size() < question.count; ++i) {
+    const VoicePeople::Saying& s = theirs[i];
+    std::string words;
+    for (const std::int32_t table : kSpokenTables) {  // the game's own first
+      for (const Table& t : (*spoken)->tables) {
+        if (words.empty() && t.number == table) words = t.table.text(s.voice).value_or("");
+      }
+    }
+    std::vector<std::int32_t> rows = (*found)->rows_saying(s.voice);
+    if (rows.size() > messages::kMostBodies) rows.clear();  // some of them would leave somebody out
+    const std::size_t more = words.size() + rows.size() * 4;
+    if (bytes + more > messages::kMostAnswered) break;
+    bytes += more;
+    out.sayings.push_back({s.voice, s.which, s.millis, s.sure, std::move(words), std::move(rows)});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Sound& question) {
+  messages::SoundFound out;
+  out.id = question.id;
+  auto known = banks();
+  if (known && !(*known)->played(question.voice)) known = named_banks();  // the expansion's, asked for first of all
+  if (!known) return messages::Fault{question.id, known.error()};
+  const auto plays = (*known)->played(question.voice);
+  if (!plays || question.which >= plays->size()) return out;
+  const auto sound = one_sound(game_.install, **known, (*plays)[question.which]);
+  if (!sound && sound.error().kind == FaultKind::NotFound) return out;
+  if (!sound) return messages::Fault{question.id, word(sound.error().kind)};
+  if (sound->rate > messages::kMostRate || sound->samples.size() > messages::kMostSamples) {
+    return messages::Fault{question.id, Outcome::TooLarge};
+  }
+  out.rate = sound->rate, out.total = static_cast<std::uint32_t>(sound->samples.size());
+  const std::span<const std::int16_t> all(sound->samples);
+  const std::size_t from = std::min<std::size_t>(question.from, all.size());
+  out.sound = bytes_of(all.subspan(from, std::min<std::size_t>(all.size() - from, messages::kMostSamplesAtOnce)));
   return out;
 }
 

@@ -5,36 +5,13 @@
 #include <cstring>
 #include <string>
 
+#include "en/launcher/join.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/texts.hpp"
 #include "win.hpp"
 
 namespace en::launcher::win {
 
-namespace {
-
-// One argument quoted as the C runtime's command-line parser reads it back.
-std::wstring quote(const std::wstring& arg) {
-  if (!arg.empty() && arg.find_first_of(L" \t\"") == std::wstring::npos) return arg;
-  std::wstring out = L"\"";
-  std::size_t slashes = 0;
-  for (const wchar_t c : arg) {
-    if (c == L'\\') {
-      ++slashes;
-      continue;
-    }
-    out.append(c == L'"' ? slashes * 2 + 1 : slashes, L'\\');
-    slashes = 0;
-    out.push_back(c);
-  }
-  out.append(slashes * 2, L'\\');
-  out.push_back(L'"');
-  return out;
-}
-
-// The game's environment as a block (spikes.hpp's game_environment over the launcher's own): SteamAppId and
-// SteamGameId for ARCH §4.5's env method, and ELDENNET_SPIKE_DIR in an observer's run, never left over from the
-// launcher's own environment otherwise.
 std::wstring environment_block(const GameEnvironment& edit) {
   std::vector<std::wstring> entries;
   LPWCH env = GetEnvironmentStringsW();
@@ -50,12 +27,34 @@ std::wstring environment_block(const GameEnvironment& edit) {
   return block;
 }
 
-}  // namespace
+namespace {
 
-Started start_game(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
+// Windows looks for its compatibility variable in the caller's environment or in the one handed over: both have it for
+// the one call, and the launcher's own is as before after it.
+class AsInvoker {
+ public:
+  AsInvoker() {
+    const DWORD n = GetEnvironmentVariableW(kCompatVariable, nullptr, 0);
+    if (n > 0) {
+      before_.resize(n);
+      before_.resize(GetEnvironmentVariableW(kCompatVariable, before_.data(), n));
+      had_ = true;
+    }
+    SetEnvironmentVariableW(kCompatVariable, compat_as_invoker(before_).c_str());
+  }
+  ~AsInvoker() { SetEnvironmentVariableW(kCompatVariable, had_ ? before_.c_str() : nullptr); }
+  AsInvoker(const AsInvoker&) = delete;
+  AsInvoker& operator=(const AsInvoker&) = delete;
+
+ private:
+  std::wstring before_;
+  bool had_ = false;
+};
+
+Started start_once(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
   Started s;
-  std::wstring cmd = quote(exe.wstring());
-  for (const std::string& a : args) cmd += L" " + quote(widen(a));
+  std::wstring cmd = quoted_argument(exe.wstring());
+  for (const std::string& a : args) cmd += L" " + quoted_argument(widen(a));
   std::wstring env = environment_block(env_edit);
   const DWORD flags = CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT;
   STARTUPINFOW si{};
@@ -66,6 +65,19 @@ Started start_game(const fs::path& exe, const std::vector<std::string>& args, co
     s.error = GetLastError();
     s.pi = PROCESS_INFORMATION{};
   }
+  return s;
+}
+
+}  // namespace
+
+Started start_game(const fs::path& exe, const std::vector<std::string>& args, const GameEnvironment& env_edit) {
+  Started s = start_once(exe, args, env_edit);
+  if (s.ok() || start_failure(s.error) != ErrorCode::E16) return s;
+  GameEnvironment edit = env_edit;
+  edit.as_invoker = true;
+  const AsInvoker mine;
+  s = start_once(exe, args, edit);
+  s.as_invoker = true;
   return s;
 }
 

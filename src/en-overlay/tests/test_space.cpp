@@ -18,6 +18,7 @@
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
+#include "samples_fixture.hpp"
 #include "voice_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "saved_fixture.hpp"
@@ -409,6 +410,7 @@ SpaceFacts facts_of(std::string_view state) {
     f.calls = en::overlay::test::calls_fixture("title");
     f.payloads = en::overlay::test::payloads_fixture("title");
     f.voice = en::overlay::test::voice_fixture("title");
+    f.samples = en::overlay::test::samples_fixture("title");
     f.memory = en::overlay::test::saved_memory_fixture();
     f.saved = &en::overlay::test::saved_fixture();
     static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
@@ -432,6 +434,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
   f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
   f.voice = en::overlay::test::voice_fixture(state);            // Voice › Text-to-speech (voice_fixture.hpp)
+  f.samples = en::overlay::test::samples_fixture(state);        // Voice › Voice samples (samples_fixture.hpp)
   return f;
 }
 
@@ -480,6 +483,47 @@ bool clean(const json& j) {
 
 }  // namespace
 
+TEST_CASE("space: the switch for the game's own talk is on the pages of a build that does something with it (O267)") {
+  const std::string key = "features.game_talks";
+  const auto row = [&](const Described& d) {
+    const json settings = json::parse(d.settings);
+    for (const json& s : settings["settings"]) {
+      if (s["key"] == key) return s["help"].get<std::string>();
+    }
+    return std::string();
+  };
+  for (const bool closed : {false, true}) {
+    CAPTURE(closed);
+    const Described none = described(closed, GameTalk::None), tries = described(closed, GameTalk::Tries),
+                    speaks = described(closed, GameTalk::Speaks);
+    CHECK(speaks.pages == std::string(closed ? off_game_pages() : space_pages()));
+    CHECK(speaks.settings == std::string(settings_description()));
+    // A build that leaves the talk alone names it nowhere, and lacks nothing else.
+    CHECK(row(none).empty());
+    CHECK(none.pages.find("game_talk") == std::string::npos);
+    CHECK_FALSE(Space(none.settings).has_setting(key));
+    json whole = json::parse(speaks.pages);
+    std::size_t taken = 0;
+    for (json& p : whole["pages"]) {
+      if (p["id"] != "settings.interface") continue;
+      json& sections = p["sections"];
+      for (std::size_t i = sections.size(); i-- > 0;) {
+        if (sections[i]["id"] == "game_talk") sections.erase(i), ++taken;
+      }
+    }
+    CHECK(taken == 1);
+    CHECK(json::parse(none.pages) == whole);
+    CHECK(json::parse(none.settings)["settings"].size() + 1 == json::parse(speaks.settings)["settings"].size());
+    // One that only tries says so, and what goes to the model all the same.
+    CHECK(tries.pages == speaks.pages);
+    CHECK(row(tries).find("only tries") != std::string::npos);
+    for (const Described* d : {&tries, &speaks}) {
+      CHECK(row(*d).find("go to the AI model you use for dialogue") != std::string::npos);
+      CHECK(Space(d->settings).values().at(key) == false);  // off until the player turns it on
+    }
+  }
+}
+
 TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increment, every topic built here") {
   const json pages = json::parse(space_pages());
   const json settings = json::parse(settings_description());
@@ -502,7 +546,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
-                                        "voice.tts", "voice.stt", "map", "behaviour.acts"});
+                                        "voice.tts", "voice.samples", "voice.stt", "map", "behaviour.acts"});
   // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
   std::vector<std::string> later;
   for (const json& p : pages["pages"]) {
@@ -555,7 +599,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
-                                          "voice.folder"}));
+                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again"}));
   // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
@@ -581,8 +625,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(pages["quick"] == quick);
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
-  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
-  // topics move by themselves; no other page is.
+  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop, the memory pages and Voice samples are live
+  // (D252): their topics move by themselves; no other page is.
   std::vector<std::string> live;
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
@@ -590,7 +634,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
                                          "characters.journey", "characters.named", "history.events",
                                          "history.conversations", "history.memories", "history.world",
-                                         "encyclopedia", "tools.monitor", "tools.workshop"});
+                                         "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -613,9 +657,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           ++row_actions;
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
-                 command == "memory.forget_npc"));
+                 command == "memory.forget_npc" || command.starts_with("voice.")));
           CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command.starts_with("voice.")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -626,7 +670,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  CHECK(row_actions == 7);  // three on each of the two tables of Models and servers, Memories' Forget this character
+  // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
+  // Back, Hear and Use.
+  CHECK(row_actions == 11);
   CHECK(forms == 3);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
@@ -702,7 +748,7 @@ TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy,
   REQUIRE(told["checks"].size() == 1);
   CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
   CHECK(told["checks"][0]["detail"].get<std::string>() ==
-        "Replace EldenNet's folder with a fresh copy of the download. The game itself runs as usual.");
+        "Close the game, start EldenNet.exe in the folder you unpacked and press Launch: it puts back what is missing.");
   const json status = s.body("system.status", f);
   CHECK(status.dump().find("not supported yet") == std::string::npos);
   CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");
@@ -786,10 +832,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
                 {"features.fight_lines", true},
+                {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}, {"voice.on", false}, {"voice.volume", 80},
-                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
+                {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
+                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -809,11 +856,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 97);
+  CHECK(s.values().size() == 99);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 97);
+  CHECK(body["description"].size() == 99);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3479,6 +3526,11 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
+  topics["voice.people"] = s.body("voice.people", f);
+  if (f.samples->lines_there) {
+    const std::string member = "voice.person/" + f.samples->open;
+    topics[member] = s.body(member, f);
+  }
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
   for (const en::proto::PayloadCall& c : f.payloads->calls) {
@@ -3556,7 +3608,7 @@ json fixture_topics(const char* state) {
     (void)s.command(cmd({{"on", true}}, en::overlay::kDevkitAgree), f);
     for (const std::string_view topic :
          {en::overlay::kDevkitTopic, en::overlay::kDevkitTexts, en::overlay::kDevkitMap,
-          en::overlay::kDevkitPictures}) {
+          en::overlay::kDevkitPictures, en::overlay::kDevkitModels}) {
       topics[std::string(topic)] = s.body(topic, f);
     }
     // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty. The revisions

@@ -6,6 +6,9 @@
 # unverified row; a dev build resolves it.
 # `form = "summon"`: a row that stands nowhere but where a call has brought it out, by the game's own events (Quarry's
 # reading of the scripts, 2026-12-24). It fights beside the Tarnished and holds no talk, whatever the live chr_type says.
+# `pose`: how they are where this body is found, when not on their feet: on the "ground", on a "seat", "kneels" or "lies".
+# Words over their head then stand lower (Floating Text). Only where a source tells it (Lore's who-sits list, 2026-12-25;
+# Kalé by the owner's picture); without it they stand.
 schema = 1
 
 [[persona]]
@@ -15,7 +18,7 @@ talk_code = 800                           # metadata only; never used to resolve
 flag_block = { alias = "kale", base = 4700, verified = false }   # lead from both datasets (ER07 §4.2); S6 verifies it
 npc_params = [
   { param = 32000000, form = "default", expect_name_id = 180000, verified = true },
-  { param = 32000010, form = "default", expect_name_id = 180000, verified = true },
+  { param = 32000010, form = "default", expect_name_id = 180000, verified = true, pose = "ground" },
   { param = 32000012, form = "default", expect_name_id = 180000, verified = true },
   { param = 32000020, form = "default", expect_name_id = 180000, verified = true },
   { param = 32000030, form = "default", expect_name_id = 180000, verified = true },
@@ -117,7 +120,7 @@ npc_params = [
   { param = 523090020, form = "default", expect_name_id = 130900, verified = true },
   { param = 523090030, form = "default", expect_name_id = 130900, verified = true },
   { param = 523090032, form = "default", expect_name_id = 130900, verified = true },
-  { param = 523090038, form = "default", expect_name_id = 130900, verified = true },
+  { param = 523090038, form = "default", expect_name_id = 130900, verified = true, pose = "ground" },
   { param = 523090110, form = "default", expect_name_id = 130900, verified = true },
   { param = 523090132, form = "default", expect_name_id = 130900, verified = true },
   { param = 523090210, form = "boss", expect_name_id = 130900, verified = true, from_stage = "last_shop" },
@@ -186,9 +189,9 @@ talk_code = 320                           # metadata only; never used to resolve
 npc_params = [
   # At the shack she has a body and a name number of her own: the game names her by her grief there, and by her name in the
   # hold (the names' check of en-0101, DP38).
-  { param = 523200010, form = "default", expect_name_id = 132000, verified = true },
+  { param = 523200010, form = "default", expect_name_id = 132000, verified = true, pose = "ground" },
   { param = 523200079, form = "default", expect_name_id = 132001, verified = true },
-  { param = 523200179, form = "default", expect_name_id = 132002, verified = true },
+  { param = 523200179, form = "default", expect_name_id = 132002, verified = true, pose = "ground" },
   { param = 523200279, form = "default", expect_name_id = 132002, verified = true },
 ]
 enabled = true
@@ -218,7 +221,7 @@ npc_params = [
   { param = 523250000, form = "default", expect_name_id = 132500, verified = true },
   { param = 523250014, form = "default", expect_name_id = 132500, verified = true },
   { param = 523250050, form = "default", expect_name_id = 132500, verified = true },
-  { param = 523250079, form = "default", expect_name_id = 132500, verified = true },
+  { param = 523250079, form = "default", expect_name_id = 132500, verified = true, pose = "seat" },
   { param = 523250114, form = "default", expect_name_id = 132500, verified = true },
   { param = 533250000, form = "default", expect_name_id = 132500, verified = true },
   { param = 533250014, form = "summon", expect_name_id = 132501, verified = true },
@@ -235,7 +238,7 @@ npc_params = [
   { param = 523340020, form = "default", expect_name_id = 133400, verified = true },
   { param = 523340079, form = "default", expect_name_id = 133400, verified = true },
   { param = 523340114, form = "default", expect_name_id = 133400, verified = true },
-  { param = 523340179, form = "default", expect_name_id = 133400, verified = true },
+  { param = 523340179, form = "default", expect_name_id = 133400, verified = true, pose = "kneels" },
   { param = 523340214, form = "default", expect_name_id = 133400, verified = true },
   { param = 533340000, form = "default", expect_name_id = 133400, verified = true },
   { param = 533340014, form = "summon", expect_name_id = 133400, verified = true },
@@ -280,7 +283,7 @@ file = "personas/irina.toml"
 talk_code = 310                           # metadata only, and shared with a later character (ER04 §1)
 npc_params = [
   { param = 523100000, form = "default", expect_name_id = 131000, verified = true },
-  { param = 523100012, form = "default", expect_name_id = 131000, verified = true },
+  { param = 523100012, form = "default", expect_name_id = 131000, verified = true, pose = "seat" },
 ]
 enabled = true
 
@@ -289,7 +292,7 @@ id = "edgar"
 file = "personas/edgar.toml"
 talk_code = 311                           # metadata only; never used to resolve (ER04 §1)
 npc_params = [
-  { param = 523110012, form = "default", expect_name_id = 131100, verified = true },
+  { param = 523110012, form = "default", expect_name_id = 131100, verified = true, pose = "seat" },
   { param = 523110020, form = "default", expect_name_id = 131100, verified = true },
   { param = 523110112, form = "default", expect_name_id = 131100, verified = true, from_stage = "bereaved" },
   { param = 523110120, form = "default", expect_name_id = 131100, verified = true },
@@ -328,7 +331,7 @@ npc_params = [
   { param = 20501000, form = "default", expect_name_id = 110600, verified = true },
   { param = 20501022, form = "default", expect_name_id = 110600, verified = true },
   { param = 20501122, form = "default", expect_name_id = 110600, verified = true },
-  { param = 20500010, form = "default", expect_name_id = 110610, verified = true },
+  { param = 20500010, form = "default", expect_name_id = 110610, verified = true, pose = "seat" },
 ]
 enabled = true
 
@@ -385,7 +388,7 @@ npc_params = [
   { param = 523220000, form = "default", expect_name_id = 132200, verified = true },
   { param = 523220079, form = "default", expect_name_id = 132200, verified = true },
   { param = 523220179, form = "default", expect_name_id = 132200, verified = true },
-  { param = 523220266, form = "default", expect_name_id = 132200, verified = true },
+  { param = 523220266, form = "default", expect_name_id = 132200, verified = true, pose = "ground" },
 ]
 enabled = true
 
@@ -456,7 +459,7 @@ file = "personas/thops.toml"
 talk_code = 333                           # metadata only; never used to resolve (ER04 §1)
 npc_params = [
   { param = 523330000, form = "default", expect_name_id = 133300, verified = true },
-  { param = 523330020, form = "default", expect_name_id = 133300, verified = true },
+  { param = 523330020, form = "default", expect_name_id = 133300, verified = true, pose = "seat" },
   { param = 523330024, form = "default", expect_name_id = 133300, verified = true, from_stage = "dead" },  # his body (B90)
 ]
 enabled = true
@@ -521,8 +524,8 @@ file = "personas/gowry.toml"
 talk_code = 349                           # metadata only; never used to resolve (ER04 §1)
 npc_params = [
   { param = 523490000, form = "default", expect_name_id = 134900, verified = true },
-  { param = 523490040, form = "default", expect_name_id = 134900, verified = true },
-  { param = 523490140, form = "default", expect_name_id = 134900, verified = true },
+  { param = 523490040, form = "default", expect_name_id = 134900, verified = true, pose = "seat" },
+  { param = 523490140, form = "default", expect_name_id = 134900, verified = true, pose = "seat" },
 ]
 enabled = true
 
@@ -541,7 +544,7 @@ npc_params = [
   { param = 523480156, form = "invader", expect_name_id = 134800, verified = true, from_stage = "at_the_tree", until_stage = "after_sisters" },
   { param = 523480230, form = "default", expect_name_id = 134800, verified = true },
   { param = 523480240, form = "default", expect_name_id = 134800, verified = true },
-  { param = 523480256, form = "default", expect_name_id = 134800, verified = true, from_stage = "after_sisters" },
+  { param = 523480256, form = "default", expect_name_id = 134800, verified = true, from_stage = "after_sisters", pose = "ground" },
   { param = 523480340, form = "default", expect_name_id = 134800, verified = true },
   { param = 523480440, form = "default", expect_name_id = 134800, verified = true },
   { param = 533480000, form = "default", expect_name_id = 134800, verified = true },
@@ -568,10 +571,10 @@ file = "personas/jar_bairn.toml"
 talk_code = 226                           # metadata only; never used to resolve
 npc_params = [
   { param = 44919000, form = "default", expect_name_id = 122600, verified = true },
-  { param = 44919020, form = "default", expect_name_id = 122600, verified = true },
+  { param = 44919020, form = "default", expect_name_id = 122600, verified = true, pose = "ground" },
   { param = 44919120, form = "default", expect_name_id = 122600, verified = true },
   { param = 44919220, form = "default", expect_name_id = 122600, verified = true },
-  { param = 44919320, form = "default", expect_name_id = 122600, verified = true },
+  { param = 44919320, form = "default", expect_name_id = 122600, verified = true, pose = "ground" },
 ]
 enabled = true
 
@@ -586,7 +589,7 @@ npc_params = [
   { param = 523140079, form = "default", expect_name_id = 131400, verified = true },
   { param = 523140179, form = "default", expect_name_id = 131400, verified = true },
   { param = 523140120, form = "default", expect_name_id = 131401, verified = true, until_stage = "dying" },
-  { param = 523140220, form = "default", expect_name_id = 131401, verified = true, from_stage = "dying" },
+  { param = 523140220, form = "default", expect_name_id = 131401, verified = true, from_stage = "dying", pose = "lies" },
 ]
 enabled = true
 
@@ -611,7 +614,7 @@ file = "personas/latenna.toml"
 talk_code = 228                           # metadata only; never used to resolve
 npc_params = [
   { param = 31709000, form = "default", expect_name_id = 122800, verified = true },
-  { param = 31709020, form = "default", expect_name_id = 122800, verified = true },
+  { param = 31709020, form = "default", expect_name_id = 122800, verified = true, pose = "ground" },
   { param = 31709052, form = "default", expect_name_id = 122800, verified = true },
   { param = 62109000, form = "default", expect_name_id = 122800, verified = true },
 ]
@@ -663,7 +666,7 @@ file = "personas/tanith.toml"
 talk_code = 300                           # metadata only; never used to resolve; her block has two label sets (ER07)
 npc_params = [
   { param = 523000000, form = "default", expect_name_id = 130000, verified = true },
-  { param = 523000038, form = "default", expect_name_id = 130000, verified = true },
+  { param = 523000038, form = "default", expect_name_id = 130000, verified = true, pose = "seat" },
   { param = 523000138, form = "default", expect_name_id = 130000, verified = true },
 ]
 enabled = true

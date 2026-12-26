@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Builds EldenNet's own package, the one a player unpacks (DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing):
-eldennet-launcher.exe, eldennet-dashboard.exe, eldennet-devkit.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet
-is pinned to, the licences, README.txt and SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
+"""Builds EldenNet's own package, the one a player unpacks into the game's folder (O269, proposal 0019; DESIGN §3.2; ARCH
+§2.5, §12.1; the in-game page Installing): EldenNet.exe, which is eldennet-launcher.exe under its installed name; the
+folder EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and
+SHA256SUMS; and the folder GraceUI this EldenNet is pinned to. Nothing else lies at the top. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
@@ -50,6 +51,9 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
 PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
 STEPS = os.path.join(HERE, "steps")
+HOME = "EldenNet/"  # the folder everything of ours but the one program goes into
+PROGRAM = "EldenNet.exe"
+TOPS = (PROGRAM, HOME, "GraceUI/")
 # The longest text a step's panel shows of each, as the launcher holds it (`--check-steps` is the whole check).
 STEP_LIMITS = {"title": 56, "do": 400, "where": 240, "should": 240, "button": 32}
 SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
@@ -94,12 +98,16 @@ def check_tree(cache, kind):
     for option in ("EN_HOOKS", "EN_ACTIONS", "EN_FREEZE"):
         if cache.get(option, "OFF") == "ON":
             raise Refused("%s must be off" % option)
+    if kind == "player" and cache.get("EN_GAME_TALK", "off") != "off":  # O267: a player's own choice, off by itself
+        raise Refused("EN_GAME_TALK must be off")
     return label
 
 
 def check_program(name, data, label, kind):
     """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be."""
     shared.launcher_checks(name, data, label)
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
+        raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
     if name != "eldennet.dll":
         return
     if (SPECIAL_BUILD in data) != (kind == "play"):
@@ -107,8 +115,24 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
+    if b"eldennet-trial" in data:  # what writes to the running game is a test package's of its own, and no play's (O268)
+        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
+
+
+def load_flags(data):
+    """The program's own rule for where the libraries it is linked to are looked for (/DEPENDENTLOADFLAG, in its load
+    configuration): 0x800 is Windows' folder alone. Beside the game lie other mods' libraries under Windows' names."""
+    pe = int.from_bytes(data[60:64], "little")
+    sections, optional = int.from_bytes(data[pe + 6:pe + 8], "little"), int.from_bytes(data[pe + 20:pe + 22], "little")
+    at = int.from_bytes(data[pe + 24 + 112 + 10 * 8:pe + 24 + 112 + 10 * 8 + 4], "little")
+    for n in range(sections):
+        s = pe + 24 + optional + n * 40
+        size, rva, raw, off = (int.from_bytes(data[s + k:s + k + 4], "little") for k in (8, 12, 16, 20))
+        if at and rva <= at < rva + max(size, raw):
+            return int.from_bytes(data[off + at - rva + 0x4E:off + at - rva + 0x50], "little")
+    return None
 
 
 def unreached(web):
@@ -177,12 +201,16 @@ def notices(build):
             ("Dear ImGui 1.93.0, its core (https://github.com/ocornut/imgui, tag v1.93.0)",
              os.path.join(build, "_deps", "imgui-1.93.0", "LICENSE.txt")),
             ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
-             os.path.join(REPO, "third_party", "graceui-sys", "LICENSE"))]
+             os.path.join(REPO, "third_party", "graceui-sys", "LICENSE")),
+            ("libogg 1.3.5 (https://xiph.org/ogg/)", os.path.join(build, "_deps", "libogg-1.3.5", "COPYING")),
+            ("libvorbis 1.3.7 (https://xiph.org/vorbis/)", os.path.join(build, "_deps", "libvorbis-1.3.7", "COPYING"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
-           "eldennet-launcher.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
+           "EldenNet.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
            "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
            "under the MIT licence, and SQLite 3.54.1, which its authors gave to the public domain",
-           "(https://www.sqlite.org/copyright.html). The licence texts follow, unchanged. Dear ImGui's",
+           "(https://www.sqlite.org/copyright.html). eldennet-devkit.exe holds nlohmann/json, and libogg and libvorbis",
+           "by the Xiph.Org Foundation, under the BSD 3-clause licence: they decode the voices in your own game. The",
+           "licence texts follow, unchanged. Dear ImGui's",
            "core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean Barrett (taken under the MIT licence, of",
            "their choice of it or the public domain), and the ProggyClean and ProggyForever fonts (MIT licence);",
            "GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime (/MT) is linked into each program as",
@@ -196,11 +224,13 @@ def notices(build):
     return "\n".join(out) + "\n"
 
 
-def readme(kind, label, grace_version, commit):
-    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone."""
+def readme(kind, label, grace_version, commit, talk="off"):
+    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone, and `{{#dry}}` ... in one
+    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267)."""
     with open(os.path.join(HERE, "README.txt.in"), encoding="utf-8") as f:
         text = f.read()
-    text = re.sub(r"\{\{#play\}\}\n(.*?)\{\{/play\}\}\n", r"\1" if kind == "play" else "", text, flags=re.S)
+    for part, stands in (("play", kind == "play"), ("dry", talk == "dry")):
+        text = re.sub(r"\{\{#%s\}\}\n(.*?)\{\{/%s\}\}\n" % (part, part), r"\1" if stands else "", text, flags=re.S)
     title = "EldenNet %s" % label
     text = (text.replace("@TITLE@", title).replace("@UNDERLINE@", "=" * len(title)).replace("@COMMIT@", commit)
             .replace("@GRACE_VERSION@", grace_version))
@@ -250,6 +280,7 @@ def steps(label):
 
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
+    talk = shared.cache(build).get("EN_GAME_TALK", "off")
     commit = shared.git_commit()
     if kind == "player" and commit.endswith("+changes"):
         raise Refused("a player's package is built from a clean checkout")
@@ -260,7 +291,7 @@ def package(kind, build, graceui, engine, out):
     if kind == "player":
         text_ready(engine)
     dll = ("probe", "eldennet.dll") if kind == "play" else ("eldennet.dll",)
-    files = []
+    files = []  # what goes into the folder EldenNet
     programs = os.path.join(build, "src", "en-launcher")
     for name, path in (("eldennet-launcher.exe", os.path.join(programs, "eldennet-launcher.exe")),
                        ("eldennet-dashboard.exe", os.path.join(programs, "eldennet-dashboard.exe")),
@@ -273,18 +304,22 @@ def package(kind, build, graceui, engine, out):
     files += shared.gal_files()
     grace, version = graceui_files(graceui)
     files += grace
-    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit))))
+    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk))))
     if kind == "play":
         files.append(("steps.toml", steps(label)))
     for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):
         with open(os.path.join(REPO, source), encoding="utf-8") as f:
             files.append((name, shared.crlf(f.read())))
     files.append(("THIRD-PARTY-NOTICES.txt", shared.crlf(notices(build))))
+    files = [(PROGRAM if name == "eldennet-launcher.exe" else name if name.startswith("GraceUI/") else HOME + name, data)
+             for name, data in files]
     for name, data in files:
+        if not name.startswith(TOPS) or name.startswith("GraceUI/user/"):
+            raise Refused("%s has no place in the game's folder" % name)
         if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
                 shared.PERSONAL.search(data.decode("utf-8")):
             raise Refused("%s holds a path of this PC" % name)
-    return shared.pack(files, "EldenNet", out, label)
+    return shared.pack(files, None, out, label, sums_in=HOME)
 
 
 def released_tables(release):
@@ -349,7 +384,7 @@ that version of EldenNet alone; its programs stay as they are.
 The game's versions EldenNet knows with them: %(apps)s.
 
 1. Close the game.
-2. In your EldenNet folder, delete the folder gal.
+2. In the game's folder, open EldenNet and delete the folder gal in it.
 3. Put this folder gal in its place.
 
 Your settings, keys and the characters' memories are not touched.

@@ -589,6 +589,25 @@ void rebuild_near() {
   if (options().sets != 0) fill_sets(roster, w.npcs);
 }
 
+// --near-rig: a body's joints and the mark over its head, made at the first call.
+void pose_rig(FG::Actor& actor, bool sits) {
+  if (actor.a.rig == nullptr) {
+    actor.a.rig = make<FG::Rig>();
+    actor.a.rig->joints = static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kRigJoints>>()));
+    actor.a.rig->mark = make<FG::RigMark>();
+    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
+    actor.a.parts->motion->spare[14] = 0x80;
+  }
+  const float head = sits ? 0.85f : 1.6f;
+  for (std::uint32_t k = 0; k < FG::kRigJoints; ++k) {
+    const float up = k == FG::kRigHead ? head : 0.04f * head * static_cast<float>(std::min(k, 24u));
+    actor.a.rig->joints[k] = {{0.02f, up, 0.05f, 1.0f}, {0.0f, 0.6f, 0.0f, 0.8f}, {1.0f, 1.0f, 1.0f, 1.0f}};
+  }
+  const float* pos = actor.a.parts->motion->pos;
+  float* at = actor.a.rig->mark->at;
+  at[0] = pos[0] + 0.05f, at[1] = pos[1] + head + 0.1f, at[2] = pos[2] + 0.02f, at[3] = 1.0f;
+}
+
 void spawn() {
   WorldState& w = state();
   ++w.generation;
@@ -1412,7 +1431,15 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         // And --voice: nothing is spoken for two seconds between a talk's two lines.
         const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
         const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
-        const bool line = t.talk_lines && talking && !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f);
+        // --talk-script: the lines as they are given, each with its number, and nothing said between them.
+        std::uint32_t scripted = 0;
+        for (std::size_t i = 0; i + 2 < t.talk_script.size(); i += 3) {
+          if (w.world_s >= static_cast<float>(t.talk_script[i]) && w.world_s < static_cast<float>(t.talk_script[i + 1])) {
+            scripted = t.talk_script[i + 2];
+          }
+        }
+        const bool line = t.talk_lines && talking &&
+                          (t.talk_script.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
         const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
@@ -1426,7 +1453,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
           const auto& struck = t.struck_at;
           if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
+            // Its last field, who struck the player, is past the block that the read-only rounds' cases were made with.
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1439,8 +1467,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (talking) speaker = now_speaker;
             std::memcpy(record + 0x4C0, &now_speaker, sizeof now_speaker);
             if (was_talking && !talking) std::memcpy(record + 0x4C8, &speaker, sizeof speaker);
-            if (line && !was_line) {
-              ++line_number;
+            if (line && (!was_line || (scripted != 0 && scripted != line_number))) {
+              line_number = scripted != 0 ? scripted : line_number + 1;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
             }
             if (t.offer && !line) {
@@ -1685,12 +1713,18 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
-    m.angle += m.speed * frame->dt;
+    if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     float* p = w.npcs[i]->a.parts->motion->pos;
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
+  }
+  // --near-rig S,E: where everybody's joints and the mark over the head are now.
+  if (!o.near_rig.empty()) {
+    const bool sits = w.world_s >= static_cast<float>(o.near_rig[0]) && w.world_s < static_cast<float>(o.near_rig[1]);
+    fakegame::pose_rig(*w.player, sits);
+    for (std::size_t i = 0; i < w.npcs.size(); ++i) fakegame::pose_rig(*w.npcs[i], i == 0);
   }
   // --foe-ahead M: the hostile actor (--foe-actor) in the middle of the view, M metres from the player.
   if (o.foe_ahead != 0 && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {

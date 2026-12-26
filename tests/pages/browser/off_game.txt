@@ -2,7 +2,7 @@
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
@@ -22,7 +22,7 @@ page home:
   No problems.
   SAVED CHARACTERS
   The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
-  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Save slot Journey Play time Last played Now
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
   Slot 2 2 October 2026, 09:12 Opens after you next play it
@@ -46,20 +46,20 @@ page ai.models:
   Dialogue is ready for when you play. Try every job checks every provider now.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-  DETAILS
-  SERVICE KEY HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Service Key How it stands Models
+  Actions
   OpenRouter
   Set
   Change
   Answers in 0.6 s 214 models Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.
   YOUR OWN SERVERS
   LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
-  DETAILS
-  SERVER ADDRESS HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Server Address How it stands Models
+  Actions
   Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
   Address
   Name, if you like
@@ -116,13 +116,13 @@ page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
-  CALLS
+  Calls
   5
-  TOKENS IN
+  Tokens in
   184
-  TOKENS OUT
+  Tokens out
   42
-  FAILURES
+  Failures
   0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
   CALLS
@@ -139,8 +139,8 @@ page ai.payloads:
   First words
   Tokens
   ↓
-  DETAILS
-  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  Details
+  Call Model First words In all Tokens Ended Time
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
   self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
@@ -164,6 +164,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey:
   Journey
@@ -240,7 +241,7 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  Play time Who What Kind Who else knows
   11 min You Left a great fight Fights and deaths Oswin the Lamplighter
   11 min You Began a great fight Fights and deaths Oswin the Lamplighter
   11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
@@ -300,6 +301,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -407,7 +409,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 97
+  All 99
   As shipped
   Content
   Included
@@ -448,6 +450,7 @@ page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
 page tools.pictures: absent
+page tools.models: absent
 page settings.general: present
 page settings.interface: present
 page settings.developer:
@@ -475,7 +478,7 @@ page content: present
 == a paired device
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
@@ -495,7 +498,7 @@ page home:
   No problems.
   SAVED CHARACTERS
   The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
-  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Save slot Journey Play time Last played Now
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
   Slot 2 2 October 2026, 09:12 Opens after you next play it
@@ -519,20 +522,20 @@ page ai.models:
   Dialogue is ready for when you play. Try every job checks every provider now.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-  DETAILS
-  SERVICE KEY HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Service Key How it stands Models
+  Actions
   OpenRouter
   Set
   Change
   Answers in 0.6 s 214 models Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.
   YOUR OWN SERVERS
   LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
-  DETAILS
-  SERVER ADDRESS HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Server Address How it stands Models
+  Actions
   Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
   Address
   Name, if you like
@@ -589,13 +592,13 @@ page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
-  CALLS
+  Calls
   5
-  TOKENS IN
+  Tokens in
   184
-  TOKENS OUT
+  Tokens out
   42
-  FAILURES
+  Failures
   0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
   CALLS
@@ -612,8 +615,8 @@ page ai.payloads:
   First words
   Tokens
   ↓
-  DETAILS
-  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  Details
+  Call Model First words In all Tokens Ended Time
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
   self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
@@ -637,6 +640,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey:
   Journey
@@ -713,7 +717,7 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  Play time Who What Kind Who else knows
   11 min You Left a great fight Fights and deaths Oswin the Lamplighter
   11 min You Began a great fight Fights and deaths Oswin the Lamplighter
   11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
@@ -773,6 +777,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -880,7 +885,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 97
+  All 99
   As shipped
   Content
   Included
@@ -918,6 +923,7 @@ page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
 page tools.pictures: absent
+page tools.models: absent
 page settings.general: present
 page settings.interface: present
 page settings.developer:
@@ -950,14 +956,14 @@ page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
-rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures
+rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures, tools.models
 rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
@@ -970,7 +976,7 @@ page home:
   No problems.
   SAVED CHARACTERS
   The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
-  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Save slot Journey Play time Last played Now
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
   Slot 2 2 October 2026, 09:12 Opens after you next play it
@@ -994,20 +1000,20 @@ page ai.models:
   Dialogue is ready for when you play. Try every job checks every provider now.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-  DETAILS
-  SERVICE KEY HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Service Key How it stands Models
+  Actions
   OpenRouter
   Set
   Change
   Answers in 0.6 s 214 models Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.
   YOUR OWN SERVERS
   LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
-  DETAILS
-  SERVER ADDRESS HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Server Address How it stands Models
+  Actions
   Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
   Address
   Name, if you like
@@ -1064,13 +1070,13 @@ page ai.payloads:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
-  CALLS
+  Calls
   5
-  TOKENS IN
+  Tokens in
   184
-  TOKENS OUT
+  Tokens out
   42
-  FAILURES
+  Failures
   0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
   CALLS
@@ -1087,8 +1093,8 @@ page ai.payloads:
   First words
   Tokens
   ↓
-  DETAILS
-  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  Details
+  Call Model First words In all Tokens Ended Time
   model list lantern-box 0.14 s answered 0:11:45
   model list openrouter 0.61 s answered 0:11:45
   self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
@@ -1112,6 +1118,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey:
   Journey
@@ -1188,7 +1195,7 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  Play time Who What Kind Who else knows
   11 min You Left a great fight Fights and deaths Oswin the Lamplighter
   11 min You Began a great fight Fights and deaths Oswin the Lamplighter
   11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
@@ -1248,6 +1255,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -1355,7 +1363,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 97
+  All 99
   As shipped
   Content
   Included
@@ -1395,6 +1403,7 @@ page tools.report:
 page tools.devkit:
   Devkit
   I agree to Safe use
+  On
   Check my game
   EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
   NOW
@@ -1453,6 +1462,7 @@ page tools.devkit:
 page tools.texts:
   Game texts
   I agree to Safe use
+  On
   Open my game again
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
   THE TEXT
@@ -1471,8 +1481,8 @@ page tools.texts:
   Number
   Show
   TABLES
-  TABLE TEXTS OF NUMBERS WITH A TEXT
-  ACTIONS
+  Table Texts of Numbers With a text
+  Actions
   10 Items 40 30 Open
   11 Items 5 0 Open
   10 Menus and spoken lines 3 3 Open
@@ -1493,6 +1503,7 @@ page tools.texts:
 page tools.map:
   Game map
   I agree to Safe use
+  On
   Open my game again
   The map of your own copy of Elden Ring, with every piece of it found, for making and checking mods.
   ABOVE GROUND
@@ -1526,6 +1537,7 @@ page tools.map:
 page tools.pictures:
   Game pictures
   I agree to Safe use
+  On
   Open my game again
   An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
   THE PICTURE
@@ -1548,8 +1560,8 @@ page tools.pictures:
   Number
   Show
   UNDER THIS NUMBER
-  PICTURE NAME IN THE GAME SIZE FORMAT
-  ACTIONS
+  Picture Name in the game Size Format
+  Actions
   1 an_invented_icon 1024 by 1024 pixels BC7 Show
   SAFE USE
   The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
@@ -1565,6 +1577,63 @@ page tools.pictures:
   EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
   Game texts
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page tools.models:
+  Game models
+  I agree to Safe use
+  On
+  Open my game again
+  The shape of a character in your own copy of Elden Ring, by its number, for making and checking mods.
+  THE MODEL
+  Previous
+  Next
+  This page shows all that your game holds, characters you haven't met yet among them.
+  Number 50, the whole model.
+  Turn it By
+  Actions
+  To the left 15 degrees Turn
+  To the right 15 degrees Turn
+  Half round 180 degrees Turn
+  Seen from higher up 15 degrees Turn
+  Seen from lower down 15 degrees Turn
+  Back to how it stood first As the file has it Turn
+  Size of the whole
+  1.20 m across, 2.05 m high, 0.80 m from front to back
+  Triangles
+  1500
+  Pieces
+  2
+  Turned
+  45 degrees to the right
+  Seen from
+  15 degrees above
+  Number before
+  40
+  Number after
+  60
+  Number
+  Show
+  ITS PIECES
+  Piece Triangles Drawn
+  Actions
+  The whole model 1500 Partly as grey clay Show
+  1 1200 In its colours Show
+  2 300 As grey clay Show
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Game pictures
+  An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
   Developer
   Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
 page settings.general: present

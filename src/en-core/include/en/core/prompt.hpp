@@ -22,6 +22,7 @@
 #include "en/core/game_lines.hpp"
 #include "en/core/memory.hpp"
 #include "en/core/speech.hpp"  // HardList, for the reminder
+#include "en/core/taken_task.hpp"
 #include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
@@ -142,6 +143,9 @@ struct DialogueContext {
   // An own-initiative line (unasked.hpp; NPC §7.8, v0.4): its task block renders in place of blocks 10 and 11, from
   // prompts/dialogue/11_unasked.j2. Null: a reply.
   const UnaskedTask* unasked = nullptr;
+  // A line of the game's own talk in the person's own words (taken_task.hpp; proposal 0018 §4), in the place of blocks
+  // 10 and 11 too, from prompts/dialogue/11_taken.j2. Null: none. It goes before `unasked`.
+  const TakenTask* taken = nullptr;
 };
 
 struct RenderedPrompt {

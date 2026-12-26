@@ -163,10 +163,24 @@ void GalTask::tick_running(const GameThread& gt, const FrameCtx& frame) {
   const std::uint64_t period = throttled_ ? opts_.throttled_period_us : opts_.period_us;
   if (acc_us_ >= period) {
     acc_us_ = std::min(acc_us_ - period, period);
+    talk();
     build(gt, frame);
+    talk();
   }
   flush(gt);
   if (backend_.inert()) go_inert(InertWhy::Structural);
+}
+
+// The talk's channel: what a reading told goes out, and the next ask goes in once the one before is answered.
+void GalTask::talk() noexcept {
+  const auto told = backend_.talk_told();
+  while (talk_told_ < told.size() && io_.push_talk(told[talk_told_])) ++talk_told_;
+  if (talk_told_ < told.size()) return;  // the channel is full: the rest goes out at the next reading
+  if (!told.empty()) backend_.talk_taken();
+  talk_told_ = 0;
+  if (!backend_.talk_busy() && io_.pop_talk(talk_ask_) && backend_.ask_talk(talk_ask_)) {
+    status_.talk_asks.fetch_add(1, std::memory_order_relaxed);
+  }
 }
 
 void GalTask::build(const GameThread& gt, const FrameCtx& frame) {

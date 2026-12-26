@@ -3,6 +3,8 @@
 
 #include <toml.hpp>
 
+#include <algorithm>
+
 #include "en/launcher/steam.hpp"
 #include "en/proto/toml_check.hpp"
 
@@ -21,7 +23,51 @@ std::string toml_quoted(std::string_view s) {
   return out;
 }
 
+constexpr std::size_t kPathMost = 2048;  // letters of a path or of one word handed to a starter
+constexpr std::size_t kArgsMost = 16;
+
+std::optional<std::string> text_of(const toml::table& t, std::string_view key) {
+  auto s = t[key].value<std::string>();
+  if (!s || s->empty() || s->size() > kPathMost) return std::nullopt;
+  return s;
+}
+
+// One [[copies]] entry; nothing where it names no program.
+std::optional<CopySetting> read_copy(const toml::table& t) {
+  const auto exe = text_of(t, "exe");
+  if (!exe) return std::nullopt;
+  CopySetting c;
+  c.exe = path_from_utf8(*exe);
+  if (const auto file = text_of(t, "starter")) {
+    Starter s;
+    s.file = path_from_utf8(*file);
+    if (const toml::array* args = t["starter_args"].as_array()) {
+      for (const toml::node& a : *args) {
+        const auto word = a.value<std::string>();
+        if (word && word->size() <= kPathMost && s.args.size() < kArgsMost) s.args.push_back(*word);
+      }
+    }
+    s.name = text_of(t, "starter_name").value_or(std::string{});
+    s.shows = text_of(t, "starter_shows").value_or(std::string{});
+    c.starter = std::move(s);
+  }
+  return c;
+}
+
 }  // namespace
+
+const CopySetting* LauncherConfig::copy(const std::filesystem::path& exe) const {
+  const auto at = std::find_if(copies.begin(), copies.end(), [&](const CopySetting& c) { return same_copy(c.exe, exe); });
+  return at == copies.end() ? nullptr : &*at;
+}
+
+CopySetting& LauncherConfig::keep(const std::filesystem::path& exe) {
+  const auto at = std::find_if(copies.begin(), copies.end(), [&](const CopySetting& c) { return same_copy(c.exe, exe); });
+  if (at != copies.end()) return *at;
+  if (copies.size() >= kCopiesMost) copies.erase(copies.begin());
+  copies.push_back(CopySetting{exe, std::nullopt});
+  return copies.back();
+}
 
 ConfigRead read_config(std::string_view text) {
   ConfigRead r;
@@ -35,6 +81,7 @@ ConfigRead read_config(std::string_view text) {
     return r;
   }
   const toml::table& t = parsed.table();
+  const bool before = t["schema"].value_or(std::int64_t{1}) < 2;
   for (const auto& [key, value] : t) {
     const std::string_view k = key.str();
     if (k == "game") {
@@ -46,7 +93,7 @@ ConfigRead read_config(std::string_view text) {
     } else if (k == "appid_method") {
       const auto s = value.value<std::string>();
       if (const auto m = s ? appid_method_named(*s) : std::nullopt) {
-        r.config.appid_method = *m;
+        if (!before || *m != AppidMethod::File) r.config.appid_method = *m;
       } else {
         r.problems.emplace_back("launcher.toml: appid_method is \"file\" or \"env\"");
       }
@@ -64,6 +111,26 @@ ConfigRead read_config(std::string_view text) {
       } else {
         r.problems.emplace_back("launcher.toml: notices_seen is a small whole number");
       }
+    } else if (k == "at_once") {
+      if (const auto b = value.value<bool>()) {
+        r.config.at_once = *b;
+      } else {
+        r.problems.emplace_back("launcher.toml: at_once is true or false");
+      }
+    } else if (k == "copies") {
+      const toml::array* all = value.as_array();
+      bool good = all != nullptr;
+      if (all != nullptr) {
+        for (const toml::node& one : *all) {
+          auto c = one.is_table() ? read_copy(*one.as_table()) : std::nullopt;
+          if (!c || r.config.copies.size() >= kCopiesMost) {
+            good = false;
+          } else if (r.config.copy(c->exe) == nullptr) {
+            r.config.copies.push_back(std::move(*c));
+          }
+        }
+      }
+      if (!good) r.problems.emplace_back("launcher.toml: a copy of the game could not be read and is left out");
     } else if (k != "schema") {
       r.problems.emplace_back("launcher.toml: an unknown setting is left alone");
     }
@@ -74,17 +141,34 @@ ConfigRead read_config(std::string_view text) {
 std::string config_text(const LauncherConfig& c) {
   std::string out =
       "# EldenNet's launcher settings (ARCH 4.1, 4.5, 4.8). The launcher writes this file; you may edit it.\n"
-      "schema = 1\n";
+      "schema = 3\n";
   if (c.game) {
-    out += "# The game's executable or folder, remembered from --game.\ngame = " + toml_quoted(path_to_utf8(*c.game)) +
-           "\n";
+    out += "# The copy of the game to start: its executable or folder.\ngame = " + toml_quoted(path_to_utf8(*c.game)) + "\n";
   }
-  out += "# How the game starts without Easy Anti-Cheat: \"file\" (steam_appid.txt beside the game) or \"env\".\n";
+  out += "# How the game starts without Easy Anti-Cheat: \"env\" (nothing is written) or \"file\" (steam_appid.txt "
+         "beside the game, for a moment).\n";
   out += std::string("appid_method = \"") + to_string(c.appid_method) + "\"\n";
   out += "# When the launcher removes a steam_appid.txt it created: \"window\", \"exit\" or \"never\".\n";
   out += std::string("remove_after = \"") + to_string(c.remove_after) + "\"\n";
   out += "# The first-screen notices' version you chose not to see again.\nnotices_seen = " +
          std::to_string(c.notices_seen) + "\n";
+  out += std::string("# Start that copy at once, without the window (hold Shift to see it).\nat_once = ") +
+         (c.at_once ? "true" : "false") + "\n";
+  if (!c.copies.empty()) out += "# The copies of the game you know of, and what starts each besides EldenNet.\n";
+  for (const CopySetting& copy : c.copies) {
+    out += "[[copies]]\nexe = " + toml_quoted(path_to_utf8(copy.exe)) + "\n";
+    if (!copy.starter) continue;
+    out += "starter = " + toml_quoted(path_to_utf8(copy.starter->file)) + "\n";
+    if (!copy.starter->args.empty()) {
+      out += "starter_args = [";
+      for (std::size_t i = 0; i < copy.starter->args.size(); ++i) {
+        out += (i == 0 ? "" : ", ") + toml_quoted(copy.starter->args[i]);
+      }
+      out += "]\n";
+    }
+    if (!copy.starter->name.empty()) out += "starter_name = " + toml_quoted(copy.starter->name) + "\n";
+    if (!copy.starter->shows.empty()) out += "starter_shows = " + toml_quoted(copy.starter->shows) + "\n";
+  }
   return out;
 }
 
