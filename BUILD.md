@@ -557,7 +557,7 @@ holds them, started from the package's folder; GraceUI's own harness cases on th
 
 `tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, the dashboard program,
 `eldennet.dll`, gal/, the pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`,
-in one folder, `EldenNet`.
+in one folder, `EldenNet`, laid out as they go into a game's folder.
 
 ```sh
 cmake -S . -B build-cl-rel -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
@@ -575,7 +575,7 @@ whole; it is never shipped to players. `-DEN_GAME_TALK=dry` beside it makes the 
 and only logs what would have been said (O267); its README.txt says so, and a player's package is refused with it. The
 script's own notes list what else it refuses, and `en_release_package_tests`
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
-case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
+case started from what the unzipped folder holds, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
 `build.py debug --build build-cl-rel --out EldenNet-0.1.0-debug.zip` packs the programs' debug files, each held to its
 program. They stay beside the release and out of the player's package: with them the places that a player's crash report

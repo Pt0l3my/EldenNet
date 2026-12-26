@@ -30,8 +30,8 @@ costs a few answers.
 {{/dry}}
 INSTALL
 
-1. Unpack this whole download into a folder of your own, outside the game's.
-   Keep it: it is where you start EldenNet from.
+1. Unpack this whole download outside the game's folder. It holds one folder,
+   EldenNet. Keep it: it is where you start EldenNet from.
 2. Start Steam. Do not start the game.
 3. Run EldenNet.exe. Its window lists the copies of ELDEN RING on this PC, and
    the mods found in each. Press "Install EldenNet" on the ones to play with
