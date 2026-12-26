@@ -501,9 +501,11 @@ known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
 known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
+    Great Rune.
 known topic fact s0 text lore.powers.grace.road#how
-    Whoever would be Elden Lord must win Great Runes from the demigods who hold them, and bring them to the Erdtree.
+    Whoever would be Elden Lord must win two Great Runes at the least from the demigods who hold them, and bring them to
+    the Erdtree.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
@@ -1216,7 +1218,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1441,7 +1444,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1584,7 +1588,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1645,6 +1650,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ lake_no_rune
 = as @ fresh
++ known topic fact s1 text lore.places.liurnia.rays
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
+    Lucaria, whose queen holds a Great Rune.
 
 == rogier @ late_on
 = as @ fresh

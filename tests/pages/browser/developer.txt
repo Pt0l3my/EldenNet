@@ -16,6 +16,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -332,6 +333,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -391,6 +393,7 @@ page tools.workshop:
   Spoilers
   Workshop
   Record this session
+  On
   EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more.
   THE LAST PROMPT AND REPLY
   The newest call of a conversation or of the profile editor, as sent and as answered. Keys and your character's name are left out.
@@ -589,6 +592,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -903,6 +907,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -1006,6 +1011,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -1320,6 +1326,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme

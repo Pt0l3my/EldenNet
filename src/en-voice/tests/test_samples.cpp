@@ -370,7 +370,8 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   REQUIRE(b.next(true, true, {}).has_value());
   b.told_sound({201, 0}, hum(300, 48000, 5));
   CHECK(b.nameless(8) == std::vector<std::uint32_t>{9000});
-  b.told_name(9000, "Somebody Invented");
+  const std::string most(127, 'n');  // and a letter of two bytes, which the end of the room would cut in two
+  b.told_name(9000, most + "\xC3\xA9 Invented");
   CHECK(b.nameless(8).empty());
   b.read_kept("", "1.0.0.0-ww");
   const auto kept = b.take_kept();
@@ -386,7 +387,7 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   again.read_sample("miller", file[0].wav, file[0].words);
   CHECK(again.who() == SampleBook::Who::Here);
   CHECK(again.entry("miller")->use == SampleBook::Use{{201, 0}, 5'000, true});
-  CHECK(again.entry("speaker-30")->name == "Somebody Invented");
+  CHECK(again.entry("speaker-30")->name == most);
   CHECK(again.samples().contains("miller"));
   CHECK(again.next(true, false, std::vector<std::string>{"miller"}) ==
         Ask{What::Lines, 10, {}, false});  // not the miller

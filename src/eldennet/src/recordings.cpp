@@ -65,6 +65,7 @@ void Recordings::stopped(const Said& said, std::uint64_t now_ms) {
 
 void Recordings::start(std::uint64_t now_ms) {
   ++starts_;
+  looked_ = false;
   stopped_ = false;
   const Said said = reader_.start(now_ms);
   if (said.what == Said::What::Ended) return stopped(said, now_ms);
@@ -127,6 +128,7 @@ void Recordings::send(std::uint64_t now_ms) {
              return msg::Speakers{id};
            },
            [&](std::uint32_t key) -> msg::Question {
+             if (!looked_) within = kWhoMs;
              return msg::Says{id, key, static_cast<std::uint32_t>(sayings_.all.size()), kPiece};
            },
            [&](const Recording& r) -> msg::Question {
@@ -187,6 +189,7 @@ bool Recordings::take(msg::Answer& answer, std::uint64_t now_ms) {
       Each{[&](std::monostate) {
              auto* found = std::get_if<msg::SpeakersFound>(&answer);
              if (found == nullptr) return false;
+             looked_ = true;
              Speakers out;
              out.unread = found->unread;
              out.more = found->more;
@@ -201,6 +204,7 @@ bool Recordings::take(msg::Answer& answer, std::uint64_t now_ms) {
            [&](std::uint32_t key) {
              auto* found = std::get_if<msg::SaysFound>(&answer);
              if (found == nullptr) return false;
+             looked_ = true;
              sayings_.key = key;
              const std::size_t had = sayings_.all.size();
              for (auto& s : found->sayings) {

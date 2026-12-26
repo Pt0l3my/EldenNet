@@ -64,7 +64,8 @@ id      = "lore.peoples.homelands.this_land"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["lands between", "land called", "name of this land"]
+# The last five are how a new player asks it (B121). "This world" alone would answer every sentence that has it.
+topics  = ["lands between", "land called", "name of this land", "what land", "what is this world", "what world", "world is this", "about this world"]
 src     = ["lore-note:peoples.homelands.this_land"]
 lexicon = ["Lands", "Between"]
 content = "base"

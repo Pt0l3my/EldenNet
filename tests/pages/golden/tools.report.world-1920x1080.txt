@@ -312,7 +312,7 @@ text    ink.mute      365,1716   66x28   clip1 glyphs 7 "Content"
 text    ink.body     1722,1718   68x25   clip1 glyphs 7 "Left out"
 fill    ground.well  1805,1716   50x28   r14 clip1
 stroke  edge         1805,1716   50x28   r14 w1 clip1
-circle  ink.mute     1809,1720   20x20   clip1
+circle  switch.off   1809,1720   20x20   clip1
 line    rule          365,1760 1490x1    clip1
 text    ink.hi        365,1776   94x28   clip1 glyphs 9 "Recent log"
 text    ink.body     1722,1778   68x25   clip1 glyphs 8 "Included"

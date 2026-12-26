@@ -274,7 +274,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 
 == gurranq @ after_morgott
 = as @ after_godrick
@@ -346,7 +347,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 
 == gurranq @ capital_reached
 = as @ after_godrick
@@ -386,7 +388,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 
 == gurranq @ festival
 = as @ after_godrick
@@ -408,7 +411,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
+    Great Rune.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -423,8 +427,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.places.liurnia.rays
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
+    Lucaria, whose queen holds a Great Rune.
 + known topic fact s0 v0 lore.powers.grace.road#on
-    The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune.
+    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
+    Great Rune.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord

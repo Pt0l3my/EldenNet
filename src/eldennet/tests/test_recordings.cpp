@@ -322,7 +322,13 @@ TEST_CASE("recordings: a reader that stops answers all that waits with why, and 
     std::string why;
     switch (i) {
       case 0: r.process.open = false; r.process.code = 5; why = "ended"; break;
-      case 1: r.now += Recordings::kAnswerMs; why = "no_answer"; break;
+      case 1: {  // the first `says` of a process opens every map and script, so it has as long as `who` has
+        r.step(Recordings::kAnswerMs);
+        CHECK(r.recordings.take_heard().empty());
+        r.now += Recordings::kWhoMs - Recordings::kAnswerMs;
+        why = "no_answer";
+        break;
+      }
       default: {  // more than there are
         r.process.say(says(r.last<msg::Says>().id, 0, 3, 2));
         why = "broken";

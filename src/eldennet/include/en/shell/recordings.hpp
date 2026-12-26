@@ -69,8 +69,9 @@ struct Sound {
 class Recordings {
  public:
   static constexpr std::uint64_t kOpenMs = 60'000;    // for the answer to `open`, beside a game that loads
-  static constexpr std::uint64_t kWhoMs = 120'000;    // who has some: every map is opened for it, once
-  static constexpr std::uint64_t kAnswerMs = 45'000;  // each other; the first of a process looks through the voices
+  // The first question of a process on who there is or what they say: every map and every talk script is opened for it.
+  static constexpr std::uint64_t kWhoMs = 120'000;
+  static constexpr std::uint64_t kAnswerMs = 45'000;  // each other; the first sound looks through the voices alone
   static constexpr std::uint64_t kLingerMs = 60'000;  // from the last answer to the end of the process
   static constexpr std::uint64_t kAgainMs = 10'000;   // from a stop to the next start
   static constexpr std::uint32_t kMostStarts = 3;     // in a row that answered nothing
@@ -134,6 +135,7 @@ class Recordings {
   Sound sound_;
   std::uint32_t refs_ = 0;
   std::uint32_t starts_ = 0;      // in a row that answered nothing
+  bool looked_ = false;           // the process at hand has opened the maps and the scripts
   std::string_view off_;          // why none is started any more; empty while one may be
   bool stopped_ = false;
   std::uint64_t stopped_ms_ = 0;

@@ -203,6 +203,20 @@ TEST_CASE("step 1: a first line beginning Recall: is dropped to its line break, 
   const Run alone = whole("Recall: the ford.\n");
   CHECK(alone.sentences.empty());
   CHECK(alone.recall->closed);
+  // The label once more, before the answer: it alone goes, and the line above it stays the trace's (Lore's e590).
+  const Run twice = whole("Recall: nothing\n\nRecall: nothing, unless you pay. Low water today.");
+  CHECK(texts(twice) == V{"Nothing, unless you pay.", "Low water today."});
+  CHECK(*twice.recall == RecallLine{"nothing", true});
+  CHECK(texts(whole("Recall: x\n**Recall:** Aye.")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
+  CHECK(texts(whole("Recall: x\nAye.\nRecall: the ford.")) == V{"Aye.", "Recall: the ford."});
+  CHECK(whole("Recall: x\nRecall:").sentences.empty());
+  // Where it says no more than that there was nothing, that goes with it (e592); a sentence that begins so is speech.
+  CHECK(texts(whole("Recall: the ford.\n\nRecall: nothing.\n\nAye. No.")) == V{"Aye.", "No."});
+  CHECK(texts(whole("Recall: x\nRecall: **nothing**\nAye.")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing. I've no more to say.")) == V{"I've no more to say."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing here is yours. Go.")) == V{"Nothing here is yours.", "Go."});
+  CHECK(whole("Recall: x\nRecall: nothing.\n").sentences.empty());
   // Not a Recall line: another word, no colon, or later in the reply.
   CHECK(texts(whole("Recalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
   CHECK(texts(whole("Recall the ford? Aye.")) == V{"Recall the ford?", "Aye."});
@@ -499,9 +513,9 @@ TEST_CASE("property: a stream split at every byte, or at random, gives what the 
   const std::vector<std::string> names = {"Brannoch"};
   for (int round = 0; round < 400; ++round) {
     // Every other reply opens with a double mark, so that quoted speech's step meets random streams too, and every
-    // fourth with a Recall line (O181), its break each of the three kinds.
-    static const std::array<std::string, 3> kRecall = {"Recall: the weir; nothing above.\n", "**RECALL:** tide\r\n",
-                                                       " _recall_: none\r"};
+    // fourth with a Recall line (O181), its break each of the three kinds, and once the label again before the answer.
+    static const std::array<std::string, 4> kRecall = {"Recall: the weir; nothing above.\n", "**RECALL:** tide\r\n",
+                                                       " _recall_: none\r", "Recall: tide\r\n\r\n*Recall*: "};
     const std::string lead = round % 4 == 2 ? kRecall[static_cast<std::size_t>(round / 4) % kRecall.size()] : "";
     const std::string text =
         lead + (round % 2 == 1 ? std::string(round % 4 == 1 ? "\"" : "Brannoch: \xE2\x80\x9C") : "") +
