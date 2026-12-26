@@ -13199,8 +13199,10 @@ def check_read_events(result):
          by("fade_full_by")[0] == 0 and sum(by("fade_part_by")) == 0,
          "the fade: read %s, at one %s, the offer %s" % (by("fade_read_by"), by("fade_full_by"), by("offer_shown_by")),
          failures)
-    need(by("spoken_read_by")[2] >= 10 and by("spoken_self_by") == by("spoken_read_by") and
-         sum(by("spoken_other_by")) == 0,
+    # (A look between a line's start and the writing of whom it is said to finds nobody there: one in the round at the
+    # most, and never somebody else.)
+    nobody = [r - s for r, s in zip(by("spoken_read_by"), by("spoken_self_by"))]
+    need(by("spoken_read_by")[2] >= 10 and min(nobody) >= 0 and sum(nobody) <= 1 and sum(by("spoken_other_by")) == 0,
          "whom the speaker speaks to: read %s, the main player %s, another %s" % (
              by("spoken_read_by"), by("spoken_self_by"), by("spoken_other_by")), failures)
     # (The reader looks while the fake game runs: a look that falls on a talk's first or last frame may read the
