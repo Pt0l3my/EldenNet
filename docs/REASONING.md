@@ -2033,6 +2033,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2020 | 2026-12-26 | A crash's record tells the calls that led there, for the place alone says nothing of who asked | DECIDED | `#launcher` `#crash` `#privacy` |
 | 2021 | 2026-12-26 | A change of who has a voice runs the case where everybody speaks | METHOD | `#voices` `#tests` |
 | 2022 | 2026-12-26 | The player's own line is a page that nobody sees | FACT | `#voices` `#conversation` |
+| 2023 | 2026-12-26 | A talk's line keeps its length with the voices at nothing, and loses it without its numbers | FACT | `#talk` `#takeover` |
 
 ## Entries
 
@@ -28637,3 +28638,21 @@ still names the person or the place.
   a line of half a minute, where the answer had come in time and was thrown away.
 - The voice that is everybody's isn't the player's. Without that rule each player with one voice for all would have
   heard themself speak at the next start, unasked.
+
+### 2023. A talk's line keeps its length with the voices at nothing, and loses it without its numbers
+
+`2026-12-26` · FACT · `#talk` `#takeover` · refs: O267, O268, S13.2.t, docs/proposals/0018-the-games-talk-taken-over.md
+
+- Measured by Lodestar in one talk of the owner's (package 66). With a line's text and voice both at none before the
+  talk began, the first line stood 0.03 s and the second wasn't seen at all; heard as made they last 2.7 s and 6.4 s.
+- With the game's voices set to 0 and its subtitles off, by the owner's own hand in the game's options, three lines
+  heard twice last as long as before, each within 0.05 s. The person's movements and the view go on; neither the text
+  nor the dark band is there. With one of the two off alone the lengths stay as well.
+- A row of the talk sheet is read once, as its line begins: changed while it ran, a line stood its whole length.
+- So the takeover goes by the running loudness and the running subtitle switch, and changes no row. Where the running
+  game holds the two is the next thing to be read, by reading alone; writing there needs the owner's yes, as it lies
+  outside what O268 allows.
+- Not measured: text alone and voice alone by the sheet's numbers, for the menu was opened in both steps and our own
+  rule put the rows back. It no longer matters.
+- The word that turns a standing person's head takes, and nothing is seen of it: the people tried follow the player with
+  their eyes by themselves, up to about 90 degrees from their front.

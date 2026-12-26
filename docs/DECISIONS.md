@@ -6456,6 +6456,16 @@ line's text can be hidden and its voice can't be silenced.
 
 **Follows from.** O256, O260, O261, O264, O65.
 
+*Note (2026-12-26).* The owner, after the package that measured it: "if eldennet wanted to subtitute normal dialogue
+lines with AI generated lines, it would be a good start to set the subtitle to off and voice to 0 for the period of
+dialogue events, or maybe even better of it could detect NPCs from as far as rendering happens and automatically disable
+both subtitles and voice for them so only AI generated lines can be heard and displayed as subtitle from EldenNet and
+never the game." The first half is what is built next, and their own trial showed that it keeps each line's length
+(WHY§2023). The second half is wider than this decision, and comes after it, as a switch of its own. The game has one
+loudness for all voices, so foes and whoever has no profile would fall silent with it; and a line called out in passing
+often says where a quest goes, so it may go only once EldenNet has read that line and has a version of its own ready. It
+is brought to the owner again when the talks themselves work.
+
 ## O268
 
 **The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*

@@ -4030,6 +4030,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, engine edb38015, WHY§1927): the log holds what the game said against the lines that had been
     named, where a script stays and what it asks there, and why nothing was named. The next package with it shows by
     the first talk whether the reading is right.
+    Later (2026-12-26, WHY§2023): the owner's trial settles how the game's line is hidden and silenced: by the running
+    loudness of voices and the running subtitle switch, which keep each line's length; not by the talk sheet's numbers.
+    Next: where the running game holds the two, by reading alone.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4088,6 +4091,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine e6ff952a, WHY§1998): 0.1.0-prealpha.14, with GraceUI 0.2.180, is with the owner.
     Later the same day (the owner's session with it, WHY§2014): another program's window in front of the game brought the
     launcher's old window back each time. Mended for prealpha.15.
+    Later the same day (engine cce0b826): 0.1.0-prealpha.15, with GraceUI 0.2.183, is with the owner: ten steps, the
+    first five of them what they had found in prealpha.14.
 
 ### S13.3 GraceUI 0.4
 

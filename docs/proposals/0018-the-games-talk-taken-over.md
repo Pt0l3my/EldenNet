@@ -101,6 +101,12 @@ person said just before stands above it, and "Go straight on from there" takes t
 | P6 | Our own sign that the game is speaking, without the subtitle: the talk's record alone (first-writes §3.5) | Engine Support |
 | P7 | The person's own version: is it true to the line and no copy of it (tests/told), and is it there in time? | Engine Support |
 
+*Later (2026-12-26, the owner's trial, WHY§2023):* the numbers of the talk sheet are out as a way: with text and voice
+at none a line lasts no time at all. The game's own loudness of voices at nothing and its subtitles off keep every
+line's length, within 0.05 s in three lines heard twice, and the talk goes on as ever; the band goes with the text. So
+P2 and P3 are answered for that way, and what is looked for now is where the running game holds these two, apart from
+the options that a player sets and a save may keep. P4 falls away with the numbers, since no row is changed.
+
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
 
