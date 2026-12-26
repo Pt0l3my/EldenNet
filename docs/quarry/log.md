@@ -2957,3 +2957,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What was wrong here for a day:** "Melina's talk is 1000", in the jobs from `en-0110` on, in 0013 §21 and in y1.172. y1.129 and y1.69 had it right: 1000 is the graces' talk and hers is another of that block. So `en-0117` told 41 lines of the graces' talk, all under one key, and nobody has asked for Melina's.
 - **For the next count:** a person without a body is asked for by the key, and a number that stands for somebody goes with the entry that shows it.
 - **On the way:** 128 of the talk sheet's 6,924 voices with a recording have a number that no text has, and the reader missed them. It now follows the rows that the scripts name (0013 §21.11).
+
+### y1.181 A list of signs learns the lines it is shown: three rounds of the asked deed on lines it had never seen
+
+`2026-12-26` · FACT for the counts, METHOD for the reading · `#talk` `#tests` · refs: B148, B150, B152, c73b91a6, y1.179, `test/deed-signs` 82f59139
+
+- **The counts, each on lines written before the list saw them.** B150: 1 of 45 ordinary lines wrongly taken, 6 of 22 askings known. B152: none of 60, and 5 of 15. With seven gaps of those 15 mended by cause (`test/deed-signs`): 3 of 24 wrongly taken, two of them by B152 already, and 2 of 12 known.
+- **What it says.** Each round's lines are all found once they have been mended, and the next round's hardly better than before. The list is careful: what it takes for an asking nearly always is one. It knows about a third of what a new wording asks, or less, and more signs of our own making don't change that.
+- **So:** its next signs should come from what players type, and a round of tests counts only on lines that nobody mended for. What a miss costs decides whether more is worth it: LIKELY little, for the person then answers as they would have without the list.
+- **On the way:** beside the whole suites, one file and its test go through clang-cl, the linker and Wine in seconds, taken from the build's own commands. That is the quick check y1.179 asks for before a push.
