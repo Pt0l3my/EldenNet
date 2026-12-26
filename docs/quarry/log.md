@@ -3009,3 +3009,15 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **`held` itself had a gap:** a file that another program is just deleting or replacing answers "access denied" even to the question whether it exists. Only "not found" says that it isn't there.
 - **How it is held to:** the DLL's file functions stand by themselves (`win/files.cpp`) with tests of their own on both Windows toolchains. Before, they could only be tried inside the DLL.
 - **Not seen:** real Windows, and the page's Save with GraceUI.
+
+### y1.186 A power cut in the middle of a save: the content may come after the name
+
+`2026-12-26` · LIKELY for the power cut, FACT for what our readers did with such a file · `#shell` `#launcher` `#tests` · refs: y1.185, K1117, ESQ49, `test/flushed` 932cdf47, `test/zeroed` dd27bb15, `test/launcher-old` ba72d915
+
+- **What is known and what isn't.** EldenNet saves beside the file and renames over it. Microsoft's page on file caching says that written data is held back for a while and is lost if the power goes before it is flushed. It does not say whether the rename can reach the disk earlier than the content, so that half is LIKELY, and no emulator shows it. What would be left is a file of the right name that is empty, or of the right length with nothing but zeros.
+- **The mend before the fact:** the new file is flushed before the rename, in the one place both writers use (`win/files.cpp`), and in the launcher by Engine Support. The answer of the flush isn't looked at: a disk that can't do it still has to save.
+- **The mend after it:** `read_config` answers a file of zeros alone as an empty one. Before, settings, providers and keys were refused, and since a refused file is never written over, their pages stayed shut until the player mended it by hand; `files.json` and `chosen.json` went over the list that was set aside last. One letter of any other kind, and the file is the player's.
+- **A trap on the way:** `read_text` answers a file that is too long with zeros as well, for the parser to refuse by the size. Taken for an empty one it would have been written over, so the length is asked first.
+- **An empty file wasn't harmless everywhere either.** `settings.toml` and `secrets.toml` take one, `providers.toml` was refused for its missing schema. It counts as none now, at the start and when it is read again.
+- **Shown by** a start of the launcher on five such files: every one of them was refused or set aside before, none is now.
+- **From the round on fe7dcb83:** MinGW's library copies a file over no other, even when told to (`copy_file` with `overwrite_existing` answers "File exists"), so the launcher's second `launcher.old.toml` failed in that build alone. Copied beside it and renamed, it works in both, and a copy that stops half way no longer costs the one before.

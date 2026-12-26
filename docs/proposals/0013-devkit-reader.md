@@ -2000,5 +2000,5 @@ The reader forgets a file when its process ends. What is kept stands in EldenNet
 
 - **Only the player's own removal takes a file from the disk.** One that is there and can't be read stays on the list and says so; one that isn't there goes off the list.
 - **A list that can't be read is never written over.** One that is held is asked for again. One that is broken, or a later EldenNet's, is moved aside to `files.old.json` first. A number that lies in a person's folder, listed or not, is given to no other file.
-- **A new file is never put over another.** The player copies files into the same folder, also while EldenNet works on one. What already stands at a new file's name is theirs and gets a free name first, `4 (2).wav` for `4.wav` (`test/put-in-read`; Engine's word is open).
+- **A new file is never put over another.** The player copies files into the same folder, also while EldenNet works on one. What already stands at a new file's name is theirs and gets a free name first, `4 (2).wav` for `4.wav` (`test/put-in-read`, in `prealpha.16`).
 - **What couldn't be written is tried again** while the game runs, with longer pauses each time.
