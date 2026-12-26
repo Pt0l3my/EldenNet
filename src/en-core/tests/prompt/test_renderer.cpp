@@ -262,6 +262,30 @@ TEST_CASE("block 11 knows a line that speaks of the player's own harm, among all
   CHECK_FALSE(earnest({}));
 }
 
+TEST_CASE("block 11 knows a line that asks for a deed no talk can do, and by its kind alone (Lore's B148)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] = "[ user ]\nDeed({{ asked_deed }})";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  const auto deed = [&](std::vector<std::string> lines) {
+    ctx.recap = std::move(lines);
+    const auto r = prompt->render(ctx.context());
+    REQUIRE(r);
+    const std::string all = r->messages.back().joined();
+    const std::size_t from = all.find("Deed(") + 5;
+    return all.substr(from, all.find(')', from) - from);
+  };
+  CHECK(deed({"Come with me."}) == "go");
+  CHECK(deed({"Come with me.", "Are you listening?"}) == "go");  // every line since they last spoke
+  CHECK(deed({"Come with me.", "Or lend me your sword."}) == "lend");  // the newest that asks for one
+  CHECK(deed({"Who came with you?"}).empty());
+  CHECK(deed({}).empty());
+  // What the game itself has it do is no such deed for this one, and another still is.
+  ctx.rec["does"] = {"go"};
+  CHECK(deed({"Come with me."}).empty());
+  CHECK(deed({"Would you heal me?"}) == "heal");
+}
+
 TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {
   std::map<std::string, std::string> t = templates();
   t["prompts/dialogue/11_task.j2"] =
@@ -761,4 +785,43 @@ TEST_CASE("block 9's heard lines (MEM §1.4): fragments after \"Just now:\", joi
   CHECK(text.find("Just now: Brannoc just called out; Mire just said to you: \"Mind the reeds.\"; a ferryman just "
                   "called out: \"Rain soon…\".") != std::string::npos);
   CHECK(text.find("fourth") == std::string::npos);
+}
+
+TEST_CASE("the shipped task: a line that asks for a deed adds one sentence before the ask, any other line nothing") {
+  std::map<std::string, std::string> shipped;
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("prompts/", 0) == 0) shipped[f.path] = f.text;
+  }
+  const auto prompt = loaded(shipped);
+  const auto text_of = [&](const char* line, std::vector<std::string> does) {
+    Ctx ctx;
+    ctx.recap = {line};
+    ctx.rec["does"] = does;
+    const auto report = prompt->report(ctx.context());
+    REQUIRE(report);
+    for (const BlockReport& b : report->blocks) CHECK_FALSE((b.block == Block::Task && b.over_cap));
+    return all_text(report->prompt);
+  };
+  const std::string ask = "Answer as Ysolde";
+  for (const auto& [kind, line] : std::vector<std::pair<const char*, const char*>>{
+           {"go", "Come with me."}, {"heal", "Heal me."}, {"hold", "Hold me."}, {"lend", "Lend me your sword."}}) {
+    CAPTURE(kind);
+    // One whom the game itself has do it: the prompt as it is without the finding, letter for letter.
+    const std::string plain = text_of(line, {kind});
+    const std::string with = text_of(line, {});
+    const std::size_t at = plain.rfind(ask);
+    REQUIRE(at != std::string::npos);
+    REQUIRE(with.size() > plain.size());
+    const std::string added = with.substr(at, with.size() - plain.size());
+    CHECK(with == plain.substr(0, at) + added + plain.substr(at));
+    CHECK(added.starts_with("The Tarnished asks "));
+    CHECK(added.ends_with(". "));
+  }
+  for (const char* line : {"Is the ford safe?", "Good evening.", "Who came with you?", "Give me your word."}) {
+    CAPTURE(line);
+    CHECK(text_of(line, {}) == text_of(line, {"go", "heal", "hold", "lend"}));
+    CHECK(text_of(line, {}).find("The Tarnished asks") == std::string::npos);
+  }
+  // What they say of their own life comes before it.
+  CHECK(text_of("Hold me. I want to end my life.", {}).find("The Tarnished asks") == std::string::npos);
 }

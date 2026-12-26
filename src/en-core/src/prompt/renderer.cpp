@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/asked_deed.hpp"
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/own_harm.hpp"
 #include "en/prompt/environment.hpp"
@@ -414,6 +415,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   const json register_name = r.text("register");
   const json pronoun = r.text("pronouns");
   const std::optional<std::int64_t> words = r.integer("reply_words_max");
+  const json does = r.texts("does");  // the deeds the game itself has it do (asked_deed.hpp)
   if (r.error()) return proto::Unexpected{*r.error()};
 
   json d;
@@ -523,6 +525,15 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
                                 [&](const std::string& l) { return only_courtesy(l, context.name); });
   // One that speaks of ending or hurting themselves comes before everything else of the turn (own_harm.hpp).
   d["earnest"] = std::any_of(context.recap.begin(), context.recap.end(), speaks_of_own_harm);
+  // And one that asks for a deed no talk can do: which (asked_deed.hpp), or empty; the newest that does counts. A deed
+  // the game itself has them do is none (the record's `does`).
+  d["asked_deed"] = "";
+  for (auto line = context.recap.rbegin(); line != context.recap.rend(); ++line) {
+    const std::string_view deed = name_of(asked_deed(*line));
+    if (deed.empty()) continue;
+    if (std::find(does.begin(), does.end(), deed) == does.end()) d["asked_deed"] = deed;
+    break;
+  }
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
@@ -835,7 +846,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       const std::uint32_t cap = task && form == TaskForm::Taken     ? kTakenCap
                                 : task && form == TaskForm::Unasked ? kUnaskedCap
                                 : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
-                                      (task && context.passage != nullptr ? kPassageRoom : 0);
+                                      (task && context.passage != nullptr ? kPassageRoom : 0) +
+                                      (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

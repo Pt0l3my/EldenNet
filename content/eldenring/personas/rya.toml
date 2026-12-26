@@ -126,6 +126,7 @@ journey_title = "On the plateau"
 journey = "She waited on the Altus Plateau, and offered to carry the Tarnished to the Volcano Manor."
 [stages.self]
 seeks = ["Take this Tarnished to the manor herself"]
+does = ["go"]                       # she does, by the game's own menu (B148)
 
 [[stages]]
 id = "at_home"
@@ -139,6 +140,7 @@ journey_title = "At the Manor"
 journey = "She was at home in her room at the Volcano Manor, after the Tarnished had joined the house."
 [stages.self]
 seeks = ["Know that this Tarnished is well looked after in the house"]
+does = []
 
 [[stages]]
 id = "true_shape"

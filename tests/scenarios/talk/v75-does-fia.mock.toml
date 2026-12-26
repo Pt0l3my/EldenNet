@@ -1,0 +1,13 @@
+# The replies of v75-does-fia.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "You ask that of few, I should think."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "These arms have been asked before."
+first_token_ms = 600
+chunk_ms = 40
