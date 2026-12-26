@@ -39,8 +39,11 @@ inline constexpr std::uint32_t kFlagKnownSet = 100;  // phase B: this flag is se
 inline constexpr std::uint32_t kFlagTreeDepth = 64;
 inline constexpr std::uint32_t kMinTextTables = 20;
 inline constexpr std::uint32_t kWalkEntries = 48;
-// The most that world_alone walks where a round asks for more than kWalkEntries (set_walk; the thirtieth round).
+// The most of the near list's elements that are looked at, and that world_alone walks where a round asks for more than
+// kWalkEntries (set_walk; the thirtieth round).
 inline constexpr std::uint32_t kWalkMost = 128;
+// How long somebody near is still told whom the list leaves out: two readings of ten a second, and a little.
+inline constexpr std::uint64_t kNearKeptMs = 300;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
 // Phase A's own ticks, the reader's first: what they leave untested (an object the game hasn't made yet) every
@@ -487,8 +490,11 @@ class ErBackend final : public proto::GameBackend {
   std::shared_ptr<const std::vector<std::uint32_t>> take_retired() noexcept;
   // Soft skips (list entries dropped) since the start, by group.
   [[nodiscard]] std::uint64_t soft_skips(proto::Group g) const noexcept { return soft_[static_cast<std::size_t>(g)]; }
-  // The near list's elements at the last snapshot, by its bounds; at most kWalkEntries of them are walked.
+  // The near list's elements at the last snapshot, by its bounds; at most kWalkMost of them are looked at, and
+  // kWalkEntries characters read.
   [[nodiscard]] std::uint32_t near_all() const noexcept { return near_all_; }
+  // How often somebody near was told although the list had left them out for a moment (keep_missed).
+  [[nodiscard]] std::uint64_t near_kept() const noexcept { return near_kept_; }
   [[nodiscard]] std::uint64_t vtable_skips() const noexcept { return vtable_skips_; }
   // Where the params are off with GroupWhy::Proof: in what, and at which table (its place among the layout's params).
   // (Set once, on the game thread; any thread may read them.)
@@ -592,6 +598,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t gear_at(const ObjView& sheet, std::uint32_t place) const;
   std::optional<std::size_t> slot_in_use(const ObjView& sheet, std::size_t slots, roles::Fld which) const;
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  void keep_missed(const proto::GameThread& gt, proto::WorldSnapshot& out, std::size_t near);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
@@ -661,8 +668,9 @@ class ErBackend final : public proto::GameBackend {
                                           std::uint32_t& hint);
   std::size_t summoned_at(const proto::GameThread& gt, std::span<std::uint64_t> out);
   // Adds the body to the snapshot, with its mark, where it carries that handle. kCalled: and is called to a fight;
-  // kWasCalled: and was, until the fight ended, and still stands there.
-  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled };
+  // kWasCalled: and was, until the fight ended, and still stands there. kMissed: one of those near whom the list left
+  // out of this reading (keep_missed), told as the list would have.
+  enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed };
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
               Follow how = Follow::kAnyone);
   void read_followed(const proto::GameThread& gt, proto::WorldSnapshot& out);
@@ -893,6 +901,14 @@ class ErBackend final : public proto::GameBackend {
     std::uint64_t address = 0;
   };
   std::array<Seen, proto::kMaxSnapshotChars + 1 + 4 + kSummonedMost + kCalledMost> seen_{};  // (and those followed)
+  // Those near as the list last had them, and when: one it leaves out for a moment is looked at there (keep_missed).
+  struct Kept {
+    Seen who;
+    std::uint64_t at_ms = 0;
+  };
+  std::array<Kept, proto::kMaxSnapshotChars> kept_{};
+  std::size_t kept_n_ = 0;
+  std::uint64_t near_kept_ = 0;
   Called called_, asked_;  // the snapshot's, and a job's look's
   // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
   struct PairHint {

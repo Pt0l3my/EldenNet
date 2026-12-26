@@ -223,8 +223,12 @@ bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t han
   proto::Chr ch;
   if (read_chr(gt, *c, out, NAN, ch, false) != Body::Read) return false;
   if (how == Follow::kWasCalled) ch.called = still_there(ch);
-  if (how != Follow::kAnyone && !proto::is_called(ch)) return false;  // gone home: whoever this is, nobody asked
-  ch.followed = true;
+  if (how == Follow::kMissed) {
+    if (ch.off == true || !(ch.dist_m <= (throttled_ ? opts_.throttled_within_m : opts_.keep_within_m))) return false;
+  } else if (how != Follow::kAnyone && !proto::is_called(ch)) {
+    return false;  // gone home: whoever this is, nobody asked
+  }
+  ch.followed = how != Follow::kMissed;
   if (out.chars.full()) {
     // The farthest of those near makes room, never one of the followed.
     const auto all = out.chars.items();
@@ -240,6 +244,32 @@ bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t han
   std::rotate(place, all.end() - 1, all.end());
   if (seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{handle, at};
   return true;
+}
+
+// Whoever was on the list of who is near a moment ago and isn't now is looked at where they stood, and told for
+// kNearKeptMs more: the game was at its list as it was read, or the walk stopped at a body that the game has let go of.
+// Whoever is truly gone, or switched off, or stands farther off by now, isn't. `near`: how many of those seen in this
+// reading the list had; the rest were followed.
+void ErBackend::keep_missed(const GameThread& gt, proto::WorldSnapshot& out, std::size_t near) {
+  const std::uint64_t now = reading_since_us_ / 1000;
+  const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
+  std::array<Kept, proto::kMaxSnapshotChars> next{};
+  std::size_t n = 0;
+  for (std::size_t i = 0; i < near && n < next.size(); ++i) next[n++] = Kept{seen_[i], now};
+  for (std::size_t i = 0; i < kept_n_ && n < next.size() && out.player; ++i) {
+    const Kept k = kept_[i];
+    const auto told = seen_.begin() + static_cast<std::ptrdiff_t>(seen_count_);
+    if (now > k.at_ms + kNearKeptMs ||
+        std::any_of(seen_.begin(), told, [&](const Seen& o) { return o.handle == k.who.handle; })) {
+      continue;
+    }
+    if (out.chars.size() >= keep || short_of(kFollowCopies + kKeptForTexts)) break;
+    if (!follow(gt, k.who.address, k.who.handle, out, Follow::kMissed)) continue;
+    next[n++] = k;
+    ++near_kept_;
+  }
+  kept_ = next;
+  kept_n_ = n;
 }
 
 void ErBackend::meet(Called& fight, std::uint64_t handle) noexcept {

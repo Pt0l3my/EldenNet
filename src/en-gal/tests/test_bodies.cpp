@@ -81,9 +81,11 @@ struct Sets {
     }
     w->mem.put<std::uint32_t>(manager + kPairsLen, static_cast<std::uint32_t>(all.size()));
   }
-  // The near list ends before its last `n`: they stand where they stood, and nobody near carries their handles.
+  // The near list ends before its last `n`, and has for longer than those it leaves out are told all the same
+  // (kNearKeptMs): they stand where they stood, and nobody near carries their handles.
   void leave_out(std::size_t n) {
     w->mem.put<std::uint64_t>(manager + 0x10028, w->near + 0x10 * (w->npcs.size() - n));
+    wait(en::gal::kNearKeptMs + 100);
   }
   void rename(std::size_t npc, std::uint64_t handle) { w->mem.put<std::uint64_t>(w->npcs[npc] + 0x8, handle); }
   // What tells a helper whose type stays an ordinary one: the team, and whether the game has them switched on.

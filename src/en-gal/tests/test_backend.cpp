@@ -1023,6 +1023,87 @@ TEST_CASE("backend: a near list longer than a snapshot walks is read for its nea
   CHECK(r.task.backend().book().breaker_total(Group::World) >= 1);
 }
 
+namespace {
+
+// The game's own list of who is near, laid anew: each character of the world by its place there, and how far it is said
+// to be.
+struct NearList {
+  explicit NearList(Running& r) : r_(r), at_(r.w.mem.alloc(128 * 0x10)) {}
+  void lay(std::initializer_list<std::pair<std::uint64_t, float>> all) {
+    std::uint64_t n = 0;
+    for (const auto& [body, far] : all) {
+      r_.w.mem.put<std::uint64_t>(at_ + 0x10 * n, body);
+      r_.w.mem.put<float>(at_ + 0x10 * n + 0x8, far);
+      ++n;
+    }
+    const std::uint64_t roster = r_.w.instance("characters");
+    r_.w.mem.put<std::uint64_t>(roster + 0x20, at_);
+    r_.w.mem.put<std::uint64_t>(roster + 0x28, at_ + 0x10 * n);
+  }
+
+ private:
+  Running& r_;
+  std::uint64_t at_;
+};
+
+// EldenNet's own thread, as the DLL runs it: ten readings a second, each a steady one.
+struct OwnThread : Running {
+  OwnThread() : Running({}, own_thread_options(), own_thread_backend({})) {
+    start();
+    w.world();
+    run(2.0, 10);
+    REQUIRE(state_of(*this, Group::World) == GroupState::Ok);
+    REQUIRE(w.npcs.size() >= 3);
+  }
+  [[nodiscard]] std::size_t near() { return io.last().chars.size(); }
+};
+
+}  // namespace
+
+// The reader runs beside the game, which fills its list of who is near and then sorts it: a reading may fall between
+// the two (K1150: a giant gone for a moment, and the words over him in his lap).
+TEST_CASE("backend: a near list caught before it is sorted hides nobody") {
+  OwnThread r;
+  NearList list(r);
+  list.lay({{r.w.npcs[0], 90.0f}, {r.w.npcs[1], 6.0f}, {r.w.npcs[2], 3.0f}});
+  r.run(1.0, 10);
+  REQUIRE(r.near() == 2);
+  CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+}
+
+TEST_CASE("backend: whoever is missing from the near list for a reading or two is still told, and then no more") {
+  OwnThread r;
+  NearList list(r);
+  list.lay({{r.w.npcs[0], 2.0f}, {r.w.npcs[1], 4.0f}, {r.w.npcs[2], 6.0f}});
+  r.run(1.0, 10);
+  REQUIRE(r.near() == 3);
+  SUBCASE("one of them") {
+    list.lay({{r.w.npcs[0], 2.0f}, {r.w.npcs[2], 6.0f}});
+    r.run(0.1, 10);
+    CHECK(r.near() == 3);
+    r.run(1.0, 10);
+    CHECK(r.near() == 2);  // gone, and not told for good
+  }
+  SUBCASE("everybody") {
+    list.lay({});
+    r.run(0.1, 10);
+    CHECK(r.near() == 3);
+    r.run(1.0, 10);
+    CHECK(r.near() == 0);
+  }
+}
+
+TEST_CASE("backend: one body that can't be read hides nobody behind it") {
+  OwnThread r;
+  NearList list(r);
+  list.lay({{r.w.npcs[0], 2.0f}, {r.w.npcs[1], 4.0f}, {r.w.npcs[2], 6.0f}});
+  r.run(1.0, 10);
+  REQUIRE(r.near() == 3);
+  r.w.mem.release(r.w.npcs[0]);  // the game has let go of it, and its list still names it
+  r.run(0.1, 10);
+  CHECK(r.near() == 2);
+}
+
 TEST_CASE("backend: real faults trip an optional group's breaker (L3), and a structural one makes the task inert") {
   Running r;
   r.start();

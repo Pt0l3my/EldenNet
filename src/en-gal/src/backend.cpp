@@ -422,6 +422,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (!out.life.main_player || mode_ == ReadMode::Loading) {
     in_world_ = false;
     seen_count_ = 0;
+    kept_n_ = 0;
     called_ = Called{};
   }
   if (mode_ == ReadMode::Full) {
@@ -448,7 +449,11 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (up) (void)test_groups(gt, true);
   // Last of the frame's parts, so that a tight budget drops it first and nothing else (Engine's K771).
-  if (mode_ == ReadMode::Full && ok(Group::World)) read_followed(gt, out);
+  if (mode_ == ReadMode::Full && ok(Group::World)) {
+    const std::size_t near = seen_count_;
+    read_followed(gt, out);
+    keep_missed(gt, out, near);
+  }
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
@@ -939,7 +944,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     return;
   }
   near_all_ = static_cast<std::uint32_t>((*end - *begin) / stride);
-  const std::uint32_t count = std::min(near_all_, kWalkEntries);
+  const std::uint32_t count = std::min(near_all_, kWalkMost);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
     remember(Group::World, instance(Item::Characters) + vec->off, *begin);
@@ -954,22 +959,38 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
-  std::uint32_t examined = 0, mismatched = 0;
+  // Those within reach, nearest first by our own sorting. The game fills its list anew and then sorts it, and this
+  // reader runs beside the game: caught between the two, the list has somebody far before those at hand (K1150).
+  struct Near {
+    float dist = 0;
+    std::uint32_t place = 0;  // in the list, for two as far
+    std::uint64_t at = 0;
+  };
+  std::array<Near, kWalkMost> all{};
+  std::uint32_t there = 0;
   float last = std::numeric_limits<float>::lowest();  // whoever stands at hand is told at less than zero
-  for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
+  for (std::uint32_t k = 0; k < count; ++k) {
     const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
     const auto chr = entry.ptr(b_.field(Fld::NearChr));
     const auto dist = entry.f32(b_.field(Fld::NearDistance));
     if (!chr || !dist || *chr == 0 || *chr % 8 != 0 || !std::isfinite(*dist)) {
-      soft(Group::World);
+      if (k < kWalkEntries) soft(Group::World);
       continue;
     }
-    if (*dist > within) break;  // the list is nearest first: the rest are farther
-    ++examined;
-    if (*dist + 0.5f < last) soft(Group::World);  // not ascending within 0.5 m: counted, kept
+    if (*dist <= within) {
+      if (*dist + 0.5f < last) soft(Group::World);  // not ascending within 0.5 m: counted, kept
+      all[there++] = Near{*dist, k, *chr};
+    }
     last = std::max(last, *dist);
+  }
+  std::sort(all.begin(), all.begin() + there, [](const Near& x, const Near& y) {
+    return x.dist != y.dist ? x.dist < y.dist : x.place < y.place;
+  });
+  std::uint32_t examined = 0, mismatched = 0;
+  for (std::uint32_t k = 0; k < std::min(there, kWalkEntries) && out.chars.size() < keep; ++k) {
+    ++examined;
     bool mismatch = false;
-    const auto c = object(gt, Group::World, Cls::Character, *chr, kChr, &mismatch);
+    const auto c = object(gt, Group::World, Cls::Character, all[k].at, kChr, &mismatch);
     if (!c) {
       if (!mismatch) return;  // a copy fault: a hard fault for world, counted; the walk stops
       ++mismatched;
@@ -977,13 +998,15 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
       continue;
     }
     proto::Chr ch;
-    const Body got = read_chr(gt, *c, out, *dist, ch, true);
+    const Body got = read_chr(gt, *c, out, all[k].dist, ch, true);
     if (got == Body::Stop) return;
     if (got == Body::Skip) {
       soft(Group::World);
       continue;
     }
-    if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{ch.handle.raw, *chr};
+    if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) {
+      seen_[seen_count_++] = Seen{ch.handle.raw, all[k].at};
+    }
   }
   // More than a quarter of the entries examined mismatching in one tick is a hard fault for world (ARCH §6.5).
   if (examined > 0 && mismatched * 4 > examined) fault(Group::World);
