@@ -48,7 +48,8 @@ first conversation.
 2. Run `EldenNet.exe`, choose your copy of the game in its window and press **Launch**. The first time, read the
    notices it shows before the game starts.
 3. Open the menu with **F5**, at the title screen or in play. The first time, it opens on **Set up EldenNet**, a few
-   short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address.
+   short steps. To have it in your browser while the game runs, press **Open in browser** at the top of the menu. Or
+   type the address yourself: it stands blurred beside that button, and a click on it shows it for a minute.
 4. Under **Where models run**, choose **A service in the cloud**, **My own servers** or **Both**. For a service, paste
    your key on its row. For a server of your own, start it: EldenNet finds one on this PC by itself. For one on another
    PC of your home, give its address, as the server shows it: it takes no key.
