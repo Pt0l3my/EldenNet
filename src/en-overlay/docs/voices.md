@@ -9,7 +9,7 @@ server nothing is sent and nobody speaks.
 - **A speech server**, on this PC or on another PC at home. EldenNet has none of its own. Voice › Text-to-speech names
   the kinds it can speak with.
 - **Nothing else** for most characters: EldenNet finds their recordings in your own game. For somebody the game gives no
-  voice, or to have another one, you can add a recording of your own.
+  voice, or to have another one, you can add a sound file of your own. You can have a voice too.
 
 ## The first voice
 
@@ -26,7 +26,7 @@ Voice › Voice samples lists everybody your game has recordings of. Choose some
 words and its length, and the one in use.
 
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
-- **Hear** plays one. **Use** has the character speak with it from the next answer on.
+- **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
 - **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
 - **Back to EldenNet's choice** undoes yours.
 - For a few people the page says that EldenNet isn't sure all of the recordings are theirs. Listen, and choose another
@@ -35,18 +35,50 @@ words and its length, and the one in use.
 The recordings in use are kept in EldenNet's own folder, so that the game's files are not read each time. Turn **Voices
 from your game** off, under Text-to-speech, and they are deleted.
 
-## Recordings of your own
+## Voice files of your own
 
-A file of your own goes before those from your game. Take only a voice that is yours to use: your own, or that of
-somebody who agreed. **Open the folder**, under Text-to-speech, shows where it goes.
+You can give a character another voice, or one to somebody who has none. Take only a voice that is yours to use: your
+own, or that of somebody who agreed. One voice alone is best: no music, no second speaker and little noise.
 
-Each is one WAV file with one voice alone: no music, no second speaker and little noise. A character sounds like the
-recording you give them, so a clear one of a real person makes all the difference.
+1. Open the dashboard in the browser on this PC. The menu in the game takes no files.
+2. On Voice › Voice samples, choose the character.
+3. Drop a file on **Add file**, or press it and pick one. WAV, MP3, XWM and FUZ files work, of 32 MB each at most, and
+   several at once. EldenNet turns them into what a speech server takes.
+4. The page says that the file is their voice from now on, or why it can't be. The last one you add is in use.
+5. Press **Try it**. You hear a sentence as they will say it.
 
-- It lasts 3 to 30 seconds, best 6 to 10, and is 5 MB at most.
+A voice is made from a few seconds, 3 to 10 of them, and EldenNet finds the best by itself: where one person speaks on
+with few pauses. Of a long file it keeps the minute around them.
+
+- **Another part**, under The part in use, takes the next best few seconds, if the first don't sound right. **Hear**
+  plays the part that is chosen.
+- **What it says** may stay empty. Some servers come closer to the voice when they are told the words of that part.
+  **Save the words** keeps them.
+- **Use** changes between your files, and back to a recording of the game. **Back to EldenNet's choice** undoes all of
+  it, and keeps your files.
+- **Remove** deletes EldenNet's copy. The file you added stays where it is.
+
+The files are called File 1, File 2 and so on, for EldenNet doesn't learn their names. A character can have 20. XWM and
+FUZ files need a part of Windows that a few editions come without: the page says so then, and an MP3 or a WAV works.
+
+## A voice for yourself
+
+**You** stand first on Voice samples. Give yourself a voice with a file, as above, or take a character's under
+**Another's voice**. Until you do, nothing of yours is said aloud.
+
+From then on each line you send in the chat box is said aloud, and the answer shows once it has ended. The answer is
+made meanwhile, so you wait little longer. In a fight no answer waits for your voice, and the key that skips a page cuts
+it short. **Back to EldenNet's choice** makes you silent again.
+
+## Files in the voices folder
+
+You can also put a recording into the voices folder yourself. It goes before those from your game, and a file you added
+on Voice samples goes before it. **Open the folder**, under Text-to-speech, shows where it is.
+
+- It is one WAV file of 3 to 30 seconds, best 6 to 10, and 5 MB at most. All of it is used, so choose the part
+  yourself.
 - Its file bears the character's name. Capitals and accents make no difference, and a space may be written as `_`.
-- What it says may go into a text file of the same name, such as `everyone.txt` beside `everyone.wav`. Some servers then
-  come closer to the voice.
+- What it says may go into a text file of the same name, such as `everyone.txt` beside `everyone.wav`.
 - `everyone.wav` is for all who have none of their own. In its place you can name one of your server's own voices, under
   Advanced.
 
@@ -83,7 +115,7 @@ Voice › Text-to-speech says how voices stand, in one sentence at its top. The 
 
 - **Spoken voices** is off, or Volume is at 0.
 - The character has no voice. Voice samples says whether your game has recordings of them. A file of your own gives
-  them one, and `everyone.wav` everybody.
+  them one, and `everyone.wav` everybody but you.
 - The server does not answer, or refuses this PC. After three failures on end EldenNet leaves it alone for half a
   minute, and characters are read meanwhile.
 - Windows has no sound device to play on.
@@ -93,8 +125,9 @@ Short lines in a fight have no voice yet.
 
 ## What your server gets
 
-The sentences a character says, one at a time, and the recording with its words. They go to the address you gave and
-nowhere else, and EldenNet takes only an address on this PC or in your home network.
+The sentences a character says, one at a time, and the few seconds of sound their voice is made from, with the words.
+Once you have a voice yourself, the lines you send too. They go to the address you gave and nowhere else, and EldenNet
+takes only an address on this PC or in your home network.
 [Voices](doc:provider#What voices send) says it in full.
 
 ## See also

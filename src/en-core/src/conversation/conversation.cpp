@@ -212,6 +212,7 @@ struct Active {
   std::optional<proto::ChrHandle> retarget;  // open on this one once ended
   std::optional<std::string> retarget_line;  // proposal 0012 §3.5: the line `@` addressed to it, sent at its opening
   std::optional<proto::Clock> retarget_time;  // a picked line's: the game's clock when it was sent (O218 (g))
+  bool retarget_aloud = false;                // and it was said aloud then, for the pick it waited for (O277)
   // NPC §9.2 (O97): the addressee decision for a line sent with no one named, while it runs; the queued line's own
   // naming (sent to the header's target by name: no decision); and a line queued while a pick moved the box, which
   // the new box's input takes back.
@@ -351,7 +352,6 @@ struct Conversation::Impl {
   // The player's own line said aloud (O277, proposal 0022 §5): from the moment it is sent, whoever is to answer. It is a
   // page of its own that nobody sees; the answer's first page waits for its end.
   struct Mine {
-    std::string line;
     Mono since = 0;
     Voiced::Share share;
     std::unique_ptr<Voiced> voiced;
@@ -1476,14 +1476,14 @@ struct Conversation::Impl {
     if (r.voiced) r.voiced->text(whole(r), r.sentences_done);
   }
 
-  // The player's line, in their voice if they have one. Sentence by sentence, so that a long one begins early.
+  // The player's line, in their voice if they have one. Sentence by sentence, so that a long one begins early. Once for
+  // each line, as it is sent: whoever answers it in the end, and however long a pick, a gap or a box that moves takes.
   void say_mine(const std::string& line) {
     mine.reset();
     if (in->world.voice == nullptr) return;
     const std::vector<std::string>& voiced = in->world.voice->voiced;
     if (std::find(voiced.begin(), voiced.end(), proto::kPlayerVoice) == voiced.end()) return;
     Mine m;
-    m.line = line;
     m.since = now;
     m.share.to = solid(line);
     m.voiced = std::make_unique<Voiced>(voices.last(), std::string(proto::kPlayerVoice), proto::ChrHandle{});
@@ -1821,9 +1821,9 @@ struct Conversation::Impl {
   }
 
   // NPC §9.2 (O97): a line sent with no one named, which two or more may answer, waits for the addressee decision;
-  // any other goes to the header's target at once.
-  void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}) {
-    say_mine(line);
+  // any other goes to the header's target at once. `aloud`: the player's voice has it already.
+  void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}, bool aloud = false) {
+    if (!aloud) say_mine(line);
     if (addressed) {
       if (chosen.how.empty()) chosen = {"named", 0};  // else picked already, and moved here
     } else if (pick(line)) {
@@ -1951,6 +1951,7 @@ struct Conversation::Impl {
         conv->retarget = snap()->chars[c->chr].handle;
         conv->retarget_line = std::move(p.line);
         conv->retarget_time = p.time;
+        conv->retarget_aloud = true;
         conv->retarget_draft = std::move(conv->queued);
         conv->queued.reset();
         conv->queued_addressed = false;
@@ -1997,7 +1998,6 @@ struct Conversation::Impl {
   }
 
   void answer(std::string line, std::optional<Mono> sent = std::nullopt, std::optional<proto::Clock> time = {}) {
-    if (!mine || mine->line != line) say_mine(line);  // else said as it was sent, while a pick ran
     Commit c;
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
@@ -2535,6 +2535,7 @@ struct Conversation::Impl {
     const std::optional<proto::ChrHandle> next = conv->retarget;
     std::optional<std::string> line = std::move(conv->retarget_line);
     const std::optional<proto::Clock> line_time = conv->retarget_time;
+    const bool line_aloud = conv->retarget_aloud;
     std::optional<std::string> draft = std::move(conv->retarget_draft);
     const std::string was = conv->persona_id;
     const bool boxed = conv->box_open, went = conv->gone, by_esc = conv->esc_closed;
@@ -2564,7 +2565,7 @@ struct Conversation::Impl {
               draft.reset();
             }
           }
-          dispatch(std::move(*line), true, line_time);  // named or picked already: never decided again
+          dispatch(std::move(*line), true, line_time, line_aloud);  // named or picked already: never decided again
           if (draft && conv) conv->box_draft = std::move(*draft);
         }
       } else if (line) {
