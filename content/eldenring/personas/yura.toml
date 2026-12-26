@@ -140,6 +140,7 @@ seeks = ["Follow the trail of the Bloody Fingers further north"]
 # won by then isn't told, so his road doesn't say.
 [[stages]]
 id = "near_academy"
+summary = "A courteous warrior armed in the fashion of a far country, who hunts Tarnished who kill their own kind."   # B125: for whom a line is
 when = "flag('yura.near_academy')"  # LIKELY (Quarry's appearances)
 at = "liurnia"
 road = "You have come to the lake country after a Bloody Finger, and stand near the gate of the academy."

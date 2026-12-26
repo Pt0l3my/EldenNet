@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <shellapi.h>
 #include <shlobj.h>
 #include <tlhelp32.h>
 
@@ -14,6 +15,7 @@
 #include <system_error>
 #include <utility>
 
+#include "en/launcher/join.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 namespace en::launcher::win {
@@ -53,6 +55,71 @@ bool alive(DWORD pid) {
 }
 
 }  // namespace
+
+namespace {
+constexpr wchar_t kLayersKey[] = L"Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers";
+}
+
+bool admin_tick(const fs::path& exe) {
+  const auto line = reg_string(HKEY_CURRENT_USER, kLayersKey, exe.c_str());
+  return line && asks_for_admin(*line);
+}
+
+bool remove_admin_tick(const fs::path& exe) {
+  const auto line = reg_string(HKEY_CURRENT_USER, kLayersKey, exe.c_str());
+  if (!line) return false;
+  const std::wstring rest = layers_without_admin(*line);
+  if (rest.empty()) return RegDeleteKeyValueW(HKEY_CURRENT_USER, kLayersKey, exe.c_str()) == ERROR_SUCCESS;
+  return RegSetKeyValueW(HKEY_CURRENT_USER, kLayersKey, exe.c_str(), REG_SZ, rest.c_str(),
+                         static_cast<DWORD>((rest.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+}
+
+bool is_admin() {
+  HANDLE token = nullptr;
+  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return false;
+  TOKEN_ELEVATION e{};
+  DWORD size = 0;
+  const bool ok = GetTokenInformation(token, TokenElevation, &e, sizeof e, &size) != FALSE;
+  CloseHandle(token);
+  return ok && e.TokenIsElevated != 0;
+}
+
+std::wstring command_line(const std::vector<std::string>& args) {
+  std::wstring out;
+  for (const std::string& a : args) out += (out.empty() ? L"" : L" ") + quoted_argument(widen(a));
+  return out;
+}
+
+bool start_again_as_admin(const std::vector<std::string>& args) {
+  wchar_t self[MAX_PATH] = {};
+  const DWORD n = GetModuleFileNameW(nullptr, self, MAX_PATH);
+  if (n == 0 || n >= MAX_PATH) return false;
+  const std::wstring line = command_line(args);
+  SHELLEXECUTEINFOW x{};
+  x.cbSize = sizeof x;
+  x.fMask = SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
+  x.lpVerb = L"runas";
+  x.lpFile = self;
+  x.lpParameters = line.empty() ? nullptr : line.c_str();
+  x.nShow = SW_SHOWNORMAL;
+  return ShellExecuteExW(&x) != FALSE;
+}
+
+std::vector<fs::path> fixed_drives() {
+  std::vector<fs::path> out;
+  const DWORD all = GetLogicalDrives();
+  for (wchar_t letter = L'A'; letter <= L'Z'; ++letter) {
+    if ((all >> (letter - L'A') & 1u) == 0) continue;
+    const wchar_t root[] = {letter, L':', L'\\', L'\0'};
+    if (GetDriveTypeW(root) == DRIVE_FIXED) out.emplace_back(root);
+  }
+  return out;
+}
+
+bool knows_profiles() {
+  const auto kind = reg_string(HKEY_CLASSES_ROOT, L".me3", nullptr);
+  return kind && !kind->empty();
+}
 
 std::optional<fs::path> steam_folder() {
   if (auto p = reg_string(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath")) return fs::path(*p);

@@ -19,16 +19,27 @@ content = "base"
 drafted = "assisted"
 review  = "A1-the-late-state-audit"
 text    = "Marika is the name of the queen who bore the Elden Ring."
+said    = ["The queen who carried the Elden Ring is called Marika.",   # B123
+           "The Elden Ring had a queen for its bearer, and her name is Marika."]
 
   [[entry.part]]
   id      = "children"
   topics  = ["demigod", "queen's children"]
-  text    = "The children of Marika's house, and their line, are called demigods."
+  # B132: V62 had people take Rykard for her own son. The children of her second husband came into her house with him.
+  text    = "The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of them."
 
   [[entry.part]]
   id      = "churches"
   topics  = ["church of marika", "churches of marika"]
   text    = "Churches across the land are named for Marika."
+
+  # B130: asked whose children they were. Those whom the game keeps hidden are not counted: it says "best known".
+  [[entry.part]]
+  id      = "by_name"
+  audience = ["kind:learned", "kind:faithful~rumour"]
+  topics  = ["marika's children", "children of marika", "children did marika", "children did queen marika", "marika have children", "marika have any children", "marika's son", "marika's sons", "marika's daughter"]
+  lexicon = ["Marika", "Godwyn", "Godfrey", "Malenia", "Miquella", "Radagon"]
+  text    = "The best known of Marika's children are Godwyn, by Godfrey, and the twins Malenia and Miquella, by Radagon."
 
 # The lord of the castle on the cliffs, before and after the news of his fall: a reader gets the later version only
 # when it has that news. The name alone at first; what he holds and how he came there are not here.
@@ -100,7 +111,7 @@ text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and 
 # The first death among the demigods, by name. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"
-audience = ["kind:death_wise", "kind:learned"]
+audience = ["kind:death_wise", "kind:learned", "heard"]   # B134: the first of all the deaths that folk tell of
 when    = ["true"]
 spoiler = 0
 topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod"]
@@ -115,12 +126,14 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   # B20: who killed him, as far as the land tells it: no name and no hand behind them.
   [[entry.part]]
   id      = "knives"
+  audience = ["kind:death_wise", "kind:learned"]
   topics  = ["assassins", "who killed godwyn", "black knives"]
   text    = "Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives they bore."
 
   # B54: the hand behind them is found out in the game, by those who follow it.
   [[entry.part]]
   id      = "sender"
+  audience = ["kind:death_wise", "kind:learned"]
   topics  = ["who sent the assassins", "sent the assassins", "had godwyn killed", "wanted godwyn dead", "behind godwyn's death"]
   lexicon = ["Godwyn"]
   text    = "Who sent the assassins against Godwyn was never made known."
@@ -146,13 +159,15 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   # B38: left out of B10 for want of a source.
   [[entry.part]]
   id      = "son"
+  audience = ["kind:death_wise", "kind:learned"]
   topics  = ["marika's son", "godfrey's son", "godwyn's father", "son of the queen"]
   lexicon = ["Godwyn", "Marika", "Godfrey"]
   text    = "Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole."
 
 # B19: the swordswoman of the battle in the east, by the name the battle's own entry gives (O196), and open as that
 # entry is, since B46 (O235). Worded without a tense of her own, so that it holds whatever becomes of her. Her
-# brother is not named. What she is to the rot beyond bearing it, where she lies now and what waking would mean are
+# brother is named since B132: V62 had people take Radahn for the twin.
+# What she is to the rot beyond bearing it, where she lies now and what waking would mean are
 # level 3 and are not here.
 [[entry]]
 id      = "lore.figures.golden_lineage.malenia"
@@ -160,20 +175,28 @@ about   = "malenia"
 audience = ["home:caelid", "heard"]
 when    = ["true"]
 spoiler = 0
-topics  = ["malenia", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
+topics  = ["malenia", "miquella", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
 see     = ["lore.history.shattering.caelid_battle", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:figures.golden_lineage.malenia"]
-lexicon = ["Malenia", "Radahn"]
+lexicon = ["Malenia", "Radahn", "Miquella"]
 content = "base"
 drafted = "assisted"
 review  = "A1-the-late-state-audit"
-text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid."
+text    = "Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother, Miquella."
 
   [[entry.part]]
   id      = "born"
   audience = ["kind:learned~rumour"]
   topics  = ["malenia's rot", "born with the rot"]
   text    = "Malenia was born with the scarlet rot in her."
+
+  # B130: whose children the twins are.
+  [[entry.part]]
+  id      = "parents"
+  audience = ["kind:learned", "kind:faithful~rumour"]
+  topics  = ["malenia's parents", "malenia's mother", "malenia's father", "malenia's brother", "malenia have a brother", "malenia's family", "miquella's parents", "miquella's mother", "miquella's father", "miquella's sister", "miquella's family", "twin brother"]
+  lexicon = ["Malenia", "Miquella", "Marika", "Radagon"]
+  text    = "Malenia and her twin brother, Miquella, were born to Marika and Radagon."
 
   # What became of her after the battle, as far as the land tells it; told as past.
   [[entry.part]]
@@ -334,6 +357,17 @@ content = "base"
 drafted = "assisted"
 review  = "B38-the-queens-house-again"
 text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after Godfrey was sent away."
+said    = ["Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her to be Marika's second husband.",
+           "When Godfrey had been sent away, the Golden Order's red-haired champion, Radagon, left his wife Rennala to be Marika's second husband."]   # B129
+
+  # B132: his children by both his wives. Those whom the game keeps for later are not counted: it says "best known".
+  # It answers for the two who fought in Caelid too: a line on one father and two mothers was given to the twins (V65).
+  [[entry.part]]
+  id      = "children"
+  audience = ["kind:learned", "kind:faithful~rumour", "kind:sorcery~rumour"]
+  topics  = ["radagon's children", "radagon have children", "radagon have any children", "children of radagon", "radagon's son", "radagon's sons", "radagon's daughter", "radahn and malenia", "malenia and radahn", "malenia radahn's sister", "radahn malenia's brother"]
+  lexicon = ["Radagon", "Radahn", "Rykard", "Rennala", "Malenia", "Miquella", "Marika"]
+  text    = "Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika."
 
   # B38: so that whoever is asked has an answer that holds.
   [[entry.part]]
@@ -384,3 +418,5 @@ content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
 text    = "Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago."
+said    = ["When the Golden Order made war on the lake country, long ago, one of its champions was Radagon, a man with red hair.",
+           "Radagon had red hair, and was a champion of the Golden Order in its old wars against the country of the lakes."]   # B129

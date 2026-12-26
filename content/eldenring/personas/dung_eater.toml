@@ -62,13 +62,13 @@ beside = "Fights beside another without regard for them. Says little, thanks nob
 greet  = ["Go away.", "You are nothing to me.", "Be gone from my door."]
 # no beckoning line: he calls no one to him at this stage
 # The combat keys (NPC §9.11): Lore's sheet B88.
-engaged     = ["Come and be nothing.", "Another one. Very well.", "Not worth the blade."]
+engaged     = ["Come and be nothing.", "You, then. Very well.", "Not worth the blade."]
 struck_hard = ["It changes nothing.", "Is that all there is?", "I felt it. No more."]
 low_hp      = ["I do not end here.", "Blood. Only blood.", "This flesh is nothing."]
-ally_fell   = ["Weak.", "Leave it where it lies.", "Nothing is lost."]
-foe_fell    = ["Now lie there.", "Worthless.", "So it ends. As it should."]
-status_self = ["Filth in the blood. Let it stay.", "This? This is little.", "Rot or venom. All one to me."]
-status_warn = ["It has you already.", "You sicken. See to it, or don't.", "It eats at you."]
+ally_fell   = ["Weak.", "I will not mourn.", "Nothing is lost."]
+foe_fell    = ["It is done.", "Worthless.", "So it ends. As it should."]
+status_self = ["Let it burn. It is nothing.", "This? This is little.", "Rot or venom. All one to me."]
+status_warn = ["You falter. I see it.", "You sicken. See to it, or don't.", "Look to yourself."]
 answer      = ["Be silent.", "I heard.", "Speak less."]
 
 [awareness]
@@ -128,6 +128,8 @@ id = "freed"
 seen_as = "a man in a misshapen helm"
 when = "passed('prisoner.freed')" # LIKELY read in the scripts (en-0076; tracks.md §30): his body let out of its gaol
 chat = "refuse"
+# Held back for now: his fight lines hinted at what O208 keeps out (Lore's V58). Out again once V59 bears the new words.
+fights = false                      # no fight at this stage: no combat line, none prepared (K278, K982)
 journey_on = "event"                # nothing sure is met then that resolves to him: the step stands at its change
 road = "This Tarnished has let your body out of its gaol. You left word at the Hold calling them to the capital's outer moat."
 journey_title = "The cell"

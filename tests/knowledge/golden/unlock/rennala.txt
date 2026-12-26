@@ -86,7 +86,7 @@ known topic fact s0 text lore.powers.sorcery.glintstone#beginning
     Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
     behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
+    Whoever would learn a sorcery or an incantation goes to somebody who teaches it, and pays in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.powers.sorcery.first_masters
@@ -112,6 +112,8 @@ known topic rumour s0 text lore.figures.as_found.thops
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#children
+    Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
 known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.peoples.ancients.night_folk
@@ -207,6 +209,8 @@ known topic rumour s0 text lore.places.liurnia.ruins#fringe
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
     A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
     at whoever comes near.
+known topic rumour s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

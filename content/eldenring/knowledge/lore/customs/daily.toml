@@ -30,7 +30,7 @@ text    = "It rains on the Weeping Peninsula more days than not, the wind hardly
 
   [[entry.part]]
   id      = "water"
-  topics  = ["drink the water", "water safe", "safe to drink", "clean water", "drinking water", "drink from the"]
+  topics  = ["drink the water", "water safe", "safe to drink", "clean water", "drinking water", "drink from the", "something to drink"]
   lexicon = ["Caelid"]
   text    = "Some of the land's standing water is poison, and in Caelid the rot is in it, so folk look twice before they drink or wade."
 

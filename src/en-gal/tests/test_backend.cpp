@@ -977,6 +977,26 @@ TEST_CASE("backend: a vtable that does not match skips its group, and is a fault
   CHECK(r.task.backend().book().breaker_total(Group::World) == 1);
 }
 
+TEST_CASE("backend: whoever stands right before the player is told at less than zero, and is there like any other") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(1.0, 60);
+  REQUIRE(state_of(r, Group::World) == GroupState::Ok);
+  const std::uint64_t run = r.w.mem.alloc(3 * 0x10);
+  for (std::uint32_t i = 0; i < 3; ++i) {
+    r.w.mem.put<std::uint64_t>(run + 0x10 * i, r.w.npcs[i]);
+    r.w.mem.put<float>(run + 0x10 * i + 0x8, i == 0 ? -4.0f : 3.0f * static_cast<float>(i));
+  }
+  const std::uint64_t roster = r.w.instance("characters");
+  r.w.mem.put<std::uint64_t>(roster + 0x20, run);
+  r.w.mem.put<std::uint64_t>(roster + 0x28, run + 3 * 0x10);
+  const auto before = r.task.backend().soft_skips(Group::World);
+  r.run(1.0, 60);
+  CHECK(r.io.last().chars.size() == 3);
+  CHECK(r.task.backend().soft_skips(Group::World) == before);  // no slip in the list's order
+}
+
 TEST_CASE("backend: a near list longer than a snapshot walks is read for its nearest, and is no fault (WHY§572)") {
   Running r;
   r.start();

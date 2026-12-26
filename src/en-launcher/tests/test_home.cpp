@@ -1,0 +1,467 @@
+// The launcher's window without a window: what stands where, what a key or a click means (home.hpp), and what it says
+// of each copy of the game (copies.hpp).
+#include <doctest.h>
+
+#include <algorithm>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+#include "en/launcher/copies.hpp"
+#include "en/launcher/home.hpp"
+#include "support.hpp"
+
+namespace fs = std::filesystem;
+using namespace en::launcher;
+using namespace en::launcher::home;
+using en::launcher::test::read_file;
+using en::launcher::test::TempDir;
+using en::launcher::test::write_file;
+
+namespace {
+
+float wide(Face f, std::string_view s) {
+  const float per = f == Face::Title ? 23.0f : f == Face::Nav || f == Face::Eyebrow ? 9.3f : 7.4f;
+  return per * static_cast<float>(s.size());
+}
+
+Card card(const std::string& name, std::size_t ways, Tone tone = Tone::Good) {
+  Card c;
+  c.name = name;
+  c.path = "Games\\" + name + "\\Game";
+  c.tone = tone;
+  c.state = tone == Tone::Good ? "Ready" : "EldenNet isn't in this copy yet";
+  c.detail = "Game 2.7.2.0 \u00b7 EldenNet up to date";
+  c.choices.push_back({"EldenNet alone", "None of your other mods"});
+  for (std::size_t i = 1; i < ways; ++i)
+    c.choices.push_back({"ModEngine2 and EldenNet", "config_mods.toml, with all it loads"});
+  return c;
+}
+
+Home two() {
+  Home h;
+  h.look.version = "0.1.0-prealpha.13";
+  h.look.cards = {card("One", 2), card("Two", 1, Tone::Attention)};
+  h.look.steam = true;
+  return h;
+}
+
+struct Seen {
+  Home& h;
+  View v = h.view(h.wants(), wide);
+  Seen& now() {
+    v = h.view(h.wants(), wide);
+    return *this;
+  }
+  std::optional<Control> key(Key k) {
+    auto c = h.key(k, v);
+    now();
+    return c;
+  }
+  std::optional<Control> click(Kind k, std::size_t i = 0) {
+    for (const Place& p : v.places) {
+      if (p.control != Control{k, i}) continue;
+      h.down(p.box.x + p.box.w / 2, p.box.y + 3, v);
+      auto c = h.click(p.box.x + p.box.w / 2, p.box.y + 3, v);
+      now();
+      return c;
+    }
+    FAIL("no such place");
+    return std::nullopt;
+  }
+  bool has(Kind k) const {
+    for (const Place& p : v.places) {
+      if (p.control.kind == k) return true;
+    }
+    return false;
+  }
+  bool says(const std::string& text) const {
+    for (const Paint& p : v.paints) {
+      if (p.shape == Shape::Text && p.text.find(text) != std::string::npos) return true;
+    }
+    return false;
+  }
+};
+
+// EN_HOME_PICTURES=folder: the views as pictures, to be looked at.
+void picture(const Home& h, const std::string& name) {
+  if (const char* dir = std::getenv("EN_HOME_PICTURES"))
+    write_file(fs::path(dir) / (name + ".svg"), to_svg(h.view(h.wants(), wide)));
+}
+
+}  // namespace
+
+TEST_CASE("the window: every place lies in it, the listed ones in the list, and no text runs into another") {
+  Home h = two();
+  picture(h, "two");
+  const View v = h.view(h.wants(), wide);
+  CHECK(v.width == kWidth);
+  for (const Place& p : v.places) {
+    CHECK(p.box.x >= 0);
+    CHECK(p.box.right() <= v.width);
+    CHECK(p.box.bottom() <= v.height);
+    const Kind k = p.control.kind;
+    if (k != Kind::Copy && k != Kind::Act && k != Kind::Choice && k != Kind::Other) continue;
+    CHECK(p.box.y >= v.list.y);
+    CHECK(p.box.bottom() <= v.list.bottom());
+  }
+  // Texts on one line that start left of another one end before it does.
+  for (const Paint& a : v.paints) {
+    for (const Paint& b : v.paints) {
+      if (a.shape != Shape::Text || b.shape != Shape::Text || &a == &b || a.align != Align::Left) continue;
+      if (a.box.y + 6 >= b.box.bottom() - 6 || b.box.y + 6 >= a.box.bottom() - 6 || a.box.x >= b.box.x) continue;
+      const float end = a.box.x + std::min(a.box.w, wide(a.face, a.text));
+      CAPTURE(a.text);
+      CAPTURE(b.text);
+      CHECK(end <= b.box.x);
+    }
+  }
+}
+
+TEST_CASE("a copy's folder too long for its card keeps its beginning and its end, where two copies differ") {
+  Home h = two();
+  const std::string deep =
+      "Library\\a folder of the player's own\\and one below it with a long name\\common\\Two\\Game";
+  h.look.cards[1].path = deep;
+  std::string shown;
+  for (const Paint& p : h.view(h.wants(), wide).paints) {
+    if (p.shape == Shape::Text && p.face == Face::Path) shown = p.text;
+  }
+  CHECK(shown.starts_with("Library\\\u2026\\"));
+  CHECK(shown.ends_with("\\common\\Two\\Game"));
+  h.look.cards[1].path = "onlyonenamewithoutanyseparatorthatislongerthantheroomforit" + std::string(60, 'x');
+  for (const Paint& p : h.view(h.wants(), wide).paints) {
+    if (p.shape == Shape::Text && p.face == Face::Path) shown = p.text;
+  }
+  CHECK(shown == h.look.cards[1].path);  // cut at its end by the drawing
+}
+
+TEST_CASE("the window by the keyboard alone: Enter launches, the arrows choose, Tab goes round, Escape closes") {
+  Home h = two();
+  Seen s{h};
+  CHECK(s.key(Key::Enter) == Control{Kind::Launch, 0});  // as it opens
+  CHECK(s.key(Key::Right) == Control{Kind::Choice, 1});
+  CHECK(h.look.cards[0].chosen == 1);
+  CHECK_FALSE(s.key(Key::Right).has_value());  // the last way
+  CHECK(s.key(Key::Enter) == Control{Kind::Launch, 0});
+  CHECK(s.key(Key::Down) == Control{Kind::Copy, 1});
+  CHECK(h.look.at == 1);
+  CHECK_FALSE(s.key(Key::Down).has_value());
+  // Tab: the chosen copy, its way, Other, Search, Add, the tick, Launch, the four links, and round again.
+  const Kind order[] = {Kind::Choice,    Kind::Other, Kind::Search, Kind::Add,  Kind::AtOnce, Kind::Launch,
+                        Kind::Dashboard, Kind::Saves, Kind::Logs,   Kind::Help, Kind::Copy};
+  for (const Kind k : order) {
+    s.key(Key::Next);
+    REQUIRE(h.focus().has_value());
+    CHECK(h.focus()->kind == k);
+  }
+  s.key(Key::Back);
+  CHECK(h.focus()->kind == Kind::Help);
+  CHECK(s.key(Key::Press) == Control{Kind::Help, 0});
+  CHECK(s.key(Key::Enter) == Control{Kind::Help, 0});
+  CHECK(s.key(Key::Escape) == Control{Kind::Close, 0});
+  picture(h, "keyboard");
+}
+
+TEST_CASE("the window by the mouse: a copy, a way to start it, the tick, Launch") {
+  Home h = two();
+  Seen s{h};
+  CHECK(s.click(Kind::Choice, 1) == Control{Kind::Choice, 1});  // on its copy's card, which isn't what was meant
+  CHECK(h.look.cards[0].chosen == 1);
+  CHECK(s.click(Kind::Copy, 1) == Control{Kind::Copy, 1});
+  CHECK(h.look.at == 1);
+  CHECK(s.click(Kind::AtOnce) == Control{Kind::AtOnce, 0});
+  CHECK(h.look.at_once);
+  CHECK(s.click(Kind::Launch) == Control{Kind::Launch, 0});
+  CHECK_FALSE(h.focus().has_value());  // no ring for somebody who uses the mouse
+  CHECK_FALSE(h.click(500, 60, s.v).has_value());
+  // Pressed in one place and let go in another: neither of them.
+  const auto box = [&](Kind k) {
+    return std::find_if(s.v.places.begin(), s.v.places.end(), [&](const Place& p) { return p.control.kind == k; })->box;
+  };
+  const Box launch = box(Kind::Launch), dashboard = box(Kind::Dashboard);
+  h.down(dashboard.x + 5, dashboard.y + 5, s.v);
+  CHECK_FALSE(h.click(launch.x + 5, launch.y + 5, s.v).has_value());
+  CHECK_FALSE(h.click(launch.x + 5, launch.y + 5, s.v).has_value());  // and a button let go that was never pressed
+  const View v = s.v;
+  CHECK(h.hover(v.places.back().box.x + 2, 5, v));
+  CHECK_FALSE(h.hover(v.places.back().box.x + 3, 5, v));
+}
+
+TEST_CASE("the window during a start: nothing but Cancel, and that only while it still can stop it") {
+  Home h = two();
+  h.look.starting = true;
+  h.look.doing = "Copying your saves\u2026";
+  h.look.part = 0.4f;
+  h.look.can_cancel = true;
+  picture(h, "starting");
+  Seen s{h};
+  CHECK_FALSE(s.has(Kind::Launch));
+  CHECK_FALSE(s.has(Kind::Copy));
+  CHECK(s.has(Kind::Cancel));
+  CHECK(s.says("Copying your saves"));
+  CHECK(s.key(Key::Escape) == Control{Kind::Cancel, 0});
+  CHECK_FALSE(s.key(Key::Enter).has_value());
+  CHECK_FALSE(s.key(Key::Down).has_value());
+  h.look.can_cancel = false;
+  s.now();
+  CHECK_FALSE(s.has(Kind::Cancel));
+  CHECK_FALSE(s.key(Key::Escape).has_value());
+}
+
+TEST_CASE("the window with nothing found, while it searches, without Steam and with a copy that can't be started") {
+  Home h;
+  h.look.version = "0.1.0";
+  picture(h, "none");
+  Seen s{h};
+  CHECK(s.says("No copy of Elden Ring was found yet"));
+  CHECK(s.says("Steam isn't running"));
+  CHECK_FALSE(s.has(Kind::Launch));
+  CHECK_FALSE(s.key(Key::Enter).has_value());
+  CHECK_FALSE(s.key(Key::Down).has_value());
+  h.look.searching = true;
+  s.now();
+  CHECK(s.says("Stop searching"));
+  CHECK_FALSE(s.has(Kind::Add));
+  CHECK(s.key(Key::Escape) == Control{Kind::Search, 0});  // stops the search, not the window
+
+  Home stuck = two();
+  stuck.look.cards[0].can_start = false;
+  Seen t{stuck};
+  CHECK_FALSE(t.has(Kind::Launch));
+  CHECK_FALSE(t.key(Key::Enter).has_value());
+}
+
+TEST_CASE("the button on a copy's card: it installs and updates at once, and asks once more before it takes out") {
+  Home h = two();
+  h.look.cards[0].act = Act::Remove;
+  h.look.cards[0].mods = {"ERSS", "ReShade", "ModEngine2"};
+  h.look.cards[1].act = Act::Install;
+  picture(h, "mods");
+  Seen s{h};
+  CHECK(s.says("ReShade"));
+  CHECK(s.says("No other mods found here"));  // the second copy
+  CHECK(s.click(Kind::Act, 1) == Control{Kind::Act, 1});
+  CHECK(h.look.at == 1);  // its card is the chosen one now
+
+  CHECK_FALSE(s.click(Kind::Act, 0).has_value());
+  CHECK(s.says("Press again to remove"));
+  picture(h, "sure");
+  CHECK(s.click(Kind::Act, 0) == Control{Kind::Act, 0});
+  CHECK_FALSE(s.says("Press again to remove"));
+  // Anything else in between takes the question back.
+  CHECK_FALSE(s.click(Kind::Act, 0).has_value());
+  s.click(Kind::Copy, 1);
+  CHECK_FALSE(s.click(Kind::Act, 0).has_value());
+  CHECK_FALSE(s.key(Key::Escape).has_value());
+  CHECK_FALSE(h.look.sure.has_value());
+  CHECK(s.key(Key::Escape) == Control{Kind::Close, 0});
+
+  // By the keyboard: the button is a stop of its own, and Enter there is not Launch.
+  Home k = two();
+  k.look.cards[0].act = Act::Update;
+  Seen t{k};
+  for (int i = 0; i < 12 && !(k.focus() && k.focus()->kind == Kind::Act); ++i) t.key(Key::Next);
+  REQUIRE(k.focus() == Control{Kind::Act, 0});
+  CHECK(t.key(Key::Enter) == Control{Kind::Act, 0});
+  k.look.starting = true;
+  t.now();
+  CHECK_FALSE(t.has(Kind::Act));
+}
+
+TEST_CASE("more mods than a card has room for: the last chip counts the rest") {
+  Home h = two();
+  h.look.cards[0].act = Act::Install;
+  h.look.cards[0].mods.assign(14, "Elden Mod Loader");
+  const Seen s{h};
+  float end = 0, button = 0;
+  int shown = 0;
+  std::string last;
+  for (const Paint& p : s.v.paints) {
+    if (p.shape != Shape::Text || p.box.y > h.view(h.wants(), wide).list.y + 114) continue;
+    if (p.text == "Install EldenNet") button = p.box.x;
+    if (p.text == "Elden Mod Loader") ++shown;
+    if (p.text == "Elden Mod Loader" || p.text.starts_with("+")) end = p.box.right(), last = p.text;
+  }
+  CHECK(shown > 2);
+  CHECK(last == "+" + std::to_string(14 - shown));
+  CHECK(end < button);
+}
+
+TEST_CASE("the window with more copies than fit: the list scrolls, and the keyboard brings its copy into sight") {
+  Home h = two();
+  h.look.note = "2 more copies were found.";
+  for (int i = 0; i < 9; ++i) h.look.cards.push_back(card("Copy " + std::to_string(i), 1));
+  Seen s{h};
+  CHECK(s.v.height == kHeightMost);
+  CHECK(s.v.list_whole > s.v.list.h);
+  // A click below the list's edge is no copy's.
+  for (const Place& p : s.v.places) {
+    if (p.control == Control{Kind::Copy, 10}) {
+      CHECK(p.box.y > s.v.list.bottom());
+      const auto hit = h.click(300, s.v.list.bottom() + 8, s.v);
+      CHECK_FALSE(hit.has_value());
+    }
+  }
+  s.key(Key::Last);
+  CHECK(h.look.at == 10);
+  s.now();
+  h.show_chosen(s.v);
+  s.now();
+  for (const Place& p : s.v.places) {
+    if (p.control != Control{Kind::Copy, 10}) continue;
+    CHECK(p.box.y >= s.v.list.y);
+    CHECK(p.box.bottom() <= s.v.list.bottom());
+  }
+  picture(h, "many");
+  CHECK(h.scroll(-10000, s.v));
+  s.now();
+  CHECK_FALSE(h.scroll(-10, s.v));
+}
+
+// ---- What it says of a copy ----
+
+namespace {
+
+CopyFacts facts(HasEldenNet has, const std::string& version = "") {
+  CopyFacts f;
+  f.exe = fs::path("Invented") / "ELDEN RING" / "Game" / "eldenring.exe";
+  f.gate.kind = GateOutcome::Kind::Passed;
+  f.gate.version = "2.7.2.0";
+  f.has = has;
+  f.version = version;
+  return f;
+}
+
+}  // namespace
+
+TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
+  Card c = card_of(facts(HasEldenNet::Own));
+  CHECK(c.name == "ELDEN RING");
+  CHECK(c.state == "Ready");
+  CHECK(c.detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+  CHECK(c.tone == Tone::Good);
+  REQUIRE(c.choices.size() == 1);
+  CHECK(c.can_start);
+
+  CopyFacts f = facts(HasEldenNet::None);
+  f.by = FoundBy::Steam;
+  c = card_of(f);
+  CHECK(c.name == "ELDEN RING, from Steam");
+  CHECK(c.state == "EldenNet isn't in this copy yet");
+  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Install it, or just press Launch");
+
+  f.starters.push_back(Starter{"launch.bat", {}, "ModEngine2", "config_mine.toml"});
+  f.starters.push_back(Starter{"my own start.cmd", {}, "", ""});
+  f.chosen = 1;
+  c = card_of(f);
+  CHECK(c.name == "ELDEN RING, with ModEngine2");
+  REQUIRE(c.choices.size() == 3);
+  CHECK(c.choices[1].title == "ModEngine2 and EldenNet");
+  CHECK(c.choices[1].detail == "config_mine.toml, with all it loads");
+  CHECK(c.choices[2].title == "my own start.cmd and EldenNet");
+  CHECK(c.chosen == 1);
+
+  CHECK(card_of(facts(HasEldenNet::None)).act == Act::Install);
+  CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).act == Act::Update);
+  CHECK(card_of(facts(HasEldenNet::Older)).act == Act::Repair);
+  CHECK(card_of(facts(HasEldenNet::Same)).act == Act::Remove);
+  CHECK(card_of(facts(HasEldenNet::Own)).act == Act::None);  // it can't take itself away
+  CHECK(card_of(facts(HasEldenNet::Newer, "1.0.0")).act == Act::None);
+  CHECK(card_of(facts(HasEldenNet::Stranger)).act == Act::None);
+
+  // What the game takes in by itself comes along whoever starts it: no "alone" there.
+  CopyFacts m = facts(HasEldenNet::Same);
+  m.mods.known = {Mod::Erss, Mod::ReShade, Mod::ModEngine2};
+  c = card_of(m);
+  CHECK(c.mods == std::vector<std::string>{"ERSS", "ReShade", "ModEngine2"});
+  CHECK(c.choices[0].title == "The game and EldenNet");
+  CHECK(c.choices[0].detail == "ERSS and ReShade come along by themselves");
+  CHECK(c.hint.empty());
+  m.mods.known = {Mod::ModLoader, Mod::SeamlessCoop};
+  c = card_of(m);
+  CHECK(c.choices[0].detail == "Elden Mod Loader comes along by itself");
+  CHECK(c.hint == "EldenNet stays off while Seamless Co-op runs");
+  m.mods = {{Mod::ModEngine2}, {}};
+  CHECK(card_of(m).choices[0].title == "EldenNet alone");
+
+  CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).detail == "Game 2.7.2.0 \u00b7 Launch updates it");
+  CHECK(card_of(facts(HasEldenNet::Older)).state == "EldenNet is damaged here");
+  CHECK(card_of(facts(HasEldenNet::Newer, "1.0.0")).detail == "Game 2.7.2.0 \u00b7 Launch starts that one");
+  CHECK_FALSE(card_of(facts(HasEldenNet::Stranger)).can_start);
+  f = facts(HasEldenNet::Same);
+  f.gate.kind = GateOutcome::Kind::Unknown;
+  c = card_of(f);
+  CHECK(c.state == "EldenNet doesn't know this version of the game yet");
+  CHECK(c.can_start);  // E05 asks, as it always did
+  f.gate.kind = GateOutcome::Kind::Unreadable;
+  CHECK_FALSE(card_of(f).can_start);
+  CHECK(card_of(f).act == Act::Remove);
+  f.has = HasEldenNet::None;
+  CHECK(card_of(f).act == Act::None);
+}
+
+TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start the player chose") {
+  TempDir t;
+  const fs::path top = t.path() / "Unpacked", game = t.path() / "ELDEN RING" / "Game", exe = game / "eldenring.exe";
+  write_file(top / "EldenNet.exe", "0.2.0");
+  write_file(exe, "not a program");
+  const VersionOf version = [](const fs::path& f) -> std::optional<std::string> {
+    std::error_code ec;
+    if (!fs::is_regular_file(f, ec)) return std::nullopt;
+    const std::string text = read_file(f);
+    if (text.empty() || text[0] > '9') return std::nullopt;
+    return text;
+  };
+  const CopySetting* none = nullptr;
+  const auto read = [&](const CopySetting* setting = nullptr) {
+    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(), false,
+                     version);
+  };
+  CHECK(read(none).has == HasEldenNet::None);
+  CHECK(read(none).gate.kind == GateOutcome::Kind::Unreadable);
+  fs::create_directories(game / "EldenNet" / "plugins");  // the player's folder alone
+  CHECK(read().has == HasEldenNet::None);
+  write_file(game / "EldenNet" / "eldennet.dll", "0.2.0");
+  CHECK(read().has == HasEldenNet::Same);
+  write_file(game / "EldenNet" / "eldennet.dll", "0.1.0-prealpha.12");
+  CHECK(read().has == HasEldenNet::Older);
+  write_file(game / "EldenNet" / "eldennet.dll", "0.3.0");
+  CHECK(read().has == HasEldenNet::Newer);
+  CHECK(read().version == "0.3.0");
+  write_file(game / "EldenNet" / "eldennet.dll", "damaged");
+  CHECK(read().has == HasEldenNet::Stranger);
+  write_file(game / "EldenNet" / "SHA256SUMS", "ours");
+  CHECK(read().has == HasEldenNet::Older);
+  write_file(game / "EldenNet.exe", "somebody else's");
+  CHECK(read().has == HasEldenNet::Stranger);
+  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(), false,
+                  version)
+            .has == HasEldenNet::Own);
+
+  // The start the player picked by hand comes first and is chosen; one gone since is forgotten.
+  const fs::path mine = t.path() / "elsewhere" / "mine.bat";
+  write_file(mine, "@echo off\n");
+  CopySetting setting{exe, Starter{mine, {}, "", "mine.bat"}};
+  CopyFacts f = read(&setting);
+  REQUIRE(f.starters.size() == 1);
+  CHECK(f.chosen == 1);
+  take_starter(f, *setting.starter);  // picked again
+  CHECK(f.starters.size() == 1);
+  fs::remove(mine);
+  CHECK(read(&setting).chosen == 0);
+}
+
+TEST_CASE("the copy the window opens on: the one last started, else the one EldenNet.exe lies in, else the first") {
+  std::vector<CopyFacts> copies(3, facts(HasEldenNet::None));
+  copies[1].exe = "b/eldenring.exe";
+  copies[2].exe = "c/eldenring.exe";
+  LauncherConfig cfg;
+  CHECK(first_choice(copies, cfg) == 0);
+  copies[2].has = HasEldenNet::Own;
+  CHECK(first_choice(copies, cfg) == 2);
+  cfg.game = "b/eldenring.exe";
+  CHECK(first_choice(copies, cfg) == 1);
+  cfg.game = "gone/eldenring.exe";
+  CHECK(first_choice(copies, cfg) == 2);
+}

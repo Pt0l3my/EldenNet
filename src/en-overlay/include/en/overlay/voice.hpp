@@ -21,7 +21,7 @@ namespace en::overlay {
 
 inline constexpr std::string_view kVoiceTopic = "voice";    // members sentence, game, tried, names, files
 inline constexpr std::string_view kVoiceFolder = "voice.folder";  // no args; sensitive: it opens on this PC
-inline constexpr std::string_view kVoiceTry = "voice.try";  // no args; sensitive (D221): it sounds on this PC
+inline constexpr std::string_view kVoiceTry = "voice.try";  // {id: a character's}, or none; sensitive (D221): it sounds on this PC
 inline constexpr std::string_view kVoiceSays = "The road is long, and the night is longer. Sit a while, if you like.";
 
 // Why a sentence has no sound: en-voice's Fault, in its order.
@@ -66,6 +66,7 @@ struct VoiceFacts {
   std::uint32_t made = 0;                     // sentences spoken this session
   std::uint32_t usual_ms = 0;  // how long one takes to be made, by the middle of the last few; 0: none yet
   Try tried = Try::None;
+  std::string tried_as;  // whose voice; empty: nobody's own
   VoiceTrouble try_trouble = VoiceTrouble::None;
   std::uint32_t try_took_ms = 0, try_length_ms = 0;
   bool no_device = false;  // Windows has no sound device to play on
@@ -76,6 +77,8 @@ struct VoiceFacts {
 [[nodiscard]] std::string voice_trouble_words(VoiceTrouble trouble);
 // `game`: how the game's own recordings stand, in a sentence (samples.hpp's samples_words); `waits`: nobody has a voice yet
 // because they aren't there yet.
+// How the last try went, in words, if it was made as `person` (empty: as nobody); else empty.
+[[nodiscard]] std::string voice_tried(const VoiceFacts& f, std::string_view person);
 [[nodiscard]] nlohmann::json voice_body(const VoiceFacts& f, std::string_view game = {}, bool waits = false);
 
 }  // namespace en::overlay

@@ -34,17 +34,18 @@ constexpr std::size_t kNewsChars = 160;
 // ---- The schemas (0006 §3.2, §4.1) ----
 // A text's own cap depends on its segment's block, so the specs hold the widest and the reader the rest.
 
-constexpr std::array<Field, 6> kVersion = {
+constexpr std::array<Field, 7> kVersion = {
     required(list("when", 1, kCriteriaMax, 0, 400)), integer("spoiler", 0, 3), required(text("text")),
-    list("lexicon", 0, 8, 0, 32), text("inside"), list("tales", 2, 4, 0, 160)};
+    list("lexicon", 0, 8, 0, 32), text("inside"), list("tales", 2, 4, 0, 160),
+    list("said", 1, 3, 0, kKnownTextChars)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 13> kLorePart = {
+constexpr std::array<Field, 14> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
     list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside"),
-    text("called", 0, 32), list("tales", 2, 4, 0, 160)};
+    text("called", 0, 32), list("tales", 2, 4, 0, 160),                  list("said", 1, 3, 0, kKnownTextChars)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -54,7 +55,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 20> kEntry = {
+constexpr std::array<Field, 21> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -74,6 +75,7 @@ constexpr std::array<Field, 20> kEntry = {
     text("text"),
     text("inside"),
     list("tales", 2, 4, 0, 160),
+    list("said", 1, 3, 0, kKnownTextChars),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
@@ -236,6 +238,35 @@ struct Reader {
     return list;
   }
 
+  // A text's other wordings (B123): the library's alone, beside the text they say again, each under its cap. A text has
+  // these or `tales`, never both: a tale is written to follow one sentence.
+  std::vector<std::string> said_at(const toml::table& t, const std::string& where, TextCap cap, bool lore, bool has_text) {
+    const toml::node* n = t.get("said");
+    if (n == nullptr) return {};
+    if (!lore) {
+      errors.add(file, line_of(*n), where + ".said: only a text of the library has other wordings");
+      return {};
+    }
+    if (!has_text) {
+      errors.add(file, line_of(*n), where + ".said: stands beside the text it says again");
+      return {};
+    }
+    if (t.contains("tales")) errors.add(file, line_of(*n), where + ".said: never beside `tales`");
+    std::vector<std::string> list = strings_at(t, "said");
+    std::set<std::string> seen = {t["text"].value_or(std::string())};
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      const std::string at = where + ".said[" + std::to_string(i) + "]";
+      if (list[i].empty() || std::string_view(".!?").find(list[i].back()) == std::string_view::npos) {
+        errors.add(file, line_of(*n), at + ": is a sentence, with its stop");
+      }
+      if (!seen.insert(list[i]).second) errors.add(file, line_of(*n), at + ": stands twice");
+      if (cap.chars != 0 && chars_of(list[i]) > cap.chars) {
+        errors.add(file, line_of(*n), at + ": is longer than " + std::to_string(cap.chars) + " characters");
+      }
+    }
+    return list;
+  }
+
   // An entry's or a part's `subjects` (proposal 0010 §2.1): each a key's head before an id.
   std::vector<std::string> subjects_at(const toml::table& t, const std::string& where) {
     const toml::node* n = t.get("subjects");
@@ -307,6 +338,8 @@ struct Reader {
     if (has_text) p.versions.back().inside = inside;
     std::vector<std::string> tales = tales_at(t, where, cap, lore, has_text);
     if (has_text) p.versions.back().tales = std::move(tales);
+    std::vector<std::string> said = said_at(t, where, cap, lore, has_text);
+    if (has_text) p.versions.back().said = std::move(said);
     if (versions != nullptr) {
       p.versioned = true;
       for (std::size_t i = 0; i < versions->size(); ++i) {
@@ -318,6 +351,7 @@ struct Reader {
         v.text = vt["text"].value_or(std::string());
         v.inside = inside_at(vt, vat, cap, lore, true);
         v.tales = tales_at(vt, vat, cap, lore, true);
+        v.said = said_at(vt, vat, cap, lore, true);
         v.lexicon = strings_at(vt, "lexicon");
         v.line = line_of(vt);
         v.at = vat;
@@ -346,6 +380,7 @@ struct Reader {
     v.text = t["text"].value_or(std::string());
     v.inside = inside_at(t, where, cap, lore, true);
     v.tales = tales_at(t, where, cap, lore, true);
+    v.said = said_at(t, where, cap, lore, true);
     v.line = p.line;
     v.at = where;
     p.versions.push_back(std::move(v));
@@ -360,6 +395,7 @@ struct Reader {
     } else if (lore) {
       (void)inside_at(t, where, cap, true, false);  // an entry's `inside` with no text of its own
       (void)tales_at(t, where, cap, true, false);
+      (void)said_at(t, where, cap, true, false);
     }
     if (const toml::array* parts = t["part"].as_array()) {
       std::set<std::string> ids;
@@ -1075,10 +1111,14 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
 }
 
 std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit) {
-  if (v.tales.empty()) return v.text;
+  if (v.tales.empty() && v.said.empty()) return v.text;
   // Through splitmix64: FNV-1a alone keeps the inputs' likeness, and split the characters into a few camps, each of one
   // mind on every line.
   LineRng rng(augur::fnv1a64(unit, augur::fnv1a64(npc)));
+  if (!v.said.empty()) {
+    const std::size_t drawn = rng.below(v.said.size() + 1);  // the text itself is one of them
+    return drawn == 0 ? v.text : v.said[drawn - 1];
+  }
   return v.text + ' ' + v.tales[rng.below(v.tales.size())];
 }
 

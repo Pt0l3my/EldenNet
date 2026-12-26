@@ -23,11 +23,14 @@ known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
+    Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her
+    to be Marika's second husband.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
     Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -60,6 +63,10 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
 known topic rumour s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.omens.horned
+    Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -281,9 +288,10 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.golden_lineage.marika
-    Marika is the name of the queen who bore the Elden Ring.
+    The Elden Ring had a queen for its bearer, and her name is Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.shattering.war
@@ -293,7 +301,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
-    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+    The Ring was Marika's when she was queen. She is gone, folk say, and they say no more.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
@@ -359,7 +367,8 @@ known topic fact s0 text lore.powers.fingers.two_fingers#maidenless
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+    Long ago some were sent away from here. The Tarnished are of their blood, strangers from abroad who have returned of
+    late.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
@@ -379,15 +388,18 @@ known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
 known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
+    Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
+    lord holds a Great Rune.
 known topic fact s0 text lore.powers.ring_and_runes.ring
-    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+    The world was ordered by the Elden Ring, which the queen bore. It is broken now.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#lord
+    The Elden Lord is the queen's own lord, and all the Lands Between are his to rule. First it was Godfrey and then
+    Radagon. Nobody has followed them.
 known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
+    There are people who teach sorceries and incantations, and they ask runes for it.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
@@ -489,7 +501,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 
 == rileigh @ after_mohg
@@ -515,7 +527,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == rileigh @ after_morgott
@@ -541,7 +553,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == rileigh @ after_radahn
@@ -561,7 +573,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -582,7 +594,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -615,8 +627,8 @@ known topic fact s0 text lore.things.wayside.marker_stones
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == rileigh @ capital_reached
@@ -636,7 +648,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -667,8 +679,8 @@ known topic fact s0 text lore.things.wayside.marker_stones
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == rileigh @ festival
@@ -688,15 +700,18 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
 == rileigh @ lake_no_rune
 = as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 
 == rileigh @ late_on
 = as @ fresh
@@ -727,8 +742,8 @@ known topic fact s0 text lore.things.wayside.marker_stones
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == rileigh @ midway
@@ -739,7 +754,7 @@ known topic fact s0 text lore.things.wayside.marker_stones
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -760,6 +775,6 @@ known topic fact s0 text lore.things.wayside.marker_stones
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

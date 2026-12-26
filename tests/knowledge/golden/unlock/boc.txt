@@ -137,7 +137,8 @@ known topic fact s0 text lore.figures.as_found.yura
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.shattering.war
@@ -147,7 +148,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
-    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+    Ask anybody after Marika, who was queen and held the Ring, and all they say is that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
@@ -247,10 +248,11 @@ known topic fact s0 text lore.powers.golden_order.order
 known topic fact s0 text lore.powers.golden_order.order#scorn
     The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
 known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+    Long ago some were sent away from here. The Tarnished are of their blood, strangers from abroad who have returned of
+    late.
 known topic fact s0 text lore.powers.grace.tarnished#claim
-    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
-    never heard of again.
+    What draws the Tarnished only they can see. They all come for the Elden Ring and the lordship, and most of them
+    vanish.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
@@ -260,13 +262,16 @@ known topic fact s0 text lore.powers.grace.tarnished#why
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
-known topic rumour s1 v1 lore.powers.grace.road#on
+known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 known topic fact s0 text lore.powers.ring_and_runes.ring
-    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+    The world was ordered by the Elden Ring, which the queen bore. It is broken now.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#lord
+    The Elden Lord is the queen's own lord, and all the Lands Between are his to rule. First it was Godfrey and then
+    Radagon. Nobody has followed them.
 known topic fact s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
@@ -449,8 +454,11 @@ known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
@@ -510,6 +518,8 @@ known topic rumour s0 text lore.peoples.merchants.road_traders#welcome
 known topic rumour s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic rumour s0 text lore.peoples.nobles.wandering
     Nobles in faded finery walk the roads in slow files, as lost as the common folk.
 known topic rumour s0 text lore.peoples.nobles.wandering#houses
@@ -517,6 +527,8 @@ known topic rumour s0 text lore.peoples.nobles.wandering#houses
 known topic rumour s0 text lore.peoples.nobles.wandering#pages
     Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters
     with a thin sword and a crossbow.
+known topic rumour s0 text lore.peoples.omens.horned
+    Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.peoples.soldiery.banished
     Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They
     fight as well as any knight alive, and serve whoever will have them.
@@ -656,6 +668,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
     own.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
+known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.
@@ -698,13 +712,13 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ after_mohg
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -720,13 +734,13 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ after_morgott
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -742,12 +756,12 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ after_radahn
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -759,9 +773,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ after_rykard
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -775,7 +789,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 - known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
 - known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -790,8 +804,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -809,9 +823,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ capital_reached
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -823,7 +837,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 == boc @ erdtree_burned
 = as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -832,8 +846,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -849,10 +863,10 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ festival
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -865,7 +879,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ fresh
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -882,16 +896,15 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ lake_no_rune
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -903,7 +916,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 == boc @ late_on
 = as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -912,8 +925,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -929,13 +942,13 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ midway
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -955,9 +968,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 
 == boc @ two_runes
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

@@ -1,0 +1,392 @@
+// The points that move with a body (lodestar_trial.hpp's PointsSeek) in the invented world: that a walk finds a joint
+// and a mark by their places alone, tells the way to each and how each moves, enters nobody else's object and nothing
+// of the save data, and writes nothing that is not a number of its own.
+#include <doctest.h>
+
+#include <algorithm>
+#include <array>
+#include <cstring>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "en/gal/lodestar.hpp"
+#include "en/gal/lodestar_trial.hpp"
+#include "rig_gal.hpp"
+
+using namespace en::gal;
+using namespace en::gal::test;
+
+namespace {
+
+using Seek = lodestar::PointsSeek;
+
+// The file read back, as tools/tape/points.py does.
+struct File {
+  struct Point {
+    std::uint32_t node = 0, offset = 0, second = 0, second_offset = 0;
+    std::uint8_t shape = 0;
+    std::vector<std::array<int, 3>> at;  // every place told, in order
+  };
+  struct Subject {
+    std::uint8_t slot = 0;
+    std::uint32_t kind = 0, entity = 0;
+    std::map<std::uint32_t, std::vector<std::pair<std::uint32_t, std::uint32_t>>> ways;  // node: parent, word
+    std::vector<Point> points;
+    std::vector<std::array<float, 8>> poses;
+    std::uint32_t broken = 0, objects = 0;
+    int whole = -1;
+  };
+  std::vector<Subject> subjects;
+  std::vector<std::pair<int, int>> slots;
+  std::uint32_t looks = 0, marks = 0;
+
+  explicit File(const std::vector<std::byte>& b) {
+    std::size_t i = 0;
+    const auto take = [&](auto& v) {
+      REQUIRE(i + sizeof v <= b.size());
+      std::memcpy(&v, b.data() + i, sizeof v);
+      i += sizeof v;
+    };
+    const auto u8 = [&] { std::uint8_t v = 0; take(v); return v; };
+    const auto u16 = [&] { std::uint16_t v = 0; take(v); return v; };
+    const auto u32 = [&] { std::uint32_t v = 0; take(v); return v; };
+    REQUIRE(b.size() >= 16);
+    CHECK(std::memcmp(b.data(), "ENPTS\0\0\1", 8) == 0);
+    i = 8;
+    CHECK(u32() == 1);
+    CHECK(u32() == 16);
+    while (i < b.size()) {
+      const std::uint8_t type = u8();
+      if (type == 1) {
+        (void)u32();
+        marks = u8();
+        ++looks;
+        continue;
+      }
+      if (type == 9) {
+        const int slot = u8();
+        slots.emplace_back(slot, u8());
+        continue;
+      }
+      const std::uint8_t s = u8();
+      if (type == 2) {
+        REQUIRE(s == subjects.size());
+        Subject one;
+        one.slot = u8();
+        one.kind = u32();
+        one.entity = u32();
+        subjects.push_back(one);
+        continue;
+      }
+      REQUIRE(s < subjects.size());
+      Subject& of = subjects[s];
+      if (type == 3) {
+        const std::uint32_t node = u32(), parent = u32(), word = u16();
+        (void)u8();
+        of.ways[node].emplace_back(parent, word);
+      } else if (type == 4) {
+        const std::uint32_t node = u32(), n = u16();
+        for (std::uint32_t k = 0; k < n; ++k) {
+          Point p;
+          p.node = node;
+          p.offset = u16() * 4u;
+          p.shape = u8();
+          of.points.push_back(p);
+        }
+      } else if (type == 5) {
+        std::array<float, 8> pose{};
+        for (int k = 0; k < 7; ++k) take(pose[static_cast<std::size_t>(k)]);
+        pose[7] = static_cast<float>(static_cast<std::int32_t>(u32()));
+        of.poses.push_back(pose);
+      } else if (type == 6) {
+        const std::uint32_t n = u16();
+        for (std::uint32_t k = 0; k < n; ++k) {
+          const std::uint16_t p = u16();
+          std::array<std::int16_t, 3> v{};
+          take(v);
+          REQUIRE(p < of.points.size());
+          of.points[p].at.push_back({v[0], v[1], v[2]});
+        }
+      } else if (type == 7) {
+        (void)u32(), (void)u32(), (void)u16();
+        ++of.broken;
+      } else if (type == 8) {
+        of.objects = u32();
+        (void)u32();
+        of.whole = u8();
+        (void)u32();
+      } else if (type == 10) {
+        const std::uint16_t p = u16();
+        REQUIRE(p < of.points.size());
+        of.points[p].second = u32();
+        of.points[p].second_offset = u16() * 4u;
+      } else {
+        FAIL("a record of no kind");
+      }
+    }
+  }
+  // The words from the body to a point's object, by the first way told of each step.
+  static std::vector<std::uint32_t> way(const Subject& s, std::uint32_t node) {
+    std::vector<std::uint32_t> words;
+    while (node != 0) {
+      const auto it = s.ways.find(node);
+      REQUIRE(it != s.ways.end());
+      words.push_back(it->second.front().second * 8);
+      node = it->second.front().first;
+    }
+    std::reverse(words.begin(), words.end());
+    return words;
+  }
+  static const Point* at(const Subject& s, std::uint8_t shape, std::uint32_t offset, const std::vector<std::uint32_t>& path) {
+    for (const Point& p : s.points) {
+      if (p.shape == shape && p.offset == offset && way(s, p.node) == path) return &p;
+    }
+    return nullptr;
+  }
+};
+
+// A body's rig, two steps from it: a list of joints in the body's own axes, and a mark in the world.
+struct Rig {
+  static constexpr std::uint32_t kAt = 0x38, kJoints = 0x18, kMark = 0x20, kMarkAt = 0x44, kHead = 100;
+  std::uint64_t rig = 0, joints = 0, mark = 0;
+  std::array<float, 3> feet{};
+
+  Rig(FakeWorld& w, std::uint64_t body, const std::array<float, 3>& at) : feet(at) {
+    rig = w.mem.alloc(0x100);
+    joints = w.mem.alloc(0x2000);
+    mark = w.mem.alloc(0x80);
+    w.mem.put<std::uint64_t>(body + kAt, rig);
+    w.mem.put<std::uint64_t>(rig + kJoints, joints);
+    w.mem.put<std::uint64_t>(rig + kMark, mark);
+    for (std::uint32_t k = 0; k <= kHead; ++k) joint(w, k, 0.02f, 0.4f + 0.012f * static_cast<float>(k), 0.03f);
+    head(w, 1.6f);
+  }
+  void joint(FakeWorld& w, std::uint32_t k, float x, float y, float z) const {
+    const float v[12] = {x, y, z, 1.0f, 0.0f, 0.6f, 0.0f, 0.8f, 1.0f, 1.0f, 1.0f, 1.0f};
+    for (std::uint32_t c = 0; c < 12; ++c) w.mem.put<float>(joints + 48u * k + 4u * c, v[c]);
+  }
+  void head(FakeWorld& w, float up) const {
+    joint(w, kHead, 0.01f, up, 0.05f);
+    w.mem.put<float>(mark + kMarkAt, feet[0] + 0.05f);
+    w.mem.put<float>(mark + kMarkAt + 4, feet[1] + up + 0.1f);
+    w.mem.put<float>(mark + kMarkAt + 8, feet[2] - 0.05f);
+  }
+};
+
+struct Game {
+  FakeWorld w;
+  GuardedReader reader;
+  en::proto::GameThread gt = en::proto::GameThread::issue();
+  std::uint64_t now = 5'000'000;
+  Seek::Options o;
+
+  Game() : reader(*w.sys, ReadBudget{1u << 20, 1u << 30}) {
+    w.world();
+    o.image = &w.sys->image();
+    o.image_base = w.base;
+    o.image_size = w.sys->image().size();
+    o.manager_slot = static_cast<std::uint32_t>(w.at("st_characters") - w.base);
+    o.main_player_word = 0x10;
+    o.parts_at = 0x30;
+    o.motion_at = 0x8;
+    o.pos_at = 0x10;
+    o.save_slot = static_cast<std::uint32_t>(w.at("st_save_data") - w.base);
+  }
+  [[nodiscard]] std::uint64_t motion(std::uint64_t body) {
+    return w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(body + 0x30) + 0x8);
+  }
+  [[nodiscard]] std::array<float, 3> feet(std::uint64_t body) {
+    const std::uint64_t m = motion(body);
+    return {w.mem.get<float>(m + 0x10), w.mem.get<float>(m + 0x14), w.mem.get<float>(m + 0x18)};
+  }
+  void look(Seek& seek, int n = 1) {
+    for (int i = 0; i < n; ++i) {
+      REQUIRE(seek.due(now));
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+      CHECK_FALSE(seek.due(now + 50'000));
+      now += Seek::kEveryUs;
+    }
+  }
+};
+
+}  // namespace
+
+TEST_CASE("the points of a body: a joint and a mark are found by their places, with the way to each, and followed") {
+  Game g;
+  const Rig rig(g.w, g.w.player, g.feet(g.w.player));
+  Seek seek(g.o);
+  g.look(seek, 12);
+  seek.mark();
+  rig.head(g.w, 0.85f);  // the player sits
+  g.look(seek, 3);
+  rig.head(g.w, 1.601f);  // and stands again
+  g.look(seek, 3);
+  rig.head(g.w, 1.602f);  // a millimetre is no move
+  g.look(seek, 3);
+  const lodestar::PointsFound f = seek.found();
+  CHECK(f.looks == 21);
+  CHECK(f.subjects == 1);
+  CHECK_FALSE(f.full);
+  CHECK(f.breaks == 0);
+  const std::vector<std::byte> bytes = seek.drain();
+  CHECK(f.bytes == bytes.size());
+  CHECK(seek.drain().empty());
+  const File file(bytes);
+  CHECK(file.marks == 1);
+  REQUIRE(file.subjects.size() == 1);
+  const File::Subject& me = file.subjects[0];
+  CHECK(me.slot == 0);
+  CHECK(me.whole == 1);
+  REQUIRE(f.walked.size() == 8);
+  CHECK(f.walked[7] == 1);
+  CHECK(f.points == me.points.size());
+  // The joint: a place and a turn, in the body's own axes, far down a list longer than one copy.
+  const File::Point* head = File::at(me, Seek::kTurnAfter, 48 * Rig::kHead, {Rig::kAt, Rig::kJoints});
+  REQUIRE(head != nullptr);
+  REQUIRE(head->at.size() == 3);
+  CHECK(head->at[0] == std::array<int, 3>{10, 1600, 50});
+  CHECK(head->at[1] == std::array<int, 3>{10, 850, 50});
+  CHECK(head->at[2] == std::array<int, 3>{10, 1601, 50});
+  const File::Point* still = File::at(me, Seek::kTurnAfter, 48 * 50, {Rig::kAt, Rig::kJoints});
+  REQUIRE(still != nullptr);
+  CHECK(still->at.size() == 1);
+  // The mark: three numbers in the world, told from the feet.
+  const File::Point* mark = File::at(me, Seek::kWorld | Seek::kPlain, Rig::kMarkAt, {Rig::kAt, Rig::kMark});
+  REQUIRE(mark != nullptr);
+  REQUIRE(mark->at.size() == 3);
+  CHECK(mark->at[0] == std::array<int, 3>{50, 1700, -50});
+  CHECK(mark->at[1] == std::array<int, 3>{50, 950, -50});
+  // Each place once, whoever's copy ran over it.
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> places;
+  for (const File::Point& p : me.points) places.emplace_back(p.node, p.offset);
+  std::sort(places.begin(), places.end());
+  CHECK(std::adjacent_find(places.begin(), places.end()) == places.end());
+}
+
+TEST_CASE("the points of a body: a turn as rows and as columns, and the numbers that are no place") {
+  Game g;
+  const auto feet = g.feet(g.w.player);
+  const std::uint64_t rig = g.w.mem.alloc(0x400);
+  g.w.mem.put<std::uint64_t>(g.w.player + 0x38, rig);
+  const auto put = [&](std::uint32_t at, std::initializer_list<float> v) {
+    for (const float x : v) {
+      g.w.mem.put<float>(rig + at, x);
+      at += 4;
+    }
+  };
+  // A matrix of four rows, its last the place; one of three rows, its last column the place, in the world.
+  put(0x40, {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.1f, 1.5f, 0.2f, 1});
+  put(0x100, {0, 0, 1, feet[0] + 0.1f, 0, 1, 0, feet[1] + 1.4f, -1, 0, 0, feet[2] + 0.2f});
+  put(0x180, {2, 0, 0, 0, 0, 0, 2, 0, 0, -2, 0, 0, 0.1f, 1.7f, 0.3f, 1});  // of a body twice as large
+  put(0x200, {0.1f, 1.5f, 0.2f});                                  // three numbers alone in the body's axes
+  put(0x240, {feet[0], feet[1] + 3.5f, feet[2]});                  // too high
+  put(0x280, {feet[0] + 1.3f, feet[1] + 1.5f, feet[2]});           // too far off
+  put(0x2C0, {1.0e-30f, 1.5f, 0.2f, 0, 0, 0, 0, 1});               // an address's bits
+  Seek seek(g.o);
+  g.look(seek, 10);
+  const File file(seek.drain());
+  REQUIRE(file.subjects.size() == 1);
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> got;
+  for (const File::Point& p : file.subjects[0].points) {
+    if (File::way(file.subjects[0], p.node) == std::vector<std::uint32_t>{0x38}) got.emplace_back(p.offset, p.shape);
+  }
+  CHECK(got == std::vector<std::pair<std::uint32_t, std::uint32_t>>{
+                   {0x70, Seek::kRows}, {0x10C, Seek::kColumn | Seek::kWorld}, {0x1B0, Seek::kRows}});
+  for (const File::Point& p : file.subjects[0].points) {
+    if (p.shape == (Seek::kColumn | Seek::kWorld)) CHECK(p.at.front() == std::array<int, 3>{100, 1400, 200});
+  }
+}
+
+TEST_CASE("the points of a body: the nearest are walked too, by the same way, and nobody's object is another's") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const Rig theirs(g.w, g.w.npcs[1], g.feet(g.w.npcs[1]));
+  theirs.head(g.w, 0.9f);  // they sit
+  // The player's rig leads to that character: the walk does not go on into it.
+  g.w.mem.put<std::uint64_t>(mine.rig + 0x40, g.w.npcs[1]);
+  Seek seek(g.o);
+  const std::array<Seek::Near, 3> near{{{g.w.npc_handles[1], g.w.npcs[1], 1234, 30002, 2.0f, false},
+                                        {g.w.npc_handles[2], g.w.npcs[2], 1235, 30003, 30.0f, false},    // too far
+                                        {g.w.npc_handles[3], g.w.npcs[3], 1236, 30004, 3.0f, true}}};    // dead
+  seek.nearby(near);
+  g.look(seek, 25);
+  const File file(seek.drain());
+  REQUIRE(file.subjects.size() == 2);
+  CHECK(file.subjects[1].kind == 30002);
+  CHECK(file.subjects[1].entity == 1234);
+  const std::vector<std::uint32_t> way{Rig::kAt, Rig::kMark};
+  const File::Point* a = File::at(file.subjects[0], Seek::kWorld, Rig::kMarkAt, way);
+  const File::Point* b = File::at(file.subjects[1], Seek::kWorld, Rig::kMarkAt, way);
+  REQUIRE(a != nullptr);
+  REQUIRE(b != nullptr);
+  CHECK(a->at.front()[1] == 1700);
+  CHECK(b->at.front()[1] == 1000);
+  for (const File::Point& p : file.subjects[0].points) {
+    const auto path = File::way(file.subjects[0], p.node);
+    CHECK_FALSE((path.size() >= 2 && path[0] == Rig::kAt && path[1] == 0x40));
+  }
+  // They leave: the slot is free, and nothing more is told of them.
+  seek.nearby({});
+  g.look(seek, 2);
+  const std::vector<std::byte> more = seek.drain();
+  const std::array<std::byte, 3> empty{std::byte{9}, std::byte{1}, std::byte{0xFF}};
+  CHECK(std::search(more.begin(), more.end(), empty.begin(), empty.end()) != more.end());
+}
+
+TEST_CASE("the points of a body: a way that leads elsewhere is told, and a new world's bodies are walked anew") {
+  Game g;
+  const Rig rig(g.w, g.w.player, g.feet(g.w.player));
+  Seek seek(g.o);
+  g.look(seek, 10);
+  CHECK(seek.found().breaks == 0);
+  g.w.mem.put<std::uint64_t>(rig.rig + Rig::kMark, 0);
+  g.look(seek, 4);
+  CHECK(seek.found().breaks >= 1);
+  g.w.loading();
+  g.look(seek, 2);
+  g.w.world();
+  g.look(seek, 10);
+  const lodestar::PointsFound f = seek.found();
+  CHECK(f.subjects == 2);
+  CHECK(f.walked.size() == 16);
+  const File file(seek.drain());
+  CHECK(file.subjects[0].broken >= 1);
+  CHECK(file.subjects[1].whole == 1);
+}
+
+TEST_CASE("the points of a body: the save data and the sheet are not entered, and no text can be written") {
+  Game g;
+  const auto feet = g.feet(g.w.player);
+  const Rig rig(g.w, g.w.player, feet);
+  // Behind the body: the save data's object and the sheet, each with a point that would be kept.
+  const std::uint64_t save = g.w.instance("save_data"), sheet = g.w.mem.alloc(0x100), hall = g.w.mem.alloc(0x100);
+  g.o.sheet_word = 0x18;
+  g.w.mem.put<std::uint64_t>(save + 0x18, sheet);
+  g.w.mem.put<std::uint64_t>(rig.rig + 0x60, hall);
+  g.w.mem.put<std::uint64_t>(hall + 0x8, save);
+  g.w.mem.put<std::uint64_t>(hall + 0x10, sheet);
+  g.w.mem.put_utf16(hall + 0x40, u"Invented Name");
+  for (const std::uint64_t at : {sheet + 0x40, hall + 0x80}) {
+    g.w.mem.put<float>(at, feet[0]);
+    g.w.mem.put<float>(at + 4, feet[1] + 1.0f);
+    g.w.mem.put<float>(at + 8, feet[2]);
+  }
+  Seek seek(g.o);
+  g.look(seek, 12);
+  const std::vector<std::byte> bytes = seek.drain();
+  const File file(bytes);
+  bool in_hall = false;
+  for (const File::Point& p : file.subjects[0].points) {
+    const auto path = File::way(file.subjects[0], p.node);
+    if (path == std::vector<std::uint32_t>{Rig::kAt, 0x60}) in_hall = in_hall || p.offset == 0x80;
+    CHECK_FALSE(path == std::vector<std::uint32_t>{Rig::kAt, 0x60, 0x10});
+    CHECK_FALSE(path == std::vector<std::uint32_t>{Rig::kAt, 0x60, 0x8});
+  }
+  CHECK(in_hall);
+  const std::u16string_view name = u"Invented";
+  const auto* raw = reinterpret_cast<const std::byte*>(name.data());
+  CHECK(std::search(bytes.begin(), bytes.end(), raw, raw + 6) == bytes.end());
+}

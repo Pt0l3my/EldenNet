@@ -5,6 +5,8 @@
 // Windows drawing: nothing of it is in the game.
 #include "win.hpp"
 
+#include <shellapi.h>
+
 #include <algorithm>
 
 #include "en/proto/ffi_guard.hpp"
@@ -188,6 +190,36 @@ void TaskPanel::close() {
   text_font_ = nullptr;
 }
 
+void TaskPanel::raise() noexcept {
+  if (hwnd_ == nullptr) return;
+  SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+}
+
+TaskPanel::Stands TaskPanel::stands(DWORD game_pid) const noexcept {
+  Stands out;
+  if (hwnd_ == nullptr) return out;
+  out.there = IsWindowVisible(hwnd_) != FALSE;
+  out.on_top = (GetWindowLongPtrW(hwnd_, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+  QUERY_USER_NOTIFICATION_STATE state{};
+  out.full_screen = SUCCEEDED(SHQueryUserNotificationState(&state)) && state == QUNS_RUNNING_D3D_FULL_SCREEN;
+  RECT mine{};
+  if (GetWindowRect(hwnd_, &mine) == FALSE) return out;
+  const POINT middle{(mine.left + mine.right) / 2, (mine.top + mine.bottom) / 2};
+  int steps = 0;  // windows come and go while they are walked: never for ever
+  for (HWND w = GetWindow(hwnd_, GW_HWNDPREV); w != nullptr && steps < 512; w = GetWindow(w, GW_HWNDPREV), ++steps) {
+    RECT r{};
+    if (IsWindowVisible(w) == FALSE || GetWindowRect(w, &r) == FALSE || PtInRect(&r, middle) == FALSE) continue;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(w, &pid);
+    if (pid == game_pid) {
+      out.over = 'g';
+      break;
+    }
+    out.over = 'o';  // often another program's invisible layer: told, and looked past for the game's own
+  }
+  return out;
+}
+
 int TaskPanel::header_height() const noexcept { return MulDiv(kHeader, dpi_, 96); }
 
 bool TaskPanel::in_button(int x, int y) const noexcept {
@@ -243,8 +275,7 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
     SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, now.right - now.left, height + 2,
                  SWP_NOMOVE | SWP_NOACTIVATE);
   } else {
-    // Still on top: another window may have taken the place.
-    SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    raise();  // still on top: another window may have taken the place
   }
   InvalidateRect(hwnd_, nullptr, FALSE);
 }

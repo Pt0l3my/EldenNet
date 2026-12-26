@@ -88,6 +88,7 @@ struct VersionInfo {
   std::array<std::uint16_t, 4> file_version{};     // VS_FIXEDFILEINFO's FileVersion, most significant first
   std::array<std::uint16_t, 4> product_version{};  // its ProductVersion
   std::optional<std::string> product_name;         // UTF-8; empty when absent, or not valid UTF-16
+  std::optional<std::string> product_version_text;  // its string table's ProductVersion, read as the name is
   std::optional<Translation> translation;          // VarFileInfo's first
   std::uint16_t resource_language = 0;             // the language of the resource entry read
 };

@@ -122,6 +122,7 @@ journey = "He was met in the red castle in the east, an old warrior who called h
 
 [[stages]]
 id = "herald"
+summary = "An old swordsman of the Redmanes, loud and plain-spoken, who speaks for the festival of combat at their castle."   # B125: for whom a line is
 when = "passed('jerren.herald')" # LIKELY read in the scripts (en-0076; tracks.md §29): the festival is on
 where = "at Redmane Castle"
 mood = "loud, solemn"
@@ -134,6 +135,7 @@ seeks = ["See his general given a warrior's end"]
 
 [[stages]]
 id = "after_festival"
+summary = "An old swordsman who served the Redmanes' general to the last, loud and plain-spoken."   # B125: for whom a line is
 when = "world('general_fallen')"         # the general fallen: the world's own stage
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
 forbid = ["whom he hunts once his duty is done", "how his hunt ends"]

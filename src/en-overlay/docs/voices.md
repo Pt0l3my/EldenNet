@@ -27,6 +27,7 @@ words and its length, and the one in use.
 
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one. **Use** has the character speak with it from the next answer on.
+- **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
 - **Back to EldenNet's choice** undoes yours.
 - For a few people the page says that EldenNet isn't sure all of the recordings are theirs. Listen, and choose another
   if the voice is wrong.
@@ -69,6 +70,9 @@ counts from the next answer on.
 
 An answer's words wait up to two seconds for its voice, then show without it, and stay until the voice has said them. A
 server that needs longer for a sentence always comes after the words. The page says how long a sentence usually takes.
+
+A word or two alone are said together with the next sentence. A growl written out, such as "Grrr", is shown and not
+spoken, for a speech server would spell it.
 
 - The first sentence after your server starts takes longest, while it loads.
 - A server that also runs other work, such as a language model, answers more slowly.

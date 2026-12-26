@@ -47,7 +47,11 @@ target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_overlay en_proto PRIVATE en_third_party)
 
 if(EN_BUILD_TESTS)
+  en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/said_pairs.cpp INCLUDE en/core/core.hpp NAMESPACE en::shell::test
+    TYPE en::core::BuiltinFile FUNCTION said_pairs BASE ${PROJECT_SOURCE_DIR}
+    FILES ${PROJECT_SOURCE_DIR}/tests/voice/said.toml)
   add_executable(en_shell_tests
+    ${CMAKE_CURRENT_BINARY_DIR}/said_pairs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settle.cpp
@@ -71,10 +75,12 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
-  # en_overlay for its settings' description, whose bounds are held to the core's.
-  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_doctest)
+  # en_overlay for its settings' description, whose bounds are held to the core's; en_voice for a reply's whole way to
+  # the speech server.
+  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_voice en_third_party en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
 

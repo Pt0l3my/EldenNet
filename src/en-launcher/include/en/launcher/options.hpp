@@ -23,6 +23,11 @@ enum class InjectAt : std::uint8_t { Suspended, Window, Title };
 struct Options {
   Action action = Action::Start;
   // The player's options (ARCH §4.1).
+  // --window: the launcher's window (home.hpp), which a start without any option shows too, unless the player ticked
+  // "start this copy at once"; --no-window: that copy, without it.
+  bool window = false;
+  bool no_window = false;
+  std::optional<std::string> search_root;  // --search-root DIR: "Search this PC" looks through this folder alone
   std::optional<std::string> game;  // --game: the executable, or a folder holding it
   std::optional<std::string> dll;   // --dll
   bool no_backup = false;           // --no-backup

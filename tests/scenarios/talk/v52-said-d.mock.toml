@@ -1,0 +1,28 @@
+# The replies of v52-said-d.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A queen, or so they say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A thing of gold, once whole."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It kept the order of the land."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "One who was called back."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Along the road, and with care."
+first_token_ms = 600
+chunk_ms = 40

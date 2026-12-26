@@ -91,16 +91,11 @@ kinds  = ["folk", "warrior", "wild", "hunter", "traveller", "sorcery"]
 faction = "carian"
 when    = ["since('sworn')"]
 
-[[belongs.tie]]                     # whom he serves, hidden until its stage (tracks rule 6)
+# B133: what every child of the lake country can tell of its queen, her seat and the academy is his from the first,
+# and gives nothing away. What waits for its stage is his bond alone, and what the house tells only its own.
+[[belongs.tie]]                     # the queen's three children by name, once he is known as sworn (B120)
 to      = "lore.figures.carian.rennala"
 when    = ["since('sworn')"]
-inside  = true
-spoiler = 2
-
-[[belongs.tie]]                     # whom he serves, hidden until its stage (tracks rule 6)
-to      = "lore.places.liurnia.manor"
-when    = ["since('sworn')"]
-inside  = true
 spoiler = 2
 
 [[belongs.tie]]                     # his own howl, as a stranger hears it
@@ -114,16 +109,9 @@ when    = ["since('after_darriwil')"]
 inside  = true
 spoiler = 1
 
-[[belongs.tie]]                     # whom he serves, hidden until its stage (tracks rule 6)
+[[belongs.tie]]                     # hearsay until then, and known once he is known as sworn
 to      = "lore.powers.moon_and_stars.stars#moon"
 when    = ["since('sworn')"]
-inside  = true
-spoiler = 2
-
-[[belongs.tie]]                     # whom he serves, hidden until its stage (tracks rule 6)
-to      = "lore.peoples.sorcerers.academy_folk#shut"
-when    = ["since('sworn')"]
-inside  = true
 spoiler = 2
 
 # The lake's house, as its own blade knows it (tracks.md §8, level 1 lines behind a level 2 stage).
@@ -172,12 +160,6 @@ spoiler = 2
 [[belongs.tie]]                     # the festival, as one who waits for it (B28)
 to      = "lore.places.caelid.redmane_castle#festival"
 when    = ["during('awaiting_festival')"]
-spoiler = 2
-
-[[belongs.tie]]                     # the house's knights: a tie to the whole entry gives no narrower part (B27)
-to      = "lore.places.liurnia.manor#knights"
-when    = ["since('sworn')"]
-inside  = true
 spoiler = 2
 
 [[belongs.tie]]                     # the fighters beside him at the festival (B30)

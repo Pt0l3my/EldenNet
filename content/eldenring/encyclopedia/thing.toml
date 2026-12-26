@@ -12,6 +12,11 @@ entries = ["lore.things.wayside.sky_stones"]
 see = ["place.crumbling_farum_azula", "thing.storied_arms"]
 opens = "start"
 
+  # B129
+  [[record.note]]
+  id = "warm"
+  text = "A rarer kind of piece lies among them now and then. It is worked into stones that give off warmth and heal whoever stands close by."
+
 [[record]]
 id = "thing.smithing_and_the_mines"
 kind = "thing"

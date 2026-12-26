@@ -2,7 +2,7 @@
 # research note docs/authoring/lore/figures/the_hold.md and never from the game's text. What those who live in the
 # Roundtable Hold can say of one another: what anyone there sees, and that someone is gone or dead once they are, never
 # why. `about` keeps each line from the one it tells of, and `faction:roundtable`, a membership, from all who have only
-# been there or heard of it. The one who keeps to the shut room is not here (O208).
+# been there or heard of it. The one who keeps to the shut room is told with no word on what he did (O208).
 schema = 1
 
 [[entry]]
@@ -308,6 +308,60 @@ text    = "Ensha is Gideon Ofnir's man, in armour of bone and gold, and has neve
   spoiler = 2
   topics  = ["ensha gone", "where ensha went"]
   text    = "Ensha is gone from the Roundtable Hold."
+
+# B127: the one in the room that stood locked. O208 bounds every word: nothing of what he did, and nothing of where his
+# body lies, which is his to tell.
+[[entry]]
+id      = "lore.figures.the_hold.dung_eater"
+about   = "dung_eater"
+called  = "Dung Eater"
+audience = ["faction:roundtable"]
+when    = ["reached('altus')"]
+spoiler = 1
+topics  = ["dung eater", "red shade", "room that was locked", "room that stood locked", "locked room", "shut room", "far room", "back room", "man in the far room"]
+see     = ["lore.places.roundtable.hold"]
+src     = ["lore-note:figures.the_hold.dung_eater"]
+lexicon = ["Dung", "Eater", "Tarnished", "Roundtable", "Hold"]
+content = "base"
+drafted = "assisted"
+review  = "B127-the-one-in-the-locked-room"
+text    = "The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have feared him, and no one at the Hold says what for."
+
+  [[entry.part]]
+  id      = "room"
+
+    [[entry.part.version]]
+    when    = ["true"]
+    lexicon = ["Dung", "Eater", "Roundtable", "Hold"]
+    text    = "Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there still, hateful to whoever comes in."
+
+    [[entry.part.version]]
+    when    = ["passed('prisoner.freed')"]
+    spoiler = 2
+    lexicon = ["Dung", "Eater", "Roundtable", "Hold"]
+    text    = "The Dung Eater's red shade is gone from its room at the Roundtable Hold."
+
+    [[entry.part.version]]
+    when    = ["passed('prisoner.asks_curses')"]
+    spoiler = 3
+    lexicon = ["Dung", "Eater", "Roundtable", "Hold"]
+    text    = "The Dung Eater's red shade is back in its room at the Roundtable Hold."
+
+    [[entry.part.version]]
+    when    = ["passed('prisoner.dead')"]
+    spoiler = 3
+    lexicon = ["Dung", "Eater", "Roundtable", "Hold"]
+    text    = "The room at the Roundtable Hold where the Dung Eater's red shade sat is empty."
+
+  # What the Hold's spirit tuner hears, and no one else there.
+  [[entry.part]]
+  id      = "cries"
+  audience = ["tie:lore.figures.the_hold.dung_eater"]
+  when    = ["reached('altus') && passed('roderika.tuner') && !passed('prisoner.dead')"]
+  spoiler = 3
+  topics  = ["spirits here", "hear the spirits", "hear spirits", "what do the spirits", "spirits cry"]
+  lexicon = ["Dung", "Eater"]
+  text    = "Wherever the Dung Eater sits, spirits cry out in dread. A spirit tuner hears them from across the hall."
 
 # B103: a knight of the past. Where he went is told nowhere here.
 [[entry]]

@@ -105,12 +105,6 @@ kinds  = ["folk", "sorcery", "teacher"]
 to      = "lore.powers.moon_and_stars.stars#moon"
 when    = ["true"]
 
-[[belongs.tie]]                     # the one whose place she later takes: with her stage
-to     = "lore.figures.carian.rennala#queen"
-when   = ["since('took_academy')"]
-inside = true
-spoiler = 2
-
 [[belongs.tie]]                     # her own two masters: with her stage (B27)
 to      = "lore.powers.sorcery.first_masters"
 when    = ["since('first_master')"]

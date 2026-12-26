@@ -81,7 +81,7 @@ std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
   const double gain = gain_to(sound);
   for (std::int16_t& s : sound.samples)
     s = static_cast<std::int16_t>(std::clamp(std::lround(s * gain), -32768L, 32767L));
-  return make_sample(write_wav(sound), words);
+  return make_sample(write_wav(sound), words, true);
 }
 
 const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without) {
@@ -319,7 +319,7 @@ std::optional<std::string> SampleBook::take_kept() {
 }
 
 void SampleBook::read_sample(std::string_view id, std::string_view wav, std::string_view words) {
-  std::shared_ptr<const Sample> sample = make_sample(wav, words);
+  std::shared_ptr<const Sample> sample = make_sample(wav, words, true);
   if (!sample) return;
   if (Entry* e = find(id); e != nullptr && !e->sample && e->use) {
     take_file(*e, std::move(sample));

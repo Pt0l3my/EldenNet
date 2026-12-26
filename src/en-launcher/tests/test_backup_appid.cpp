@@ -222,3 +222,48 @@ TEST_CASE("launcher.toml: defaults, a round trip, and problems named without quo
   CHECK(read_config("[!]\n").problems.front() == "launcher.toml cannot be read safely: the defaults are used");
   CHECK(read_config("game = \n").problems.size() == 1);
 }
+
+TEST_CASE("launcher.toml: the copies the player knows of, each with what starts it, and the tick") {
+  LauncherConfig c;
+  c.at_once = true;
+  const auto clean = path_from_utf8("Library one/Game/fake_game.exe");
+  const auto other = path_from_utf8("Library \"two\"/Game/fake_game.exe");
+  c.keep(clean);
+  c.keep(other).starter =
+      Starter{path_from_utf8("Library two/start.cmd"), {"-c", "a \\ \"b\".toml"}, "a loader", "start.cmd"};
+  c.game = other;
+  REQUIRE(c.copies.size() == 2);
+  CHECK(&c.keep(clean) == &c.copies[0]);  // the same copy is kept once
+  CHECK(c.copies.size() == 2);
+  const ConfigRead back = read_config(config_text(c));
+  CHECK(back.problems.empty());
+  CHECK(back.config == c);
+  REQUIRE(back.config.copy(other) != nullptr);
+  CHECK(back.config.copy(other)->starter->args.size() == 2);
+  CHECK(back.config.copy(path_from_utf8("elsewhere/fake_game.exe")) == nullptr);
+
+  // A file of an earlier launcher: no copies, and the window shows.
+  const ConfigRead before = read_config("schema = 2\nnotices_seen = 1\n");
+  CHECK(before.problems.empty());
+  CHECK_FALSE(before.config.at_once);
+  CHECK(before.config.copies.empty());
+
+  // What can't be read is left out, named without quoting, and the rest stands.
+  const ConfigRead bad = read_config(
+      "schema = 3\nat_once = \"pigeon\"\n[[copies]]\nstarter = \"pigeon\"\n[[copies]]\nexe = \"one/fake_game.exe\"\n"
+      "starter = 3\n[[copies]]\nexe = \"one/fake_game.exe\"\n");
+  CHECK(bad.config.copies.size() == 1);
+  CHECK_FALSE(bad.config.copies.front().starter.has_value());
+  CHECK(bad.problems.size() == 2);
+  for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
+  CHECK(read_config("copies = 3\n").problems.size() == 1);
+}
+
+TEST_CASE("launcher.toml: a full list of copies lets the oldest go") {
+  LauncherConfig c;
+  for (std::size_t i = 0; i < kCopiesMost + 2; ++i) c.keep(path_from_utf8(std::to_string(i) + "/fake_game.exe"));
+  CHECK(c.copies.size() == kCopiesMost);
+  CHECK(c.copy(path_from_utf8("0/fake_game.exe")) == nullptr);
+  CHECK(c.copy(path_from_utf8(std::to_string(kCopiesMost + 1) + "/fake_game.exe")) != nullptr);
+  CHECK(read_config(config_text(c)).config == c);
+}

@@ -4,11 +4,13 @@
 #include <cstdint>
 
 #include <algorithm>
+#include <optional>
 #include <span>
 #include <vector>
 
 #include "en/gal/backend.hpp"
 #include "en/gal/roles.hpp"
+#include "en/proto/snapshot.hpp"
 
 namespace en::gal::slots {
 
@@ -53,6 +55,23 @@ enum : std::size_t {
 
 // An item this tick: its static not read yet, read, its object copied and checked, failed, or null.
 enum : std::uint8_t { kUnread = 0, kStaticRead = 1, kObjectOk = 2, kObjectFailed = 3, kNull = 4 };
+
+// The number of the characters' set that a handle names (layout.hpp's [chr_sets]).
+constexpr std::uint32_t set_of(std::uint64_t handle) {
+  return (static_cast<std::uint32_t>(handle) >> kHandleSlotBits) & ((1u << kHandleSetBits) - 1);
+}
+
+// Whether a body is called to a fight. By its type, where it was called to one great foe; the helpers of another kept an
+// ordinary type all along, and there the team told: the white phantoms' from the call to the fall, theirs or the foe's,
+// while the game had the body switched on. A helper beside his sign, not called yet, has that team and is switched off,
+// and one sent home has a type of his own (Lodestar's rounds 51 and 53; 21 tapes, true of nobody else).
+constexpr std::int64_t kTypeSentHome = 9, kTeamWhitePhantom = 2;
+constexpr bool called_by(std::int64_t type, std::optional<std::int64_t> team, std::optional<bool> on) {
+  if (type == proto::kChrTypeWhiteSummonNpc) return true;
+  return type != kTypeSentHome && team == kTeamWhitePhantom && on == true;
+}
+// Of one who was called until the bar went, when no team tells any more: not sent home, and not switched off.
+constexpr bool still_there(const proto::Chr& c) { return c.kind != kTypeSentHome && c.off != true; }
 
 }  // namespace en::gal::slots
 

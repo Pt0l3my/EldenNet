@@ -325,10 +325,11 @@ It tells only of people on your screen and of those you have met, so an empty ta
 
 ## When the menu does not open, or looks wrong
 
-- **"GraceUI's menu cannot open: its fonts are missing."** A part of GraceUI's folder is gone. Close the game and unpack
-  EldenNet's download into the game's folder again.
+- **"GraceUI's menu cannot open: its fonts are missing."** A part of GraceUI's folder is gone. Close the game, run
+  `EldenNet.exe` from the folder you keep EldenNet in and press **Launch**: it puts back what is missing.
 - On an HDR screen the menu, the box and the subtitles may look faded or washed out, or glare. Open GraceUI's own page
   **Menu**, and under Screen set **HDR** to Off if they look faded, and to On if they glare. Automatic follows the game.
+  **HDR paper white** beside it is how bright white is drawn: lower it if the menu is too bright in a dark room.
 - Too large or too small? **Menu size** is on the same page.
 
 ## Your settings file
@@ -425,14 +426,31 @@ EldenNet will stay inactive." The download holds none of your settings and memor
 
 ### E15: not in the game's folder
 
-EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installing](doc:installing#Installing).
+You ran `EldenNet.exe` with options, and it is not beside `eldenring.exe`. Run it without any: its window lets you
+choose the copy, and puts EldenNet there. Or name the game with `--game`. See [Installing](doc:installing#Installing).
+
+### E16: this copy of the game starts only as administrator
+
+"Windows starts this copy of the game only as administrator, so EldenNet has to be started that way too. Windows will
+ask you to allow it."
+
+You should seldom see this. Neither the game nor EldenNet needs those rights. Where "Run this program as an
+administrator" is ticked for `eldenring.exe`, EldenNet starts the game without them. If Windows refuses that, EldenNet
+offers to take the tick off: **Turn it off and start**. Where something else asks for those rights, **Start as
+administrator** starts EldenNet once more with them.
+
+### E17: your mod loader did not bring the game you chose
+
+EldenNet started the file you chose for this copy, and joined no game. The message says why: another copy came up, no
+game came up within three quarters of a minute, the game came with its anti-cheat, or it runs as administrator. Start
+the file once without EldenNet to see whether it works. A game that did come up plays on, without EldenNet.
 
 ## Command-line tools
 
 ### EldenNet.exe
 
-The launcher. Run it from a command prompt in the game's folder, or add an option to a shortcut's target. `--help`
-lists every option.
+The launcher. Without an option, it shows its window. Run it with one from a command prompt in the game's folder, or
+add it to a shortcut's target. `--help` lists every option.
 
 ```
 EldenNet [options] [-- game arguments]
@@ -449,7 +467,7 @@ EldenNet [options] [-- game arguments]
 `--backup-only`, `--cleanup`, `--print-diagnostics` and `--watch` each go alone. Anything after `--` is passed to the
 game. `--help` also lists the options for development and tests apart: they change nothing unless given. The launcher
 ends with 0 when the game started and ended, 2 for a mistake in the options, 3 when there was nothing it could do, and
-11 to 25 for the errors E01 to E15.
+11 to 27 for the errors E01 to E17.
 
 ### eldennet-engine
 

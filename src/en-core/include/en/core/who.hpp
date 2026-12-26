@@ -101,6 +101,7 @@ struct IdKey {
   std::uint32_t entity = 0;
   std::uint32_t model = 0;
   std::uint8_t kind = 0;  // chr_type
+  bool called = false;    // to a great foe's fight, whatever its type
   bool bar_holder = false;
   std::int32_t bar = 0;
   bool hostile_for_fallback = false;  // the hostile bit, kept for humanoid models only

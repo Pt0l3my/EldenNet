@@ -547,9 +547,10 @@ id = "person.dung_eater"
 kind = "person"
 title = "Dung Eater"
 themes = ["danger", "outcasts"]
+entries = ["lore.figures.the_hold.dung_eater"]
 regions = ["roundtable"]
 see = ["place.roundtable_hold", "people.omens"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "dung_eater"

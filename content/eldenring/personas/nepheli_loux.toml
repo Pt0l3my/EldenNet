@@ -117,6 +117,7 @@ journey = "She was met in the storm castle, a warrior come to bring down its lor
 
 [[stages]]
 id = "hold_after_castle"
+summary = "A steady warrior of few words with a pair of axes, a Tarnished of the Roundtable Hold."   # B125: for whom a line is
 when = "passed('nepheli.at_hold')"  # after the castle lord's fall, or by the preceptor's draught (y1.118)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
 forbid = ["how things stand at last between her and her foster-father", "what seat she comes to hold"]

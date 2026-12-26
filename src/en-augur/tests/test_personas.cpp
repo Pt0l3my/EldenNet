@@ -224,12 +224,13 @@ TEST_CASE("personas: whose hand a death was at is the death's own mark, not the 
 }
 
 TEST_CASE("personas: a phantom of one called to a fight falls: no death of theirs, and no place they were last seen") {
-  const auto run = [](std::uint8_t kind) {
+  const auto run = [](std::uint8_t kind, bool called = false) {
     Rig rig;
     rig.ctx.persona(kKale, 0);
     rig.ctx.persona(kKeeper, 1);
     auto kale = chr(kKale, {3, 0, 0}, 1);
     kale.kind = kind;
+    kale.called = called;
     const auto keeper = chr(kKeeper, {3, 5, 0}, 1);
     Mono t = 0;
     for (; t <= 4000; t += 250) rig.step(with(t, {kale, keeper}));
@@ -242,6 +243,8 @@ TEST_CASE("personas: a phantom of one called to a fight falls: no death of their
   };
   CHECK(run(0) == std::pair<std::size_t, std::size_t>{1, 1});
   CHECK(run(proto::kChrTypeWhiteSummonNpc) == std::pair<std::size_t, std::size_t>{0, 0});
+  CHECK(run(5) == std::pair<std::size_t, std::size_t>{1, 1});
+  CHECK(run(5, true) == std::pair<std::size_t, std::size_t>{0, 0});  // by the reader's word, whatever the type
 }
 
 TEST_CASE("personas: one called to a fight fights the bar's holder, on the Tarnished's side") {
