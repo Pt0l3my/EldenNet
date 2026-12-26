@@ -1617,6 +1617,7 @@ def as_downloaded(config="", copies=COPIES, menu=False, installed=()):
         for n, folder in enumerate(paths["games"], 1):
             config_n = json.dumps(windows_path(os.path.join(folder, "eldenring.exe"), os.name == "nt"))
             paths["config"] = paths.get("config", config).replace("{copy%d}" % n, config_n)
+        paths["config"] = paths["config"].replace("{today}", time.strftime("%Y-%m-%d"))
         loader = os.path.join(paths["games"][0], "launchmod_eldenring.bat")
         if "{waits}" in paths["config"]:
             # A mod loader's start file beside the first copy, which only waits.
@@ -1625,7 +1626,9 @@ def as_downloaded(config="", copies=COPIES, menu=False, installed=()):
                 f.write("@echo off\n.\\waits.exe --idle 15000\n")
             paths["config"] = paths["config"].replace("{waits}", json.dumps(windows_path(loader, os.name == "nt")))
         with open(os.path.join(paths["appdata"], "EldenNet", "config", "launcher.toml"), "w") as f:
-            f.write("schema = 3\nnotices_seen = 1\n" + paths["config"])
+            # The launcher's own look for a new version is off unless a case is about it: no test asks the internet.
+            f.write("schema = 3\nnotices_seen = 1\n" + ("" if "look_for_updates" in paths["config"] else
+                                                       "look_for_updates = false\n") + paths["config"])
         paths.update(installed=os.path.join(top, "EldenNet.exe"), top=top, before=files_under(paths["case"]))
     return prepare
 
@@ -1724,14 +1727,18 @@ def of_version(data, change):
 
 
 class FakeReleases:
-    """GitHub's list of releases stood in for on this PC, with what it was asked."""
-    def __init__(self, releases):
+    """GitHub's list of releases stood in for on this PC, with what it was asked. `slow`: it takes the question and
+    answers nothing for longer than the launcher waits."""
+    def __init__(self, releases, slow=False):
         body, self.asked = json.dumps(releases).encode(), []
         asked = self.asked
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
                 asked.append((self.path, dict(self.headers)))
+                if slow:
+                    time.sleep(30)
+                    return
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
@@ -1753,11 +1760,11 @@ class FakeReleases:
 RELEASE_RUNS = {}  # by the case's folder
 
 
-def as_downloaded_with(change, listed=True, menu=False, answers=True):
+def as_downloaded_with(change, listed=True, menu=False, answers=True, slow=False, config=""):
     """as_downloaded, with the zip of a download that says another version: {zip}. GitHub's list, on {text_releases_port},
     names that version, and the zip's sum where it is `listed`; nobody `answers` there where that is False."""
     def prepare(paths):
-        as_downloaded(menu=menu)(paths)
+        as_downloaded(config, menu=menu)(paths)
         other = os.path.join(paths["case"], "Other")
         shutil.copytree(paths["top"], other)
         to = change
@@ -1785,7 +1792,7 @@ def as_downloaded_with(change, listed=True, menu=False, answers=True):
         RELEASE_RUNS[paths["case"]] = FakeReleases([
             {"tag_name": "v0.0.1", "published_at": "2026-01-02T03:04:05Z", "prerelease": True, "assets": []},
             {"tag_name": "v" + paths["other_version"], "published_at": "2026-12-26T03:04:05Z", "prerelease": True,
-             "assets": [{"name": "EldenNet.zip", "digest": digest}]}])
+             "assets": [{"name": "EldenNet.zip", "digest": digest}]}], slow)
         paths["text_releases_port"] = str(RELEASE_RUNS[paths["case"]].port)
         if not answers:
             RELEASE_RUNS[paths["case"]].close()
@@ -1870,6 +1877,48 @@ case("launcher-window-updates-offline", PRESSER + ["500," + "tab," * 12 + "enter
                                      ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
                   check_asked(0, answers=False), check_download_is("own")),
      what="the Updates page with GitHub out of reach: the button comes back, the page says so, and the window goes on",
+     **updating())
+DAILY = "look_for_updates = true\n"
+
+
+def check_looked(kept=None, daily=True, newest=True):
+    """What launcher.toml holds after a look: its day, the version it found, and the tick; `kept`: this day still."""
+    def check(r):
+        failures = []
+        with open(os.path.join(r.paths["appdata"], "EldenNet", "config", "launcher.toml"), encoding="utf-8") as f:
+            held = tomllib.loads(f.read())
+        day = held.get("looked_on", "")
+        need(re.fullmatch(r"\d{4}-\d\d-\d\d", day) is not None if kept is None else day == kept, "the day: %r" % day,
+             failures)
+        need(held.get("newest_seen") == (r.paths["other_version"] if newest else None),
+             "the newest seen: %r" % held.get("newest_seen"), failures)
+        need(held.get("look_for_updates") is daily, "the tick: %r" % held.get("look_for_updates"), failures)
+        return failures
+    return check
+
+
+# The page is opened, the tick taken away (the fourth stop behind the button), and the window closed and opened again.
+case("launcher-window-looks-daily", PRESSER + ["4000," + "tab," * 12 + "enter,500,tab,tab,tab,tab,tab,enter,500,escape,500,"
+                                               "escape"] +
+     HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version, config=DAILY),
+     check=all_of(window_case(lines=(("LAUNCHER", "releases", {"by": "day", "status": 200, "listed": 2}),
+                                     ("LAUNCHER", "updates", {"daily": 0, "kept": 1}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(1), check_looked(daily=False), check_download_is("own")),
+     what="the launcher looks for a new version by itself as its window opens, once, and is told nothing but EldenNet's "
+          "name; the tick on the Updates page takes that away", **updating())
+case("launcher-window-looked-today", PRESSER + ["4000,escape"] + HOMEARGS + UPDATEARGS,
+     prepare=as_downloaded_with(newer_version, config=DAILY + 'looked_on = "{today}"\n'),
+     check=all_of(window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),),
+                              none=(("LAUNCHER", "releases"),)), check_asked(0)),
+     what="a second window on the same day asks nobody", **updating())
+case("launcher-window-looks-beside", PRESSER + ["500,tab,tab,enter,5000,up,enter"] + HOMEARGS + UPDATEARGS +
+     game(frames=600), prepare=as_downloaded_with(newer_version, slow=True, config=DAILY),
+     check=all_of(window_case(put=(1,), lines=(("LAUNCHER", "eldennet", {"step": "installed"}),
+                                               ("LAUNCHER", "launch", {"by": "window", "has": "same"}),
+                                               ("LAUNCHER", "started", {"ok": 1, "inject": 1}),
+                                               ("LAUNCHER", "end", {"kind": "clean"}))), check_asked(1)),
+     what="GitHub takes the launcher's question and doesn't answer: a copy is installed and the game started meanwhile",
      **updating())
 case("launcher-window-update", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
      ["--file", "{zip}"], prepare=as_downloaded_with(newer_version, menu=True),

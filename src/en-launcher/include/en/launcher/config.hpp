@@ -33,6 +33,10 @@ struct LauncherConfig {
   RemoveAfter remove_after = RemoveAfter::Window;
   std::uint32_t notices_seen = 0;  // the first-screen notices' version last ticked "Don't show again"
   bool at_once = false;            // the window's tick: next time, start that copy without it
+  // The launcher's own look at GitHub for a new version (O274): once a day at most, as its window opens.
+  bool look_daily = true;
+  std::string looked_on;    // the day of the last look, "2026-12-26", its own or the player's
+  std::string newest_seen;  // the newest version that look found, so that the window still says it later that day
   std::vector<CopySetting> copies;
 
   // The setting of this copy, or null; and the same made where there is none (the oldest goes when the list is full).

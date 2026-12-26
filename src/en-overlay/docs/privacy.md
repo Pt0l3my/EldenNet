@@ -2,7 +2,7 @@
 
 EldenNet keeps what it needs on this PC, writes nothing personal into its logs and reports, and sends nothing anywhere
 but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server, and
-one to GitHub when you look for a new version.
+one to GitHub that looks for a new version, once a day at most unless you ask it to. You can turn that one off.
 
 ## What EldenNet keeps on this PC
 
@@ -25,8 +25,8 @@ of your journey.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
-which of its notices you have read, how it tells the game its Steam number, and whether it left a `steam_appid.txt`
-beside the game.
+which of its notices you have read, how it tells the game its Steam number, whether it left a `steam_appid.txt`
+beside the game, whether it looks for a new version by itself, the day it last looked and the version it found.
 
 GraceUI keeps its own settings, such as the menu's size and your key bindings, in a `user` folder inside its folder in
 the game's folder. Where the game does not start without it, the launcher leaves a small file, `steam_appid.txt`, beside
@@ -34,11 +34,16 @@ the game until its window shows.
 
 ## Looking for a new version
 
-EldenNet never does this by itself. When you press **Look for a new version** on the launcher's Updates page, it asks
-GitHub once, encrypted, for the list of EldenNet's published versions. The request names EldenNet and nothing else: not
-your version, nothing of this PC, and no account. Like any service on the internet, GitHub sees the network address your
-connection comes from. **Open its page** opens GitHub in your own browser, as if you had typed the address. The zip file
-you then give the launcher is read on this PC alone.
+Once a day at most, as its window opens, the launcher asks GitHub, encrypted, for the list of EldenNet's published
+versions. It asks also when you press **Look for a new version** on its Updates page. The request names EldenNet and
+nothing else: not your version, nothing of this PC, and no account. Like any service on the internet, GitHub sees the
+network address your connection comes from. Nothing is downloaded: what the launcher finds, it tells you.
+
+To turn it off, open **Updates** in the launcher's window and take away the tick at **Look for a new version by itself,
+once a day**. GitHub is then asked only when you press the button.
+
+**Open its page** opens GitHub in your own browser, as if you had typed the address. The zip file you then give the
+launcher is read on this PC alone.
 
 ## The logs
 

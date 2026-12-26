@@ -132,9 +132,9 @@ struct Paths {
 // Whether the program lies in the game's folder, where a player's start belongs (O269; place.hpp). False: E15 was told,
 // nothing goes on and no file is left. A start whose --game or --steam points it elsewhere isn't asked.
 [[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
-void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
+bool write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
-void save_config(const Paths& p, const LauncherConfig& c);
+bool save_config(const Paths& p, const LauncherConfig& c);  // false: it isn't kept
 
 struct GameAsk {
   std::optional<std::string> game;   // --game: the executable, or a folder holding it

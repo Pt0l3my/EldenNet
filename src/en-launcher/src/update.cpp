@@ -159,6 +159,35 @@ Found text(const std::optional<std::vector<Release>>& list, std::string_view run
   return f;
 }
 
+bool is_day(std::string_view t) noexcept {
+  if (t.size() != 10 || t[4] != '-' || t[7] != '-') return false;
+  for (const std::size_t i : {0, 1, 2, 3, 5, 6, 8, 9}) {
+    if (t[i] < '0' || t[i] > '9') return false;
+  }
+  return true;
+}
+
+std::string day_of(std::string_view stamp) {
+  if (stamp.size() < 8) return {};
+  std::string d;
+  d.append(stamp.substr(0, 4)).append("-").append(stamp.substr(4, 2)).append("-").append(stamp.substr(6, 2));
+  return is_day(d) ? d : std::string{};
+}
+
+bool look_is_due(bool daily, std::string_view looked_on, std::string_view today) noexcept {
+  return daily && is_day(today) && looked_on != today;
+}
+
+Found seen(std::string_view version, std::string_view running, const std::string& day) {
+  if (compare_versions(version, running).value_or(0) <= 0) return {};
+  return {"New: " + std::string(version), is_day(day) ? "EldenNet found it on " + long_day(day) + "." : std::string{},
+          kPage};
+}
+
+std::string is_out(std::string_view version) {
+  return "EldenNet " + std::string(version) + " is out. Updates, at the top, shows it.";
+}
+
 const char* to_string(Verdict v) noexcept {
   switch (v) {
     case Verdict::Newer:

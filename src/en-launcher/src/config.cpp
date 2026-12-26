@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "en/launcher/steam.hpp"
+#include "en/launcher/update.hpp"
 #include "en/proto/toml_check.hpp"
 
 namespace en::launcher {
@@ -117,6 +118,24 @@ ConfigRead read_config(std::string_view text) {
       } else {
         r.problems.emplace_back("launcher.toml: at_once is true or false");
       }
+    } else if (k == "look_for_updates") {
+      if (const auto b = value.value<bool>()) {
+        r.config.look_daily = *b;
+      } else {
+        r.problems.emplace_back("launcher.toml: look_for_updates is true or false");
+      }
+    } else if (k == "looked_on") {
+      if (const auto s = value.value<std::string>(); s && update::is_day(*s)) {
+        r.config.looked_on = *s;
+      } else {
+        r.problems.emplace_back("launcher.toml: looked_on is a day, as 2026-12-26");
+      }
+    } else if (k == "newest_seen") {
+      if (const auto s = value.value<std::string>(); s && compare_versions(*s, "0.0.0")) {
+        r.config.newest_seen = *s;
+      } else {
+        r.problems.emplace_back("launcher.toml: newest_seen is a version of EldenNet");
+      }
     } else if (k == "copies") {
       const toml::array* all = value.as_array();
       bool good = all != nullptr;
@@ -154,6 +173,10 @@ std::string config_text(const LauncherConfig& c) {
          std::to_string(c.notices_seen) + "\n";
   out += std::string("# Start that copy at once, without the window (hold Shift to see it).\nat_once = ") +
          (c.at_once ? "true" : "false") + "\n";
+  out += std::string("# Look on GitHub for a new version, once a day at most, as the window opens.\nlook_for_updates = ") +
+         (c.look_daily ? "true" : "false") + "\n";
+  if (!c.looked_on.empty()) out += "looked_on = " + toml_quoted(c.looked_on) + "\n";
+  if (!c.newest_seen.empty()) out += "newest_seen = " + toml_quoted(c.newest_seen) + "\n";
   if (!c.copies.empty()) out += "# The copies of the game you know of, and what starts each besides EldenNet.\n";
   for (const CopySetting& copy : c.copies) {
     out += "[[copies]]\nexe = " + toml_quoted(path_to_utf8(copy.exe)) + "\n";

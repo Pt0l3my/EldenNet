@@ -232,12 +232,19 @@ TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or ad
   CHECK(s.click(Kind::LookNow) == Control{Kind::LookNow, 0});
   CHECK(s.click(Kind::AddFile) == Control{Kind::AddFile, 0});
 
-  // While GitHub is asked only the links and the window's own buttons are left.
+  // The tick: the launcher looks by itself, once a day, until the player takes it away.
+  CHECK(s.says("Look for a new version by itself, once a day"));
+  CHECK(h.look.updates.daily);
+  CHECK(s.click(Kind::Daily) == Control{Kind::Daily, 0});
+  CHECK_FALSE(h.look.updates.daily);
+  s.click(Kind::Daily);
+  CHECK(h.look.updates.daily);
+
+  // While GitHub is asked only its button waits: a file can be given, and the way back is open.
   h.look.updates.looking = true;
   s.now();
   CHECK_FALSE(s.has(Kind::LookNow));
-  CHECK_FALSE(s.has(Kind::Copies));
-  CHECK_FALSE(s.key(Key::Escape).has_value());
+  for (const Kind k : {Kind::Copies, Kind::AddFile, Kind::Daily}) CHECK(s.has(k));
   h.look.updates.looking = false;
   h.look.updates.there = "EldenNet 0.1.0-prealpha.14";
   h.look.updates.there_detail = "Published on 27 December 2026. A test version.";
@@ -291,6 +298,26 @@ TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or ad
   h.look.searching = true;
   CHECK_FALSE(s.now().click(Kind::Updates).has_value());
   CHECK_FALSE(h.look.updates.open);
+}
+
+TEST_CASE("a newer version is out: a mark at the page's name and a sentence over the copies") {
+  Home h = two();
+  Seen s{h};
+  const auto marks = [&] {
+    return std::count_if(s.v.paints.begin(), s.v.paints.end(),
+                         [](const Paint& p) { return p.shape == Shape::Disc && p.box.y < 130 && p.box.x > 400; });
+  };
+  const auto before = marks();
+  h.look.updates.fresh = true;
+  h.look.note = update::is_out("0.1.0-prealpha.15");
+  h.look.note_tone = Tone::Good;
+  s.now();
+  picture(h, "newer-out");
+  CHECK(marks() == before + 1);
+  CHECK(s.says("EldenNet 0.1.0-prealpha.15 is out. Updates, at the top, shows it."));
+  CHECK(s.has(Kind::Launch));  // nothing waits for it
+  s.click(Kind::Updates);
+  CHECK(marks() == before + 1);  // and it stays while the page is open
 }
 
 TEST_CASE("the window with nothing found, while it searches, without Steam and with a copy that can't be started") {

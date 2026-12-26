@@ -143,8 +143,9 @@ Started so, System › Status › Compatibility reads "Started by another loader
 ## Updating EldenNet
 
 1. Close the game, run `EldenNet.exe` and open **Updates**, among the words at the top of its window.
-2. Press **Look for a new version**. EldenNet asks GitHub, and says what is there. **Open its page** opens that
-   version's page in your browser, where you download its zip file.
+2. The page says which version is on GitHub: the launcher looks once a day, as its window opens, and marks **Updates**
+   with a dot when there is a new one. To look at once, press **Look for a new version**. **Open its page** opens
+   GitHub in your browser, where you download the version's zip file.
 3. Drop the zip file on the window, or press **Add file…** and choose it. EldenNet unpacks it beside `EldenNet.exe`,
    checks every file, and says whether it is newer than yours and whether it is the file published on GitHub.
 4. Press **Update**. EldenNet closes, puts the new version in its place and opens again.
