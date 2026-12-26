@@ -502,7 +502,7 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
       {"rogier", {"hold", "mark_sought", "named", "counsel", "sleeping", "asleep"}},
       {"sellen", {"true_body", "stone_given", "ruined", "dead"}},
       {"millicent", {"in_the_church", "after_sisters"}}, {"boggart", {"dying"}}, {"yura", {"dying"}},
-      {"dung_eater", {"in_the_hold", "key_given", "dead"}},
+      {"dung_eater", {"in_the_hold", "key_given", "freed", "dead"}},
       {"melina", {"at_grace", "accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge",
                   "forsaken", "burnt"}},
       {"bernahl", {"dead"}}, {"edgar", {"dead"}}, {"jerren", {}}, {"shabriri", {}}};
