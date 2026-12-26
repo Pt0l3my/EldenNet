@@ -85,8 +85,8 @@ text    = "The Tarnished say that grace shows them their road: from each place o
 
     [[entry.part.version]]
     when    = ["true"]
-    lexicon = ["Stormgate", "Stormveil", "Castle"]
-    text    = "The rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune."
+    lexicon = ["Limgrave", "Stormgate", "Stormveil", "Castle"]   # B123: "north" alone is true only of the south
+    text    = "From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune."
 
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
@@ -111,4 +111,4 @@ text    = "The Tarnished say that grace shows them their road: from each place o
   audience = ["kind:guided", "kind:learned"]
   topics  = ["become elden lord", "be elden lord", "becoming elden lord", "how do i become lord"]
   lexicon = ["Elden", "Lord", "Erdtree"]
-  text    = "Whoever would be Elden Lord must win Great Runes from the demigods who hold them, and bring them to the Erdtree."
+  text    = "Whoever would be Elden Lord must win two Great Runes at the least from the demigods who hold them, and bring them to the Erdtree."
