@@ -256,8 +256,15 @@ TEST_CASE("samples: a speaker without a body on any map is found by their talk's
   CHECK(b.entry("guide")->keys == std::vector<std::uint32_t>{70});
   CHECK(b.entry("guide")->recordings == 9);
   CHECK_FALSE(b.entry("guide")->unsure);
-  CHECK(b.entry("twin")->keys.empty());  // the code is hers, and the body that speaks is another's
+  CHECK(b.entry("twin")->keys == std::vector<std::uint32_t>{71});  // the code is hers, the body beside it a stranger's
+  CHECK(b.entry("twin")->unsure);
   CHECK(b.entry("mute")->keys.empty());
+  SampleBook with;  // somebody with a voice by their body gets no stranger's too
+  with.people({{"guide", "The Guide", {5100}, 77}});
+  REQUIRE(with.next(true, false, {}));
+  with.told_who(std::vector<GameSpeaker>{{70, {5100}, 9, 4, {}}, {71, {5300}, 3, 1, {771}}, {73, {}, 2, 1, {772}}});
+  CHECK(with.entry("guide")->keys == std::vector<std::uint32_t>{70, 73});
+  CHECK_FALSE(with.entry("guide")->unsure);
   SampleBook next;  // kept and read back with the rest
   next.read_kept(b.take_kept().value(), "");
   next.people({{"guide", "The Guide", {5100}, 77}});
@@ -417,7 +424,7 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   }
 }
 
-TEST_CASE("samples: a choice whose sound hadn't come when the game ended is asked for again, not taken for the old file") {
+TEST_CASE("samples: a choice whose sound hadn't come when the game ended is asked for again, not taken for the old") {
   SampleBook b = known();
   const std::vector<GameLine> lines = {line(200, 7'000), line(201, 5'000)};
   REQUIRE(b.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Lines, 20, {}, true});

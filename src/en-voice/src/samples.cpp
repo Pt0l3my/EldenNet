@@ -148,16 +148,30 @@ void SampleBook::rebuild() {
   std::vector<Entry> before = std::move(entries_);
   entries_.clear();
   std::vector<int> taken(speakers_.size(), 0);  // by how many of ours
-  const auto speaks = [&](const SamplePerson& p, const GameSpeaker& s) {
-    if (s.rows.empty()) {
-      return p.talk_code != 0 &&
-             std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
-    }
+  const auto by_row = [](const SamplePerson& p, const GameSpeaker& s) {
     return std::any_of(p.rows.begin(), p.rows.end(),
                        [&](std::uint32_t r) { return std::find(s.rows.begin(), s.rows.end(), r) != s.rows.end(); });
   };
+  // Whoever has no body on any map is known by the number their talks begin with. A row says it better, so this counts
+  // for a speaker that no row of ours names; and where strangers' bodies stand beside that voice, only for somebody who
+  // would have none otherwise, and not for sure.
+  const auto by_code = [](const SamplePerson& p, const GameSpeaker& s) {
+    return p.talk_code != 0 &&
+           std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
+  };
+  std::vector<bool> rowed(speakers_.size(), false);
+  for (std::size_t i = 0; i < speakers_.size(); ++i) {
+    rowed[i] = std::any_of(people_.begin(), people_.end(), [&](const auto& p) { return by_row(p, speakers_[i]); });
+  }
+  const auto voiced = [&](const SamplePerson& p) {
+    return std::any_of(speakers_.begin(), speakers_.end(), [&](const auto& s) { return by_row(p, s); });
+  };
+  const auto speaks = [&](const SamplePerson& p, std::size_t i) {
+    if (rowed[i]) return by_row(p, speakers_[i]);
+    return by_code(p, speakers_[i]) && (speakers_[i].rows.empty() || !voiced(p));
+  };
   for (const SamplePerson& p : people_) {
-    for (std::size_t i = 0; i < speakers_.size(); ++i) taken[i] += speaks(p, speakers_[i]) ? 1 : 0;
+    for (std::size_t i = 0; i < speakers_.size(); ++i) taken[i] += speaks(p, i) ? 1 : 0;
   }
   const auto add = [&](Entry& e, const GameSpeaker& s) {
     e.keys.push_back(s.key);
@@ -187,8 +201,9 @@ void SampleBook::rebuild() {
     e.name = p.name;
     e.ours = true;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
-      if (!speaks(p, speakers_[i])) continue;
-      e.unsure = e.shared = e.shared || taken[i] > 1;
+      if (!speaks(p, i)) continue;
+      e.shared = e.shared || taken[i] > 1;
+      e.unsure = e.unsure || e.shared || (!rowed[i] && !speakers_[i].rows.empty());
       add(e, speakers_[i]);
     }
     finish(e);

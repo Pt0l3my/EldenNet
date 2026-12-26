@@ -3899,7 +3899,7 @@ def check_graceui_pause(r):
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
          ["home", "system.performance", "system.traces", "ai.payloads", "characters.journey",
           "characters.named", "history.events", "history.conversations", "history.memories",
-          "history.world", "encyclopedia", "tools.monitor", "tools.workshop"],
+          "history.world", "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
     stands = lambda name: (d.get(name) or {}).get("sentence", "")
