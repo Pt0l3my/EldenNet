@@ -128,6 +128,7 @@ constexpr std::string_view kNoModel =
 
 TEST_CASE("messages: every question there and back") {
   asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":11})");
+  asked(NoGame{}, R"({"t":"no_game","v":11})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -239,6 +240,14 @@ TEST_CASE("messages: a file's pieces and what came of it are held to their rules
   CHECK(answering(with(good, R"("why":"ok")", R"("why":"malformed")")) == "range");  // no sound came of it, and yet nine
   CHECK(answering(with(good, R"("whole":true)", R"("whole":false)")) == "range");
   CHECK(answering(with(good, R"("channels":2)", R"("channels":256)")) == "range");
+  // What no file that is read can have, and a file that was cut before its ten minutes were full.
+  CHECK(answering(with(good, R"("channels":2)", R"("channels":9)")) == "range");
+  CHECK(answering(with(good, R"("channels":2)", R"("channels":0)")) == "range");
+  CHECK(answering(with(good, R"("rate":44100)", R"("rate":7999)")) == "range");
+  CHECK(answering(with(good, R"("rate":44100)", R"("rate":192001)")) == "range");
+  const std::string cut = with(good, R"("longer":false)", R"("longer":true)");
+  CHECK(answering(cut) == "range");
+  CHECK(answering(with(cut, R"("total":9)", R"("total":14400000)")) == "read");
   CHECK(answering(with(good, "mp3", "ogg")) == "word");
 }
 
@@ -463,6 +472,8 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":-1}")) == "range");
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
+  CHECK(asking(R"({"t":"no_game","v":10})") == "range");
+  CHECK(asking(R"({"t":"no_game","v":11})", "/a") == "body_length");
   const std::string ready(kReady);
   CHECK(answering(with(ready, R"("v":11)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
@@ -659,6 +670,7 @@ TEST_CASE("messages: bodies") {
 
 TEST_CASE("messages: an id is told of either") {
   CHECK(id_of(Question(Open{"/a"})) == 0);
+  CHECK(id_of(Question(NoGame{})) == 0);
   CHECK(id_of(Question(Text{12, Binder::Items, 1, 1})) == 12);
   CHECK(id_of(Question(Image{14, Pictures::Icons, 1, 0, 0, 0, 0})) == 14);
   CHECK(id_of(Answer(PackFound{15, {}, {}, {}, {}, {}, 0})) == 15);

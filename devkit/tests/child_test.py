@@ -649,10 +649,10 @@ def main():
     wav = wave(b"WAVE", 1, 1, 24_000, 2, struct.pack("<h", level) * 600_000)
     pieces = [(k, k + (128 << 10)) for k in range(0, len(wav), 128 << 10)]
 
-    def steady(fields, body, id_, many):
+    def steady(fields, body, id_, many, total=600_000):
         got = struct.unpack("<%dh" % (len(body) // 2), body)
         middle = got[100:-100]
-        return (fields == {"t": "sound", "id": id_, "rate": 24_000, "total": 600_000} and len(got) == many and
+        return (fields == {"t": "sound", "id": id_, "rate": 24_000, "total": total} and len(got) == many and
                 min(middle) >= level - 1 and max(middle) <= level + 1)
 
     no_sound = {"t": "sound", "id": 80, "rate": 0, "total": 0}
@@ -667,6 +667,19 @@ def main():
          piece(6, b"fLaC"), [ready, came(1, whole_=False), {"t": "fault", "id": 2, "why": "malformed"},
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
+    # The same with no game, and nothing of a game to be had.
+    alone = message({"t": "no_game", "v": 11})
+
+    def no_game(fields, body):
+        rest = dict(fields)
+        return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
+                rest == {"t": "ready", "v": 11, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+
+    talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
+         their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
+         [no_game, no_sound, came(81, whole_=False), came(82, "wav", "ok", 24_000, 1, 2_000),
+          lambda fields, body: steady(fields, body, 83, 2_000, 2_000), {"t": "fault", "id": 84, "why": "not_found"},
+          {"t": "fault", "id": 85, "why": "not_found"}, lambda fields, body: steady(fields, body, 86, 1_000, 2_000)], 0)
     # An XWM of nonsense: whatever Windows' decoder says of it, or that there is none, no sound comes of it here.
     xwm = wave(b"XWMA", 0x161, 1, 44_100, 100, b"\x5a" * 1_000)
 
@@ -706,10 +719,10 @@ def main():
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
             ("no path", message({"t": "open", "v": 11})),
             ("not a full path", message({"t": "open", "v": 11}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 11}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
-    for what, data in (("opened twice", start), ("an unknown word", message({"t": "keys", "id": 1})),
+    for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),
                        ("a path where none belongs", message({"t": "maps", "id": 1}, b"/map")),
                        ("a field too many", message({"t": "maps", "id": 1, "path": "/map"})),
                        ("two hundred at once", b"".join(message({"t": "check", "id": i + 1}) for i in range(200)))):

@@ -137,8 +137,8 @@ list(FILTER _en_shipped EXCLUDE REGEX "/README\\.md$")
 list(SORT _en_shipped)
 en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp INCLUDE shipped_texts.hpp NAMESPACE en::dk::child
   TYPE ShippedText FUNCTION shipped_texts BASE ${PROJECT_SOURCE_DIR}/content/eldenring FILES ${_en_shipped})
-add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/next.cpp child/system.cpp
-  child/wma.cpp ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
+add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/handed_file.cpp child/next.cpp
+  child/system.cpp child/told.cpp child/wma.cpp ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
 target_include_directories(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/child)
 set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
 target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")

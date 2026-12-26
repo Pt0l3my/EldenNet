@@ -17,11 +17,10 @@
 #include "en/dk/talk_leads.hpp"
 #include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
-#include "en/dk/voice_file.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 #include "shipped_texts.hpp"
-#include "wma.hpp"
+#include "told.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -47,21 +46,6 @@ constexpr Limits large_limits() noexcept {
   return out;
 }
 
-Outcome word(FaultKind kind) noexcept {
-  switch (kind) {
-    case FaultKind::NotFound: return Outcome::NotFound;
-    case FaultKind::Busy: return Outcome::Busy;
-    case FaultKind::Io: return Outcome::Io;
-    case FaultKind::Malformed: return Outcome::Malformed;
-    case FaultKind::Damaged: return Outcome::Damaged;
-    case FaultKind::TooLarge: return Outcome::TooLarge;
-    case FaultKind::Unsupported: return Outcome::Unsupported;
-    case FaultKind::NoKey: return Outcome::NoKey;
-    case FaultKind::NoOodle: return Outcome::NoOodle;
-    case FaultKind::Stopped: return Outcome::Stopped;
-  }
-  return Outcome::Failed;
-}
 std::uint32_t millimetres(float low, float high) noexcept {
   return static_cast<std::uint32_t>(std::min((double{high} - double{low}) * 1'000 + 0.5, double{messages::kMostLength}));
 }
@@ -107,35 +91,6 @@ std::string shown(std::string name) {
 
 bool is_spoken(std::int32_t table) noexcept {
   return std::find(kSpokenTables.begin(), kSpokenTables.end(), table) != kSpokenTables.end();
-}
-
-// Each sample a signed number of 16 bits, low byte first.
-std::string bytes_of(std::span<const std::int16_t> samples) {
-  std::string out;
-  out.reserve(samples.size() * 2);
-  for (const std::int16_t sample : samples) {
-    const auto n = static_cast<std::uint16_t>(sample);
-    out += static_cast<char>(n & 0xff), out += static_cast<char>(n >> 8);
-  }
-  return out;
-}
-
-messages::FileTaken::Kind kind_of(VoiceFileKind kind) noexcept {
-  using Kind = messages::FileTaken::Kind;
-  switch (kind) {
-    case VoiceFileKind::Other: break;
-    case VoiceFileKind::Wav: return Kind::Wav;
-    case VoiceFileKind::Mp3: return Kind::Mp3;
-    case VoiceFileKind::Xwm: return Kind::Xwm;
-    case VoiceFileKind::Fuz: return Kind::Fuz;
-  }
-  return Kind::Other;
-}
-
-// So much of a sound as one answer holds, from sample `from` on.
-std::string some_of(std::span<const std::int16_t> all, std::uint32_t from) {
-  const std::size_t at = std::min<std::size_t>(from, all.size());
-  return bytes_of(all.subspan(at, std::min(all.size() - at, std::size_t{messages::kMostSamplesAtOnce})));
 }
 
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
@@ -744,49 +699,15 @@ messages::Answer Reader::reply(const messages::Words& question) {
   return out;
 }
 
-messages::Answer Reader::reply(const messages::File& question) {
-  static_assert(kMostVoiceFile == messages::kMostFile && kVoiceFileRate == messages::kFileRate &&
-                kVoiceFileRate * kMostVoiceFileSeconds == messages::kMostFileSamples &&
-                kMostRateRead <= messages::kMostRate);
-  if (question.from == 0) {
-    file_.clear(), file_sound_ = {};
-    file_total_ = question.total;
-  } else if (question.total != file_total_ || question.from != file_.size()) {
-    file_ = {}, file_total_ = 0;
-    return messages::Fault{question.id, Outcome::Malformed};
-  }
-  file_ += question.bytes;
-  messages::FileTaken out{.id = question.id};
-  if (file_.size() < file_total_) return out;
-  const std::string file = std::exchange(file_, {});
-  file_total_ = 0;
-  VoiceFile read = read_voice_file(std::as_bytes(std::span(file)), decode_wma);
-  out.whole = true;
-  out.kind = kind_of(read.kind);
-  out.why = read.fault ? word(read.fault->kind) : Outcome::Ok;
-  if (read.rate <= messages::kMostRate) out.rate = read.rate;
-  if (read.channels <= 0xff) out.channels = read.channels;
-  file_sound_ = std::move(read.samples);
-  out.total = static_cast<std::uint32_t>(file_sound_.size());
-  out.longer = read.longer;
-  return out;
-}
-
-messages::Answer Reader::reply(const messages::FileSound& question) {
-  messages::SoundFound out;
-  out.id = question.id;
-  if (file_sound_.empty()) return out;
-  out.rate = kVoiceFileRate, out.total = static_cast<std::uint32_t>(file_sound_.size());
-  out.sound = some_of(file_sound_, question.from);
-  return out;
-}
-
 messages::Answer Reader::answer(const messages::Question& question) {
   const messages::Fault failed{messages::id_of(question), Outcome::Failed};
   try {
     return std::visit(
         [&](const auto& q) -> messages::Answer {
-          if constexpr (std::is_same_v<std::decay_t<decltype(q)>, messages::Open>) return failed;
+          using Q = std::decay_t<decltype(q)>;
+          constexpr bool others = std::is_same_v<Q, messages::Open> || std::is_same_v<Q, messages::NoGame> ||
+                                  std::is_same_v<Q, messages::File> || std::is_same_v<Q, messages::FileSound>;
+          if constexpr (others) return failed;
           else return reply(q);
         },
         question);

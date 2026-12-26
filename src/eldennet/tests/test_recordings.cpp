@@ -20,8 +20,8 @@ using When = Recordings::When;
 namespace {
 
 struct Rig {
-  Scripted process;
-  Recordings recordings{process, "9.9.9", "C:\\Games\\Somewhere\\eldenring.exe"};
+  Scripted process, files;
+  Recordings recordings{process, files, "9.9.9", "C:\\Games\\Somewhere\\eldenring.exe"};
   std::uint64_t now = 1'000'000;
 
   void step(std::uint64_t ms = 50, bool may = true) {

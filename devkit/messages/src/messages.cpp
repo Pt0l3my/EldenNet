@@ -537,6 +537,10 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     if (body.empty() || body.find('\0') != std::string_view::npos || !proto::valid_utf8(body)) wrong = Broken::Body;
     return finished<Open, Question>(f, Open{std::string(body)}, wrong);
   }
+  if (word == "no_game") {
+    f.number("v", kVersion, kVersion);
+    return finished<NoGame, Question>(f, NoGame{}, none(body));
+  }
   if (word == "check") return finished<Check, Question>(f, Check{f.number("id", 1)}, none(body));
   if (word == "maps") return finished<Maps, Question>(f, Maps{f.number("id", 1)}, none(body));
   if (word == "tile") {
@@ -806,7 +810,8 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     a.total = f.number("total", 0, kMostFileSamples);
     a.longer = f.flag("longer");
     const bool sound = a.whole && a.why == Outcome::Ok;
-    if (sound != (a.total != 0) || (a.longer && !sound)) f.wrong(Broken::Range);
+    if (sound != (a.total != 0) || (a.longer && a.total != kMostFileSamples)) f.wrong(Broken::Range);
+    if (sound && (a.rate < kLeastFileRate || a.channels == 0 || a.channels > kMostFileChannels)) f.wrong(Broken::Range);
     if (!a.whole && a != FileTaken{.id = a.id}) f.wrong(Broken::Range);
     return finished<FileTaken, Answer>(f, a, none(body));
   }
@@ -826,6 +831,8 @@ std::string bytes_of(const Question& question) {
         using Q = std::decay_t<decltype(q)>;
         if constexpr (std::is_same_v<Q, Open>) {
           return with_lengths({{"t", "open"}, {"v", kVersion}}, q.executable);
+        } else if constexpr (std::is_same_v<Q, NoGame>) {
+          return with_lengths({{"t", "no_game"}, {"v", kVersion}}, {});
         } else if constexpr (std::is_same_v<Q, Check>) {
           return with_lengths({{"t", "check"}, {"id", q.id}}, {});
         } else if constexpr (std::is_same_v<Q, Maps>) {
