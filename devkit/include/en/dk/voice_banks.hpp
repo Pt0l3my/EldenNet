@@ -62,6 +62,12 @@ class VoiceBanks {
 
   [[nodiscard]] std::span<const Bank> banks() const noexcept { return banks_; }
   [[nodiscard]] std::span<const Recording> recordings() const noexcept { return recordings_; }  // lowest number first
+  // The expansion's voices have events as well, but not under voice_event_name. Their numbers are longer than nine digits,
+  // and what stands before these in the name isn't known; it shows itself (en/dk/voice_names.hpp) once many such numbers are
+  // held against the events. From then on played() finds them too. `numbers` are those of the talk texts that have words, in
+  // any order: the tables have many times as many without. The answer is how many of the longer ones have an event now: 0
+  // when nothing shows itself, when another beginning does nearly as well, or for less than half of them.
+  std::uint32_t learn(std::span<const std::int32_t> numbers);
   // Which of recordings() a voice plays, the lowest first. None when no bank has an event of its name.
   [[nodiscard]] std::optional<std::span<const std::uint32_t>> played(std::int32_t voice) const;
   struct Event {
@@ -81,11 +87,13 @@ class VoiceBanks {
     std::uint32_t bank = 0;
   };
   using Events = std::map<std::uint32_t, Plays>;  // by the hash of the name
+  [[nodiscard]] const Plays* named_after(std::uint32_t voice) const;
   VoiceBanks() : events_(std::make_unique<Events>()) {}
 
   std::vector<Bank> banks_;
   std::vector<Recording> recordings_;
   std::unique_ptr<Events> events_;  // never none; a map may throw as it moves, in the standard library of Windows
+  std::optional<std::uint32_t> beginning_;  // of the longer numbers' names, as its hash
 };
 
 }  // namespace en::dk

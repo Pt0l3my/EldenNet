@@ -71,35 +71,25 @@ TEST_CASE("voice sound: what is broken is refused, wherever it is cut or changed
   }
 }
 
-TEST_CASE("voice sound: a pick's recordings one after the other, with a pause between") {
+TEST_CASE("voice sound: a recording by its place, within a bank or in a file of its own") {
   invented::Game game;
   invented::BankSpec bank;
-  const auto first = invented::spoken(48'000, invented::murmur(48'000, 3.5, 120));
-  const auto second = invented::spoken(48'000, invented::murmur(48'000, 3, 180));
-  bank.recordings = {{70, first.recording}};
-  bank.line(1, 70, 0), bank.line(2, 71);
+  const auto first = invented::spoken(48'000, invented::murmur(48'000, 1.5, 120));
+  const auto second = invented::spoken(44'100, invented::murmur(44'100, 1, 180));
+  bank.recordings = {{70, first.recording}, {73, invented::Bytes(40)}};
+  bank.line(1, 70, 0), bank.line(2, 71), bank.line(3, 72), bank.line(4, 73, 0);
   game.put(recording_path(71, 0), second.recording, false);
   game.put(voice_bank_path(100, 0), invented::sound_bank(bank), false);
   static_cast<void>(game.open());
   const auto banks = VoiceBanks::open(*game.install);
   REQUIRE(banks);
-  const std::vector<VoicedRow> rows{{10, {1, 0}}, {20, {2, 0}}};
-  auto pick = pick_voice(*game.install, *banks, {.rows = rows});
-  REQUIRE(pick);
-  REQUIRE(pick->parts.size() == 2);
-  const auto sound = voice_sound(*game.install, *pick);
-  REQUIRE(sound);
-  CHECK(sound->rate == 48'000);
-  const std::size_t pause = static_cast<std::size_t>(kVoicePause * 48'000);
-  REQUIRE(sound->samples.size() == first.plain.size() + pause + second.plain.size());
-  const auto at = sound->samples.begin();
-  const auto from = [](std::size_t n) { return static_cast<std::ptrdiff_t>(n); };
-  CHECK(std::vector(at, at + from(first.plain.size())) == first.plain);
-  CHECK(std::vector(at + from(first.plain.size()), at + from(first.plain.size() + pause)) ==
-        std::vector<std::int16_t>(pause));
-  CHECK(std::vector(at + from(first.plain.size() + pause), sound->samples.end()) == second.plain);
-
-  pick->parts[1].head.rate = 44'100;
-  CHECK(voice_sound(*game.install, *pick).error().kind == FaultKind::Malformed);
-  CHECK(voice_sound(*game.install, {}).error().kind == FaultKind::Malformed);
+  const auto sound = [&](std::int32_t voice) { return one_sound(*game.install, *banks, banks->played(voice)->front()); };
+  REQUIRE(sound(1));
+  CHECK(sound(1)->rate == 48'000);
+  CHECK(sound(1)->samples == first.plain);
+  REQUIRE(sound(2));
+  CHECK(sound(2)->rate == 44'100);
+  CHECK(sound(2)->samples == second.plain);
+  CHECK(sound(3).error().kind == FaultKind::NotFound);
+  CHECK(sound(4).error().kind == FaultKind::Malformed);
 }

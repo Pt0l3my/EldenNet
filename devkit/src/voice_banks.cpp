@@ -1,8 +1,11 @@
 #include "en/dk/voice_banks.hpp"
 
 #include <algorithm>
+#include <set>
 #include <string>
 #include <utility>
+
+#include "en/dk/voice_names.hpp"
 
 namespace en::dk {
 namespace {
@@ -10,6 +13,7 @@ namespace {
 constexpr std::size_t kStart = 1024;  // of a recording, for its head
 constexpr std::uint64_t kLargestBank = 256ull << 20;
 constexpr std::size_t kMostEvents = 1'000'000;  // of all banks; the game's have some twenty thousand
+constexpr std::int32_t kNineDigits = 999'999'999;
 
 }  // namespace
 
@@ -78,11 +82,47 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
   return out;
 }
 
+std::uint32_t VoiceBanks::learn(std::span<const std::int32_t> numbers) {
+  beginning_.reset();
+  std::set<std::uint32_t> taken;  // the events whose names are known
+  std::set<std::int32_t> longer;
+  for (const std::int32_t n : numbers) {
+    if (n <= 0) continue;
+    const std::uint32_t name = sound_name_hash(voice_event_name(static_cast<std::uint32_t>(n)));
+    if (events_->contains(name)) {
+      taken.insert(name);
+    } else if (n > kNineDigits) {
+      longer.insert(n);
+    }
+  }
+  std::vector<std::uint32_t> free;
+  for (const Event& e : events()) {
+    if (!taken.contains(e.name)) free.push_back(e.name);
+  }
+  std::vector<std::string> rests;
+  for (const std::int32_t n : longer) rests.push_back(std::to_string(n));
+  const NameAgreed agreed = name_beginning(free, rests);
+  // Where every line has a neighbour with a sound, a wrong beginning can lead each to its neighbour's, and gets as many.
+  if (!agreed.sure() || agreed.second > agreed.most / 4 * 3) return 0;
+  std::uint32_t led = 0;
+  for (const std::string& r : rests) led += std::binary_search(free.begin(), free.end(), sound_name_more(agreed.hash, r));
+  if (led * std::uint64_t{2} < rests.size()) return 0;
+  beginning_ = agreed.hash;
+  return led;
+}
+
+const VoiceBanks::Plays* VoiceBanks::named_after(std::uint32_t voice) const {
+  auto e = events_->find(sound_name_hash(voice_event_name(voice)));
+  if (e == events_->end() && beginning_ && voice > std::uint32_t{kNineDigits}) {
+    e = events_->find(sound_name_more(*beginning_, std::to_string(voice)));
+  }
+  return e == events_->end() ? nullptr : &e->second;
+}
+
 std::optional<std::span<const std::uint32_t>> VoiceBanks::played(std::int32_t voice) const {
-  if (voice <= 0) return std::nullopt;
-  const auto e = events_->find(sound_name_hash(voice_event_name(static_cast<std::uint32_t>(voice))));
-  if (e == events_->end()) return std::nullopt;
-  return std::span<const std::uint32_t>(e->second.recordings);
+  const Plays* const plays = voice <= 0 ? nullptr : named_after(static_cast<std::uint32_t>(voice));
+  if (plays == nullptr) return std::nullopt;
+  return std::span<const std::uint32_t>(plays->recordings);
 }
 
 std::vector<VoiceBanks::Event> VoiceBanks::events() const {

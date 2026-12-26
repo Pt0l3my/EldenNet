@@ -15,7 +15,6 @@
 #include "en/dk/talk_leads.hpp"
 #include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
-#include "en/dk/voice_pick.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 
@@ -455,42 +454,6 @@ const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
   return *talks_->named;
 }
 
-messages::Answer Reader::reply(const messages::Rows& question) {
-  static_assert(messages::kLongestRun == kLongestTalkRun);
-  const PersonsRuns found = persons_runs(named(), question.talks);
-  messages::RowsFound out{question.id, found.scripts, {}};
-  for (const TalkRun& r : found.runs) {
-    if (out.runs.size() < messages::kMostRuns) out.runs.push_back({r.first, r.most});
-  }
-  return out;
-}
-
-messages::Answer Reader::reply(const messages::Voice& question) {
-  static_assert(messages::kMostSheet <= kMostVoicedRows);
-  const auto fault = [&](FaultKind why) { return messages::Fault{question.id, word(why)}; };
-  std::vector<std::int32_t> sheet;
-  for (const auto& r : question.sheet) sheet.push_back(r.row);
-  const PersonsRows theirs = persons_rows(named(), question.talks, sheet);
-  messages::VoiceFound out;
-  out.id = question.id, out.scripts = theirs.scripts, out.rows = static_cast<std::uint32_t>(theirs.rows.size());
-  std::vector<VoicedRow> rows;
-  for (const std::size_t i : theirs.rows) rows.push_back({question.sheet[i].row, question.sheet[i].voices});
-  if (rows.empty()) return out;
-  const auto known = banks();
-  if (!known) return messages::Fault{question.id, known.error()};
-  const auto pick = pick_voice(game_.install, **known, {.rows = rows, .nth = question.nth});
-  if (!pick) return fault(pick.error().kind);
-  if (pick->parts.empty()) return out;
-  const auto sound = voice_sound(game_.install, *pick);
-  if (!sound) return fault(sound.error().kind);
-  if (sound->samples.size() * 2 > messages::kMostAnswered || pick->parts.size() > messages::kMostSpoken) {
-    return fault(FaultKind::TooLarge);
-  }
-  for (const VoicePick::Part& p : pick->parts) out.parts.push_back({rows[p.row].row, p.which, p.alone});
-  out.choices = pick->choices, out.rate = sound->rate, out.sound = bytes_of(sound->samples);
-  return out;
-}
-
 Reader::Read<const VoiceBanks*> Reader::banks() {
   if (!talks_->banks) {
     game_.install.keep_rows();  // each recording is looked for in several places
@@ -501,17 +464,29 @@ Reader::Read<const VoiceBanks*> Reader::banks() {
   return &*talks_->banks;
 }
 
+Reader::Read<const VoiceBanks*> Reader::named_banks() {
+  const auto known = banks();
+  if (!known || talks_->spoken) return known;
+  const auto spoken = texts(TextBinder::Menus);
+  if (!spoken) return Unexpected{spoken.error()};
+  std::vector<std::int32_t> numbers, worded;
+  for (const Table& t : (*spoken)->tables) {
+    if (!is_spoken(t.number)) continue;
+    t.table.each([&](std::int32_t n) {
+      numbers.push_back(n);
+      if (t.table.has(n) == TextTable::Has::Text) worded.push_back(n);
+    });
+  }
+  static_cast<void>(talks_->banks->learn(worded));
+  talks_->spoken.emplace(std::move(numbers));
+  return known;
+}
+
 Reader::Read<VoicePeople*> Reader::people() {
   if (!talks_->people) {
-    const auto known = banks();
+    const auto known = named_banks();
     if (!known) return Unexpected{known.error()};
-    const auto spoken = texts(TextBinder::Menus);
-    if (!spoken) return Unexpected{spoken.error()};
-    std::vector<std::int32_t> numbers;
-    for (const Table& t : (*spoken)->tables) {
-      if (is_spoken(t.number)) t.table.each([&](std::int32_t n) { numbers.push_back(n); });
-    }
-    auto found = VoicePeople::open(game_.install, **known, std::move(numbers));
+    auto found = VoicePeople::open(game_.install, **known, *talks_->spoken);
     if (!found) return no(found.error());
     const std::vector<std::int32_t> voices = found->voices();
     const TalkingBodies all = talking_bodies(files());
@@ -576,7 +551,8 @@ messages::Answer Reader::reply(const messages::Says& question) {
 messages::Answer Reader::reply(const messages::Sound& question) {
   messages::SoundFound out;
   out.id = question.id;
-  const auto known = banks();
+  auto known = banks();
+  if (known && !(*known)->played(question.voice)) known = named_banks();  // the expansion's, asked for first of all
   if (!known) return messages::Fault{question.id, known.error()};
   const auto plays = (*known)->played(question.voice);
   if (!plays || question.which >= plays->size()) return out;
