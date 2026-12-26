@@ -12,7 +12,7 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
 - 2026-12-26 `tests/pages/browser/off_game.txt` and `tests/pages/off_game/topics.json`: the page Tools › Game models (O78).
-- 2026-12-26 `tests/pages/golden/*` (15 files) and `tests/pages/browser/*`: GraceUI 0.2.177 (G53). In game the mark WIP
+- 2026-12-26 `tests/pages/golden/*` (15 files) and `tests/pages/browser/*`: GraceUI 0.2.177 (G53) and 0.2.178. In game the mark WIP
   stands on the rail beside the pages for later versions, and one stroke and one text more on each page that shows it;
   the browser's tables have their heads in small letters, as the menu in game. The guides' new words (docs-1920x1080.txt,
   and the document's topic in all six states), and one sentence on AI › Models and servers.

@@ -323,6 +323,14 @@ It tells only of people on your screen and of those you have met, so an empty ta
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
 
+## When the menu does not open, or looks wrong
+
+- **"GraceUI's menu cannot open: its fonts are missing."** A part of GraceUI's folder is gone. Close the game and unpack
+  EldenNet's download into the game's folder again.
+- On an HDR screen the menu, the box and the subtitles may look faded or washed out, or glare. Open GraceUI's own page
+  **Menu**, and under Screen set **HDR** to Off if they look faded, and to On if they glare. Automatic follows the game.
+- Too large or too small? **Menu size** is on the same page.
+
 ## Your settings file
 
 `%APPDATA%\EldenNet\config\settings.toml` holds your settings. EldenNet writes the changes you make on its pages there,
