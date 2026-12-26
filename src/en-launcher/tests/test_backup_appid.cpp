@@ -342,6 +342,11 @@ TEST_CASE("launcher.toml: what couldn't be read is never written over as if it h
   CHECK(shut.problems.size() == 1);
   CHECK_FALSE(may_write_config(file, shut.config));
   CHECK_FALSE(std::filesystem::exists(old));
+
+  // The player is told of both, and of nothing else.
+  CHECK(config_note(ConfigFile::Good).empty());
+  CHECK(config_note(ConfigFile::Refused).find("kept as launcher.old.toml") != std::string::npos);
+  CHECK(config_note(ConfigFile::Shut).find("isn't kept") != std::string::npos);
 }
 
 TEST_CASE("launcher.toml: a full list of copies lets the oldest go") {

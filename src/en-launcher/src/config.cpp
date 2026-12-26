@@ -196,6 +196,18 @@ bool may_write_config(const std::filesystem::path& file, const LauncherConfig& c
   return !ec || std::filesystem::status(file, ec).type() == std::filesystem::file_type::not_found;
 }
 
+std::string config_note(ConfigFile file) {
+  switch (file) {
+    case ConfigFile::Good: break;
+    case ConfigFile::Refused:
+      return "The launcher's settings couldn't be read, so these are the defaults. Your file will be kept as "
+             "launcher.old.toml.";
+    case ConfigFile::Shut:
+      return "The launcher's settings couldn't be opened, so these are the defaults. What you change now isn't kept.";
+  }
+  return {};
+}
+
 std::string config_text(const LauncherConfig& c) {
   std::string out =
       "# EldenNet's launcher settings (ARCH 4.1, 4.5, 4.8). The launcher writes this file; you may edit it.\n"

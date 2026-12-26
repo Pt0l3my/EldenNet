@@ -1432,6 +1432,7 @@ int do_update(const Ctx& c) {
 // The window: the copies, how the chosen one is started, Launch; and again after a start that came to nothing or a game
 // that broke off. The program ends when the player closes it, or with the game it started.
 int do_home(Ctx& c, std::string note) {
+  if (note.empty()) note = config_note(c.cfg.file);
   HomeWindow window;
   Copies copies(c, window);
   const Paths own = c.p;  // as this program was started: a start may take EldenNet's folder from the chosen copy
