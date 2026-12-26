@@ -6607,7 +6607,7 @@ loader: it is built and tried on the stand-in game, and seen in a real modded co
 
 ## O273
 
-**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; the recommendation is (b)*
+**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; put off until the Beta; the recommendation is (b)*
 
 **Question.** The launcher shows the mod loaders it finds in a copy (O271). ModEngine2 it can also start: it runs the
 player's own start file and joins the game that comes up. For ModEngine3 (me3) O47 keeps EldenNet from using anything of
@@ -6623,3 +6623,7 @@ otherwise get less than one of ModEngine2.
 and one more case on the stand-in game; seen in a real copy with the Beta (O272).
 
 **Follows from.** O47, O271.
+
+*Note (2026-12-26).* The owner's words on this question: "we can test modengine 3 later". It is put off, not answered:
+until then (a) holds as built, the window shows that loader by its name and starts nothing through it, and the question
+is put again with the Beta (O272).

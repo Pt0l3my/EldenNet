@@ -5476,6 +5476,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     ModEngine3 is open (O273).
     Later the same day (engine 1d852987, WHY§1980): 0.1.0-prealpha.13, with GraceUI 0.2.179, is with the owner, for the
     clean copy: the window's first time on Windows itself.
+    Later the same day (O273's note): starting through ModEngine3 is put off until the Beta ("we can test modengine 3
+    later"); the window goes on showing it by name.
 
 ## S16 v1.0 [planned]
 

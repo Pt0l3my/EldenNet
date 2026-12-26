@@ -1987,6 +1987,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1979 | 2026-12-26 | A check for harm that finds no change at all has to be doubted first | METHOD | `#tests` |
 | 1980 | 2026-12-26 | 0.1.0-prealpha.13: what it is made of, and what was run on its own files | FACT | `#packages` |
 | 1981 | 2026-12-26 | The messages told players to do by hand what the launcher now does | FACT | `#launcher` `#docs` |
+| 1982 | 2026-12-26 | After "Who is his mother?", "she" and "he" are two people, and the kin word tells which | FACT | `#library` `#talk` |
+| 1983 | 2026-12-26 | A list of words in a function is a constant array, or the DLL doesn't build | METHOD | `#build` `#engine` |
+| 1984 | 2026-12-26 | While GraceUI's menu is open, the key that confirms a step does nothing | FACT | `#tests` `#launcher` `#graceui` |
 
 ## Entries
 
@@ -28039,3 +28042,32 @@ WHY§1491
   wrong folder.
 - They now say one sentence, kept at one place in the launcher (`kPutBack`): start `EldenNet.exe` in the folder you
   unpacked and press Launch. After a change of how something is installed, the texts of its errors are searched too.
+
+### 1982. After "Who is his mother?", "she" and "he" are two people, and the kin word tells which
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B138, WHY§1978, unit_select.cpp
+
+- After "Who is Radahn's mother?" the next "she" is the mother and the next "he" Radahn. The kin word tells which of the
+  two is meant, so nobody's gender has to be known.
+- With that rule 49 of 49 such talks find their line, against 32 without it.
+- It was found by a second reader in the code, not by the measurement: every talk measured had named its own subject.
+
+### 1983. A list of words in a function is a constant array, or the DLL doesn't build
+
+`2026-12-26` · METHOD · `#build` `#engine` · refs: ARCH§3.1, ARCH§1.7
+
+- A `static const std::vector<std::string>` inside a function has a destructor that runs at exit. In the DLL that would
+  be under the loader's lock, so Clang makes it an error for every module the DLL links; GCC says nothing.
+- Three such lists came in with a branch whose whole run had been GCC's alone, and were seen by reading, before the
+  Windows build. `static constexpr auto k = std::to_array<std::string_view>({…})` says the same and holds nothing.
+- So a branch that touches a module of the DLL gets one build with clang-cl before it is called ready.
+
+### 1984. While GraceUI's menu is open, the key that confirms a step does nothing
+
+`2026-12-26` · FACT · `#tests` `#launcher` `#graceui` · refs: O265, O90, WHY§1964
+
+- The steps' keys are the launcher's own, taken from Windows, all but one: once EldenNet is connected, Pause becomes its
+  Mark, a hotkey of GraceUI's, and those rest while anybody holds the input, the menu included. So in a step that is
+  done inside the menu Pause waits until the menu is closed, while F8, F9 and F10 work.
+- Told by GraceUI's session about a plan of ours, and found in our own code by asking who holds the key then. The next
+  package leaves Pause with the launcher wherever it runs a list of steps.

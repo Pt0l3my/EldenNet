@@ -49,6 +49,33 @@ change only the order of their lines. Single lines get the same picks as before,
 
 `test_pick.cpp` holds the rule in a case of its own. No golden changes.
 
+## Someone's mother, and whom "she" means then
+
+The Engine's second reading (K1011) found a case where the rule guessed after all. "Who is Radahn's mother?" names one
+person, and he isn't the one whom "Where is she?" asks after. The first version took him.
+
+Now a line that asks after somebody by what they are to another ("Radahn's mother", "the mother of Radahn", "his old
+teacher") is read for whom it means:
+
+- The word that fits the kin means that person, once the speaker has said who they are. "She" after "his mother" is
+  the mother.
+- The word that doesn't fit means the one whose kin was asked for. "He" after "Radahn's mother" is still Radahn. This
+  goes a step beyond the Engine's proposal.
+- "Lord", "teacher", "child" and the like fit both words, and mean the person whom the speaker has named.
+- Has the speaker named nobody, or several, nothing is guessed. The same goes for "Who did Radahn fight?" once the
+  answer names somebody: either could be meant.
+
+Twenty-four short talks with invented names were written down with their right answers before the code, and stand in
+`test_pick.cpp`. Four rows were mended after the first run: they, or the check, had been put wrongly, and the rule was
+not changed for them. Fourteen talks on real people, also written beforehand, for six persons:
+
+| | First version | Now |
+|---|---|---|
+| Finds what the full question finds | 32 of 49 | 49 of 49 |
+
+The figures above stay as they are: 89 of 89, 101 of 110, and no change in the 2,200 two-line talks that were asked
+again. V68's prompts are the same to the letter.
+
 ## What it doesn't do
 
 "There" isn't read: "How do I get there?" finds what the place's own lines give, as before. Nor does the rule help
