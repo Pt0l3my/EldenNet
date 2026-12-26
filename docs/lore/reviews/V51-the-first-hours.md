@@ -70,3 +70,35 @@ By script, after the marks are saved:
 
 Whatever bar is missed, the replies are read by question and by person before a line is changed. If S is missed, the
 lines that were taken word for word get a second wording, not the people a different voice.
+
+## Results
+
+Run by the owner on 2026-12-26: 540 replies, 270 a model, none failed. Read blind to the model; the marks were saved
+before the key was opened. A is the smaller model, B the larger.
+
+| | Bar | A | B |
+|---|---|---|---|
+| A: answers | at least 243 of 270 | 270 | 267 |
+| X: contradicts | at most 5 | **12** | **6** |
+| P: not theirs to give | at most 3 | 0 | 0 |
+| N: "Recall: nothing" where the notes answer | at most 12 of 243 | 0 | 8 |
+| S: eight words shared with somebody else | at most 27 | **61** | **60** |
+
+- **They answer, and in their own voices.** Every one of the 27 can tell a new player where they are, what the land is
+  called, who the queen was and what the Ring is, and turns back to their own matter after it. Nobody gives a secret
+  away: the witch at the church says "Renna" or keeps her name, and Melina says only what she does.
+- **X: twelve of the eighteen are one fault, and it was mine.** Miriel, Thops and Rya send the Tarnished north to
+  Stormveil Castle, on both models, every time they are asked. They stand in the lake country, and the castle lies
+  south of them. The line on the rays of grace said "north" to everybody. The other six are A's: the castle's people
+  sent to the Stormgate, which lies behind them (Gostoc, Nepheli); all the Great Runes to be gathered (Rogier, twice),
+  where two are enough; Gideon on the queen's life taken; and Miriel on who bathed at the Church of Vows. B123 mends
+  the first three kinds.
+- **S: the definitions are taken over word for word.** "The Elden Ring is the (very) order of the world", "the queen
+  who bore the Elden Ring", "outlanders whose forebears were sent away long ago" and "by the Stormgate to Stormveil
+  Castle" come from many mouths. One line in the library serves everybody, and a question that asks for a definition
+  gets that line back. As the plan says, those lines get a second and a third wording; the people keep their voices.
+- **N:** the eight on B are seven for "What should I do now?" and one for "Where do I go from here?". Those people
+  speak from what they want instead, and mostly name the road all the same.
+- **G:** two replies on B stand whole on their Recall line, with nothing spoken; the engine asks once more by itself.
+  One on A has a second line, "Recall: nothing.", between a good Recall line and its answer: with the label alone taken
+  off (K949), the word "Nothing." would still be spoken first.
