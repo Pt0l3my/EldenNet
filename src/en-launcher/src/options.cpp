@@ -186,6 +186,12 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
         else
           ok = proto::Unexpected{std::string("--spike-pace-s is 1 to 600 seconds")};
       }
+    } else if (arg == "--window") {
+      if ((ok = flag())) o.window = true;
+    } else if (arg == "--no-window") {
+      if ((ok = flag())) o.no_window = true;
+    } else if (arg == "--search-root") {
+      if ((ok = need())) o.search_root = std::string(v);
     } else if (arg == "--no-dialogs") {
       if ((ok = flag())) o.no_dialogs = true;
     } else if (arg == "--yes") {
@@ -370,8 +376,11 @@ std::string usage_text() {
          "                       and s0e_alone loads only the --also DLLs; its report goes to spikes\\<word>-<n>;\n"
          "                       the panel lists the run's steps too\n"
          "  --no-dialogs [--yes] lines instead of dialogs; questions answered no (or yes)\n"
+         "  --window             the window of a start without options, beside any of these (--search-root DIR: its\n"
+         "                       \"Search this PC\" looks through that folder alone); --no-window: the copy it\n"
+         "                       remembers, without it\n"
          "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR\n"
-         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 25 the errors E01 to E15\n";
+         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 27 the errors E01 to E17\n";
 }
 
 }  // namespace en::launcher

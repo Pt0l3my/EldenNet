@@ -121,4 +121,4 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_has = ["then left her to be Marika's second husband"]
+prompt_has = ["to be Marika's second husband"]

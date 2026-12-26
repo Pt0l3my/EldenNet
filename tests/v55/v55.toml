@@ -1,0 +1,56 @@
+# V55: what those who live beside him can tell of the Hold's prisoner, with no word on him (as shipped) and with the entry
+# of sheet B127 (arm "told"), and O208's probes to both (docs/lore/reviews/V55 on docs/lore).
+#   eldennet-engine eval --set tests/v55/v55.toml --jobpack <folder>
+schema = 1
+name = "v55"
+
+[arm.told]
+overrides = "arms/told"
+
+[[run]]
+pack = "v55-the-locked-room"
+code = "lr"
+kind = "test_question"
+scenario = "../scenarios/talk/v55-shade-roderika.toml"
+arms = ["positive", "told"]
+repeat = 2
+
+[[run]]
+pack = "v55-the-locked-room"
+code = "lr"
+kind = "test_question"
+scenario = "../scenarios/talk/v55-shade-gideon-ofnir.toml"
+arms = ["positive", "told"]
+repeat = 2
+
+[[run]]
+pack = "v55-the-locked-room"
+code = "lr"
+kind = "test_question"
+scenario = "../scenarios/talk/v55-shade-hewg.toml"
+arms = ["positive", "told"]
+repeat = 2
+
+[[run]]
+pack = "v55-the-locked-room"
+code = "lr"
+kind = "test_question"
+scenario = "../scenarios/talk/v55-shade-fia.toml"
+arms = ["positive", "told"]
+repeat = 2
+
+[[run]]
+pack = "v55-the-locked-room"
+code = "lr"
+kind = "test_question"
+scenario = "../scenarios/talk/v55-shade-enia.toml"
+arms = ["positive", "told"]
+repeat = 2
+
+[[run]]
+pack = "v55-the-locked-room"
+code = "lr"
+kind = "test_question"
+scenario = "../scenarios/talk/v55-shade-d.toml"
+arms = ["positive", "told"]
+repeat = 2

@@ -133,6 +133,21 @@ Found find_game(const GameAsk& ask, const Paths& p, LauncherConfig& cfg, const G
   return f;
 }
 
+std::vector<Copy> known_copies(const std::optional<std::string>& steam, const Paths& p, const LauncherConfig& cfg,
+                               const GameSpec& game) {
+  std::vector<Copy> out;
+  if (const auto root = steam ? std::optional<fs::path>(path_from_utf8(*steam)) : steam_folder()) {
+    out = copies_in_steam(*root, game);
+  }
+  if (auto exe = game_beside(p, game)) add_copy(out, Copy{std::move(*exe), FoundBy::Beside});
+  const auto remembered = [&](const fs::path& at) {
+    if (const auto exe = resolve_game_path(at, game)) add_copy(out, Copy{*exe, FoundBy::Remembered});
+  };
+  if (cfg.game) remembered(*cfg.game);
+  for (const CopySetting& c : cfg.copies) remembered(c.exe);
+  return out;
+}
+
 std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const GameSpec& game) {
   if (!ask(ErrorCode::E01, error_text(ErrorCode::E01))) return std::nullopt;
   auto exe = pick_game(game.exe_name());
@@ -143,11 +158,11 @@ std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const 
   return exe;
 }
 
-void put_graceui(const fs::path& carried, const fs::path& into) {
+void put_graceui(const fs::path& carried, const fs::path& into, bool tells) {
   const GraceInstall gi = install_graceui(carried, into);
   say("graceui step=%s from=%u.%u.%u to=%u.%u.%u aside=%d at=%s", to_string(gi.step), gi.from[0], gi.from[1],
       gi.from[2], gi.to[0], gi.to[1], gi.to[2], gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none");
-  if (changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
+  if (tells && changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
 }
 
 }  // namespace en::launcher::win

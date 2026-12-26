@@ -167,7 +167,7 @@ struct UnitLint {
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
   // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
-  // one of a library text's tales, as impersonal as the text. 'a' is a known segment of mode "asked" (B106): what its
+  // one of a library text's tales or other wordings, as impersonal as the text. 'a' is a known segment of mode "asked" (B106): what its
   // speaker would say of themselves, so it speaks to them; and so does the one on how they first met the Tarnished
   // ("met_first", V45), which is found by topic.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
@@ -251,6 +251,7 @@ struct UnitLint {
         wording(v.text, kind, lx, file, v.line, v.at);
         if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
         for (std::size_t i = 0; i < v.tales.size(); ++i) wording(v.tales[i], 't', lx, file, v.line, v.at + ".tales[" + std::to_string(i) + "]");
+        for (std::size_t i = 0; i < v.said.size(); ++i) wording(v.said[i], 't', lx, file, v.line, v.at + ".said[" + std::to_string(i) + "]");
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;
@@ -678,7 +679,9 @@ struct UnitLint {
     for (const LoreEntry& e : k.knowledge_files().entries) {
       for (const KnPart& p : e.parts) {
         for (const KnVersion& v : p.versions) {
-          if (p.called.empty() || v.text.find(p.called) != std::string::npos) continue;
+          if (p.called.empty()) continue;
+          const auto lacks = [&](const std::string& text) { return text.find(p.called) == std::string::npos; };
+          if (!lacks(v.text) && std::none_of(v.said.begin(), v.said.end(), lacks)) continue;
           add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds no \"" + p.called + "\", its `called`");
         }
       }

@@ -340,7 +340,8 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
                                          : PlayMs{b.reactions.at(*t->reaction).cooldown_s} * 1000;
   if (thought) {
     // One who is always there: from when the two last spoke, whoever began it and whatever about.
-    std::optional<PlayMs> last = in.host.talked ? in.host.talked(a.persona) : std::nullopt;
+    std::optional<PlayMs> last;
+    if (in.host.talked) last = in.host.talked(a.persona);
     for (const OwnMotive x : {OwnMotive::NewLand, OwnMotive::TalkEnded, OwnMotive::SawKill, OwnMotive::SawVictory}) {
       const auto pt = in.host.spoke ? in.host.spoke(a.persona, trigger_id(x)) : std::nullopt;
       if (pt && (!last || *pt > *last)) last = pt;

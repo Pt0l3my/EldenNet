@@ -388,6 +388,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b43 ? "B43-what-the-land-gives"
                         : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : in(".rays") ? "B123-which-way-from-here"
+                        : in(".dung_eater") ? "B127-the-one-in-the-locked-room"
+                        : in(".half_siblings") ? "B136-the-two-who-fought"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
@@ -477,7 +479,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.carian.seluvis",
                    "lore.figures.carian.loretta", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
-                   "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
+                   "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.half_siblings", "lore.figures.golden_lineage.malenia",
                    "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.morgott", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
                    "lore.figures.manor.patches", "lore.figures.manor.diallos",
@@ -494,7 +496,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
                    "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
-                   "lore.figures.the_hold.ensha",
+                   "lore.figures.the_hold.ensha", "lore.figures.the_hold.dung_eater",
                    "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",

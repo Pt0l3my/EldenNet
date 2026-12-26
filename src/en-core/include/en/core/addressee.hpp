@@ -22,8 +22,15 @@ inline constexpr std::string_view kAddresseeQuestion = "Whom is the Tarnished sp
 inline constexpr std::size_t kAddresseeMaxOptions = 12;  // the header's target and the 11 nearest others
 
 // `text` with every name of `names` (each a name and the label that stands for it) replaced by its label: a whole word
-// or words, case and accents aside, the longest name first where two could match at one place (NPC §9.2).
+// or words, case and accents aside, a hyphen as good as a space, the longest name first where two could match at one
+// place (NPC §9.2). A name of one letter counts only as a capital, and never as a part of "I'd" or "D'you". What two of
+// them would both answer to is nobody's name.
 [[nodiscard]] std::string labelled(std::string_view text, std::span<const std::pair<std::string, std::string>> names);
+
+// What a line may call `p` by, besides `shown`, the name on screen: every name it goes by on its road, and of a name of
+// several words each capitalised one of five letters or more ("Nepheli", "Gideon"), but never a title, a trade or a word
+// of kin. Of our own names alone, which hold the short form too: the game says "Smithing Master Hewg", we say "Hewg".
+[[nodiscard]] std::vector<std::string> called_by(const Persona& p, std::string_view shown);
 
 struct AddresseeOption {
   std::string key;      // its neutral label: A, B, …
@@ -31,6 +38,7 @@ struct AddresseeOption {
   std::string summary;  // who its persona is at its stage (Persona::summary_at)
   int metres = 0;       // how far off they stand; 0: not told
   bool companion = false;  // travels along with no body (O242)
+  std::vector<std::string> also{};  // what else the line may call them by (called_by), replaced alike
 };
 
 struct AddresseeInput {

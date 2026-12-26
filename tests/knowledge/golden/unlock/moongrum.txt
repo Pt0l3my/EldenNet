@@ -75,7 +75,8 @@ known topic fact s0 text lore.figures.carian.loretta
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
@@ -179,10 +180,11 @@ known topic fact s0 text lore.powers.erdtree.tree#keepers
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+    Long ago some were sent away from here. The Tarnished are of their blood, strangers from abroad who have returned of
+    late.
 known topic fact s0 text lore.powers.grace.tarnished#claim
-    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
-    never heard of again.
+    Something that no one else can see calls each Tarnished here, to win the Elden Ring and rule as lord. Few are ever
+    heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
@@ -192,7 +194,7 @@ known topic fact s0 text lore.powers.grace.tarnished#why
 known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
-known topic rumour s1 v1 lore.powers.grace.road#on
+known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
@@ -203,6 +205,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#lord
+    Whoever is Elden Lord sits beside the queen and rules the whole of the Lands Between. Marika had Godfrey and after
+    him Radagon, and the seat has stood empty ever since.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
@@ -212,7 +217,7 @@ known topic fact s0 text lore.powers.sorcery.glintstone#beginning
     Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
     behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
+    There are people who teach sorceries and incantations, and they ask runes for it.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.powers.sorcery.first_masters
@@ -276,8 +281,13 @@ known topic rumour s0 text lore.figures.as_found.gowry
     with a sick girl.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
+known topic rumour s0 text lore.figures.golden_lineage.half_siblings
+    Radahn and Malenia are half-siblings, both of them Radagon's. Rennala bore him, and Marika bore her.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
@@ -287,8 +297,10 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#why
 known topic rumour s0 text lore.figures.golden_lineage.malenia#unbeaten
     As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
+    Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her
+    to be Marika's second husband.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#children
+    Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#horse
@@ -347,6 +359,10 @@ known topic rumour s0 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.omens.horned
+    Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -461,6 +477,8 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 known topic rumour s0 text lore.powers.crucible.knights#lord
@@ -469,6 +487,8 @@ known topic rumour s0 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
+known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.
@@ -491,7 +511,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ after_mohg
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -500,7 +520,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
@@ -515,7 +535,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ after_morgott
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -524,7 +544,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
@@ -538,11 +558,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == moongrum @ after_radahn
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -558,13 +578,13 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ after_rykard
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -572,7 +592,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -586,7 +606,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
@@ -603,13 +623,13 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ capital_reached
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -617,7 +637,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -630,7 +650,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
@@ -645,14 +665,14 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ festival
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
@@ -660,13 +680,13 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == moongrum @ fresh
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
+    Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
+    lord holds a Great Rune.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -677,16 +697,15 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == moongrum @ lake_no_rune
 = as @ after_godrick
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
-+ known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -699,7 +718,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -712,7 +731,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
@@ -727,7 +746,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ midway
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -745,7 +764,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -761,12 +780,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 == moongrum @ two_runes
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s1 v2 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

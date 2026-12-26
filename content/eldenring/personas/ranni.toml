@@ -116,8 +116,16 @@ to = "lore.places.volcano_manor.house#judge"
 
 [[belongs.tie]]                     # her father, and the powers that chose her: no hearsay to her (B119)
 to = "lore.figures.golden_lineage.radagon#base"
+[[belongs.tie]]                     # nor are his other children (B136)
+to = "lore.figures.golden_lineage.radagon#children"
+[[belongs.tie]]
+to = "lore.figures.golden_lineage.half_siblings"
 [[belongs.tie]]
 to = "lore.powers.fingers.two_fingers#base"
+
+[[belongs.tie]]                     # B134: the prince's death is no hearsay to her; what more she knows is hers to tell
+to      = "lore.figures.golden_lineage.godwyn"
+when    = ["true"]
 
 [[belongs.tie]]                     # her own house: her counsellor names her its first heir while she is served
 to      = "lore.figures.carian.rennala"
@@ -356,6 +364,7 @@ journey = "By night a witch sat on the wall of a ruined church in Limgrave, aske
 
 [[stages]]
 id = "in_tower"
+summary = "A regal, aloof witch who speaks in old, high words, lady of the Three Sisters, served by a half-wolf, a troll and a preceptor."   # B125: for whom a line is
 name = "Ranni"                        # she tells it there; until then the name of the first meeting
 when = "passed('ranni.met_in_tower')" # LIKELY (B59; tracks.md §18): met at the top of her tower; kept (B59)
 identity = "You are Ranni."

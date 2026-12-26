@@ -268,6 +268,38 @@ class PlayTest(unittest.TestCase):
         self.assertIn("key what=nobody who=none row=4100 model=41 dm=25  (2 times)", text)
         self.assertNotIn("pid=7", text)
 
+    def test_graceuis_own_log_says_what_drawing_took_the_last_of_each_kind_and_the_newest_session_alone(self):
+        at = "[2030-01-02 03:04:05.678] GraceUI: "
+        log = (at + "GraceUI 9.9.9 starting (ABI 1.24)\n" +
+               at + "frame times in 900 s: the menu open: 5 frames, 9.00 ms median, 9.00 p99, 9.00 worst, 5 over 0.80\n" +
+               at + "GraceUI 9.9.9 starting (ABI 1.24)\n" +
+               at + "frame times in 60 s: the menu open: 900 frames, 0.30 ms median, 0.95 p99, 1.10 worst, 9 over 0.80\n" +
+               at + "frame times in 600 s: the start: 4 frames, 212.40 ms worst\n" +
+               at + "frame times in 600 s: the menu open: 25810 frames, 0.21 ms median, 0.52 p99, 1.90 worst, 11 over 0.80; "
+                    "the driver 0.12 p99\n" +
+               at + "frame times in 600 s: panels alone: 100 frames, 0.05 ms median, 1.11 p99, 1.40 worst, 2 over 1.00; "
+                    "the driver 0.06 p99\n" +
+               at + "frame times in 600 s: the mods' own drawing: 180230 frames, 0.01 ms median, 0.03 p99, 0.40 worst\n" +
+               at + "frame times in 600 s: the game: 59.8 frames a second with the menu closed, 59.7 with it open\n")
+        said = play.drawn(log)
+        self.assertEqual(said[0], "GraceUI's drawing in 10 minutes:")
+        self.assertIn("  the menu open: 25810 frames, 99 in 100 within 0.52 ms, the longest 1.90 ms, "
+                      "within the target of 0.80 ms", said)
+        self.assertIn("  panels alone: 100 frames, 99 in 100 within 1.11 ms, the longest 1.40 ms, "
+                      "over the target of 1.00 ms", said)
+        self.assertIn("  the mods' own drawing: 180230 frames, 99 in 100 within 0.03 ms, the longest 0.40 ms", said)
+        self.assertIn("  the game: 59.8 frames a second with the menu closed, 59.7 with it open", said)
+        self.assertEqual(len(said), 6)
+        self.assertEqual(play.drawn(at + "GraceUI 9.9.9 started\n"), [])
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "eldennet.log").write_text(START + PLAYED, encoding="utf-8")
+            (pathlib.Path(d) / "GraceUI").mkdir()
+            (pathlib.Path(d) / "GraceUI" / "graceui.log").write_text(log, encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(play.main([d, "--last", "--short"]), 0)
+        self.assertIn("GraceUI's drawing in 10 minutes:", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -280,6 +280,17 @@ struct Change {
 
 [[nodiscard]] const char* to_string(Change::What w) noexcept;
 
+// One called to a fight beside the Tarnished, as the log tells it: a player's log is what shows whether the reader found
+// everybody they called (Lodestar's round 53).
+struct CalledNote {
+  bool here = true;         // false: gone again, sent home or fallen
+  std::string who;          // the persona, by id; "own": one the player wrote; empty: nobody of ours
+  std::uint32_t row = 0;
+  std::uint8_t type = 0;
+  bool followed = false;    // the game's list of those near had left them out
+  std::uint64_t handle = 0;  // for the core alone, never for the log
+};
+
 struct Outputs {
   // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9); and the speakers of the lines a label
   // may show (v0.4), at most eight, whenever they change, so that the render feed carries their heads (ARCH §7.4).
@@ -322,6 +333,7 @@ struct Outputs {
   std::optional<EndReason> ended;  // a conversation ended on this step
   std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
   std::optional<bool> filmed;      // a filmed scene of the game's began or ended on this step (scene.hpp): for the log
+  std::vector<CalledNote> called;  // who was called to a fight on this step, and who has gone again: for the log
   std::optional<std::uint32_t> spoke;  // the row of a body recorded as silent that the game's record named: for the log
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
@@ -580,6 +592,7 @@ class Core {
   void place_in(proto::WorldSnapshot& s) const;
   void scene_in(proto::WorldSnapshot& s, Outputs& out);
   void silence_in(const proto::WorldSnapshot& s, Outputs& out);
+  void called_in(const proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
   // The gate after a snapshot or a silence: its change told, and the state's two words of it.
@@ -826,6 +839,10 @@ class Core {
   // Quest and world awareness, and the behaviour settings.
   Knowledge knowledge_;
   There there_;  // whom the game has loaded and switched off, as well as can be told
+  // Who is called to a fight, and when each was last seen so: told as gone only after kCalledGoneMs, since a reading
+  // short of time leaves out those it follows.
+  static constexpr Mono kCalledGoneMs = 2'000;
+  std::vector<std::pair<CalledNote, Mono>> called_;
   FilmedScene scene_;  // whether the game's own camera films (scene.hpp)
   std::set<std::uint32_t> spoke_;  // the rows recorded as silent that were heard all the same (silence_in)
   Realm realm_ = Realm::Game;

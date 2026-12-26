@@ -90,7 +90,7 @@ json samples_people_body(const SampleFacts& f) {
               {"rows", std::move(rows)}};
 }
 
-json samples_person_body(const SampleFacts& f, std::string_view id) {
+json samples_person_body(const SampleFacts& f, std::string_view id, std::string tried) {
   const SampleFacts::Person* p = person_of(f, id);
   if (p == nullptr || f.open != id || !f.lines_there) return json::object();
   using Choice = SampleFacts::Choice;
@@ -139,6 +139,7 @@ json samples_person_body(const SampleFacts& f, std::string_view id) {
       {"now", json{{"columns", json::array({column("words", "Words"), column("length", "Length", {{"numeric", true}}),
                                             column("by", "Chosen by")})},
                    {"rows", std::move(now)}}},
+      {"tried", tried.empty() ? json::object() : json{{"sentence", std::move(tried)}}},
       {"samples", json{{"columns", json::array({column("words", "Words", {{"tag", "mark"}, {"tag_tone", "tone"}}),
                                                 column("length", "Length", {{"numeric", true}})})},
                        {"rows", std::move(rows)}}}};
@@ -163,6 +164,15 @@ std::string samples_words(const SampleFacts& f) {
   std::string s = std::to_string(have) + " of those who talk with you have a voice in your game";
   if (f.server && ready < have) s += ", " + std::to_string(ready) + " of them taken out so far";
   return s + ". Voice samples shows them all.";
+}
+
+std::string sample_try_refusal(const SampleFacts& f, std::string_view person) {
+  const SampleFacts::Person* p = person_of(f, person);
+  if (p == nullptr || !p->ours) return "EldenNet doesn't speak for them.";
+  if (p->own_file) return {};
+  if (!f.on) return "Voices from your game are off, under Text-to-speech.";
+  if (p->recordings == 0 || p->choice == SampleFacts::Choice::None) return "They have no recording to speak from yet.";
+  return p->ready ? "" : "It is still being taken out of your game.";
 }
 
 std::string sample_refusal(const SampleFacts& f, const SampleRequest& r) {

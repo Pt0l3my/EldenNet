@@ -242,8 +242,10 @@ TEST_CASE("who reels, and whether the player's striker was read, are said where 
   CHECK_FALSE(plain->snap->health.player_striker_known);
   CHECK_FALSE(plain->snap->player->reels);
   CHECK_FALSE(plain->snap->chars[1].reels);
+  CHECK_FALSE(plain->snap->chars[1].called);
   s->health.player_striker_known = true;
   s->player->reels = s->chars[1].reels = true;
+  s->chars[1].called = true;
   const std::string line = snapshot_line(*s, s->mono_ms);
   lints(line);
   const auto back = read_recorded_line(line);
@@ -252,6 +254,7 @@ TEST_CASE("who reels, and whether the player's striker was read, are said where 
   CHECK(back->snap->health.player_striker_known);
   CHECK(back->snap->player->reels);
   CHECK(back->snap->chars[1].reels);
+  CHECK(back->snap->chars[1].called);
   CHECK_FALSE(back->snap->chars[0].reels);
 }
 

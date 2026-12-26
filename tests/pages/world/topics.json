@@ -336,7 +336,7 @@
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · E16: this copy of the game starts only as administrator · E17: your mod loader did not bring the game you chose · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -676,14 +676,21 @@
           ],
           [
             {
-              "text": "Start the game with "
+              "text": "Run "
             },
             {
               "code": true,
               "text": "EldenNet.exe"
             },
             {
-              "text": ", beside the game. The first time, read the notices it shows before the game starts."
+              "text": ", choose your copy of the game in its window and press "
+            },
+            {
+              "strong": true,
+              "text": "Launch"
+            },
+            {
+              "text": ". The first time, read the notices it shows before the game starts."
             }
           ],
           [
@@ -7518,7 +7525,8 @@
         }
       ]
     },
-    "sentence": "Their answers are made with the voice of the recording in use."
+    "sentence": "Their answers are made with the voice of the recording in use.",
+    "tried": {}
   },
   "wizard": {
     "checks": [

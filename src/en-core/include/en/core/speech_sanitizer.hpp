@@ -33,7 +33,8 @@
 //      (not 'tis, 'twas, 'twere, 'twill, 'em) or closing it after its terminator (Quotes).
 //   6  Whitelist, per sentence: letters (ASCII, Latin-1, Latin Extended-A), digits, the space and . , ; : ! ? ' - — –;
 //      ’ ‘ ʼ become ', "…" becomes "...", every other character is Character; spaces collapsed and trimmed; a token of
-//      more than 24 characters is LongToken. A sentence left empty is not given out; its removals go to the next.
+//      more than 24 characters is LongToken. A sentence that is a direction alone ("Growl.", "A long sigh."), by a
+//      closed list, is Narration. A sentence left empty is not given out; its removals go to the next.
 //
 // Removals are counted per sentence, by reason, in bytes of the raw stream, never with their text: what lies between
 // two sentences is counted with the later one, and what follows the last sentence of a reply that ended is counted

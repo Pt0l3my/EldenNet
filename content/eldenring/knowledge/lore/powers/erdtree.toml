@@ -65,6 +65,8 @@ review  = "B6-basics"
   spoiler = 2
   topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree", "red sky", "sky so red", "sky is red", "tree on fire", "burned the tree", "burnt the tree", "fire to the tree", "burning up in the sky"]
   text    = "The Erdtree burns: its gold has turned to a smouldering red, and every country can see it."
+  said    = ["The Erdtree burns. Where it was gold it smoulders red, and there is no country from which it can't be seen.",
+             "The Erdtree burns, and from every country one sees a red glow where the gold was."]   # B129
 
   # B110: who stands guard there.
   [[entry.part]]

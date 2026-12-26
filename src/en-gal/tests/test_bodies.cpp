@@ -31,14 +31,23 @@ std::string sets_text(const char* status, const char* more = "") {
 
 // A world with four others near and the manager's sets, all empty at first.
 struct Sets {
-  explicit Sets(const char* status = "confirmed", const BackendOptions& options = {}) {
+  // `switched`: the status of the mark for who is switched on; none: the table doesn't place it.
+  explicit Sets(const char* status = "confirmed", const BackendOptions& options = {}, const char* switched = nullptr) {
     WorldOptions o;
     o.far_roster = true;  // the manager's object is large enough for the sets
     o.actors = 4;
     w = std::make_unique<FakeWorld>(o);
     w->layout += sets_text(status);
+    if (switched != nullptr) {
+      const std::string before = "on_screen = { off = 0x21, ty = \"bit\", bit = 1, group = \"world\" }\n";
+      const std::size_t at = w->layout.find(before);
+      REQUIRE(at != std::string::npos);
+      w->layout.insert(at + before.size(),
+                       "switched_on = { off = 0x21, ty = \"bit\", bit = 3, group = \"world\", status = \"" +
+                           std::string(switched) + "\" }\n");
+    }
     DiscoveryOptions read;
-    if (std::string(status) == "lead") {
+    if (std::string(status) == "lead" || (switched != nullptr && std::string(switched) == "lead")) {
       read.mode = LayoutMode::Dev;
       read.frame = FrameProvider::OwnThread;  // as a job's reader runs
     }
@@ -77,6 +86,21 @@ struct Sets {
     w->mem.put<std::uint64_t>(manager + 0x10028, w->near + 0x10 * (w->npcs.size() - n));
   }
   void rename(std::size_t npc, std::uint64_t handle) { w->mem.put<std::uint64_t>(w->npcs[npc] + 0x8, handle); }
+  // What tells a helper whose type stays an ordinary one: the team, and whether the game has them switched on.
+  void stands(std::size_t npc, std::uint8_t team, bool on, std::int32_t type = 5) {
+    const std::uint64_t c = w->npcs[npc];
+    w->mem.put<std::int32_t>(c + 0x1C, type);
+    w->mem.put<std::uint8_t>(c + 0x20, team);
+    // Alive, whoever of the invented world this is: neither mark of the dead, and some health.
+    const auto marks = static_cast<std::uint8_t>(w->mem.get<std::uint8_t>(c + 0x21) & ~0x28);
+    w->mem.put<std::uint8_t>(c + 0x21, static_cast<std::uint8_t>(marks | (on ? 0x08 : 0)));
+    const std::uint64_t vitals = w->mem.get<std::uint64_t>(w->mem.get<std::uint64_t>(c + 0x30));
+    w->mem.put<std::int32_t>(vitals, w->mem.get<std::int32_t>(vitals + 0x4));
+  }
+  void wait(std::uint64_t ms) { w->sys->set_now_us(w->sys->now_us() + ms * 1000); }
+  void looks(int n) {
+    for (int i = 0; i < n; ++i) (void)look();
+  }
   void bar(std::uint64_t handle) { w->mem.put<std::uint64_t>(w->instance("hud") + 0x10, handle); }
   const en::proto::WorldSnapshot& look() {
     if (backend->snapshot(gt, *out)) ++stood;
@@ -266,12 +290,19 @@ TEST_CASE("bodies: whoever is called to a great foe's fight is found in the slot
     rounds(r, 30);
     CHECK(r.one(other) == nullptr);
     CHECK(r.one(friendly) != nullptr);  // the one met is followed all the same
-    // Ten seconds after the bar it is over; the next fight looks anew.
+    // Four seconds later another pass begins, for whoever is called while the fight goes on.
+    r.wait(4'000);
+    rounds(r, 9);
+    CHECK(r.one(other) != nullptr);
+    type(r, 2, 2);
+    (void)r.look();
+    // Those met stay a minute after the bar; then it is over, and the next fight looks anew.
     r.bar(0);
-    r.w->sys->set_now_us(r.w->sys->now_us() + 9'000'000);
+    r.wait(59'000);
     CHECK(r.look().chars.size() == 3);
-    r.w->sys->set_now_us(r.w->sys->now_us() + 2'000'000);
+    r.wait(2'000);
     CHECK(r.look().chars.size() == 2);
+    type(r, 2, kCalled);
     r.bar(foe);
     rounds(r, 8);
     CHECK(r.look().chars.size() == 4);
@@ -327,6 +358,148 @@ TEST_CASE("bodies: whoever is called to a great foe's fight is found in the slot
     CHECK(r.one(far_off) == nullptr);
     CHECK(r.backend->odd_slots() == 0);
     CHECK(r.world_faults() == 0);
+  }
+}
+
+TEST_CASE("bodies: a helper who keeps an ordinary type is told by the team and the switch, from the call to the end") {
+  const std::uint64_t foe = kPlace | 0x1000'0018u, first = kPlace | 0x1000'0002u, second = kPlace | 0x1000'0014u;
+  const std::uint64_t bystander = kPlace | 0x1000'0011u;
+  const auto placed = [&](Sets& r) {
+    const std::uint64_t slots = r.record(kBlocks, 0, 0x0A00'0000u, 0x20);
+    const auto put = [&](std::size_t npc, std::uint64_t handle) {
+      r.rename(npc, handle);
+      r.w->mem.put<std::uint64_t>(slots + (handle & 0xFFFFF) * 0x10, r.w->npcs[npc]);
+    };
+    put(0, foe);
+    put(1, bystander);
+    put(2, first);
+    put(3, second);
+    r.stands(0, 6, true);
+    r.stands(1, 0, true);   // one who takes no part, though the game has them there
+    r.stands(2, 2, false);  // beside the sign, not called yet
+    r.stands(3, 0, true);   // as the helpers of a great open field stand before their call
+    r.leave_out(3);
+  };
+  const auto is = [](const en::proto::Chr* c) { return c != nullptr && en::proto::is_called(*c); };
+  SUBCASE("called one after another, one falls and is called again, and the fight is won") {
+    Sets r("confirmed", {}, "confirmed");
+    placed(r);
+    r.bar(foe);
+    r.looks(12);
+    CHECK(r.look().chars.size() == 1);
+    r.stands(2, 2, true);
+    r.wait(4'000);
+    r.looks(5);
+    REQUIRE(is(r.one(first)));
+    CHECK(r.one(first)->called);
+    CHECK(r.one(first)->followed);
+    CHECK(r.one(first)->kind == 5);
+    CHECK(r.one(first)->off == false);
+    // The second, much later.
+    r.looks(20);
+    CHECK(r.one(second) == nullptr);
+    r.stands(3, 2, true);
+    r.wait(4'000);
+    r.looks(5);
+    CHECK(is(r.one(second)));
+    CHECK(r.one(bystander) == nullptr);
+    // The first falls: neither mark of the dead, only the team. Called again, he is there at the next look.
+    r.stands(2, 0, true);
+    (void)r.look();
+    CHECK(r.one(first) == nullptr);
+    CHECK(is(r.one(second)));
+    r.stands(2, 2, true);
+    (void)r.look();
+    CHECK(is(r.one(first)));
+    // He falls once more, and the foe does: the second's team goes too, and he stays the one who was called.
+    r.stands(2, 0, true);
+    (void)r.look();
+    r.bar(0);
+    r.stands(3, 0, true);
+    (void)r.look();
+    CHECK(is(r.one(second)));
+    CHECK(r.one(first) == nullptr);
+    r.wait(41'000);
+    r.stands(3, 0, false);
+    (void)r.look();
+    CHECK(r.one(second) == nullptr);
+    CHECK(r.world_faults() == 0);
+  }
+  SUBCASE("sent home by a type of its own, and forgotten a minute after the bar") {
+    Sets r("confirmed", {}, "confirmed");
+    placed(r);
+    r.stands(2, 2, true);
+    r.stands(3, 2, true);
+    r.bar(foe);
+    r.looks(8);
+    CHECK(is(r.one(first)));
+    CHECK(is(r.one(second)));
+    r.bar(0);
+    r.stands(2, 2, true, 9);
+    (void)r.look();
+    CHECK(r.one(first) == nullptr);
+    CHECK(is(r.one(second)));
+    r.wait(61'000);
+    (void)r.look();
+    CHECK(r.one(second) == nullptr);
+  }
+  SUBCASE("near, he is marked where he stands in the list, during the fight and after it, and never without one") {
+    Sets r("confirmed", {}, "confirmed");
+    placed(r);
+    r.leave_out(0);
+    r.bar(0);
+    r.wait(61'000);
+    r.stands(2, 2, true);
+    r.looks(3);
+    REQUIRE(r.one(first) != nullptr);
+    CHECK_FALSE(is(r.one(first)));  // no great foe's fight: the team alone says nothing
+    r.bar(foe);
+    r.looks(3);
+    CHECK(is(r.one(first)));
+    CHECK_FALSE(r.one(first)->followed);
+    CHECK_FALSE(is(r.one(bystander)));
+    CHECK_FALSE(is(r.one(second)));
+    CHECK(r.out->chars.size() == 4);
+    r.bar(0);
+    r.stands(2, 0, true);
+    (void)r.look();
+    CHECK(is(r.one(first)));
+    CHECK_FALSE(is(r.one(second)));
+    r.stands(2, 0, false);
+    (void)r.look();
+    CHECK_FALSE(is(r.one(first)));
+    r.stands(2, 0, true);
+    r.wait(61'000);
+    (void)r.look();
+    CHECK_FALSE(is(r.one(first)));
+  }
+  SUBCASE("a spirit, of the set of the summoned, is none of them") {
+    Sets r("confirmed", {}, "confirmed");
+    placed(r);
+    const std::uint64_t spirit = 0xFFFF'FFFFull << 32 | 0x1710'0001u;
+    r.rename(3, spirit);
+    r.stands(3, 2, true);
+    r.w->mem.put<std::uint64_t>(r.slots_of(0x71) + 0x10, r.w->npcs[3]);
+    r.bar(foe);
+    r.looks(12);
+    REQUIRE(r.one(spirit) != nullptr);
+    CHECK_FALSE(is(r.one(spirit)));
+  }
+  SUBCASE("by a lead no snapshot tells him, and a job's look does") {
+    Sets r("confirmed", {}, "lead");
+    placed(r);
+    r.stands(2, 2, true);
+    r.bar(foe);
+    r.looks(12);
+    CHECK(r.one(first) == nullptr);
+    const auto alone = std::make_unique<ErBackend::WorldAlone>();
+    BodiesSeen seen;
+    for (int i = 0; i < 4; ++i) r.backend->bodies_look(r.gt, *alone, seen);
+    const auto end = seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n);
+    const auto it = std::find_if(seen.ones.begin(), end, [&](const BodySeen& o) { return o.handle == first; });
+    REQUIRE(it != end);
+    CHECK(it->how == BodySeen::kCalled);
+    CHECK(it->team == 2);
   }
 }
 

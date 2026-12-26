@@ -1,0 +1,56 @@
+# Package 64's second job, which can wait: the same search as p64-head beside two people of other builds, so that one rule
+# finds everybody's head. Reading alone. Smithing Master Hewg is large, bent and always at work, so his head moves and his
+# feet do not; Sir Gideon Ofnir stands upright in full armour. Both are near the one grace, with nobody to fight.
+# Places: the players' wiki, read 2026-12-25.
+schema = 1
+id = "p64-hold"
+what = "two more heads, in the Roundtable Hold"
+
+[seek]
+points = true
+bodies = true
+fields = ["animation.number", "vitals.noticed", "menus.screen_state"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+[[step]]
+do = "Load a character in the Roundtable Hold"
+detail = "ABOUT 5 MINUTES, no fight, no talk. BRING: any character who can travel to the Roundtable Hold. WHERE: the grace Table of Lost Grace. Stand beside the round table, on foot. When you can move, press Pause."
+button = "I stand in the Hold"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stand still beside the table"
+detail = "Hands off: no step and no camera."
+
+[[step]]
+do = "Stand one step in front of Hewg, the smith"
+detail = "WHO: Smithing Master Hewg, who hammers at his anvil. WHERE: in the Hold, down the passage from the round table. Do NOT talk to him. When you stand still, press Pause. Not there any more? Press Pause and tell me."
+button = "I stand before Hewg"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stay in front of Hewg, still"
+
+[[step]]
+do = "Stand one step in front of Gideon"
+detail = "WHO: Sir Gideon Ofnir, in full armour. WHERE: in his study in the Hold, the room full of books. Do NOT talk to him. When you stand still, press Pause. Not there any more? Any other person who stands in the Hold will do: tell me who."
+button = "I stand before Gideon"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stay in front of Gideon, still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

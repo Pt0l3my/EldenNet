@@ -145,9 +145,10 @@ known topic fact s0 v0 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat has been seen resting in Stormveil Castle's chapel, easy in his manner and ready to
     trade.
 known topic fact s0 text lore.figures.golden_lineage.marika
-    Marika is the name of the queen who bore the Elden Ring.
+    The queen who carried the Elden Ring is called Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -295,7 +296,8 @@ known topic fact s0 text lore.powers.golden_order.order
 known topic fact s0 text lore.powers.golden_order.order#scorn
     The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
 known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+    A Tarnished is a stranger from abroad, born of people whom this land once sent away. Of late they have been coming
+    back.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
@@ -315,8 +317,8 @@ known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
 known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
+    The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond
+    the Stormgate.
 known topic fact s0 text lore.powers.grace.road#how
     Whoever would be Elden Lord must win two Great Runes at the least from the demigods who hold them, and bring them to
     the Erdtree.
@@ -325,6 +327,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#lord
+    An Elden Lord rules all the Lands Between at the queen's side. Marika has had two, Godfrey first and then Radagon,
+    and there has been none since.
 known topic fact s0 text lore.powers.ring_and_runes.ring#woken
     A Great Rune taken from a demigod sleeps until it is brought to the top of a Divine Tower, where its power wakes
     again.
@@ -467,8 +472,11 @@ known topic rumour s0 text lore.figures.carian.loretta
     find a home for the albinaurics.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
+known topic rumour s0 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
@@ -553,10 +561,14 @@ known topic rumour s0 text lore.peoples.merchants.road_traders#welcome
 known topic rumour s0 text lore.peoples.merchants.bell_hunter
     Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
     sword strikes from farther off than any sword should.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic rumour s0 text lore.peoples.nobles.wandering
     Nobles in faded finery walk the roads in slow files, as lost as the common folk.
 known topic rumour s0 text lore.peoples.nobles.wandering#houses
     A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic rumour s0 text lore.peoples.omens.horned
+    Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -806,7 +818,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic fact s1 v1 lore.powers.grace.road#on
++ known topic fact s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -842,7 +854,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -860,6 +872,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s2 v1 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is gone from its room at the Roundtable Hold.
 
 == nepheli_loux @ after_morgott
 = as @ fresh
@@ -890,7 +907,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -908,6 +925,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == nepheli_loux @ after_radahn
 = as @ fresh
@@ -931,7 +954,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -945,6 +968,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == nepheli_loux @ after_rykard
 = as @ fresh
@@ -967,7 +996,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -979,6 +1008,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == nepheli_loux @ ashen
 = as @ fresh
@@ -1015,7 +1050,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -1037,6 +1072,14 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Gideon Ofnir has gone from the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v2 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is back in its room at the Roundtable Hold.
 
 == nepheli_loux @ capital_reached
 = as @ fresh
@@ -1059,7 +1102,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -1071,6 +1114,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == nepheli_loux @ erdtree_burned
 = as @ fresh
@@ -1106,7 +1155,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -1124,6 +1173,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == nepheli_loux @ festival
 = as @ fresh
@@ -1147,7 +1202,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -1164,9 +1219,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == nepheli_loux @ lake_no_rune
 = as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 
 == nepheli_loux @ late_on
 = as @ fresh
@@ -1215,10 +1273,10 @@ known topic fact s0 text lore.figures.the_hold.vyke
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -1259,6 +1317,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
     the forge.
 + known topic fact s2 text lore.figures.the_hold.ensha#gone
     Ensha is gone from the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v3 lore.figures.the_hold.dung_eater#room
+    The room at the Roundtable Hold where the Dung Eater's red shade sat is empty.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 
@@ -1276,7 +1339,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known asked fact s2 text me_family_doubt
     Gideon Ofnir gave you a home after grace had stopped guiding you, and you have called him father. Your trust in him
     is gone, though the word still slips out. Of the parents you were born to you have nothing to tell.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1295,6 +1358,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
     Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
     apart there, grieving.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
@@ -1321,7 +1390,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic fact s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks

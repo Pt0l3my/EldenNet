@@ -119,7 +119,7 @@ std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
     b = ce->second;
   }
   // Summoned, whatever its row's form: its summon form, which holds no conversation (built-in rule (c), who.hpp).
-  if (b && chr.kind == kChrTypeWhiteSummonNpc) b->form = "summon";
+  if (b && proto::is_called(chr)) b->form = "summon";
   return b;
 }
 

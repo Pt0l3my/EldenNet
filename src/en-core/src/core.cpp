@@ -589,6 +589,37 @@ void Core::silence_in(const proto::WorldSnapshot& s, Outputs& out) {
   out.spoke = by->param;
 }
 
+// Those called to a fight come and go: told once each, with their rows and the ids of ours.
+void Core::called_in(const proto::WorldSnapshot& s, Outputs& out) {
+  if (!s.life.main_player || state_.phase != Phase::InWorld) {
+    called_.clear();
+    return;
+  }
+  const Mono now = s.mono_ms;
+  for (const proto::Chr& c : s.chars) {
+    if (!proto::is_called(c)) continue;
+    const auto it = std::ranges::find(called_, c.handle.raw, [](const auto& k) { return k.first.handle; });
+    if (it != called_.end()) {
+      it->second = now;
+      continue;
+    }
+    CalledNote n{true, {}, c.param, c.kind, c.followed, c.handle.raw};
+    if (const auto bound = content_loaded_ ? directory_.index().resolve(c) : std::nullopt;
+        bound && bound->persona < directory_.size()) {
+      const Persona& p = directory_.persona(bound->persona);
+      n.who = p.character && p.character->own ? std::string("own") : p.id;
+    }
+    out.called.push_back(n);
+    called_.emplace_back(std::move(n), now);
+  }
+  std::erase_if(called_, [&](auto& k) {
+    if (now - k.second < kCalledGoneMs) return false;
+    k.first.here = false;
+    out.called.push_back(std::move(k.first));
+    return true;
+  });
+}
+
 void Core::place_in(proto::WorldSnapshot& s) const {
   if (!on_a_map(s)) return;
   if (!s.place) s.place.emplace();
@@ -889,6 +920,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      place_in(*s);
                      scene_in(*s, out);
                      silence_in(*s, out);
+                     called_in(*s, out);
                      // P6 of proposal 0018: with its lines hidden, the game shows no subtitle for a talk of its own.
                      if (taken_.covers()) s->ui.subtitle = true;
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
@@ -1504,7 +1536,7 @@ BarkWorld Core::bark_world(Mono at) const {
     } else if (r.slots.live == NpcKind::Invader || r.slots.kind == NpcKind::Invader) {
       a.kind_key = "invader";
       a.voicer = Voicer::Invader;
-    } else if (tr.chr.kind == kChrTypeWhiteSummonNpc && r.rule == Rule::Summon) {
+    } else if (proto::is_called(tr.chr) && r.rule == Rule::Summon) {
       a.kind_key = "summon:npc";
       a.voicer = Voicer::SummonNpc;
     } else if (r.slots.kind == NpcKind::Merchant) {

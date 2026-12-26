@@ -1,0 +1,85 @@
+# V64: ten people at the festival's stage, three questions each, to choose the one that brings the hard names into the
+# answer (docs/lore/reviews/V64 on docs/lore).
+#   eldennet-engine eval --set tests/v64/v64.toml --jobpack <folder>
+schema = 1
+name = "v64"
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-enia.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-blaidd.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-miriel.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-alexander.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-jerren.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-kale.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-iji.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-fia.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v64-the-evenings-questions"
+code = "eve"
+kind = "test_question"
+scenario = "../scenarios/talk/v64-evening-sellen.toml"
+arms = ["positive"]
+repeat = 4

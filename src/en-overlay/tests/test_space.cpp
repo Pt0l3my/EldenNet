@@ -670,9 +670,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Hear, Use and
-  // Back.
-  CHECK(row_actions == 10);
+  // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
+  // Back, Hear and Use.
+  CHECK(row_actions == 11);
   CHECK(forms == 3);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.

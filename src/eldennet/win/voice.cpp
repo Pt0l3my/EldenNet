@@ -178,7 +178,12 @@ void give(Shell& s, VoiceRun& v) {
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
     if (n.fault == ev::Fault::None) {
-      log(Line("voice_line").num("took_ms", n.took_ms).num("length_ms", n.length_ms).num("letters", n.letters));
+      log(Line("voice_line")
+              .num("took_ms", n.took_ms)
+              .num("length_ms", n.length_ms)
+              .num("letters", n.letters)
+              .word("of", ev::of_name(n.of))
+              .num("sample_ms", n.sample_ms));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
       std::vector<std::uint32_t> sorted = v.took;
@@ -191,7 +196,9 @@ void notes(VoiceRun& v) {
               .word("failed", ev::fault_name(n.fault))
               .num("status", static_cast<std::uint64_t>(std::max(n.status, 0)))
               .num("took_ms", n.took_ms)
-              .num("letters", n.letters),
+              .num("letters", n.letters)
+              .word("of", ev::of_name(n.of))
+              .num("sample_ms", n.sample_ms),
           LogLevel::Warn);
       v.facts.trouble = trouble_of(n.fault);
     }
@@ -212,6 +219,7 @@ void notes(VoiceRun& v) {
   v.facts.no_device = v.output == ev::OutputState::NoDevice || v.output == ev::OutputState::Off;
   const ev::Trial& t = v.voices->trial();
   v.facts.tried = static_cast<ov::VoiceFacts::Try>(t.at);
+  v.facts.tried_as = t.persona;
   v.facts.try_trouble = trouble_of(t.note.fault);
   v.facts.try_took_ms = t.note.took_ms;
   v.facts.try_length_ms = t.note.length_ms;
@@ -380,7 +388,7 @@ const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core, const en:
       });
 }
 
-void voice_try(Shell& s) noexcept {
+void voice_try(Shell& s, std::string_view as) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     VoiceRun& v = run_of(s);
     if (v.address.base.empty()) return;
@@ -388,7 +396,7 @@ void voice_try(Shell& s) noexcept {
       (void)voices_of(s, v);
       give(s, v);
     }
-    v.voices->try_it(ov::kVoiceSays);
+    v.voices->try_it(ov::kVoiceSays, as);
     notes(v);
   });
 }

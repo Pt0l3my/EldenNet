@@ -803,8 +803,44 @@ class Analyser {
       }
       k = e;
     }
+    if (any && direction(text)) {
+      add(removed, Removed::Narration, bytes_of(s.subspan(a, b - a)));
+      any = false;
+    }
     if (!any) text.clear();
     return text;
+  }
+
+  // Step 6, last: a direction written as a sentence of its own ("Growl.", "A long sigh.", "Chuckles softly."), from a
+  // closed list (Lore's sheet B128). Never "Bow!" or "Pause!", which are orders; and "A bow." or "A short bow." may be an
+  // answer on what somebody carries, so a bow is a direction only with a word that no weapon has.
+  static bool direction(std::string_view text) {
+    static constexpr std::array<std::string_view, 9> kNouns = {"growl", "sigh",  "chuckle", "grunt", "snort",
+                                                               "hiss",  "groan", "gasp",    "giggle"};
+    static constexpr std::array<std::string_view, 5> kBows = {"low", "deep", "slight", "stiff", "small"};
+    static constexpr std::array<std::string_view, 10> kVerbs = {"growls", "sighs",  "laughs", "chuckles", "grunts",
+                                                                "snorts", "hisses", "groans", "gasps",    "giggles"};
+    static constexpr std::array<std::string_view, 4> kHow = {"softly", "low", "quietly", "deeply"};
+    const auto in = [](const auto& list, std::string_view w) { return std::ranges::find(list, w) != list.end(); };
+    std::array<std::string, 3> words;
+    std::size_t n = 0;
+    while (!text.empty() && (text.back() == '.' || text.back() == '!')) text.remove_suffix(1);
+    for (std::size_t i = 0; i < text.size(); ++i) {
+      const char c = text[i];
+      if (c == ' ') {
+        if (++n == words.size()) return false;
+      } else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+        words[n] += static_cast<char>(c | 0x20);
+      } else {
+        return false;
+      }
+    }
+    if (n == 0) return in(kNouns, words[0]) || in(kVerbs, words[0]);
+    if (words[0] == "a" || words[0] == "an") {
+      if (words[n] == "bow") return n == 2 && in(kBows, words[1]);
+      return in(kNouns, words[n]) || words[n] == "pause";
+    }
+    return n == 1 && in(kVerbs, words[0]) && in(kHow, words[1]);
   }
 
   // A single quote that opens a quotation, not an elision such as 'tis.

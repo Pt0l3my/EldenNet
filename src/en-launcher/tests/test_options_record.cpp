@@ -371,6 +371,15 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "game's folder again. Launch anyway? EldenNet will stay inactive.");
   CHECK(error_action(ErrorCode::E14) == error_action(ErrorCode::E05));
   CHECK(exit_code(ErrorCode::E14) == 24);
+  // Windows' 740 has a message and a way on of its own; every other number stays E09's.
+  CHECK(start_failure(740) == ErrorCode::E16);
+  CHECK(start_failure(2) == ErrorCode::E09);
+  CHECK(start_failure(5) == ErrorCode::E09);
+  CHECK(error_text(ErrorCode::E16).find("only as administrator") != std::string::npos);
+  CHECK(error_action(ErrorCode::E16) == "Start as administrator");
+  CHECK(error_text(ErrorCode::E16, {}, kTickToRemove).find("Neither the game nor EldenNet needs it") != std::string::npos);
+  CHECK(error_action(ErrorCode::E16, kTickToRemove) == "Turn it off and start");
+  CHECK(exit_code(ErrorCode::E16) == 26);
   CHECK(error_text(ErrorCode::E09, "the file is missing", 2) ==
         "The game could not be started: the file is missing (code 2).");
   CHECK(error_text(ErrorCode::E10, "CreateRemoteThread", 5) ==
@@ -380,6 +389,19 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
   CHECK(error_action(ErrorCode::E10) == "Start without EldenNet");
   CHECK(error_action(ErrorCode::E02).empty());
   CHECK(notices().size() == 4);
+}
+
+TEST_CASE("texts: a start of the player's own that brought no game says what came of it, by the file's name") {
+  for (const JoinEnd e : {JoinEnd::OtherCopy, JoinEnd::AntiCheat, JoinEnd::NoGame, JoinEnd::NotStarted,
+                          JoinEnd::NotReady, JoinEnd::Closed}) {
+    const std::string s = join_problem(e, "start it.cmd", 5);
+    CHECK(s.find("\"start it.cmd\"") != std::string::npos);
+    CHECK(error_text(ErrorCode::E17, s) == s);
+  }
+  CHECK(join_problem(JoinEnd::NotStarted, "a.exe", 5).find("(code 5)") != std::string::npos);
+  CHECK(join_problem(JoinEnd::Game, "a.exe").empty());
+  CHECK(error_action(ErrorCode::E17).empty());
+  CHECK(exit_code(ErrorCode::E17) == 27);
 }
 
 TEST_CASE("records: how a session ended") {

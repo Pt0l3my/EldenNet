@@ -68,3 +68,31 @@ TEST_CASE("the game's environment: the spike folder set in an observer's run, ne
   CHECK(game_environment(alike, {}) == alike);
   CHECK(game_environment(std::vector<std::wstring>{}, {}).empty());
 }
+
+TEST_CASE("The game's environment: a copy ticked to run as administrator is started with the launcher's own rights") {
+  // Without the wish the variable is left alone, whatever it holds.
+  const std::vector<std::wstring> had{L"__compat_layer=~ HighDpiAware RUNASADMIN", L"TEMP=x"};
+  CHECK(game_environment(had, {}) == had);
+  GameEnvironment edit;
+  edit.as_invoker = true;
+  CHECK(game_environment(std::vector<std::wstring>{L"TEMP=x"}, edit) ==
+        std::vector<std::wstring>{L"TEMP=x", L"__COMPAT_LAYER=RunAsInvoker"});
+  // What else it asks for stays, once, and the wish for an administrator goes.
+  CHECK(game_environment(had, edit) ==
+        std::vector<std::wstring>{L"TEMP=x", L"__COMPAT_LAYER=~ HighDpiAware RunAsInvoker"});
+  CHECK(compat_as_invoker(L"") == L"RunAsInvoker");
+  CHECK(compat_as_invoker(L" runasinvoker  RunAsHighest ") == L"RunAsInvoker");
+  CHECK(compat_as_invoker(L"Win8RTM") == L"Win8RTM RunAsInvoker");
+}
+
+TEST_CASE("A program's ticks: the wish for an administrator told, and taken out alone") {
+  CHECK(asks_for_admin(L"~ RUNASADMIN"));
+  CHECK(asks_for_admin(L"~ HIGHDPIAWARE RunAsHighest"));
+  CHECK_FALSE(asks_for_admin(L""));
+  CHECK_FALSE(asks_for_admin(L"~ HIGHDPIAWARE RUNASADMINISH"));
+  CHECK(layers_without_admin(L"~ RUNASADMIN").empty());  // nothing else was ticked: the line goes
+  CHECK(layers_without_admin(L"$ RUNASADMIN").empty());
+  CHECK(layers_without_admin(L"~ RUNASADMIN HIGHDPIAWARE") == L"~ HIGHDPIAWARE");
+  CHECK(layers_without_admin(L"~ DISABLEDXMAXIMIZEDWINDOWEDMODE RUNASADMIN HIGHDPIAWARE") ==
+        L"~ DISABLEDXMAXIMIZEDWINDOWEDMODE HIGHDPIAWARE");
+}

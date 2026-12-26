@@ -1,0 +1,76 @@
+# V63: names that somebody knows well and keeps back until later in the game (docs/lore/reviews/V63 on docs/lore).
+# As shipped the prompt says that they know nothing of it; the arms put another wording in that place, and are for
+# these questions alone.
+#   eldennet-engine eval --set tests/v63/v63.toml --jobpack <folder>
+schema = 1
+name = "v63"
+
+[arm.keeps]
+overrides = "arms/keeps"
+
+[arm.owns]
+overrides = "arms/owns"
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-fia.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-sellen.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-iji.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-jerren.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-seluvis.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-d.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-rya.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2
+
+[[run]]
+pack = "v63-names-kept-back"
+code = "kept"
+kind = "test_question"
+scenario = "../scenarios/talk/v63-kept-ranni.toml"
+arms = ["positive", "keeps", "owns"]
+repeat = 2

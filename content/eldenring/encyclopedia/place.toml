@@ -617,6 +617,13 @@ entries = ["lore.places.underground.blood_palace"]
 see = ["people.bloody_fingers", "power.power_of_blood", "person.mohg"]
 opens = "shut"
 
+  # B129
+  [[record.note]]
+  id = "dung"
+  spoiler = 3
+  when = ["flag('boss.mohg_lord')"]
+  text = "The beasts that feed there leave bloody dung, thick with the eggs of flies. Put in a pot and thrown, it looses a swarm that makes an enemy bleed."
+
 [[record]]
 id = "place.volcano_manor"
 kind = "place"

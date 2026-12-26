@@ -4,10 +4,8 @@
 // over another ABI major (GraceUI D74: a later step asks the player), never over a folder whose version cannot be read,
 // and never through a link: there E12 says what is wrong, and the player decides.
 //
-// The new folder is copied beside the old one and checked in full there before anything of the player's moves; then
-// three renames put it in place, `user/` (GraceUI's own settings, D84) last. Whatever stops it part way, the next start
-// finishes or takes back (recover_graceui). Of the old folder only the files its own graceui.toml lists are deleted; a
-// file somebody else put there stays, in the folder named kGraceAside.
+// The folder goes as a whole, checked beside the old one first, and `user/` (GraceUI's own settings, D84) goes across
+// (release_folder.hpp). A file somebody else put into the old one stays, in the folder named kGraceAside.
 #include <array>
 #include <cstdint>
 #include <filesystem>

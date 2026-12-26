@@ -42,7 +42,7 @@ development and tests:
 `--help` prints the list. Arguments that are no option (Proton's forwarded `%command%`, ARCH §4.9) are set aside and
 counted; everything after `--` goes to the game (the tests' fake game takes its options so). Exit codes: 0 done (the
 game started and ended, whatever its own exit), 1 a spike's runs did not all pass its rule, 2 a usage error, 3 nothing
-could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 25 E15);
+could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 27 E17);
 E12, GraceUI's pre-flight, is told and never ends the launcher.
 
 The development options are built into every launcher and listed apart: they change nothing unless given. `--also`
@@ -57,11 +57,33 @@ its own) finds the game beside itself and nowhere else:
 
 - **E15**: it doesn't lie in the game's folder. The text names the folder to unpack into where it can tell (one below or
   one above, or the one Steam names), and nothing is written.
+- **E16**: Windows starts this copy of the game only as administrator (its number 740), and a second try with
+  `__COMPAT_LAYER=RunAsInvoker` didn't get round it. Where it is this Windows user's own tick on `eldenring.exe`, the
+  answer **Turn it off and start** takes it off; else **Start as administrator** starts the launcher once more that way,
+  with the same options, and the first one ends.
+- **E17**: a start of the player's own did not bring the chosen copy of the game (below), so EldenNet joined none.
 - Both programs load Windows' libraries from Windows' own folder alone (`/DEPENDENTLOADFLAG:0x800` and
   `SetDefaultDllDirectories`), since the game's folder is where other mods put DLLs under those names. The packer refuses
   a program without it.
 
 A development build runs from its build folder with `--game` or `--steam`, as before.
+
+## A start of the player's own (O271, proposal 0020 §4; `join.hpp`, `win/join.cpp`)
+
+`launcher.toml` may name, for a copy of the game (`[[copies]]`), a start file or program of the player's own: a mod
+loader's. A plain start of that copy then goes through it, after the same checks and with the saves copied first:
+
+- The file runs as the player would run it, in its own folder: a `.bat` or `.cmd` by Windows' interpreter, a program
+  with the arguments kept for it. Nothing in it or beside it is changed.
+- A job object tells of each process it begins, and a look through the running processes, five times a second, finds a
+  game that Steam starts for it. The wait lasts while anything of the file's runs, and 45 s more.
+- Only the chosen copy is joined. Another copy, the anti-cheat's starter, no game at all, or one that runs as
+  administrator end in E17, which says which it was; a game that came up all the same plays on without EldenNet.
+- The launcher makes its watch block at once and then waits until `kernel32.dll` stands in the game's list of modules:
+  its own first thread has run by then, and whatever the loader wrote into the new process before that is done. A thread
+  of ours begun earlier would make Windows set the process up too soon. From there on it is a start like EldenNet's own.
+- Where the loader brings `eldennet.dll` itself, nothing is loaded twice, and the DLL finds the block and begins no
+  watcher of its own.
 
 ## What a start does (ARCH §4.2 to §4.6)
 

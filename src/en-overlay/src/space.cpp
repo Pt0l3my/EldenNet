@@ -2651,7 +2651,16 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       if (!facts.gate_open) {
         return refuse("not_now", "The try waits until EldenNet has confirmed that this session is offline and solo.");
       }
-      voice_try_ = true;
+      const auto as = args.is_object() ? args.find("id") : args.end();
+      std::string whose;
+      if (args.is_object() && as != args.end()) {
+        if (!as->is_string() || as->get_ref<const std::string&>().empty()) return refuse("invalid_value", "");
+        whose = as->get<std::string>();
+        const std::string why = facts.samples == nullptr ? "EldenNet is still starting."
+                                                         : sample_try_refusal(*facts.samples, whose);
+        if (!why.empty()) return refuse("not_now", why);
+      }
+      voice_try_ = std::move(whose);
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
@@ -2955,6 +2964,8 @@ json Space::book_body(std::string_view topic, const SpaceFacts& facts) const {
   return json::object();
 }
 
+std::string voice_try_of(const SpaceFacts& facts, std::string_view person);  // below, with the samples
+
 json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "settings") return settings_body();
   if (topic == "status") return status_body(facts);
@@ -2974,7 +2985,8 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kVoicePeople) return facts.samples == nullptr ? json::object() : samples_people_body(*facts.samples);
   if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
     return facts.samples == nullptr ? json::object()
-                                    : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1));
+                                    : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1),
+                                                          voice_try_of(facts, topic.substr(kVoicePerson.size() + 1)));
   }
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
@@ -3062,6 +3074,11 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
 
 // ---- Voice › Voice samples (samples.hpp) ----
 
+// How the try in this person's voice went, if theirs was the last one.
+std::string voice_try_of(const SpaceFacts& facts, std::string_view person) {
+  return facts.voice == nullptr ? std::string() : voice_tried(*facts.voice, person);
+}
+
 std::string_view Space::sample_person() const {
   const std::string member = std::string(kVoicePerson) + "/";
   for (const std::string& topic : watched_) {
@@ -3070,7 +3087,7 @@ std::string_view Space::sample_person() const {
   return {};
 }
 
-// One person's, some hundreds of rows: built when something of the recordings changed, at most four times a second.
+// One person's, some hundreds of rows: built when something of the recordings or of their try changed, at most four times a second.
 void Space::collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
   const std::string member = std::string(kVoicePerson) + "/";
   std::erase_if(samples_sent_, [&](const auto& s) { return watched_.count(s.first) == 0; });
@@ -3078,11 +3095,13 @@ void Space::collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::
     if (topic.rfind(member, 0) != 0 || facts.samples == nullptr) continue;
     Topic& t = topics_[topic];
     const auto sent = samples_sent_.find(topic);
-    const bool same = sent != samples_sent_.end() && sent->second == facts.samples->change;
+    std::pair<std::uint64_t, std::string> state{facts.samples->change,
+                                                voice_try_of(facts, std::string_view(topic).substr(member.size()))};
+    const bool same = sent != samples_sent_.end() && sent->second == state;
     if (!t.fresh && (same || now_ms - t.last_ms < 250)) continue;
     json b = body(topic, facts);
     if (b.empty() && t.rev == 0) continue;  // their lines are still being read
-    samples_sent_[topic] = facts.samples->change;
+    samples_sent_[topic] = std::move(state);
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;
     t.fresh = false;

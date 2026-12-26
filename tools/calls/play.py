@@ -7,6 +7,7 @@
 
 A run begins at a `boot` line. The story keeps the lines that bear on a talk (the start, the reader, the gate, the
 talk key and what came of it, faults), with the seconds since the game started; what repeats is counted, not repeated.
+Where GraceUI's own log lies beside it, the end says what drawing cost in its session (GraceUI 0.2.179 on).
 The answer is worked out from those lines alone. Nothing is written, and nothing is asked of the network.
 """
 import argparse
@@ -133,6 +134,34 @@ def measures(run):
                     (f", nine in ten within {slow / 1000:.1f} s" if slow is not None else "") +
                     f", {held(ok)} for a model {where} (C5).")
     return said
+
+
+# GraceUI's lines of what its drawing took (its docs/release.md): each counts from its session's first frame, so the
+# last of a kind holds the whole session. The number after "over" is that kind's own target.
+DRAWN = re.compile(r"GraceUI: frame times in (\d+) s: (.+?): (.+)$")
+FRAMES = re.compile(r"(\d+) frames, ([\d.]+) ms median, ([\d.]+) p99, ([\d.]+) worst(?:, (\d+) over ([\d.]+))?")
+
+
+def drawn(text):
+    """What GraceUI's log says of its drawing, in words; nothing where it holds no such line."""
+    last, whole = {}, 0
+    for raw in text.splitlines():
+        m = DRAWN.search(raw.strip())
+        if m:
+            whole = max(whole, int(m.group(1)))
+            last[m.group(2)] = m.group(3)
+        elif " starting (ABI" in raw:  # another session in the same file
+            last, whole = {}, 0
+    out = []
+    for kind, words in last.items():
+        f = FRAMES.match(words)
+        if not f:
+            out.append(f"{kind}: {words}")
+            continue
+        n, p99, over = int(f.group(1)), float(f.group(3)), f.group(6)
+        out.append(f"{kind}: {n} frames, 99 in 100 within {p99:.2f} ms, the longest {float(f.group(4)):.2f} ms" +
+                   (f", {held(p99 <= float(over))} of {float(over):.2f} ms" if over else ""))
+    return [f"GraceUI's drawing in {whole / 60:.0f} minutes:"] + ["  " + s for s in out] if out else []
 
 
 def middle(values):
@@ -418,6 +447,9 @@ def main(argv=None):
         if not a.short:
             for s in story(run):
                 print(s)
+    grace = next((n for n in logs.names() if n.rsplit("/", 1)[-1] == "graceui.log"), None)
+    for s in drawn(logs.read(grace) or "") if grace else []:
+        print(s)
     return 0
 
 
