@@ -17,3 +17,15 @@ For `knowledge/lore/customs/roads.toml` (B8). General knowledge of the first roa
   his own table: he is that captain.
 - **Test questions:** who the night riders are.
 - **Lexicon:** none.
+
+### perils: what folk fear, robbers, and caves (B139)
+- **Held to be so:**
+  - [GK s0] Folk fear the roads after dark, soldiers who attack everybody, and the dead that get up among the graves.
+    A summary of lines that the library already holds.
+  - [WIKI s0] The robbers of Murkwater Cave were foot soldiers once (the page on highwaymen). They lie in wait in the
+    dark.
+  - [WIKI s0] What nine caves of Limgrave, the peninsula, Liurnia and the Dragonbarrow hold, by their own pages:
+    wolves in three, rats in two, bats in two, demi-humans in two, robbers in one, and a great bear, a beastman or a
+    golem at the end of some.
+- **Who would know it, and from when:** everybody, from the start.
+- **Leaves out:** which cave holds what, but for the two that Limgrave's own lines name; who led the robbers.
