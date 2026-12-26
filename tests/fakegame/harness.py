@@ -5482,7 +5482,7 @@ def install_talk_held(paths):
     place_statics(paths, more=(("talk_world", 1016, "PhraseBook"),))
 
 
-HELD_TALK = "28,31"  # seconds of the world
+HELD_TALK = "30,33"  # seconds of the world: it begins while the reply stands, with the partner 5 m away
 
 
 def check_talk_held(r):
@@ -5499,7 +5499,7 @@ def check_talk_held(r):
 
 
 case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "5", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
           "--talk-who", "1", "--talk-spans", HELD_TALK, "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
           "--grace-report", TALK_REPORTS, frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
