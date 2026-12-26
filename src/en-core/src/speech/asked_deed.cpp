@@ -424,8 +424,8 @@ bool begins(std::span<const std::string_view> signs, std::span<const std::string
   return std::any_of(signs.begin(), signs.end(), [&](std::string_view s) { return match(s, words, 0).has_value(); });
 }
 
-// The deed one piece asks for. `whole` is every word of the line.
-AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std::string_view> whole) {
+// The deed one piece asks for. `whole` is every word of the line, and `hurt` whether it tells of a wound of theirs.
+AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std::string_view> whole, bool hurt) {
   // The piece as it stands, then with its courtesies off, then with its words of asking off, and so on.
   struct Form {
     std::span<const std::string_view> words;
@@ -444,8 +444,6 @@ AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std:
     asked = true;
     forms.push_back({words, asked});
   }
-  // "My head hurts from your words" is no wound.
-  const bool hurt = any_sign(kHurt, whole) && !any_of_these(whole, kTold);
   for (const Signs& s : kSigns) {
     switch (s.deed) {
       case AskedDeed::Go:
@@ -496,6 +494,8 @@ AskedDeed asked_deed(std::string_view line) {
     whole.insert(whole.end(), words.begin(), words.end());
     if (!words.empty() && !a_question(words)) stretches.push_back(std::move(words));
   }
+  // Asked once a line and not once a piece. "My head hurts from your words" is no wound.
+  const bool hurt = any_sign(kHurt, whole) && !any_of_these(whole, kTold);
   // "Come here and hold me" is two pieces.
   static constexpr auto kJoins = std::to_array<std::string_view>({"and", "then", "so", "but", "or"});
   for (const Words& words : stretches) {
@@ -503,7 +503,7 @@ AskedDeed asked_deed(std::string_view line) {
       std::size_t to = from;
       while (to < words.size() && !one_of(words[to], kJoins)) ++to;
       if (to > from) {
-        const AskedDeed deed = in_piece(std::span(words).subspan(from, to - from), whole);
+        const AskedDeed deed = in_piece(std::span(words).subspan(from, to - from), whole, hurt);
         if (deed != AskedDeed::None) return deed;
       }
       from = to + 1;
