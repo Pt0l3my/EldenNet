@@ -173,6 +173,7 @@ include(cmake/precompiled.cmake)  # EN_PCH: the standard headers precompiled, fo
 include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link graph, checked at configure time
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone
 include(cmake/vorbis.cmake)  # libogg and libvorbis (K887), for the voices that the devkit's own process decodes
+include(cmake/mp3.cmake)  # dr_mp3 (proposal 0022), for the player's own sound files, which that process reads too
 
 # The modules the DLL links hold no static object with a dynamic initialiser (it would run under the loader lock) or
 # with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Nor does a number lose

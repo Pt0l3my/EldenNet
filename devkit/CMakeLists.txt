@@ -53,6 +53,14 @@ target_link_libraries(en_devkit_sound PUBLIC en_devkit_voices en_devkit PRIVATE 
 en_link_rule(en_devkit_sound ALLOW en_devkit_voices en_devkit en_vorbis en_proto en_gal en_third_party)
 en_link_never(en_devkit_counts REACHES en_devkit_sound en_vorbis)
 
+# The player's own sound files (proposal 0022), with dr_mp3 behind them. For the reader's own process alone, as above.
+add_library(en_devkit_voice_files STATIC src/voice_file.cpp src/one_rate.cpp)
+en_dll_module(en_devkit_voice_files)
+target_include_directories(en_devkit_voice_files PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(en_devkit_voice_files PUBLIC en_devkit PRIVATE en_mp3)
+en_link_rule(en_devkit_voice_files ALLOW en_devkit en_mp3 en_proto en_gal en_third_party)
+en_link_never(en_devkit_counts REACHES en_devkit_voice_files en_mp3)
+
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
 add_library(en_devkit_counts STATIC src/talk_count.cpp src/talk_before.cpp src/talk_named.cpp src/talk_ways.cpp
   src/voice_count.cpp src/speaker_count.cpp src/voice_name_count.cpp src/model_count.cpp src/colour_count.cpp)
@@ -71,7 +79,7 @@ en_link_rule(en_dk_messages ALLOW en_proto en_third_party)
 # store's too while the game is closed.
 foreach(_en_dk_side eldennet eldennet_probe en_shell en_overlay eldennet-dashboard)
   en_link_never(${_en_dk_side} REACHES en_devkit en_devkit_trial en_devkit_cmd en_devkit_library en_devkit_next_lines en_devkit_voices
-    en_devkit_sound en_devkit_counts en_vorbis)
+    en_devkit_sound en_devkit_counts en_vorbis en_devkit_voice_files en_mp3)
 endforeach()
 
 add_library(en_devkit_trial STATIC src/trial.cpp)
@@ -129,15 +137,15 @@ list(FILTER _en_shipped EXCLUDE REGEX "/README\\.md$")
 list(SORT _en_shipped)
 en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp INCLUDE shipped_texts.hpp NAMESPACE en::dk::child
   TYPE ShippedText FUNCTION shipped_texts BASE ${PROJECT_SOURCE_DIR}/content/eldenring FILES ${_en_shipped})
-add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/next.cpp child/system.cpp
-  ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
+add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/handed_file.cpp child/next.cpp
+  child/system.cpp child/told.cpp child/wma.cpp ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
 target_include_directories(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/child)
 set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
 target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
 target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit_next_lines en_devkit_sound en_devkit_voices
-  en_devkit en_gal en_proto Threads::Threads)
-en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit_next_lines en_devkit_sound en_devkit_voices en_devkit
-  en_vorbis en_gal en_proto en_third_party Threads::Threads)
+  en_devkit_voice_files en_devkit en_gal en_proto Threads::Threads)
+en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit_next_lines en_devkit_sound en_devkit_voices
+  en_devkit_voice_files en_devkit en_vorbis en_mp3 en_gal en_proto en_third_party Threads::Threads)
 if(WIN32)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/child/child.rc.in ${CMAKE_CURRENT_BINARY_DIR}/child.rc @ONLY)
   target_sources(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/child.rc)
@@ -180,13 +188,13 @@ if(EN_BUILD_TESTS)
     tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_next.cpp child/next.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_people.cpp
     tests/test_speaker_count.cpp tests/test_voice_names.cpp
-    tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp
+    tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/test_voice_file.cpp
     tests/test_model_count.cpp tests/test_model_view.cpp tests/test_material.cpp tests/test_colour_count.cpp tests/test_model_colours.cpp
     tests/test_own_words.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests
     ${CMAKE_CURRENT_SOURCE_DIR}/child)
   target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines
-    en_devkit_voices en_devkit_sound
+    en_devkit_voices en_devkit_sound en_devkit_voice_files
     en_devkit en_dk_messages en_vorbis_encoder en_vorbis en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")

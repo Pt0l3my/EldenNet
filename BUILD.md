@@ -28,9 +28,11 @@ libraries.
 The configure step downloads SQLite 3.54.1's amalgamation from www.sqlite.org into the build tree (`_deps/`), checked
 by the SHA3-256 SQLite publishes and our SHA-256, and builds it as a C target (`en_sqlite`, its warnings off;
 `cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and clang-cl.
-en-store alone links it. The build's other C target is `en_vorbis`, libogg 1.3.5 and libvorbis 1.3.7 from Xiph.Org's
+en-store alone links it. The build's other C targets are `en_vorbis`, libogg 1.3.5 and libvorbis 1.3.7 from Xiph.Org's
 releases, each checked by its SHA-256 (`cmake/vorbis.cmake`): it decodes a voice's recordings for the devkit's own
-program, `eldennet-devkit.exe`, and nothing else may link it.
+program, `eldennet-devkit.exe`; and `en_mp3`, dr_mp3 0.7.4 from its project's release commit, checked the same way
+(`cmake/mp3.cmake`): it reads the MP3 files that a player hands in for a voice, in the same program. Nothing else may
+link either.
 
 CTest also runs en-gal's decoder against LLVM's disassembler (`en_gal_x86_objects`: every instruction of the build's own
 `eldennet-engine` and `en_gal_tests`; `en_gal_x86_random`: 20,000 seeded random byte strings, assembled by the build's

@@ -20,6 +20,7 @@
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 #include "shipped_texts.hpp"
+#include "told.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -45,21 +46,6 @@ constexpr Limits large_limits() noexcept {
   return out;
 }
 
-Outcome word(FaultKind kind) noexcept {
-  switch (kind) {
-    case FaultKind::NotFound: return Outcome::NotFound;
-    case FaultKind::Busy: return Outcome::Busy;
-    case FaultKind::Io: return Outcome::Io;
-    case FaultKind::Malformed: return Outcome::Malformed;
-    case FaultKind::Damaged: return Outcome::Damaged;
-    case FaultKind::TooLarge: return Outcome::TooLarge;
-    case FaultKind::Unsupported: return Outcome::Unsupported;
-    case FaultKind::NoKey: return Outcome::NoKey;
-    case FaultKind::NoOodle: return Outcome::NoOodle;
-    case FaultKind::Stopped: return Outcome::Stopped;
-  }
-  return Outcome::Failed;
-}
 std::uint32_t millimetres(float low, float high) noexcept {
   return static_cast<std::uint32_t>(std::min((double{high} - double{low}) * 1'000 + 0.5, double{messages::kMostLength}));
 }
@@ -105,17 +91,6 @@ std::string shown(std::string name) {
 
 bool is_spoken(std::int32_t table) noexcept {
   return std::find(kSpokenTables.begin(), kSpokenTables.end(), table) != kSpokenTables.end();
-}
-
-// Each sample a signed number of 16 bits, low byte first.
-std::string bytes_of(std::span<const std::int16_t> samples) {
-  std::string out;
-  out.reserve(samples.size() * 2);
-  for (const std::int16_t sample : samples) {
-    const auto n = static_cast<std::uint16_t>(sample);
-    out += static_cast<char>(n & 0xff), out += static_cast<char>(n >> 8);
-  }
-  return out;
 }
 
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
@@ -680,9 +655,7 @@ messages::Answer Reader::reply(const messages::Sound& question) {
     return messages::Fault{question.id, Outcome::TooLarge};
   }
   out.rate = sound->rate, out.total = static_cast<std::uint32_t>(sound->samples.size());
-  const std::span<const std::int16_t> all(sound->samples);
-  const std::size_t from = std::min<std::size_t>(question.from, all.size());
-  out.sound = bytes_of(all.subspan(from, std::min<std::size_t>(all.size() - from, messages::kMostSamplesAtOnce)));
+  out.sound = some_of(sound->samples, question.from);
   return out;
 }
 
@@ -731,7 +704,10 @@ messages::Answer Reader::answer(const messages::Question& question) {
   try {
     return std::visit(
         [&](const auto& q) -> messages::Answer {
-          if constexpr (std::is_same_v<std::decay_t<decltype(q)>, messages::Open>) return failed;
+          using Q = std::decay_t<decltype(q)>;
+          constexpr bool others = std::is_same_v<Q, messages::Open> || std::is_same_v<Q, messages::NoGame> ||
+                                  std::is_same_v<Q, messages::File> || std::is_same_v<Q, messages::FileSound>;
+          if constexpr (others) return failed;
           else return reply(q);
         },
         question);

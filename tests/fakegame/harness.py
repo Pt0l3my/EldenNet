@@ -6701,6 +6701,17 @@ def check_reader(r):
             got["notes"] = got["notes"][:-3] + " "
         for key, value in wants.items():
             need(got.get(key) == value, "%s: %s=%r, wanted %r" % (what, key, got.get(key), value), failures)
+    # Sound files of a player's (O277), with no game that is known: half a minute, no sound at all, and an XWM of nothing.
+    code, out, err, killed = launch(r.args, [r.paths["reader_own"], "files", r.as_win(r.paths["devkit_child"])], r.env, 90)
+    need(code == 0 and not killed, "files: exit %s, %s" % (code, out[-400:]), failures)
+    got = dict(l.split("=", 1) for l in out.splitlines() if "=" in l)
+    xwm = got.get("file3", "").split()  # what is wrong with it depends on whether there is a decoder
+    need(xwm[:1] == ["xwm"] and xwm[1:2] in (["unsupported"], ["malformed"]) and xwm[4:6] == ["0", "0"],
+         "files: the XWM is %r" % got.get("file3"), failures)
+    for key, value in (("file1", "wav ok 44100 2 30000 1440000 9000 9000 0"),
+                       ("file2", "other unsupported 0 0 0 0 0 0 0"),
+                       ("notes", "file:wav:ok:30000 file:other:unsupported:0 file:xwm:%s:0 " % "".join(xwm[1:2]))):
+        need(got.get(key) == value, "files: %s=%r, wanted %r" % (key, got.get(key), value), failures)
     return failures
 
 
@@ -6708,7 +6719,7 @@ case("launcher-devkit-reader", ["own"], program="{reader_own}", needs=("reader_c
      prepare=install_reader, timeout=120, check=check_reader,
      what="the devkit's reader as the DLL runs it: its two pipes and no other handle, an environment of SystemRoot "
           "alone, no process and no more memory than its share, gone when it is ended and when whoever started it dies; "
-          "then the devkit's own program on invented games")
+          "then the devkit's own program on invented games, and on sound files of a player's with no game")
 
 
 # The page through the DLL: a view's part, played from a file by the graceui.dll of the tests' own.
