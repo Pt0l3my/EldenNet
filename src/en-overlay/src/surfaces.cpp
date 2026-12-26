@@ -299,6 +299,22 @@ Face Face::of(const GraceUiGlyphTable& t) noexcept {
   return f;
 }
 
+Face Face::edged(const GraceUiGlyphTable& edge) const noexcept {
+  Face f = *this;
+  const Face e = of(edge);
+  f.edges = e.usable() && e.atlas == atlas && e.generation == generation && e.pixel_height == pixel_height
+                ? e.glyphs
+                : std::span<const GraceUiGlyph>();
+  return f;
+}
+
+Face Face::edge() const noexcept {
+  Face f = *this;
+  f.glyphs = edges;
+  f.edges = {};
+  return f;
+}
+
 const GraceUiGlyph* Face::find(char32_t cp) const noexcept {
   const auto at = [&](char32_t c) -> const GraceUiGlyph* {
     const auto it = std::lower_bound(glyphs.begin(), glyphs.end(), c,

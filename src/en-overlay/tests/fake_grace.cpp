@@ -198,6 +198,8 @@ uint32_t has_cap(const char* name, uint64_t length) {
   return 0;
 }
 
+bool granted(std::string_view cap) { return has_cap(cap.data(), cap.size()) != 0; }
+
 // Whether this GraceUI has 0.2.61's Plain text for mods (D268).
 bool plain_cap() { return has_cap(GRACEUI_CAP_PLAIN_TEXT, std::strlen(GRACEUI_CAP_PLAIN_TEXT)) != 0; }
 
@@ -383,7 +385,7 @@ GraceUiStatus register_face(GraceUiConsumer me, const GraceUiFaceDesc* desc, uin
   GraceUiFaceDesc in{};
   const GraceUiFaceDesc* face = read_in(desc, kFace10, in) ? &in : nullptr;
   if (face == nullptr || id == nullptr || face->data == nullptr || face->data_length < 4 || face->pixel_height < 6 ||
-      face->pixel_height > 128 || (face->flags & ~GRACEUI_FACE_SCALED) != 0) {
+      face->pixel_height > 128 || (face->flags & ~(GRACEUI_FACE_SCALED | (granted("face-edges") ? GRACEUI_FACE_EDGE : 0u))) != 0) {
     return GRACEUI_REFUSED;
   }
   if (g.faces.size() >= (g.id == "eldennet" ? GRACEUI_FACES_ELDENNET : GRACEUI_FACES_PER_MOD)) return GRACEUI_FULL;
@@ -401,7 +403,13 @@ GraceUiStatus glyph_table(GraceUiConsumer me, uint32_t face, GraceUiGlyphTable* 
   GraceUiGlyphTable* table = &t;
   if (!g.warmed) return GRACEUI_NOT_READY;
   float px = 15.0f;  // the notices' face
-  if (face != kNoticeFace) {
+  if (const std::uint32_t of = face & 0x7FFF'FFFFu; of != face) {  // GRACEUI_FACE_EDGES_OF
+    if (of < kFirstModFace || of - kFirstModFace >= g.faces.size() || !g.edges_fit ||
+        (g.faces[of - kFirstModFace].flags & GRACEUI_FACE_EDGE) == 0) {
+      return GRACEUI_REFUSED;
+    }
+    px = static_cast<float>(g.faces[of - kFirstModFace].pixel_height);
+  } else if (face != kNoticeFace) {
     if (face < kFirstModFace || face - kFirstModFace >= g.faces.size()) return GRACEUI_REFUSED;
     px = static_cast<float>(g.faces[face - kFirstModFace].pixel_height);  // baked at a content scale of 1
   }

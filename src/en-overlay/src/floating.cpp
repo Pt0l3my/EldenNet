@@ -13,6 +13,7 @@ namespace {
 
 using surfaces::faded;
 using surfaces::kNameGold;
+using surfaces::kSoftEdge;
 using surfaces::kShadow;
 using surfaces::kTextInk;
 using surfaces::measure;
@@ -106,26 +107,36 @@ bool Writer::add(Sheet& sheet, const Faces& f, const Item& item, const std::vect
   }
   width = std::ceil(width);
   const float height = std::ceil((name.empty() ? 0.0f : lh(name_px)) + static_cast<float>(n) * lh(px));
-  // The shadow and a glyph's overhang lie outside the text's own rectangle: painted with room, then moved back.
-  const float room = std::ceil(px / 4.0f);
+  // The edge or the shadow, and a glyph's overhang, lie outside the text's own rectangle: painted with room, then moved
+  // back. A soft edge reaches 0.16 of the text's height out, and an eighth more at the most (D491).
+  const float room = std::ceil(px * 0.29f);
   painter_.reset(width + 2.0f * room, height + 2.0f * room, 0, 0.0f, 0.0f);
   const float drop = std::max(1.0f, std::round(px * 0.06f));
   const float halo = std::max(1.0f, std::round(px * 0.03f));
-  float y = room;
-  const auto centred = [&](const surfaces::Face& with, float size, float w, std::u32string_view t, std::uint32_t ink,
-                           float tracking) {
+  // The whole block's edges come first, or one line's would darken the letters of the line above it. A face with no edges
+  // (an older GraceUI, or no room in its atlas) has a drop shadow, and a fainter one the other way: the text is read
+  // over a bright sky and over snow.
+  const auto line = [&](bool ink, const surfaces::Face& with, float size, float w, std::u32string_view t, float y,
+                        std::uint32_t colour, float tracking) {
     const float x = room + std::floor((width - w) / 2.0f);
-    // A drop shadow, and a fainter one the other way: the text is read over a bright sky and over snow.
-    painter_.text(with, size, x + drop, y + drop, t, kShadow, tracking);
-    painter_.text(with, size, x - halo, y - halo, t, faded(kShadow, 0.6f), tracking);
-    painter_.text(with, size, x, y, t, ink, tracking);
-    y += lh(size);
+    if (ink) {
+      painter_.text(with, size, x, y, t, colour, tracking);
+    } else if (const surfaces::Face edge = with.edge(); edge.usable()) {
+      painter_.text(edge, size, x, y, t, kSoftEdge, tracking);
+    } else {
+      painter_.text(with, size, x + drop, y + drop, t, kShadow, tracking);
+      painter_.text(with, size, x - halo, y - halo, t, faded(kShadow, 0.6f), tracking);
+    }
   };
-  if (!name.empty()) {
-    centred(name_face, name_px, measure(name_face, name_px, name, surfaces::kNameTracking), name, kNameGold,
-            surfaces::kNameTracking);
+  for (const bool ink : {false, true}) {
+    float y = room;
+    if (!name.empty()) {
+      line(ink, name_face, name_px, measure(name_face, name_px, name, surfaces::kNameTracking), name, y, kNameGold,
+           surfaces::kNameTracking);
+      y += lh(name_px);
+    }
+    for (std::size_t i = 0; i < n; ++i, y += lh(px)) line(ink, face, px, widths[i], rows[i], y, kTextInk, 0.0f);
   }
-  for (std::size_t i = 0; i < n; ++i) centred(face, px, widths[i], rows[i], kTextInk, 0.0f);
 
   const std::vector<GraceUiDrawVert>& v = painter_.vertices();
   const std::vector<std::uint16_t>& idx = painter_.indices();

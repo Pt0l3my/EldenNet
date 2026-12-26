@@ -40,6 +40,7 @@ namespace en::overlay::surfaces {
 inline constexpr std::uint32_t kNameGold = rgba(0xC8, 0xB2, 0x7A, 0xFF);
 inline constexpr std::uint32_t kTextInk = rgba(0xE8, 0xE2, 0xD0, 0xFF);
 inline constexpr std::uint32_t kShadow = rgba(0x00, 0x00, 0x00, 0xB3);      // #000 at 0.7
+inline constexpr std::uint32_t kSoftEdge = rgba(0x00, 0x00, 0x00, 0xCC);    // #000 at 0.8: the soft edge (D491)
 inline constexpr std::uint32_t kBoxGround = rgba(0x00, 0x00, 0x00, 0xB3);   // #000 at 0.70
 inline constexpr std::uint32_t kBoxEdge = rgba(0xC8, 0xB2, 0x7A, 0x80);     // #C8B27A at 0.5
 inline constexpr std::uint32_t kPlayerLine = rgba(0xA8, 0xA3, 0x98, 0xFF);  // the Tarnished's lines, in italic
@@ -243,8 +244,15 @@ struct Face {
   float ascent = 0;
   float descent = 0;
   std::span<const GraceUiGlyph> glyphs;  // sorted by code point
+  // The same glyphs' soft dark edge (GraceUI's D491, ABI 1.25; for the words over people's heads: the owner,
+  // 2026-12-26), in the same atlas with the same advances and pens. Empty where GraceUI has none for this face.
+  std::span<const GraceUiGlyph> edges;
 
   [[nodiscard]] static Face of(const GraceUiGlyphTable& table) noexcept;
+  // This face with `edge`'s glyphs as its edges, if they are of its size, atlas and generation.
+  [[nodiscard]] Face edged(const GraceUiGlyphTable& edge) const noexcept;
+  // What the edges are drawn with: this face, its glyphs the edges.
+  [[nodiscard]] Face edge() const noexcept;
   [[nodiscard]] bool usable() const noexcept { return !glyphs.empty() && pixel_height > 0; }
   // The glyph for a code point; a missing one is U+FFFD's, else '?''s, else null (nothing drawn, no advance).
   [[nodiscard]] const GraceUiGlyph* find(char32_t cp) const noexcept;

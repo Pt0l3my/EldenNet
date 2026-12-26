@@ -495,6 +495,47 @@ TEST_CASE("floating: in bold or not, each at the size its letters were baked for
   CHECK_FALSE(Style{}.bold);  // the owner's word of 2026-12-26: normal by default
 }
 
+TEST_CASE("floating: the soft edge under the whole block first, then the letters; moved copies only without one") {
+  Stand s;
+  FakeFace baked;  // the edges: the same glyphs, their quads 3 px further out, elsewhere in the atlas
+  for (GraceUiGlyph& g : baked.glyphs) {
+    if (g.code_point == U' ') continue;
+    g.x0 -= 3;
+    g.y0 -= 3;
+    g.x1 += 3;
+    g.y1 += 3;
+    g.u0 += 0.5f;
+    g.u1 += 0.5f;
+  }
+  s.f.text = s.f.text.edged(baked.table);
+  proto::RenderFeed cam = camera_feed();
+  head(cam, kA, 0, 0, 5);
+  s.feed(cam, kNow * 1000);
+  s.sheet({Stand::item(1, kA)}, {U"aaa", U"aa"});
+  REQUIRE(s.frame(kNow * 1000));
+  REQUIRE(s.list.vertex_count == 5 * 2 * 4);  // two quads a glyph, where the shadows take three
+  for (std::uint32_t i = 0; i < 20; ++i) {
+    CAPTURE(i);
+    const GraceUiDrawVert& edge = s.list.vertices[i];
+    const GraceUiDrawVert& ink = s.list.vertices[i + 20];
+    CHECK(edge.u >= 0.5f);
+    CHECK((edge.colour & 0xFFFFFFu) == 0u);           // black ...
+    CHECK((edge.colour >> 24) == (surfaces::kSoftEdge >> 24));  // ... at 0.8
+    CHECK(ink.u < 0.5f);
+    CHECK(ink.colour == surfaces::kTextInk);
+    CHECK(std::abs(edge.x - ink.x) == doctest::Approx(3.0f).epsilon(0.02));  // the same pens
+    CHECK(std::abs(edge.y - ink.y) == doctest::Approx(3.0f).epsilon(0.02));
+  }
+  // Of another bake they are not this face's, and the shadows are drawn.
+  FakeFace other;
+  other.table.generation = 2;
+  s.f.text = s.f.text.edged(other.table);
+  CHECK(s.f.text.edges.empty());
+  s.sheet({Stand::item(2, kA)}, {U"aaa", U"aa"}, kNow + 100);
+  REQUIRE(s.frame((kNow + 100) * 1000));
+  CHECK(s.list.vertex_count == 5 * 3 * 4);
+}
+
 TEST_CASE("floating: what does not fit a sheet is left out whole, and the sheet stays good") {
   Stand s;
   Sheet& sheet = s.follower->next();
