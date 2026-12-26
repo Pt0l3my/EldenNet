@@ -453,7 +453,6 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (verdict == ShotVerdict::Private) kept_back_say(s, stale || (look.bits & w::kLookBlind) != 0);
     if (verdict != ShotVerdict::Take) return verdict;
     const OutOfPictures out(s.panel_out);
-    const ListAway away(plan.steps_share);
     const ShotCover cover = window_cover(game, out.window());
     const fs::path file = s.dir / widen(shot_name(ms, kind));
     if (cover == ShotCover::Covered) {
@@ -465,6 +464,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       }
       return ShotVerdict::Covered;
     }
+    const ListAway away(plan.steps_share);  // for a picture alone: a covered window gets none, and the list stays
     const ShotTaken t = take_shot(game, file, s.plan.limits().side, false);
     if (!t.ok) {
       s.plan.failed();
@@ -507,8 +507,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       } else if (now >= s.test_at) {
         s.test_at = now + 3000;
         const OutOfPictures out(s.panel_out);
-        const ListAway away(plan.steps_share);
         const ShotCover cover = window_cover(game, out.window());
+        // Asked for a picture alone: a covered window is tried again for as long as it is covered, and the list would
+        // go out every three seconds.
+        std::optional<ListAway> away;
+        if (cover != ShotCover::Covered) away.emplace(plan.steps_share);
         if (cover == ShotCover::Covered) {
           waits = ShotVerdict::Covered;
           if (!s.covered_said) {

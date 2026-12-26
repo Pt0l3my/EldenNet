@@ -248,6 +248,7 @@ TEST_CASE("what is said after an update: never less than what stayed as it was")
     d.eldennet.failed_at = at;
     CHECK_FALSE(d.whole());
     CHECK(update::text(d).find("still running") != std::string::npos);
+    CHECK(update::text(d).find("write-protected") != std::string::npos);
   }
   // Closing the game mends none of these.
   for (const HomeStep s : {HomeStep::CarriedBad, HomeStep::KeptNewer, HomeStep::KeptUnknown, HomeStep::KeptLink}) {
