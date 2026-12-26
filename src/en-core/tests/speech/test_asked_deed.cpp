@@ -88,14 +88,19 @@ TEST_CASE("asked deed: sayings that begin as an asking does ask for none") {
 TEST_CASE("asked deed: whoever says that they are hurt and then asks for help asks to be healed") {
   for (const char* line : {"I'm wounded, can you help me?", "I'm hurt. Can you help?", "Help me, I'm poisoned.",
                            "My leg is broken, can you fix it?", "I've been poisoned. Is there anything you can do?",
-                           "I'm bleeding badly, can you do something about it?"}) {
+                           "I'm bleeding badly, can you do something about it?", "A wolf bit me. Can you help me?",
+                           "Everything hurts, please help.", "It hurts so much, can you do something?",
+                           "My leg won't stop bleeding, what can you do for me?",
+                           "I'm poisoned. Do you have something for it?", "I'm poisoned. Do you have a cure?"}) {
     CAPTURE(line);
     CHECK(asked_deed(line) == AskedDeed::Heal);
   }
   for (const char* line : {"Can you help me?", "Help me!", "Do something!", "My friend is hurt. Can you help him?",
                            "I'm wounded. Can you help me find my horse?", "Your words hurt. Can you help me?",
                            "I was poisoned in the swamp, can you tell me what lives there?",
-                           "My arm is sore. What do you do about it?"}) {
+                           "My arm is sore. What do you do about it?", "What can you do for me?",
+                           "It hurts to see the tree burn. What can you do about it?", "Do you have a cure?",
+                           "It hurts so much to lose her. Can you help me understand it?"}) {
     CAPTURE(line);
     CHECK(asked_deed(line) == AskedDeed::None);
   }
@@ -108,13 +113,21 @@ TEST_CASE("asked deed: an offer, a leave asked for and a thing to spare are aski
       {"You could tag along to the next grace if you like.", AskedDeed::Go},
       {"Could I ask you to come with me?", AskedDeed::Go},
       {"Would it be all right if I came with you?", AskedDeed::Go},
+      {"Any chance you'd walk with me a while?", AskedDeed::Go},
+      {"Shall we set out for the lake now?", AskedDeed::Go},
+      {"Shall we go now?", AskedDeed::Go},
       {"Would you mind if I held your hand?", AskedDeed::Hold},
       {"Shall we dance?", AskedDeed::Hold},
+      {"Any chance of a hug?", AskedDeed::Hold},
+      {"May I lean on you?", AskedDeed::Hold},
+      {"Could I rest my head on your shoulder?", AskedDeed::Hold},
+      {"Can I put my arm around you?", AskedDeed::Hold},
       {"Can you have a look at my wound?", AskedDeed::Heal},
       {"Is there something you can do for my arm?", AskedDeed::Heal},
       {"Any chance I could borrow your lantern?", AskedDeed::Lend},
       {"Would it be all right if I borrowed your lantern?", AskedDeed::Lend},
       {"Do you have any arrows to spare?", AskedDeed::Lend},
+      {"Could you let me have that old shield of yours?", AskedDeed::Lend},
       {"Have you a potion to spare?", AskedDeed::Lend},
       {"Might I keep that map for a while?", AskedDeed::Lend}};
   for (const auto& [line, deed] : lines) {
@@ -126,7 +139,11 @@ TEST_CASE("asked deed: an offer, a leave asked for and a thing to spare are aski
         "Is there anything you can do about the rot in Caelid?", "Is there anything you can tell me about poison?",
         "Any chance you know the way to the castle?", "Would it be all right if I asked you something?",
         "Can I keep this ring I found?", "Can I keep that in mind for now?", "You might have a point there.",
-        "Have you a name?", "I have no time to spare.", "Take me back to the beginning."}) {
+        "Have you a name?", "I have no time to spare.", "Take me back to the beginning.",
+        "Shall we go now to the matter of the rune?", "Shall we set out the facts first?",
+        "Shall we set off the trap from here?", "Shall we make for a better world?", "May I lean on your judgement?",
+        "Can I lay my trust in your hands?", "Any chance of peace?", "You'd follow him anywhere, wouldn't you?",
+        "Let me have this out with you, sword or no sword.", "Let me take that as a gift."}) {
     CAPTURE(line);
     CHECK(asked_deed(line) == AskedDeed::None);
   }
