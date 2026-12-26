@@ -738,7 +738,9 @@ sequenceDiagram
 *As built:* when one of E01 to E11 ends the launcher, its exit code is 10 plus the error's number; E12 is told and
 never ends it (WHY§219). *Later (2026-12-24, WHY§1821):* E14, "EldenNet's own files are incomplete: %s. Replace EldenNet's
 folder with a fresh copy of the download. Launch anyway? EldenNet will stay inactive.", where `gal/builds.toml` is missing
-or damaged; it was told as E05, a build to wait for. Its exit code is 24.
+or damaged; it was told as E05, a build to wait for. Its exit code is 24. *Later (2026-12-25, O269):* E15, where the
+program or its `EldenNet` folder doesn't lie in the game's folder; it says what to copy where. Its exit code is 25. In a
+package the launcher's program is `EldenNet.exe`, beside the game's own; `eldennet-launcher.exe` is its name in a build.
 
 ### 4.8 First-screen notices
 

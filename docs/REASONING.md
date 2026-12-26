@@ -1941,6 +1941,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
 | 1924 | 2026-12-26 | The recordings are asked of a second reader, one question at a time: a person's list must not hold up the talk that somebody waits for | FACT, DECIDED | `#engine` `#voice` `#devkit` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
+| 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
+| 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
+| 1943 | 2026-12-25 | A search for a name in a prompt leaves out the engine's own sentence about what isn't known | METHOD | `#lore` `#testing` |
+| 1944 | 2026-12-25 | A standing line about a shared deed is passed over where the same words, asked for, are used | LIKELY | `#lore` `#prompts` |
+| 1945 | 2026-12-26 | Whom a line reaches when nobody is looked at, and a log that now says why | FACT | `#conversation` `#dialogue` `#log` |
+| 1946 | 2026-12-26 | Two who share a voice number are told apart by the talk that says the line | LIKELY | `#voices` `#devkit` |
 
 ## Entries
 
@@ -27410,3 +27416,73 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   way beside it. Such a sentence belongs before the building, as a question.
 - (FACT) Under Wine a program takes Wine's own library before one of the same name beside it, whatever the program's
   rule says. So no stand-in case can show `/DEPENDENTLOADFLAG` at work; the packer reads the flag out of each program.
+
+### 1941. Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice
+
+`2026-12-26` · METHOD · `#voice` `#devkit` · refs: O270, WHY§1896
+
+- Voice samples asks the reader for a character's recordings and keeps what it learns, so that the game is not read again
+  at every start. As first written, an answer without recordings and no answer at all took the same way, and the kept
+  note said "none". One bad start of the reader, with a virus scanner at its files for example, would have left that
+  character silent for good, and could have written over the player's own choice.
+- Found by reading the code against the reader's list of answers, before it ran anywhere. Now a failure is a thing of
+  its own: three tries, five seconds apart, nothing of it kept, and the choice made by the player outlives it.
+- The rule for whatever is kept over a start: "there is none" is written down only on an answer that says so.
+
+### 1942. The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes
+
+`2026-12-26` · FACT · `#voice` `#testing` · refs: O260, O270, WHY§1884, WHY§1896
+
+- prealpha.11 with a recording of the owner's in the folder: all nine steps answered as expected. Eleven replies; the
+  first words within 1.6 s in half of them and within 2.0 s in nine of ten, the wait for the voice included; each
+  sentence made in 0.5 to 1.0 s for 1.4 to 4.8 s of speech.
+- With the speech engine stopped the words came without a voice, as they should. A proxy that stands before the engine
+  goes on answering, so it took about 4.3 s to learn it: two tries of two seconds each, in the proxy's own log. The
+  page of words was up at its own time all the same, for a page waits two seconds at most.
+- The proxy marks every sentence for very fast speech and shortens the pauses. That is the owner's own setting:
+  "TTS voices are generally too slow paced" (2026-12-26). EldenNet sends neither and can't see it, so the pace belongs
+  to the speech server's settings; a pace of EldenNet's own on top of it would be wrong.
+- What the owner missed is what O270 brings: "it's a bit disappointing that Kale speaks with copied wav file as voice
+  sample, instead his real voice".
+
+### 1943. A search for a name in a prompt leaves out the engine's own sentence about what isn't known
+
+`2026-12-25` · METHOD · `#lore` `#testing` · refs: WHY§1922
+
+- Lore, B119: a search for a name in a prompt must leave out the line "You know nothing of this yourself: ...", which
+  holds the name and says the opposite. Counted as a finding, it makes a prompt look as if it gave the fact away.
+
+### 1944. A standing line about a shared deed is passed over where the same words, asked for, are used
+
+`2026-12-25` · LIKELY · `#lore` `#prompts` · refs: WHY§1922
+
+- Lore, V49: on model B a line that stands in the prompt all the time about a deed two people share was passed over,
+  "Recall: nothing", while the same words as a note that comes when asked were used each time. One character, eight
+  replies an arm: a lead for the next set, not a rule.
+
+### 1945. Whom a line reaches when nobody is looked at, and a log that now says why
+
+`2026-12-26` · FACT · `#conversation` `#dialogue` `#log` · refs: O97, O255, WHY§1848, engine 109ae5d3
+
+- The owner, after the second hour with voices: "when I spoke without looking at a specific NPC, kale still responded.
+  only Kale was there but I wonder what was the logic there to make Kale speak."
+- By the log every press but one found him: the talk key takes the nearest within 5 m even with the back turned, and a
+  line that only one can hear is his without a model's call. The target selector's call goes out only where two or more
+  could answer, so in neither session with voices was it ever asked: `requests.log` holds dialogue calls alone. It has
+  been tried on models in packs and in the stand-in game, and not yet in the owner's game.
+- What the log lacked: it said `to=pick` and nothing of the pick. Each line of the player's now carries `who=`,
+  `chosen=` (alone, named, model, missed, failed, late, no_model) and `of=`, how many could have answered. A character
+  the player wrote stays `who=own`.
+- The next package's test has a step with two people within hearing and one of them named.
+
+### 1946. Two who share a voice number are told apart by the talk that says the line
+
+`2026-12-26` · LIKELY · `#voices` `#devkit` · refs: O270, WHY§1941, engine 109ae5d3
+
+- The reader's version 6 (Quarry) gives with each recording the bodies whose talk says it. A line said by the other's
+  talk alone leaves a person's list; one that both say, or that no talk is known to say, stays with both, is picked last
+  and shows "EldenNet isn't sure that all of these are theirs".
+- One with no body on any map is found by the talk's number (its code and a digit): so the guide of the player has
+  recordings too. Quarry's count in the owner's game is to confirm it.
+- A newer EldenNet may find more in the same files, so the list of who speaks is read anew with each version; the
+  player's choices stay.

@@ -6095,6 +6095,10 @@ built since (WHY§1848): the key opens the box with no name in it. After Enter t
 the Tarnished looks at, whom they last spoke with and everybody within 16 m, and picks by SkyrimNet's signs in SkyrimNet's
 order. A line that nobody can hear stays in the box, with a word why, and calls no model.
 
+**Later (2026-12-26, WHY§1945).** The owner asked why the one person near answered though nobody was looked at. Where only one
+can hear the line, it is theirs without a call. The log now names whom each line reached and by what sign, and the test of
+prealpha.12 has a step with two people.
+
 ## O256
 
 **The game's own lines, in order and in the person's own words** · *2026-12-25 · Decided by the owner; how the game itself
@@ -6523,3 +6527,8 @@ the player opens that person. A person or a great foe the game never voices has 
 - Later (2026-12-25, with O269's Later line): the samples in use lie in `%APPDATA%\EldenNet\voices`, with the player's
   other files. The switch **Voices from your game** takes the place of a button that deletes them: turned off, it
   removes them, and on again they are taken out anew.
+- Later (2026-12-26, WHY§1941): the tab also lists those EldenNet speaks for whom the game never voices, in a group of
+  their own, "No recording in your game", with what to do about it: a file of the player's own. Else nobody could tell
+  why one stays silent. Where two share a number of the game's, both get its lines, EldenNet chooses for each, and the
+  page says that it isn't sure all of these are theirs, never with whom they share it. A reader that fails is no "none":
+  it is asked again, and nothing of the failure is kept.
