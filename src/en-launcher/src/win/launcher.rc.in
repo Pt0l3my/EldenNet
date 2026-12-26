@@ -1,6 +1,9 @@
 // The resources of eldennet-launcher and of eldennet-dashboard (CMake fills this in for each): the manifest (asInvoker, Common Controls 6), here for MinGW's
-// windres while the MSVC-like linker embeds it itself, and its version, whose ProductName is EldenNet.
+// windres while the MSVC-like linker embeds it itself, its icon (icon/make.py), and its version, whose ProductName is
+// EldenNet.
 @EN_LAUNCHER_MANIFEST_RC@
+
+1 ICON "@EN_LAUNCHER_ICON@"
 
 1 VERSIONINFO
 FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0

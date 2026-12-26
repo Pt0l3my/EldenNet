@@ -453,7 +453,13 @@ void HomeWindow::run() {
   wc.hInstance = self;
   wc.lpszClassName = kClass;
   wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-  wc.hIcon = LoadIconW(self, MAKEINTRESOURCEW(1));
+  // The taskbar's and the task switcher's, each at the size Windows wants there.
+  const auto icon = [&](int width, int height) {
+    return static_cast<HICON>(LoadImageW(self, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(width),
+                                         GetSystemMetrics(height), LR_SHARED));
+  };
+  wc.hIcon = icon(SM_CXICON, SM_CYICON);
+  wc.hIconSm = icon(SM_CXSMICON, SM_CYSMICON);
   RegisterClassExW(&wc);  // a second registration fails harmlessly
   // Its frame is its own (WM_NCCALCSIZE): Windows keeps the shadow, the minimising and the taskbar's button.
   const HWND hwnd =
