@@ -64,10 +64,10 @@ std::wstring wide_id(std::string_view id) {
 struct SampleRun {
   ev::SampleBook book;
   ov::SampleFacts facts;
-  bool read = false;  // T10 has read what was kept
+  bool read = false;                   // T10 has read what was kept
   std::optional<std::uint32_t> asked;  // the reader's number for it
   Ask ask;
-  std::uint64_t rest_until = 0;  // after a question that the reader failed at
+  std::uint64_t rest_until = 0;     // after a question that the reader failed at
   std::unique_ptr<SamplesOut> out;  // for T10, which has not taken the last yet
   std::uint64_t shown = ~std::uint64_t{0};
   std::uint64_t given = 0;
@@ -178,7 +178,8 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
     } else if (const auto* says = std::get_if<en::shell::Sayings>(&h.what)) {
       std::vector<ev::GameLine> lines;
       for (const en::shell::Saying& x : says->all) {
-        lines.push_back({{static_cast<std::uint32_t>(x.recording.voice), x.recording.which}, x.millis, x.sure, x.words});
+        lines.push_back(
+            {{static_cast<std::uint32_t>(x.recording.voice), x.recording.which}, x.millis, x.sure, x.words});
       }
       b.told_lines(says->key, std::move(lines));
     } else if (const auto* sound = std::get_if<en::shell::Sound>(&h.what)) {
@@ -196,8 +197,12 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
       const auto when = ask->soon ? Recordings::When::Soon : Recordings::When::Idle;
       r.ask = *ask;
       switch (ask->what) {
-        case Ask::What::Who: r.asked = reader.who(when); break;
-        case Ask::What::Lines: r.asked = reader.says(ask->key, when); break;
+        case Ask::What::Who:
+          r.asked = reader.who(when);
+          break;
+        case Ask::What::Lines:
+          r.asked = reader.says(ask->key, when);
+          break;
         case Ask::What::Sound:
           r.asked = reader.sound({static_cast<std::int32_t>(ask->recording.voice), ask->recording.which}, when);
           break;
@@ -290,10 +295,18 @@ void samples_asked(ov::Space& space) {
   for (const ov::SampleRequest& q : space.take_sample_requests()) {
     const ev::GameRecording recording{q.voice, q.which};
     switch (q.what) {
-      case What::Hear: b.hear(recording); break;
-      case What::Use: b.choose(q.person, recording); break;
-      case What::Back: b.choose_own(q.person); break;
-      case What::Again: b.look_again(); break;
+      case What::Hear:
+        b.hear(recording);
+        break;
+      case What::Use:
+        b.choose(q.person, recording);
+        break;
+      case What::Back:
+        b.choose_own(q.person);
+        break;
+      case What::Again:
+        b.look_again();
+        break;
     }
   }
 }

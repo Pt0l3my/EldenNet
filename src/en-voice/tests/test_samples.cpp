@@ -18,7 +18,8 @@ Sound hum(double hz, int rate, double seconds, double height = 6000) {
   Sound s;
   s.rate = rate;
   for (int i = 0; i < static_cast<int>(seconds * rate); ++i) {
-    s.samples.push_back(static_cast<std::int16_t>(std::lround(height * std::sin(2 * std::numbers::pi * hz * i / rate))));
+    s.samples.push_back(
+        static_cast<std::int16_t>(std::lround(height * std::sin(2 * std::numbers::pi * hz * i / rate))));
   }
   return s;
 }
@@ -27,8 +28,8 @@ GameLine line(std::uint32_t voice, std::uint32_t millis, bool sure = true) {
   return {{voice, 0}, millis, sure, "Invented line " + std::to_string(voice) + "."};
 }
 
-const std::vector<SamplePerson> kPeople = {{"wren", "Wren", {4100, 4101}}, {"miller", "The Miller", {4200}},
-                                           {"mute", "The Mute", {4300}}};
+const std::vector<SamplePerson> kPeople = {
+    {"wren", "Wren", {4100, 4101}}, {"miller", "The Miller", {4200}}, {"mute", "The Mute", {4300}}};
 std::vector<GameSpeaker> speakers() {
   return {{10, {4100}, 3, 2}, {11, {4101, 4109}, 1, 1}, {20, {4200}, 2, 1}, {30, {9000}, 5, 5}, {40, {}, 1, 0}};
 }
@@ -330,7 +331,8 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   CHECK(again.entry("miller")->use == SampleBook::Use{{201, 0}, 5'000, true});
   CHECK(again.entry("speaker-30")->name == "Somebody Invented");
   CHECK(again.samples().contains("miller"));
-  CHECK(again.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Lines, 10, {}, false});  // not the miller
+  CHECK(again.next(true, false, std::vector<std::string>{"miller"}) ==
+        Ask{What::Lines, 10, {}, false});  // not the miller
 
   // Another version of the game: who speaks is asked for anew, and the choice stays.
   SampleBook newer;
@@ -347,8 +349,9 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   // A file nobody chose is not spoken from, and a kept file that is none does no harm.
   SampleBook odd;
   odd.people(kPeople);
-  for (const char* text : {"", "{", "[]", R"({"schema":2})", R"({"schema":1,"game":"g","people":7,"speakers":[1,{"key":-3}]})",
-                           R"({"schema":1,"game":"g","people":{"wren":{"voice":"x","which":0,"millis":1}}})"}) {
+  for (const char* text :
+       {"", "{", "[]", R"({"schema":2})", R"({"schema":1,"game":"g","people":7,"speakers":[1,{"key":-3}]})",
+        R"({"schema":1,"game":"g","people":{"wren":{"voice":"x","which":0,"millis":1}}})"}) {
     odd.read_kept(text, "g");
     odd.read_sample("wren", file[0].wav, "");
     CHECK(odd.samples().empty());

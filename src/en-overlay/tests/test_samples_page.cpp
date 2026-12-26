@@ -58,9 +58,14 @@ TEST_CASE("samples page: everyone with a recording, those the player chose for f
                                          "Lantern-Keeper | 46 recordings · 5.4 s in use | Chosen by you",
                                          "Ferry-Warden | 212 recordings · 8.1 s in use | Chosen by EldenNet",
                                          "Toll-Boy | 3 recordings | Chosen by EldenNet",
+                                         "Mute Miller | None | No recording in your game",
                                          "Bellwether | 31 recordings | Not among those who talk with you",
                                          "Somebody unnamed (71) | 1 recording | Not among those who talk with you"});
   CHECK(samples_people_body(SampleFacts{})["rows"].empty());
+  // Before the list has been read, nobody is said to have none.
+  SampleFacts unread = samples_world();
+  unread.reader = SampleFacts::Reader::Reading;
+  for (const json& r : samples_people_body(unread)["rows"]) CHECK(r["name"] != "Mute Miller");
 }
 
 TEST_CASE("samples page: one person's recordings with their words and length, the one in use marked") {
@@ -89,8 +94,9 @@ TEST_CASE("samples page: one person's recordings with their words and length, th
   f = samples_world();
   const auto says = [&] { return samples_person_body(f, f.open)["sentence"].get<std::string>(); };
   f.people[1].unsure = true;
-  CHECK(says() == "Their answers are made with the voice of the recording in use. EldenNet isn't sure that all of these are "
-                  "theirs. Listen, and choose another if the voice is wrong.");
+  CHECK(says() ==
+        "Their answers are made with the voice of the recording in use. EldenNet isn't sure that all of these are "
+        "theirs. Listen, and choose another if the voice is wrong.");
   f.people[1].unsure = false;
   f.people[1].ready = false;
   CHECK(says() == "It is being taken out of your game.");
@@ -103,6 +109,12 @@ TEST_CASE("samples page: one person's recordings with their words and length, th
   CHECK(says().rfind("Voices from your game are off", 0) == 0);
   f.people[1].own_file = true;
   CHECK(says().rfind("Your own file in the recordings' folder goes before these", 0) == 0);
+  f = samples_world();
+  f.open = "mute_miller";
+  f.lines.clear();
+  CHECK(says() ==
+        "Your game holds no recording of theirs. Give them a voice with a file of your own in the recordings' "
+        "folder.");
   f = samples_world();
   f.open = "speaker-70";
   CHECK(says() == "You can listen to them. EldenNet doesn't speak for Bellwether.");
@@ -144,7 +156,8 @@ TEST_CASE("samples page: Hear, Use, Back and Look again reach the DLL, and what 
   (void)refused("voice.hear", {{"id", 7}});
   (void)refused("voice.use", json::object());
   f.hearing = true;
-  CHECK(refused("voice.hear", {{"id", "lantern_keeper.302.0"}}) == "The last one is still being taken out of your game.");
+  CHECK(refused("voice.hear", {{"id", "lantern_keeper.302.0"}}) ==
+        "The last one is still being taken out of your game.");
   f.open = "speaker-70";
   CHECK(refused("voice.use", {{"id", "speaker-70.302.0"}}) == "EldenNet doesn't speak for them.");
   f.reader = SampleFacts::Reader::Reading;
@@ -184,8 +197,9 @@ TEST_CASE("samples page: a person's recordings are published while they are look
 
 TEST_CASE("samples page: Text-to-speech says how the game's recordings stand") {
   SampleFacts f = samples_world();
-  CHECK(samples_words(f) == "4 of those who talk with you have a voice in your game, 3 of them taken out so far. "
-                            "Voice samples shows them all.");
+  CHECK(samples_words(f) ==
+        "4 of those who talk with you have a voice in your game, 3 of them taken out so far. "
+        "Voice samples shows them all.");
   f.people[4].ready = true;
   CHECK(samples_words(f) == "4 of those who talk with you have a voice in your game. Voice samples shows them all.");
   Space s;

@@ -19,7 +19,8 @@ std::uint32_t far_from_best(std::uint32_t millis) noexcept {
 }
 
 bool makes_a_sample(std::uint32_t millis) noexcept {
-  return millis >= static_cast<std::uint32_t>(kSampleMinS * 1000) && millis <= static_cast<std::uint32_t>(kSampleMaxS * 1000);
+  return millis >= static_cast<std::uint32_t>(kSampleMinS * 1000) &&
+         millis <= static_cast<std::uint32_t>(kSampleMaxS * 1000);
 }
 
 std::optional<std::uint32_t> number(const json& v) {
@@ -70,7 +71,8 @@ std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
   if (sound.rate >= 44'100) sound = half_rate(sound);
   trim_silence(sound);
   const double gain = gain_to(sound);
-  for (std::int16_t& s : sound.samples) s = static_cast<std::int16_t>(std::clamp(std::lround(s * gain), -32768L, 32767L));
+  for (std::int16_t& s : sound.samples)
+    s = static_cast<std::int16_t>(std::clamp(std::lround(s * gain), -32768L, 32767L));
   return make_sample(write_wav(sound), words);
 }
 
@@ -386,7 +388,8 @@ void SampleBook::lines_here(std::uint32_t key, const std::vector<GameLine>& thei
       h.failed = h.failed || failed;
       if (h.by_key.size() < e.keys.size()) continue;
       for (auto& [k, some] : h.by_key) h.all.insert(h.all.end(), some.begin(), some.end());
-      std::sort(h.all.begin(), h.all.end(), [](const GameLine& a, const GameLine& b) { return a.recording < b.recording; });
+      std::sort(h.all.begin(), h.all.end(),
+                [](const GameLine& a, const GameLine& b) { return a.recording < b.recording; });
       h.all.erase(std::unique(h.all.begin(), h.all.end(),
                               [](const GameLine& a, const GameLine& b) { return a.recording == b.recording; }),
                   h.all.end());
@@ -415,10 +418,12 @@ void SampleBook::told_sound(GameRecording recording, std::optional<Sound> sound)
     if (!e.ours || !on_ || !e.use || e.use->recording != recording || e.made == recording) continue;
     const Held* h = held(e.id);
     if (h == nullptr || !h->whole) continue;  // heard alone, before their lines were read: asked for again
-    const auto line = std::find_if(h->all.begin(), h->all.end(), [&](const GameLine& l) { return l.recording == recording; });
+    const auto line =
+        std::find_if(h->all.begin(), h->all.end(), [&](const GameLine& l) { return l.recording == recording; });
     std::shared_ptr<const Sample> sample =
-        sound && line != h->all.end() ? sample_of(*sound, line->sure ? std::string_view(line->words) : std::string_view())
-                                      : nullptr;
+        sound && line != h->all.end()
+            ? sample_of(*sound, line->sure ? std::string_view(line->words) : std::string_view())
+            : nullptr;
     if (!sample) {
       poor_[e.id].push_back(recording);
       settle(e, *h);
@@ -465,7 +470,8 @@ bool SampleBook::choose(std::string_view id, GameRecording recording) {
   Entry* e = find(id);
   const Held* h = held(id);
   if (e == nullptr || !e->ours || h == nullptr || !h->whole) return false;
-  const auto line = std::find_if(h->all.begin(), h->all.end(), [&](const GameLine& l) { return l.recording == recording; });
+  const auto line =
+      std::find_if(h->all.begin(), h->all.end(), [&](const GameLine& l) { return l.recording == recording; });
   if (line == h->all.end() || !makes_a_sample(line->millis)) return false;
   use(*e, *line, true);
   return true;

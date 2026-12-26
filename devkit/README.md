@@ -107,6 +107,8 @@ interface on such a folder, from C++ and from Python, in a library built for the
 `en_devkit_child` (`eldennet-devkit.exe` through its pipes, by a second hand's messages: every question, every rule broken,
 and that it is gone at once when its input closes or whoever started it is killed). `child_test.py` and `library_test.py`
 take `--wine` for the Windows builds.
+`tests/invented_voice.bin` is seven seconds of tones made by `spoken()` and `murmur()` of `tests/spoken_sound.cpp`: a
+recording with a sound in it for the stand-in game of `tests/fakegame`, which has no encoder. Nobody's voice is in it.
 `en_devkit_reading` is the second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
 and `--oodle` also plays the part of `devkit check` that runs beside the game.
 

@@ -162,9 +162,10 @@ def silence(seconds):
     return b"RIFF" + struct.pack("<I", len(inner)) + inner
 
 
-def games(work, oodle):
+def games(work, oodle, bodies=(12, 13), heard=None):
     """Two invented games: one with all that the tools need, and one with a fault nearly everywhere. The harness of
-    tests/fakegame takes them from here too."""
+    tests/fakegame takes them from here too, with rows of EldenNet's own for the two who have a talk (`bodies`) and a
+    recording that isn't silent for the 7 seconds of one line (`heard`)."""
     h, lib = helpers("cli_test"), helpers("library_test")
     rng = random.Random(13)
     key = h.pair(rng)
@@ -210,7 +211,7 @@ def games(work, oodle):
     # Somebody with a talk, one whose talk has no script, and one without a talk; the script lies with another map.
     whole["/map/mapstudio/m12_01_00_00.msb.dcx"] = lib.placement(
         ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
-                    ((77, 12, 712_000_010), (78, 13, 712_000_099), (0, 14, 0))])
+                    ((77, bodies[0], 712_000_010), (78, bodies[1], 712_000_099), (0, 14, 0))])
     whole["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder(
         [("x\\t712000010.esd", lib.talk_script(lib.SPEAKS)), ("x\\t712000011.esd", lib.talk_script(lib.SPEAKS_TOO))])
     # Somebody else, who says the row 5002, and the recordings of three voices, one of them of 5011.
@@ -220,7 +221,7 @@ def games(work, oodle):
                                                    (712_000_001, 123_456), (712_000_002, 234_567), (712_000_004, 345_678),
                                                    (712_000_005, 567_890)])  # the last isn't there
     for number, seconds in ((123_456, 7), (234_567, 9.5), (456_789, 8), (345_678, 2)):
-        whole["/enus/wem/%s/%d.wem" % (str(number)[:2], number)] = silence(seconds)
+        whole["/enus/wem/%s/%d.wem" % (str(number)[:2], number)] = heard if heard and seconds == 7 else silence(seconds)
     faulty = {"/msg/engus/item.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))])),
               "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)), ("Odd.fmg", b"\1no table" * 12)]),
               "/map/mapstudio/m60_42_36_00.msb.dcx": lib.placement(models[1:], []),

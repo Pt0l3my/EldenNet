@@ -19,9 +19,9 @@
 
 namespace en::voice {
 
-// A sample out of a recording: the near silence off its ends, brought to one loudness, and at half its rate from 44.1 kHz
-// on, since a voice is made at 24 kHz and a sample goes with every line to some servers. Nothing when what is left isn't
-// kSampleMinS to kSampleMaxS long.
+// A sample out of a recording: the near silence off its ends, brought to one loudness, and at half its rate from 44.1
+// kHz on, since a voice is made at 24 kHz and a sample goes with every line to some servers. Nothing when what is left
+// isn't kSampleMinS to kSampleMaxS long.
 [[nodiscard]] std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words);
 
 // Half the rate, with what lies above it taken out first.
@@ -94,7 +94,7 @@ class SampleBook {
     std::optional<Use> use;
     std::shared_ptr<const Sample> sample;  // the one they speak from: of `made`, until that of `use` has come
     std::optional<GameRecording> made;
-    bool none = false;                     // no recording of theirs makes a sample
+    bool none = false;  // no recording of theirs makes a sample
   };
 
   // Whom EldenNet speaks for, in the order they are shown. The list made anew keeps what was chosen.
@@ -119,8 +119,8 @@ class SampleBook {
     bool soon = false;
     bool operator==(const Ask&) const = default;
   };
-  // `voices`: a speech server is there, so that samples are wanted; `page`: the list is looked at; `near`: those who may
-  // speak soon, the one spoken with first.
+  // `voices`: a speech server is there, so that samples are wanted; `page`: the list is looked at; `near`: those who
+  // may speak soon, the one spoken with first.
   [[nodiscard]] std::optional<Ask> next(bool voices, bool page, std::span<const std::string> near);
 
   // The answers; none of them: there is nothing of it in the game's files. What nobody asked for is passed over.
@@ -197,8 +197,8 @@ class SampleBook {
   std::vector<Entry> entries_;
   std::map<std::string, Kept, std::less<>> kept_;
   std::vector<std::pair<std::string, std::shared_ptr<const Sample>>> read_;  // files read before the list was there
-  std::vector<Held> held_;  // the newest last
-  std::map<std::string, std::vector<GameRecording>, std::less<>> poor_;  // made no sample: too short once trimmed
+  std::vector<Held> held_;                                                   // the newest last
+  std::map<std::string, std::vector<GameRecording>, std::less<>> poor_;      // made no sample: too short once trimmed
   std::string open_;
   std::optional<Ask> asked_;
   std::map<std::uint32_t, int> failures_;  // on end, by the speaker's number; 0: the list of them

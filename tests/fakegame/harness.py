@@ -36,6 +36,7 @@ import tempfile
 import threading
 import tomllib
 import time
+import wave
 import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
@@ -4942,6 +4943,129 @@ case("launcher-eldennet-recordings", LGAME + ["--dll", "{eldennetdll}", "--conso
           "time, and told in the log by numbers alone")
 
 
+# Every character's own voice out of the player's game (O270), as a player has it: a speech server's address alone, and
+# the one of ours whose body stands in the invented game has the recording EldenNet chose: the one of 7 seconds, which is
+# nearest to 8 of those from 3 to 10. Voice › Voice samples lists them all with their words and length; one is heard,
+# another is chosen and given back, one sentence is spoken from the recording in use, and the switch takes the files away.
+VOICED_ROW = 32000010  # a body of somebody EldenNet speaks for (content/eldenring/identity/personas.toml)
+
+
+def install_voice_samples(paths):
+    install_voice_page(paths)
+    shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
+    voice = pathlib.Path(__file__).resolve().parents[2] / "devkit" / "tests" / "invented_voice.bin"
+    devkit_games(paths, bodies=(VOICED_ROW, 13), heard=voice.read_bytes())
+
+
+def browse_voice_samples(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    folder = os.path.join(paths["appdata"], "EldenNet", "voices", "game")
+    kept = lambda: sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+
+    def until(what, wants):
+        for _ in range(100):
+            if wants(what()):
+                break
+            time.sleep(0.2)
+        return what()
+    try:
+        view = browser.Browser(port, timeout=10)
+        view.sub(E, "voice")
+        out["first"] = view.wait(E, "voice", lambda b: "game" in b, timeout=20)
+        server = VOICE_RUNS[paths["case"]]
+        out["server"] = view.command(E, "settings.set",
+                                     {"key": "voice.server", "value": "localhost:%d" % server.port})
+        # Nobody has opened the page: with a server alone the recordings are read and one of them is taken out.
+        out["files"] = until(kept, lambda names: any(n.endswith(".wav") for n in names))
+        view.sub(E, "voice.people")
+        out["people"] = view.wait(E, "voice.people", lambda b: any("in use" in r["count"] for r in b.get("rows", [])),
+                                 timeout=30)
+        who = next(r["id"] for r in out["people"]["rows"] if "in use" in r["count"])
+        with wave.open(os.path.join(folder, who + ".wav"), "rb") as w:
+            out["sample"] = (w.getnchannels(), w.getframerate(), w.getnframes() / w.getframerate())
+        person = "voice.person/" + who
+        view.sub(E, person)
+        out["person"] = view.wait(E, person, timeout=30, want=lambda b: "use" in b.get("sentence", "") and
+                                  b.get("samples", {}).get("rows"))
+        rows = {r["length"]: r["id"] for r in out["person"]["samples"]["rows"]}
+        out["heard"] = view.command(E, "voice.hear", {"id": rows["2.0 s"]})
+        out["short"] = view.command(E, "voice.use", {"id": rows["2.0 s"]})
+        for _ in range(40):  # the gate opens five clean seconds after the title
+            out["tried"] = view.command(E, "voice.try", {})
+            if out["tried"].get("ok"):
+                break
+            time.sleep(0.5)
+        until(lambda: list(server.said), bool)
+        # The other one is silent all through, so that it makes no sample: the choice falls back by itself.
+        out["use"] = view.command(E, "voice.use", {"id": rows["9.5 s"]})
+        out["back"] = view.wait(E, "voice.people", timeout=30, want=lambda b: any(
+            "7.0 s in use" in r["count"] for r in b.get("rows", [])))
+        out["off"] = view.command(E, "settings.set", {"key": "voice.own", "value": False})
+        out["gone"] = until(kept, lambda names: not any(n.endswith(".wav") for n in names))
+    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_voice_samples(r):
+    server = VOICE_RUNS.pop(r.paths["case"])
+    server.close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    people = {x["name"]: (x["count"], x["group"]) for x in (d.get("people") or {}).get("rows", [])}
+    voiced = {k: v for k, v in people.items() if v[0] != "None"}
+    print("whom the page lists: %d; with a recording: %s" % (len(people), voiced))
+    print("the sample: %s; the files: %s, then %s" % (d.get("sample"), d.get("files"), d.get("gone")))
+    print("their page: %s" % json.dumps(d.get("person"), ensure_ascii=False)[:900])
+    need(list(voiced.values()) == [("3 recordings \u00b7 7.0 s in use", "Chosen by EldenNet")],
+         "those with a recording: %s" % voiced, failures)
+    need(len(people) > 40 and all(v[1] == "No recording in your game" for v in people.values() if v[0] == "None"),
+         "the others: %s" % people, failures)
+    rows = (d.get("person") or {}).get("samples", {}).get("rows", [])
+    need([(x["length"], "mark" in x) for x in rows] == [("7.0 s", True), ("9.5 s", False), ("2.0 s", False)],
+         "the recordings: %s" % rows, failures)
+    words = [x["words"] for x in rows]
+    need(words[:1] == ["Marrow, fen?"] and words[2:] == ["H\u00e4rrow \u2014 westfennel."], "their words: %s" % words,
+         failures)
+    channels, rate, seconds = d.get("sample") or (0, 0, 0)
+    need(channels == 1 and 16000 <= rate <= 48000 and 3 <= seconds <= 7.1, "the sample: %s" % (d.get("sample"),),
+         failures)
+    for step in ("server", "heard", "tried", "use", "off"):
+        need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
+    need("ok" not in d.get("short", {"ok": 1}), "one of 2 seconds was taken: %s" % d.get("short"), failures)
+    need(len(server.said) == 1 and len(server.names) >= 1,
+         "spoken: %d, samples sent: %d" % (len(server.said), len(server.names)), failures)
+    need(bool(d.get("back")), "a recording without a sound was kept as the choice", failures)
+    need(d.get("gone") is not None and not any(n.endswith((".wav", ".txt")) for n in d.get("gone") or []),
+         "the files after the switch: %s" % d.get("gone"), failures)
+    # Numbers alone in the log: no word of the game's, nobody's name, and no file's.
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if k] + ["localhost"]:
+        need(word not in text, "the log holds %s" % word, failures)
+    told = [(e.get("what"), e.get("result")) for e in r.events("ELDENNET", "recordings")]
+    print("the reader: %s" % told)
+    need(all((what, "ok") in told for what in ("who", "says", "sound")), "the reader: %s" % told, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-voice-samples", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", PAUSE_REPORTS, frames=PAUSE_FRAMES),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_voice_samples), during=browse_voice_samples,
+     check=check_voice_samples,
+     what="Each character's own voice out of the player's game (O270): with a speech server's address alone one recording "
+          "of theirs is taken out and spoken from; the page lists all with words and length, plays one, takes the "
+          "player's choice, and the switch deletes what was taken")
+
+
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
 # own rule wherever the player goes, once a flag of the fake game's (4321010, which stands from the start) puts it at the
 # stage its rule names. The flag's alias is a test's own: its evidence is a `ci:` record, read in the tests' realm alone.
@@ -5709,14 +5833,14 @@ case("launcher-eldennet-graceui-letters", LGAME + ["--dll", "{eldennetdll}", "--
 # with a fault nearly everywhere.
 
 
-def devkit_games(paths):
+def devkit_games(paths, **how):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "devkit", "tests", "child_test.py")
     spec = importlib.util.spec_from_file_location("en_devkit_child_test", here)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     folder = os.path.join(paths["case"], "games")
     os.makedirs(folder)
-    paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "")
+    paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "", **how)
     paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
     paths["devkit_pictures"] = [tile for _, tile in module.icon_pictures()]

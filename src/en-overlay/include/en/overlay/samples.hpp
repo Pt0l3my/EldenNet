@@ -1,7 +1,7 @@
 #pragma once
 // Voice › Voice samples (O270; proposal 0013 §21): everyone with recordings in the player's own game, each one's
-// recordings with their words and their length, the one they speak from, and the player's choice of another. Pure data in,
-// JSON out: the DLL fills the facts from en-voice's SampleBook, which en-overlay never sees.
+// recordings with their words and their length, the one they speak from, and the player's choice of another. Pure data
+// in, JSON out: the DLL fills the facts from en-voice's SampleBook, which en-overlay never sees.
 //
 // - `voice.people` is the list; `voice.person/<id>` one person's recordings, published while it is watched and for them
 //   alone. Its words are the game's: a private topic (PV4), in no log and no report.
@@ -21,10 +21,10 @@ namespace en::overlay {
 
 inline constexpr std::string_view kVoicePeople = "voice.people";  // members columns, rows
 inline constexpr std::string_view kVoicePerson = "voice.person";  // a family: members sentence, now, samples
-inline constexpr std::string_view kSampleHear = "voice.hear";     // {id: a recording's}; sensitive: it sounds on this PC
-inline constexpr std::string_view kSampleUse = "voice.use";       // {id: a recording's}
-inline constexpr std::string_view kSampleBack = "voice.back";     // {id: a person's}
-inline constexpr std::string_view kSampleAgain = "voice.again";   // no args
+inline constexpr std::string_view kSampleHear = "voice.hear";    // {id: a recording's}; sensitive: it sounds on this PC
+inline constexpr std::string_view kSampleUse = "voice.use";      // {id: a recording's}
+inline constexpr std::string_view kSampleBack = "voice.back";    // {id: a person's}
+inline constexpr std::string_view kSampleAgain = "voice.again";  // no args
 
 struct SampleFacts {
   enum class Reader : std::uint8_t {
@@ -53,10 +53,10 @@ struct SampleFacts {
     std::string words;
   };
   Reader reader = Reader::Waiting;
-  bool on = true;        // the switch
-  bool server = false;   // a speech server is given
+  bool on = true;       // the switch
+  bool server = false;  // a speech server is given
   std::vector<Person> people;
-  std::string open;      // whose lines these are
+  std::string open;  // whose lines these are
   bool lines_there = false;
   std::vector<Line> lines;
   bool hearing = false;  // one is being taken out of the game

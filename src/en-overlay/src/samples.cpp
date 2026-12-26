@@ -22,7 +22,9 @@ std::string named(const SampleFacts::Person& p) {
   return p.name.empty() ? "Somebody unnamed (" + std::to_string(p.number) + ")" : p.name;
 }
 
-std::string counted(std::uint32_t n) { return std::to_string(n) + (n == 1 ? " recording" : " recordings"); }
+std::string counted(std::uint32_t n) {
+  return n == 0 ? std::string("None") : std::to_string(n) + (n == 1 ? " recording" : " recordings");
+}
 
 const SampleFacts::Person* person_of(const SampleFacts& f, std::string_view id) {
   const auto it = std::find_if(f.people.begin(), f.people.end(), [&](const auto& p) { return p.id == id; });
@@ -79,10 +81,13 @@ json samples_people_body(const SampleFacts& f) {
   json rows = json::array();
   for (const SampleFacts::Person* p : all) {
     std::string count = counted(p->recordings);
-    if (p->ours && !p->own_file && p->choice != SampleFacts::Choice::None) count += " · " + seconds(p->use_ms) + " in use";
-    rows.push_back(json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)}, {"group", kGroups[rank_of(*p)]}});
+    if (p->ours && !p->own_file && p->choice != SampleFacts::Choice::None)
+      count += " · " + seconds(p->use_ms) + " in use";
+    rows.push_back(
+        json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)}, {"group", kGroups[rank_of(*p)]}});
   }
-  return json{{"columns", json::array({column("name", "Name"), column("count", "Recordings")})}, {"rows", std::move(rows)}};
+  return json{{"columns", json::array({column("name", "Name"), column("count", "Recordings")})},
+              {"rows", std::move(rows)}};
 }
 
 json samples_person_body(const SampleFacts& f, std::string_view id) {
@@ -93,12 +98,17 @@ json samples_person_body(const SampleFacts& f, std::string_view id) {
   std::size_t at = 0;
   for (const SampleFacts::Line& l : f.lines) {
     const std::string words = l.words.empty() ? std::string("(Its words aren't known)") : l.words;
-    json row{{"id", sample_id(id, l.voice, l.which)}, {"words", words}, {"length", seconds(l.millis)}, {"ms", l.millis},
+    json row{{"id", sample_id(id, l.voice, l.which)},
+             {"words", words},
+             {"length", seconds(l.millis)},
+             {"ms", l.millis},
              {"at", at++}};
     if (l.in_use) {
       row["mark"] = "In use";
       row["tone"] = "gold";
-      now.push_back(json{{"id", std::string(id)}, {"words", words}, {"length", seconds(l.millis)},
+      now.push_back(json{{"id", std::string(id)},
+                         {"words", words},
+                         {"length", seconds(l.millis)},
                          {"by", p->choice == Choice::Player ? "You" : "EldenNet"}});
     }
     rows.push_back(std::move(row));
@@ -124,20 +134,22 @@ json samples_person_body(const SampleFacts& f, std::string_view id) {
   if (p->ours && !p->own_file && p->unsure && p->recordings != 0) {
     s += " EldenNet isn't sure that all of these are theirs. Listen, and choose another if the voice is wrong.";
   }
-  return json{{"sentence", std::move(s)},
-              {"now", json{{"columns", json::array({column("words", "Words"), column("length", "Length", {{"numeric", true}}),
-                                                    column("by", "Chosen by")})},
-                           {"rows", std::move(now)}}},
-              {"samples", json{{"columns", json::array({column("words", "Words", {{"tag", "mark"}, {"tag_tone", "tone"}}),
-                                                        column("length", "Length", {{"numeric", true}})})},
-                               {"rows", std::move(rows)}}}};
+  return json{
+      {"sentence", std::move(s)},
+      {"now", json{{"columns", json::array({column("words", "Words"), column("length", "Length", {{"numeric", true}}),
+                                            column("by", "Chosen by")})},
+                   {"rows", std::move(now)}}},
+      {"samples", json{{"columns", json::array({column("words", "Words", {{"tag", "mark"}, {"tag_tone", "tone"}}),
+                                                column("length", "Length", {{"numeric", true}})})},
+                       {"rows", std::move(rows)}}}};
 }
 
 std::string samples_words(const SampleFacts& f) {
   if (!f.on) return "Off: a character speaks only from a recording of your own, or with the voice for everyone else.";
   switch (f.reader) {
     case SampleFacts::Reader::Waiting:
-      return f.server ? "Your game's recordings are read in a moment." : "Your game's recordings wait for a speech server.";
+      return f.server ? "Your game's recordings are read in a moment."
+                      : "Your game's recordings wait for a speech server.";
     case SampleFacts::Reader::Reading:
       return "Your game's recordings are being read: a few seconds, once for each version of the game.";
     case SampleFacts::Reader::None:
@@ -145,7 +157,8 @@ std::string samples_words(const SampleFacts& f) {
     case SampleFacts::Reader::Here:
       break;
   }
-  const auto have = std::count_if(f.people.begin(), f.people.end(), [](const auto& p) { return p.ours && p.recordings != 0; });
+  const auto have =
+      std::count_if(f.people.begin(), f.people.end(), [](const auto& p) { return p.ours && p.recordings != 0; });
   const auto ready = std::count_if(f.people.begin(), f.people.end(), [](const auto& p) { return p.ours && p.ready; });
   std::string s = std::to_string(have) + " of those who talk with you have a voice in your game";
   if (f.server && ready < have) s += ", " + std::to_string(ready) + " of them taken out so far";
