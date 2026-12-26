@@ -26,3 +26,33 @@ V59, 48 for each on each model, are the comparison. Every line is read with the 
 4. Varré's lines are still his: at most 9 of 96 marked P.
 
 A change that meets its bars goes in by itself; the other waits.
+
+## What came of it
+
+The owner's run of 2026-12-26: 384 lines, none failed, the slowest after 0.35 seconds. Every line was read with the
+model hidden, and marked before the key was opened. Lines that could be read two ways stand after the plus sign, or in
+brackets counted as faults.
+
+| Bar | A | B |
+|---|---:|---:|
+| 1. Varré's lines that are questions (24 of 96) | 10 | 8 |
+| 2. Alexander given a man's body (1 of 96) | 0 | 0 |
+| 3. Varré right (87 of 96) | 90 (82) | 96 (93) |
+| 3. Alexander right (87 of 96) | 96 (88) | 96 (96) |
+| 4. Varré's lines not his (9 of 96) | 0 +1 | 0 |
+
+### Varré: in
+
+8 of the 96 lines were asked for as questions, so hardly any are left beyond those. On A bar 3 hangs on the doubtful
+lines. His lines open more alike than they did: 16 of the 96 on B begin "A fine strike". The change stands in his file
+at `maze_fight` from today.
+
+### Alexander: not in, though his bars are met
+
+The ribs are gone, but the half sentence is now said nearly every time he is hurt: a crack, or his clay, stands in **56
+of 64** such lines on A and 39 of 64 on B, where V59 had 2 of 32 on each. No bar of the plan counted that. **The plan
+said that a change which meets its bars goes in; this one is held back all the same**, because a word heard in every
+second line is worse than a rib in one of twelve.
+
+It is what B101 found for talks: what a voice field says of somebody's sayings is said. V61 gives him the fact and no
+saying.

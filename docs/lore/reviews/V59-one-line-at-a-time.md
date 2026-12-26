@@ -96,6 +96,23 @@ asked, and 10 are N where 7 are allowed.
   those lines read once more against O208. Until then he stays silent at the moat (K982). `asks_curses` needs the same
   bar before anybody who is called may speak.
 
+### His written lines, read against O208
+
+The Engine agreed the same day (K987): after prealpha.13 a stage or a person can be set to say **written lines only**
+in a fight. So the 24 lines of his fight moments were read by V59's mark F. 18 stand. Six come too near and need new
+words, which load and pass the lint in a trial copy:
+
+| Moment | Line | Why | Proposed |
+|---|---|---|---|
+| engaged | Another one. Very well. | others before | You, then. Very well. |
+| ally_fell | Leave it where it lies. | a body | I will not mourn. |
+| foe_fell | Now lie there. | a body | It is done. |
+| status_self | Filth in the blood. Let it stay. | what he reveres | Let it burn. It is nothing. |
+| status_warn | It has you already. | something takes them | You falter. I see it. |
+| status_warn | It eats at you. | something takes them | Look to yourself. |
+
+They wait for the Engine's reading, since the file is the Engine's.
+
 ### The eight
 
 - **Sellen on A** speaks in 5 of her 48 lines to the Tarnished as to a pupil or a friend in the fight: her temper
