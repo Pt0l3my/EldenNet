@@ -6782,6 +6782,9 @@ def check_devkit_page(r):
             if e.get("what") == "same_words"]
     need(seen == [{"file": own_file.replace("/", "."), **place, "kind": "whole"}] * 4, "the same words in the log: %s" % seen,
          failures)
+    counts = [[e.get(k) for k in ("lines", "names", "beyond")] for e in result.events("ELDENNET", "devkit")
+              if e.get("what") == "own_words"]
+    need(counts == [["1", "0", "0"]] * 4, "the counts in the log: %s" % counts, failures)
     said = result.out.lower() + json.dumps(bodies).lower() + "\n".join(result.lines).lower()
     need(" ".join(own_six) not in said and not any(" ".join(own_six[i:i + 3]) in said for i in range(4)),
          "the words themselves are said", failures)

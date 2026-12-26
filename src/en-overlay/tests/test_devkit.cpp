@@ -164,6 +164,7 @@ TEST_CASE("devkit: EldenNet's own texts against the game's, with our file and li
   CHECK(b["sentence"] == "The devkit can read your copy of the game.");  // whatever our texts are like
   CHECK(row(b, kOwn)["state"] == "warn");
   CHECK(row(b, kOwn)["detail"].get<std::string>().find("1 place has six words") == 0);
+  CHECK(row(b, kOwn)["detail"].get<std::string>().ends_with(" See Same words."));  // every one of them is listed
   REQUIRE(b["rows"].size() == 2);
   CHECK(b["rows"][0] == json{{"id", "0"}, {"file", "personas/an_invented_one.toml"}, {"line", "40"}, {"word", "12"},
                              {"words", "7"}, {"texts", "2"}, {"kind", "Part of a text"}});
@@ -175,6 +176,7 @@ TEST_CASE("devkit: EldenNet's own texts against the game's, with our file and li
   f.own.places[0].kind = DevkitOwnWords::Kind::Whole;
   b = devkit_body(f, true);
   CHECK(row(b, kOwn)["detail"].get<std::string>().find("212 places have six words") == 0);
+  CHECK(row(b, kOwn)["detail"].get<std::string>().ends_with(" Same words lists the first 2 of 213."));
   CHECK(b["rows"][0]["kind"] == "A whole text");
 
   f.own.lines = 0;

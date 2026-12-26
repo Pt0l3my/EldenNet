@@ -115,12 +115,16 @@ json own_row(const DevkitOwnWords& o) {
   if (o.lines == 0 && o.names == 0) {
     return row(kLabel, "pass", "None of them has six words on end that a text of your game has too.");
   }
+  const std::size_t all = std::size_t{o.lines} + o.names;
+  const std::string see = all <= o.places.size() ? " See Same words."
+                                                 : " Same words lists the first " + std::to_string(o.places.size()) +
+                                                       " of " + std::to_string(all) + ".";
   if (o.lines == 0) {
     return row(kLabel, "pass", "Nothing but " + (o.names == 1 ? "1 long name" : std::to_string(o.names) + " long names") +
-                                   " of the game's stands in them. See Same words.");
+                                   " of the game's stands in them." + see);
   }
   return row(kLabel, "warn", (o.lines == 1 ? "1 place has" : std::to_string(o.lines) + " places have") +
-                                 " six words on end, or more, that a text of your game has too. See Same words.");
+                                 " six words on end, or more, that a text of your game has too." + see);
 }
 
 std::string_view kind_words(DevkitOwnWords::Kind k) noexcept {

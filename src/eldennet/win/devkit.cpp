@@ -48,8 +48,10 @@ std::string log_word(std::string file) {
 
 void write_own_words(const en::overlay::DevkitOwnWords& own, std::uint64_t ms) {
   constexpr std::array<std::string_view, 3> kKinds = {"part", "whole", "name"};
+  const std::uint64_t all = std::uint64_t{own.lines} + own.names;
+  const std::uint64_t beyond = all > own.places.size() ? all - own.places.size() : 0;  // places that aren't listed
   log(Line("devkit").word("what", "own_words").num("files", own.files).num("words", own.words).num("texts", own.texts)
-          .num("lines", own.lines).num("names", own.names).num("ms", ms), LogLevel::Info);
+          .num("lines", own.lines).num("names", own.names).num("beyond", beyond).num("ms", ms), LogLevel::Info);
   for (const auto& p : own.places) {
     log(Line("devkit").word("what", "same_words").word("file", log_word(p.file)).num("line", p.line).num("word", p.word)
             .num("words", p.words).num("texts", p.texts).word("kind", kKinds[static_cast<std::size_t>(p.kind)]),
