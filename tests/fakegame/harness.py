@@ -6225,7 +6225,7 @@ def devkit_games(paths, **how):
     paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
     paths["devkit_pictures"] = [tile for _, tile in module.icon_pictures()]
-    paths["devkit_view"] = module.view
+    paths["devkit_view"] = (module.view, module.walls())
 
 
 def install_reader(paths):
@@ -6621,15 +6621,17 @@ def check_devkit_page(r):
           ("agree", "ok")], "the models' commands: %s" % answers, failures)
     need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1) for k in ("ways", "pieces")),
          "without the agreement: %s" % bodies[-1:], failures)
-    lists = [[(x["piece"], x["triangles"]) for x in b["pieces"]["rows"]] for b in bodies if "Number 2010" in b["sentence"]]
-    need(lists and all(x == [("The whole model", "4"), ("1", "2"), ("2", "Could not be read"), ("3", "2")] for x in lists),
+    lists = [[(x["piece"], x["triangles"], x["drawn"]) for x in b["pieces"]["rows"]]
+             for b in bodies if "Number 2010" in b["sentence"]]
+    need(lists and all(x == [("The whole model", "4", "Partly as grey clay"), ("1", "2", "In its colours"),
+                             ("2", "Could not be read", "Not drawn"), ("3", "2", "As grey clay")] for x in lists),
          "the model's pieces: %s" % lists[:1], failures)
     facts = [{i["label"]: i["value"] for i in b["items"]} for b in bodies if "Number 2010, the whole" in b["sentence"]]
     need(facts and facts[0] == {"Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
                                 "Triangles": "4", "Pieces": "3", "Turned": "As the file has it",
                                 "Seen from": "The height of its middle", "Number before": "None",
                                 "Number after": "3000"}, "what is said of the model: %s" % facts[:1], failures)
-    view, both = r.paths["devkit_view"], [(1, 230), (0.5, 176)]
+    view, both = r.paths["devkit_view"]
     reach = math.sqrt(1 + 1 + 0.625 ** 2)
     lone = math.sqrt(0.25 + 0.25 + 0.5 ** 2)
     drawn = lambda *of: "%d %d" % (shown, tile_sum(view(*of)[1]))

@@ -219,6 +219,15 @@ std::string size_words(const DevkitPictures::Image& image) {
 
 bool has_shape(const DevkitModels::Piece& p) noexcept { return p.why == DevkitFault::None && p.triangles != 0; }
 
+// How a piece is drawn, or all of them.
+std::string_view drawn_words(std::span<const DevkitModels::Piece> pieces) {
+  const auto shapes = std::ranges::count_if(pieces, has_shape);
+  const auto coloured = std::ranges::count_if(pieces, [](const auto& p) { return has_shape(p) && p.coloured; });
+  if (shapes == 0) return "Not drawn";
+  if (coloured == 0) return "As grey clay";
+  return coloured == shapes ? "In its colours" : "Partly as grey clay";
+}
+
 std::string piece_words(const DevkitModels::Shown& s) {
   if (!s.ask.piece) return "the whole model";
   return "piece " + std::to_string(*s.ask.piece + 1) + " of " + std::to_string(s.pieces.size() + s.more);
@@ -489,19 +498,22 @@ json devkit_models_body(const DevkitFacts& f, bool agreed) {
     items.push_back(item("Number after", beside(shown->after)));
     if (shown->more != 0) items.push_back(item("Not in the list", std::to_string(shown->more) + " more pieces"));
     if (shown->pieces.size() > 1) {
-      pieces.push_back(json{{"id", kWhole}, {"piece", "The whole model"}, {"triangles", std::to_string(shown->triangles)}});
+      pieces.push_back(json{{"id", kWhole}, {"piece", "The whole model"}, {"triangles", std::to_string(shown->triangles)},
+                            {"drawn", drawn_words(shown->pieces)}});
     }
     for (std::size_t i = 0; i < shown->pieces.size(); ++i) {
       const DevkitModels::Piece& p = shown->pieces[i];
       pieces.push_back(json{{"id", std::string(kPiece) + std::to_string(i)},
                             {"piece", std::to_string(i + 1)},
-                            {"triangles", p.why == DevkitFault::None ? std::to_string(p.triangles) : "Could not be read"}});
+                            {"triangles", p.why == DevkitFault::None ? std::to_string(p.triangles) : "Could not be read"},
+                            {"drawn", drawn_words({&p, 1})}});
     }
   }
   const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["ways"] = json{{"columns", json::array({column("way", "Turn it"), column("by", "By")})}, {"rows", std::move(ways)}};
-  out["pieces"] = json{{"columns", json::array({column("piece", "Piece"), column("triangles", "Triangles")})},
+  out["pieces"] = json{{"columns", json::array({column("piece", "Piece"), column("triangles", "Triangles"),
+                                                     column("drawn", "Drawn")})},
                        {"rows", std::move(pieces)}};
   return out;
 }

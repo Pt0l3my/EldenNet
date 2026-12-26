@@ -355,20 +355,27 @@
         {
           "id": "triangles",
           "label": "Triangles"
+        },
+        {
+          "id": "drawn",
+          "label": "Drawn"
         }
       ],
       "rows": [
         {
+          "drawn": "Partly as grey clay",
           "id": "piece/all",
           "piece": "The whole model",
           "triangles": "1500"
         },
         {
+          "drawn": "In its colours",
           "id": "piece/0",
           "piece": "1",
           "triangles": "1200"
         },
         {
+          "drawn": "As grey clay",
           "id": "piece/1",
           "piece": "2",
           "triangles": "300"

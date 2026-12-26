@@ -63,7 +63,7 @@ std::string with(std::string text, std::string_view from, std::string_view to) {
 
 constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
 constexpr std::string_view kReady =
-    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":8})";
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":9})";
 constexpr std::string_view kChecked =
     R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
 constexpr std::string_view kImageAsked =
@@ -113,12 +113,12 @@ SaysFound says_found() {
 constexpr std::string_view kViewAsked =
     R"({"column":15,"id":4,"level":0,"number":2010,"piece":127,"row":15,"t":"view","tilt":-6,"turn":23})";
 constexpr std::string_view kModel =
-    R"({"after":2100,"before":null,"has":true,"id":5,"more":2,"pieces":[["ok",12,9],["malformed",0,0]],"size":[600,1000000000,0],"t":"model","triangles":9,"why":"ok"})";
+    R"({"after":2100,"before":null,"has":true,"id":5,"more":2,"pieces":[["ok",12,9,true],["malformed",0,0,false]],"size":[600,1000000000,0],"t":"model","triangles":9,"why":"ok"})";
 constexpr std::string_view kNoModel =
     R"({"after":null,"before":3,"has":false,"id":6,"more":0,"pieces":[],"size":[0,0,0],"t":"model","triangles":0,"why":"ok"})";
 
 TEST_CASE("messages: every question there and back") {
-  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":8})");
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":9})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -147,7 +147,7 @@ TEST_CASE("messages: every question there and back") {
 TEST_CASE("messages: every answer there and back") {
   answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
   answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
-           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":8})");
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":9})");
   Checked checked{1, {}, 812};
   checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
                    Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
@@ -176,7 +176,7 @@ TEST_CASE("messages: every answer there and back") {
   answered(ModelsFound{1, 426, 0}, R"({"first":0,"id":1,"models":426,"t":"models"})");
   answered(ModelsFound{1, 0, std::nullopt}, R"({"first":null,"id":1,"models":0,"t":"models"})");
   answered(ModelFound{5, true, Outcome::Ok, std::nullopt, 2100, {600, 1'000'000'000, 0}, 9,
-                      {{Outcome::Ok, 12, 9}, {Outcome::Malformed, 0, 0}}, 2}, kModel);
+                      {{Outcome::Ok, 12, 9, true}, {Outcome::Malformed, 0, 0, false}}, 2}, kModel);
   answered(ModelFound{6, false, Outcome::Ok, 3, std::nullopt, {}, 0, {}, 0}, kNoModel);
   answered(ViewDrawn{7, 0, {}}, R"({"id":7,"seen":0,"t":"view"})");
   answered(ViewDrawn{7, 1, std::string(kTileBytes, '\x01')}, R"({"id":7,"seen":1,"t":"view"})");
@@ -358,7 +358,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   CHECK(asking("{}") == "word");
   CHECK(asking(R"({"t":"ready"})") == "word");
   CHECK(asking(R"({"t":7})") == "word");
-  CHECK(answering(R"({"t":"open","v":8})") == "word");
+  CHECK(answering(R"({"t":"open","v":9})") == "word");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
 }
@@ -383,7 +383,7 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
   const std::string ready(kReady);
-  CHECK(answering(with(ready, R"("v":8)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("v":9)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
@@ -452,9 +452,11 @@ TEST_CASE("messages: a model's numbers out of their range") {
   const std::string model(kModel);
   for (const auto& [from, to, why] : std::vector<std::array<std::string, 3>>{
            {"1000000000", "1000000001", "range"}, {"[600,1000000000,0]", "[600,0]", "fields"},
-           {R"(["malformed",0,0])", R"(["malformed",1,0])", "range"}, {R"(["malformed",0,0])", R"(["malformed",0,1])", "range"},
-           {R"(["malformed",0,0])", R"(["odd",0,0])", "word"}, {R"(["malformed",0,0])", R"(["ok",0])", "fields"},
-           {R"(["malformed",0,0])", "7", "fields"}, {R"(["malformed",0,0])", R"(["ok",0,0])", "read"},
+           {R"("malformed",0,0,)", R"("malformed",1,0,)", "range"}, {R"("malformed",0,0,)", R"("malformed",0,1,)", "range"},
+           {R"("malformed",0,0,false)", R"("malformed",0,0,true)", "range"}, {R"("malformed",0,0)", R"("odd",0,0)", "word"},
+           {R"("malformed",0,0,false)", R"("ok",0,0)", "fields"}, {R"("malformed",0,0,false)", R"("ok",0,0,1)", "fields"},
+           {R"(["malformed",0,0,false])", "7", "fields"}, {R"("malformed",0,0,false)", R"("ok",0,0,true)", "read"},
+           {R"("malformed",0,0,false)", R"("ok",0,0,false)", "read"},
            {R"("has":true)", R"("has":false)", "range"}, {R"("why":"ok")", R"("why":"io")", "range"}}) {
     CAPTURE(to);
     CHECK(answering(with(model, from, to)) == why);
@@ -463,7 +465,7 @@ TEST_CASE("messages: a model's numbers out of their range") {
   for (const auto& [from, to, why] : std::vector<std::array<std::string, 3>>{
            {R"("why":"ok")", R"("why":"io")", "range"}, {R"("has":false)", R"("has":true)", "read"},
            {R"("more":0)", R"("more":1)", "range"}, {"[0,0,0]", "[0,1,0]", "range"},
-           {R"("triangles":0)", R"("triangles":1)", "range"}, {R"("pieces":[])", R"("pieces":[["ok",0,0]])", "range"}}) {
+           {R"("triangles":0)", R"("triangles":1)", "range"}, {R"("pieces":[])", R"("pieces":[["ok",0,0,false]])", "range"}}) {
     CAPTURE(to);
     CHECK(answering(with(none, from, to)) == why);
   }
@@ -471,7 +473,7 @@ TEST_CASE("messages: a model's numbers out of their range") {
   // The most pieces fit their head; one more doesn't pass.
   ModelFound most{0xffff'ffff, true, Outcome::Ok, 0xffff'ffff, 0xffff'ffff, {kMostLength, kMostLength, kMostLength},
                   0xffff'ffff, {}, 0xffff'ffff};
-  most.pieces.assign(kMostPieces, {Outcome::Ok, 0xffff'ffff, 0xffff'ffff});
+  most.pieces.assign(kMostPieces, {Outcome::Ok, 0xffff'ffff, 0xffff'ffff, false});
   const std::string bytes = bytes_of(most);
   std::array<char, kLengthsBytes> begin{};
   std::copy_n(bytes.begin(), begin.size(), begin.begin());
@@ -540,7 +542,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
 }
 
 TEST_CASE("messages: bodies") {
-  const std::string open = R"({"t":"open","v":8})";
+  const std::string open = R"({"t":"open","v":9})";
   CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
   CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
   CHECK(asking(open, "") == "body");

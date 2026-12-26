@@ -237,14 +237,16 @@ ModelFound model_of(Fields& f) {
   out.more = f.number("more");
   if (const json* const pieces = f.up_to(f.next("pieces"), kMostPieces)) {
     for (const json& v : *pieces) {
-      if (!v.is_array() || v.size() != 3) {
+      if (!v.is_array() || v.size() != 4) {
         f.wrong(Broken::Fields);
         break;
       }
       ModelFound::Piece piece;
       piece.why = f.one_of<Outcome>(&v[0], kOutcomes);
       piece.corners = f.whole(&v[1], 0, kMost32), piece.triangles = f.whole(&v[2], 0, kMost32);
-      if (piece.why != Outcome::Ok && (piece.corners != 0 || piece.triangles != 0)) f.wrong(Broken::Range);
+      if (v[3].is_boolean()) piece.coloured = v[3].get<bool>();
+      else f.wrong(Broken::Fields);
+      if (piece.why != Outcome::Ok && (piece.corners != 0 || piece.triangles != 0 || piece.coloured)) f.wrong(Broken::Range);
       out.pieces.push_back(piece);
     }
   }
@@ -834,7 +836,7 @@ std::string bytes_of(const Answer& answer) {
         } else if constexpr (std::is_same_v<A, ModelFound>) {
           json pieces = json::array();
           for (const auto& p : a.pieces) {
-            pieces.push_back(json::array({name_of(kOutcomes, p.why), p.corners, p.triangles}));
+            pieces.push_back(json::array({name_of(kOutcomes, p.why), p.corners, p.triangles, p.coloured}));
           }
           return with_lengths({{"t", "model"}, {"id", a.id}, {"has", a.has}, {"why", name_of(kOutcomes, a.why)},
                                {"before", or_null(a.before)}, {"after", or_null(a.after)}, {"size", a.size},

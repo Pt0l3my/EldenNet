@@ -23,8 +23,9 @@
 // up with each picture shown. A picture's name in its pack is the game's own word: it stands on the page alone.
 //
 // Tools › Game models, the fourth and last: the shape of one character at a time, by its number, on a map like that one.
-// The reader draws it, as clay and without its colours, and hands over a picture's tiles, never a shape. It is looked at
-// from one of 24 sides and 13 heights, whole or by the piece, and each such view is a revision of its own.
+// The reader draws it in the game's own colours, or a piece whose colours aren't found as grey clay, and hands over a
+// picture's tiles, never a shape. It is looked at from one of 24 sides and 13 heights, whole or by the piece, and each such
+// view is a revision of its own.
 //
 // The pages say kinds of files and what to do, never a file's name or a path. Every word a player reads here is a draft
 // for the owner's review.
@@ -184,6 +185,7 @@ struct DevkitModels {
   struct Piece {
     DevkitFault why = DevkitFault::None;
     std::uint32_t corners = 0, triangles = 0;
+    bool coloured = false;  // drawn in the game's own colours, and not as clay
   };
   struct Shown {  // the last answer
     DevkitModelAsk ask;
