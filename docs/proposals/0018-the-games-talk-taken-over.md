@@ -101,6 +101,24 @@ person said just before stands above it, and "Go straight on from there" takes t
 | P6 | Our own sign that the game is speaking, without the subtitle: the talk's record alone (first-writes §3.5) | Engine Support |
 | P7 | The person's own version: is it true to the line and no copy of it (tests/told), and is it there in time? | Engine Support |
 
+*Later (2026-12-26, the owner's trial, WHY§2023):* with a line's text and voice both at none before the talk begins, the
+line lasts no time at all, so the two numbers together are out. The game's own loudness of voices at nothing and its
+subtitles off keep every line's length, within 0.05 s in three lines heard twice, and the talk goes on as ever; the band
+goes with the text. But that is everybody's voice, and the owner wants single people silenced and no setting touched
+(O267, note). So the order is: the row's text at none alone, and its voice led to a silent recording that is long
+enough, both not measured yet; then the running loudness. P4 stays open with the rows: the trial's compare gave no
+answer.
+
+*Later the same day (the trial's second run, WHY§2029):* the text at none alone works for one person: no subtitle, the
+voice heard, the lines' lengths kept. The voice at none alone makes the game skip the line, so a line's length comes
+from its voice. For the voice there remain, in this order: a number that no recording has, a silent recording that is
+long enough, the running loudness while that person speaks. All lines of a talk are changed before it begins.
+
+*Later the same day (package 67, WHY§2053):* a number that no recording has makes the game skip the line as none does. A
+line lives exactly as long as the sound its number leads to, so the silent sound comes first: whether the game has one,
+long enough and in the speaker's own bank, is counted in the player's own files. The running loudness is one number for
+all voices; it is left alone unless there is no silent sound and the owner wants it all the same.
+
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
 

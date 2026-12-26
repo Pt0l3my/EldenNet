@@ -908,6 +908,8 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     `eldennet-dashboard.exe` beside the launcher, started by the player, or by the launcher after a session in which a
     tab was open; it ends when the game starts, ten minutes after the last tab closed, or when it is asked. A browser of
     the tests' own picks a second saved character in the served header (WHY§1641).
+    Later (2026-12-26, O232's note, WHY§1990): only while the launcher is open or the game runs: the launcher's window
+    starts it and it ends with that, half a minute after its last tab, or with the game's start; never after a session.
 - k The devkit's tools in the browser, behind Developer mode [active]
   - needs: i
   - refs: O78, O79, docs/proposals/0013-devkit-reader.md
@@ -917,6 +919,9 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     reader by Quarry, the page by Engine Support; engine 2d7b0afb): an item's icon by its number. The models'
     viewer is begun on 2026-12-26 with the owner's yes (O78's note; Quarry builds both halves). Left after it: a content
     plugin against the game's ids once there are content plugins.
+    Later the same day (engine f98f3dc5): the models' viewer is in (Game models), in the game's own colours, with a list
+    by name of the characters that have a model of their own; whoever's number could tell a turn of their story is on no
+    list (WHY§1930).
 
 ### S7.13 Spoilers by grounding alone (O86)
 
@@ -1837,9 +1842,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of them, and with them C2's banner for an unknown build. Left: the three routes and the ten hours in the real game.
     Later (2026-12-25, WHY§1906): a game closed while a thread of a DLL's opens a file no longer ends as a crash; the
     stand-in game closes six so in every run (engine 5259379e).
+    Later (2026-12-26, WHY§2020): a crash's record keeps the calls that led there, as program file and offset, since
+    the owner's first start of prealpha.14 ended by itself at a place that none of us could explain.
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers
+  - refs: O276, ARCH§12.1, WHY§2015
+  - gives: Later (2026-12-26, WHY§2015): the packer takes no file that doesn't say whose it is or whose checksum is
+    wrong. Whose name signs the programs waits on O276.
 - d One hook library in the process, GraceUI's; EldenNet's imports and symbols free of any; two consumers each way round; a second GraceUI copy idling [done]
   - refs: G15, GraceUI:DESIGN§10, WHY§581, WHY§583, WHY§590
   - gives: on 2026-11-24, with Grace (the owner's request): dll_checks.py (no hook library's symbol, imports against a
@@ -1957,7 +1967,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-20, Lodestar's 209; WHY§1404): through round 36, hud_leads.hud_state's low two bits held steady at
     3 in play, 0 under a list, the map or a page, 1 under the main menu, and 2 under a grace's yes-or-no question.
     Still a lead; nothing opens the box on it yet.
-- c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
+    Later (2026-12-24, WHY§1748; audit of 2026-12-26): S3's observer has passed, and the box opens in the owner's
+    sessions since play.6. Left here: S6 for the pilot's own flags.
+- c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [done]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
     models.toml the game lacks (S11.4.a's second slice). Built: the two personas X1 names, the pilot and the test
@@ -1988,12 +2000,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The owner took it the same day. Left: the first word's time over OpenRouter with the owner's key before a release.
     Later (2026-12-24, WHY§1717): measured, and every aim met: a first page after 0.67 s in the middle and 0.82 s at
     the 90th percentile, a quick line after 0.34 s and 0.42 s, of 20 answers each.
-- d X3, latency in game [planned]
+    Nothing is left here (audit of 2026-12-26).
+- d X3, latency in game [active]
   - needs: S10.1.m, S11.1.c
   - refs: O128
   - gives: Status on 2026-11-27: planned, not waiting. It needs a conversation in the real game, so S10.1.m's ready
     start (the target rules read the HUD, teams and distances), and the models X1 picks. Its tool is ready: System ›
     Traces at the 90th percentile (engine 1ee7d14 and 4058eb0; O128).
+    Later (2026-12-26): measured in the owner's session with prealpha.13, on servers of their own: 26 replies shown,
+    the first page after 1.65 s in the middle and 2.39 s at the 90th percentile. C5 asks 2.5 s in the middle of a
+    local server, so that is met. Left: a session over the cloud preset, whose bar is 1.6 s and 3.0 s, and which has
+    been timed outside the game alone (S11.1.c); then again on the matrix at v0.6.
 
 ### S11.2 GraceUI 0.2 Foundations (0.1 before G15)
 
@@ -3466,7 +3483,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     O99, O104).
 - b The pilot's eval report and release checklist; no input leaks; the test questions per character (O86); no secret in any log
   - refs: NPC§12
-- c The owner's sheet for the first hours in the game: what to do, what should happen, what to write down [active]
+- c The owner's sheet for the first hours in the game: what to do, what should happen, what to write down [done]
   - refs: docs/ops/first-hours.md, DESIGN§16.3
   - gives: written 2026-12-23 from every point the roadmap and the log had kept for play, for the first build that
     talks. Lore adds what to listen for; it goes to the owner with that build.
@@ -3486,6 +3503,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     that wants a target, fight lines in bursts, no download of the logs, and a version in every log. 0.1.0-prealpha.8
     answers all six (engine wip/play8, GraceUI 0.2.171; O255, O257, O258, O262, O263), and from it on the test builds
     are numbered so. A rare early end of a talk went with it (WHY§1857).
+    Later (audit of 2026-12-26): done. Each test build since prealpha.9 brings its own sheet, and its steps are shown in
+    the game (S13.2.z).
 
 ### S11.6 The owner's first test of the package
 
@@ -3507,7 +3526,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the first two points, GraceUI's: "the game courser doesn't get hidden and moves with the grace UI cursor";
     "when I tab out of the game, grace UI does not persist so I can't take screenshots reliably". Built in GraceUI
     0.2.164 (its G49), which the third package holds. The chat box does the same from the batch after.
-- d The pages for providers and models made anew: servers of the player's own beside the cloud, one line a job [active]
+- d The pages for providers and models made anew: servers of the player's own beside the cloud, one line a job [done]
   - refs: PAGES§4.6.2, WHY§1727, O248
   - gives: the third point: "the page to register provider is a mess, it needs to be redesigned fully, add local option
     with several providers (for dialogue, target selector, action, etc.)". Engine Support's.
@@ -3518,6 +3537,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     their loaded model; Try every job, a line each; the player's own servers before a paid service; and a server that
     refuses a title is given a name by itself.
     Later (2026-12-25): the owner's play.6 ran on four providers of their own, one a job, and every job answered.
+    Later (audit of 2026-12-26): so did every session after it, and no point about these pages came back. Done.
 - e All logs of a session in one download from System › Logs, as a `.7z` [done]
   - refs: O258, PAGES§4.6.7, WHY§1904
   - gives: the owner's wish of 2026-12-25. GraceUI's server hands the browser a file of a mod's, on this PC only; EldenNet
@@ -3961,6 +3981,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     for a second after its last sign. To set by the game: the 5 s, by how long its own lines take to begin (S10.1.m).
     Later (2026-12-24, engine 2d7b0afb; WHY§1748): S3's observer has passed, so characters speak first in the game from
     the package after 0.1.0-play.5 on. To watch in the owner's play: how often, and whether ever over the game's own.
+    Later (2026-12-26, WHY§1988): in the owner's evening most greetings were asked for and never heard, for they were
+    said only within 8 metres. One distance now, 25 metres by default, for noticing, speaking up and being heard.
+    Later the same day (WHY§1997): the 5 s for the game's own line are waited for from 10 metres on, not from 25, so that
+    somebody greets the player who runs up to them, too.
 - r The chat box opens with nobody at hand, and the line finds its listener when it is sent [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
@@ -3979,6 +4003,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     frame, once a reading round has found it. The portraits take the same place.
     Later (2026-12-26): the first is in 0.1.0-prealpha.12: lower over those who sit, kneel or lie, by the pose each
     character's file gives. The second waits for the reading round that looks for the head's place.
+    Later the same day: bold letters are a setting, off from the start (the owner's word); the head's own place is found
+    for the common human body, and is read next.
+    Later the same day (WHY§2008): the words hang from the head's own joint for the common human body, sitting, crouched
+    or standing; the letters have a soft dark edge, and room where two would touch. Built for 0.1.0-prealpha.15. To judge
+    in the game: the log's line of how the looks for the joint ended, and the words at the heads. Everybody else keeps
+    the height by the table and the pose.
+    Later the same day (WHY§2052): the owner played it: well enough for people, not for a giant who sits bent over. His
+    words also fell into his lap for a moment, so a height once read is kept for some seconds now. Next, a row for each
+    body with a skeleton of its own, from a reading round: which joint is the head, and the bounds that tell a right one.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -4010,6 +4043,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, engine edb38015, WHY§1927): the log holds what the game said against the lines that had been
     named, where a script stays and what it asks there, and why nothing was named. The next package with it shows by
     the first talk whether the reading is right.
+    Later (2026-12-26, WHY§2023): the owner's trial: with text and voice both at none a line lasts no time. Next, for
+    one person alone as the owner wants it: the text at none by itself, and the voice led to a silent recording. The
+    loudness of all voices, which keeps each line's length, is what is left if these fail.
+    Later the same day (WHY§2029): one person's subtitle can go by the row alone, with the voice heard and the lines'
+    lengths kept. Their voice can't be left out, for a line lasts as long as its voice; a number that no recording has
+    is tried next, once the owner has said yes to it.
+    The sheet of the game's lines is confirmed the same day for the layout: 20 lines met, 20 read by EldenNet's own
+    reader, and the two numbers of a line shown by what the game did without them. Nobody has read a list's answer yet.
+    Later the same day (WHY§2053): a number that no sound has makes the game pass over the line too: a line lives as
+    long as the sound its number leads to. Next, whether the game has a silent sound that is long enough, by a count
+    in the player's own files; the one loudness of all voices only without it, and with the owner's word.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4046,6 +4090,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
     before once the talk ends. Then a setting, and the owner's word on the way.
     Allowed (2026-12-25, O268): the test package for the look, on a character made for tests.
+    Later (2026-12-26, O261's note): the game doesn't turn the bodies of the three people read, so there is nothing of
+    its own to ask for; the head's look alone goes on, by that package. Recommended to the owner: no body's turn in the
+    Beta.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -4054,11 +4101,21 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O262, NPC§9.5, WHY§1847
   - gives: the owner's words after 0.1.0-play.7, where sixty calls went out in two bursts. Built on 2026-12-25 (engine
     f270263c). To judge in the game: whether the lines come in time on the owner's own model.
+    Later (2026-12-26, engine wip/b32): eval exports this very call too (`one = true` in a set of prepared lines), so
+    how the lines sound can be judged outside the game, in the shapes and at the moments a set names.
 - z What to test shown over the game: the step to do now, a tick for each one done, notes and pictures [active]
   - refs: O265, O258, WHY§1869
   - gives: the owner's wish of 2026-12-25. The launcher's panel of the reader's rounds, given a file of steps in each test
     build. Lodestar builds the list, the answers and the keys; the steps, the packing with the logs and the sign that
     a menu shows the player's name are the engine's.
+    Later (2026-12-26, WHY§1986): the steps are drawn in the game's own picture, by EldenNet on GraceUI's topmost layer:
+    a list beside the game, a strip at the menu's foot while the menu is open; and Pause answers there too. Tried on the
+    stand-in game; for prealpha.14.
+    Later the same day (engine e6ff952a, WHY§1998): 0.1.0-prealpha.14, with GraceUI 0.2.180, is with the owner.
+    Later the same day (the owner's session with it, WHY§2014): another program's window in front of the game brought the
+    launcher's old window back each time. Mended for prealpha.15.
+    Later the same day (engine cce0b826): 0.1.0-prealpha.15, with GraceUI 0.2.183, is with the owner: ten steps, the
+    first five of them what they had found in prealpha.14.
 
 ### S13.3 GraceUI 0.4
 
@@ -5443,8 +5500,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     asked again with words of their own for not knowing: Albus is better for it, and Gurranq growls as before.
     And the memory that rose by some 2 MB an hour in the long play is not EldenNet's: counted block by block, its own
     stays the same.
+    Later the same day (WHY§1932 to WHY§1936, WHY§1938): 49 fuzzers now, one for each reader of what comes from outside:
+    GitHub's list, a speech or a model server's answers, `launcher.toml`, `graceui.toml`, the player's own sound files
+    and the lists of whose voice is which. And the places that read a file of the player's and may write it later were
+    gone through: none writes over one that it couldn't read.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
+    Later the same day (WHY§1932 to WHY§1934): random input for what had none yet, whatever answers as a speech or a
+    model server, the player's typed line, `settings.toml` and all that the launcher reads: three small gaps found
+    within minutes and mended, 47 such tests in all.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10
@@ -5478,6 +5542,30 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     clean copy: the window's first time on Windows itself.
     Later the same day (O273's note): starting through ModEngine3 is put off until the Beta ("we can test modengine 3
     later"); the window goes on showing it by name.
+    Later the same day (O271's note, the owner's first look at the window): the download is one folder; ModEngine3 is
+    named only where a profile of it lies; Launch is grey until EldenNet is in the copy; the card names the GraceUI
+    there. For prealpha.14.
+    Later the same day (O275): both programs and the window have EldenNet's own icon.
+- e Updates in the launcher: the newest release on GitHub, and a zip by drop zone or Add file [active]
+  - refs: O274, O271, O269, O22, ARCH§4, WHY§1987
+  - gives: a page of the launcher's window that finds the newest release and puts a new version in place from the zip
+    the player drops there or picks: checked file by file first, with nothing of the player's touched (the owner,
+    2026-12-26; proposal 0021). Whether it also looks by itself is the owner's to say.
+    Later the same day (proposal 0021 §8): built, with the guides, and tried on the stand-in game by four cases; for
+    prealpha.14. To come: the owner's word on looking by itself, a fuzz target for the reader of zips, and the page's
+    first real answer from GitHub, once a version is published there.
+    Later the same day: the fuzz target is in (`fuzz/launcher_zip`), and a fifth case repairs a folder with a damaged
+    file and a missing one from the zip of the version it holds.
+    Later the same day (WHY§1998): an update cut short is put right by the next start, and two versions never stand side
+    by side in one folder; two cases more. With the owner in prealpha.14. Left: their word on looking by itself.
+    Later the same day (O274's note, WHY§1999): the owner says yes; the launcher looks by itself once a day at most, as
+    its window opens, with a tick on the page to turn it off. Built, with three cases more, for prealpha.15. Left: the
+    page's first real answer from GitHub.
+    Later the same day (WHY§1939): an update is on the disk before it takes the place of what was there, against a loss
+    of power in those seconds.
+    Later the same day (WHY§2036; GraceUI's D486): the launcher remembers the newest GraceUI each copy held, says where
+    an older one took its place, and tells another build of the same version apart; an update never puts its GraceUI over
+    a newer one in the game's own folder.
 
 ## S16 v1.0 [planned]
 
@@ -5631,6 +5719,38 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     speaks in a character's own voice. Left of V6: the names an ear finds wrong.
     Later the same day (WHY§1980): 0.1.0-prealpha.13 has four steps for the ear, each a question whose answer holds hard
     names, put to four people of the game.
+    After the owner's evening with it (WHY§1989): all of it passed. Nine people whose recordings the game has stayed
+    without a voice, for one file of talks was never read, and a foe known by its health bar had no body to match. Both
+    are mended.
+    Later the same day (WHY§2012): the guide still had none, for her recordings went to somebody else by the number of
+    the talk that says them. Mended for prealpha.15.
+    Later the same day (engine wip/b32, WHY§2037): Voice samples has a character say any words the player writes there
+    (Say it), so a name and its spellings can be heard at once, where the plan was a voice check outside the game.
+- b Voice files of the player's own for each character, and a voice for the player [active]
+  - refs: O277, O270, O267, GraceUI:DESIGN§7.2
+  - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
+    XWM and FUZ; the player on the same list, whose typed line is said before its answer is heard. For the package after
+    prealpha.15.
+    Later the same day (WHY§2022): the folder, the choice of the best stretch, the page and the player's spoken line are
+    written, with their tests. Left: reading the files in the reader's own program, and the drop zone, which waits for
+    GraceUI 0.2.184.
+    Later the same day (WHY§2030): the whole way runs in the stand-in game, from the browser's drop zone to the voice in
+    use, for a character and for the player. Left: a file that can't be opened for a moment is never lost (Quarry), the
+    guide (Support), GraceUI 0.2.184 on its main branch, and Windows' own decoder with a real XWM or FUZ, which only
+    play can show.
+    Later the same day (WHY§2031): each character has the button Open the folder, as the owner had asked, and a sound
+    file put there by hand is taken while their page is open. The guide's first form is in, and a player's line is said
+    once whoever answers it (Support).
+    Later the same day (WHY§2032, WHY§2033): built whole. No file of the player's is written over or lost when it can't
+    be read or copied in just then (Quarry), GraceUI 0.2.184 is on its main branch and pinned, and prealpha.16 carries
+    it all to the owner, with a step for each part. Left: what the owner finds, a real XWM or FUZ first of all.
+    Later the same day (WHY§2042, WHY§2043): the owner played it. A real XWM is read, the folder works, and the player's
+    own line is said and waited for. By the owner's word the files become one collection with a page of its own, from
+    which a character is given a voice, with a switch and a Remove. Left: GraceUI 0.2.185's window to choose in and its
+    file names, OGG files (Quarry), and a real FUZ.
+    Later the same day: OGG files are read, and the window to choose in is wired in; a list that an older EldenNet moved
+    aside is taken again, and no file's name can use up the numbers (Quarry). Left: GraceUI 0.2.185 on its main branch,
+    the package, and what the owner finds.
 
 ### S17.3 Later [idea]
 

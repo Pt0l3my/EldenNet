@@ -76,6 +76,27 @@ stays and serves both; 0019's step 5, taking it out, is dropped.
 With this, `EldenNet.exe` may be started from wherever it was unpacked: E15, "this isn't the game's folder", goes, and
 the window is the installer. Unpacking into `Game` stays as good as before.
 
+Later (2026-12-26, GraceUI's D486), **an older GraceUI where a newer one was**. The launcher never does that, but a mod's
+zip unpacked by hand over the `Game` folder may. So `launcher.toml` keeps, for each copy, the newest GraceUI that lay
+there when the launcher looked: as its window opens, and at each start.
+
+- Where the one that will stand there after Launch is older, the copy's card says so, with both versions: another mod
+  may need the newer one, and unpacking that mod again brings it back. A start without the window says it once.
+- Nothing more is done about it. EldenNet's own goes in where it is the newer of the two, as before, and never over a
+  newer one.
+- Launch is the player's word that it may stay so: from then on the one that lies there counts, and nothing is said
+  again. In the game GraceUI itself names a mod that finds it too old.
+- It is kept for each copy by itself. What a mod brought into one copy is nothing to the others, and no copy's GraceUI
+  is taken from another copy or changed for its sake.
+- An update from the Updates page follows the same rule where `EldenNet.exe` lies in the game's own folder: GraceUI is
+  the game's there, and a newer one stays (0021 §8 has the launcher's own folder, where the one that came goes in).
+
+**The same version, but another build.** Two are of one build when their `graceui.toml` name the same files with the same
+sizes and SHA-256. One that is whole by its own list and of the same version stays, whoever built it: a mod's or a
+player's own build may be there for a reason, and two launchers that each put back their own would never come to rest.
+The card says "GraceUI 0.2.184, another build", and the log says so too. To have the one that came with EldenNet, delete
+`graceui.dll` in that `GraceUI` folder and press Launch: a damaged one is replaced, and its settings stay.
+
 ## 6. How it is made
 
 - Windows' own Direct2D and DirectWrite: sharp at every scale, no new dependency, nothing to install. No web view: it
@@ -114,7 +135,7 @@ What §5 says of putting it there stays; this is what comes to it.
 | ERSS | `ERSS.dll`, or `ERSS-FG.dll` of its older form, in `Game` or `Game\mods` | yes |
 | ReShade | `reshade64.dll`; or `ReShade.ini` or `reshade-shaders` beside a `dxgi.dll` or `d3d12.dll` | yes |
 | ModEngine2 | `modengine2_launcher.exe`, or a start file that runs it (§4) | no |
-| ModEngine3 | a `.me3` profile in the copy, beside it or a folder further down; for Steam's own copy also Windows' record of a program for such files | no |
+| ModEngine3 | a `.me3` profile in the copy, beside it or a folder further down (not Windows' record of a program for such files: it named a copy without one, 2026-12-26) | no |
 | Elden Mod Loader | `dinput8.dll` with `mod_loader_config.ini`, or with a library in `Game\mods` | yes |
 | Seamless Co-op | `ersc_launcher.exe`, or `SeamlessCoop\ersc.dll` | no |
 | any other | a library of one of eight Windows names in `Game` that none of the above explains, shown by its file's name | yes |
@@ -127,3 +148,9 @@ What §5 says of putting it there stays; this is what comes to it.
 
 FACT for ERSS and ReShade's `reshade64.dll` and for the names beside them, from the owner's own copy (WHY§1951 on);
 LIKELY for the others' file names, from their pages and guides, until each is seen in a real copy with the Beta (O272).
+
+Later (2026-12-26, O271's note): **Launch is grey for a copy EldenNet isn't in**, and **Install EldenNet** is the gold
+button there; over an older or damaged one it reads **Update and launch** or **Repair and launch**. §5's "Launch puts it
+there first" holds for those two alone. A copy ticked to start at once, from which EldenNet was taken out since, brings
+the window. The card names the GraceUI that lies in the copy, "older" or "newer" where it isn't this download's. The
+download holds one folder, `EldenNet`, and that folder is what EldenNet is started from.

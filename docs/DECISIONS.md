@@ -401,6 +401,12 @@ the language the game was installed in, and is the likely source.
 
 **Decision.** (b), widened by O39. The motive is computed from recorded state: an authored stage field, `beckon`, set only where S6 shows that the stage waits on a talk, and no native talk with the persona since the stage became active (`StageChanged` and `NativeTalkEnded`, or the game's own conversation-played flag). The range is `range.talk_m` (8 m by default). Conscious comes from an authored per-stage `state` until S8 verifies a runtime signal; unknown fails closed. The line is one live line in the persona's voice, with an authored seed as its fallback, shown only once S3 has validated the talk observer and never over native talk or a native approach line. EldenNet stays read-only: the line draws the Tarnished in, and the stage moves only through the game's own talk (§8.9; MEM §12.14).
 
+*Note (2026-12-26).* The range is 25 m by default, bounds 3 to 30 m, and it is the distance the line is heard from too,
+as well as the one from which the character hears the Tarnished (WHY§1988). In the owner's words, after play: "often
+NPCs try to talk to me (I can see it on proxy dashboard) and the request arrives but I hear nothing in game until I am
+close enough. so you need to look at from how far NPCs can notice and interact, and ensure that range is allowed for
+processing so the player can hear."
+
 **Owner's words.** "I think the NPCs should want to speak when: they have a quest for the player (either a new one or a new quest stage that requires the player to speak with the NPC to progress), the player is within range (this should also be a setting added now, so NPCs don't trey to talk when player is too far away), the NPC is alive and conscious (not asleep or knocked out)."
 
 **Later changes.** O39 (2026-11-07) widens it: every motive, a greeting included, may start a line, limited only by pacing and allowances. *2026-12-24, by the Engine session (WHY§1721):* "never over a native approach line" is kept by watching. The game is given 5 s beside the character, or its own line to its end, and only then does ours show; until then no stage without a recording could speak at all. S3 comes first, as before.
@@ -5468,6 +5474,12 @@ and the profile editor and the notes on NPC types work off game too.
 
 **Owner's words.** "tell engine to go with the recommended options for O232" (to Quarry, 2026-12-23; relayed in QY56).
 
+*Note (2026-12-26).* After an evening's play the owner could not delete the logs' folder, for the program still ran:
+"the dashboard log file is being used even when not running eldennet, no browser page, launcher not open.", and "okay
+but it shouldn't run when elden ring gets closed and launcher isn't running." So it runs only while the launcher is
+open or the game runs. The launcher's window starts it, and it ends as the launcher closes, as the game starts, or half
+a minute after its last tab closed (ten minutes before). Nothing starts it after a session (WHY§1990).
+
 **Follows from.** O76, O77, O79; GraceUI's G29.
 
 ## O233
@@ -6284,6 +6296,12 @@ act and no other, and so does R2 of DESIGN §2.6. Nothing of it reaches a save.
 talk is open; (c) neither, if both fight with what the game does. Whichever holds is shown to the owner with its risks before
 a package carries it, behind a setting of its own.
 
+*Note (2026-12-26).* What a reading of ten thousand looks in the owner's game shows: the game itself never turned the
+bodies of the three people asked for it; their heading stayed the same to the last digit while they spoke. One followed the
+Tarnished with the head. So there is no turn of the game's own to ask for, and turning a body would be a write that O268
+doesn't allow. Recommended: leave the body's turn out of the Beta, and look at the head's alone when the package of O268 (a)
+has been played.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
@@ -6438,6 +6456,22 @@ line's text can be hidden and its voice can't be silenced.
 
 **Follows from.** O256, O260, O261, O264, O65.
 
+*Note (2026-12-26).* The owner, after the package that measured it: "if eldennet wanted to subtitute normal dialogue
+lines with AI generated lines, it would be a good start to set the subtitle to off and voice to 0 for the period of
+dialogue events, or maybe even better of it could detect NPCs from as far as rendering happens and automatically disable
+both subtitles and voice for them so only AI generated lines can be heard and displayed as subtitle from EldenNet and
+never the game." The first half is what is built next, and their own trial showed that it keeps each line's length
+(WHY§2023). The second half is wider than this decision, and comes after it, as a switch of its own. The game has one
+loudness for all voices, so foes and whoever has no profile would fall silent with it; and a line called out in passing
+often says where a quest goes, so it may go only once EldenNet has read that line and has a version of its own ready. It
+is brought to the owner again when the talks themselves work.
+
+*Note (later the same day).* What the owner meant by it: "What I meant is to disable voice and subtitles for specific
+NPCs, not directly messing with settings." So the ways that touch one person alone come first: the line's own row, which
+belongs to its speaker, with its text at none and its voice led to a silent recording that is long enough. The loudness
+of all voices is what is left if they fail. What is said above of foes and of those without a profile holds for that way
+alone.
+
 ## O268
 
 **The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*
@@ -6483,6 +6517,13 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 - Later (2026-12-25, Quarry's reading of those 18): they always turn to the player, around the menus of a talk (a shop, a
   forge). One person beyond them turns by an animation of their own. Nobody else has a turn of the whole body.
 - Later (2026-12-25, decided): Lodestar builds the package, with a sheet that says before each step what it changes.
+- Later (2026-12-26, played; WHY§2023, WHY§2029): the look: the word that turns a head takes, and nothing is seen of it,
+  for the people tried follow the player with their eyes by themselves. The lines: with the text's number at none the
+  voice is heard and no text is seen, the line as long as ever; with the voice's number at none the game skips the line.
+  Everything was put back. The save's compare has no answer yet, for the game wrote no save at the rests tried.
+- Later (2026-12-26, the owner's yes, for package 67 alone): the voice's number led to one that no sound has, and the
+  player's own voice volume and subtitle setting read. What it showed is in WHY§2053. To write how loud the voices play is
+  outside this decision, and a question of its own if it is ever needed.
 
 ## O269
 
@@ -6577,21 +6618,36 @@ too. ARCH §4, DESIGN §11.4 and the guide on installing follow with the build.
 
 **Follows from.** O5, O71, O230, O232, O269; WHY§1951.
 
-*Note (2026-12-26).* The owner started EldenNet in the copy with other mods, whose `eldenring.exe` Windows starts only as
-administrator (error 740), and said: "that shouldn't be a thing, users should be allowed to launch eldennet without
+*Note (2026-12-26).* The owner started EldenNet in the copy with other mods, whose `eldenring.exe` Windows starts only
+as administrator (error 740), and said: "that shouldn't be a thing, users should be allowed to launch eldennet without
 having to set admin rights for the executable." So the launcher starts such a copy with the player's ordinary rights. If
 Windows refuses that too, it offers to take the player's own tick off, and only where something else asks for those
 rights does it offer to start as administrator (E16; WHY§1957).
 
-*Note (2026-12-26, later).* **EldenNet is a program of its own, with its place outside the game**, and its window puts it
-into each copy the player picks. **Owner's words:** "I think the best way to go about this would be to install eldenNet
-as a standalone then launch that with an executable. Then EldenNet launches and detects Elden Ring installs, then
-displays them on the launcher and the user can select each to install EldenNet. Like on the images you posted so far,
-EldenNet will be able to detect if an Elden Ring installation has ERSS, Reshade, Modengine2 or Modengine3, other mods
-like Modloader." So each copy's card gets a button (Install, Update, Repair, Remove) and shows the mods found there by
-name (proposal 0020 §8). Launch still installs where the player hasn't. Unpacking the download into `Game` by hand still
-works, and is no longer what the guide tells first. O269's folders in the copy stay as they are, `EldenNet.exe` among
-them, since a mod loader that loads EldenNet itself needs it there.
+*Note (2026-12-26, later).* **EldenNet is a program of its own, with its place outside the game**, and its window puts
+it into each copy the player picks. **Owner's words:** "I think the best way to go about this would be to install
+eldenNet as a standalone then launch that with an executable. Then EldenNet launches and detects Elden Ring installs,
+then displays them on the launcher and the user can select each to install EldenNet. Like on the images you posted so
+far, EldenNet will be able to detect if an Elden Ring installation has ERSS, Reshade, Modengine2 or Modengine3, other
+mods like Modloader." So each copy's card gets a button (Install, Update, Repair, Remove) and shows the mods found there
+by name (proposal 0020 §8). Launch still installs where the player hasn't. Unpacking the download into `Game` by hand
+still works, and is no longer what the guide tells first. O269's folders in the copy stay as they are, `EldenNet.exe`
+among them, since a mod loader that loads EldenNet itself needs it there.
+
+*Note (2026-12-26, later).* Four more words of the owner's on the same launcher, after the first look at it:
+
+- "the eldennet compressed file should ship with EldenNet being a single folder that contains everything. right now I
+  have to create a new folder and unpack into that.": the zip holds one folder, `EldenNet`, from 0.1.0-prealpha.14 on;
+  what lies in it is what lay at the zip's top before.
+- "the ER isntall […] definitely does not have ME3 installed": the window had named that loader for Steam's own
+  copy because Windows knew a program for its profiles. That rule is dropped: only a profile in the copy or near it
+  tells.
+- "why isn't the launch button greyed out for a selected ER install if EldenNet is not even installed on it yet? what
+  will it launch?": it would have installed EldenNet first and then started the game, and did not say so. Launch is grey
+  now until EldenNet is in the copy, and reads "Update and launch" or "Repair and launch" where an older or damaged one
+  lies.
+- "will eldenNet be able to tell and ensure that the version that the standalone ship with will be used?": yes for
+  EldenNet and GraceUI alike, unless the one in the copy is newer, which stays. The card now names the GraceUI there.
 
 ## O272
 
@@ -6600,8 +6656,8 @@ them, since a mod loader that loads EldenNet itself needs it there.
 **Question.** May the owner's test sheets ask for the copy that is played with other mods (an upscaler, a post-process
 injector, a mod loader), as the first try of that day did?
 
-**Decision.** No. Until there is a working Beta, every sheet of EldenNet's, GraceUI's and the research packages means the
-clean copy.
+**Decision.** No. Until there is a working Beta, every sheet of EldenNet's, GraceUI's and the research packages means
+the clean copy.
 
 **Owner's words.** "I think we shouldn't test with modded Elden Ring until we have a working Beta." (2026-12-26)
 
@@ -6612,7 +6668,8 @@ loader: it is built and tried on the stand-in game, and seen in a real modded co
 
 ## O273
 
-**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; put off until the Beta; the recommendation is (b)*
+**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; put off until the Beta; the recommendation
+is (b)*
 
 **Question.** The launcher shows the mod loaders it finds in a copy (O271). ModEngine2 it can also start: it runs the
 player's own start file and joins the game that comes up. For ModEngine3 (me3) O47 keeps EldenNet from using anything of
@@ -6620,15 +6677,125 @@ that project, whose rules allow no work made with AI in it. **Options:** (a) **b
 whoever plays with it starts it as today; (b) **the player's own profile too**: under "Start it with" the player picks
 their profile, Windows opens it as a double-click does, and EldenNet joins the game that comes up.
 
-**Recommendation.** (b). EldenNet would hold and call nothing of that project's: Windows opens the player's own file with
-the player's own program, as O47 already lets them list EldenNet in their profile. A player of that loader would
+**Recommendation.** (b). EldenNet would hold and call nothing of that project's: Windows opens the player's own file
+with the player's own program, as O47 already lets them list EldenNet in their profile. A player of that loader would
 otherwise get less than one of ModEngine2.
 
-**What each answer changes.** (a): nothing; "Other…" goes on refusing such a file. (b): `may_start` takes a profile file,
-and one more case on the stand-in game; seen in a real copy with the Beta (O272).
+**What each answer changes.** (a): nothing; "Other…" goes on refusing such a file. (b): `may_start` takes a profile
+file, and one more case on the stand-in game; seen in a real copy with the Beta (O272).
 
 **Follows from.** O47, O271.
 
 *Note (2026-12-26).* The owner's words on this question: "we can test modengine 3 later". It is put off, not answered:
 until then (a) holds as built, the window shows that loader by its name and starts nothing through it, and the question
 is put again with the Beta (O272).
+
+## O274
+
+**How does a player get a new version of EldenNet?** · *2026-12-26 · Decided by the owner*
+
+**Question.** A new version is unpacked by hand beside the old one, and nothing tells the player that there is one.
+
+**Decision.** The launcher gets a page for updates: it finds the newest release on GitHub, and takes a new version's zip
+file by a drop zone or by **Add file…**. The plan is [proposal 0021](proposals/0021-updates.md).
+
+**Owner's words.** "can you also add an updater to the launcher? it could detect latest github release, and allow user
+to update manually by dragging the eldenNet compressed file into drop zone or add manually via index. the drop zone and
+add file button to open index would be part of the update page in the launcher."
+
+**Open.** Does the launcher look at GitHub by itself? **Recommendation.** Yes, once a day at most, as its window opens,
+with a tick on the page to turn it off. It costs the player one request a day, by which GitHub sees their address, as it
+does of anybody who opens a page there. Until it is answered only the page's button asks.
+
+**What it changes.** Roadmap S15.3.e; the page on what leaves the PC; nothing in the game.
+
+**Follows from.** O269, O271, O22 (published on GitHub alone for now).
+
+*Note (2026-12-26).* Built, but for the open part (proposal 0021 §8). An older version than the one there is refused,
+not asked about once more: whoever wants it unpacks it into a folder of its own.
+
+*Note (2026-12-26, later).* The open part is decided as recommended: "yes, allow the daily look with a tick to turn
+off." Built the same day (proposal 0021 §8, WHY§1999); a file of settings from before it has the tick on.
+
+## O275
+
+**What is EldenNet's icon?** · *2026-12-26 · Decided by the owner*
+
+**Question.** `EldenNet.exe` showed Windows' blank picture for a program without one.
+
+**Decision.** A sign of EldenNet's own: an E, turned round, and an N, as tall as each other, that share their middle
+stroke, drawn as threads of burning light on a dark tile. The one drawing serves every size, from 16 to 256 points;
+none is drawn more simply, and no letters stand over it.
+
+**Owner's words.** "can you also create and add an icon to the executable? show me first"; of the game's own sign with
+letters over it: "how about the elden ring symbol but with "EN" over it?"; then "okay then draw a new symbol in the same
+style as elden ring's but totally new one that doesn't exist."; of the rune of E and N: "make the E letter share the
+same area as the N on this one, the E is currently a lot smaller the the N. and then don't put EN over it."; and of the
+one chosen: "use this one, and don't simplify it for the icon, keep it as is."
+
+**What it changes.** Both programs carry it, and the launcher's window in the taskbar. The drawing and what makes the
+sizes are in `src/en-launcher/icon`. The game's own ring and its runes are FromSoftware's marks and are in none of it.
+
+**Follows from.** O271.
+
+## O276
+
+**Do we sign our programs, and in whose name?** · *2026-12-26 · Open*
+
+**Question.** Windows and antivirus programs doubt a program that nobody has signed. Defender stopped `graceui.dll` of
+prealpha.14 on a guess (WHY§2015). The design signs the programs "when a certificate exists" (DESIGN K4, ARCH §12.1),
+and says nothing of where it comes from.
+
+**Options.** (a) The free signing for open-source projects of the SignPath Foundation. The name that Windows shows is
+the foundation's, not the owner's. By what others report of its terms, it asks for a public repository, an open licence,
+builds made by GitHub's own machines and a login in two steps, and the owner has to apply. Its site can't be reached
+from the session that wrote this, so its terms are read in full before anybody applies; whether it takes a mod that
+loads itself into a game is not known. (b) A certificate of the owner's own. It costs money each year, and it shows its
+holder's real name to everybody who downloads EldenNet. (c) None. Every file names itself in its version details, and
+each false alarm is reported to Microsoft by hand.
+
+**Recommendation.** (a), applied for in time for the first public release, and (c) until then. Not (b): the owner's name
+stays out of everything published.
+
+**What it changes.** The release's build and its page; the risk K4; GraceUI's release in the same way.
+
+**Follows from.** O22, O269, K4.
+
+## O277
+
+**May the player give a character a voice file of their own, and have a voice themselves?** · *2026-12-26 · Decided by
+the owner*
+
+**Question.** A voice of the player's own had to be made ready as a WAV, named after the character and put into a folder
+by hand; and what the player types was never said aloud.
+
+**Decision.** Each character on Voice samples gets a place for voice files of the player's own, by a drop zone or by
+**Add file…**; EldenNet turns WAV, MP3, XWM and FUZ into the form the speech server takes. The player stands on the list
+too, silent until they choose a voice: a file of their own, or another character's. The plan is
+[proposal 0022](proposals/0022-voices-of-the-players-own.md).
+
+**Owner's words.** "custom voice sample upload. allow the user to upload voice files, either by dropping files into drop
+zone, or adding them with add file button. each NPC will have a custom voice sample button that will access the custom
+voice folder. the user can drop verious audio files such as wav or mp3 or fuz (from CE engine) or xml, and EldenNet will
+automatically convert it into correct format and sampling for Elden Ring."; and "player TTS, whilst the game does not
+supply a voice for the player, users could still add their own voice sample as long as the player is listed on voice
+samples list, the user can just add and select a custom voice or select from another NPC."
+
+**What we settle ourselves, unless the owner says otherwise.** "xml" is read as xwm, the sound inside a fuz file. Files
+are added in the browser on this PC, where GraceUI takes them; the menu in the game chooses among those there are. The
+answer to a line waits until the line has been said.
+
+**What it changes.** Roadmap S17.2.b; the guide on voices and the page on what leaves the PC, with the build.
+
+**Follows from.** O62, O217, O249 (nobody without a voice in the game starts to speak by this alone), O260, O267, O270;
+GraceUI's G28.
+
+*Note (2026-12-26, the owner, with prealpha.16 in hand).* The voices are one collection, not files for each character:
+"for custom voices, my idea was that we add another page to Voice main tab: Custom Voice Samples, and here the user
+could add custom voices, including a drop zone and add file button inside the drop zone (allow multiple files added in
+one go). then on the Voice Samples page, the user had a Custom Voice Sample section in place of "Your own voice files"
+and there the user had a button to open up a UI index (now windows) and see the usable voice files from the custom voice
+samples folder. click on one to select and press Ok button."; "and also add a remove and toggle button (to activate
+using custom voice file and to remove." Built so (WHY§2042): the switch turns the voice on and off for that character,
+Remove on their page takes it off them alone, and Remove on the new page deletes it from the PC. The voices are shown by
+their files' names, which stay on the PC as the files do.
