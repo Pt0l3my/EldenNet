@@ -138,7 +138,7 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   id      = "host"
   audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
   topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
-  near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "those knights", "army"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "the knights", "these knights", "those knights", "army"]
   lexicon = ["Redmanes", "Radahn"]
   text    = "The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since his battle there."
 

@@ -39,7 +39,7 @@ text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slope
   [[entry.part]]
   id      = "camps"
   topics  = ["ladder", "rope ladder", "camp on the mountain", "camps on the mountain", "still camp"]
-  near    = ["the soldiers", "these soldiers", "those soldiers", "camp"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "camp"]
   lexicon = ["Mount", "Gelmir"]
   text    = "The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below the first of them."
 

@@ -81,6 +81,14 @@ drafted = "assisted"
 review  = "B107-ruins-and-towers-by-name"
 text    = "The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there."
 
+  # B162: whose men they are, for one who points at them.
+  [[entry.part]]
+  id      = "soldiers"
+  topics  = ["soldiers on the peninsula", "soldiers of the peninsula", "godrick's soldiers on the bridge"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "soldiers around", "soldiers here", "the guards", "holds the bridge"]
+  lexicon = ["Stormgate"]
+  text    = "The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at the Stormgate."
+
   # B107: a landmark.
   [[entry.part]]
   id      = "callu"
