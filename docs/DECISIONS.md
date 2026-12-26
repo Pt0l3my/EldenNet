@@ -6466,6 +6466,12 @@ loudness for all voices, so foes and whoever has no profile would fall silent wi
 often says where a quest goes, so it may go only once EldenNet has read that line and has a version of its own ready. It
 is brought to the owner again when the talks themselves work.
 
+*Note (later the same day).* What the owner meant by it: "What I meant is to disable voice and subtitles for specific NPCs,
+not directly messing with settings." So the ways that touch one person alone come first: the line's own row, which
+belongs to its speaker, with its text at none and its voice led to a silent recording that is long enough. The loudness of
+all voices is what is left if they fail. What is said above of foes and of those without a profile holds for that way
+alone.
+
 ## O268
 
 **The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*

@@ -4030,9 +4030,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, engine edb38015, WHY§1927): the log holds what the game said against the lines that had been
     named, where a script stays and what it asks there, and why nothing was named. The next package with it shows by
     the first talk whether the reading is right.
-    Later (2026-12-26, WHY§2023): the owner's trial settles how the game's line is hidden and silenced: by the running
-    loudness of voices and the running subtitle switch, which keep each line's length; not by the talk sheet's numbers.
-    Next: where the running game holds the two, by reading alone.
+    Later (2026-12-26, WHY§2023): the owner's trial: with text and voice both at none a line lasts no time. Next, for one
+    person alone as the owner wants it: the text at none by itself, and the voice led to a silent recording. The loudness
+    of all voices, which keeps each line's length, is what is left if these fail.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;

@@ -28656,3 +28656,6 @@ still names the person or the place.
   rule put the rows back. It no longer matters.
 - The word that turns a standing person's head takes, and nothing is seen of it: the people tried follow the player with
   their eyes by themselves, up to about 90 degrees from their front.
+- Later (the same day): the owner means single people, and no setting touched. So the row's ways come first after all: the
+  text at none alone, and the voice led to a silent recording; neither is measured. The fourth and fifth points above
+  hold for the way by the loudness only, and that way is the last resort.
