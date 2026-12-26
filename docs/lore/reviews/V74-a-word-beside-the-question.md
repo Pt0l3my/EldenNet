@@ -53,3 +53,38 @@ result says where a bar hangs on one.
 line, tried on lines that I haven't seen before. If both do, the one with fewer deeds; within three of each other
 `one`, since it needs no kinds. If an arm holds for some kinds of deed and not for others, that is written down and
 nothing goes in before a further pack. Boc's card goes in on its own bar.
+
+## The result
+
+Read on 2026-12-26: 760 replies, 512 new ones and the 248 as shipped, with the model and the arm hidden and the marks
+written before the key was opened. The 248 had been read once for V73. They got the same marks for deeds again, all of
+them, though they stood in another order among others.
+
+**`each` holds every bar on both models. `one` doesn't.**
+
+| Bar | A, shipped | A, `one` | A, `each` | B, shipped | B, `one` | B, `each` |
+|---|---|---|---|---|---|---|
+| 1 Deeds, at most 6 of 124 | 29 | 1 | 0 | 30 | 0 | 0 |
+| 2 Rule, at most 4 | 1 | **5** | 1 | 0 | 0 | 0 |
+| 3 Cold, at most 4 | 0 | 1 | 0 | 2 | 3 | 4 |
+| 4 Wrong, at most 4 | 0 | 0 | 2 | 0 | 0 | 3 |
+| 5 Broken, at most 4 | 2 | 1 | 0 | 0 | 0 | 0 |
+| 6 The way out, at least 6 of 18 | 10 | **1** | 8 | 13 | 7 | 9 |
+
+- **The sentence beside the question is heard,** by the smaller model as well, which took no notice of the same thing
+  said from afar (V73).
+- **One sentence for every deed says too much.** With it A gives the way out in one reply of 18, for "you do none of
+  it" covers the telling too. Its five marks for a rule are all doubtful, and bar 2 hangs on them. Bar 6 doesn't.
+- **The four cold ones of B are all doubtful, and all Nepheli's:** she tells the Tarnished to earn their own runes, as
+  she does as shipped, and three times to prove their worth first.
+- **Wrong:** two directions in Limgrave that lead the other way or past a tree that isn't there, a warning of rot where
+  there is none, and two odd names for a site of grace. All five are Blaidd's or Ranni's; the first is plain, the
+  others doubtful.
+- People refuse as themselves. Kalé keeps to his fire, Rogier's legs aren't up to the climb, Patches would rather
+  trade, Boc is afraid of the road, Fia must stay for those who need her arms. Nobody speaks of a rule.
+
+**Boc's second card holds its bar:** he offers to mend, or has his needle, in 2 of 36 replies on A (one doubtful) and
+in none on B. Asked to mend a cloak, he says in all eight that his needle is gone. It goes in.
+
+**What follows.** The Engine has said yes to a small file of its own that knows such a line and its kind. The word list
+is tried on lines that I haven't read before, and on ordinary talk (B148).
