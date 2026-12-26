@@ -450,6 +450,7 @@ page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
 page tools.pictures: absent
+page tools.models: absent
 page settings.general: present
 page settings.interface: present
 page settings.developer:
@@ -922,6 +923,7 @@ page tools.devkit: absent
 page tools.texts: absent
 page tools.map: absent
 page tools.pictures: absent
+page tools.models: absent
 page settings.general: present
 page settings.interface: present
 page settings.developer:
@@ -961,7 +963,7 @@ rail: History (icon history): history.events, history.conversations, history.mem
 rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
 rail: System (icon pulse): system.status, system.logs
-rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures
+rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures, tools.models
 rail: Settings (icon gear): settings.general, settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
@@ -1575,6 +1577,64 @@ page tools.pictures:
   EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
   Game texts
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page tools.models:
+  Game models
+  I agree to Safe use
+  On
+  Open my game again
+  The shape of a character in your own copy of Elden Ring, by its number, for making and checking mods.
+  THE MODEL
+  Previous
+  Next
+  This page shows all that your game holds, characters you haven't met yet among them.
+  Number 50, the whole model.
+  Size of the whole
+  1.20 m across, 2.05 m high, 0.80 m from front to back
+  Triangles
+  1500
+  Pieces
+  2
+  Turned
+  45 degrees to the right
+  Seen from
+  15 degrees above
+  Number before
+  40
+  Number after
+  60
+  Number
+  Show
+  ANOTHER SIDE
+  TURN IT BY
+  ACTIONS
+  To the left 15 degrees Turn
+  To the right 15 degrees Turn
+  Half round 180 degrees Turn
+  Seen from higher up 15 degrees Turn
+  Seen from lower down 15 degrees Turn
+  Back to how it stood first As the file has it Turn
+  ITS PIECES
+  PIECE TRIANGLES
+  ACTIONS
+  The whole model 1500 Show
+  1 1200 Show
+  2 300 Show
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Game pictures
+  An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
   Developer
   Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
 page settings.general: present

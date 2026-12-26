@@ -76,8 +76,9 @@ const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space,
     if (space.take_devkit_check()) g_tools->devkit.check();
     if (const auto text = space.take_devkit_ask()) g_tools->devkit.show(*text);
     if (const auto picture = space.take_devkit_picture()) g_tools->devkit.look(*picture);
+    if (const auto model = space.take_devkit_model()) g_tools->devkit.turn(*model);
     const Devkit::Open open{space.devkit_open(), space.devkit_texts_open(), space.devkit_map_open(),
-                            space.devkit_pictures_open()};
+                            space.devkit_pictures_open(), space.devkit_models_open()};
     g_tools->devkit.step(space.devkit_allowed(), open, now);
     write_notes(g_tools->devkit);
     return &g_tools->devkit.facts();

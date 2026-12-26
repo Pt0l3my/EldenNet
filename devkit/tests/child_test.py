@@ -494,7 +494,7 @@ def main():
     start = opening(whole)
     questions = [message(q) for q, _ in asked]
     answers = [w for _, w in asked]
-    # Never more than 16 without their answer: a dozen in one write, then the rest one by one, each in two pieces.
+    # Never more than 18 without their answer: a dozen in one write, then the rest one by one, each in two pieces.
     talk("a dozen at once", start + b"".join(questions[:12]), [ready, *answers[:12]], 0)
     pieces = [start[:3], start[3:11], start[11:]]
     for q in questions[12:]:

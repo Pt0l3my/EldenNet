@@ -314,6 +314,113 @@
     ],
     "sentence": "The map as your copy of the game has it, with every map fragment found."
   },
+  "devkit.models": {
+    "agreed": true,
+    "items": [
+      {
+        "label": "Size of the whole",
+        "value": "1.20 m across, 2.05 m high, 0.80 m from front to back"
+      },
+      {
+        "label": "Triangles",
+        "value": "1500"
+      },
+      {
+        "label": "Pieces",
+        "value": "2"
+      },
+      {
+        "label": "Turned",
+        "value": "45 degrees to the right"
+      },
+      {
+        "label": "Seen from",
+        "value": "15 degrees above"
+      },
+      {
+        "label": "Number before",
+        "value": "40"
+      },
+      {
+        "label": "Number after",
+        "value": "60"
+      }
+    ],
+    "pieces": {
+      "columns": [
+        {
+          "id": "piece",
+          "label": "Piece"
+        },
+        {
+          "id": "triangles",
+          "label": "Triangles"
+        }
+      ],
+      "rows": [
+        {
+          "id": "piece/all",
+          "piece": "The whole model",
+          "triangles": "1500"
+        },
+        {
+          "id": "piece/0",
+          "piece": "1",
+          "triangles": "1200"
+        },
+        {
+          "id": "piece/1",
+          "piece": "2",
+          "triangles": "300"
+        }
+      ]
+    },
+    "sentence": "Number 50, the whole model.",
+    "ways": {
+      "columns": [
+        {
+          "id": "way",
+          "label": "Turn it"
+        },
+        {
+          "id": "by",
+          "label": "By"
+        }
+      ],
+      "rows": [
+        {
+          "by": "15 degrees",
+          "id": "turn/left",
+          "way": "To the left"
+        },
+        {
+          "by": "15 degrees",
+          "id": "turn/right",
+          "way": "To the right"
+        },
+        {
+          "by": "180 degrees",
+          "id": "turn/half",
+          "way": "Half round"
+        },
+        {
+          "by": "15 degrees",
+          "id": "turn/higher",
+          "way": "Seen from higher up"
+        },
+        {
+          "by": "15 degrees",
+          "id": "turn/lower",
+          "way": "Seen from lower down"
+        },
+        {
+          "by": "As the file has it",
+          "id": "turn/first",
+          "way": "Back to how it stood first"
+        }
+      ]
+    }
+  },
   "devkit.pictures": {
     "agreed": true,
     "columns": [

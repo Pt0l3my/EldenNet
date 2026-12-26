@@ -5888,6 +5888,7 @@ def devkit_games(paths, **how):
     paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
     paths["devkit_pictures"] = [tile for _, tile in module.icon_pictures()]
+    paths["devkit_view"] = module.view
 
 
 def install_reader(paths):
@@ -6065,6 +6066,55 @@ until devkit.pictures Nothing has been read
 """
 
 
+# Tools › Game models on the same game: the first model with its tiles, turned by half, a tile of the view gone by, one piece
+# alone, the piece that can't be read, the three models after it, one that lies in no file, one no reader knows and one
+# without a shape; a number the game hasn't; and none without the agreement.
+MODELS_PLAY = """watch devkit.models
+watch devkit.model
+until devkit.models Nothing has been read
+cmd devkit.model {"number":"2010"}
+cmd devkit.agree {"on":true}
+until devkit.models Your game has 4 characters with a model
+cmd devkit.model.before {}
+cmd devkit.model.after {}
+until devkit.models Number 2010, the whole model, without a piece that could not be read
+until devkit.model "body":{"rev":1}
+tile devkit.model 1 4 0 0
+tile devkit.model 1 3 1 0
+tile devkit.model 1 0 0 0
+cmd devkit.model {"id":"turn/half"}
+until devkit.models "label":"Turned","value":"Half round"
+until devkit.model "body":{"rev":2}
+tile devkit.model 1 4 0 0
+tile devkit.model 2 4 0 0
+cmd devkit.model {"id":"piece/2"}
+until devkit.models Number 2010, piece 3 of 3
+until devkit.model "body":{"rev":3}
+cmd devkit.model {"id":"turn/first"}
+until devkit.models As the file has it
+until devkit.model "body":{"rev":4}
+tile devkit.model 4 4 0 0
+cmd devkit.model {"id":"piece/1"}
+until devkit.models Number 2010, piece 2 of 3: it could not be read
+until devkit.model "body":{"rev":5}
+tile devkit.model 5 4 0 0
+cmd devkit.model {"id":"turn/left"}
+cmd devkit.model.after {}
+until devkit.models Number 3000 could not be read
+cmd devkit.model.after {}
+until devkit.models Number 3251 could not be read
+cmd devkit.model.after {}
+until devkit.models Number 9999, the whole model
+cmd devkit.model.after {}
+cmd devkit.model {"number":"3001"}
+until devkit.models no character's model under number 3001
+cmd devkit.model {"number":"a word"}
+cmd devkit.model {"id":"piece/7"}
+cmd devkit.agree {"on":false}
+until devkit.models Nothing has been read
+"""
+
+
 def magnified(tile, times, column=0):
     """A tile's pixels from `column` on, each `times` times across and down, as far as they go."""
     rows = [tile[y * 1024 + column * 4:(y + 1) * 1024] for y in range(256 // times)]
@@ -6129,7 +6179,7 @@ def check_devkit_page(r):
 
     def look(what, script, *more, topic="devkit"):
         play_for(r.paths, script)
-        seconds = {"the whole game": "12", "the texts": "8", "the map": "8", "the pictures": "12"}.get(what, "6")
+        seconds = {"the whole game": "12", "the texts": "8", "the map": "8", "the pictures": "12", "the models": "12"}.get(what, "6")
         result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds, *more)
         bodies, answers, done, lines = played(r.paths, topic)
         need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]), failures)
@@ -6226,6 +6276,38 @@ def check_devkit_page(r):
           ("pack", "ok"), ("closed", None)] and {a[1] for a in asked if a[0] == "tiles"} == {"ok"},
          "the pictures' log lines: %s" % asked, failures)
 
+    result, bodies, answers = look("the models", MODELS_PLAY, *whole, topic="devkit.models")
+    need([(n[len("devkit."):], a.get("error", "ok")) for n, a in answers] ==
+         [("model", "not_now"), ("agree", "ok"), ("model.before", "not_now"), ("model.after", "ok")] +
+         [("model", "ok")] * 4 + [("model", "not_now")] + [("model.after", "ok")] * 3 +
+         [("model.after", "not_now"), ("model", "ok"), ("model", "invalid_value"), ("model", "invalid_value"),
+          ("agree", "ok")], "the models' commands: %s" % answers, failures)
+    need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1) for k in ("ways", "pieces")),
+         "without the agreement: %s" % bodies[-1:], failures)
+    lists = [[(x["piece"], x["triangles"]) for x in b["pieces"]["rows"]] for b in bodies if "Number 2010" in b["sentence"]]
+    need(lists and all(x == [("The whole model", "4"), ("1", "2"), ("2", "Could not be read"), ("3", "2")] for x in lists),
+         "the model's pieces: %s" % lists[:1], failures)
+    facts = [{i["label"]: i["value"] for i in b["items"]} for b in bodies if "Number 2010, the whole" in b["sentence"]]
+    need(facts and facts[0] == {"Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
+                                "Triangles": "4", "Pieces": "3", "Turned": "As the file has it",
+                                "Seen from": "The height of its middle", "Number before": "None",
+                                "Number after": "3000"}, "what is said of the model: %s" % facts[:1], failures)
+    view, both = r.paths["devkit_view"], [(1, 230), (0.5, 176)]
+    reach = math.sqrt(1 + 1 + 0.625 ** 2)
+    lone = math.sqrt(0.25 + 0.25 + 0.5 ** 2)
+    drawn = lambda *of: "%d %d" % (shown, tile_sum(view(*of)[1]))
+    want = [("1 4 0 0", drawn(1, 0, 0, both, reach)), ("1 3 1 0", drawn(2, 1, 0, both, reach)), ("1 0 0 0", none),
+            ("1 4 0 0", stale), ("2 4 0 0", drawn(1, 0, 0, both[:1], reach)),
+            ("4 4 0 0", drawn(1, 0, 0, both[1:], lone)), ("5 4 0 0", none)]
+    answered = [l[5:].split(": ") for l in played(r.paths)[3] if l.startswith("tile ")]
+    got = [(tile[len("devkit.model "):], how) for tile, how in answered]
+    need(sorted(got) == sorted(want), "the model's tiles: %s, wanted %s" % (got, want), failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need([a for a in asked if a[0] != "tiles"] ==
+         [("start", None), ("open", "ok"), ("models", "ok"), ("model", "ok"), ("model", "not_found"),
+          ("model", "malformed"), ("model", "ok"), ("model", "ok"), ("closed", None)] and
+         {a[1] for a in asked if a[0] == "tiles"} == {"ok"}, "the models' log lines: %s" % asked, failures)
+
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
     faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
@@ -6239,13 +6321,15 @@ def check_devkit_page(r):
 
 case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1"], exit=3,
      program="{off_game_host}", needs=("eldennet", "off_game_host", "fake_graceui", "devkit_child"),
-     toolchains=("clang-cl",), env=EN_ENV, timeout=120, prepare=install_devkit_page, check=check_devkit_page,
+     toolchains=("clang-cl",), env=EN_ENV, timeout=160, prepare=install_devkit_page, check=check_devkit_page,
      what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the "
           "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
           "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
           "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
           "the agreement; Game pictures steps from icon to icon over one that can't be read, shows a pack's images one by "
-          "one, each tile to the byte, and names none of them in the log; and what is said of a faulty game, of none and of a reader that is not there")
+          "one, each tile to the byte, and names none of them in the log; Game models draws an invented model from two "
+          "sides and one piece of it alone, each tile to the byte, and goes on over the ones that can't be read; and "
+          "what is said of a faulty game, of none and of a reader that is not there")
 
 
 # The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI
