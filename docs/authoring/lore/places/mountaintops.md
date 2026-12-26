@@ -32,6 +32,8 @@ The giants' war is `peoples/giants`'.
 - **Held to be so:**
   - [W s2, wiki/D §6 "Mountaintops of the Giants"] A frozen lake, with a church of Marika at its shore; a castle in
     the far north; great chains that serve as bridges.
+  - [W, the page on the banished knights] The knights who hold the castle are spectral. They vanish, stand somewhere
+    else at once, and move about in that way (B145).
 - **Who would know it, and from when:** As `#forge`: the mountaintops as fact, the learned as hearsay; two Great
   Runes and the mountaintops reached. Parts of `mountaintops.snows`: `#lake`, `#castle`.
 - **Versions:** none: the blizzard over the lake lifts with its dragon's death, so neither is told.
