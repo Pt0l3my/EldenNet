@@ -78,6 +78,7 @@ struct JobFacts {
   std::uint32_t marks = 0;                   // seen so far
   std::span<const std::uint32_t> looks_by;   // the tape's looks by span; empty: no tape was made
   std::uint32_t lines = 0, bars = 0, blows = 0, fewer = 0, players = 0, talkers = 0;
+  std::uint32_t open = 0;                    // the spans whose late time is not over: a body's walk may still end
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
   std::span<const std::uint32_t> fields_by;  // the looks at the fields by span; empty: no look was taken
@@ -90,6 +91,8 @@ struct JobFacts {
 // The first press may come before the reader wakes, which it does within about ten seconds of the load: its `looks` are
 // answered by the first ones after it, and while there are none the step has no answer, until the next press (package
 // 57d: a press a third of a second too early was said to be not gathered).
+// A walk through a body takes its time after the press, so a step that asks for a body's points and has none yet has no
+// answer either while its span is open.
 [[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
 
 }  // namespace en::shell

@@ -16781,6 +16781,11 @@ def job_points(name, presses, sits):
             need(len(s.poses) > 50 and {p[2] for p in s.poses} == {(0.0, 0.0, 0.0, 1.0)},
                  "the poses of slot %d: %d, turns %s" % (s.slot, len(s.poses), {p[2] for p in s.poses}), failures)
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        if name == "p67-head":
+            # While a walk may still end, the panel says nothing of its step; it never says "Not gathered" of one that did.
+            words = [int(e["word"]) for e in result.events("LAUNCHER", "gathered") if "word" in e]
+            need(words and not any(word >> 2 * i & 3 == 2 for word in words for i in range(presses)),
+                 "a step that was gathered was said not to be: %s" % words, failures)
         print("    points: %s" % ["slot %d: %d objects, %d ways, %d points, walked at %.1f s" % (
             s.slot, s.walked[1], len(s.ways), len(s.points), s.walked[0] / 1000) for s in f.subjects if s.walked])
         return failures + more

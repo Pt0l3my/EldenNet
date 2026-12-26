@@ -3997,6 +3997,10 @@ class Round {
       facts.fewer = body_ != nullptr ? body_->job_signs().fewer() : 0;
       facts.players = body_ != nullptr ? body_->job_signs().players() : 0;
       facts.talkers = body_ != nullptr ? body_->job_signs().talkers() : 0;
+      if (left_us_ == 0 && marks_seen_ <= en::shell::kJobSpans && !marks_kept_.empty() &&
+          (s_.sys->now_us() - marks_kept_.back()) / 1000 <= en::shell::job_late_ms(*job_)[marks_seen_ - 1]) {
+        facts.open = 1u << (marks_seen_ - 1);
+      }
       facts.moved = moved;
       const lodestar::LayoutFound read = layout_watch_ != nullptr ? layout_watch_->found() : lodestar::LayoutFound{};
       std::vector<std::uint32_t> fields(job_->fields.size(), 0);

@@ -184,6 +184,34 @@ TEST_CASE("job check: a field read through the table: its own looks, and its own
   for (std::uint32_t m = 1; m <= 3; ++m) CHECK(of(m) == w::kNotGathered);
 }
 
+TEST_CASE("job check: a body's points: untold while the walk may still end, then yes or no") {
+  const job::JobFile f = [&] {
+    auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\npoints = true\n[[watch]]\nobject = \"near\"\nspan = 0x40\n" +
+                           press("\"looks\", \"points:player\"") + press("\"points:talker\"") + press("\"looks\", \"line\""));
+    REQUIRE(r.has_value());
+    return std::move(*r);
+  }();
+  const std::vector<std::uint32_t> looks{9, 9, 9};
+  JobFacts x;
+  x.looks_by = looks;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
+  x.marks = 1;
+  x.open = 0b1;
+  CHECK(of(1) == w::kGatherUntold);
+  x.players = 0b1;
+  CHECK(of(1) == w::kGathered);  // a yes is told at once
+  x.players = 0;
+  x.open = 0;
+  CHECK(of(1) == w::kNotGathered);
+  x.marks = 3;
+  x.players = 0b111;
+  x.open = 0b100;
+  CHECK(of(2) == w::kNotGathered);  // the player's are not a talker's
+  CHECK(of(3) == w::kNotGathered);  // no walk is asked for here: told as before
+  x.talkers = 0b010;
+  CHECK(of(2) == w::kGathered);
+}
+
 TEST_CASE("job check: a first press made before the reader woke is answered by its first looks, and until then by nothing") {
   // (Package 57d: the tester's press at the load came a third of a second before the reader's first look.)
   const auto job_of = [](const std::string& seek, const std::string& steps) {

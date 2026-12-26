@@ -123,6 +123,8 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
       return false;
     };
     const bool yes = step.expect.empty() ? answer(job::Ask{}) : std::all_of(step.expect.begin(), step.expect.end(), answer);
+    const auto walks = [](const job::Ask& a) { return a.what == job::Expect::Player || a.what == job::Expect::Talker; };
+    if (!yes && ((facts.open >> span) & 1u) != 0 && std::any_of(step.expect.begin(), step.expect.end(), walks)) continue;
     word = w::with_gathered(word, mark, yes ? w::kGathered : w::kNotGathered);
   }
   return word;
