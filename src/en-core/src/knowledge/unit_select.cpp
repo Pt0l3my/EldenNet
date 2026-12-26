@@ -133,6 +133,34 @@ std::size_t first_pointing(std::span<const std::string> words) {
   return k;
 }
 
+// Someone named by what they are to another ("Radahn's mother"): whether that makes them a woman or a man.
+enum class Kin { None, Woman, Man, Either };
+
+Kin kin_of(const std::string& word) {
+  static const std::vector<std::string> kWoman = {"mother", "sister", "wife", "daughter", "queen", "lady", "mistress",
+                                                  "widow", "bride", "maiden"};
+  static const std::vector<std::string> kMan = {"father", "brother", "husband", "son", "king"};
+  static const std::vector<std::string> kEither = {
+      "parent", "child", "children", "twin", "sibling", "spouse", "consort", "lover", "heir", "lord", "master",
+      "teacher", "tutor", "pupil", "student", "servant", "knight", "friend", "companion", "foe", "enemy", "rival",
+      "killer", "maker", "ruler", "leader"};
+  const auto in = [&](const std::vector<std::string>& list) {
+    return std::any_of(list.begin(), list.end(), [&](const std::string& w) { return same_word(w, word); });
+  };
+  return in(kWoman) ? Kin::Woman : in(kMan) ? Kin::Man : in(kEither) ? Kin::Either : Kin::None;
+}
+
+// What stands as somebody's, whose name or "his" ends before `at`: "mother", or "old teacher".
+Kin kin_at(std::span<const std::string> words, std::size_t at) {
+  static constexpr std::array<std::string_view, 20> kNoneOf = {"a",   "an",   "the", "is",  "was", "are", "were",
+                                                               "be",  "and",  "or",  "to",  "of",  "your", "my",
+                                                               "our", "his",  "her", "their", "its", "not"};
+  if (at >= words.size()) return Kin::None;
+  if (const Kin k = kin_of(words[at]); k != Kin::None) return k;
+  if (at + 1 >= words.size() || std::find(kNoneOf.begin(), kNoneOf.end(), words[at]) != kNoneOf.end()) return Kin::None;
+  return kin_of(words[at + 1]);
+}
+
 // A name in a line, by its place there, and what it may name: both where no page of the book says.
 struct NameAt {
   std::size_t from;
@@ -510,6 +538,21 @@ struct Names {
   const NameSpelling& spelling;
 };
 
+// Whether a line asks who somebody else is ("Who did Radahn fight?"), and not who the one it names is.
+bool asks_for_another(std::span<const std::string> words, const NameAt& name) {
+  static constexpr std::array<std::string_view, 5> kIs = {"is", "was", "are", "were", "s"};
+  const auto is = [&](std::size_t k) {
+    return k < words.size() && std::find(kIs.begin(), kIs.end(), words[k]) != kIs.end();
+  };
+  std::size_t who = 0;
+  while (who < words.size() && words[who] != "who" && words[who] != "whom" && words[who] != "whose") ++who;
+  if (who == words.size()) return false;
+  const std::size_t from = name.from - (name.from > 0 && words[name.from - 1] == "the" ? 1 : 0);
+  const bool who_is_x = is(who + 1) && from == who + 2 && name.to == words.size();
+  const bool who_x_is = from == who + 1 && is(name.to) && name.to + 1 == words.size();
+  return !who_is_x && !who_x_is;
+}
+
 // The one name that the newest line points at, its article with it; empty where it points at nothing, or where two
 // could be meant: a guess would put lines on somebody else before the speaker.
 std::vector<std::string> pointed_at(std::span<const std::string> newest,
@@ -521,8 +564,8 @@ std::vector<std::string> pointed_at(std::span<const std::string> newest,
   const auto plural = [](const std::string& w) {
     return w.size() > 2 && w.back() == 's' && w[w.size() - 2] != 's';
   };
-  // The names of a line that `to` fits, each once.
-  const auto names_in = [&](std::span<const std::string> words) {
+  // Every name of a line, by its place.
+  const auto names_at = [&](std::span<const std::string> words) {
     std::vector<NameAt> all;
     const auto add = [&](NameAt n) {
       for (NameAt& have : all) {
@@ -552,32 +595,81 @@ std::vector<std::string> pointed_at(std::span<const std::string> newest,
       }
       add(NameAt{k, k + 1, person || !thing, !person, plural(words[k])});
     }
-    std::vector<Words> out;
-    for (const NameAt& n : all) {
-      if (!n.fits(to)) continue;
-      const auto name = words.subspan(n.from, n.to - n.from);
-      if (std::any_of(out.begin(), out.end(), [&](const Words& have) { return phrase_in(name, have); })) continue;
-      const bool the = n.from > 0 && words[n.from - 1] == "the";
-      const auto with = words.subspan(n.from - (the ? 1 : 0), name.size() + (the ? 1 : 0));
-      out.emplace_back(with.begin(), with.end());
+    return all;
+  };
+  // Those that `to` fits, each once.
+  using Line = std::span<const std::string>;
+  const auto fit = [&](Line words) {
+    std::vector<NameAt> out;
+    for (const NameAt& n : names_at(words)) {
+      const Line name = words.subspan(n.from, n.to - n.from);
+      const bool again = std::any_of(out.begin(), out.end(), [&](const NameAt& have) {
+        return phrase_in(name, words.subspan(have.from, have.to - have.from));
+      });
+      if (n.fits(to) && !again) out.push_back(n);
     }
     return out;
   };
-  const auto only = [](std::vector<Words> them) { return them.size() == 1 ? std::move(them.front()) : Words(); };
-  // What the line itself names before it points, then what the Tarnished's line before names, is what is meant.
-  if (std::vector<Words> own = names_in(newest.first(at)); !own.empty()) return only(std::move(own));
+  const auto only = [](Line words, const std::vector<NameAt>& them) {
+    if (them.size() != 1) return Words();
+    const std::size_t from = them[0].from - (them[0].from > 0 && words[them[0].from - 1] == "the" ? 1 : 0);
+    return Words(words.begin() + static_cast<std::ptrdiff_t>(from),
+                 words.begin() + static_cast<std::ptrdiff_t>(them[0].to));
+  };
+  // Whom a line asks after by what they are to somebody: "Radahn's mother", "the mother of Radahn", "his mother".
+  const auto kin_in = [&](Line words) {
+    for (const NameAt& n : names_at(words)) {
+      if (const Kin k = kin_at(words, n.to); k != Kin::None) return k;
+      const std::size_t of = n.from - (n.from > 0 && words[n.from - 1] == "the" ? 1 : 0);
+      if (of < 2 || words[of - 1] != "of") continue;
+      if (const Kin k = kin_of(words[of - 2]); k != Kin::None) return k;
+    }
+    for (std::size_t k = 0; k < words.size(); ++k) {
+      const std::string& w = words[k];
+      if (w != "his" && w != "her" && w != "their" && w != "its" && w != "your" && w != "my") continue;
+      if (const Kin kin = kin_at(words, k + 1); kin != Kin::None) return kin;
+    }
+    return Kin::None;
+  };
+  // Whether the pointing word means that one, and not the one whose they are: after "Radahn's mother" it is "she", and
+  // "he" is Radahn still.
+  const auto means_kin = [&](Kin k) {
+    if (k == Kin::None || to == Points::It) return false;
+    return k == Kin::Either || to == Points::They || (k == Kin::Woman) == (to == Points::She);
+  };
+  // What the line itself names before it points is what is meant; of someone's kin nobody has said yet who they are.
+  const Line head = newest.first(at);
+  if (const std::vector<NameAt> own = fit(head); !own.empty()) {
+    return means_kin(kin_in(head)) ? Words() : only(head, own);
+  }
   const std::size_t lines = older.size() - 1;
-  const std::span<const std::string> last = lines > 0 ? older[lines - 1] : std::span<const std::string>();
-  if (std::vector<Words> named = names_in(last); !named.empty()) return only(std::move(named));
-  // That line named nobody. Did it point with another word ("Who is his mother?", then "Where is she?"), it is someone
-  // the speaker has named since; else the talk goes on about whom the line before it named, and failing that, about
-  // whom the speaker named.
-  const std::vector<Words> first = lines > 1 ? names_in(older[0]) : std::vector<Words>();
+  const Line last = lines > 0 ? older[lines - 1] : Line(), before = lines > 1 ? older[0] : Line(), reply = older.back();
+  const Kin kin = kin_in(last);
+  // Whom the speaker has named since, those left out whom the Tarnished had named.
+  const std::vector<NameAt> since = [&] {
+    std::vector<NameAt> out = fit(reply);
+    std::erase_if(out, [&](const NameAt& n) {
+      const Line name = reply.subspan(n.from, n.to - n.from);
+      return phrase_in(name, last) || phrase_in(name, before);
+    });
+    return out;
+  }();
+  // Then what the Tarnished's line before names. "Who is Radahn's mother?" asks after another, and the speaker has said
+  // who; so may "Who did Radahn fight?", where nothing tells which of the two is meant.
+  if (const std::vector<NameAt> named = fit(last); !named.empty()) {
+    if (means_kin(kin)) return only(reply, since);
+    if (kin == Kin::None && !since.empty() && named.size() == 1 && asks_for_another(last, named[0])) return {};
+    return only(last, named);
+  }
+  // That line named nobody. After "Who is his mother?" it goes by the same rule. A line that points with the same word
+  // goes on about the one named before it, with another word about someone the speaker has named since. One that points
+  // at nobody leaves both open.
+  const std::vector<NameAt> first = fit(before);
+  if (means_kin(kin)) return only(reply, since);
   const std::size_t pointed = first_pointing(last);
-  if (!first.empty() && (pointed == last.size() || points_at(last[pointed]) == to)) return only(first);
-  std::vector<Words> since = names_in(older.back());
-  std::erase_if(since, [&](const Words& n) { return lines > 1 && phrase_in(n, older[0]); });
-  return only(std::move(since));
+  const bool on = kin != Kin::None || (pointed < last.size() && points_at(last[pointed]) == to);
+  if (!first.empty() && (on || (pointed == last.size() && since.empty()))) return only(before, first);
+  return first.empty() || pointed < last.size() ? only(reply, since) : Words();
 }
 
 }  // namespace
