@@ -124,6 +124,29 @@ TEST_CASE("a person's runs lead to the same rows for somebody who asks for one r
   }
 }
 
+TEST_CASE("whose voice it is: of the rows from a named one up to the next that any script names") {
+  constexpr std::int32_t kLast = 2'147'483'647;
+  const Named named = {{301, {10, 14, 90}}, {302, {12, 14, 500}}, {303, {-3, kLast, std::int64_t{1} << 40}}, {304, {}}};
+  const std::vector<std::int32_t> voices = {100, 110, 120, 130, 140, 150, 160, 180, 900, 1'000, 5'005};  // no 170
+  const auto by_number = [&](std::int64_t row) { return numbered_line(row, voices); };
+  CHECK(talks_of_voices(named, by_number) == TalksOfVoices{{100, {301}}, {110, {301}}, {120, {302}}, {130, {302}}, {140, {301, 302}},
+                                                           {150, {301, 302}}, {160, {301, 302}}, {900, {301}}});
+  CHECK(!numbered_line(17, voices));
+  CHECK(!numbered_line(std::int64_t{kLast} + 1, voices));
+  // By a sheet: two voices a row, a row without any that lies between two, and one voice of two rows.
+  using Two = std::array<std::int32_t, 2>;
+  const std::map<std::int64_t, Two> sheet = {{10, {7, 8}}, {11, {0, -1}}, {12, {9, 9}}, {13, {7, 0}}, {14, {5, 0}}};
+  const auto by_sheet = [&](std::int64_t row) {
+    const auto at = sheet.find(row);
+    return at == sheet.end() ? std::nullopt : std::optional(at->second);
+  };
+  CHECK(talks_of_voices({{1, {10}}, {2, {14}}}, by_sheet) == TalksOfVoices{{5, {2}}, {7, {1}}, {8, {1}}, {9, {1}}});
+  // No end to the rows: as many as a run may have.
+  std::vector<std::int32_t> many;
+  for (std::int32_t n = 1; n < 3'000; ++n) many.push_back(n * 10);
+  CHECK(talks_of_voices({{1, {5}}}, [&](std::int64_t row) { return numbered_line(row, many); }).size() == kLongestTalkRun);
+}
+
 TEST_CASE("talk scripts: every one there is, each once") {
   invented::Game game;
   game.put(talks_path({12, 3, 0, 0}), binder({{"t000000301.esd", script({says(plain(1))})}, {"other.txt", {}}}));

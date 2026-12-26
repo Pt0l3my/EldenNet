@@ -6,6 +6,7 @@
 #include <set>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "en/dk/bnd4.hpp"
 #include "en/dk/paths.hpp"
@@ -65,6 +66,56 @@ std::set<std::int32_t> voices_of(std::span<const VoicePeople::Saying> sayings) {
   std::set<std::int32_t> out;
   for (const VoicePeople::Saying& s : sayings) out.insert(s.voice);
   return out;
+}
+
+// The sheet's row, by the lowest first; none that it doesn't have.
+const VoicedRow* row_of(std::span<const VoicedRow> rows, std::int64_t row) {
+  const auto at = std::lower_bound(rows.begin(), rows.end(), row, [](const VoicedRow& r, std::int64_t n) { return r.row < n; });
+  return at == rows.end() || at->row != row ? nullptr : &*at;
+}
+
+// `said`: the voices with a recording, of the texts and of the sheet.
+void tell_scripts(const SpeakerCountAsk& ask, const std::set<std::int32_t>& said, SpeakerCount& out) {
+  out.theirs.resize(ask.people.size());
+  if (ask.named.empty()) return;
+  const std::vector<std::int32_t> voices(said.begin(), said.end());
+  const TalksOfVoices by_number = talks_of_voices(ask.named, [&](std::int64_t row) { return numbered_line(row, voices); });
+  const TalksOfVoices by_sheet = talks_of_voices(ask.named, [&](std::int64_t row) {
+    const VoicedRow* const r = row_of(ask.rows, row);
+    return r == nullptr ? std::nullopt : std::optional(r->voices);
+  });
+  std::vector<std::set<std::uint32_t>> talks, keys, beginnings(ask.people.size());
+  for (const SpeakerCountAsk::Person& p : ask.people) {
+    talks.emplace_back(p.talks.begin(), p.talks.end());
+    std::set<std::uint32_t>& of = keys.emplace_back();
+    for (const std::uint32_t talk : p.talks) of.insert(talk / kVoicesOfOne);
+  }
+  static const std::vector<std::uint32_t> kNobody;
+  const auto of = [](const TalksOfVoices& all, std::int32_t voice) -> const std::vector<std::uint32_t>& {
+    const auto at = all.find(voice);
+    return at == all.end() ? kNobody : at->second;
+  };
+  for (const std::int32_t voice : voices) {
+    const std::vector<std::uint32_t>&numbers = of(by_number, voice), &sheet = of(by_sheet, voice);
+    ++(numbers.empty() ? out.told.none : numbers.size() == 1 ? out.told.one : out.told.several);
+    std::uint32_t both = 0;
+    for (const std::uint32_t talk : numbers) both += std::binary_search(sheet.begin(), sheet.end(), talk);
+    out.told.both += both;
+    out.told.numbers += static_cast<std::uint32_t>(numbers.size()) - both;
+    out.told.sheet += static_cast<std::uint32_t>(sheet.size()) - both;
+    for (std::size_t i = 0; i < talks.size(); ++i) {
+      const auto has = [&](std::uint32_t talk) { return talks[i].contains(talk); };
+      if (std::none_of(numbers.begin(), numbers.end(), has)) continue;
+      SpeakerCount::Theirs& to = out.theirs[i];
+      const std::uint32_t key = static_cast<std::uint32_t>(voice) / kVoicesOfOne;
+      ++to.voices, to.both += std::any_of(sheet.begin(), sheet.end(), has);
+      to.shared += !std::all_of(numbers.begin(), numbers.end(), has);
+      to.alike += keys[i].contains(key), beginnings[i].insert(key);
+    }
+  }
+  for (std::size_t i = 0; i < talks.size(); ++i) {
+    out.theirs[i].beginnings = static_cast<std::uint32_t>(beginnings[i].size());
+  }
 }
 
 }  // namespace
@@ -148,9 +199,8 @@ proto::Expected<SpeakerCount, Fault> count_speakers(const Install& game, const G
     for (const std::uint32_t talk : p.talks) keys.insert(talk / kVoicesOfOne), closer.insert(talk / kCloser);
     std::set<std::int32_t> theirs;
     for (const std::int32_t row : p.rows) {
-      const auto at = std::lower_bound(ask.rows.begin(), ask.rows.end(), row,
-                                       [](const VoicedRow& r, std::int32_t n) { return r.row < n; });
-      if (at == ask.rows.end() || at->row != row) continue;
+      const VoicedRow* const at = row_of(ask.rows, row);
+      if (at == nullptr) continue;
       for (const std::int32_t voice : at->voices) {
         if (said.contains(voice)) theirs.insert(voice);
       }
@@ -166,6 +216,9 @@ proto::Expected<SpeakerCount, Fault> count_speakers(const Install& game, const G
       if (speaker != nullptr) ++to.speakers, to.fitting += speaker->fitting;
     }
   }
+  std::set<std::int32_t> all = said;
+  all.insert(found.begin(), found.end());
+  tell_scripts(ask, all, out);
   return out;
 }
 

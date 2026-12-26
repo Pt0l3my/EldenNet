@@ -563,6 +563,13 @@ enum {
   EN_DK_TALLY_ALIKE = 54,   /* of: a person's number, as EN_DK_TALLY_ENOUGH; n: voices with a recording that their rows have, those
                                that begin as one of their talks does, that share a digit more, different beginnings, speakers
                                that their talks lead to, these's recordings longer than 3 s and shorter than 10 */
+  /* Whether the scripts tell whose a line is without the talk sheet: a row that a script names, and those that follow it up to
+   * the next that any names, have LIKELY the voice of ten times their number. Only when people were asked after. */
+  EN_DK_TALLY_TOLD = 48,    /* n: voices with a recording that no talk says so, that one does, that several do; pairs of a talk
+                               and such a voice that the talk sheet has too, that the numbers alone have, and the sheet alone */
+  EN_DK_TALLY_THEIRS = 49,  /* of: as EN_DK_TALLY_ALIKE; n: voices with a recording that one of their talks says so, that the
+                               sheet gives them too, that a talk not theirs says as well, different beginnings, those that
+                               begin as one of their talks does */
   EN_DK_TALLY_TOOK = 55,    /* n: milliseconds for the banks, the texts, the recordings' heads, the maps, the names */
   /* Why numbers have no voice. A set is a table of the talk texts, whose numbers with a text count, or 0 for the talk sheet's
    * voices; an event counts when it plays a recording. */

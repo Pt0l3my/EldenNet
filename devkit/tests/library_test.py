@@ -1068,7 +1068,7 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (100, "192d3ea5cbda827e"), "voices": (14, "e9bad1a4d171b212"), "speakers": (122, "757936e0fd4a3910"),
+COUNTED = {"talks": (100, "192d3ea5cbda827e"), "voices": (14, "e9bad1a4d171b212"), "speakers": (124, "549ab16335499076"),
            "models": (6, "9b8f93e215c05691")}
 
 
@@ -1193,7 +1193,9 @@ def counts(lib, game, check):
     got, rows, _ = tallies(lib, game, "speakers", maps, people=people)
     # 5000 alone has a recording of one channel; CAVE_FILES has a body with the talk 1, which begins like it, and like 5.
     want = [(50, (1,), (4, 4, 2, 1)), (51, (), (4, 3, 1, 1)), (52, (), (1, 1, 1, 1, 0, 1)), (53, (), (1, 1, 6, 3)),
-            (54, (7,), (1, 0, 0, 1)), (54, (8,), ()), (54, (9,), ()), (54, (10,), (0, 0, 0, 0, 1, 1)), (55, (), ()),
+            (54, (7,), (1, 0, 0, 1)), (54, (8,), ()), (54, (9,), ()), (54, (10,), (0, 0, 0, 0, 1, 1)),
+            # No voice here is ten times its row, so the scripts' numbers tell none; the sheet gives 5000 to one talk.
+            (48, (), (1, 0, 0, 0, 0, 1)), *((49, (person,), ()) for person in (7, 8, 9, 10)), (55, (), ()),
             (56, (0, 4, 5), (3, 1)), (56, (1, 4, 5), (2, 2)), (57, (), (1, 4, 3)), (58, (), (3,))]
     check("counts speakers: %d %s" % (got, rows[:len(want)]), got == OK and rows[:len(want)] == want)
     # Of the bank's four events nobody asks for one, by whose hash the names of the two and the one voices without an event are
