@@ -1423,6 +1423,11 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s2 v1 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is gone from its room at the Roundtable Hold.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1508,6 +1513,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1579,6 +1590,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1643,6 +1660,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s2 v1 lore.places.volcano_manor.house#judge
     Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -1775,6 +1798,14 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v2 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is back in its room at the Roundtable Hold.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s2 v1 lore.places.volcano_manor.house#judge
@@ -1845,6 +1876,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1947,6 +1984,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -2137,6 +2180,11 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     the forge.
 + known topic fact s2 text lore.figures.the_hold.ensha#gone
     Ensha is gone from the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v3 lore.figures.the_hold.dung_eater#room
+    The room at the Roundtable Hold where the Dung Eater's red shade sat is empty.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s2 v1 lore.places.volcano_manor.house#judge
@@ -2215,6 +2263,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
     Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
     apart there, grieving.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 + known topic fact s2 v1 lore.places.volcano_manor.house#judge

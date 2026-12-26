@@ -320,6 +320,11 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s2 v1 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is gone from its room at the Roundtable Hold.
 
 == hewg @ after_morgott
 = as @ fresh
@@ -348,6 +353,12 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == hewg @ after_radahn
 = as @ fresh
@@ -369,6 +380,12 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     capital.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == hewg @ after_rykard
 = as @ fresh
@@ -390,6 +407,12 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     capital.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == hewg @ ashen
 = as @ fresh
@@ -421,6 +444,14 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s3 text lore.figures.the_hold.gideon#left
     Gideon Ofnir has gone from the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v2 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is back in its room at the Roundtable Hold.
 
 == hewg @ capital_reached
 = as @ fresh
@@ -442,6 +473,12 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     capital.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == hewg @ erdtree_burned
 = as @ fresh
@@ -488,6 +525,12 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == hewg @ festival
 = as @ fresh
@@ -566,6 +609,11 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     the forge.
 + known topic fact s2 text lore.figures.the_hold.ensha#gone
     Ensha is gone from the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v3 lore.figures.the_hold.dung_eater#room
+    The room at the Roundtable Hold where the Dung Eater's red shade sat is empty.
 
 == hewg @ midway
 = as @ fresh
@@ -587,6 +635,12 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
     Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
     apart there, grieving.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 
