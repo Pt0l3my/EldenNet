@@ -115,7 +115,7 @@ known topic fact s0 text lore.figures.as_found.bernahl
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
-    Marika is the name of the queen who bore the Elden Ring.
+    The Elden Ring had a queen for its bearer, and her name is Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
@@ -792,8 +792,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 == roderika @ lake_no_rune
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
 
 == roderika @ late_on
 = as @ fresh

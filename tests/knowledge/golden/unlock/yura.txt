@@ -153,7 +153,7 @@ known topic fact s0 text lore.figures.as_found.kale
 known topic fact s0 text lore.figures.as_found.boc
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.golden_lineage.marika
-    Marika is the name of the queen who bore the Elden Ring.
+    The queen who carried the Elden Ring is called Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
@@ -953,8 +953,8 @@ known topic fact s0 text lore.peoples.invaders.bloody_fingers#hunters
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s0 v0 lore.powers.grace.road#on
     From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
     Great Rune.

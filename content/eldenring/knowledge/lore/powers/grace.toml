@@ -14,6 +14,8 @@ content = "base"
 drafted = "assisted"
 review  = "B2-grassland"
 text    = "The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back."
+said    = ["Long ago some were sent away from here. The Tarnished are of their blood, strangers from abroad who have returned of late.",   # B123
+           "A Tarnished is a stranger from abroad, born of people whom this land once sent away. Of late they have been coming back."]
 
   [[entry.part]]
   id      = "claim"
@@ -87,6 +89,8 @@ text    = "The Tarnished say that grace shows them their road: from each place o
     when    = ["true"]
     lexicon = ["Limgrave", "Stormgate", "Stormveil", "Castle"]   # B123: "north" alone is true only of the south
     text    = "From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a Great Rune."
+    said    = ["Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its lord holds a Great Rune.",
+               "The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond the Stormgate."]
 
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]

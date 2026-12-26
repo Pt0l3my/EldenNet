@@ -630,6 +630,12 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].tales[1]: is impersonal"}), joined(found));
     CHECK_MESSAGE(!finds(found, {"entry[0].tales[0]"}), joined(found));
   }
+  SUBCASE("a library text's other wordings, each as impersonal as the text (B123)") {
+    const std::string text = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+    const auto found = lint_with({{kBridge, text, text + "said    = [\"Giants built the bridge.\", \"You pay to cross it.\"]\n"}});
+    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].said[1]: is impersonal"}), joined(found));
+    CHECK_MESSAGE(!finds(found, {"entry[0].said[0]"}), joined(found));
+  }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});
     CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].text: is impersonal"}), joined(found));

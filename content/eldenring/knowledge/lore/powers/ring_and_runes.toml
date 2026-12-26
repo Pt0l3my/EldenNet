@@ -17,6 +17,8 @@ content = "base"
 drafted = "assisted"
 review  = "B75-the-middle-hours"
 text    = "The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered."
+said    = ["The world was ordered by the Elden Ring, which the queen bore. It is broken now.",   # B123
+           "What held the world in order was the Elden Ring, borne by the queen. Now it is in pieces."]
 
   [[entry.part]]
   id      = "great_runes"

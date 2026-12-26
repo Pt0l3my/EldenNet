@@ -103,6 +103,10 @@ struct KnVersion {
   // A library text only (O246): what some say of it, for a thing no one knows. Each who holds the text holds one of
   // them, always the same one, so that two who are asked may differ (told_to).
   std::vector<std::string> tales;
+  // A library text only (B123): the same said in other words. Each who holds the text tells it in its own words or in
+  // one of these, always the same (told_to), so that two who are asked don't answer in one sentence. The page and
+  // whoever has no teller of theirs have the text.
+  std::vector<std::string> said;
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -188,7 +192,8 @@ struct Segment {
   std::string at;                  // "segment[i]", its key in its file
 };
 
-// A library text as `npc` tells it: with the one of its tales that is theirs, by the character's id and the unit's.
+// A library text as `npc` tells it: in the one of its wordings, or with the one of its tales, that is theirs, by the
+// character's id and the unit's.
 [[nodiscard]] std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit);
 
 inline constexpr std::size_t kNoPart = static_cast<std::size_t>(-1);
