@@ -93,3 +93,67 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   topics  = ["demi-human forest ruins", "forest ruins", "ruins in the woods"]
   lexicon = ["Weeping", "Peninsula"]
   text    = "In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their own."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.weeping_peninsula.caves"
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of the peninsula", "caves in the peninsula", "mines of the peninsula", "mines in the peninsula"]
+src     = ["lore-note:places.weeping_peninsula.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "earthbore"
+  topics  = ["earthbore cave", "earthbore"]
+  lexicon = ["Earthbore", "Cave", "Weeping", "Peninsula"]
+  text    = "Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps at the back."
+
+  [[entry.part]]
+  id      = "tombsward_cave"
+  topics  = ["tombsward cave"]
+  lexicon = ["Tombsward", "Cave", "Weeping", "Peninsula"]
+  text    = "Tombsward Cave is hidden in the wooded cliffs in the west of the Weeping Peninsula. Its floor is a pool of poison, and a great poison flower grows inside."
+
+  [[entry.part]]
+  id      = "morne_tunnel"
+  topics  = ["morne tunnel"]
+  lexicon = ["Morne", "Tunnel", "Weeping", "Peninsula", "Tower", "Return", "Misbegotten"]
+  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners work it, and Misbegotten have moved in among them."
+
+  [[entry.part]]
+  id      = "tombsward_ruins"
+  topics  = ["tombsward ruins"]
+  lexicon = ["Tombsward", "Ruins", "Weeping", "Peninsula"]
+  text    = "The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed on the dead there."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.weeping_peninsula.tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of the peninsula", "tombs in the peninsula", "catacombs of the peninsula", "catacombs in the peninsula"]
+src     = ["lore-note:places.weeping_peninsula.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "tombsward"
+  topics  = ["tombsward catacombs", "tombsward"]
+  lexicon = ["Tombsward", "Catacombs", "Church", "Pilgrimage", "Erdtree"]
+  text    = "The Tombsward Catacombs are in the hillside south of the Church of Pilgrimage, by the peninsula's lesser Erdtree. A pillar of rock hides their doors, and skeletons walk inside."
+
+  [[entry.part]]
+  id      = "impaler"
+  topics  = ["impaler's catacombs", "impaler"]
+  lexicon = ["Impaler", "Catacombs", "Weeping", "Peninsula"]
+  text    = "The Impaler's Catacombs have their doors in the tall cliffs on the east side of the Weeping Peninsula. Imps climb the walls, and one floor rises to press whoever stands on it against spikes."
+
+  [[entry.part]]
+  id      = "weeping_gaol"
+  topics  = ["weeping evergaol", "evergaol on the peninsula"]
+  lexicon = ["Weeping", "Evergaol", "Peninsula", "Zamor"]
+  text    = "The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of Zamor, a town in the far snows, is held in it."

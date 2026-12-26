@@ -168,6 +168,18 @@ known topic fact s0 text lore.places.mountaintops.snows#garrison
     it.
 known topic fact s0 text lore.places.mountaintops.snows#stargazers
     The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges.
+known topic fact s0 text lore.places.mountaintops.caves#spiritcaller
+    The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal. Snails in it
+    call up shades to fight for them.
+known topic fact s0 text lore.places.mountaintops.caves#giants_tomb
+    The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul
+    that grew from the Erdtree's roots lies in the last hall.
+known topic fact s0 text lore.places.mountaintops.caves#conquering_grave
+    The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's
+    seal bars part of it, and a warrior of Zamor guards the tomb.
+known topic fact s0 text lore.places.mountaintops.caves#contender
+    The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it
+    who once came close to being Elden Lord.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -333,6 +345,12 @@ known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
+known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+    Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
+    beastmen with blades live at the back.
+known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+    The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
+    held in its ring.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon

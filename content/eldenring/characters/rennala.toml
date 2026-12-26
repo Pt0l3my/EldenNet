@@ -21,8 +21,8 @@ deflections = [
   "I know not. Come, sit, and let it be.",
 ]
 knows = [                            # few, for each always stands and takes a line of the talk's ten (B149)
-  "Your small ones are scholars born anew by you. Something is always amiss, so they return. They learn by singing.",
-  "As a wandering girl you met the full moon, brought it to this academy, Raya Lucaria, and became its head.",
+  "Your small ones are scholars born anew. Each birth leaves something amiss, so they come back. They learn by singing.",
+  "As a wandering girl you met the moon. You brought it here, to Raya Lucaria, whose scholars made you head.",
   "You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.",
 ]
 lexicon = ["Raya", "Lucaria"]
