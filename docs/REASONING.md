@@ -1947,6 +1947,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1929 | 2026-12-26 | The tests are built for Windows with every batch: four of them held on Linux alone | FACT, METHOD | `#tests` `#launcher` |
 | 1930 | 2026-12-26 | A model's number beside a name can tell a story's turn, though both are harmless alone | FACT, DECIDED | `#spoilers` `#devkit` `#pages` |
 | 1931 | 2026-12-26 | A test's display ends with its first program, and takes every window with it | FACT, METHOD | `#tests` `#launcher` |
+| 1932 | 2026-12-26 | The TOML library casts a number like 4e62 to a whole one unchecked | FACT | `#code` `#security` |
+| 1933 | 2026-12-26 | What a server says of its own address can name another port or another PC | FACT, METHOD | `#security` `#voice` |
+| 1934 | 2026-12-26 | An exception that is caught still takes the second try with it | FACT, METHOD | `#code` `#models` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27611,6 +27614,36 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   pressed keys four seconds after a file was given, which a debug build beside other cases takes near five to check.
 - (METHOD) What only fails beside other work is run ten times on its own with and without the mend, before anybody
   calls it the program's fault or the test's.
+
+### 1932. The TOML library casts a number like 4e62 to a whole one unchecked
+
+`2026-12-26` · FACT · `#code` `#security` · refs: S15.3.a, WHY§122
+
+toml++ 3.4.0's `value<int64_t>()` takes a number with a point or an exponent too, where it is whole, and finds out by
+casting it first. For one past the range that cast is undefined; on a PC it gives some number, and nobody is told. It
+was found by random input in the launcher's settings, and the same loose reading stood in a player's own content files
+and in the launcher's look at GraceUI's folder. All of them ask by `value_exact` now: a whole number is one that is
+written as such, and anything else is refused with the words that were there already.
+
+### 1933. What a server says of its own address can name another port or another PC
+
+`2026-12-26` · FACT, METHOD · `#security` `#voice` · refs: O98, O270, S15.3.a
+
+- (FACT) A speech server of one kind says on its first page under which prefix its calls lie, and EldenNet put that word
+  straight behind the address. With no slash in front, "7/x" behind port 80 is port 807, and behind an address without a
+  port it names another PC. The voice's sample and the character's line would have gone there. A prefix is empty or
+  begins with a slash now.
+- (METHOD) The test says one thing alone, that every request goes to the address the player gave, and random input found
+  this within a minute. For whatever talks to a server, that sentence is the first one to write down.
+
+### 1934. An exception that is caught still takes the second try with it
+
+`2026-12-26` · FACT, METHOD · `#code` `#models` · refs: S15.3.a, ARCH§10
+
+A decision's answer whose `type` was no text threw while it was read. The guard round the model's thread caught it, as it
+should, so no test and no log showed more than a trip; but the request ended there, without the chat's second try and
+without the pick by rules that stand behind every decision. Whoever looks at a guard's trips should ask what the request
+would have had otherwise. An answer of any shape is now either read or refused.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 

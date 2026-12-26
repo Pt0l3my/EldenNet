@@ -5472,6 +5472,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     stays the same.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
+    Later the same day (WHY§1932 to WHY§1934): random input for what had none yet, whatever answers as a speech or a
+    model server, the player's typed line, `settings.toml` and all that the launcher reads: three small gaps found
+    within minutes and mended, 47 such tests in all.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10
