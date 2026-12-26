@@ -409,8 +409,10 @@ step with a word of the talk the report counts how long each line stood (`trial_
 
 From package 67 on, all the lines learned are changed before the talk begins, eight at most at one time (round 58: with
 two at a time the third was not reached, because a line without a voice is over at once). While a step asks for a save,
-the panel's last line says whether the game has written it, so the step's text tells the tester to wait for that line.
-The launcher's log says in counts why a word on a save is what it is (`save_facts`, `save_blocks`).
+a line under the panel's buttons says whether the game has written it, so the step's text tells the tester to wait for
+that line. The launcher's log says in counts why a word on a save is what it is (`save_facts`, `save_blocks`). Rests that
+are to bring a save lie two minutes apart, the first one two minutes after the loading (round 59: the game seems to leave
+out a save within about a minute of the last).
 
 Such a file is refused by every program unless four things hold:
 
