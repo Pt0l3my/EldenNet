@@ -4033,6 +4033,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, WHY§2023): the owner's trial: with text and voice both at none a line lasts no time. Next, for
     one person alone as the owner wants it: the text at none by itself, and the voice led to a silent recording. The
     loudness of all voices, which keeps each line's length, is what is left if these fail.
+    Later the same day (WHY§2029): one person's subtitle can go by the row alone, with the voice heard and the lines'
+    lengths kept. Their voice can't be left out, for a line lasts as long as its voice; a number that no recording has
+    is tried next, once the owner has said yes to it.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;

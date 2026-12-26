@@ -2039,6 +2039,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2026 | 2026-12-26 | Taking the sound off a card takes it out of the replies | FACT | `#voice` `#prompt` |
 | 2027 | 2026-12-26 | One place as an entry's own text answers for its whole land | FACT | `#retrieval` `#content` |
 | 2028 | 2026-12-26 | New lines weaken old ones that share a rare word | FACT | `#retrieval` `#method` |
+| 2029 | 2026-12-26 | One person's subtitle can be taken away by the line's own row, and the line keeps its length | FACT | `#takeover` `#voice` |
 
 ## Entries
 
@@ -28707,3 +28708,18 @@ still names the person or the place.
 - The search by description counts a word for less, the more lines hold it. Three new lines on caves with "sick" in them
   took the line on a sick girl from the one person who asks after her, though none of the three was picked. So a batch
   is compared on all test lines before and after, and the lines that went missing are read, not only those that came.
+
+### 2029. One person's subtitle can be taken away by the line's own row, and the line keeps its length
+
+`2026-12-26` · FACT · `#takeover` `#voice` · refs: O267, O268, WHY§2023, docs/proposals/0018-the-games-talk-taken-over.md
+
+- Lodestar's trial with the owner, one person's talk, three times with one result: with the numbers of the text at none
+  before each line begins, the voice is heard, no text is seen, and three lines kept their lengths within 0.04 s. At the
+  next hearing the text was back, and all 24 places had been put back.
+- With the voice's numbers at none by themselves the game skips the line, its text too, after 0.03 s. So a line's length
+  comes from its voice, and the voice can't simply be left out.
+- What is left for one person's voice, in this order: a number that no recording has, a silent recording that is long
+  enough, the loudness of all voices while that person speaks. The first writes a value of a new kind, so the owner is
+  asked before it is tried.
+- The trial's program changed two rows at a time, so the third line was heard and read all the same. The takeover must
+  change every line it knows before the talk begins.

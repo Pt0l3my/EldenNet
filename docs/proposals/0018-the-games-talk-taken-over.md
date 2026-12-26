@@ -109,6 +109,11 @@ goes with the text. But that is everybody's voice, and the owner wants single pe
 enough, both not measured yet; then the running loudness. P4 stays open with the rows: the trial's compare gave no
 answer.
 
+*Later the same day (the trial's second run, WHY§2029):* the text at none alone works for one person: no subtitle, the
+voice heard, the lines' lengths kept. The voice at none alone makes the game skip the line, so a line's length comes
+from its voice. For the voice there remain, in this order: a number that no recording has, a silent recording that is
+long enough, the running loudness while that person speaks. All lines of a talk are changed before it begins.
+
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
 
