@@ -1418,7 +1418,7 @@ What only the owner's look can tell: whether the cut-out is right, whether the f
 
 ### 19.9 People in what they wear: what it would take (a design, not decided)
 
-A named person of human form LIKELY shares one bare body with all the others. What makes them themselves lies in four other models (head, chest, arms, legs), and in a face and hair that the game shapes from numbers. The first four are models like any other, in binders of their own, so the drawing is there already. What is missing is who wears what, and that stands in the game's data tables.
+Of 43 of EldenNet's people whose bodies the placement files name, 17 have a model of their own (y1.169), and the page shows them as they are. The other 26 share one human body, number 0. What makes them themselves LIKELY lies in four other models (head, chest, arms, legs), and in a face and hair that the game shapes from numbers. The first four are models like any other, in binders of their own, so the drawing is there already. What is missing is who wears what, and that stands in the game's data tables.
 
 | Way | What it is | For and against |
 |---|---|---|
@@ -1426,7 +1426,7 @@ A named person of human form LIKELY shares one bare body with all the others. Wh
 | (b) A count and a pick in DataPiler, and the numbers in EldenNet | Four numbers for each of EldenNet's people | Quick. But they are the game's numbers in our repository, they grow old with an update, and nobody else gets their clothes |
 | (c) EldenNet in the game writes down what somebody near wears | From the tables it reads in memory already | Only for whom the player has met, and a new file of the game's facts on the PC |
 
-**Recommended: (a),** and only after the owner has seen a model with its colours: whether a bare body is what the page shows for such people is LIKELY, not known. The first step would be a count again: does the key turn up, how many tables open, and of how many of EldenNet's people the four numbers lead to a model.
+**Recommended: (a),** and only after the owner has seen a model with its colours: what the page shows for number 0 isn't known. The first step would be a count again: does the key turn up, how many tables open, and of how many of EldenNet's people the four numbers lead to a model.
 
 **Face and hair are another matter.** The game bends one face by some hundreds of numbers. Leaving that out gives everybody the same face, under their own helmet or hood; hair is a model of its own and may do without. So a person whose head is bare would not look like themselves, and the page should say so.
 
