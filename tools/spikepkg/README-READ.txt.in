@@ -1,13 +1,14 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-PACKAGE 64'S FIRST JOB ONCE MORE, because of two faults of mine. You did it well, and every recording came back whole;
-but the program that was to find the head never came to its end, and it let go of Varre as soon as you stood before
-him. Both are mended, and the panel now tells you at each step whether the program really has what the step is for. No
-fight, and nothing changes for a character: EldenNet only reads. Delete the folders of packages before 65.
+THIS IS V2: PACKAGE 64'S FIRST JOB ONCE MORE, and only that one, because of two faults of mine. You did it well, and
+every recording came back whole; but the program that was to find the head never came to its end, and it let go of
+Varre as soon as you stood before him. Both are mended, and the panel now tells you at each step whether the program
+really has what the step is for. No fight, and nothing changes for a character: EldenNet only reads. Delete the folder
+of the first package 64, and any older one.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
-OF ITS OWN and is started there, with 1-head.cmd. Unzip it anywhere else, on the desktop for example, never into the
+OF ITS OWN and is started there, with 1-head-v2.cmd. Unzip it anywhere else, on the desktop for example, never into the
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
@@ -21,17 +22,17 @@ it with the body.
 Which character
 ---------------
 
-  1-head.cmd: a character for whom WHITE MASK VARRE still stands at the start of Limgrave, beside the grace The First
+  1-head-v2.cmd: a character for whom WHITE MASK VARRE still stands at the start of Limgrave, beside the grace The First
   Step. The one with whom you ran package 64's first job will do. The grace Church of Elleh must be lit.
 
 
 The job
 -------
 
-  1-head.cmd    your own poses, Kale who sits, Varre who stands     about 7 minutes, no fight, no talk
+  1-head-v2.cmd    your own poses, Kale who sits, Varre who stands     about 7 minutes, no fight, no talk
 
 THE GAME MAY STUTTER during three of the waits: the first beside the grace (the first half minute), before Kale, and
-before Varre. That is the search, which takes twice as much of each second as in package 64, where you saw no stutter.
+before Varre. That is the search, which takes twice as much of each second as the first time, where you saw no stutter.
 It is meant, and it ends by itself after less than a minute.
 
 
@@ -73,7 +74,7 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-head.cmd (your own poses, then two people):
+   1-head-v2.cmd (your own poses, then two people):
 
      WHERE: the grace Church of Elleh in Limgrave, inside the ruined church. (From The First Step, the first grace in
      the open, it is straight ahead to the north.) Load the character there, stand beside the grace, and press.
@@ -122,8 +123,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   the same place as package 64's (type %APPDATA%\EldenNet into Explorer's address bar), with the folder
-   job-p67-head in it. The older jobs' folders can stay out.
+   the same place as last time (type %APPDATA%\EldenNet into Explorer's address bar), with the folder
+   job-p64-head-v2 in it. The older jobs' folders can stay out.
 
    In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
@@ -182,11 +183,11 @@ that name a character; and the numbers that say which menu is up.
   and so are your character's name and your account's number. The name is read for that at every look; where it cannot
   be read, that look is not kept. A tape is 512 MB at the very most.
 
-  THE POINTS (lodestar-points.bin), as in package 64. For your character and up to four near you: by which steps from
-  the body a place is reached (places in objects, by number), where that place is in millimetres from the feet, about
-  ten times a second, and with it where the body stands, how it is turned and the number of its animation. Nothing
-  else can be written there: no value of the game's as it stands, so no text and no name. The save data and your
-  character's sheet are not entered. 384 MB at the very most.
+  THE POINTS (lodestar-points.bin), as in the first package 64. For your character and up to four near you: by which
+  steps from the body a place is reached (places in objects, by number), where that place is in millimetres from the
+  feet, about ten times a second, and with it where the body stands, how it is turned and the number of its animation.
+  Nothing else can be written there: no value of the game's as it stands, so no text and no name. The save data and
+  your character's sheet are not entered. 384 MB at the very most.
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each
@@ -219,14 +220,13 @@ What it never does
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone. The programs are labelled @LABEL@: a package that changes only its jobs keeps the programs, and the label, of
-the one before.
+alone. The programs are labelled @LABEL@: that is their own number, and not the package's.
 
 
 What is in it
 -------------
 
-  1-head.cmd              The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
+  1-head-v2.cmd           The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
   jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

@@ -125,7 +125,7 @@ TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that m
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p67-head";
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2";
     CHECK(job->points == (points || again));
     CHECK(asks(*job, Expect::Player) == (again ? 7 : 0));
     CHECK(asks(*job, Expect::Talker) == (again ? 3 : 0));

@@ -1,4 +1,4 @@
-# Package 67: package 64's first job once more. In round 54 its walks never ended (their table of addresses clogged near its
+# Package 64, V2: its first job once more. In round 54 its walks never ended (their table of addresses clogged near its
 # cap), and the one the player stood before was let go of, because the game gives the character at hand a distance below
 # zero. Where a character's head is (Engine's K915): the words over somebody float too high, and do not follow the head as
 # the speaker sits, crouches or jumps. Reading alone. A walk from each body's own object through its pointers keeps every
@@ -12,8 +12,8 @@
 # parts with what they lead to, and the numbers of the animations they rest in.
 # Places: the players' wiki, read 2026-12-25; both people were met there in rounds 48, 52 and 54.
 schema = 1
-id = "p67-head"
-what = "where the head is: sit, crouch, jump"
+id = "p64-head-v2"
+what = "V2: where the head is: sit, crouch, jump"
 
 [seek]
 points = true

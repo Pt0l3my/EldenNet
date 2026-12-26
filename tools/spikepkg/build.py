@@ -268,11 +268,16 @@ RUNS = [
 
 def read_number(jobs=None):
     """The read package's own number, from its jobs' names (p59-...): two packages may carry the same programs, whose
-    label is then the first one's. The trials' package has a number of its own, from its own jobs."""
+    label is then the first one's. The trials' package has a number of its own, from its own jobs. A package that asks
+    once more for a job of an earlier one keeps that one's number, with its version after it (p64-head-v2: 64 V2)."""
     numbers = {job.split("-")[0] for _, job, _ in (READ_JOBS if jobs is None else jobs)}
     if len(numbers) != 1 or not re.fullmatch(r"p[0-9]+", min(numbers)):
         fail("the read jobs are not of one package: %s" % sorted(numbers))
-    return min(numbers)[1:]
+    versions = {(re.search(r"-v([0-9]+)$", job) or [None, ""])[1]
+                for _, job, _ in (READ_JOBS if jobs is None else jobs)}
+    if len(versions) != 1:
+        fail("the read jobs are not of one version: %s" % sorted(versions))
+    return min(numbers)[1:] + (" V" + min(versions) if min(versions) else "")
 
 
 def run_cmd(run, what, options, label):
@@ -468,7 +473,7 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-head.cmd", "p67-head", False),
+    ("1-head-v2.cmd", "p64-head-v2", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's yes of 2026-12-25 and none beside it. The compare of
 # the saves comes before the talk: a change that a save kept would be no temporary one.

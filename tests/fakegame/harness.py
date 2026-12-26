@@ -15838,7 +15838,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8,
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
-                "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p67-head": [1] * 8}
+                "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -16781,7 +16781,7 @@ def job_points(name, presses, sits):
             need(len(s.poses) > 50 and {p[2] for p in s.poses} == {(0.0, 0.0, 0.0, 1.0)},
                  "the poses of slot %d: %d, turns %s" % (s.slot, len(s.poses), {p[2] for p in s.poses}), failures)
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
-        if name == "p67-head":
+        if name == "p64-head-v2":
             # While a walk may still end, the panel says nothing of its step; it never says "Not gathered" of one that did.
             words = [int(e["word"]) for e in result.events("LAUNCHER", "gathered") if "word" in e]
             need(words and not any(word >> 2 * i & 3 == 2 for word in words for i in range(presses)),
@@ -16790,7 +16790,7 @@ def job_points(name, presses, sits):
             s.slot, s.walked[1], len(s.ways), len(s.points), s.walked[0] / 1000) for s in f.subjects if s.walked])
         return failures + more
 
-    judged.__doc__ = """Where the head is (packages 64 and 67): of the player and of the three nearest a walk finds the head's
+    judged.__doc__ = """Where the head is (package 64 and its V2): of the player and of the three nearest a walk finds the head's
     joint and the mark over it, by the same way for each, and tells how high they stand%s.""" % (
         ", and that the player sat down and stood up again" if sits else "")
     return judged
@@ -16805,8 +16805,8 @@ JOB_CASES = {
     "p65-boc": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,
                 job_turned("p65-boc", [2, 3], 4)),
     # (From the second mark on the third character near is the one at hand, whom the game gives a distance below zero.)
-    "p67-head": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "14,24",
-                       "--prompt", "--prompt-spans", "16,900"], 5700, job_points("p67-head", 8, True)),
+    "p64-head-v2": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "14,24",
+                       "--prompt", "--prompt-spans", "16,900"], 5700, job_points("p64-head-v2", 8, True)),
     "p64-head": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "14,24"],
                  5700, job_points("p64-head", 8, True)),
     "p64-hold": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901"],
