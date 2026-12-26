@@ -171,6 +171,15 @@ struct Options {
   // every frame and emptied after it (all ones), so that it holds only what is written there again. Without it the
   // game reads it and leaves it alone. Either way a line tells when a character begins and ends to look at the player.
   bool look_emptied = false;
+  // The trials' list of lines (O268), with talk_record. line_sheet: the rows of the lines' sheet have the number of a
+  // voice too (at 0x8), and both numbers for the other body (at 0x0 and 0xC); the game reads the row of each line as it
+  // begins and tells whether it had a text and a voice, and tells each time the sheet differs from what it was at the
+  // start or is as it was again, and in how many words. save_rests: at each of these seconds the game writes its save
+  // to save_file: some plain bytes that change every time, a copy sealed as noise, and zeros. The noise is the same
+  // each time; with save_keeps it is the sheet's as it stands then, and with save_drifts it is new in every save.
+  bool line_sheet = false, save_keeps = false, save_drifts = false;
+  std::vector<std::uint32_t> save_rests;
+  std::wstring save_file;
   // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
   // offered while one is open (the offer's kind reads all ones and nothing is on screen). families: triples
   // (family, from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the

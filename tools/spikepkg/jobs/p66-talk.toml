@@ -13,7 +13,7 @@ fields = ["talk_record.speaker", "menus.subtitle_talk", "menus.open_kinds", "men
 
 [[step]]
 do = "Load your TEST character at The First Step"
-detail = "ABOUT 6 MINUTES, no fight. ONLY WHEN the job before has said THE SAME for the changed save (its last lines on the console). BRING: the same character. WHERE: the grace The First Step, in the south-west of Limgrave. Game sound on, subtitles on. When you can move, press Pause."
+detail = "ABOUT 6 MINUTES, no fight. ONLY WHEN the job before has said THE SAME in every row of its saves (its last lines on the console). BRING: the same character. WHERE: the grace The First Step, in the south-west of Limgrave. Game sound on, subtitles on. When you can move, press Pause."
 button = "I am at The First Step"
 expect = ["looks"]
 

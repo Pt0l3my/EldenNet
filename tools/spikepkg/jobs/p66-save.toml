@@ -38,6 +38,7 @@ save = "again"
 wait = 15
 title = "Stand still"
 detail = "Still nothing is changed."
+mark = true
 
 [[step]]
 do = "CHANGE: third rest, with one line changed"

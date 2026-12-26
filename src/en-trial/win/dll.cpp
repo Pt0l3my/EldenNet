@@ -73,13 +73,16 @@ class Held {
 
 // While a look is open about a thousand times a second, else forty times: the rows' and the key's step.
 DWORD WINAPI keep(void*) noexcept {
+  // The key counts while it is down, and when it was struck and let go since the look before (the low bit; what it holds
+  // from before this file was loaded is taken off here).
+  (void)GetAsyncKeyState(VK_END);
   const HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
   for (;;) {
     bool fast = false;
     {
       const Held held;
       const std::uint64_t now = now_us();
-      if ((GetAsyncKeyState(VK_END) & 0x8000) != 0 && !g_state->ledger.stopped()) g_state->ledger.stop(now);
+      if ((GetAsyncKeyState(VK_END) & 0x8001) != 0 && !g_state->ledger.stopped()) g_state->ledger.stop(now);
       g_state->ledger.tick(now);
       fast = g_state->ledger.look_open();
     }

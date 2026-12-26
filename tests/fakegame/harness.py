@@ -15837,7 +15837,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p62-turn": [1] * 10, "p62-hold": [1] * 7,
                 "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8,
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
-                "p66-look": [1] * 8}
+                "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -17513,13 +17513,42 @@ def trial_args(text, *more, frames=2700, word=True):
             game(*JOB_GAME, *more, "--close-window-at", str(frames), frames=frames + 120))
 
 
+# The list of lines, where --line-sheet has the fake game keep its numbers; the tables of texts are its own (world.cpp).
+LINE_SHEET = '''
+[talk_words]
+lines = [20]
+answers = [12]
+status = "confirmed"
+[talk_words.sheet]
+slot = 7
+rows = 700
+row_size = 0x10
+type_mark = 0x4CE684F2
+status = "confirmed"
+[talk_words.sheet.fields]
+text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "lead" }
+text_f = { off = 0x0, ty = "i32", status = "lead" }
+voice_f = { off = 0xC, ty = "i32", status = "lead" }
+'''
+# One of the invented accounts (with_saves): the save there is written over by the fake game (--save-file).
+TRIAL_SAVES = ("EldenRing", "76500000000000042", "ER0000.sl2")
+
+
+def read_lines_gal(gal):
+    """The foes watch's gal/ with the list of lines beside it."""
+    read_foes_gal(gal)
+    with open(os.path.join(gal, "layouts", "fakegame.toml"), "a") as f:
+        f.write(LINE_SHEET)
+
+
 def install_trial(text, writer=True, job=None):
     def then(paths):
         (with_job_file(job) if job else with_own_job(text))(paths)
         shutil.copy2(paths["eldennet_trial"], paths["eldennetdll"])
         if writer:
             shutil.copy2(paths["trial_writer"], os.path.join(paths["endir"], "eldennet-trial.dll"))
-    return install_eldennet(None, probe=True, gal_change=read_foes_gal, then=then)
+    return install_eldennet(None, probe=True, gal_change=read_lines_gal, then=then)
 
 
 SPAN_COLUMNS = ("what", "mark", "begun", "ended", "why", "refused", "opened", "lines", "learned", "begun_ms")
@@ -17613,14 +17642,83 @@ def job_trial_look(result, d, foes, pictured, folder):
     return check_trial_look(True, marks=(2, 5), d=d)(result)
 
 
+def sheet_changes(result):
+    """How many of the sheet's words were not as the game made them, each time that number changed."""
+    return [int(e["changed"]) for e in result.events("FAKEGAME", "sheet")]
+
+
+def saves_told(folder):
+    with open(os.path.join(folder, "answers.jsonl"), encoding="utf-8") as f:
+        return [a["save"] for a in map(json.loads, f) if a.get("save")]
+
+
+def job_trial_save(words, why, stopped=False):
+    def check(result, d, foes, pictured, folder):
+        failures = []
+        told, spans, places = trial_report(result, failures, d)
+        need(told.get("trial_stopped") is stopped, "stopped by the key: %s" % told.get("trial_stopped"), failures)
+        if stopped:  # a second after the change began, not at the press four seconds later
+            need(all(500 <= p["open_ms"] <= 2500 for p in places), "how long it stood: %s" % places, failures)
+        need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+        need([(s["what"], s["begun"], s["why"], s["opened"]) for s in spans] == [(1, 1, 0, 1)], "the row: %s" % spans, failures)
+        need([(p["place"], p["end"], p["writes"]) for p in places] == [(2, 2, 1)], "its place: %s" % places, failures)
+        need(sheet_changes(result) == [1, 0], "the sheet, by the game: %s" % sheet_changes(result), failures)
+        need([e["last"] for e in result.events("FAKEGAME", "sheet")] == ["1", "0"], "not the list's last row", failures)
+        need([e["ok"] for e in result.events("FAKEGAME", "saved")] == ["1"] * 4, "the game's saves", failures)
+        need(saves_told(folder) == words, "the saves: %s, wanted %s" % (saves_told(folder), words), failures)
+        return failures
+    check.__doc__ = "One number of the list's last line is at none for one rest of four and back after it; " + why
+    return check
+
+
+# Varre's talk: four lines at first, and the last two of them again and again.
+def talk_of(starts):
+    script = []
+    for n, at in enumerate(starts):
+        lines = range(7001, 7005) if n == 0 else range(7003, 7005)
+        script += [(at + i, at + i + 1, line) for i, line in enumerate(lines)]
+    spans = [(script[0][0], script[3][1])] + [(at, at + 2) for at in starts[1:]]
+    return ["--line-sheet", "--talk-lines", "--talk-who", ",".join("0" for _ in spans),
+            "--talk-spans", ",".join("%d,%d" % s for s in spans),
+            "--talk-script", ",".join("%d,%d,%d" % s for s in script)]
+
+
+def job_trial_talk(result, d, foes, pictured, folder):
+    """The same two lines five times: as they are, without their texts, without their voices, without both, and as they
+    are again; by the game's own word at each line. Two rows at a time are open, and none is at the end."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+    need([(s["what"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
+         [(2, 1, 0, 0, 2, 2), (3, 1, 0, 4, 2, 2), (4, 1, 0, 4, 2, 2), (5, 1, 0, 8, 2, 2)], "the steps: %s" % spans, failures)
+    said = [(e["text"], e["voice"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1")] * 6 + [("0", "1")] * 2 + [("1", "0")] * 2 + [("0", "0")] * 2 + [("1", "1")] * 2,
+         "the lines as the game had them: %s" % said, failures)
+    changes = sheet_changes(result)
+    need(changes and changes[-1] == 0 and max(changes) == 8, "the sheet, by the game: %s" % changes, failures)
+    need(all(p["end"] == 2 and p["writes"] == 1 for p in places) and len(places) == 16, "the places: %s" % places, failures)
+    return failures
+
+
+TRIAL_REST = ["--line-sheet", "--save-file", "\\".join(("{appdata}",) + TRIAL_SAVES), "--save-rests"]
+TRIAL_RESTS = "5,15,26,36"
 TRIAL_CASES = {
-    "p66-look": ("5", TRIAL_NEAR[:1] + ["--prompt-spans", "2,100", "--look-emptied"], 5400, job_trial_look),
+    "job-look": ("p66-look", "5", TRIAL_NEAR[:1] + ["--prompt-spans", "2,100", "--look-emptied"], 5400, job_trial_look),
+    "job-save": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS], 3900,
+                 job_trial_save(["the same"] * 4, "a save that does not keep the list is the same each time.")),
+    "save-keeps": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps"], 3900,
+                   job_trial_save(["the same", "the same", "not the same", "the same"],
+                                  "a save that keeps the list is another while the line is changed.")),
+    "save-drifts": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-drifts"], 3900,
+                    job_trial_save(["the same"] + ["not the same"] * 3,
+                                   "a save that is another every time tells nothing, and the second one says so.")),
+    "save-end": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps", "--press-keys", "2231:end"], 3900,
+                 job_trial_save(["the same"] * 4, "and the End key, struck a second into the change, puts the number back "
+                                "before the rest: even a save that keeps the list is then the same.", stopped=True)),
+    "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
 }
-for _name, _job, _ in PACKAGE.TRIAL_JOBS:
-    if _job not in TRIAL_CASES:
-        continue
-    _pace, _happen, _close_at, _more = TRIAL_CASES[_job]
-    case("launcher-eldennet-trial-job-" + _job.split("-")[1],
+for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
+    case("launcher-eldennet-trial-" + _name,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line(_job, "eldennet-launcher.exe") + ["--read-pace-s", _pace] + PACE_MS +
          game(*JOB_GAME, *_happen, "--close-window-at", str(_close_at), frames=_close_at + 120),
