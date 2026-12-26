@@ -50,7 +50,7 @@ class ApproachWatch {
     std::optional<Mono> quiet_since;
     bool speaking = false;  // the game speaks for this one now
     bool spoken = false;    // and has, in this visit and at this stage
-    int near = 0;           // the Tarnished came within kGameWaitM (1) or kGameNearM (2), and hasn't gone since
+    int ring = 0;           // the Tarnished came within kGameWaitM (1) or kGameNearM (2), and hasn't gone since
   };
   struct Calls {
     int n = 0;              // lines or talks of the game's own for this one, each within kGameAgainMs of the last

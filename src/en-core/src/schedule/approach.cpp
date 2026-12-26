@@ -46,14 +46,14 @@ void ApproachWatch::step(BarkWorld& w, float talk_m) {
     if (it != visits_.end()) {
       Visit& v = it->second;
       if (v.stage != a.stage) {  // another stage, another line to wait for
-        v = Visit{a.stage, v.near != 0 ? std::optional(w.now.mono) : std::nullopt, false, false, v.near};
+        v = Visit{a.stage, v.ring != 0 ? std::optional(w.now.mono) : std::nullopt, false, false, v.ring};
       }
-      const int near = a.dist_m <= kGameNearM ? 2 : a.dist_m <= kGameWaitM ? 1 : 0;
-      if (near > v.near) {
-        v.near = near;
+      const int ring = a.dist_m <= kGameNearM ? 2 : a.dist_m <= kGameWaitM ? 1 : 0;
+      if (ring > v.ring) {
+        v.ring = ring;
         v.quiet_since = w.now.mono;
-      } else if (v.near != 0 && a.dist_m > kGameNearM + kVisitAddM) {  // gone, if still in sight: they may come anew
-        v.near = 0;
+      } else if (v.ring != 0 && a.dist_m > kGameNearM + kVisitAddM) {  // gone, if still in sight: they may come anew
+        v.ring = 0;
         v.spoken = false;
       }
       if (w.native_talk) {
