@@ -22,6 +22,19 @@ text    = "Each lord's soldiers still wear his colours and hold his ground, long
   topics  = ["masterless", "sword for hire", "mercenary", "fort"]
   text    = "Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own."
 
+# B144: what every stranger sees along the road. Apart from the hosts, whose words would bring it into any talk of knights.
+[[entry]]
+id      = "lore.peoples.soldiery.up_again"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stay dead", "stay down", "come back after", "came back after", "came back again", "keep coming back", "back at their posts", "same soldiers", "already killed", "killed them all"]
+src     = ["lore-note:peoples.soldiery.up_again"]
+content = "base"
+drafted = "assisted"
+review  = "B144-what-a-stranger-asks"
+text    = "Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has not worked as it should since the Ring broke."
+
 # B39: The hired riders by name. Apart from the hosts, whose lines would bring this one along.
 [[entry]]
 id      = "lore.peoples.soldiery.kaiden"

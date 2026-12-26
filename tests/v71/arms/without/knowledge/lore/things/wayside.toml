@@ -1,0 +1,185 @@
+# The library: things / wayside (proposal 0006 §3; B13, things by the wayside). Our own words, written from the research
+# note docs/authoring/lore/things/wayside.md and never from the game's text. What a traveller meets by the road and does
+# not at first understand, told as it is seen: what each is for, and who made it, are not here. Everything is spoiler 0.
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.things.wayside.map_pillars"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["map", "map pillar", "stone pillar"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:things.wayside.map_pillars"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had."
+
+[[entry]]
+id      = "lore.things.wayside.pointing_statues"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["pointing statue", "stone figure", "statue by the road", "statue point"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:things.wayside.pointing_statues"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to the nearest catacomb."
+
+[[entry]]
+id      = "lore.things.wayside.waygates"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["waygate", "gate of light", "sending gate", "portal"]
+src     = ["lore-note:things.wayside.waygates"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far away."
+
+[[entry]]
+id      = "lore.things.wayside.trap_chests"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trapped chest", "chest trap", "snare chest"]
+src     = ["lore-note:things.wayside.trap_chests"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off."
+
+[[entry]]
+id      = "lore.things.wayside.walking_tombs"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell", "walking building", "building that walks", "walking church", "tomb with legs", "building with legs", "walking on legs", "tomb that walks", "with a bell"]
+looks   = ["huge", "massive", "stone", "grave", "building", "legs", "feet", "walking", "stalking", "lumbering", "hanging", "underneath", "field"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:things.wayside.walking_tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
+
+  # B20: what they carry, as those who know the dead hold it. No names.
+  [[entry.part]]
+  id      = "within"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
+  topics  = ["what the tombs carry", "soulless demigod", "headless knights"]
+  text    = "The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice, to go with their lords into death."
+
+# B14: the winds that lift a rider. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.things.wayside.updraughts"
+audience = ["kind:traveller", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["updraught", "updraft", "rising wind", "wind from the ground", "spirit spring", "up the cliff"]
+see     = ["lore.beasts.spirit_beasts.spirits"]
+src     = ["lore-note:things.wayside.updraughts"]
+content = "base"
+drafted = "assisted"
+review  = "B14-arts-and-signs"
+text    = "Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff."
+
+# B37: the stone men by the road; who made them is not said.
+[[entry]]
+id      = "lore.things.wayside.golems"
+audience = ["kind:traveller", "kind:tarnished", "kind:soldier", "kind:warrior", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["golem", "golems", "stone giant", "stone man", "stone men", "men of stone"]
+src     = ["lore-note:things.wayside.golems"]
+lexicon = ["Golems"]
+content = "base"
+drafted = "assisted"
+review  = "B37-the-ground-they-stand-on"
+text    = "Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a stranger comes close."
+
+  # B37: the one at the headland's castle.
+  [[entry.part]]
+  id      = "archer"
+  audience = ["home:weeping_peninsula"]
+  topics  = ["golem with a bow", "archer at the gate", "great arrows"]
+  lexicon = ["Castle", "Morne"]
+  text    = "A golem with a great bow has long watched Castle Morne's gate, and shoots at whoever comes up the road."
+
+# B40: what a talisman is; none by name.
+[[entry]]
+id      = "lore.things.wayside.talismans"
+audience = ["kind:tarnished", "kind:traveller", "kind:trader", "kind:robber", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talisman", "amulet"]
+src     = ["lore-note:things.wayside.talismans"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead."
+
+  # B104
+  [[entry.part]]
+  id      = "twig"
+  topics  = ["sacrificial twig", "twig", "keep my runes", "without losing my runes", "not lose my runes"]
+  text    = "One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with them."
+
+# B40: the lone towers of the land; no riddle is answered here. The three behind the manor are the lake country's.
+[[entry]]
+id      = "lore.things.wayside.lone_towers"
+audience = ["kind:traveller", "kind:tarnished", "kind:sorcery", "kind:learned"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lone tower", "sealed tower", "empty tower", "lenne's rise", "testu's rise", "oridys's rise", "mirage rise", "heretical rise"]
+src     = ["lore-note:things.wayside.lone_towers"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who works out the riddle set at the door."
+
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
+[[entry]]
+id      = "lore.things.wayside.sky_stones"
+audience = ["kind:traveller", "kind:trader", "kind:learned", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stones from the sky", "fallen ruins", "fallen stones", "fall from the sky", "fell from the sky", "glowing stone", "stones that glow"]
+src     = ["lore-note:things.wayside.sky_stones"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within. They are believed to come from a temple up there."
+
+# B85: the monuments of the old battles.
+[[entry]]
+id      = "lore.things.wayside.sword_mounds"
+audience = ["kind:traveller", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:learned", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["swords in the ground", "swords stuck in the ground", "hill of swords", "mound of swords", "sword monument", "sword in the ground", "words on the sword", "writing on the sword"]
+see     = ["lore.customs.war.hosts_at_war"]
+src     = ["lore-note:things.wayside.sword_mounds"]
+content = "base"
+drafted = "assisted"
+review  = "B85-the-old-battles"
+text    = "Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it say who fought there."
+
+# B103
+[[entry]]
+id      = "lore.things.wayside.marker_stones"
+audience = ["kind:traveller", "kind:trader", "kind:robber", "kind:guide", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["rainbow stone", "rainbow stones", "glowing stone", "mark my path", "mark my way", "mark the way", "how deep is the drop", "safe to jump", "survive the fall", "survive a fall"]
+see     = ["lore.things.wayside.map_pillars"]
+src     = ["lore-note:things.wayside.marker_stones"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an edge tells by its sound how deep the fall is."

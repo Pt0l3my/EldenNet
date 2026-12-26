@@ -56,3 +56,9 @@ text    = "Folk are afraid of the roads after dark, of soldiers who know no frie
   id      = "caves"
   topics  = ["the cave", "a cave", "in caves", "into caves", "cavern", "these caves", "lives in caves"]
   text    = "Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger."
+
+  # B144: the mist before a great foe.
+  [[entry.part]]
+  id      = "mist"
+  topics  = ["golden fog", "golden mist", "gold mist", "wall of fog", "wall of mist", "wall of golden", "fog wall", "fog gate", "through the fog", "fog in the doorway"]
+  text    = "Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out until one of the two is dead."

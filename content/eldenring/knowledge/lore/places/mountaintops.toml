@@ -10,7 +10,7 @@ id      = "lore.places.mountaintops.snows"
 audience = ["home:mountaintops", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there"]
+topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there", "snowy mountains", "snowy mountain"]
 near    = ["snow", "snowing", "cold"]
 see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.mountaintops.snows"]
@@ -24,7 +24,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
-  topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands"]
+  topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands", "to the snowy mountains", "to the snow"]
   near    = ["this road", "lift"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."

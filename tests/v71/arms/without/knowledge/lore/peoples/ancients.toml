@@ -1,0 +1,89 @@
+# The library: peoples / ancients (proposal 0006 §3; B23, the peoples told late). Our own words, written from the
+# research note docs/authoring/lore/peoples/ancients.md and never from the game's text. The people of the cities
+# under the earth, as sorcerers tell of them. The cities as places are places/underground's. What their offence was,
+# and what came out of the stars against them, are not here. Reviewed by Lore, as the owner delegated (O194). Since
+# B46 what is past, or simply so, waits on nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.ancients.night_folk"
+audience = ["kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["people of the night", "who built the cities below", "cities under the earth", "nox", "eternal city", "eternal cities"]
+see     = ["lore.places.underground.rivers", "lore.powers.fingers.two_fingers"]
+src     = ["lore-note:peoples.ancients.night_folk"]
+lexicon = ["Greater", "Will"]
+content = "base"
+drafted = "assisted"
+review  = "B23-the-peoples-told-late"
+text    = "A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they had angered the Greater Will and were driven below for it."
+
+  [[entry.part]]
+  id      = "lord"
+  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic", "silver ball", "silver blob", "silver thing", "turned into me", "looks like me", "looked like me", "took my shape"]
+  looks   = ["silver", "shiny", "liquid", "metal", "blob", "lump", "ball", "puddle", "rolling", "copied", "copying", "shape", "turned", "looks", "mimicking", "slime"]
+  text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
+
+  # B103
+  [[entry.part]]
+  id      = "larval"
+  topics  = ["larval tear", "heart of a silver tear", "made anew", "be born anew"]
+  text    = "At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's queen is said to need one to make a person anew."
+
+  [[entry.part]]
+  id      = "dragonkin"
+  topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
+  looks   = ["giant", "huge", "crippled", "man", "humanoid", "lightning", "ice", "axe", "wingless", "stumpy", "crawling"]
+  text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."
+
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "offence"
+  topics  = ["anger the greater will", "angered the greater will", "why were they driven", "driven below"]
+  lexicon = ["Greater", "Will"]
+  text    = "What the people of the night did to anger the Greater Will, the tale does not say."
+  tales   = ["Some say that it was pride.", "Some say that it was a broken oath."]   # B68
+
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
+[[entry]]
+id      = "lore.peoples.ancients.night_tale"
+audience = ["kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["people of the night", "nox", "eternal city", "old tale"]
+see     = ["lore.powers.fingers.two_fingers"]
+src     = ["lore-note:peoples.ancients.night_tale"]
+lexicon = ["Greater", "Will"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for it."
+
+# B50: what they looked for is told nowhere.
+[[entry]]
+id      = "lore.peoples.ancients.clay_priests"
+audience = ["kind:learned~rumour", "kind:sorcery~rumour", "kind:hunter~rumour", "kind:death_wise~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["men of clay", "clay priest", "clayman", "claymen", "ancient dynasty", "old dynasty", "old tale"]
+looks   = ["slow", "mud", "earth", "statues", "harpoon", "spear", "crumbling", "moaning", "walking", "brown"]
+src     = ["lore-note:peoples.ancients.clay_priests"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told of it, and went down there to look for a revelation."
+
+# B99: the tall folk of stone.
+[[entry]]
+id      = "lore.peoples.ancients.stone_lords"
+audience = ["kind:learned", "kind:sorcery", "kind:warrior~rumour", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["alabaster lord", "onyx lord", "skin of stone", "man of stone", "stone man", "tall man with grey skin"]
+looks   = ["very", "tall", "giant", "purple", "sword", "meteor", "meteorites", "grey", "white", "skin", "stone", "long", "hair", "floating"]
+src     = ["lore-note:peoples.ancients.stone_lords"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to life when a star fell, long ago. Their sorcery pulls at the weight of things."

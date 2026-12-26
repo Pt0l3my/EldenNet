@@ -79,7 +79,7 @@ kind = "custom"
 title = "What folk fear"
 themes = ["travel", "danger"]
 entries = ["lore.customs.roads.perils"]
-see = ["people.common_folk"]
+see = ["people.common_folk", "thing.light_in_dark_places"]
 opens = "start"
 
 [[record]]
@@ -118,7 +118,7 @@ kind = "custom"
 title = "The great arenas"
 themes = ["war", "faith"]
 entries = ["lore.customs.war.arenas"]
-see = ["place.arena_of_caelid", "place.roads_of_limgrave"]
+see = ["place.arena_of_caelid", "place.roads_of_limgrave", "custom.how_folk_fight"]
 opens = "start"
 
 [[record]]
@@ -155,4 +155,13 @@ title = "A tailor's work"
 themes = ["craft"]
 entries = ["lore.things.crafts.tailoring"]
 see = ["thing.smithing_and_the_mines"]
+opens = "start"
+
+[[record]]
+id = "custom.how_folk_fight"
+kind = "custom"
+title = "How folk fight"
+themes = ["war"]
+entries = ["lore.customs.war.fighting"]
+see = ["custom.great_arenas"]
 opens = "start"

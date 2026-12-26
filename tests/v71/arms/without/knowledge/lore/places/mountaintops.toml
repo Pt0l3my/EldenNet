@@ -1,0 +1,113 @@
+# The library: places / mountaintops (proposal 0006 §3; B22, the late regions as places). Our own words, written
+# from the research note docs/authoring/lore/places/mountaintops.md and never from the game's text. Places are named
+# as the map names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply
+# so, waits on nothing: its audience says who knows it.
+schema = 1
+
+# Told, or standing there.
+[[entry]]
+id      = "lore.places.mountaintops.snows"
+audience = ["home:mountaintops", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there"]
+near    = ["snow", "snowing", "cold"]
+see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.mountaintops.snows"]
+lexicon = ["Mountaintops", "Giants"]
+content = "base"
+drafted = "assisted"
+review  = "B22-the-late-regions"
+text    = "The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country."
+
+  # The road leaves the capital. What bars it is not here.
+  [[entry.part]]
+  id      = "way"
+  audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
+  topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands"]
+  near    = ["this road", "lift"]
+  lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
+  text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
+
+  # The mountaintops' own. The place only, told as past so that it holds once the giant has fallen; who set him
+  # there and what the flame can do are level 3.
+  [[entry.part]]
+  id      = "forge"
+  topics  = ["giants' forge", "forge of the giants", "flame peak", "last giant", "to the forge", "at the forge", "the great forge", "giants' flame", "where is the forge", "guards the flame", "flame that burns"]
+  near    = ["forge", "bowl", "the fire", "giant"]
+  lexicon = ["Flame", "Peak", "Forge"]
+  text    = "On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the flame."
+
+  # B25: the north of the country.
+  [[entry.part]]
+  id      = "lake"
+  topics  = ["frozen lake", "lake on the mountaintops", "first church"]
+  near    = ["lake", "ice"]
+  lexicon = ["Mountaintops", "First", "Church", "Marika"]
+  text    = "A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge."
+
+  [[entry.part]]
+  id      = "castle"
+  topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
+  near    = ["castle", "chain"]
+  lexicon = ["Castle", "Sol"]
+  text    = "Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "zamor"
+  topics  = ["zamor", "ruined town", "knights in the snow", "up in the snow", "live in the snow", "lives in the snow"]
+  near    = ["town", "the knights", "these knights", "those knights"]
+  lexicon = ["Zamor", "Grand", "Lift", "Rold"]
+  text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
+
+# B25: the hidden snowfield beside the Mountaintops (O207: the capital's king fallen and the snowfield reached). Level 3.
+# Where the second token's halves lie, and what lies past its town, are not here. It stands in this file because the
+# same lift reaches it; a test fixture holds the file name the region's own key would give.
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "garrison"
+  topics  = ["guardians' garrison", "fire monks' fort"]
+  near    = ["monks", "fort"]
+  lexicon = ["Guardians'", "Garrison", "Forge", "Giants"]
+  text    = "The Guardians' Garrison stands high on the Mountaintops, on the way to the Forge of the Giants, and fire monks hold it."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "stargazers"
+  topics  = ["stargazers' ruins", "stargazers up there"]
+  near    = ["ruins"]
+  lexicon = ["Stargazers'", "Ruins"]
+  text    = "The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges."
+
+[[entry]]
+id      = "lore.places.mountaintops.hidden_field"
+subjects = ["region:snowfield"]
+audience = ["home:snowfield", "kind:learned~rumour"]
+when    = ["flag('boss.morgott') && reached('snowfield')"]
+spoiler = 3
+topics  = ["consecrated snowfield", "hidden snowfield", "snowfield"]
+near    = ["snow", "snowing"]
+see     = ["lore.places.mountaintops.snows"]
+src     = ["lore-note:places.mountaintops.hidden_field"]
+lexicon = ["Consecrated", "Snowfield", "Mountaintops", "Grand", "Lift", "Rold"]
+content = "base"
+drafted = "assisted"
+review  = "B25-the-far-places"
+text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches it only for one who shows a second, secret token."
+
+  [[entry.part]]
+  id      = "town"
+  topics  = ["ordina", "liturgical town", "empty town", "sealed town", "town in the snowfield"]
+  near    = ["town", "village"]
+  lexicon = ["Ordina"]
+  text    = "In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "yelough_anix"
+  topics  = ["yelough anix ruins", "yelough anix", "yelough"]
+  near    = ["ruins"]
+  lexicon = ["Yelough", "Anix", "Ruins", "Consecrated", "Snowfield"]
+  text    = "The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their eyes keep to them."

@@ -1,0 +1,98 @@
+# V71: what a stranger asks of how things are done, with and without B144's lines, and the two questions on leaving the
+# land in the line's new wording (docs/lore/reviews/V71 on docs/lore).
+#   eldennet-engine eval --set tests/v71/v71.toml --jobpack <folder>
+schema = 1
+name = "v71"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "asks"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-kale.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "leave"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-kale.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "asks"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-boc.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "leave"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-boc.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "asks"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-nepheli-loux.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "leave"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-nepheli-loux.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "asks"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-hewg.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "leave"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-hewg.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "asks"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-thops.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v71-what-a-stranger-asks"
+code = "leave"
+kind = "test_question"
+scenario = "../scenarios/talk/v71-asks-thops.toml"
+turns = [1, 2]
+arms = ["positive"]
+repeat = 2

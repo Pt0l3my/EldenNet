@@ -300,6 +300,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b140 = e.id == "lore.places.altus.guard";
     // B141: what a player met and can't name.
     const bool b141 = e.id == "lore.beasts.horrors.imps" || e.id == "lore.peoples.commoners.miners";
+    // B144: what a stranger asks: how folk fight, light in the dark, the stakes, and why the fallen stand again.
+    const bool b144 = e.id == "lore.customs.war.fighting" || e.id == "lore.peoples.soldiery.up_again" ||
+                      e.id == "lore.things.wayside.lights" || e.id == "lore.things.wayside.stakes";
     const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
@@ -399,6 +402,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b144 ? "B144-what-a-stranger-asks"
                         : b141 ? "B141-what-was-that-thing"
                         : b140 ? "B140-what-is-that-castle"
                         : b139 ? "B139-how-people-live"
@@ -474,7 +478,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
-                   "lore.customs.war.arenas",
+                   "lore.customs.war.arenas", "lore.customs.war.fighting",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -522,7 +526,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.nobles.hoslow",
                    "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
-                   "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
+                   "lore.peoples.soldiery.up_again", "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
                    "lore.peoples.soldiery.banished", "lore.peoples.soldiery.militia",
                    "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk",
                    "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
@@ -593,7 +597,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
                    "lore.things.wayside.sword_mounds",
-                   "lore.things.wayside.marker_stones"});
+                   "lore.things.wayside.marker_stones", "lore.things.wayside.lights",
+                   "lore.things.wayside.stakes"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch

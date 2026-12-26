@@ -152,7 +152,7 @@ always  fact    stock_lacks
 =9      fact    lore.places.limgrave.summonwater#boatman
 =8      rumour  lore.beasts.the_dead.risen#boatmen
 =2      fact    lore.places.limgrave.summonwater
-=2      rumour  lore.beasts.spirit_beasts.spirits
+=2      fact    lore.beasts.spirit_beasts.spirits
 
 == gowry_asked_of_the_flame_by_its_name: gowry at after_radahn
 =4      rumour  lore.powers.frenzy.yellow_madness

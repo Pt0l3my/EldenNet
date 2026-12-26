@@ -215,7 +215,7 @@ id = "people.soldiers_of_the_hosts"
 kind = "people"
 title = "Soldiers of the hosts"
 themes = ["war"]
-entries = ["lore.peoples.soldiery.hosts"]
+entries = ["lore.peoples.soldiery.hosts", "lore.peoples.soldiery.up_again"]
 see = [
   "custom.hosts_and_their_camps", "event.shattering", "people.trolls", "people.kaiden",
   "power.crucible_and_its_knights",

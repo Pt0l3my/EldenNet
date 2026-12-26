@@ -17,6 +17,13 @@ drafted = "assisted"
 review  = "B8-ways-and-works"
 text    = "Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins."
 
+  # B144
+  [[entry.part]]
+  id      = "likeness"
+  topics  = ["statue of a woman", "statue of the woman", "statue in the church", "big statue", "great statue", "stone woman", "statue of marika"]
+  lexicon = ["Marika"]
+  text    = "In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot."
+
   [[entry.part]]
   id      = "priests"
   topics  = ["priest", "clergy", "preacher"]

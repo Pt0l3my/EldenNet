@@ -83,7 +83,7 @@ review  = "B10-the-queens-house"
   [[entry.part]]
   id      = "grafting"
   audience = ["home:stormveil", "home:stormhill~rumour", "kind:soldier~rumour", "kind:learned~rumour", "kind:guided~rumour"]
-  topics  = ["grafting", "grafted", "limbs of others"]
+  topics  = ["grafting", "grafted", "limbs of others", "grafts", "grafts limbs", "grafted lord"]
   text    = "Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong."
 
 # Tells where the Tarnished come from by name. It waited for one Great Rune until B46 (O235).
@@ -115,7 +115,7 @@ id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned", "heard"]   # B134: the first of all the deaths that folk tell of
 when    = ["true"]
 spoiler = 0
-topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod"]
+topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod", "golden prince", "prince killed", "murdered prince", "prince that got", "prince who was"]
 see     = ["lore.history.shattering.war"]
 src     = ["lore-note:figures.golden_lineage.godwyn"]
 lexicon = ["Godwyn", "Night", "Black", "Knives"]
