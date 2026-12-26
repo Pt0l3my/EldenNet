@@ -1,5 +1,5 @@
 // The sound engine's banks and recordings (en/dk/sound_bank.hpp, en/dk/recording.hpp), over arbitrary bytes: what is
-// told of a bank lies within it, every event's sounds are there and each once, and a recording that reads to the end
+// told of a bank lies within it, every event's sounds are there and each once, a silence has a length, and a recording that reads to the end
 // doesn't once its last byte is gone.
 #include <algorithm>
 #include <cstddef>
@@ -28,6 +28,10 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       check(std::is_sorted(e.sounds.begin(), e.sounds.end()));
       check(std::adjacent_find(e.sounds.begin(), e.sounds.end()) == e.sounds.end());
       check(e.sounds.empty() || e.sounds.back() < bank->sounds().size());
+    }
+    for (const auto& s : bank->sounds()) {
+      check(s.settings.bytes <= size && (s.made() || (s.settings.bytes == 0 && !s.settings.seconds)));
+      check(!s.settings.seconds || (s.maker() == kSilenceMaker && *s.settings.seconds >= 0 && *s.settings.seconds <= 86'400));
     }
   }
   const auto r = read_recording(bytes, size);

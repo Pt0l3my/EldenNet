@@ -1,7 +1,8 @@
 #pragma once
 // What the game holds of people's voices, counted (0013 §21.4; DataPiler DP59): the banks, the recordings by packing and
 // length, how many can be read to the end, how many rows of the talk sheet lead to one, and whether each of the people
-// asked after has enough of them for a voice. Counts alone: no number of a recording or of a line leaves here. Nothing is
+// asked after has enough of them for a voice. And of the sounds that nobody hears (DP65): how many there are, how long, in
+// how many banks, and whether a row leads to one. Counts alone: no number of a recording or of a line leaves here. Nothing is
 // decoded, and there is no sound.
 #include <array>
 #include <cstdint>
@@ -26,6 +27,10 @@ struct VoiceCountAsk {
 inline constexpr std::size_t kVoiceLengths = 5;  // under 3 s, to 5, to 15, to 30, and longer
 inline constexpr std::array<double, kVoiceLengths - 1> kVoiceSteps{3, 5, 15, 30};
 inline constexpr std::uint32_t kEnoughRecordings = 5;  // of 5 to 15 s
+// A Vorbis recording by its bytes a second, without the books', and by its largest packet. Its head tells both. An encoder
+// packs silence in packets of one byte, some 140 bytes a second, and the faintest noise in more than a hundred.
+inline constexpr std::array<double, 5> kThinSteps{250, 500, 1000, 2000, 4000};
+inline constexpr std::array<std::uint32_t, 4> kPacketSteps{4, 32, 128, 512};
 
 struct VoiceCount {
   struct Bank {  // banks by their version
@@ -39,6 +44,21 @@ struct VoiceCount {
   // whose recording has a head that could be read.
   struct Way {
     std::uint32_t voiced = 0, event = 0, sound = 0, recording = 0, head = 0;
+  };
+  // Of sounds of one kind: how many, how many banks have an event that plays one, and rows with a voice that does.
+  struct Reached {
+    std::uint32_t sounds = 0, banks = 0, rows = 0;
+  };
+  struct Made : Reached {  // as they play, by what makes them (SoundBank::Sound::maker) and what it is told
+    std::uint32_t maker = 0, settings = 0;  // how many bytes of these
+    bool apart = false;                     // in an entry of their own
+    std::size_t length = kVoiceLengths;     // which step; past the last for none told
+  };
+  struct Packed : Reached {  // Vorbis recordings with a length: which step of each
+    std::size_t thin = 0, packet = 0, length = 0;
+  };
+  struct Silent : Reached {  // made by the maker of silence, or with no packet above four bytes
+    std::uint32_t people = 0;  // of those asked after, with one in a bank that has a voice of theirs
   };
   enum class Has : std::uint8_t { NoRow, None, Some, Enough };  // of recordings of 5 to 15 s; NoRow: speaks none
 
@@ -67,6 +87,11 @@ struct VoiceCount {
   std::array<Way, 2> ways;  // by the row's first voice, and by its second
   std::uint32_t same = 0;   // rows whose two voices are the same
   std::vector<Has> people;  // as they were asked after
+
+  std::vector<Made> made_so;
+  std::vector<Packed> packed;
+  std::array<Silent, kVoiceLengths> silent;  // of any length that is told, of 3 s or more, of 5, 15 and 30
+  std::uint32_t learnt = 0;  // the rows' longer voices that the banks' events were found for (VoiceBanks::learn)
 };
 
 // Reads the banks one after the other. Faults: NotFound, when there is no bank at all; those of a look-up in an archive.

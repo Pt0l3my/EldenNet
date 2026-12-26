@@ -15,6 +15,7 @@ struct SoundSpec {
   std::uint8_t lies = 2;  // 0 in the bank, 1 its first part, 2 in a file of its own
   std::uint32_t packer = 0x0004'0001;
   std::uint8_t effects = 0;
+  std::optional<Bytes> settings = {};  // of a made one: six bytes that say nothing when none are given
 };
 struct ActionSpec {
   std::uint32_t number = 0, target = 0;
@@ -35,12 +36,21 @@ struct BankSpec {
   std::vector<ActionSpec> actions;
   std::vector<EventSpec> events;
   std::vector<GroupSpec> groups;
+  struct Settings {  // of a maker, in an entry of their own
+    std::uint32_t number = 0, packer = 0;
+    Bytes bytes;
+    std::uint8_t kind = 17;
+  };
+  std::vector<Settings> settings;
   std::vector<std::pair<std::uint8_t, Bytes>> others;  // entries of any kind, after their number 1
 
   // An event that plays one sound, by the name of a voice.
   void line(std::uint32_t voice, std::uint32_t recording, std::uint8_t lies = 2);
 };
 Bytes sound_bank(const BankSpec& spec);
+
+inline constexpr std::uint32_t kSilencePacker = 0x0065'0002;
+Bytes silence(float seconds);  // what the maker of silence is told
 
 struct RecordingSpec {
   std::uint16_t packing = 0xffff, channels = 1;

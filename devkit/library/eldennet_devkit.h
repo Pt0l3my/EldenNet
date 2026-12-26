@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 21u
+#define EN_DK_ABI 22u
 
 #ifdef __cplusplus
 extern "C" {
@@ -541,6 +541,18 @@ enum {
                                    head that reads, and rows whose two voices are the same */
   EN_DK_TALLY_ENOUGH = 30,      /* of: a person's number, in the order of their first talk; n: 0 speaks no row, 1 has no recording of 5 to 15 s, 2 one to four,
                                    3 five or more */
+  /* The sounds that nobody hears (DataPiler DP65), and those packed so thinly that they might be such. n, of each: sounds,
+   * banks with an event that plays one, rows of the talk sheet with a voice that does. */
+  EN_DK_TALLY_MADE = 31,        /* sounds that are made as they play; of: the number of what makes them (LIKELY 101 for
+                                   silence), how many bytes it is told, 1 when these stand in an entry of their own, how long
+                                   it lasts as EN_DK_TALLY_LENGTH */
+  EN_DK_TALLY_PACKED = 32,      /* Vorbis recordings; of: bytes a second (0 up to 250, 1 to 500, 2 to 1,000, 3 to 2,000, 4 to 4,000, 5
+                                   more), the largest packet (0 up to 4 bytes, 1 to 32, 2 to 128, 3 to 512, 4 more), the length as
+                                   EN_DK_TALLY_LENGTH */
+  EN_DK_TALLY_SILENT = 33,      /* made as silence, or with no packet above 4 bytes; of: 0 any length, 1 of 3 s or more, 2 of 5, 3 of
+                                   15, 4 of 30; n[3]: people asked after with one in a bank that has a voice of theirs */
+  EN_DK_TALLY_LEARNT = 34,      /* n: of the rows' voices with more than nine digits, those whose event is found by a beginning that the
+                                   banks show; EN_DK_TALLY_WAY and _ENOUGH are without these */
 
   /* en_dk_count_models */
   EN_DK_TALLY_MODELS = 40, /* n: characters with a model's binder, opened, of them unread, without a model, with several, sets
