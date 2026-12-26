@@ -2741,3 +2741,12 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The reader remembered a group's node in one of four places, and two of the 89 found all four taken.** Each pushed another out and was looked for from the root in every reading, at some twelve copies: 333 where 309 are enough. Nothing failed but the test's own measure of the cost. It tries sixteen places now, which costs no copy.
 - **What to watch when content adds flags: the number of groups, not of flags.** A flag in a group that is read already costs nothing. In a trial with invented groups beside ours, sixteen tries missed none at 114 groups, and one or more in three trials of ten at 168. A miss costs copies, never a wrong flag.
 - **The pilots' test catalogue has no `turn.` entry,** so the test through the core runs on the shipped content. The overrides replace the file whole, and 12 other aliases were missing there before.
+
+### y1.161 The voice samples read against the counts of the real game: whoever has no name must not hold up the queue
+
+`2026-12-26` · FACT (read in wip/b28 23aa88d78, two of three shown by a failing test) · `#devkit` `#voices` `#pages` · refs: O270, K953, K957; y1.32, y1.158; `test/samples-names`
+
+- **A queue that always begins at the first one still open stops for good when enough of them can never be closed.** The names of those EldenNet doesn't speak for were asked for sixteen at a time. The game has none for 119 of the 417 rows that can talk. "Not known yet" and "known to have none" need to be two answers.
+- **What was chosen and what is there are two facts.** The choice was kept at once and the sound came seconds later. A start in between took the old file for the new recording. The kept file now says which recording the file is of.
+- **A button that promises another try must reach the part that gave up.** "Look again" reset the page's list, and the reader's own "no more starts" stayed for the session.
+- **How it was found:** by holding each limit in the code (sixteen, four, three) against a number counted in the real game. The tests' invented game has five speakers, and only one of them needs a name.
