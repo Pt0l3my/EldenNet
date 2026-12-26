@@ -9,8 +9,11 @@ The last numbered ones are WHY 2047 to 2049 (2026-12-26). These wait:
 
 - **Later (2026-12-26, V83):** one sentence more on how the two meet anybody else changed nothing. The larger model
   still had it in 38 of 192 lines of the one and 22 of 96 of the other, the smaller in 22 and 13. The prompt says that
-  the speaker "is closing in to fight", as a hunter does, and not that the foe struck first. V84 tries that; the cards
-  stay as they are.
+  the speaker "is closing in to fight", as a hunter does, and not that the foe struck first. The cards stay as they
+  are.
+- **Later (2026-12-26, V84):** the moment says now that "the Tarnished, a living warrior, has just struck the speaker,
+  who had no quarrel with them". The larger model has the fault in 5 of 96 lines of the one and in none of the other,
+  the smaller in none. The first bar was 4 of 96, so it is missed by one line. All five are questions.
 
 ### A describing word set after its thing goes to whatever stands nearer
 
