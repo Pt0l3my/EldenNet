@@ -223,6 +223,39 @@ TEST_CASE("the new version takes the old one's place, and what isn't EldenNet's 
   CHECK(update::take_in(pc.file, pc.home, "0.4.0", said_version).verdict == Verdict::Older);
 }
 
+TEST_CASE("what is said after an update: never less than what stayed as it was") {
+  constexpr std::size_t kNoteRoom = 247;  // the two lines of the window's note, by test_home's measure of a letter
+  update::Done d;
+  d.eldennet.step = HomeStep::Updated;
+  d.eldennet.to = "0.3.0";
+  for (const GraceStep s : {GraceStep::NotCarried, GraceStep::Kept, GraceStep::Installed, GraceStep::Updated, GraceStep::Repaired}) {
+    d.graceui.step = s;
+    CHECK(d.whole());
+    CHECK(update::text(d) == "EldenNet is now 0.3.0.");
+  }
+  for (const GraceStep s : {GraceStep::CarriedBad, GraceStep::KeptLink, GraceStep::Failed}) {
+    d.graceui.step = s;
+    CHECK(d.ok());
+    CHECK_FALSE(d.whole());
+    CHECK(update::text(d).starts_with("EldenNet is now 0.3.0. Its GraceUI isn't in place ("));
+    update::Done longest = d;
+    longest.eldennet.to = "0.1.0-prealpha.14";
+    longest.eldennet.aside = kHomeAside;
+    CHECK(update::text(longest).size() <= kNoteRoom);
+  }
+  d.eldennet.step = HomeStep::Failed;
+  for (const char* const at : {"in_use", "program"}) {
+    d.eldennet.failed_at = at;
+    CHECK_FALSE(d.whole());
+    CHECK(update::text(d).find("still running") != std::string::npos);
+  }
+  // Closing the game mends none of these.
+  for (const HomeStep s : {HomeStep::CarriedBad, HomeStep::KeptNewer, HomeStep::KeptUnknown, HomeStep::KeptLink}) {
+    d.eldennet.step = s;
+    CHECK(update::text(d).find("Close") == std::string::npos);
+  }
+}
+
 TEST_CASE("what the page says of GitHub's list, for the version that runs") {
   const auto list = update::read_releases(R"([{"tag_name": "v0.3.0-beta.1", "published_at": "2026-12-06T10:00:00Z"}])");
   REQUIRE(list.has_value());
@@ -240,6 +273,10 @@ TEST_CASE("what the page says of GitHub's list, for the version that runs") {
   f = update::text(std::nullopt, "0.3.0");
   CHECK(f.title == "GitHub can't be reached");
   CHECK(f.page.empty());
+  for (const std::uint32_t wait : {403U, 429U}) {
+    CHECK(update::text(std::nullopt, "0.3.0", wait).title == "GitHub asks to wait a while");
+  }
+  CHECK(update::text(std::nullopt, "0.3.0", 500).title == "GitHub can't be reached");
   CHECK(update::text(std::vector<update::Release>{{.version = "9.0.0", .day = {}, .test = false, .sums = {}, .tag = "v9.0.0"}}, "0.3.0")
             .detail.empty());
 }

@@ -133,7 +133,10 @@ std::string long_day(const std::string& d) {
 
 }  // namespace
 
-Found text(const std::optional<std::vector<Release>>& list, std::string_view running) {
+Found text(const std::optional<std::vector<Release>>& list, std::string_view running, std::uint32_t status) {
+  if (!list && (status == 403 || status == 429)) {
+    return {"GitHub asks to wait a while", "It was asked too often. Look again in an hour.", {}};
+  }
   if (!list) return {"GitHub can't be reached", "Check the internet connection, then look again.", {}};
   const Release* const r = newest(*list);
   if (r == nullptr) return {"Nothing published yet", "EldenNet has no version on GitHub so far.", {}};
@@ -260,22 +263,44 @@ std::string text(const Given& g, std::string_view running, const std::vector<Rel
 Done put(const fs::path& top, const fs::path& home, const VersionOf& version_of) {
   Done d;
   d.eldennet = install_eldennet(top, home, version_of);
-  if (d.ok()) d.graceui = install_graceui(top / "GraceUI", home / "GraceUI");
+  if (d.ok()) d.graceui = install_graceui(top / "GraceUI", home / "GraceUI", GraceFor::Launcher);
   return d;
 }
+
+namespace {
+// Why the GraceUI that came with it isn't there; nothing where it is, or where none came.
+const char* grace_missing(GraceStep s) noexcept {
+  switch (s) {
+    case GraceStep::Failed:
+      return "Windows still uses the one there";
+    case GraceStep::CarriedBad:
+      return "it is damaged";
+    case GraceStep::KeptLink:
+      return "its folder is a link";
+    default:
+      return nullptr;
+  }
+}
+}  // namespace
+
+bool Done::whole() const noexcept { return ok() && grace_missing(graceui.step) == nullptr; }
 
 std::string text(const Done& d) {
   if (d.ok()) {
     std::string out = "EldenNet is now " + d.eldennet.to + ".";
-    if (d.graceui.step == GraceStep::Failed || d.graceui.step == GraceStep::CarriedBad) {
-      out += " Its GraceUI could not be put in place: unpack the download by hand into a new folder.";
+    if (const char* const why = grace_missing(d.graceui.step)) {
+      out += " Its GraceUI isn't in place (" + std::string(why) + "): unpack the download into a new folder.";
     }
     if (!d.eldennet.aside.empty()) {
       out += " The old folder held files that are not EldenNet's: they are in " + d.eldennet.aside + ", beside it.";
     }
     return out;
   }
-  if (d.eldennet.step == HomeStep::Failed && std::string_view(d.eldennet.failed_at) == "program") {
+  if (d.eldennet.step != HomeStep::Failed) {
+    return "The new version could not be put in place, and the one you had is unchanged. Unpack the download by hand into "
+           "a new folder.";
+  }
+  if (const std::string_view at = d.eldennet.failed_at; at == "program" || at == "in_use") {
     return "EldenNet.exe could not be replaced, because it is still running. Close the game and every EldenNet window, "
            "then try the update again.";
   }

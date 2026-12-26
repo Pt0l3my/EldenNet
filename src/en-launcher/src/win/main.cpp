@@ -65,6 +65,7 @@ struct Ctx {
   std::optional<fs::path> carried;  // the GraceUI of the download EldenNet was put there from
   HomeWindow* window = nullptr;
   bool crashed = false;  // the game broke off, and not as it was closing
+  bool put_right = false;  // an update stopped part way was finished or taken back by this start
 };
 
 // The line under the window's list while a start goes on, and whether the player wants it stopped.
@@ -1133,22 +1134,55 @@ int do_start(Ctx& c);
 
 // ---- The Updates page (O274; proposal 0021) ----
 
+// An update of this very EldenNet that was stopped part way, finished or taken back before anything is asked of its
+// folder. Not while the new version is at it: that one starts this program when it is through.
+void put_right(Ctx& c) {
+  const fs::path& top = c.p.exe_dir;
+  if (!left_part_way(top)) return;
+  std::error_code ec;
+  const fs::path updater = top / update::kUnpackFolder / kHomeName / kProgramFile;
+  const bool busy = std::ranges::any_of(list_processes(), [&](const ProcessEntry& p) {
+    if (p.pid == GetCurrentProcessId()) return false;
+    const auto file = file_of(p.pid);
+    return file && fs::equivalent(*file, updater, ec);
+  });
+  const bool ours = !busy && recover_eldennet(top);
+  const bool grace = !busy && recover_graceui(top / L"GraceUI");
+  say("recover eldennet=%d graceui=%d busy=%d", ours ? 1 : 0, grace ? 1 : 0, busy ? 1 : 0);
+  if (!ours && !grace) return;
+  c.put_right = true;
+  c.p.home = home_of(top);
+  if (!c.o.gal) c.p.gal = c.p.home / L"gal";
+}
+
 class Updating {
  public:
-  Updating(const Ctx& c, HomeWindow& w, fs::path home) : c_(c), w_(w), home_(std::move(home)) {}
+  Updating(const Ctx& c, HomeWindow& w, fs::path home)
+      : c_(c), w_(w), home_(std::move(home)), put_right_(c.put_right) {}
 
   // What the last update came to, told once, and what it left cleared away: its program may still be on its way out.
   void after_one(Copies& copies) {
+    const bool put_right = std::exchange(put_right_, false);
     std::error_code ec;
-    if (!fs::exists(home_ / update::kUnpackFolder, ec)) return;
-    const auto told = update::told(home_);
-    bool gone = false;
-    for (int i = 0; i < 40 && !gone; ++i) {
-      gone = update::clear(home_);
-      if (!gone) Sleep(100);
+    if (fs::exists(home_ / update::kUnpackFolder, ec)) {
+      const auto told = update::told(home_);
+      bool gone = false;
+      for (int i = 0; i < 40 && !gone; ++i) {
+        gone = update::clear(home_);
+        if (!gone) Sleep(100);
+      }
+      say("update told=%s cleared=%d", !told ? "none" : told->good ? "good" : "bad", gone ? 1 : 0);
+      if (told) return say_note(copies, told->text, told->good ? home::Tone::Good : home::Tone::Attention);
     }
-    say("update told=%s cleared=%d", !told ? "none" : told->good ? "good" : "bad", gone ? 1 : 0);
-    if (told) say_note(copies, told->text, told->good ? home::Tone::Good : home::Tone::Attention);
+    if (of_two_versions(home_)) {
+      say("update left=two_versions");
+      return say_note(copies, "EldenNet.exe and the folder EldenNet beside it are of two versions. Put the zip file of the "
+                              "newer one in place on the Updates page, or unpack it into a new folder.",
+                      home::Tone::Attention);
+    }
+    if (!put_right) return;
+    say_note(copies, "An update was cut short, and this start put that right. You have EldenNet " EN_LAUNCHER_VERSION ".",
+             home::Tone::Good);
   }
 
   void look_now() {
@@ -1156,7 +1190,7 @@ class Updating {
     const std::uint64_t t0 = mono_ms();
     const Answer a = ask_releases(c_.o.releases_port);
     list_ = a.status == 200 ? update::read_releases(a.body) : std::nullopt;
-    const update::Found f = update::text(list_, EN_LAUNCHER_VERSION);
+    const update::Found f = update::text(list_, EN_LAUNCHER_VERSION, a.status);
     const update::Release* const r = list_ ? update::newest(*list_) : nullptr;
     say("releases status=%lu listed=%d newest=%s ms=%llu", a.status, list_ ? static_cast<int>(list_->size()) : -1,
         r != nullptr ? r->version.c_str() : "none", static_cast<unsigned long long>(mono_ms() - t0));
@@ -1268,6 +1302,7 @@ class Updating {
   std::optional<std::vector<update::Release>> list_;
   std::string page_;
   std::optional<update::Given> given_;
+  bool put_right_;  // still to be said
 };
 
 // The new version, in the folder it was unpacked into: it waits for the old program to end, puts itself in its place, and
@@ -1289,13 +1324,20 @@ int do_update(const Ctx& c) {
       if (h != nullptr) CloseHandle(h);
     }
   }
-  const update::Done d = update::put(c.p.exe_dir, home);
+  // Over an old program that still runs nothing is put: its folder would be of another version than it is.
+  update::Done d;
+  if (ended) {
+    d = update::put(c.p.exe_dir, home);
+  } else {
+    d.eldennet.step = HomeStep::Failed;
+    d.eldennet.failed_at = "in_use";
+  }
   const std::string text = update::text(d);
   say("update ok=%d ended=%d step=%s from=%s to=%s aside=%d at=%s graceui=%s", d.ok() ? 1 : 0, ended ? 1 : 0,
       to_string(d.eldennet.step), d.eldennet.from.empty() ? "none" : d.eldennet.from.c_str(),
       d.eldennet.to.empty() ? "none" : d.eldennet.to.c_str(), d.eldennet.aside.empty() ? 0 : 1,
       *d.eldennet.failed_at ? d.eldennet.failed_at : "none", to_string(d.graceui.step));
-  const bool told = update::tell(home, {d.ok(), text});
+  const bool told = update::tell(home, {d.whole(), text});
   const DWORD error = start_program(home / kProgramFile, {"--window"}, c.o);
   say("update started=%d error=%lu", error == 0 ? 1 : 0, error);
   if (error != 0 || !told) tell("EldenNet", text);
@@ -1651,6 +1693,7 @@ int run_launcher() {
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
+  if (c.o.action == Action::Start && !research) put_right(c);
   int code = kExitDone;
   switch (c.o.action) {
     case Action::Start:

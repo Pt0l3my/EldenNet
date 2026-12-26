@@ -1894,6 +1894,50 @@ case("launcher-window-update-older", PRESSER + [CHECKED + ",escape,500,escape"] 
      what="an older download's zip: the page says so, and nothing of it stays", **updating())
 
 
+def stopped_part_way(paths):
+    """The download's own folder as an update leaves it that is stopped between its two renames: the old folder EldenNet
+    aside, the player's plugins in it, and the new one beside, half copied."""
+    as_downloaded()(paths)
+    ours = os.path.join(paths["top"], "EldenNet")
+    os.makedirs(os.path.join(ours, "plugins"))
+    with open(os.path.join(ours, "plugins", "mine.toml"), "w") as f:
+        f.write("mine")
+    paths["before"] = files_under(paths["case"])
+    os.rename(ours, ours + ".eldennet-old")
+    os.makedirs(ours + ".eldennet-new")
+    with open(os.path.join(ours + ".eldennet-new", "eldennet.dll"), "wb") as f:
+        f.write(b"half of it")
+
+
+def of_two_versions(paths):
+    """The folder EldenNet of a newer version with the EldenNet.exe of this one: a zip unpacked over the old folder while
+    its program ran, and that one file skipped."""
+    as_downloaded_with(newer_version)(paths)
+    with zipfile.ZipFile(paths["zip"]) as z:
+        for name in z.namelist():
+            if name == "EldenNet/EldenNet.exe":
+                continue
+            with open(os.path.join(paths["top"], *name.split("/")[1:]), "wb") as f:
+                f.write(z.read(name))
+    paths["before"] = files_under(paths["case"])
+
+
+case("launcher-window-update-cut-short", PRESSER + ["3000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     prepare=stopped_part_way,
+     check=all_of(window_case(lines=(("LAUNCHER", "recover", {"eldennet": 1, "graceui": 0, "busy": 0}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))), check_download_is("own")),
+     what="the first start after an update that was stopped between its two renames: the folder EldenNet is back beside "
+          "EldenNet.exe, whole, with the player's plugins, and nothing lies beside it", **updating())
+case("launcher-window-two-versions", PRESSER + ["500,tab,tab,enter,3000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     prepare=of_two_versions,
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"left": "two_versions"}),
+                                     ("LAUNCHER", "eldennet", {"step": "carried_bad"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(0), check_download_is("own")),
+     what="a folder EldenNet of another version than the EldenNet.exe beside it: the window says so, and the button on a "
+          "copy's card puts nothing there", **updating())
+
+
 def menu_ended_first(r):
     """The menu in the browser runs from the copy's own folder: it was told to end, and had ended, before EldenNet was
     taken out. (Windows moves no folder that a program runs in. Wine does, so the order is what there is to see.)"""
@@ -9035,11 +9079,11 @@ case("launcher-eldennet-graceui-chatbox-link", LGAME + ["--dll", "{eldennetdll}"
           "the box closed by it with its draft kept, and the draft back in the box when it opens again")
 # The chat box among several characters (proposal 0012 §3.3 to §3.5), through GraceUI's test build: the crowd's overrides
 # (tests/scenarios/crowd: the test persona and three more of the tests' own, invented, bound to the fake game's rows at
-# 4, 7 and 10 m, in hearing with --one-block, and 19 m, beyond it) and three scripted replies. B opens the box on the
-# nearest, the Lantern-Keeper; a line and its
-# reply; `@` shows the names in hearing, one clicked and a line sent to it: that character answers, and the box moves to
-# it (the foot's first name another); a third line to the new partner; the wheel over the history scrolls back, and the
-# jump to the latest shows; Esc. Invented words throughout, none of them in the log.
+# 4, 7, 10 and 19 m, all in hearing with --one-block, the last because it is in view and range.talk_m is 25) and three
+# scripted replies. B opens the box on the nearest, the Lantern-Keeper; a line and its reply; `@` shows the names in
+# hearing, one clicked and a line sent to it: that character answers, and the box moves to it (the foot's first name
+# another); a third line to the new partner; the wheel over the history scrolls back, and the jump to the latest shows;
+# Esc. Invented words throughout, none of them in the log.
 # Long enough that the history holds more rows than the box shows, so that the wheel has somewhere to go.
 CROWD_REPLIES = [["Evening. ", "The lamp is lit, and the road beyond it is quiet tonight. ",
                   "Sit if you like; the bench by the wall is dry, and the kettle will be warm before long."],
@@ -9101,14 +9145,12 @@ def check_chatbox_crowd(r):
     said = said[:3]
     need(len(said) == 3 and said[0] == [TALK_PROMPT_BIT] and len(said[1]) == 1 and said[1][0] in CROWD_BITS and
          said[2] == said[1], "who was asked: %s" % said, failures)
-    for frame in ("1540", "1580", "1960", "2400", "2800", "2880"):
+    # Four in hearing, at the foot and in `@`'s list: the fourth, 19 m off, is in view and within range.talk_m.
+    for frame in ("1540", "1580", "1600", "1940", "1960", "2400", "2800", "2880"):
         e = steps.get(frame, {})
         need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
-    # Three in hearing, at the foot and in `@`'s list: not the fourth bound (19 m, beyond the speech's 16); and the
-    # jump to the latest clicked puts the view at the latest, its mark gone.
-    for frame in ("1600", "1940", "2930"):
-        e = steps.get(frame, {})
-        need(e.get("found") == "0", "the pointer's step at %s found its target: %s" % (frame, e), failures)
+    # The jump to the latest clicked puts the view at the latest, its mark gone.
+    need(steps.get("2930", {}).get("found") == "0", "the jump's mark after the click: %s" % steps.get("2930"), failures)
     rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
     before, after = rect("1540"), rect("2400")
     need(before[2] - before[0] != after[2] - after[0], "the foot's first name as wide before (%s) as after (%s) the "
@@ -9131,7 +9173,7 @@ case("launcher-eldennet-graceui-chatbox-crowd", LGAME + ["--dll", "{eldennetdll}
           "the wheel scrolling the history back; no chat text in the log")
 # The player's addressee (S13.2.h; NPC §9.2, O97) among the crowd, through GraceUI's test build, with the `decisions`
 # slot on the fake server: B opens the box on the nearest (4 m); a line with no `@` name, which the one at 7 m may also
-# answer (the 10 m one is past the talk key's 8 m, the fourth out of hearing), waits for the decision, which the server
+# answer (the 10 m one and the fourth are past the talk key's 8 m), waits for the decision, which the server
 # answers after 2 s with the 7 m one's label: the box shows the line as its picking row with the listener's dots
 # meanwhile, then retargets with the line to the pick, who answers it; Esc. The call offers two labels, A for the
 # partner, and never a name; nothing of either line in the log.
@@ -9202,10 +9244,10 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
           "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
           "text in the log")
 # The chat box with nobody in it (O255, the owner: "allow text entry without a target"), through GraceUI's test build.
-# The crowd stands from 9 m on (--ring-from 9), past the talk key's 8 m and three of them within the speech's 16 m, with
-# the `decisions` slot on the fake server: B opens the box all the same (`key what=free`), a line sent goes to the one
-# whom the decision picks among the three, and that one answers. The call offers three labels and says how far each
-# stands. The box goes with Enter here, as shipped.
+# The crowd stands from 18 m on (--ring-from 18), past the talk key's 8 m: three of them hear, for they are in view and
+# within range.talk_m's 25 m, and the fourth, at 27, does not. With the `decisions` slot on the fake server: B opens the
+# box all the same (`key what=free`), a line sent goes to the one whom the decision picks among the three, and that one
+# answers. The call offers three labels and says how far each stands. The box goes with Enter here, as shipped.
 FREE_KEYS = "1500:b,1620:return,2300:b,2400:escape"
 FREE_TYPED = "1560:Good evening"
 FREE_DECIDED = [(0.5, "C")]
@@ -9243,7 +9285,7 @@ def check_chatbox_nobody(r):
 
 
 case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--ring-from", "9", "--press-keys", FREE_KEYS, "--type-at", FREE_TYPED,
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "18", "--press-keys", FREE_KEYS, "--type-at", FREE_TYPED,
           "--grace-report", FREE_REPORTS, frames=2520),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -9251,7 +9293,7 @@ case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll
      what="The chat box with nobody in it through GraceUI's test build: B opens it with everyone past the talk key's "
           "reach, a line sent goes to the one the decision picks among the three who hear, and that one answers; no "
           "chat text in the log")
-# And with nobody in hearing (--ring-from 25): the box opens, and the line sent comes back to it, which stays open with
+# And with nobody in hearing (--ring-from 30): the box opens, and the line sent comes back to it, which stays open with
 # Enter though the shipped box goes then. No model is asked, and nothing is kept.
 ALONE_KEYS = "1500:b,1620:return,1900:escape"
 ALONE_REPORTS = "1440,1530,1760,1960"
@@ -9275,7 +9317,7 @@ def check_chatbox_alone(r):
 
 
 case("launcher-eldennet-graceui-chatbox-alone", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--ring-from", "25", "--press-keys", ALONE_KEYS, "--type-at", FREE_TYPED,
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "30", "--press-keys", ALONE_KEYS, "--type-at", FREE_TYPED,
           "--grace-report", ALONE_REPORTS, frames=2100),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,

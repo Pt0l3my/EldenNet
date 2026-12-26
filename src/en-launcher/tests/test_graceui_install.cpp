@@ -115,6 +115,45 @@ TEST_CASE("carried GraceUI: a damaged one of the same version is put back, one o
   pc.whole();
 }
 
+TEST_CASE("carried GraceUI: in the launcher's own folder it goes in whatever lies there") {
+  Pc pc;
+  const auto run = [&] { return install_graceui(pc.carried, pc.grace, GraceFor::Launcher); };
+  SUBCASE("one of another ABI major, or a newer one: their settings stay") {
+    for (const auto& [version, abi] : {std::pair{"0.2.171", "[0, 9]"}, {"0.2.171", "[2, 0]"}, {"0.2.173", "[1, 0]"}}) {
+      fs::remove_all(pc.grace);
+      release(pc.grace, version, kOld, abi);
+      write_file(pc.grace / "user" / "settings.toml", "theirs");
+      CHECK(run().step == GraceStep::Updated);
+      pc.whole();
+      CHECK(read_file(pc.grace / "user" / "settings.toml") == "theirs");
+    }
+  }
+  SUBCASE("one whose version cannot be told: what isn't GraceUI's is kept beside it") {
+    write_file(pc.grace / "graceui.dll", "whose is it?");
+    const GraceInstall r = run();
+    CHECK(r.step == GraceStep::Installed);
+    pc.whole();
+    REQUIRE_FALSE(r.aside.empty());
+    CHECK(read_file(pc.grace.parent_path() / r.aside / "graceui.dll") == "whose is it?");
+  }
+  SUBCASE("the same one with a file of somebody's in it") {
+    release(pc.grace, "0.2.172", kNew);
+    CHECK(run().step == GraceStep::Kept);
+    write_file(pc.grace / "fonts" / "mine.ttf", "theirs");
+    const GraceInstall r = run();
+    CHECK(r.step == GraceStep::Repaired);
+    pc.whole();
+    REQUIRE_FALSE(r.aside.empty());
+    CHECK(read_file(pc.grace.parent_path() / r.aside / "fonts" / "mine.ttf") == "theirs");
+  }
+  SUBCASE("a damaged one that came with EldenNet replaces nothing") {
+    release(pc.grace, "0.2.171", kOld);
+    write_file(pc.carried / "graceui.dll", "cut");
+    CHECK(run().step == GraceStep::CarriedBad);
+    CHECK(read_file(pc.grace / "graceui.dll") == "old dll");
+  }
+}
+
 TEST_CASE("carried GraceUI: what is never replaced") {
   Pc pc;
   SUBCASE("a newer one, sound or damaged") {
