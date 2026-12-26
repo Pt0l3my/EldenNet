@@ -1981,6 +1981,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1973 | 2026-12-26 | Phrases fitted to known questions do nothing for the ones held back | METHOD | `#library` |
 | 1974 | 2026-12-26 | A slow recording may be cut off by a speech server that has only heard fast speech | SPECULATION | `#voices` |
 | 1975 | 2026-12-26 | What a busy machine turned red in the long check | FACT | `#tests` |
+| 1976 | 2026-12-26 | A fighter who says his author's lines alone | DECIDED | `#fightlines` `#content` |
+| 1977 | 2026-12-26 | A kinship that the prompt doesn't state is a matter of luck on both models | FACT | `#library` `#models` |
+| 1978 | 2026-12-26 | "Who is his mother?" found no line, for the talk said "he" where the library has the name | FACT | `#library` `#talk` |
+| 1979 | 2026-12-26 | A check for harm that finds no change at all has to be doubted first | METHOD | `#tests` |
+| 1980 | 2026-12-26 | 0.1.0-prealpha.13: what it is made of, and what was run on its own files | FACT | `#packages` |
+| 1981 | 2026-12-26 | The messages told players to do by hand what the launcher now does | FACT | `#launcher` `#docs` |
 
 ## Entries
 
@@ -27531,8 +27537,8 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 `2026-12-26` · FACT, METHOD · `#tests` `#launcher` · refs: O271, WHY§1926
 
 - (FACT) prealpha.13's head passed every test on Linux. Built with clang-cl, two of its test files were refused: one
-  read the environment as MSVC's library forbids, one left a new field without a value. Under Wine two more checks failed: a
-  test had written Steam's own file with single backslashes, which Steam doubles, so that only the first of three
+  read the environment as MSVC's library forbids, one left a new field without a value. Under Wine two more checks failed:
+  a test had written Steam's own file with single backslashes, which Steam doubles, so that only the first of three
   folders was found; and Wine answers that it made a link to a folder, and makes none. No fault was in the program.
 - (METHOD) The package itself holds no test, so its build says nothing of this. Whoever lands a batch builds the tests
   with clang-cl as well and runs the suites under Wine before "landed". A path in an invented file of another program
@@ -27974,3 +27980,62 @@ WHY§1491
   builds ran beside it. In the other one look of 182 found the speaker's partner not yet written.
 - So nothing is built at full strength beside the long check. The rounds beside it get the lowest priority and two
   compilers at the most.
+
+### 1976. A fighter who says his author's lines alone
+
+`2026-12-26` · DECIDED · `#fightlines` `#content` · refs: V59, O208, O262, WHY§1966
+
+- Where a word must not be said wrong in a fight, both ways of asking a model failed their bar: a voice field made the
+  word a habit, and a prompt without the matter brought it back through the speaker's name (V59, V60).
+- So a stage, or a whole persona, may say `fights = "written"`. The key `fights` keeps its one place and its `false`;
+  the new word is refused where the persona has no combat lines at all.
+- It is held at two places, since a line has two ways in: a pool isn't filled for such a stage, and a live line isn't
+  asked for. The written lines then come by the way that serves whoever has no model.
+
+### 1977. A kinship that the prompt doesn't state is a matter of luck on both models
+
+`2026-12-26` · FACT · `#library` `#models` · refs: V67, B136, WHY§1970
+
+- With the pair's own line behind a door of its own, the smaller model had 77 right of 80 and the larger 80. Without it
+  they had 3 and 8, and 60 and 61 were wrong or doubtful. Neither can be relied on for a kinship that the prompt doesn't
+  state.
+- Asked about the kinship, the smaller one gave it as the cause of the fight in 5 replies of 40, though nothing says so.
+
+### 1978. "Who is his mother?" found no line, for the talk said "he" where the library has the name
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B138, B79, unit_select.cpp
+
+- A search word that pairs a name with a matter was lost as soon as the player said "he" for the name: of 89 such
+  questions 47 still found their line.
+- Reading the newest line once more with the name in the place of the pointing word finds all 89, and 101 of 110 on
+  fresh subjects, against 84. Where two could be meant, it guesses nothing.
+
+### 1979. A check for harm that finds no change at all has to be doubted first
+
+`2026-12-26` · METHOD · `#tests` · refs: B138
+
+- Test questions set after random first lines gave 0 changes of 4,419, because those lines seldom name anybody. Set
+  after ten named subjects they gave 7 of 4,400, one of them a fault that was then mended.
+
+### 1980. 0.1.0-prealpha.13: what it is made of, and what was run on its own files
+
+`2026-12-26` · FACT · `#packages` · refs: O271, O272, WHY§1949, WHY§1916
+
+- Engine 1d852987, GraceUI 0.2.179 (its main c51ac52). The GraceUI folder is the one that GraceUI's `reproduce.py`
+  builds, and its DLL and list have the same SHA-256 on Grace's machine and on this one. Each package's GraceUI is made
+  that way from here on.
+- On the package's own programs: 21 cases of the stand-in game, the launcher's window among them, and the form, the
+  DLL's and the steps' checks. On the package from 31e6c15c, three steps earlier: 90 cases. What lies between them is
+  content, two mends for a compiler and GraceUI's pin.
+- Not shown before the owner's PC: the start with ordinary rights where Windows asks for an administrator's, the window
+  on Windows itself, and the mods found in a real copy.
+
+### 1981. The messages told players to do by hand what the launcher now does
+
+`2026-12-26` · FACT · `#launcher` `#docs` · refs: O271, O269
+
+- Eight messages and four places of the guide still said "Unpack EldenNet's download into the game's folder again",
+  the way of the package before. It still works, but it is the harder one, and a player with two copies may take the
+  wrong folder.
+- They now say one sentence, kept at one place in the launcher (`kPutBack`): start `EldenNet.exe` in the folder you
+  unpacked and press Launch. After a change of how something is installed, the texts of its errors are searched too.

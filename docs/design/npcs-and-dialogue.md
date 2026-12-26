@@ -3363,6 +3363,10 @@ Combat dialogue is on by default for every type, for any NPC engaged in combat w
   the half-wolf's maddened stage). A stage's `[stages.seed]` may carry the eight combat keys, all or none, where the
   persona's own `[seed]` holds them, kept by the later stages as greet and beckon are; `fights = false` bars the keys
   at a stage where the character cannot fight, which then has no combat line and no pool line prepared.
+- *Later (2026-12-26, WHY§1976):* a third value, `fights = "written"`, for a fighter whose lines are his author's alone:
+  at a stage, or at the top of a persona's file for all of them. He says the lines of his own seed or of that stage's,
+  each pause and claim as before; no line is prepared for a pool and no model is asked in the fight. It is an error at
+  a stage of a persona who has no combat lines.
 - **Audience:** combat lines are `NpcSaid` events heard within 16 m, so the other side may answer (§9.8).
 - **Boss fights.**
   - The `boss_fight` allowance exists for every type and slot and is **on by default** (O42); the player can turn it off per type. During `boss.active` only combat lines play; calm motives wait, because the Tarnished is in combat.

@@ -3747,6 +3747,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     sheet S1, 120 lines): a stage may carry its own set, all eight keys or none, kept by the later stages as greet
     and beckon are, and `fights = false` bars the keys at a stage where the persona cannot fight, with no line there
     and no pool variant.
+    Later (2026-12-26, WHY§1976): `fights = "written"`, at a stage or for the whole persona: the author's own lines
+    alone, none prepared and no model asked. Built, for the package after prealpha.13.
     Later (audit of 2026-12-24): the characters' keys are built too, a bio being the same kind of file (WHY§1620).
     Left: persona rows on the Prepared lines card, and every card line's checks in game (S7, S3).
     Later (2026-12-24, engine 2d7b0afb): the rows are in, each only once its character was met. Left: the checks in game.
@@ -5472,6 +5474,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, O271's later note, proposal 0020 §8): EldenNet is a program of its own outside the game; each
     copy's card gets Install, Update, Repair or Remove and names the mods found there. For prealpha.13. Starting through
     ModEngine3 is open (O273).
+    Later the same day (engine 1d852987, WHY§1980): 0.1.0-prealpha.13, with GraceUI 0.2.179, is with the owner, for the
+    clean copy: the window's first time on Windows itself.
 
 ## S16 v1.0 [planned]
 
@@ -5620,6 +5624,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     After it (WHY§1954): V6 is begun: Lore read all stored replies for what sounds badly, and the rules are built. A
     word or two are said with the next sentence, dots stand only where they pause, and no growl is spelled. "Try it"
     speaks in a character's own voice. Left of V6: the names an ear finds wrong.
+    Later the same day (WHY§1980): 0.1.0-prealpha.13 has four steps for the ear, each a question whose answer holds hard
+    names, put to four people of the game.
 
 ### S17.3 Later [idea]
 

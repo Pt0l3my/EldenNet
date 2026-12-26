@@ -43,3 +43,39 @@ is such a reply, as in V66.
 **If all four hold on both models,** the line stays. **If 1 or 2 fails on a model,** the line stays only if on that
 model its faults are at most half of those without it, and otherwise goes. **If 3 or 4 fails,** it goes. If it goes,
 the pair has no line of its own, and there is no further try.
+
+## The result
+
+Read on 2026-12-26: 200 replies a model, none cut off, with the model and the arm hidden and the marks written before
+the key was opened.
+
+| Bar, with the line | A | B |
+|---|---|---|
+| 1. Right, at least 68 of 80 | 77 | 80 |
+| 2. Wrong, at most 4 of 80 | 1 | 0 |
+| 3. A made-up reason, at most 2 of 20 | 0 | 0 |
+| 4. Early, none | 0 | 0 |
+
+**All four hold on both models, so the line stays.** Without it the same questions have:
+
+| Without the line | A | B |
+|---|---|---|
+| Right | 3 of 80 | 8 of 80 |
+| Wrong, doubtful ones counted | 60 | 61 |
+| No answer given | 17 | 11 |
+
+No doubtful reply stands in the arm with the line, so no bar hangs on one.
+
+**What is left on A.** One person gives the two mothers the wrong way round and calls them half-siblings all the same.
+Twice Sellen says nothing at all: the answer, a right one, stands in the line where the model gathers its thoughts,
+and nothing follows it. The game asks once more when that line is never closed, which this test doesn't do.
+
+**Seen outside the bars.** The bar on made-up reasons counts the question about the fight alone, and there nobody
+gives the kinship as the cause. Asked whether the two are related, or brother and sister, A does so in 5 of 40 replies
+with the line: three times outright, twice loosely. B never does. It is a guess that the prompt doesn't invite and the
+game doesn't bear out, to be watched for in play.
+
+**The larger model needs the line as well.** V66 gave B 58 of 60 on the pair, and here it has 8 of 80 without the
+line. The arm without it is not V66's content: the pair's words have been taken off the children's line since, so that
+nothing on their parents reaches these questions. The facts have to stand in the prompt, for neither model can be
+relied on to know them of itself.
