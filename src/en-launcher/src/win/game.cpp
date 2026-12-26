@@ -27,6 +27,17 @@ std::optional<fs::path> game_beside(const Paths& p, const GameSpec& game) {
   return p.home == p.exe_dir ? game_in(p.exe_dir.parent_path(), game) : std::nullopt;
 }
 
+// What the file holds is asked to be on the disk: Windows holds it back for some seconds, so a PC that loses its power
+// just after a rename may have the new file with nothing in it, and the one before it is gone. A disk that can't be
+// asked keeps the file as it always did.
+void put_on_disk(const fs::path& file) {
+  const HANDLE f = CreateFileW(file.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
+                               FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE) return;
+  (void)FlushFileBuffers(f);
+  CloseHandle(f);
+}
+
 }  // namespace
 
 std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option) {
@@ -74,6 +85,7 @@ bool write_text(const fs::path& file, const std::string& text) {
     out.close();
     if (!out) return false;
   }
+  put_on_disk(tmp);
   fs::rename(tmp, file, ec);
   return !ec;
 }
