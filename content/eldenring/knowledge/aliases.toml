@@ -64,6 +64,11 @@ back = [
   "what else", "tell me more", "say more", "go on", "and then", "what then", "how so",
 ]
 
+# Kinds of place whose names are read whole (Lore's sheet B155): "the Old Altus Tunnel" doesn't name the Altus Tunnel,
+# and "the Unsightly Catacombs" doesn't ask what catacombs are. Only where the speaker can tell of the place itself, and
+# the line doesn't speak of such places at large as well ("many tombs like the Unsightly Catacombs").
+whole = ["cave", "tunnel", "mine", "catacombs", "grave", "tomb", "evergaol", "gaol", "grotto", "ruins"]
+
 # A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
 # by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
 described = 3

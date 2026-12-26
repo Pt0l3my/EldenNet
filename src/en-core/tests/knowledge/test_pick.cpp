@@ -1083,3 +1083,68 @@ TEST_CASE("B142: `looks` are single words, and go with a text") {
   CHECK(wrong.find("looks[4]: stands there twice") != std::string::npos);
   CHECK(wrong.find("Arched") == std::string::npos);  // no value of the file
 }
+
+TEST_CASE("B155: the name of a cave, a tomb or a ruin is read whole") {
+  const auto asked_of = [](const UnitsWorld& w, const char* who, const std::string& question) {
+    Moment m;
+    m.player = {question};
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, who), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const auto has = [](const std::string& lines, const char* id) {
+    return lines.find(" " + std::string(id) + "=") != std::string::npos;
+  };
+  const char* const stormfoot = "lore.places.limgrave.tombs#stormfoot";
+  const char* const murkwater = "lore.places.limgrave.tombs#murkwater";
+  const char* const at_large = "lore.customs.burial.rites#catacombs";
+  const char* const old_tunnel = "lore.places.altus.caves#old_tunnel";
+  const char* const tunnel = "lore.places.altus.caves#altus_tunnel";
+  const UnitsWorld w = units_world();
+  // Neither what is told of catacombs at large, nor the other tombs of the land.
+  const std::string named = asked_of(w, "kale", "I mean to go into the Stormfoot Catacombs. What should I watch for?");
+  CHECK(has(named, stormfoot));
+  CHECK_FALSE(has(named, at_large));
+  CHECK_FALSE(has(named, murkwater));
+  // A name within a longer one isn't said; said by itself, it is.
+  const std::string older = asked_of(w, "kale", "Where is the Old Altus Tunnel?");
+  CHECK(has(older, old_tunnel));
+  CHECK_FALSE(has(older, tunnel));
+  CHECK(has(asked_of(w, "kale", "Where is the Altus Tunnel?"), tunnel));
+  const std::string both = asked_of(w, "kale", "Is the Old Altus Tunnel near the Altus Tunnel?");
+  CHECK(has(both, old_tunnel));
+  CHECK(has(both, tunnel));
+  // What the line says beside the name counts as ever, the same word too.
+  CHECK(has(asked_of(w, "kale", "What are catacombs?"), at_large));
+  const std::string kind_too = asked_of(w, "kale", "Is the Stormfoot Catacombs like all catacombs?");
+  CHECK(has(kind_too, stormfoot));
+  CHECK(has(kind_too, at_large));
+  const std::string like_it = asked_of(w, "kale", "Are there many tombs like the Stormfoot Catacombs?");
+  CHECK(has(like_it, stormfoot));
+  CHECK(has(like_it, at_large));
+  // Words that run into the name go with it, and so do those that would describe another place of the land.
+  CHECK_FALSE(has(asked_of(w, "kale", "I mean to go into the Road's End Catacombs."), "lore.places.limgrave.roads"));
+  CHECK_FALSE(has(asked_of(w, "kale", "What do miners dig for in the Old Altus Tunnel?"), tunnel));
+  // What several lines answer to is no name: these are all the ruins of the lake.
+  const std::string old_ruins = asked_of(w, "kale", "What are those old ruins?");
+  CHECK(has(old_ruins, "lore.places.liurnia.ruins"));
+  CHECK(has(old_ruins, "lore.places.liurnia.ruins#converted"));
+  // One who can't tell of the place still has what is told of its kind.
+  const std::string unknown = asked_of(w, "thops", "What is in the War-Dead Catacombs?");
+  CHECK_FALSE(has(unknown, "lore.places.caelid.tombs#war_dead"));
+  CHECK(has(unknown, at_large));
+  // Without the list the words count one by one.
+  const UnitsWorld loose = units_world_with([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path != kAliasesPath) continue;
+      const std::size_t from = f.text.find("\nwhole = [");
+      REQUIRE(from != std::string::npos);
+      f.text.erase(from + 1, f.text.find('\n', from + 1) - from - 1);
+    }
+  });
+  const std::string before =
+      asked_of(loose, "kale", "I mean to go into the Stormfoot Catacombs. What should I watch for?");
+  CHECK(has(before, stormfoot));
+  CHECK(has(before, at_large));
+  CHECK(has(asked_of(loose, "kale", "Where is the Old Altus Tunnel?"), tunnel));
+}

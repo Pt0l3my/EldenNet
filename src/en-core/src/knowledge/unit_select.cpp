@@ -146,6 +146,60 @@ struct Spoken {
   }
 };
 
+// The names of places a line says whole (Lore's B155), and what it says besides them. "The Old Altus Tunnel" is not the
+// Altus Tunnel, and what is told of catacombs at large says nothing of the one that was named. A line that speaks of
+// such places at large as well ("Are there many tombs like the Unsightly Catacombs?") has none.
+struct WholeNames {
+  std::vector<std::vector<std::string>> names;  // the longest where one stands within another
+  std::vector<Spoken> rest;                     // the line's pieces between them
+
+  WholeNames(std::vector<std::vector<std::string>> said, std::span<const std::string> words,
+             std::span<const std::vector<std::string>> kinds, std::span<const TopicAlias> aliases) {
+    for (const std::vector<std::string>& n : said) {
+      const bool within = std::any_of(said.begin(), said.end(), [&](const std::vector<std::string>& o) {
+        return o.size() > n.size() && phrase_in(n, o);
+      });
+      if (!within) names.push_back(n);
+    }
+    if (names.empty()) return;
+    std::string piece;
+    const auto cut = [&] {
+      if (!piece.empty()) rest.emplace_back(piece, aliases);
+      piece.clear();
+    };
+    for (std::size_t at = 0; at < words.size();) {
+      const auto here = std::find_if(names.begin(), names.end(), [&](const std::vector<std::string>& n) {
+        return at + n.size() <= words.size() && same_phrase(n, words.subspan(at, n.size()));
+      });
+      if (here == names.end()) {
+        if (words[at].ends_with('s') && std::any_of(kinds.begin(), kinds.end(), [&](const std::vector<std::string>& k) {
+              return k.size() == 1 && same_word(k.front(), words[at]);
+            })) {
+          names.clear();
+          rest.clear();
+          return;
+        }
+        piece += words[at++] + " ";
+      } else {
+        cut();
+        at += here->size();
+      }
+    }
+    cut();
+  }
+  // Whether the line says `term` only by such a name: as a part of it, by a word that stands for it, or running into it
+  // ("the road" in "the Road's End Catacombs"). What it says as it was typed, before a name was read in it, counts.
+  [[nodiscard]] bool only_within(std::span<const std::string> term, const Spoken& line) const {
+    if (names.empty() || is_one(term)) return false;
+    if (std::any_of(rest.begin(), rest.end(), [&](const Spoken& s) { return s.holds(term); })) return false;
+    return phrase_in(term, line.words) || !phrase_in(term, line.typed);
+  }
+  [[nodiscard]] bool is_one(std::span<const std::string> term) const {
+    return std::any_of(names.begin(), names.end(),
+                       [&](const std::vector<std::string>& n) { return same_phrase(n, term); });
+  }
+};
+
 // Whom a word that points may mean (Lore's B138): "he" and "she" a person, "it" none, "they" a person or what is many.
 enum class Points { Nobody, He, She, It, They };
 
@@ -743,6 +797,35 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<Spoken> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.emplace_back(talk.player[i], aliases_, &spelling_, leave);
   older.emplace_back(talk.npc_last, aliases_);
+  // The places of the kinds `whole` that the newest line names, of those the speaker can tell of: the words within such
+  // a name count for nothing else. Of a place the speaker can't tell of, what is told of its kind is still the answer.
+  const auto a_place = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.places."); };
+  // What several lines answer to ("the old ruins") is the name of none.
+  std::vector<std::vector<std::string>> places;
+  std::vector<std::vector<std::string>> shared;
+  const bool of_places = std::any_of(whole_.begin(), whole_.end(), [&](const std::vector<std::string>& kind) {
+    return phrase_in(kind, newest.words);
+  });
+  for (const OpenUnit& u : open) {
+    if (!of_places) break;
+    if (!a_place(u) || u.mode != UnitMode::Topic || !u.certainty) continue;
+    const std::size_t others = places.size();
+    for (const std::string& t : u.topics) {
+      std::vector<std::string> name = topic_words(t);
+      const bool kind = std::any_of(whole_.begin(), whole_.end(), [&](const std::vector<std::string>& k) {
+        return name.size() > k.size() && same_phrase(k, std::span(name).last(k.size()));
+      });
+      if (!kind || !phrase_in(name, newest.words)) continue;
+      const auto theirs = places.begin() + static_cast<std::ptrdiff_t>(others);
+      const auto same = [&](const std::vector<std::string>& other) { return same_phrase(other, name); };
+      if (std::any_of(places.begin(), theirs, same)) shared.push_back(name);
+      places.push_back(std::move(name));
+    }
+  }
+  std::erase_if(places, [&](const std::vector<std::string>& name) {
+    return std::any_of(shared.begin(), shared.end(), [&](const auto& o) { return same_phrase(o, name); });
+  });
+  const WholeNames whole(std::move(places), newest.words, whole_, aliases_);
   // What the talk gives one term; a term many units share is asked once a turn.
   struct Term {
     std::vector<std::string> words;
@@ -755,7 +838,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       Term& t = it->second;
       t.words = topic_words(topic);
       if (t.words.empty()) return t;
-      if (newest.holds(t.words)) {
+      if (newest.holds(t.words) && !whole.only_within(t.words, newest)) {
         t.score = kPickNewest;
       } else if (std::any_of(older.begin(), older.end(), [&](const Spoken& o) { return o.holds(t.words); })) {
         t.score = kPickOlder;
@@ -857,7 +940,6 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   const auto in_land = [&](const std::vector<std::string>& subjects) {
     return !ground.empty() && std::find(subjects.begin(), subjects.end(), ground) != subjects.end();
   };
-  const auto a_place = [](const OpenUnit& u) { return u.library && u.id.starts_with("lore.places."); };
   // The places by land: `use(topics, near words, whether they are this land's)`, an entry's own words with its text.
   const auto each_place = [&](const auto& use) {
     for (const LoreEntry& e : files_.entries) {
@@ -1046,7 +1128,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // speaker's own lines alone, as all the rest of the pick: nobody is given more to know.
   std::vector<char> named(files_.records.size(), 0), led(files_.records.size(), 0);
   for (std::size_t r = 0; r < named.size(); ++r) {
-    if (book_names_[r].empty() || !newest.holds(book_names_[r])) continue;
+    if (book_names_[r].empty() || !newest.holds(book_names_[r]) || whole.only_within(book_names_[r], newest)) continue;
     named[r] = 1;
     for (const std::size_t to : files_.records[r].see) led[to] = 1;
   }
@@ -1071,6 +1153,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<Scored> scored;
   std::vector<std::string_view> strong;   // entries with a line that scored kPickStrong
   std::vector<std::string_view> beside;   // the entries their `see` names
+  std::vector<std::string_view> alone;    // those with a place named whole: their other parts are no answer about it
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
     Scored s{&u, touched(u), meets(u)};
@@ -1082,6 +1165,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     if (!u.library || !s.strong()) continue;
     strong.push_back(entry_of(u.id));
+    if (!whole.names.empty() && a_place(u) && std::any_of(u.topics.begin(), u.topics.end(), [&](const std::string& t) {
+          return whole.is_one(term_of(t).words);
+        })) {
+      alone.push_back(entry_of(u.id));
+    }
     for (const std::string& r : u.related) beside.push_back(entry_of(r));
   }
   // "Does it hurt?" points back at what was spoken of (Lore's B79). The lines before say what is meant, for two turns;
@@ -1116,6 +1204,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const OpenUnit& u = *s.unit;
     if (!u.library || s.strong()) return false;
     const std::string_view entry = entry_of(u.id);
+    if (among(alone, entry) && entry != u.id) return false;
     if (among(strong, entry) || among(beside, entry) || in_book(u, led)) return true;
     return std::any_of(u.related.begin(), u.related.end(),
                        [&](const std::string& r) { return among(strong, entry_of(r)); });
@@ -1186,6 +1275,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     for (const Scored& s : among_these) {
       const OpenUnit& u = *s.unit;
       if (!u.library || s.talk > 0) continue;
+      if (entry_of(u.id) != u.id && std::find(alone.begin(), alone.end(), entry_of(u.id)) != alone.end()) continue;
       const std::size_t* const first = under(text_of_, u.id);
       if (first == nullptr) continue;
       for (std::size_t t = *first; t < texts_.size() && texts_[t].unit == texts_[*first].unit; ++t) {
@@ -1321,7 +1411,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // takes the place of the last one that neither the talk nor the moment found: what merely stands beside another line,
   // or around. It makes no line strong, brings nothing beside it and gives the turn no key: its words were not a name.
   std::vector<Described> described;
-  if (n > 0 && talk.player[n - 1].find('?') != std::string::npos) described = describes(newest.words, scored);
+  if (n > 0 && talk.player[n - 1].find('?') != std::string::npos) {
+    std::vector<std::string> besides;  // a name said whole describes nothing else either
+    for (const Spoken& piece : whole.rest) besides.insert(besides.end(), piece.words.begin(), piece.words.end());
+    described = describes(whole.names.empty() ? newest.words : besides, scored);
+  }
   std::erase_if(described, [&](const Described& d) {
     return std::any_of(topic.begin(), topic.end(), [&](const Candidate& c) { return c.line.id == d.line->unit->id; });
   });
