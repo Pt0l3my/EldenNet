@@ -244,7 +244,7 @@ stroke  rule          340, 201 1540x200  r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "This session"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      365, 246  793x25   clip1 glyphs 78 "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version."
+text    ink.mute      365, 246  759x25   clip1 glyphs 76 "Measured on EldenNet's own threads, and in the game's frame for words over people's heads."
 fill    ground.3      365, 289  737x90   r3 clip1
 text    ink.mute      380, 299  228x25   clip1 glyphs 22 "99 in 100 core steps within"
 text    ink.hi        380, 324  100x35   clip1 glyphs 6 "0.06 ms"
@@ -256,7 +256,7 @@ stroke  rule          340, 421 1540x185  r5 w1 clip1
 text    gold          365, 441   67x20   clip1 glyphs 7 "Budgets"
 segment ink.mute     1843, 449    4x4    w2 clip1 ^
 segment ink.mute     1847, 449    4x4    r1 w2 clip1 v
-text    ink.mute      365, 466  667x25   clip1 glyphs 68 "EldenNet's limits for its reader's steps, beside what it measured this session."
+text    ink.mute      365, 466  776x25   clip1 glyphs 76 "EldenNet's limits for reading the game and for its part of a frame, beside what it measured."
 line    rule          365, 501 1490x1    clip1
 text    moss          365, 509   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503, 507  291x28   clip1 glyphs 26 "Reading the game: the mean step"
@@ -330,4 +330,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 316 items, 10580 vertices, 32928 indices, 4 commands; check_draw_list: passes
+# 316 items, 10604 vertices, 32964 indices, 4 commands; check_draw_list: passes

@@ -10,47 +10,20 @@
 #include "en/core/light_check.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
+#include "reply_text.hpp"
 
 namespace en::core {
 
 namespace {
 
 using json = nlohmann::json;
+using namespace reply;
 
 constexpr std::string_view kLivedFolder = "prompts/lived";
 constexpr std::array<std::string_view, 2> kParts = {"01_frame.j2", "02_input.j2"};
 constexpr std::array<std::string_view, 3> kWarm = {"fond", "grateful", "admiring"};
 constexpr std::array<std::string_view, 4> kCold = {"wary", "afraid", "resentful", "scornful"};
-
-std::size_t words(std::string_view s) {
-  std::size_t n = 0;
-  bool in = false;
-  for (const char c : s) {
-    const bool space = std::isspace(static_cast<unsigned char>(c)) != 0;
-    if (!space && !in) ++n;
-    in = !space;
-  }
-  return n;
-}
-
-bool whole(std::string_view text, std::string_view word) {
-  std::string t(text), w(word);
-  for (char& c : t) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  for (char& c : w) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  for (std::size_t at = t.find(w); at != std::string::npos; at = t.find(w, at + 1)) {
-    const bool left = at == 0 || std::isalpha(static_cast<unsigned char>(t[at - 1])) == 0;
-    const std::size_t end = at + w.size();
-    if (left && (end >= t.size() || std::isalpha(static_cast<unsigned char>(t[end])) == 0)) return true;
-  }
-  return false;
-}
-
-bool gendered(std::string_view s) {
-  for (const char* p : {"he", "she", "him", "her", "his", "hers", "himself", "herself"}) {
-    if (whole(s, p)) return true;
-  }
-  return false;
-}
+constexpr std::array<std::string_view, 2> kCool = {"curious", "indifferent"};
 
 json entry_json(const LivedEntry& e) {
   json o = {{"id", e.id}, {"text", e.text}, {"refs", e.refs}};
@@ -64,11 +37,11 @@ json entry_json(const LivedEntry& e) {
 std::optional<LivedEntry> entry_of(const json& o) {
   if (!o.is_object() || !o.contains("text") || !o["text"].is_string()) return std::nullopt;
   LivedEntry e;
-  e.id = o.value("id", std::string());
-  e.who = o.value("who", std::string());
-  e.feeling = o.value("feeling", std::string());
-  e.trust = o.value("trust", 0);
-  e.replaces = o.value("replaces", std::string());
+  e.id = text_of(o, "id").value_or("");
+  e.who = text_of(o, "who").value_or("");
+  e.feeling = text_of(o, "feeling").value_or("");
+  e.trust = static_cast<int>(std::clamp<std::int64_t>(number_of(o, "trust", std::int64_t{0}), -2, 2));
+  e.replaces = text_of(o, "replaces").value_or("");
   e.text = o["text"].get<std::string>();
   if (o.contains("refs") && o["refs"].is_array()) {
     for (const json& r : o["refs"]) {
@@ -191,14 +164,14 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
   const auto prot = protected_keepsake(in.journal);
   for (std::size_t i = 0; i < in.journal.keepsakes.size(); ++i) {
     const Keepsake& k = in.journal.keepsakes[i];
-    char w[8];
-    std::snprintf(w, sizeof w, "%.2f", k.weight);
-    std::string label = std::string(w) + ", " + to_string(k.basis);
+    std::string label = std::string(weight_word(k.weight)) + ", " + to_string(k.basis);
     if (k.check_key && in.proved && in.proved(*k.check_key)) label += ", proved";
     if (const std::string letter = letter_of(k.about); !letter.empty()) label += ", with " + letter;
     if (prot && *prot == i) label += ", keep";
     memories.push_back({{"id", k.id}, {"label", label}, {"text", k.text}});
   }
+  json talk = json::array();
+  for (const LivedSaid& l : in.talk) talk.push_back({{"tarnished", l.tarnished}, {"text", l.text}});
   json people = json::array();
   for (const LivedPerson& p : in.people) people.push_back({{"letter", p.letter}, {"label", p.label}});
   const json context = {{"name", in.name},
@@ -207,6 +180,7 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
                         {"turned", turned},
                         {"summary", in.journal.summary},
                         {"memories", memories},
+                        {"talk", talk},
                         {"facts", in.facts},
                         {"feeling", in.feeling_words},
                         {"people", people},
@@ -269,15 +243,9 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   if (finish == "length") return proto::Unexpected{JobFailure::Truncated};
   if (text.empty()) return proto::Unexpected{JobFailure::Empty};
   if (text.size() > 4096) return proto::Unexpected{JobFailure::Truncated};
-  json o = json::parse(text, nullptr, false);
-  if (!o.is_object()) {
-    const auto a = text.find('{');
-    const auto b = text.rfind('}');
-    if (a != std::string_view::npos && b != std::string_view::npos && b > a) {
-      o = json::parse(text.substr(a, b - a + 1), nullptr, false);
-    }
-  }
-  if (!o.is_object()) return proto::Unexpected{JobFailure::Parse};
+  const std::optional<json> parsed = parse(text);
+  if (!parsed || depth(*parsed) > 6) return proto::Unexpected{JobFailure::Parse};
+  const json& o = *parsed;
   for (const char* k : {"towards", "aims", "learned", "self", "manner"}) {
     if (!o.contains(k)) return proto::Unexpected{JobFailure::Parse};
   }
@@ -303,18 +271,20 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
     for (const Keepsake* k : v) out.push_back(k->id);
     return out;
   };
-  // 5's text caps: over by up to a quarter, cut at a clause boundary; more, dropped.
-  const auto capped = [&](std::string t, std::size_t cap) -> std::optional<std::string> {
+  // An entry's text: cleaned and held to the hygiene a keepsake is (step 1), then to its cap (step 5): over by up to a
+  // quarter, cut at a clause boundary; more, dropped.
+  const Hygiene hygiene{check.light, &check.banned, &check.aliases};
+  const auto capped = [&](const json& e, std::size_t cap) -> std::optional<std::string> {
+    std::string t = clean(text_of(e, "text").value_or(""));
     if (t.empty() || words(t) > cap + cap / 4) return std::nullopt;
-    if (check.light != nullptr) {
-      if (const std::vector<std::string> keys = light_keys_in(t, *check.light); !keys.empty()) {
-        check.caught.push_back(light_catch(keys));  // O224: the catch for the call's row, by short ids alone
-        return std::nullopt;
-      }
+    std::vector<std::string> keys;
+    if (unfit(t, hygiene, keys)) {
+      if (!keys.empty()) check.caught.push_back(light_catch(keys));  // O224: for the call's row, by short ids alone
+      return std::nullopt;
     }
     if (words(t) > cap) {
       const auto comma = t.rfind(',');
-      if (comma == std::string::npos) return std::nullopt;
+      if (comma == std::string::npos || words(t.substr(0, comma)) == 0) return std::nullopt;
       t = t.substr(0, comma) + ".";
     }
     return t;
@@ -322,21 +292,25 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   const auto drop = [&] { ++check.dropped; };
   const auto next_id = [&](char prefix) { return std::string(1, prefix) + std::to_string(l.next_entry++); };
   // towards: the moderate tier, at most 2 changes; `who` a person among a cited memory's actors.
+  const json none = json::array();
   std::size_t changes = 0;
-  for (const json& e : o["towards"].is_array() ? o["towards"] : json::array()) {
+  for (const json& e : o["towards"].is_array() ? o["towards"] : none) {
     if (changes >= 2 || !e.is_object()) {
       drop();
       continue;
     }
     const std::vector<const Keepsake*> c = cited(e);
-    const std::string letter = e.value("who", std::string());
+    const std::string letter = text_of(e, "who").value_or("");
     const auto person =
         std::find_if(in.people.begin(), in.people.end(), [&](const LivedPerson& p) { return p.letter == letter; });
     const std::string who = person != in.people.end() ? person->who : std::string();
     const bool among = std::any_of(c.begin(), c.end(), [&](const Keepsake* k) { return k->about == who; });
-    auto t = capped(e.value("text", std::string()), 20);
-    const std::string feeling = e.value("feeling", std::string());
-    if (c.empty() || who.empty() || !among || !t || (who == "tarnished" && gendered(*t))) {
+    auto t = capped(e, 20);
+    const std::string feeling = text_of(e, "feeling").value_or("");
+    const auto one_of = [&](const auto& list) { return std::find(list.begin(), list.end(), feeling) != list.end(); };
+    const bool warm = one_of(kWarm), cold = one_of(kCold);
+    if (c.empty() || who.empty() || !among || !t || (!warm && !cold && !one_of(kCool)) ||
+        (who == "tarnished" && gendered(*t))) {
       drop();
       continue;
     }
@@ -344,9 +318,10 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
     const auto existing =
         std::find_if(l.towards.begin(), l.towards.end(), [&](const LivedEntry& x) { return x.who == who; });
     int trust = who == "tarnished" ? in.journal.disposition : (existing != l.towards.end() ? existing->trust : 0);
-    if (who != "tarnished") trust = std::clamp(trust + std::clamp(e.value("trust_delta", 0), -1, 1), -2, 2);
-    const bool warm = std::find(kWarm.begin(), kWarm.end(), feeling) != kWarm.end();
-    const bool cold = std::find(kCold.begin(), kCold.end(), feeling) != kCold.end();
+    if (who != "tarnished") {
+      const std::int64_t step = number_of(e, "trust_delta", std::int64_t{0});  // anything but a whole number: none
+      trust = std::clamp(trust + static_cast<int>(std::clamp<std::int64_t>(step, -1, 1)), -2, 2);
+    }
     if ((warm && trust < 0) || (cold && trust > 0)) {
       drop();
       continue;
@@ -382,13 +357,13 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   const auto line_part = [&](const char* key, std::vector<LivedEntry>& part, char prefix, std::size_t cap,
                              bool learned) {
     std::size_t done = 0;
-    for (const json& e : o[key].is_array() ? o[key] : json::array()) {
+    for (const json& e : o[key].is_array() ? o[key] : none) {
       if (done >= 1 || !e.is_object()) {
         drop();
         continue;
       }
       const std::vector<const Keepsake*> c = cited(e);
-      auto t = capped(e.value("text", std::string()), cap);
+      auto t = capped(e, cap);
       const bool grounded = std::any_of(c.begin(), c.end(), [&](const Keepsake* k) {
         return k->basis == Keepsake::Basis::Seen || (k->check_key && in.proved && in.proved(*k->check_key));
       });
@@ -425,7 +400,7 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   if (o["self"].is_object()) {
     std::vector<const Keepsake*> c = cited(o["self"]);
     std::erase_if(c, [](const Keepsake* k) { return k->weight < 0.7 - 1e-9; });
-    auto t = capped(o["self"].value("text", std::string()), 20);
+    auto t = capped(o["self"], 20);
     const bool clock = !l.self_pt || check.now - *l.self_pt >= kSelfEveryMs;
     if (c.size() >= 3 && scenes(c) >= 2 && clock && t && !gendered(*t)) {
       l.self = LivedEntry{"s", {}, {}, 0, {}, *t, refs_of(c)};
@@ -437,7 +412,7 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   if (o["manner"].is_object()) {
     std::vector<const Keepsake*> c = cited(o["manner"]);
     std::erase_if(c, [](const Keepsake* k) { return k->about != "tarnished"; });
-    auto t = capped(o["manner"].value("text", std::string()), 15);
+    auto t = capped(o["manner"], 15);
     const bool clock = !l.manner_pt || check.now - *l.manner_pt >= kMannerEveryMs;
     if (c.size() >= 3 && scenes(c) >= 3 && clock && t && !gendered(*t)) {
       l.manner = LivedEntry{"m", {}, {}, 0, {}, *t, refs_of(c)};

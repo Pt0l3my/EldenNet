@@ -62,8 +62,13 @@ struct Deed {
   // And what brings one who visits the Tarnished (O245; visits.hpp): no line of block 9's, its words in `about`, for the
   // `visit` line's task alone.
   bool visit = false;
+  // And what a companion who comes at the graces kept for the next one (core_own.cpp's follow_kept): a great foe's fall or
+  // a land new to the journey, `line` told whole, as of something since they last stood together.
+  bool late = false;
 };
-// Whether it is one of those two.
+// A great foe's fall as one told of it later has it; from seen_line's.
+[[nodiscard]] std::string late_line(std::string_view fall);
+// Whether it is one of those two, or a late one: told by its own line.
 [[nodiscard]] bool companions_moment(const Deed& d) noexcept;
 
 class Deeds {
@@ -75,6 +80,7 @@ class Deeds {
     fell_.clear();
   }
   void forget(augur::PersonaId persona);  // it has been made to forget (MEM §9.5): it saw none of them
+  void let_go(const augur::EventId& deed, augur::PersonaId persona);  // this one is told it later, in other words
   [[nodiscard]] const std::deque<Deed>& deeds() const noexcept { return deeds_; }  // oldest first
   // One who fell just now, and whether its kind lives or lives in death: read as it falls, for the character may be gone
   // when the fall is told. Kept as long as a deed is.

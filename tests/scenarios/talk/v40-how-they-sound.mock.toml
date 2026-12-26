@@ -1,0 +1,33 @@
+# The mock model of the v40-*.toml scenarios: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The day is long enough."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I had not thought of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Say it again, and slower."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There is a wind up here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask much."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Let us leave that."
+first_token_ms = 600
+chunk_ms = 40

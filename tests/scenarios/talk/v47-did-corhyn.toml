@@ -1,0 +1,57 @@
+# corhyn: what the Tarnished did for them, after a talk of the game's own
+# (V47, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v47-did-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "v47-did-corhyn.mock.toml"
+store = true
+character = "Wren"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v11_corhyn_king"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "native_talk"
+ms = 4000
+
+[[step]]
+do = "wait"
+ms = 900000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have I ever done anything for you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

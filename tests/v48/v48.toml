@@ -1,0 +1,96 @@
+# V48: who lives in each land, asked of the doll and of Melina, and what the Tarnished did for Nepheli, with today's lines
+# and with those before them (docs/lore/reviews/V48 on docs/lore).
+#   eldennet-engine eval --set tests/v48/v48.toml --jobpack <folder>
+schema = 1
+name = "v48"
+
+[arm.before]
+overrides = "arms/before"
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl0"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-stormhill.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl1"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-limgrave.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl2"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-liurnia.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl3"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-raya-lucaria.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl4"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-altus.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl5"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-mountaintops.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl6"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-farum-azula.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl7"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-gelmir.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "rl8"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-ranni-depths.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "ml"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-melina-depths.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v48-who-lives-here"
+code = "nd"
+kind = "test_question"
+scenario = "../scenarios/talk/v48-nepheli-loux.toml"
+arms = ["positive", "before"]
+repeat = 4

@@ -1,0 +1,74 @@
+# gowry: asked twice how the two first met, each at the start of a talk
+# (V46, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v46-met-gowry"
+persona = "gowry"
+overrides = "pilot-overrides"
+mock = "v46-met-gowry.mock.toml"
+
+[world]
+param = 81431
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v35_gowry_back"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Do you remember when we first met?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where was it that we first met?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

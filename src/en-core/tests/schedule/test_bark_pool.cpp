@@ -243,6 +243,29 @@ TEST_CASE("bark pool: the Tarnished is named in at most a quarter of the kept li
   CHECK(rejection(b, 9)->why == PoolReject::TarnishedShare);
 }
 
+TEST_CASE("bark pool: at most a quarter of the kept lines ask anything, and no two begin with the same two words") {
+  const Rig r;
+  const PoolKey key = r.key("engaged", "vs:tarnished");
+  std::vector<std::string> lines(kGood.begin(), kGood.begin() + 6);  // six that ask nothing
+  const std::vector<std::string> asking = {"Who sent you here?", "Is that all?", "What, tired already?"};
+  lines.insert(lines.end(), asking.begin(), asking.end());
+  const PoolBatch b = r.run(key, lines);
+  REQUIRE(b.accepted.size() == 8);
+  CHECK(b.accepted[7] == asking[1]);
+  REQUIRE(rejection(b, 8));
+  CHECK(rejection(b, 8)->why == PoolReject::QuestionShare);
+  CHECK(pool_reminder(&b) == "Too many lines of the last batch were questions. At most one line in four may ask anything.");
+  CHECK(r.run(key, {asking[1]}).accepted.size() == 1);  // one line alone may ask
+
+  const PoolBatch alike = r.run(key, {"Get round behind!", "Stand still, you!", "Stand still and bleed.", "Stand fast!",
+                                      "Stand!"});
+  REQUIRE(rejection(alike, 2));
+  CHECK(rejection(alike, 2)->why == PoolReject::SameStart);
+  CHECK_FALSE(rejection(alike, 3));  // one word alike is no matter
+  CHECK_FALSE(rejection(alike, 4));  // nor is a bare cry
+  CHECK(pool_reminder(&alike).find("began alike") != std::string::npos);
+}
+
 TEST_CASE("bark pool: a line alone to the Tarnished (a call-out's reply) may name them, in up to its own count of words") {
   const Rig r;
   const PoolKey key = r.key("addressed", "-:night:rain");

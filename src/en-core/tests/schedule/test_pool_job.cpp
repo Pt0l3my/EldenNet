@@ -408,7 +408,7 @@ TEST_CASE("pool job: its notes for the Requests page, and a conversation on a lo
 TEST_CASE("pool job: Write lines now reads every variant that may speak and fills it at rest, outside the cap") {
   Rig r;
   r.idle = "";  // at the title: no idle key
-  r.max_jobs = 1;
+  r.max_jobs = 0;
   CHECK_FALSE(r.path.prebake(r.cards));  // not attached: nothing asked
   CHECK_FALSE(r.path.prebaking());
   r.path.attach(true);
@@ -455,7 +455,7 @@ TEST_CASE("pool job: Write lines now reads every variant that may speak and fill
     REQUIRE(r.path.on_result(proto::DbResult{q.seq, rows}, 0));
   }
   r.db.clear();
-  // At rest, a batch starts though the session's cap is 1, and is counted apart from it.
+  // At rest, a batch starts though the session's cap is 0 (O262's default), and is counted apart from it.
   r.path.step(1000, rest, r.llm);
   REQUIRE(r.llm.size() == 1);
   CHECK(r.path.prebake_jobs() == 1);
@@ -493,12 +493,7 @@ TEST_CASE("pool job: Write lines now reads every variant that may speak and fill
   r.path.step(at, rest, r.llm);
   CHECK_FALSE(r.path.prebaking());
   CHECK(r.llm.size() == calls);
-  // The pools set to 0 end it at once; so does a new content load.
-  REQUIRE(r.path.prebake(r.cards));
-  PoolJobInput off = rest;
-  off.max_jobs = 0;
-  r.path.step(at, off, r.llm);
-  CHECK_FALSE(r.path.prebaking());
+  // A new content load ends it at once.
   REQUIRE(r.path.prebake(r.cards));
   r.path.set_cards(r.cards);
   CHECK_FALSE(r.path.prebaking());

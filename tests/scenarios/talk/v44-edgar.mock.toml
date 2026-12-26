@@ -1,0 +1,43 @@
+# What edgar has said in the talk of v44-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "It's day still. State your business at the castle, stranger."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I stand. The sword is not safe yet, so I stand."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I hold this post. The castle's sword must be made safe before I leave."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then sleep. A tired guard is no guard."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You're armed and you came this far. The castle could use such a one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "When there's cause. There's been none of late."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I told you. I keep my post until the sword is safe."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Travel safely. Keep to the road."
+first_token_ms = 600
+chunk_ms = 40

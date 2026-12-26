@@ -12,6 +12,7 @@
 
 #include "as_table.hpp"
 #include "en/core/checks.hpp"
+#include "en/core/companions.hpp"
 #include "en/core/content.hpp"
 #include "en/core/core.hpp"
 #include "en/gal/builds.hpp"
@@ -344,4 +345,9 @@ TEST_CASE("C8's own-line rows: before S3, from no profile, in a boss fight, and 
   core::BarkNote bark = n;
   bark.id = 7;  // a bark of the persona's seeds: not an own line
   CHECK(c8_problems(*without, bark, s).empty());
+  core::BarkNote gone = n;
+  gone.speaker = proto::ChrHandle{0x501};
+  CHECK(has(c8_problems(*with, gone, s), "a speaker that is gone"));
+  gone.speaker = core::companion_handle(0);  // one who travels along with no body stands in no list (O242)
+  CHECK(c8_problems(*with, gone, s).empty());
 }

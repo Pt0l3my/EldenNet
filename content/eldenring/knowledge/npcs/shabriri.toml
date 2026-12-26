@@ -27,3 +27,13 @@ block   = "self"
 when    = ["during('past_capital')"]
 spoiler = 3
 text    = "You tell them the fire they seek will cost their maiden her life, and that the flame of frenzy, taken by their own hand, would leave her living."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked of your own life, you say that it was long ago, and that you met the flame in it."

@@ -91,6 +91,7 @@ struct Run {
     in.bodied = [this](std::size_t) { return body; };
     in.wronged = [this](std::size_t) { return wronged; };
     in.on = in.calm = true;
+    in.let = [](const Presence&) { return true; };
     in.period_ms = 60'000;
   }
   void at(Mono t) {
@@ -190,7 +191,10 @@ TEST_CASE("visits: what keeps her away") {
   SUBCASE("a later stage that can't be read, which may be the true one") { r.unread = {2}; }
   SUBCASE("a region she never comes to") { r.region = "hold"; }
   SUBCASE("no region read") { r.region.clear(); }
-  SUBCASE("her switch") { r.in.on = false; }
+  SUBCASE("the switches of a line said unasked") { r.in.on = false; }
+  SUBCASE("her own switch") {
+    r.in.let = [](const Presence&) { return false; };
+  }
   SUBCASE("her own body there") { r.body = true; }
   SUBCASE("an attack on her") { r.wronged = true; }
   SUBCASE("no calm") { r.in.calm = false; }
@@ -525,7 +529,7 @@ TEST_CASE("visits through the core: the key answers her line for as long as she 
   CHECK_FALSE(j.there());
   CHECK(j.last.ui.chat.view == proto::BoxView::Closed);
   (void)j.key();  // and nobody is there to call
-  CHECK(j.last.ui.chat.view != proto::BoxView::Open);
+  CHECK_FALSE(j.core.conversation().partner().has_value());
 }
 
 TEST_CASE("visits through the core: before her line the key passes her by, and a person first") {

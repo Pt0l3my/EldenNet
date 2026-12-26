@@ -578,6 +578,13 @@ chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
 team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
+# A LEAD of round 51: set while the game has the body switched on. The near list also holds bodies that are loaded and
+# not there: a helper who stands beside his sign before he is called, a great foe before his entrance, people of a
+# later stage. On 19 tapes, some 23,000 looks out to 255 m, the bit was clear for those, for some beasts of four kinds,
+# often in the first look after somebody came on the list, and for nobody else. on_screen alone does not tell: it stood
+# for the helper two metres off while the picture showed the sign and nobody. Not seen yet: the bit of one who has been
+# called (`bodies` tells it).
+switched_on = { off = 0x1C4, ty = "bit", bit = 6, group = "world", status = "lead" }
 # The game's mark for the dead, CONFIRMED by round 42 for what it is, which is NOT a death by itself. In rounds 40 to 42
 # it stood on every foe that fell, from the look in which its health reached nothing (round 42: 10,519 characters' looks
 # with both, none with the health alone). But in rounds 41 and 42 it also stood for two seconds at a time on living foes
@@ -614,8 +621,8 @@ speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
 # From package 50's third job, CONFIRMED by round 41 (below): the second part and the eighteenth.
 reaction = { off = 0x8, ty = "ptr", group = "combat", status = "confirmed" }
 grip = { off = 0x88, ty = "ptr", group = "combat", status = "confirmed" }
-# A LEAD of round 48: the part that leads to the animation the character is in (the class `animation`, below).
-animation = { off = 0x18, ty = "ptr", group = "world", status = "lead" }
+# The part that leads to the animation the character is in (the class `animation`, below). CONFIRMED by round 50.
+animation = { off = 0x18, ty = "ptr", group = "world", status = "confirmed" }
 
 # The number is one for as long as a character reels from a hit, and nothing otherwise: no kind of a hit, so it has a
 # name of its own (Engine's K446), and the older name, recv_dmg_type, has no place. CONFIRMED by round 41, where
@@ -642,13 +649,14 @@ copy_size = 0x80
 status = "lead"
 fields = { throw_state = { off = 0x68, ty = "i32", group = "combat", status = "confirmed" } }
 
-# A LEAD of round 48 (Engine's K707): the number of the animation a character is in. 703 for the whole sleep of a
-# sellsword and 1703 as he rose; 700, 701, 703 and 704 on soldiers and beasts at rest. 700 to 799 is read as "rests in a
-# pose", not as sleep: that rests on one man.
+# The number of the animation a character is in; from 700 to 799 it rests in a pose. CONFIRMED by round 50, where
+# EldenNet's own reader and the tape saw it alike: 703 on a sleeping sellsword (as in round 48) and 704 on a soldier at
+# rest, 1703 and 1704 as they rose, and none of these on a merchant who sat awake by his fire. 703 for sleep, and not
+# only rest, still stands on one man (Engine's K707).
 [class.animation]
 copy_size = 0xD8
 status = "lead"
-fields = { number = { off = 0xD0, ty = "i32", group = "world", status = "lead" } }
+fields = { number = { off = 0xD0, ty = "i32", group = "world", status = "confirmed" } }
 
 [class.vitals]
 copy_size = 0x160
@@ -660,9 +668,10 @@ fp = { off = 0x148, ty = "i32", group = "world", status = "confirmed" }
 max_fp = { off = 0x14C, ty = "i32", group = "world", status = "confirmed" }
 stamina = { off = 0x154, ty = "i32", group = "world", status = "confirmed" }
 max_stamina = { off = 0x158, ty = "i32", group = "world", status = "confirmed" }
-# A LEAD of round 48 (Engine's K707): 1 at the first look on 41 of some 45 characters, more once one had noticed the
-# player, nothing once it was dead. Four stood at 2 from the first look on, so what 2 says is not known.
-noticed = { off = 0xA0, ty = "i32", group = "world", status = "lead" }
+# How far a foe has noticed the player: 1 before, more once it has, nothing once it is dead or on who is no foe.
+# CONFIRMED by round 50 for "more than 1" alone (Engine's K707, K711): a sellsword fought through at 2, and a soldier
+# stood at 2 for 56 s before he came at 3, so nothing finer rests on it.
+noticed = { off = 0xA0, ty = "i32", group = "world", status = "confirmed" }
 
 [class.motion]
 copy_size = 0x80
@@ -836,6 +845,8 @@ copy_size = 0x140
 status = "lead"
 [class.save_data.fields]
 player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
+# A rise by one is a death; no rise says NOTHING. Of eight deaths on the tapes of rounds 39, 46 and 48 it rose at four,
+# 0.66 to 6.0 s after the health read nothing, never at the fall itself. Why it misses some is not known.
 death_count = { off = 0x94, ty = "u32", group = "player", status = "confirmed" }
 play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
 # One from the coming of a great foe's bar to the end of the banner of its defeat (package 50). CONFIRMED by round 39,
@@ -1013,13 +1024,19 @@ hops = [0x80, 0x80]
 refs_off = 0x40
 status = "confirmed"
 
+# height is a float in metres, here its 32 bits, since a look-up takes whole numbers only (Quarry's QY190). Confirmed on
+# 2026-12-26 (Lodestar 374): fourteen of fifteen rows of the owner's file (job en-0115) agree, height and radius, with
+# the bodies on two tapes of the game. The fifteenth is one of the people built like the Tarnished (model 0): their rows
+# say more than two metres and their bodies 1.5, all seven on the tapes, so EldenNet uses no such height
+# (Core::height_of). [selftest]'s npc_heights prove the place at each start, and no height is used unless every one of
+# those rows reads as it should (names.hpp).
 [param.NpcParam]
 slot = 6
 rows = 7045
 row_size = 736
 type_mark = 0xF6DAC4C0
 status = "confirmed"
-fields = { name_id = { off = 0xC, ty = "i32" } }
+fields = { name_id = { off = 0xC, ty = "i32" }, height = { off = 0x14, ty = "u32" } }
 
 # THE PLACES (Engine's K439): two more tables of the same list, the map's points and the graces, each row with its square
 # (the map's number byte by byte), its place in it, the number of its name and an event flag's number. A grace's area is
@@ -1106,6 +1123,66 @@ ash_names = [422, 322, 35]
 leads = ["ash_names"]
 status = "confirmed"
 
+# THE WORDS OF THE GAME'S OWN TALK (O267): its sheet of rows, one a line, with the number of the line's words; the tables
+# that hold them, the expansion's before the game's own; and those of the answers in its lists. From rounds 40 and 41,
+# four reports alike, whose decoding gives [param.NpcParam]'s own rows, size and mark: 7,565 of the sheet's numbers are
+# ids of table 1, 1,790 of table 360, and some 950 of neither (a row with no words). By counts and marks alone, no text
+# seen. The answers' numbers are ids of three tables taken together, 639 of 660 different ones, not counted by table; so
+# they are looked for in this order. By a survey's lengths table 466 holds one id with nine units, a placeholder: no
+# answer will be found in it, and whether it passes its proof changes nothing. LEADS, until EldenNet's own reader has
+# read by them beside a survey. One that fails its proof costs the talk's words and nothing else.
+[talk_words]
+lines = [360, 1]
+answers = [33, 366, 466]
+status = "lead"
+[talk_words.sheet]
+slot = 18
+rows = 10309
+row_size = 96
+type_mark = 0x5E7C7DED
+status = "lead"
+# The voice's number after the text's, and both once more for a female Tarnished: four fields hold a number in nearly
+# every row (+0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight), and in either pair the first is a
+# text's more often. Nothing of EldenNet's reads the last three; a round that needs them proves them first.
+# The voice's place is confirmed in the file itself: DataPiler's count over the whole sheet (en-0116, 2026-12-25) has the
+# same number at +0x4 and +0x8 in 9,977 of 10,307 rows, as a line's words and its recording share theirs.
+[talk_words.sheet.fields]
+text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "confirmed" }
+text_f = { off = 0x28, ty = "i32", status = "lead" }
+voice_f = { off = 0x2C, ty = "i32", status = "lead" }
+
+# How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
+# bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's
+# lower half holds the set's number (eight bits from bit 20 on) and, below it, the slot; its upper half the block. Sets
+# 0x6F to 0x72 have a record each (0x6F is player_set, 0x71 summon_list: 80 slots); set n below 0x6F is a place with a
+# block of its own, by the same record at the end of an entry of the manager's (Stormveil's is 0, with 237 slots: every
+# body seen there stood in the slot of its handle, nine of them, for a second). The set of the open field, 0x73, is
+# reached by pairs of a handle and its body's address, in the handles' order: against the near list they gave the same
+# body in 714 looks of 714, on two tapes. The word at pairs_len holds how many there are, and all ones while the world
+# loads; 0x5DC (1,500) is the set's most.
+# Round 51, EldenNet's own reader through this table: a helper called to a great foe's fight, whom the near list never
+# had, found in 426 looks of 426; the guide at a grace, in the summoned set, in 323 of 323; the foe of the bar in all of
+# 337, on the near list too; and of 16,040 near characters asked for by their handles each at the list's own address.
+# Not seen yet: one whom the list leaves out as he falls (nobody fell in that round).
+[chr_sets]
+records = 0x10EE0
+record_step = 0x58
+first = 0x6F
+count = 4
+blocks = 0x4E8
+block_step = 0x160
+number = 0x8
+block = 0xC
+slots_len = 0x10
+slots = 0x18
+slot_step = 0x10
+pairs = 0x110B8
+pairs_len = 0x11060
+most = 1500
+summoned = 0x71
+status = "confirmed"
+
 # Which place of player_data's gear is what (round 39; the comment there). The numbers that stand where nothing is held
 # or worn are round 39's too: a hand's empty slot, and the bare head, chest, arms and legs, seen at the owner's own
 # undressing.
@@ -1116,3 +1193,10 @@ ammo = [6, 7, 8, 9]
 armour = [12, 13, 14, 15]
 talismans = [17, 18, 19, 20]
 bare = [110000, 10000, 10100, 10200, 10300]
+
+# Known rows of NpcParam with their height in whole centimetres, thirteen, no two of one height (job en-0108; QY190).
+[selftest]
+npc_heights = [
+  46040020, 720, 20300024, 400, 21109042, 360, 37301024, 320, 20109010, 270, 34510179, 240, 44909310, 230,
+  20500010, 200, 32000010, 190, 31709020, 140, 60910020, 110, 44919020, 100, 41109010, 90,
+]

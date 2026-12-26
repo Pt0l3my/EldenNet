@@ -19,3 +19,16 @@ text    = "Wolves hunt in packs across the open country, and will run down a lon
   id      = "strays"
   topics  = ["hound", "dog", "stray dog", "stray hound"]
   text    = "Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people."
+
+# B99: the lions of the castles.
+[[entry]]
+id      = "lore.beasts.wolves_and_hounds.lions"
+audience = ["kind:warrior", "kind:soldier", "kind:tarnished", "home:stormveil", "home:caelid", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lion", "old lion", "lion with a blade", "guard lion"]
+src     = ["lore-note:beasts.wolves_and_hounds.lions"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look."

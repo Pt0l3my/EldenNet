@@ -28,7 +28,7 @@ motive = "greet_player"
 [[step]]
 do = "expect"
 mode = "open"
-prompt_has = ["You have never spoken with this Tarnished."]
+prompt_has = ["Until now you had never spoken with this Tarnished."]
 prompt_lacks = ["Earlier, when you last spoke with the Tarnished"]
 
 [[step]]
@@ -58,4 +58,4 @@ do = "expect"
 npc_lines = 1
 prompt_has = ["Earlier, when you last spoke with the Tarnished:", "The Tarnished: \"Did you see that fight?\"",
               "You have spoken with the Tarnished once before."]
-prompt_lacks = ["You have never spoken with this Tarnished."]
+prompt_lacks = ["Until now you had never spoken with this Tarnished."]

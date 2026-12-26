@@ -20,7 +20,7 @@ namespace {
 using namespace schema;
 
 constexpr std::array<std::string_view, 3> kBlockNames = {"known", "self", "news"};
-constexpr std::array<std::string_view, 2> kModeNames = {"topic", "always"};
+constexpr std::array<std::string_view, 3> kModeNames = {"topic", "always", "asked"};
 constexpr std::array<std::string_view, 3> kCertaintyNames = {"fact", "rumour", "belief"};
 constexpr std::array<std::string_view, 2> kContentNames = {"base", "dlc"};
 constexpr std::array<std::string_view, 2> kDraftedNames = {"hand", "assisted"};
@@ -561,6 +561,7 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
           bool links = !s.link.empty();
           for (const KnPart& p : s.parts) links = links || !p.link.empty();
           if (s.parts.empty() && !links) r.error(s.line, where, "needs a text, its parts or a link");
+          if (s.mode == UnitMode::Asked && links) r.error(s.line, where + ".link", "a unit about its speaker has its own text");
           // A unit chosen by topic needs its topics (MEM §5.1); a linked unit has the library's.
           for (const KnPart& p : s.parts) {
             const bool own_text = !p.versions.empty();

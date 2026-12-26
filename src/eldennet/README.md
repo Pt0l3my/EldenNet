@@ -44,7 +44,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 8. **Connect** (`overlay.cpp`, en-overlay): GraceUI found by graceui-sys's look (its module name, an export scan, then
    `GraceUI\graceui.dll` in the game's folder, which it loads), again every 250 ms for at most 30 s, but at once when no
    copy is installed there and none is loaded (graceui-sys's own rule, `GRACEUI_SYS_STOP_IF_ABSENT`, GraceUI D164); then
-   `connect` as `eldennet`, with its floor (GraceUI 0.2.166) and the caps it uses, and, connected, the F11 view, the
+   `connect` as `eldennet`, with its floor (GraceUI 0.2.171) and the caps it uses, and, connected, the F11 view, the
    Mark's hotkey and, on the main path, the conversation's surfaces with GraceUI's own fonts read from its folder
    (below; `surfaces state=… faces=… talk=… chord=… wake=…`). One log line, `connect ok=… outcome=… how=… looks=… installed=… graceui=… view=… mark=…
    mark_bound=… world=…` (`view=unbound` when F11 was taken first, with a line `view hotkey=unbound` beside it); a
@@ -140,8 +140,12 @@ spikes.
   snapshots, faults, the groups tripped, the task's p99), records the Marks, logs each change and a status line every
   10 s (with `events=`, how many of Augur's events there have been, `ai_paused=`, and `calls=`, the model calls
   recorded), hands each change and each of Augur's events of
-  the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
-  crash request (S0-D's `s0d-crash`) on this thread.
+  the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s, at which the core shuts
+  its gate; WHY§1820). A probe build honours the launcher's crash request (S0-D's `s0d-crash`) on this thread. An
+  exception that a part of the core held is one line (`part_fault part=… off=… kind=…`); one that left its step ends it
+  for the session (`core_fault where=step kind=…`; ARCH R8): a new core takes its place for the banner alone, the calls
+  stop, the game has its input back and the pages say why. What a guard of the DLL's own caught is told once
+  (`guard caught=…`), and the thread's end, which has no other cause, too (`core_ended`). Its stack is 8 MB (ARCH §10.2).
 - **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check and looks for `ersc.dll` (C14), every 5 s
   in the first two minutes, while other mods are still being loaded, then every 60 s. What it has seen once it never
   forgets, and a list of modules Windows would not give counts as no answer: at the start EldenNet then stays off
@@ -151,7 +155,15 @@ spikes.
   differs, makes the content's parts (en-core's `content_again.hpp`; `content_again files=… refused=… ok=… ms=…`). T6
   takes the newest once no conversation is open and no write of the editor's is on its way (`content_load why=files …
   held=…`), `held` counting the player's own files refused as they stand, whose versions before stay in use (NPC §4.7).
-  `config\` is read at the start alone.
+  `config\` it watches the same way: settings.toml and the servers' file, changed by hand, are read again and taken where
+  they hold (`settings_again`, `ai_again`).
+- **The game's own talk** (O267; `game_lines.cpp`, T6), while `debug.game_talk` is on and the Tarnished in the world:
+  eldennet-devkit.exe runs beside the game and reads the talk scripts (en-shell's `talk_scripts.hpp`); the flags a script
+  asks about and the words of its rows are read on T2 by two rings of the Shell's (`talk_asks`, `talk_tolds`), never in a
+  snapshot; `talk_read.hpp` has the order of it. The log tells the reader's steps (`game_lines what=reader does=… how=…`),
+  what it holds and has cost each minute (`reader_use`), whether the game's words can be read (`words state=…`), what
+  each reading came to (`known`, `unknown`, `late`) and which of the game's tables had its words, with the longest met
+  there (`texts of= table= …`), in counts alone; the core's own notes are `game_talk`.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
@@ -164,8 +176,8 @@ spikes.
   or gated (`llm what=submit result=dormant`), and the status line counts the slots' requests sent and refused
   (`bark_sent=`, `bark_refused=`).
 - **T11, the log writer**: any thread pushes a fixed line onto a ring of 512 and never waits (a full ring drops and
-  counts); T11 writes `ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`, rotated past
-  1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
+  counts); T11 writes `[date time] ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`,
+  rotated past 1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
   anything else a caller passes is written as `redacted`, so no path, user name or text can reach the log.
   Beside it T11 writes the model calls' two files (O240; en_shell's `callfiles.hpp`), as SkyrimNet keeps them: every
   request as it went out in `requests.log` and every answer as it came in `replies.log` (`dashboard-…` off game), whole,
@@ -310,8 +322,9 @@ After each wake, once T1 has published the connection:
   page, which `record_step` now times), and `SpaceFacts::perf` a `PerfView` that `fill_perf` makes: the reader's steps
   and readings from the task's histograms (`step_times`), the core's steps from `Shell::core_us`, C13's histogram that
   T6 fills around each `Core::step` alone, timed by QPC in µs (`mono_us`), and the core's log in memory (its entries,
-  those dropped, its capacity). Nothing of GraceUI's or the game's: the DLL registers no `on_present` callback, so it
-  has no frame cost to give, and it counts none of its memory.
+  those dropped, its capacity), and what each frame with words over heads cost (Floating Text's `on_present`
+  callback, by GraceUI's own measure). Nothing of GraceUI's or the game's, and it counts none of its memory. The log
+  has the same figures every ten minutes and at each return to the title (`cost`, and `answers` for the first pages).
 - **Tools › Workshop** (`workshop.cpp`, `ai.cpp`, `shell.cpp`, `overlay.cpp`; PAGES §4.6.8, SP8; S11.4.a): en_shell's
   `Workshop` (`workshop.hpp`) kept on T6 while the space's own `debug.panel` is on, as it publishes it (the page follows
   the switch at once, F11 waits for the next start: O130 (a)), and emptied at the wake it goes off, one log line each
@@ -344,11 +357,15 @@ schema = 2
 enabled = true                                  # false: Off, T1 ends at once
 features = { chat = true, self_awareness = true }   # and ARCH §11.5's seven others; v0.2 acts on these two
 range = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }
-debug = { panel = false, record_sessions = false, log_level = "info" }  # panel: F11's view; log_level: error .. debug
+debug = { panel = false, record_sessions = false, log_level = "info",   # panel: F11's view; log_level: error .. debug
+          game_talk = "off" }                   # the game's own talk in the person's words (O267): "dry" makes and
+                                                # counts them for the log alone; "after" and "over" say them too
 overlay = { connect = true }                    # GraceUI's connect (part 12); false: headless, Connect skipped
 gal = { copy = "seh" }                          # or "rpm": ReadProcessMemory on our own process (S0-D)
 probe = { round = "read", settle_s = 10,
-          fault_group = "camera", fault_every = 0, fault_after_s = 2 }   # a probe build's only (EN_PROBE)
+          fault_group = "camera", fault_every = 0, fault_after_s = 2,
+          quiet_from_s = 0, quiet_s = 0,        # a probe build's only (EN_PROBE); quiet_*: a reader that stops
+          throw_in = "none", throw_after_s = 0, throw_times = 1 }   # internal errors in a part of the core
                                                 # round = "read": the read-only round (no call; below)
 ```
 
@@ -366,7 +383,8 @@ as the launcher's `--appdata` does).
 
 ## A saved bug report
 
-A bug report saved in game (Tools › Bug report) is written by T11 to `%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
+A bug report saved in game (Tools › Bug report) is written by T11 to
+`%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
 (`win/report.cpp`, `logger.cpp`), or under the next free name of the day, never over another.
 
 ## The recorder (ARCH §7.5, numbers only)

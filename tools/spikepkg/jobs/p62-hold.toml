@@ -1,0 +1,88 @@
+# Package 62's second job, for the same wish (O261; the first job's head says what it is about). Two people of the
+# Roundtable Hold who are neither at a quest's turn nor in a fight. One has nothing to say: does he look at the player all
+# the same, and is +0x30 of his speech part filled for it? Somebody whose place stays empty beside the player is whom the
+# first spike would need (the paper, section 2.3, step 2). By the wiki he leans against a wall, so that he should turn the
+# head at most, and his number of the movement should say so (700 to 799 is a rest in a pose). The other stands and talks.
+# The flags: what Quarry's table of appearances (y1.130) still asks of the Hold.
+schema = 1
+id = "p62-hold"
+what = "two people of the Hold from the side"
+
+[seek]
+flags = [[108, 110], [118, 118], [953, 953], [3700, 3709], [3900, 3909], [4040, 4049], [4060, 4069], [4100, 4109],
+         [4220, 4229], [4240, 4249], [400349, 400349], [11109279, 11109279], [11109656, 11109656], [35009315, 35009315]]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "speech_a.offer_kind",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds", "vitals.noticed",
+          "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character in the Roundtable Hold"
+detail = "ABOUT 4 MINUTES, no fight. WHO: a character for whom Ensha still stands in the Hold. WHERE: the grace Table of Lost Grace, in the Roundtable Hold. When you can move, press Pause."
+button = "I am in the Hold"
+expect = ["looks"]
+
+[[step]]
+do = "Stand beside Ensha, at his shoulder"
+detail = "WHO: Ensha of the Royal Remains, the silent one in armour with golden bones. WHERE: he leans against the wall just to the RIGHT of the door to Sir Gideon's room. Stand one step away at his SIDE, not in front of him, NO TALK KEY, his head in view, and press Pause. Not there? Press for each of his rows and tell me."
+button = "I am at Ensha's side"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stay at Ensha's side, still"
+detail = "Watch his head: does he look at you?"
+
+[[step]]
+do = "Walk past Ensha, to his other side"
+detail = "Slowly, close in front of him, still NO TALK KEY. Does his head follow you? When you stand at his other side, press Pause."
+button = "I am at his other side"
+expect = ["looks"]
+
+[[step]]
+do = "Press the talk key with Ensha"
+detail = "He says no word. Count to five, and press Pause."
+button = "Done with Ensha"
+expect = ["looks"]
+
+[[step]]
+do = "Stand behind Sir Gideon, without talking"
+detail = "WHO: Sir Gideon Ofnir, the All-Knowing, in full armour and helm. WHERE: in his room, through the door beside Ensha. Go to his BACK, or as far round as you can get, NO TALK KEY, his head in view, and press Pause."
+button = "I am behind Gideon"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Gideon, still"
+
+[[step]]
+do = "Talk to Gideon from behind, and stand still"
+detail = "Press the talk key where you are. Keep your feet still while he speaks; close his list if one opens. When you can move, press Pause."
+button = "Gideon has finished"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Talk to Gideon again, and walk round him"
+detail = "Go to his back once more and press the talk key. While he speaks, walk as far round him as the room allows. When he has finished and you can move, press Pause."
+button = "I walked round Gideon"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 10
+title = "Stand still beside Gideon"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

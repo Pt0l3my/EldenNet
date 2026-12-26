@@ -1,0 +1,58 @@
+# The mock model of the v43-*.toml scenarios: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is a thing to say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So it goes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There it is."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "As you say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I hear you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That may be."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Go on, then."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Mind yourself."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It is what it is."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "We shall see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another time, perhaps."
+first_token_ms = 600
+chunk_ms = 40

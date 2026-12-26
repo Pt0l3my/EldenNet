@@ -32,3 +32,11 @@ text    = "Crucible knights go in old red-gold armour, and sprout a tail or wing
   topics  = ["crucible knights' lord", "whose knights", "served godfrey"]
   lexicon = ["Crucible", "Godfrey", "Elden", "Lord"]
   text    = "In their day the Crucible knights served Godfrey, the first Elden Lord."
+
+  # B104
+  [[entry.part]]
+  id      = "foremost"
+  audience = ["kind:learned~rumour"]
+  lexicon = ["Crucible", "Ordovis", "Siluria"]
+  topics  = ["ordovis", "siluria", "greatest crucible knight", "foremost of the knights"]
+  text    = "Two were counted foremost among the Crucible knights: Ordovis with his greatsword, and Siluria with her spear."

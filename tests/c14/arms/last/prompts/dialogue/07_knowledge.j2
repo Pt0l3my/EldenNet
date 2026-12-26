@@ -10,17 +10,14 @@
 {{ cue.label }} {{ cue.line }}
 {% endif %}
 {% endif %}
-{% if not (empty(stage.where) and empty(stage.mood) and empty(stage.gist)) %}
+{% if not (empty(stage.where) and empty(stage.visiting) and empty(stage.mood) and empty(stage.gist)) %}
 What you know now:
-{% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %} You feel {{ stage.mood }}.{% endif %}
+{% if not empty(stage.visiting) %}{{ stage.visiting }}{% endif %}{% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %}{% if empty(history) %} You feel {{ stage.mood }}.{% else %} When this talk began you felt {{ stage.mood }}.{% endif %}{% endif %}
 {% if not empty(stage.gist) %}{{ stage.gist }}{% endif %}
 {% endif %}
-{% if not empty(kb.know) %}
-You know: {{ join(kb.know, " ") }}
-{% endif %}
-{% if not empty(kb.heard) %}
-You have heard: {{ join(kb.heard, " ") }}
-{% endif %}
-{% if not empty(kb.believe) %}
-You believe: {{ join(kb.believe, " ") }}
+{% for g in kb.groups %}
+{% if g.held == "know" %}You know: {% endif %}{% if g.held == "heard" %}You have heard: {% endif %}{% if g.held == "believe" %}You believe: {% endif %}{{ join(g.lines, " ") }}
+{% endfor %}
+{% if length(asked.unknown) > 0 %}
+You know nothing of this yourself: {{ join(asked.unknown, ", ") }}.
 {% endif %}

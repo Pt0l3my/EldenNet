@@ -485,6 +485,7 @@ struct ActorParts {           // the modules block
                               // thirty; the read-only round tells the holder by them)
 };
 inline constexpr std::uint8_t kActorOnScreenBit = 2;  // ActorFields::flags
+inline constexpr std::uint8_t kActorOnBit = 3;  // the game has the body switched on (--near-off)
 inline constexpr std::uint8_t kActorDeadBit = 6;
 
 struct ActorFields {          // from +0x08
@@ -495,7 +496,7 @@ struct ActorFields {          // from +0x08
   std::int32_t chr_type;      // 0x1C
   std::uint32_t block_id;     // 0x20
   std::uint8_t team;          // 0x24
-  std::uint8_t flags;         // 0x25: bit 2 on screen, bit 6 dead
+  std::uint8_t flags;         // 0x25: bit 2 on screen, bit 3 switched on, bit 6 dead
   std::uint16_t spare0;       // 0x26
   std::uint64_t last_hit_by;  // 0x28
   ActorParts* parts;          // 0x30
@@ -810,7 +811,9 @@ struct SheetCase {          // what an entry's shelf points to, and what that po
 struct NpcRow {              // 0x10 bytes
   std::int32_t name_id;      // 0x00
   std::uint8_t team;         // 0x04
-  std::uint8_t spare[11];
+  std::uint8_t spare[3];
+  float height;              // 0x08, metres
+  std::uint8_t spare1[4];
 };
 inline constexpr std::uint32_t kNpcSheetSlot = 6, kSheets = 8;
 class TableVaultImp {  // SoloParamRepository's role

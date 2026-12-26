@@ -11,6 +11,54 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26 `tests/pages/golden/*` (17 files with `browser/*`): GraceUI 0.2.176, the owner's wish. Every switch has On or Off
+  beside it and a grey knob while off. Nothing else moves.
+- 2026-12-26, tests/pages (topics.json of all six states, voice.tts, tools.report, browser/): the page Voice samples
+  (O270) and its setting, so 99 settings, a tab beside Text-to-speech and the page in the lists.
+- 2026-12-26, tests/pages (voice.tts and voice.tts.world): voices are on by themselves once a speech server is given
+  (O260), and the page says so. Drawn by GraceUI 0.2.173, as is the docs' page of the entry below.
+- 2026-12-26, tests/pages (topics.json of all six states): the guides on installing, starting and removing EldenNet say
+  where it lies now, in the game's own folder with one program beside the game (O269), and Troubleshooting has one error
+  more (E15).
+- 2026-12-25, tests/pages (topics.json, settings.interface, tools.report, browser/): the switch for the game's own talks
+  (O267), a section of its own on Settings › Interface, off at first; a report counts 98 settings where it counted 97.
+  The goldens show the page as a build has it that speaks them; the others leave the section out (space.hpp's
+  described()). Drawn by GraceUI 0.2.173.
+- 2026-12-25, tests/pages (topics.json, voice.tts and voice.tts.world, docs): names.txt, the player's own list of how
+  names are said (WHY§1890): the page counts its names or says how to write one. A twelfth guide, on voices, and the
+  guides on the start, providers, privacy and troubleshooting say what voices are and what they send, where they said
+  that there are none. Drawn by GraceUI 0.2.173.
+- 2026-12-25, tests/pages (topics.json, voice.tts and voice.tts.world new, tools.report, browser/): Voice ›
+  Text-to-speech (O260), a page of its own where a word on a later version stood: the switch and the volume, the address
+  with Try it, the recordings with the button that opens their folder. A report counts 97 settings where it counted 92.
+  Drawn by GraceUI 0.2.172.
+- 2026-12-25, tests/pages (topics.json of world and multiplayer, system.performance): what each frame with words over
+  people's heads costs (Floating Text, O257), with its limit, beside the reader's and the core's steps; the page no
+  longer says that nothing of EldenNet's runs in the game's frame. Drawn by GraceUI 0.2.172.
+- 2026-12-25, tests/pages (topics.json with characters, history.memories.world, browser/): Memories tells what the
+  last talk left somebody with (MEM §2.4), and says how long a keepsake stays in words, "Passing", "A long while" or
+  "Never forgotten", where a number stood.
+- 2026-12-25, tests/pages (topics.json, behaviour.conversation, behaviour.speaking, behaviour.pacing, docs): the guides
+  tell of the chat box with nobody near (O255) and of Floating Text (O257). "Talking distance" is "Greeting distance",
+  since it only says when somebody speaks to the player first; its shortcut moves from Conversation to Speaking up.
+- 2026-12-25 the page `system.logs`: what Pack all logs does in the browser, which saves the file, and in game, where its
+  folder opens (O258). Drawn by GraceUI 0.2.171, which moves nothing else.
+- 2026-12-25, tests/pages (topics.json, ai.models, behaviour.conversation, behaviour.speaking, docs, browser/off_game.txt):
+  the settings of three batches at once, 92 where there were 88. AI › Models' Combat lines says that a fighter's line
+  comes one at a time (O262); Behaviour has the time between a companion's thoughts and the switches for those who speak
+  from a stone or from ashes; the guide on providers says what a fight asks for. Drawn by GraceUI 0.2.171's builds.
+- 2026-12-25, tests/pages (topics.json, settings.interface, characters.journey, settings.general, tools.report,
+  browser/off_game.txt): Floating Text (O257). Settings › Interface has its section, with the size, the height and the name beside the switch that was
+  "Lines above heads"; the pages under it move down; 88 settings where there were 85. Drawn by GraceUI 0.2.170, which
+  moves nothing else here.
+- 2026-12-25 the pages: System › Logs packs every log into one file (O258): its new section and its description, on the
+  page and on the cards and the search that show it, and the Docs' step on sending the logs.
+- 2026-12-25 the pages: Settings › Interface has one setting more, "Keep the box open after sending" (O253), and the
+  two pages that count the settings say 85.
+- 2026-12-25 `characters.named-1920x1080.txt` and `topics.json` of the states with characters: what drafting sends is said
+  in fewer words, and one manner's name is shorter: both were cut short on the Steam Deck at the menu's largest size.
+- 2026-12-24 every state's `topics.json`: the troubleshooting guide has one heading more, E14, EldenNet's own files
+  incomplete (roadmap S10.3.a).
 - 2026-12-24 `boss-attempts` fnv1a64:aaaed6dd09aec6b4: the header's `rules_hash` alone, for team 48 among the hostile
   teams of `world.toml` (WHY§1771). No event moved.
 - 2026-12-24 `camp-skirmish` fnv1a64:c7e15542623da08e: the header's `rules_hash` alone, for the same rule. No event

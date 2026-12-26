@@ -277,6 +277,7 @@ struct SpeechTap::Impl {
     }
     void end() override { inner_->end(); }
     core::Sealing next(core::Mono now) override { return inner_->next(now); }
+    [[nodiscard]] std::string rest() const override { return inner_->rest(); }
 
    private:
     std::unique_ptr<core::ReplyPager> inner_;
@@ -290,6 +291,7 @@ struct SpeechTap::Impl {
       if (tap_.attempts.empty()) tap_.attempts.emplace_back();
       TapAttempt& a = tap_.attempts.back();
       a.context.words_max = c.words_max;
+      a.context.sentences_max = c.sentences_max;
       return std::make_unique<ReplyPager>(tap_.pager.open(c), a);
     }
 
@@ -363,7 +365,7 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
   pass.model_sentences = static_cast<std::uint32_t>(sentences.size());
   const core::LintContext view = context.lint_view();
   ShadowedLint lint(tap.lint(), view);
-  auto pager = tap.pager().open(core::PageContext{context.words_max});
+  auto pager = tap.pager().open(core::PageContext{context.words_max, context.sentences_max});
   bool open = true;  // the conversation still takes sentences
   for (std::size_t i = 0; i < sentences.size(); ++i) {
     core::Sentence s = sentences[i];

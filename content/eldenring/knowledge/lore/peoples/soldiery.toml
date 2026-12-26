@@ -47,3 +47,30 @@ content = "base"
 drafted = "assisted"
 review  = "B39-what-walks-by-night"
 text    = "There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a fight is near."
+
+# B99: the knights without a home.
+[[entry]]
+id      = "lore.peoples.soldiery.banished"
+audience = ["kind:warrior", "kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["banished knight", "exiled knight", "knight in exile"]
+see     = ["lore.peoples.soldiery.hosts"]
+src     = ["lore-note:peoples.soldiery.banished"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They fight as well as any knight alive, and serve whoever will have them."
+
+# B99: the small folk under arms.
+[[entry]]
+id      = "lore.peoples.soldiery.militia"
+audience = ["kind:warrior", "kind:soldier", "kind:robber", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["vulgar militia", "militiaman", "militia", "jagged blade", "small men"]
+src     = ["lore-note:peoples.soldiery.militia"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old battlefields and forbidden ground, lie in wait, and cut with jagged blades."

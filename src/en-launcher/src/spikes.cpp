@@ -21,9 +21,8 @@ bool named(std::wstring_view entry, std::wstring_view name) noexcept {
 
 }  // namespace
 
-std::string next_spike_folder(proto::watch::Spike spike, std::span<const std::string> existing) {
-  if (!run_folder(spike)) return {};
-  const std::string prefix = std::string(proto::watch::to_string(spike)) + "-";
+std::uint32_t last_numbered(std::string_view word, std::span<const std::string> existing) {
+  const std::string prefix = std::string(word) + "-";
   std::uint32_t highest = 0;
   for (const std::string& name : existing) {
     if (name.size() <= prefix.size() || name.size() > prefix.size() + 9) continue;
@@ -40,8 +39,15 @@ std::string next_spike_folder(proto::watch::Spike spike, std::span<const std::st
     }
     if (digits && n > highest) highest = n;
   }
+  return highest;
+}
+
+std::string next_spike_folder(proto::watch::Spike spike, std::span<const std::string> existing) {
+  if (!run_folder(spike)) return {};
+  const std::string word = proto::watch::to_string(spike);
+  const std::uint32_t highest = last_numbered(word, existing);
   // At most 999,999,999 runs of one word: past that the folder is reused (no PC gets there).
-  return prefix + std::to_string(highest < 999'999'999u ? highest + 1 : highest);
+  return word + "-" + std::to_string(highest < 999'999'999u ? highest + 1 : highest);
 }
 
 std::vector<std::wstring> game_environment(std::span<const std::wstring> entries, const GameEnvironment& edit) {

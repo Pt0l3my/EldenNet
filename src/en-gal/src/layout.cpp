@@ -86,12 +86,15 @@ const char* to_string(Verdict v) noexcept {
 
 bool ItemEntry::passed(ItemCheck c) const noexcept { return std::find(checks.begin(), checks.end(), c) != checks.end(); }
 
-const FieldLayout* ClassLayout::field(std::string_view name) const noexcept {
+static const FieldLayout* named(const std::vector<FieldLayout>& fields, std::string_view name) noexcept {
   for (const FieldLayout& f : fields) {
     if (f.name == name) return &f;
   }
   return nullptr;
 }
+
+const FieldLayout* ClassLayout::field(std::string_view name) const noexcept { return named(fields, name); }
+const FieldLayout* ParamLayout::field(std::string_view name) const noexcept { return named(fields, name); }
 
 std::optional<std::string_view> EnumTable::name_of(std::int64_t raw) const noexcept {
   const auto it =
@@ -171,6 +174,7 @@ bool Layout::has_leads() const noexcept {
   if (task_ && lead(task_->status)) return true;
   if (fmg_ && (lead(fmg_->status) || std::ranges::any_of(fmg_->item_leads, std::identity{}))) return true;
   if (param_list_ && lead(param_list_->status)) return true;
+  if (chr_sets_ && lead(chr_sets_->status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
@@ -178,6 +182,9 @@ bool Layout::has_leads() const noexcept {
   };
   if (place_rows_ && (lead(place_rows_->points.status) || lead_field(place_rows_->points.fields) ||
                       lead(place_rows_->graces.status) || lead_field(place_rows_->graces.fields))) {
+    return true;
+  }
+  if (talk_words_ && (lead(talk_words_->status) || lead(talk_words_->sheet.status) || lead_field(talk_words_->sheet.fields))) {
     return true;
   }
   return std::any_of(classes_.begin(), classes_.end(),
@@ -193,6 +200,7 @@ std::uint32_t Layout::max_copy_size() const noexcept {
     most = std::max({most, c.copy_size.value_or(0) + c.far_bytes, c.stride.value_or(0) + c.far_bytes});
   }
   for (const ParamLayout& p : params_) most = std::max(most, p.row_size);
+  if (talk_words_) most = std::max(most, talk_words_->sheet.row_size);
   return most;
 }
 
@@ -1142,6 +1150,29 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     r.done();
     layout.place_rows_ = std::move(out);
   }
+  if (const toml::table* words = root.table("talk_words", false)) {
+    Table w(*words, "talk_words", errors);
+    TalkWordsLayout out;
+    out.lines = read_ids(w, "lines", errors);
+    out.answers = read_ids(w, "answers", errors);
+    if (out.lines.empty()) errors.add(w.where("lines"), "names no table");
+    if (out.lines.size() > 8) errors.add(w.where("lines"), "has more than 8 tables");
+    if (out.answers.size() > 8) errors.add(w.where("answers"), "has more than 8 tables");
+    out.status = read_status(w, errors).value_or(LayoutStatus::Lead);
+    if (const toml::table* sheet = w.table("sheet", true)) {
+      read_param(*sheet, "sheet", "talk_words.sheet", errors, out.sheet);
+      const auto& f = out.sheet.fields;
+      const auto known = [](const FieldLayout& x) {
+        return (x.name == "text" || x.name == "voice" || x.name == "text_f" || x.name == "voice_f") &&
+               x.type == FieldType::I32 && !x.is_far;
+      };
+      if (!out.sheet.field("text") || !std::all_of(f.begin(), f.end(), known)) {
+        errors.add("talk_words.sheet.fields", "must be text and, where known, voice, text_f and voice_f (all i32)");
+      }
+    }
+    w.done();
+    layout.talk_words_ = std::move(out);
+  }
   if (const toml::table* fmg = root.table("fmg", false)) {
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
@@ -1198,6 +1229,39 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     }
     layout.gear_ = std::move(out);
   }
+  if (const toml::table* sets = root.table("chr_sets", false)) {
+    Table t(*sets, "chr_sets", errors);
+    ChrSets out;
+    const auto take = [&](std::string_view key, std::uint32_t& into, std::int64_t least, std::int64_t most, std::uint32_t whole) {
+      const auto v = t.integer(key, true, least, most);
+      if (v && *v % whole != 0) errors.add(t.where(key), "must be a multiple of " + std::to_string(whole));
+      if (v) into = static_cast<std::uint32_t>(*v);
+    };
+    constexpr std::int64_t kFar = kMaxFarOffset - 1;
+    take("records", out.records, 0, kFar, 8);
+    take("record_step", out.record_step, 8, 0x1000, 8);
+    take("first", out.first, 1, (1 << kHandleSetBits) - 2, 1);
+    take("count", out.count, 1, 32, 1);
+    take("blocks", out.blocks, 0, kFar, 8);
+    take("block_step", out.block_step, 8, 0x1000, 8);
+    take("number", out.number, 0, kMaxSetRecord - 4, 4);
+    take("block", out.block, 0, kMaxSetRecord - 4, 4);
+    take("slots_len", out.slots_len, 0, kMaxSetRecord - 4, 4);
+    take("slots", out.slots, 0, kMaxSetRecord - 8, 8);
+    take("slot_step", out.slot_step, 8, 0x100, 8);
+    take("pairs", out.pairs, 0, kFar, 8);
+    take("pairs_len", out.pairs_len, 0, kFar, 4);
+    take("most", out.most, 1, 4096, 1);
+    take("summoned", out.summoned, 0, (1 << kHandleSetBits) - 1, 1);
+    out.status = read_status(t, errors).value_or(LayoutStatus::Lead);
+    t.done();
+    if (out.first + out.count >= (1u << kHandleSetBits)) errors.add("chr_sets", "leaves no number for the open field's set");
+    if (out.summoned < out.first || out.summoned >= out.first + out.count) {
+      errors.add("chr_sets.summoned", "must be one of the sets from first on");
+    }
+    if (layout.find_class("characters") == nullptr) errors.add("chr_sets", "needs class.characters");
+    layout.chr_sets_ = out;
+  }
   if (const toml::table* list = root.table("param_list", false)) {
     Table l(*list, "param_list", errors);
     ParamList out;
@@ -1218,6 +1282,9 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
         if (p->slot >= layout.param_list_->len) errors.add("place_rows." + p->name + ".slot", "is past the end of param_list");
       }
     }
+    if (layout.talk_words_ && layout.talk_words_->sheet.slot >= layout.param_list_->len) {
+      errors.add("talk_words.sheet.slot", "is past the end of param_list");
+    }
   }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
     Table d(*dlrf, "dlrf", errors);
@@ -1233,6 +1300,8 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     layout.selftest_.npc_name_ids = read_ids(s, "npc_name_ids", errors);
     layout.selftest_.place_name_ids = read_ids(s, "place_name_ids", errors);
     layout.selftest_.npc_param_ids = read_ids(s, "npc_param_ids", errors);
+    layout.selftest_.npc_heights = read_ids(s, "npc_heights", errors);
+    if (layout.selftest_.npc_heights.size() % 2 != 0) errors.add(s.where("npc_heights"), "is not rows and heights by turns");
     s.done();
   }
   // The build's table, since schema 2 (proposal 0005 §5): in a schema 1 file both keys are unknown, and refused so.
@@ -1328,6 +1397,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       if (layout.fmg_->item_leads[k]) refuse("fmg." + std::string(kItemNames[k]));
     }
     if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
+    if (layout.chr_sets_ && layout.chr_sets_->status == LayoutStatus::Lead) refuse("chr_sets");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that
     // says it is a lead.
@@ -1357,6 +1427,14 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
         } else {
           refuse_fields("place_rows." + p->name, p->fields);
         }
+      }
+    }
+    if (const auto& words = layout.talk_words_) {
+      if (words->status == LayoutStatus::Lead) refuse("talk_words");
+      if (words->sheet.status == LayoutStatus::Lead) {
+        refuse("talk_words.sheet");
+      } else {
+        refuse_fields("talk_words.sheet", words->sheet.fields);
       }
     }
     for (const ItemEntry& i : layout.items_) {

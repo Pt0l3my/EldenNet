@@ -85,14 +85,18 @@ Bytes model(const ModelSpec& s) {
   o.u32(s.version);
   o.u32(0);  // where the data begins
   o.u32(data.b.size());
-  o.u32(s.dummies), o.u32(s.materials), o.u32(s.bones), o.u32(s.meshes.size()), o.u32(buffers);
+  o.u32(s.dummies), o.u32(s.materials), o.u32(s.joints.empty() ? s.bones : s.joints.size()), o.u32(s.meshes.size()), o.u32(buffers);
   o.point(s.box.low), o.point(s.box.high);
   o.u32(0), o.u32(0);
   o.num(s.bits, 1), o.num(1, 1), o.num(0, 2);
   o.u32(0);
   o.u32(sets), o.u32(layout.size()), o.u32(0);
   o.zeros(0x80 - o.here());
-  o.zeros(64u * s.dummies + 32u * s.materials + 128u * s.bones);
+  o.zeros(64u * s.dummies + 32u * s.materials + (s.joints.empty() ? 128u * s.bones : 0u));
+  for (const auto& j : s.joints) {
+    o.point(j.place), o.u32(0), o.point(j.turn), o.num(static_cast<std::uint16_t>(j.parent), 2), o.num(0, 2);
+    o.point(j.scale), o.zeros(128 - 44);
+  }
   // Behind the tables stand the lists the meshes point to, then the layouts' members.
   const std::size_t tables = o.here() + 48 * s.meshes.size() + 32u * sets + 32u * buffers + 16 * layout.size();
   Out lists;
@@ -103,7 +107,7 @@ Bytes model(const ModelSpec& s) {
     const std::size_t buffer_list = tables + lists.here();
     const std::uint32_t own = m.other_first ? 2 : 1;
     for (std::uint32_t i = 0; i < own; ++i) lists.u32(next_buffer++);
-    o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0);
+    o.u32(m.weighted), o.u32(0), o.u32(0), o.u32(0), o.u32(static_cast<std::uint32_t>(m.joint)), o.u32(0), o.u32(0), o.u32(0);
     o.u32(m.sets.size()), o.u32(set_list), o.u32(own), o.u32(buffer_list);
   }
   std::size_t which = 0;

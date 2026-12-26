@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "en/dk/bnd4.hpp"
+#include "spread.hpp"
 
 namespace en::dk {
 namespace {
@@ -95,15 +96,6 @@ class Counter {
   std::optional<Fault> odd_why_;
   std::uint64_t held_ = 0;
 };
-
-// `most` of `packs`, spread evenly.
-std::vector<std::uint32_t> spread(std::uint32_t packs, std::uint32_t most) {
-  std::vector<std::uint32_t> out(std::min(packs, most));
-  for (std::uint32_t i = 0; i < out.size(); ++i) {
-    out[i] = static_cast<std::uint32_t>(std::uint64_t{i} * packs / out.size());
-  }
-  return out;
-}
 
 struct Icons {  // the icons' binder in two at one place
   Bytes first;  // what the list lies in

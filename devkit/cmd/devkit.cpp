@@ -42,9 +42,11 @@ constexpr const char* kUsage =
     "       eldennet-engine devkit map (<exe> | --installed | --ask) --out <report.json> [--text <report.json>]\n"
     "                                  [--seconds N] [--number N]... [--talk <place>]\n"
     "       eldennet-engine devkit text (<exe> | --installed | --ask) --out <report.json> [--talk <place>]\n"
+    "       eldennet-engine devkit words (<exe> | --installed | --ask) --out <report.json> --ours <place>...\n"
     "\n"
     "All read a game's executable file and the archives beside it, never a running game's memory, and write a\n"
     "report of whole numbers, booleans and fixed words: no key, no name, no path and nothing of the game's data.\n"
+    "(words alone names files, and only those it was given with --ours.)\n"
     "\n"
     "keys looks in the executable for the keys that open the archives' indexes, and says which archives opened, by\n"
     "which search, and how much of what is said of their format holds.\n"
@@ -59,6 +61,10 @@ constexpr const char* kUsage =
     "text reads the English text tables and says how many numbers and texts each holds: never a text. With --talk it\n"
     "also says how many of the lines that Lodestar's reports tell of have a text there: never which.\n"
     "\n"
+    "words reads the English text tables beside files of EldenNet's own, and says where six words on end or more of\n"
+    "ours stand in a text of the game as well: our file, the line and the word it begins at, and how many. It never\n"
+    "says a word, nor which text of the game it was.\n"
+    "\n"
     "  --installed         the game that EldenNet's launcher would start: the one it remembers, else the one in Steam's\n"
     "                      libraries; no window opens, and nothing is written there (Windows)\n"
     "  --ask               choose the executable, and for check the folder, in a window (Windows)\n"
@@ -68,6 +74,7 @@ constexpr const char* kUsage =
     "  --number N          a number to look for in the event scripts; up to 64 of them, each with its own --number\n"
     "  --talk PLACE        a lodestar-found.json, or a folder: it and the folders in it, six deep, are searched for\n"
     "                      files whose name begins so, and no other file is opened\n"
+    "  --ours PLACE        a text file, or a folder with such files, of our own; may be given more than once\n"
     "  --trial-seconds N   the most time for trying every number in the file as a key, when no key is written in a\n"
     "                      usual form: 0 to 3600, 240 unless given; 0 leaves it out\n"
     "  --seconds N         the most time for each step of check, 120 unless given, or for map's sample of tiles, 60\n"
@@ -183,10 +190,11 @@ int run_devkit(int argc, char** argv) {
     if (sub == "check") return run_check(argc - 2, argv + 2);
     if (sub == "map") return run_map(argc - 2, argv + 2);
     if (sub == "text") return run_text(argc - 2, argv + 2);
+    if (sub == "words") return run_words(argc - 2, argv + 2);
     if (sub == "--help" || sub == "-h") {
       show_usage(stdout);
       return 0;
     }
   }
-  return usage("the commands are keys, check, map and text");
+  return usage("the commands are keys, check, map, text and words");
 }

@@ -310,7 +310,9 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   CHECK(j["card"].dump().find("Their journal") == std::string::npos);
   CHECK(j["card"].dump().find("Memory work") == std::string::npos);  // nothing is being written
   CHECK(j["keepsakes"]["rows"][0]["kept"] == "Kept");
-  CHECK(j["keepsakes"]["rows"][0]["weight"] == "0.8");
+  CHECK(j["keepsakes"]["rows"][0]["stays"] == "Never forgotten");
+  CHECK(j["card"].dump().find("Glad of the company") != std::string::npos);  // what their last talk left (MEM §2.4)
+  CHECK(MemoryPages::body("journal/1.ferry_warden", world())["card"].dump().find("last talk") == std::string::npos);
   CHECK(j["keepsakes"]["rows"][0]["basis"] == "Seen");
   // How they came by it, in words: from the Tarnished, or from others (MEM §2.5).
   const auto basis = [](Learned how) {
@@ -374,7 +376,7 @@ TEST_CASE("memory pages: a witness the Tarnished has never seen is on no page, b
   hidden.summary = "Someone spoke below, and I kept still.";
   hidden.disposition = -1;
   hidden.written_pt = 800000;
-  hidden.keepsakes = {KeepsakeFacts{"They asked about the lamp.", 0.5, Learned::Heard, "You", false, 790000, {}}};
+  hidden.keepsakes = {KeepsakeFacts{"They asked about the lamp.", Stays::Long, Learned::Heard, "You", false, 790000, {}}};
   hidden.struck = 1;
   hidden.here = true;
   for (JourneyFacts& j : f.journeys) {
@@ -383,7 +385,7 @@ TEST_CASE("memory pages: a witness the Tarnished has never seen is on no page, b
     // Another's memory of them says "Someone else", whatever its own words tell.
     for (MemberFacts& m : j.members) {
       if (m.persona != "lantern_keeper") continue;
-      KeepsakeFacts of{"Someone stood behind the wall.", 0.4, Learned::Seen, hidden.name, false, 795000, {7, 12}};
+      KeepsakeFacts of{"Someone stood behind the wall.", Stays::Passing, Learned::Seen, hidden.name, false, 795000, {7, 12}};
       of.about_persona = hidden.persona;
       m.journal = true;
       m.keepsakes.push_back(of);

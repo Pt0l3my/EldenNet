@@ -1,0 +1,101 @@
+# Melina's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §26, which replaces §18's table under the 80-word
+# cap, and §28), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every
+# line was read on Lore's sheet P26-the-witch-the-guide-and-the-voice.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "melina"
+drafted = "assisted"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice.
+review  = "R2-a-line-for-each-hole"
+
+# ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
+
+# Her manner at the first meeting, before any accord (level 0; sheet R2, line 1): her errand waits for the accord.
+[[segment]]
+id      = "first_manner"
+block   = "self"
+when    = ["during('at_grace')"]
+spoiler = 0
+text    = "What you want at the tree's foot you keep for another time: for now you speak of the accord alone."
+
+# The accord (level 0): from the bargain until the parting.
+[[segment]]
+id      = "accord"
+block   = "self"
+when    = ["since('accord') && !since('parted') && !reached('leyndell')"]
+spoiler = 0
+lexicon = ["Torrent"]
+text    = "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the steed Torrent."
+
+# Her story (level 1, P26): the early talk at a grace before the first castle, said only if asked; from the bargain
+# until the plateau's talk, which tells the rest. That talk has no number yet, so before its stage only the stages are
+# asked (B59). (The Hold's own line ended with P26: its stage's road says it.)
+[[segment]]
+id      = "story"
+block   = "self"
+when    = ["since('accord') && !since('burnt') && (!since('plateau_told') || !passed('melina.plateau_told'))"]
+spoiler = 1
+text    = "If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree, ages past, and for why you remain in the world, burnt and with no body. You do not say who she was."
+
+# What she told on the plateau (level 2): keyed on the talk alone; it says that she does not name her mother.
+[[segment]]
+id      = "told"
+block   = "self"
+when    = ["since('accord') && !since('burnt') && !during('plateau_told') && passed('melina.plateau_told')"]
+spoiler = 2
+text    = "You have told this Tarnished that the Erdtree's foot is where you were born and your mother set you your task, and that you have yet to learn why you live on, burnt and without a body. You do not say who she was."
+
+# The plea (level 2): from the capital reached until the flame is taken or the forge reached; said only if they raise it.
+[[segment]]
+id      = "plea"
+block   = "self"
+when    = ["since('accord') && reached('leyndell') && !since('at_forge')"]
+spoiler = 2
+text    = "If this Tarnished speaks of seeking the flame of frenzy beneath the capital, you ask them to leave it be: to you it is ruin without limit, which spares neither the living nor their minds."
+
+# The forge (level 3): what she means to ask, not that she asks.
+[[segment]]
+id      = "forge"
+block   = "self"
+when    = ["during('at_forge')"]
+spoiler = 3
+text    = "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches."
+
+# Forsaken (level 3): whose death she swears.
+[[segment]]
+id      = "forsaken"
+block   = "self"
+when    = ["during('forsaken')"]
+spoiler = 3
+text    = "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "capital_king_own"
+block     = "news"
+by        = "own"
+when      = ["since('door_refused')"]
+news      = "w:capital_king_fallen"
+spoiler   = 2
+
+# The same while it is the last she told, on the plateau, where the task itself is still lost to her: asked what she must
+# do at the tree's foot, one in five made a task up (Lore's sheet R5; WHY§1846).
+[[segment]]
+id      = "task_lost"
+block   = "self"
+when    = ["during('plateau_told') && passed('melina.plateau_told')"]
+spoiler = 2
+text    = "You have told this Tarnished that you were born at the Erdtree's foot, where your mother gave you a task you no longer remember: you go there to learn it, and why you live, burnt and bodiless. You do not say who she was."
+
+# How the two first met, by topic (V45).
+[[segment]]
+id        = "met_first"
+when      = ["passed('melina.accord')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Erdtree"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first came to this Tarnished where they rested at a place of grace, and offered them your bargain: you would turn their runes to strength, and they would take you to the Erdtree."

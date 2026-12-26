@@ -52,7 +52,7 @@ title = "The Swamp of Aeonia"
 themes = ["rot", "danger"]
 regions = ["caelid"]
 entries = ["lore.places.caelid.swamp"]
-see = ["place.caelid", "place.sellia_town_of_sorcery", "power.scarlet_rot", "material.butterflies", "person.oneil"]
+see = ["place.caelid", "place.sellia_town_of_sorcery", "power.scarlet_rot", "material.butterflies", "person.oneil", "beast.pests"]
 opens = "start"
 
 [[record]]
@@ -426,8 +426,8 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.shallows"]
 see = [
   "beast.beasts_of_shore_and_marsh", "place.stormveil_castle", "place.liurnia_of_the_lakes",
-  "place.ways_to_the_academy", "material.blood_roses", "material.crystal_buds", "material.fireflies",
-  "person.boggart", "beast.smarag",
+  "place.ways_to_the_academy", "material.blood_roses", "material.crystal_buds", "material.fireflies", "person.boggart",
+  "beast.smarag", "place.ruins_of_liurnia",
 ]
 opens = "start"
 
@@ -440,7 +440,7 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.highways"]
 see = [
   "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.caria_manor", "place.grand_lift_of_dectus",
-  "place.church_of_vows",
+  "place.church_of_vows", "place.ruins_of_liurnia",
 ]
 opens = "start"
 
@@ -554,9 +554,9 @@ regions = ["roundtable"]
 entries = ["lore.places.roundtable.hold", "lore.places.roundtable.company"]
 see = [
   "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
-  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",
-  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances",
-  "person.dung_eater", "person.alberich",
+  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha", "power.erdtree",
+  "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances", "person.dung_eater",
+  "person.alberich", "person.vyke",
 ]
 opens = "part"
 
@@ -638,7 +638,10 @@ title = "The Weeping Peninsula"
 themes = ["nature", "travel"]
 regions = ["weeping_peninsula"]
 entries = ["lore.places.weeping_peninsula.headland"]
-see = ["people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave"]
+see = [
+  "people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave",
+  "place.ruins_of_the_peninsula",
+]
 opens = "start"
 
 [[record]]
@@ -648,4 +651,24 @@ title = "The Lands Between"
 themes = ["travel"]
 entries = ["lore.peoples.homelands.this_land"]
 see = ["people.land_of_reeds", "people.badlands", "people.eochaid"]
+opens = "start"
+
+[[record]]
+id = "place.ruins_of_liurnia"
+kind = "place"
+title = "The ruins about the lake"
+themes = ["travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.ruins"]
+see = ["place.lake_of_liurnia", "place.highways_of_liurnia"]
+opens = "start"
+
+[[record]]
+id = "place.ruins_of_the_peninsula"
+kind = "place"
+title = "Ruins of the peninsula"
+themes = ["travel"]
+regions = ["weeping_peninsula"]
+entries = ["lore.places.weeping_peninsula.landmarks"]
+see = ["place.weeping_peninsula"]
 opens = "start"

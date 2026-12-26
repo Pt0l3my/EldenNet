@@ -137,3 +137,12 @@ themes = ["craft"]
 entries = ["lore.customs.daily.painters"]
 see = ["custom.wayside_trade"]
 opens = "start"
+
+[[record]]
+id = "custom.tailoring"
+kind = "custom"
+title = "A tailor's work"
+themes = ["craft"]
+entries = ["lore.things.crafts.tailoring"]
+see = ["thing.smithing_and_the_mines"]
+opens = "start"

@@ -120,8 +120,10 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper.journal = true;
     keeper.summary = "A traveller who asks after the lamp, and listens to the answer.";
     keeper.disposition = 1;
+    keeper.feeling = "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they "
+                     "asked about the lamp as if the answer mattered to them.";
     keeper.written_pt = 9100000;
-    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", 0.8, Learned::Seen, "You", true, 900000, {7}}};
+    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", Stays::Always, Learned::Seen, "You", true, 900000, {7}}};
     MemberFacts ferry;
     ferry.persona = "ferry_warden";
     ferry.name = "Merrit of the Ferry";

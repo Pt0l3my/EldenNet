@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -116,6 +118,73 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
 }
 
+TEST_CASE("the game's own lines ahead of a talk: carried by the reply's call, and told by the reply (proposal 0017)") {
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  const std::vector<GameLine> ahead = {{41, "The ford at Harrow is drowned."}, {42, "Take the reeds,\nand go by day."}};
+  proto::ChrHandle body{0x500};
+  std::string carried = "The ford at Harrow is drowned. Take the reeds, and go by day.";
+  std::vector<std::uint32_t> told = {41, 42};
+  SUBCASE("the partner's own") {}
+  SUBCASE("another's") {
+    body = proto::ChrHandle{0x501};
+    carried.clear();
+    told.clear();
+  }
+  (void)s.feed(CoreInput{CoreInput::GameLines{body, ahead}});
+  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
+  REQUIRE(o.requests.size() == 1);
+  CallRecord calls;
+  for (const CallNote& n : o.calls) calls.note(n, 1000);
+  const proto::RequestId id = o.requests[0].id;
+  CHECK(calls.game_words(id) == carried);  // for the files to leave out
+  CHECK(calls.game_words(id + 1).empty());
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = id;
+  d.text = "The ford at Harrow is drowned, so take the reeds by day. ";
+  std::vector<std::uint32_t> heard;
+  const auto hear = [&heard](const Outputs& out) {
+    heard.insert(heard.end(), out.told_lines.begin(), out.told_lines.end());
+  };
+  hear(s.feed(CoreInput{d}));
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = id;
+  e.chat = proto::ChatResult{};
+  hear(s.feed(CoreInput{e}));
+  for (int i = 0; i < 40; ++i) {
+    s.world(1);
+    hear(s.last);
+  }
+  CHECK(heard.empty());  // what came on screen is weighed with the next line, or as the talk ends
+  s.t += 250;
+  hear(s.feed(in(loading(s.t))));
+  CHECK(heard == told);
+}
+
+TEST_CASE("a snapshot taken a moment before the key press it follows ends no talk") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  s.t += 100;
+  CHECK(s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}).ui.chat.view ==
+        proto::BoxView::Open);
+  const proto::WorldSnapshot late = with_keeper(test::world(s.t - 1));  // read before the press, and taken in after it
+  s.t += 5;
+  const Outputs o = s.feed(in(late));
+  CHECK(o.commits.empty());
+  CHECK(o.ui.chat.view == proto::BoxView::Open);
+}
+
 TEST_CASE("a name typed askew in a talk: the reply's call says how it was read; a line with none says nothing (B87)") {
   Session s;
   REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
@@ -201,7 +270,7 @@ TEST_CASE("what the Tarnished perceived lately: the ride in the core's own step,
   CHECK(s.core.seen(s.t).now.empty());
 }
 
-TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens nothing") {
+TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens the box with nobody in it (O255)") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Game).empty());
   (void)s.feed(in(data_ready()));
@@ -210,8 +279,41 @@ TEST_CASE("in the game's realm the test persona never resolves, so the talk key 
   s.world(30);
   CHECK_FALSE(s.last.ui.hint.has_value());
   const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
-  CHECK(o.ui.chat.view == proto::BoxView::Closed);
+  CHECK(o.ui.chat.view == proto::BoxView::Open);
+  CHECK(o.ui.chat.partner.empty());
+  CHECK_FALSE(s.core.conversation().partner().has_value());
   CHECK(o.commits.empty());
+}
+
+TEST_CASE("a fault with the box open and nobody in it closes it for good, says so and keeps what was typed (ARCH R8)") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Game).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  const auto key = [&] {
+    return s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}).ui.chat;
+  };
+  REQUIRE(key().view == proto::BoxView::Open);
+  Outputs o = s.feed(CoreInput{CoreInput::Break{Part::Conversation}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.ui.chat.view == proto::BoxView::Closed);
+  bool told = false;
+  for (int i = 0; i < 4; ++i) {  // the readings that come before the overlay's answer never bring it back
+    s.world(1);
+    CHECK(s.last.ui.chat.view == proto::BoxView::Closed);
+    for (const proto::Toast& t : s.last.ui.toasts) told = told || t.text == kBoxFault;
+  }
+  CHECK(told);
+  CHECK_FALSE(s.core.conversation().box_open());
+  proto::UiEvent::Close shut;
+  shut.reason = proto::CloseReason::Shut;
+  shut.draft = "Is anyone there?";
+  (void)s.feed(CoreInput{proto::UiEvent{shut}});
+  const proto::ChatBox again = key();
+  CHECK(again.view == proto::BoxView::Open);
+  CHECK(again.draft == "Is anyone there?");
 }
 
 TEST_CASE("C4: with the gate closed nothing is ever sent, whatever the player does") {
@@ -247,6 +349,73 @@ TEST_CASE("the built-in content loads in the game's realm: the shipped rows bind
   }
   CHECK_FALSE(core.load_content(broken, Realm::Game).empty());
   CHECK(persona_rows(core.directory().pack().rows) == 44);  // the old content stays
+}
+
+TEST_CASE("Floating Text: the partner's head is read from the talk's opening, and each page says whose it is (O257)") {
+  bool on = true;
+  SUBCASE("on, as at first") {}
+  SUBCASE("off: no page has a body, and nobody is read in every frame") { on = false; }
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  Behaviour b = s.core.behaviour();
+  REQUIRE(b.features.labels);
+  b.features.labels = on;
+  REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  const auto tracked = [](const Outputs& o) {
+    std::optional<std::vector<std::uint64_t>> out;
+    for (const proto::GameCommand& c : o.game) {
+      const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload);
+      if (t == nullptr) continue;
+      out.emplace();
+      for (const proto::ChrHandle h : t->handles) out->push_back(h.raw);
+    }
+    return out;
+  };
+  constexpr std::uint64_t kKeeper = 0x500;
+  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  if (on) {
+    CHECK(tracked(o) == std::vector<std::uint64_t>{kKeeper});  // before a word is said
+  } else {
+    CHECK_FALSE(tracked(o).value_or(std::vector<std::uint64_t>{}).size() > 0);
+  }
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
+  REQUIRE(o.requests.size() == 1);
+  // The card with "…" while they think, where one is up.
+  std::vector<std::uint64_t> bodies;
+  std::vector<std::vector<std::uint64_t>> asked;
+  const auto look = [&](const Outputs& out) {
+    if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) bodies.push_back(out.ui.page->body.raw);
+    if (const auto t = tracked(out)) asked.push_back(*t);
+  };
+  look(o);
+  for (int i = 0; i < 12; ++i) {
+    s.world(1);
+    look(s.last);
+  }
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = o.requests[0].id;
+  d.text = "Hm. It keeps me as I keep it. ";
+  look(s.feed(CoreInput{d}));
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = o.requests[0].id;
+  e.chat = proto::ChatResult{};
+  look(s.feed(CoreInput{e}));
+  // The box is put away, and what they say goes on over their head.
+  look(s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", ""}}}));
+  for (int i = 0; i < 20; ++i) {
+    s.world(1);
+    look(s.last);
+  }
+  REQUIRE_FALSE(bodies.empty());
+  for (const std::uint64_t body : bodies) CHECK(body == (on ? kKeeper : 0u));
+  for (const auto& t : asked) CHECK((t.empty() || t == std::vector<std::uint64_t>{kKeeper}));
+  if (!on) CHECK(std::all_of(asked.begin(), asked.end(), [](const auto& t) { return t.empty(); }));
 }
 
 TEST_CASE("content loaded anew while a conversation is open ends it, its request cancelled") {

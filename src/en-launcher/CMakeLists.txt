@@ -21,12 +21,14 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/appid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/dash.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/place.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/options.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/texts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/job_run.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/shots.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/notes.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/answers.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
@@ -48,6 +50,7 @@ if(WIN32)
   set(EN_LAUNCHER_MANIFEST_RC "1 24 \"${EN_LAUNCHER_MANIFEST}\"")
   set(_en_manifest_source "")
   set(EN_PROGRAM eldennet-launcher)
+  set(EN_PROGRAM_FILE EldenNet.exe)  # what a package calls it (O269)
   set(EN_PROGRAM_IS "EldenNet launcher and crash watcher")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc @ONLY)
   set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
@@ -66,7 +69,9 @@ if(WIN32)
     target_link_libraries(eldennet-launcher PRIVATE gdi32 dwmapi)
   endif()
   if(MSVC)
-    target_link_options(eldennet-launcher PRIVATE /MANIFEST:NO)
+    # /DEPENDENTLOADFLAG: the libraries it is linked to come from Windows' own folder, never from the program's. Installed,
+    # it lies beside the game, where other mods put libraries under Windows' names (O269; Quarry's QY194).
+    target_link_options(eldennet-launcher PRIVATE /MANIFEST:NO /DEPENDENTLOADFLAG:0x800)
   endif()
   target_compile_definitions(eldennet-launcher PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00
     EN_LAUNCHER_VERSION="${EN_VERSION_LABEL}")
@@ -77,6 +82,7 @@ if(WIN32)
   # eldennet-dashboard.exe: the dashboard with the game closed (O232; proposal 0014). It loads graceui.dll and
   # eldennet.dll and links neither, nor anything of the engine; what it shares with the launcher is named here.
   set(EN_PROGRAM eldennet-dashboard)
+  set(EN_PROGRAM_FILE eldennet-dashboard.exe)
   set(EN_PROGRAM_IS "EldenNet's dashboard, with the game closed")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc @ONLY)
   set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
@@ -88,7 +94,7 @@ if(WIN32)
   target_compile_definitions(eldennet-dashboard PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00
     EN_LAUNCHER_VERSION="${EN_VERSION_LABEL}")
   if(MSVC)
-    target_link_options(eldennet-dashboard PRIVATE /MANIFEST:NO)
+    target_link_options(eldennet-dashboard PRIVATE /MANIFEST:NO /DEPENDENTLOADFLAG:0x800)
   else()
     target_link_options(eldennet-dashboard PRIVATE -municode)
   endif()
@@ -113,6 +119,9 @@ if(EN_BUILD_TESTS)
     if(Python3_Interpreter_FOUND AND Python3_VERSION VERSION_GREATER_EQUAL 3.11)  # tomllib
       add_test(NAME en_release_package_tests
         COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/release/test_build.py)
+      # Where two builds of a release differ, told by the part of the program (tools/release/reproduce.py).
+      add_test(NAME en_release_reproduce_tests
+        COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/release/test_reproduce.py)
     endif()
   endif()
   # tests/graceui-manifest.toml: the graceui.toml GraceUI's tools/release/manifest.py wrote (GraceUI D165; at 3d474fb,

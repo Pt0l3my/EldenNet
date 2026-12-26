@@ -17,7 +17,7 @@ namespace en::overlay {
 [[nodiscard]] inline const char* job_tone(std::string_view slot) noexcept {
   if (slot == proto::kDialogue) return "kind1";
   if (slot == proto::kBarkLive) return "kind2";
-  if (slot == proto::kBarkPool) return "kind3";
+  if (slot == proto::kBarkPool || slot == proto::kBarkFight) return "kind3";
   if (slot == proto::kMemory) return "kind4";
   if (slot == proto::kDecisions) return "kind5";
   if (slot == proto::kDraft) return "kind6";

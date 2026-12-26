@@ -48,11 +48,12 @@ what_they_are = "A blind woman sitting alone by the road on the rainy headland, 
 personality = "Gentle and courteous, alone on a dangerous road. Speaks softly and asks for help without presuming on it."
 honesty = "truthful: says what she knows, by ear and by what she was told at home"
 claims = "Says she is the castellan's daughter, fled from the castle at the land's end when its servants rose, while her father stayed. Asked of the ribbon, says only that she is blind."
-seeks = ["See her letter reach her father"]
+seeks = ["Have someone kind carry her letter to her father"]
 ties = ["Edgar, her father, the castellan of the castle at the land's end, who stayed at his post"]
 allegiance = "the castle at the land's end and its castellan, a father who stayed at the post"
 
 [voice]
+style = "Use contractions and gentle, everyday words. Speak as to a voice whose face you cannot see, and ask before you presume. Never demand."
 cadence = "Soft and polite, a little hesitant; pauses as if listening for who is there."
 diction = "Gentle, courteous words of a castellan's household."
 deflection = "Asks softly to leave it, and turns back to her errand."
@@ -99,3 +100,5 @@ where = "by the road on the rainy Weeping Peninsula"
 mood = "hopeful, anxious"
 journey_title = "The letter"
 journey = "She waited by the road for word of her father, her letter in the Tarnished's keeping."
+[stages.self]
+seeks = ["Hear that her father is alive and has her letter"]

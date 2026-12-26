@@ -55,10 +55,11 @@ TEST_CASE("the talk key tells the log what came of it, whom it was for, and who 
   r.wait(3250);
   r.open();
   REQUIRE(r.last.key);
-  CHECK(r.last.key->what == "nobody");
+  CHECK(r.last.key->what == "free");  // the box with nobody in it (O255)
   CHECK(r.last.key->who.empty());
   CHECK(r.last.key->row == 81100);
   CHECK(r.last.key->m == doctest::Approx(30.0f));
+  r.close(proto::CloseReason::Escape);
 
   r.keeper(2.5f);
   r.wait(500);
@@ -168,7 +169,7 @@ TEST_CASE("Open to Awaiting to Streaming to Paging to Open: a reply's pages, eac
   CHECK(box.history[1].text == "Hm. The road runs east. Mind the dark.");
 }
 
-TEST_CASE("The history (proposal 0012 §3.2, §3.3): a reply joins when its pages end; each line its listener and time") {
+TEST_CASE("The history (proposal 0012 §3.2, §3.3): a reply joins with its first page; each line its listener and time") {
   using Who = proto::HistoryLine::Who;
   Rig r;
   r.open_box();
@@ -183,14 +184,20 @@ TEST_CASE("The history (proposal 0012 §3.2, §3.3): a reply joins when its page
     CHECK_FALSE(h[0].earlier);
   }
   r.delta("Hm. The road runs east. Mind");
-  REQUIRE(r.of(Commit::Kind::NpcSaid).size() == 1);  // its first page committed, still up
-  CHECK(r.last.ui.chat.history.size() == 1);
+  // The owner, 2026-12-25: the subtitles and the box together, as soon as the words are there.
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "Hm.");
+  REQUIRE(r.last.ui.chat.history.size() == 2);
+  CHECK(r.last.ui.chat.history[1].text == "Hm. The road runs east.");  // all that came, its later pages' too
   r.delta(" the dark.");
   r.finish();
+  CHECK(r.page()->text == "Hm.");
+  REQUIRE(r.last.ui.chat.history.size() == 2);
+  CHECK(r.last.ui.chat.history[1].text == "Hm. The road runs east. Mind the dark.");
   r.wait(4000);
   REQUIRE(r.page().has_value());
   CHECK(r.page()->last);
-  CHECK(r.last.ui.chat.history.size() == 1);  // its last page up
+  CHECK(r.log.events().back().text == "Hm. The road runs east. Mind the dark.");  // each word once
   r.wait(2000);
   REQUIRE(r.conv.state() == ConvState::Open);
   const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
@@ -400,11 +407,11 @@ TEST_CASE("a one-page reply sealed while it streamed: the queued line goes when 
   }
 }
 
-TEST_CASE("Streaming: a line cuts the reply off after the page up has shown 2 s, unshown pages dropped") {
+TEST_CASE("Streaming: a line cuts the reply off after the page up has shown 2 s, its pages dropped, its words kept") {
   Rig r;
   r.open_box();
   r.say("Tell me of the lamp.");
-  r.delta("It burns. It burns all night. It burns for you. ");
+  r.delta("It burns. It burns all night. ");  // and more to come
   CHECK(r.page()->text == "It burns.");
   r.wait(500);
   const proto::RequestId first = r.requests.back().id;
@@ -417,9 +424,8 @@ TEST_CASE("Streaming: a line cuts the reply off after the page up has shown 2 s,
   CHECK(r.page()->text == "It burns.");  // the page up stays its 2 s (§6.3 step 1)
   r.wait(1550);
   CHECK(r.page()->text == "As you wish.");
-  for (const Commit& c : r.commits) CHECK(c.text.find("all night") == std::string::npos);  // never shown, never kept
   CHECK(r.log.events()[2].cut_off);
-  CHECK(r.log.events()[2].text == "It burns.");
+  CHECK(r.log.events()[2].text == "It burns. It burns all night.");  // what the open box had shown of it, and no more
 }
 
 TEST_CASE("Awaiting to Open: no answer in 20 s gives the uncommitted ... page and a toast") {
@@ -469,6 +475,31 @@ TEST_CASE("a failed render sends nothing and takes the failed request's path") {
   CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
 }
 
+TEST_CASE("a stage's own self (StageSelf): its lines stand in for an answer, however many they are") {
+  Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"undone\"\nwhen = \"runes_held >= 1\"\n[stages.self]\n"
+                                   "reply_words_max = 10\ndeflections = [\"Gone.\", \"Can't.\", \"No.\", \"Lost.\"]\n");
+  r.knowledge.emplace().personas.resize(8);
+  r.remove(kKeeper);
+  r.add(character(kWren, 4100, 2.0f));
+  r.open_box();
+  const auto deflects = [&] {
+    r.say("Say the word.");
+    r.delta("BANNED word. ");
+    r.delta("BANNED again. ");
+    REQUIRE(r.page().has_value());
+    const std::string shown = r.page()->text;
+    r.wait(4000);
+    return shown;
+  };
+  CHECK(deflects() == "Not today.");  // her own, the file's first
+  for (Grounding& g : r.knowledge->personas) g.stage = 1;
+  // The stage's four, each once: the ring is laid anew when their number changes.
+  std::vector<std::string> four;
+  for (int i = 0; i < 4; ++i) four.push_back(deflects());
+  std::sort(four.begin(), four.end());
+  CHECK(four == std::vector<std::string>{"Can't.", "Gone.", "Lost.", "No."});
+}
+
 TEST_CASE("a hard lint hit regenerates once, then the persona deflects") {
   Rig r;
   r.open_box();
@@ -498,7 +529,7 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   Rig r;
   r.open_box();
   r.keeper(4.0f);  // the partner beyond 3 m: native talk is someone else's
-  r.say("Go on.");
+  r.send("Go on.");  // the box gone with it: what is said is what its pages show
   r.delta("One. Two. ");
   CHECK(r.page()->text == "One.");
   r.snap.ui.talk_cam = true;
@@ -520,6 +551,29 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   r.wait(10250);
   CHECK(r.conv.state() == ConvState::Open);
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
+}
+
+TEST_CASE("Held: a line that waits behind a reply dropped at 10 s, or at 30 s, is not lost with it") {
+  Rig r;
+  r.open_box();
+  r.keeper(4.0f);
+  r.say("Go on.");
+  r.say("And then?");  // the reply has shown nothing yet
+  REQUIRE(r.conv.queued() == "And then?");
+  SUBCASE("the game's own talk") { r.snap.ui.talk_cam = true; }
+  SUBCASE("the overlay hidden") { r.snap.ui.hud = proto::HudState::HideAll; }
+  r.wait(250);
+  REQUIRE(r.conv.state() == ConvState::Held);
+  r.wait(31000);
+  r.snap.ui.talk_cam = false;
+  r.snap.ui.hud = proto::HudState::Default;
+  r.wait(2000);
+  bool said = false;
+  for (const Commit& c : r.of(Commit::Kind::PlayerSaid)) said = said || c.text == "And then?";
+  const bool waits = r.conv.queued() == "And then?";
+  const bool back = r.last.ui.chat.draft.find("And then?") != std::string::npos ||
+                    r.last.ui.chat.returned_text.find("And then?") != std::string::npos;
+  CHECK((said || waits || back));
 }
 
 TEST_CASE("the observer passed: another's line holds the pages at any distance, and the partner's own talk ends ours") {
@@ -609,6 +663,137 @@ TEST_CASE("Held: a line sent while the pages are held is answered after the hold
   r.wait(10000);
   CHECK(r.conv.state() == ConvState::Open);
   CHECK(r.requests.size() == asked);
+}
+
+TEST_CASE("an open box has the reply on the frame its first page shows, and through the game's own line over it") {
+  Rig r;
+  r.auto_ack = false;
+  r.observer = true;
+  r.open_box();
+  r.say("Go on.");
+  r.delta("One. Two. ");
+  r.finish();
+  REQUIRE(r.page().has_value());
+  CHECK(r.of(Commit::Kind::NpcSaid).empty());  // shown to nobody yet
+  REQUIRE(r.last.ui.chat.history.size() == 2);
+  CHECK(r.last.ui.chat.history[1].text == "One. Two.");
+  CHECK(r.last.ui.chat.history[1].speaker == "Lantern-Keeper");
+  r.shown(r.page()->id);
+  REQUIRE(r.last.ui.chat.history.size() == 2);
+  CHECK(r.last.ui.chat.history[1].text == "One. Two.");
+  // The game's own line: no subtitle of ours over it, and the words stay in the box.
+  r.snap.ui.talk_speaker = kKeeper;
+  r.snap.ui.subtitle = true;
+  r.wait(1000);
+  CHECK(r.conv.state() == ConvState::Held);
+  CHECK_FALSE(r.page().has_value());
+  REQUIRE(r.last.ui.chat.history.size() == 2);
+  CHECK(r.last.ui.chat.history[1].text == "One. Two.");
+  r.wait(10000);  // over for good: said all the same
+  CHECK(r.log.events().back().text == "One. Two.");
+  CHECK(r.of(Commit::Kind::NpcSaid).size() == 1);
+}
+
+TEST_CASE("a reply that comes while the game's own line plays shows in an open box at once, its subtitles after") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  r.say("Go on.");
+  r.snap.ui.talk_speaker = kKeeper;
+  r.snap.ui.subtitle = true;
+  r.wait(500);
+  REQUIRE(r.conv.state() == ConvState::Held);
+  r.delta("One. ");
+  r.finish();
+  CHECK_FALSE(r.page().has_value());
+  REQUIRE(r.last.ui.chat.history.size() == 2);
+  CHECK(r.last.ui.chat.history[1].text == "One.");
+  r.snap.ui.talk_speaker.reset();
+  r.snap.ui.subtitle = false;
+  r.wait(2000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "One.");
+  CHECK(r.of(Commit::Kind::NpcSaid).size() == 1);  // said once
+  CHECK(r.of(Commit::Kind::NpcPage).empty());
+}
+
+TEST_CASE("a line sent from a box that goes: the reply comes without it, and the key goes on with the same talk") {
+  Rig r;
+  r.open_box();
+  r.send("Go on.");
+  CHECK_FALSE(r.conv.box_open());
+  CHECK(r.ended.empty());
+  CHECK(r.last.ui.chat.view == proto::BoxView::Closed);
+  CHECK(r.requests.size() == 1);
+  CHECK_FALSE(r.last.ui.hint.has_value());  // the reply comes: nothing over them yet
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "One.");
+  CHECK(r.page()->surface == proto::Surface::LowerThird);
+  r.finish();
+  r.wait(10000);
+  CHECK_FALSE(r.page().has_value());
+  CHECK(r.ended.empty());  // the talk goes on: only its box has gone
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->verb == proto::HintVerb::Answer);
+  CHECK(r.last.ui.hint->name == "Lantern-Keeper");
+  r.open();
+  CHECK(r.last.key->what == "again");
+  CHECK(r.conv.box_open());
+  CHECK_FALSE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.chat.draft.empty());
+  CHECK(r.last.ui.chat.history.size() == 2);  // both sides of it
+  r.send("And then?");
+  CHECK_FALSE(r.conv.box_open());
+  CHECK(r.requests.size() == 2);
+  CHECK(r.of(Commit::Kind::Started).size() == 1);
+  r.delta("Three. ");
+  r.finish();
+  r.wait(5000);
+  r.wait(121000);  // nobody comes back to it: the talk ends as an idle one does
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Idle});
+}
+
+TEST_CASE("a line being written keeps its talk open: the two minutes without one begin again (NPC §5.7)") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  const auto typing = [&] { r.ui(proto::UiEvent{proto::UiEvent::Typing{}}); };
+  for (int i = 0; i < 3; ++i) {
+    r.wait(100000);
+    REQUIRE(r.conv.box_open());
+    typing();
+  }
+  CHECK(r.ended.empty());
+  r.wait(121000);
+  CHECK_FALSE(r.conv.box_open());
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Idle});
+}
+
+TEST_CASE("the box gone with the line: a line the game calls out meanwhile holds the reply, and never drops it") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  r.send("Go on.");
+  r.snap.ui.talk_speaker = kKeeper;
+  r.snap.ui.subtitle = true;
+  r.wait(2000);
+  CHECK(r.ended.empty());
+  CHECK(r.conv.state() == ConvState::Held);
+  r.delta("One. ");
+  r.finish();
+  r.snap.ui.talk_speaker.reset();
+  r.snap.ui.subtitle = false;
+  r.wait(2000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "One.");
+  r.wait(10000);
+  CHECK(r.ended.empty());
+  // Nothing on its way any more, and no box: a talk of the game's with them is the player's, and ours ends.
+  r.snap.ui.talk_speaker = kKeeper;
+  r.snap.ui.subtitle = true;
+  r.wait(250);
+  CHECK(r.ended == std::vector<EndReason>{EndReason::NativeTalk});
 }
 
 TEST_CASE("the observer passed: the game's line of one beyond 8 m keeps the talk key from nobody at hand") {
@@ -702,7 +887,7 @@ TEST_CASE("Held: a gate closed on a gap alone holds the talk, asks again when it
   SUBCASE("a page up: the reply ends there, nothing shows while held, and nothing is asked again") {
     Rig r;
     r.open_box();
-    r.say("Go on.");
+    r.send("Go on.");  // the box gone with it: what is said is what its pages show
     r.delta("One. Two. ");
     REQUIRE(r.page().has_value());
     CHECK(r.page()->text == "One.");
@@ -738,6 +923,27 @@ TEST_CASE("Held: a gate closed on a gap alone holds the talk, asks again when it
     CHECK(r.conv.box_open());
     r.wait(500);
     CHECK(r.ended == std::vector<EndReason>{EndReason::Dormant});
+    CHECK(r.toasted(
+        "The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute."));
+  }
+  SUBCASE("held past 10 s with a line that waits: it is back in the box, before what was typed since") {
+    for (const std::string typed : {"", "And who"}) {
+      CAPTURE(typed);
+      Rig r;
+      r.open_box();
+      gap(r, true);
+      r.wait(250);
+      r.say("Are you there?");
+      r.wait(10000);
+      REQUIRE(r.ended == std::vector<EndReason>{EndReason::Dormant});
+      CHECK(said(r) == 0);
+      r.close(proto::CloseReason::Shut, typed);  // the box answers the core's close with its own text
+      gap(r, false);
+      r.wait(250);
+      r.open();
+      CHECK(r.last.ui.chat.draft == (typed.empty() ? "Are you there?" : "Are you there? And who"));
+      CHECK(r.requests.empty());  // a draft: the player sends it, or not
+    }
   }
   SUBCASE("any other clause of the gate failing ends it at once") {
     Rig r;
@@ -933,6 +1139,18 @@ TEST_CASE("Esc: at once with nothing pending; with a reply pending it closes the
     CHECK(r.of(Commit::Kind::NpcPage).size() == 1);  // "Two." showed all the same
     CHECK(r.cancels.empty());
   }
+  SUBCASE("and a reply that fails ends it too, once its word has been up") {
+    Rig r;
+    r.open_box();
+    r.say("Go on.");
+    r.close(proto::CloseReason::Escape);
+    r.finish(proto::ErrorClass::Server);
+    r.wait(500);
+    REQUIRE(r.page().has_value());
+    CHECK(r.page()->kind == proto::PageKind::Failure);
+    r.wait(8000);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Closed});  // not left open, and everyone else held, for 120 s
+  }
   SUBCASE("the box opened again while the reply paces: the conversation goes on after it") {
     Rig r;
     r.open_box();
@@ -993,6 +1211,32 @@ TEST_CASE("the draft is kept 60 s for its target") {
   CHECK(r.last.ui.chat.draft == "after the end");
   r.close(proto::CloseReason::Escape, "too old");
   r.wait(60100);
+  r.open();
+  CHECK(r.last.ui.chat.draft.empty());
+}
+
+TEST_CASE("a line that waited when the talk ended is the next box's draft; one that went is not") {
+  Rig r;
+  r.open_box();
+  r.say("Go on.");
+  r.say("And then?");  // waits behind the reply
+  REQUIRE(r.conv.queued() == "And then?");
+  proto::Chr wolf = character(kWolf, 9900, 10.0f);
+  wolf.team = 6;
+  r.add(wolf);
+  r.wait(250);
+  r.close(proto::CloseReason::Shut, "");
+  r.wait(10500);
+  REQUIRE(r.ended == std::vector<EndReason>{EndReason::Danger});
+  r.remove(kWolf);
+  r.wait(1000);
+  r.open();
+  REQUIRE(r.conv.box_open());
+  CHECK(r.last.ui.chat.draft == "And then?");
+  r.say("And then?");  // sent now: gone from the store
+  r.close(proto::CloseReason::Escape, "");
+  r.delta("One. ");
+  r.wait(60000);
   r.open();
   CHECK(r.last.ui.chat.draft.empty());
 }

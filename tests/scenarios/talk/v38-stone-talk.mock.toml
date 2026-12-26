@@ -1,0 +1,33 @@
+# The mock model of v38-stone-talk.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Dark, and rather dull."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I cannot tell from in here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Speak on. I am listening."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Hands first. Then work."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It does not."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "As you like."
+first_token_ms = 600
+chunk_ms = 40

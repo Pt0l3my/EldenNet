@@ -1,0 +1,27 @@
+# The companion who goes wherever the Tarnished goes (O242), as the content ships her: with nobody else near she would
+# have a thought to speak at every period of a whole journey, thirty an hour. So her thoughts have a time of their own
+# (`autonomy.with_you_s`, ten minutes of play), counted from when the two last spoke, whatever about: a land new to the
+# journey, which she remarks on as they come into it, puts the next thought off as well. Our own times.
+route companion-always-there
+mode core
+model echo
+seeds 1
+step 250
+end 2400000
+check s3.observer
+flags on
+play_time 7200000
+
+at 0       spawn player hp=1000/1000 pos=0,0,0
+at 0       place 61001 area=61001
+at 0       set_flag ranni.doll_answered on
+at 1000000 place 62000 area=62000
+
+expect line trigger=autonomy within 0..130000
+expect no line within 130000..600000
+expect line trigger=autonomy within 600000..860000
+expect line trigger=new_land within 1000000..1010000
+expect no line within 1010000..1600000
+expect line trigger=autonomy within 1600000..1860000
+expect no line within 1860000..2200000
+expect line trigger=autonomy count 4

@@ -42,8 +42,21 @@ inline constexpr std::string_view kTileBytesPath = "/menu/71_maptile.tpfbdt";
 inline constexpr std::uint8_t kPackPlaces = 3;
 [[nodiscard]] std::string icons_path(std::uint8_t place, bool bytes);  // the binder's list, or its bytes
 [[nodiscard]] std::string character_images_path(std::uint16_t number, std::uint8_t place);
+// The binder with a character's model, likewise a lead (0013 §19.4).
+[[nodiscard]] std::string character_model_path(std::uint16_t number);
 // "MENU_Knowledge_00010.tpf.dcx", with any folders before it and either case: an icon's number, a lead likewise.
 [[nodiscard]] std::optional<std::uint32_t> icon_number(std::string_view file) noexcept;
+
+// What people say, as sound (0013 §21.2; ER03 §4): a bank by its number of three digits, or the one that is always there,
+// and a recording that lies in a file of its own, by its number. Four folders each, all of them leads; past these the
+// recording's places are the same without the folder that is made of its number's first two digits.
+inline constexpr std::uint8_t kVoiceFolders = 4;
+inline constexpr std::uint16_t kVoiceBanks = 1001;  // 0 to 999, and
+inline constexpr std::uint16_t kMainVoiceBank = 1000;
+[[nodiscard]] std::string voice_bank_path(std::uint16_t number, std::uint8_t folder);
+[[nodiscard]] std::string recording_path(std::uint32_t number, std::uint8_t place);  // below twice kVoiceFolders
+// The name of the event that plays the voice of a row of the talk sheet.
+[[nodiscard]] std::string voice_event_name(std::uint32_t voice);
 
 enum class TextBinder : std::uint8_t { Items, Menus };  // names and descriptions; talk, menus and events
 enum class TextLayer : std::uint8_t { Base, First, Second };  // each expansion's binder stands beside the base game's

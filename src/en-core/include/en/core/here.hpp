@@ -38,6 +38,9 @@ struct TarnishedLook {
 };
 // "she, in Ferryman's Coat, carrying Reed-cutter, bloodied"; empty where all there is to say is that they are unhurt.
 [[nodiscard]] std::string tarnished_look(const TarnishedLook& t);
+// What was otherwise at the last meeting: "in other armour, carrying another weapon", by the names now and then. Only
+// where both are known: a piece off, or a name not read yet, says nothing.
+[[nodiscard]] std::string look_before(const TarnishedLook& now, std::string_view worn_then, std::string_view held_then);
 
 // The weapon block 9 names, by its number: the right hand's, else the left's; 0: none in either.
 [[nodiscard]] constexpr std::uint32_t weapon_shown(const proto::Gear& g) noexcept {

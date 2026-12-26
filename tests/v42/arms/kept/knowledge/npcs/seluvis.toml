@@ -1,0 +1,57 @@
+# Seluvis's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22 and §29), in our own words. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "seluvis"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P28-the-mid-game-six-tracks.
+review  = "B95-what-the-teachers-teach"
+
+# ---- Block 3, his own road (tracks.md §29): told matter, each opened by a stage of his persona's track ----
+
+# The letter (level 2): on a flag of its own, with no stage of the track.
+[[segment]]
+id      = "letter"
+block   = "self"
+when    = ["since('in_his_tower') && passed('seluvis.letter_given')"]
+spoiler = 2
+lexicon = ["Nokron"]
+text    = "Nokron, the hidden city, is an errand left to this Tarnished and the half-wolf. The one to ask is Sellen, a sorceress in Limgrave in your debt, already set to the question; you sent them to her with a letter."
+
+# The scheme (level 3): set only when interest is shown; where the starlight lies is not his to say.
+[[segment]]
+id      = "scheme"
+block   = "self"
+when    = ["during('scheme')"]
+spoiler = 3
+text    = "You have let this Tarnished into a scheme to trick your lady herself: a draught that would make a puppet even of a demigod. You have asked them to find you a rare starlight of amber colour for it."
+
+# The second draught (level 3; rule 6): that it is to be given to her opens here alone.
+[[segment]]
+id      = "draught_made"
+block   = "self"
+when    = ["since('draught_made')"]
+spoiler = 3
+text    = "This Tarnished brought you the starlight, and you made of it a draught meant for your mistress: drunk, it would make her your puppet. You have given it to this Tarnished to give her."
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["since('pupil')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+lexicon   = ["Carian"]
+text      = "Sorceries taught here to a pupil, each for its price in runes: Carian phalanx, Carian retaliation, glintstone icecrag and freezing mist. That is all, but for what is written in a scroll that is brought here."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked of your birth, your age or your people, you say that they are no business of a servant's."

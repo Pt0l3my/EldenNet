@@ -443,36 +443,83 @@ TEST_CASE("leads: who rests and who has noticed the player, in a snapshot once c
   CHECK_FALSE(rests_in_a_pose(800));
 }
 
+TEST_CASE("leads: who is loaded and not there, in a snapshot once confirmed, and for a job as the table has it") {
+  const std::string before = "on_screen = { off = 0x21, ty = \"bit\", bit = 1, group = \"world\" }\n";
+  for (const char* status : {"confirmed", "lead", ""}) {
+    const bool sure = std::string_view(status) == "confirmed", placed = *status != '\0';
+    CAPTURE(status);
+    const std::string row = "switched_on = { off = 0x21, ty = \"bit\", bit = 3, group = \"world\", status = \"" +
+                            std::string(status) + "\" }\n";
+    Rig r({{before, before + (placed ? row : "")}}, {}, sure ? LayoutMode::Release : LayoutMode::Dev);
+    FakeWorld& w = r.w;
+    REQUIRE(w.npcs.size() >= 3);
+    const auto flags = [&](std::size_t i, std::uint8_t set, std::uint8_t clear) {
+      const std::uint64_t at = w.npcs[i] + 0x21;
+      w.mem.put<std::uint8_t>(at, static_cast<std::uint8_t>((w.mem.get<std::uint8_t>(at) | set) & ~clear));
+    };
+    flags(0, 0x08, 0);     // there
+    flags(1, 0x02, 0x08);  // on the screen by the other bit, and not there: a helper beside his sign
+    flags(2, 0x20, 0x08);  // dead by both marks: nothing is said of it
+    w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(w.npcs[2] + 0x30)), 0);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
+    const auto off = [&](std::size_t i) {
+      const std::uint64_t handle = w.mem.get<std::uint64_t>(w.npcs[i] + 0x8);
+      const auto c = std::find_if(s->chars.begin(), s->chars.end(),
+                                  [&](const auto& x) { return x.handle.raw == handle; });
+      REQUIRE(c != s->chars.end());
+      return c->off;
+    };
+    CHECK(off(0) == (sure ? std::optional(false) : std::nullopt));
+    CHECK(off(1) == (sure ? std::optional(true) : std::nullopt));
+    CHECK(off(2) == std::nullopt);
+    r.backend->set_near_leads(true);
+    const ErBackend::WorldAlone alone = r.backend->world_alone(r.gt, true);
+    REQUIRE(alone.near_one_n >= 3);
+    for (std::size_t i = 0; i < 2; ++i) {
+      const auto one = std::find_if(alone.near_ones.begin(), alone.near_ones.begin() + alone.near_one_n,
+                                    [&](const auto& x) { return x.at == w.npcs[i]; });
+      REQUIRE(one != alone.near_ones.begin() + alone.near_one_n);
+      CHECK(one->switched_on == (placed ? std::optional(i == 0) : std::nullopt));
+    }
+  }
+}
+
 TEST_CASE("layout watch: who rests and who has noticed the player, a row a state of each one near") {
   using Watch = lodestar::LayoutWatch;
   const LayoutNearLead asleep{71, 40'500, 9'001, false, 703, 1}, up{71, 40'500, 9'001, false, 1703, 2},
       hits{71, 40'500, 9'001, false, 3000, 2}, dead{71, 40'500, 9'001, true, std::nullopt, 0},
-      other{72, 43'110, 0, false, std::nullopt, 1}, nameless{0, 43'110, 0, false, 700, 1};
+      other{72, 43'110, 0, false, std::nullopt, 1, true}, away{72, 43'110, 0, false, std::nullopt, 1, false},
+      nameless{0, 43'110, 0, false, 700, 1};
   Watch quiet({ask("character.felled_by")});
   CHECK_FALSE(quiet.wants_leads());
   quiet.leads(1'000, std::array{asleep});
   CHECK(quiet.found().leads_looks == 0);
-  for (const char* field : {"animation.number", "vitals.noticed"}) CHECK(Watch({ask(field)}).wants_leads());
+  for (const char* field : {"animation.number", "vitals.noticed", "character.switched_on"}) {
+    CHECK(Watch({ask(field)}).wants_leads());
+  }
 
   Watch watch({ask("animation.number"), ask("vitals.noticed")});
   CHECK_FALSE(watch.wants_felled());
   std::uint64_t now = 9'000'000;
-  for (const auto& ones : {std::vector{asleep, other, nameless}, std::vector{asleep}, std::vector{up, other}, std::vector{hits},
-                           std::vector{dead}}) {
+  for (const auto& ones : {std::vector{asleep, other, nameless}, std::vector{asleep}, std::vector{up, away},
+                           std::vector{hits}, std::vector{dead}}) {
     watch.leads(now, ones);
     now += 200'000;
   }
   constexpr std::uint32_t kNone = 0xFFFF'FFFF;
   CHECK(watch.found().leads_looks == 5);
-  CHECK(watch.found().leads == std::vector<std::uint32_t>{1, 40'500, 9'001, 0, 703, 1, 2, 0, 200,       //
-                                                          2, 43'110, 0, 0, kNone, 1, 2, 0, 400,         //
-                                                          1, 40'500, 9'001, 0, 0, 2, 2, 400, 600,       // (up, and in the fight)
-                                                          1, 40'500, 9'001, 1, kNone, 0, 1, 800, 800});
+  const std::vector<std::uint32_t> rows = {1, 40'500, 9'001, 0, 703,   1, kNone, 2, 0,   200,  //
+                                           2, 43'110, 0,     0, kNone, 1, 1,     1, 0,   0,    //
+                                           1, 40'500, 9'001, 0, 0,     2, kNone, 2, 400, 600,  // (up, and in the fight)
+                                           2, 43'110, 0,     0, kNone, 1, 0,     1, 400, 400,  // (switched off)
+                                           1, 40'500, 9'001, 1, kNone, 0, kNone, 1, 800, 800};
+  CHECK(watch.found().leads == rows);
   std::vector<LayoutNearLead> many;
   for (std::uint64_t h = 100; h < 100 + Watch::kMaxLeads; ++h) many.push_back({h, 43'110, 0, false, 700, 1});
   watch.leads(now, many);
-  CHECK(watch.found().leads.size() == 9 * Watch::kMaxLeads);
-  CHECK(watch.found().leads_more == 4);
+  CHECK(watch.found().leads.size() == 10 * Watch::kMaxLeads);
+  CHECK(watch.found().leads_more == 5);
 }
 
 // ---- The two stores of tables through EldenNet's own reader (package 52) ----

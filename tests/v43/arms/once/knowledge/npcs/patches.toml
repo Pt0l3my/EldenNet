@@ -1,0 +1,115 @@
+# Patches' knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words
+# throughout, from docs/authoring/lore/tracks.md §5 and §9 (Lore's drafts) and MEM §12.2's two ties. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his ties to
+# the manor's affairs (block 5b), each opened by his persona's track (S14.1.c). The chest in his cave is never here: no
+# flag says it was opened (tracks.md rule 5). He is a liar: what he holds is not what he tells.
+schema = 1
+npc    = "patches"
+drafted = "assisted"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P11-the-first-stage-tracks.
+review  = "B93-what-they-have-not-got"
+
+# ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
+
+[[segment]]
+id        = "manor_lady"
+block     = "news"
+when      = ["during('manor_reunion')", "during('manor_gift')"]
+news      = "q:manor"
+from      = "hosting"
+certainty = "fact"
+basis     = "flag"
+spoiler   = 2
+
+# His own affair at the manor, where he speaks of it, and after, since it turns him out of the house (Lore's W1 and
+# e217): one segment, as the lint allows one per item. It gives nothing until the world stage holds.
+[[segment]]
+id        = "manor_lord"
+block     = "news"
+by        = "own"
+when      = ["since('manor_reunion')"]
+news      = "w:manor_lord_fallen"
+spoiler   = 2
+lexicon   = []
+text      = "The master of the manor has met his end inside his own mountain."
+
+# ---- Block 3, his own road ----
+
+# Only once the kick has happened: its stage reached (an event seen, O207), and its own flag still set, so that no
+# file order can tell it of one who was never kicked (rule 5).
+[[segment]]
+id      = "kick"
+block   = "self"
+when    = ["since('cliff_kick') && passed('patches.after_kick')"]
+spoiler = 2
+text    = "You led this Tarnished to a cliff's edge on the mountain with a trail of shining stones and kicked them off it. You call it a friendly warning to keep away from the manor up there."
+
+[[segment]]
+id      = "manor"
+block   = "self"
+when    = ["during('manor_reunion')"]
+spoiler = 2
+text    = "You are a guest of the manor on the burning mountain, and this Tarnished has joined it too. You take the house's contracts when it suits you, and say little of what the house is for."
+
+[[segment]]
+id      = "contract"
+block   = "self"
+when    = ["during('manor_gift')"]
+spoiler = 2
+lexicon = ["Tragoth"]
+text    = "You have passed this Tarnished a contract of your own: Tragoth, a great man in horned armour, whom you would sooner someone else dealt with."
+
+[[segment]]
+id      = "wounded"
+block   = "self"
+when    = ["during('wounded')"]
+spoiler = 2
+lexicon = ["Tanith"]
+text    = "You lie hurt before the hall of a castle's lord, on the plateau. You have asked this Tarnished to take a pair of dancer's castanets to Tanith, the lady of the manor: she has lost heart, and you want her proud again."
+
+[[segment]]
+id      = "home"
+block   = "self"
+when    = ["since('last_shop')"]
+spoiler = 2
+text    = "You are back in your old cave by the river, keeping shop as if nothing had happened."
+
+# ---- Block 7, by topic ----
+
+# His stock (B92): the same wherever he keeps shop. Not while he lies hurt.
+[[segment]]
+id        = "stock"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "your wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
+id        = "stock_lacks"
+mode      = "always"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "There is no drink for sale here, no blanket or bedding, and nothing that heals a wound."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens you more than it pays, and you would sooner keep a shop."
+
+[[segment]]
+id        = "stock_food"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["food", "what people eat", "hungry", "starving", "something to eat", "eaten"]
+text      = "Of food there are only pickled fowl's feet for sale here."

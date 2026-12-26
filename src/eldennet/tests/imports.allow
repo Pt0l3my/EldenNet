@@ -39,7 +39,7 @@
 # FileTimeToSystemTime and SystemTimeToTzSpecificLocalTime. All on EldenNet's own files and this process: no
 # network, no hook, no other process.
 # The watch of the player's own files (S14.1.s, S15.1.f; watcher.cpp): FindFirstChangeNotificationW,
-# FindNextChangeNotification and FindCloseChangeNotification, on EldenNet's own folders in %APPDATA% alone, whose waits
+# FindNextChangeNotification and FindCloseChangeNotification, on EldenNet's own folders alone, whose waits
 # end when a file there changes; and SetThreadPriority, for the watch's own thread, which makes the content again below
 # the game's priority.
 # Tools › Devkit (S7.12.k; reader_process.cpp; proposal 0013 §13), with the game closed alone: the devkit's own program
@@ -47,7 +47,9 @@
 # SetNamedPipeHandleState), those two handles and no other for it to inherit (SetHandleInformation and the
 # *ProcThreadAttribute* functions), a job object that bounds it and ends it with this process (CreateJobObjectW,
 # SetInformationJobObject, AssignProcessToJobObject), and its exit code (GetExitCodeProcess). TerminateProcess ends that
-# process of ours and no other.
+# process of ours and no other. Since O267 it also reads the talk scripts and the recordings while the game runs, and the
+# log says what it costs: the memory and the time that one process has used (K32GetProcessMemoryInfo, GetProcessTimes, by
+# the handle CreateProcessW gave; no process is opened).
 [advapi32.dll]
 AddAccessAllowedAce
 GetLengthSid
@@ -193,6 +195,7 @@ IsDebuggerPresent
 IsProcessorFeaturePresent
 IsValidCodePage
 IsValidLocale
+K32GetProcessMemoryInfo
 LCMapStringEx
 LCMapStringW
 LeaveCriticalSection

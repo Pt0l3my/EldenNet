@@ -52,7 +52,7 @@ block   = "self"
 when    = ["since('tuner') && passed('roderika.tuner')"]
 spoiler = 1
 lexicon = ["Hold"]
-text    = "Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you."
+text    = "This Tarnished spoke for you to Hewg, the Hold's smith. He teaches you, and you work beside him as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you."
 
 # The burning (level 3).
 [[segment]]
@@ -81,3 +81,21 @@ by        = "own"
 when      = ["since('tree_burning')"]
 news      = "w:erdtree_burned"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You come of a royal house beyond the sea. It sent you away with the gift of a red cloak, and you have come to think that such a gift is a kind way of being rid of somebody."
+
+[[segment]]
+id        = "me_grace"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "They call you a Tarnished, and yet grace has never shown you its light. You are no hand with a weapon either: others always fought for you."

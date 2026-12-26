@@ -22,4 +22,9 @@ std::uint32_t world_flags(const WorldInputs& in) noexcept {
   return flags;
 }
 
+bool keys_live(const WorldInputs& in) noexcept {
+  return in.where == WorldInputs::Where::World && !in.multiplayer && !in.anticheat && in.latest != nullptr &&
+         in.latest->ui.hud == proto::HudState::Default;
+}
+
 }  // namespace en::overlay

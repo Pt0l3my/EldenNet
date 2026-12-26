@@ -450,13 +450,16 @@ struct KnowledgeLine {
 struct TurnAsked {
   std::vector<std::string> unknown;  // the speaker holds no line on it
   std::vector<NameReading> read{};   // the names read for what was typed (spelling.hpp): for the pages alone
+  std::vector<std::string> told{};   // the records' ids, when it is a question and the speaker holds a line on them
 
   friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
 };
 
 inline constexpr std::size_t kAskedMax = 2;
+inline constexpr std::size_t kToldMax = 4;  // of `told`
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
+inline constexpr std::size_t kAskedLinesMax = 4;   // of what a character says of themselves when asked (Lore's B106)
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 
@@ -476,6 +479,9 @@ inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it
 inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
 inline constexpr int kPickStrong = 4;
+// What merely stands around, or beside another line, fills a turn up to this many lines and no further: the rest of
+// `knowledge.lines` is for what the talk or the moment found (the owner's prompt reading, 2026-12-25).
+inline constexpr std::size_t kPickFill = 6;
 // A thing described and not named (Lore's B57): what a question's own words must come to in a library line, and how many.
 inline constexpr std::size_t kDescribedWords = 2;
 inline constexpr double kDescribedSum = 0.6;  // each word gives one by the square root of the units that hold it
@@ -522,6 +528,7 @@ struct TurnTalk {
   const TurnSituation* situation = nullptr;  // proposal 0010: where the two stand, who is near, what happened
   std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
   std::span<const std::string> leave;  // the Tarnished's own name and those in hearing: never read as another name
+  bool of_ground = false;  // the line is about the land they stand in, though nobody asked: a remark on a new one (B100)
 };
 
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
@@ -761,6 +768,8 @@ class Knowledge {
   // What the newest line asks for by name and the speaker holds nothing of, or not yet all of (TurnAsked). A record
   // about the speaker itself is left out, and one is held when any open unit is of its entries, stands in for one, or
   // has a topic that is the title or part of it.
+  // A record's title as a sentence takes it, a leading "The" in lower case; empty for an id that is no record's.
+  [[nodiscard]] std::string record_title(std::string_view id) const;
   [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
                                      std::string_view newest, std::span<const Seen> seen = {},
                                      const Recall& recall = {}, std::span<const std::string> leave = {}) const;
@@ -867,6 +876,10 @@ class Knowledge {
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
   std::vector<std::vector<std::string>> here_;
+  std::vector<std::vector<std::string>> here_words_;  // bare words that ask of the place too (B100), and what says
+  std::vector<std::vector<std::string>> here_not_;    // that they don't
+  std::vector<std::vector<std::string>> self_words_;  // what asks after the speaker's own person (B106), and what is
+  std::vector<std::vector<std::string>> self_not_;    // set aside first, since it means something else
   std::vector<std::vector<std::string>> kin_;
   std::vector<std::vector<std::string>> back_;
   std::size_t described_ = 0;

@@ -1,0 +1,56 @@
+# Package 61's third job, at Engine's word (K767, K771.2): a great foe's fall in the open field, whose set the reader
+# reaches by the manager's own pairs of a handle and an address. Any of three will do, for a great foe falls only once
+# in a journey: the tester takes one that still lives. The step names them by the game's names, with their graces.
+# Places: the players' wiki, read 2026-12-24, a lead until the round shows them.
+schema = 1
+id = "p61-field"
+what = "a great foe of the open field, and its fall"
+
+[seek]
+bodies = true
+fields = ["boss_bar.handle[0]", "boss_bar.name_id[0]", "characters.summon_count", "talk_record.speaker",
+          "talk_record.last_speaker", "talk_record.line", "menus.subtitle_talk", "menus.subtitle_event",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load your character for tests"
+detail = "ABOUT 15 MINUTES. BRING: your strong character. Choose ONE that still lives, and go to its grace in Limgrave. A) THE TREE SENTINEL: The First Step. The quickest: no waiting for night. B) THE NIGHT'S CAVALRY: Agheel Lake North, only at night. C) FLYING DRAGON AGHEEL: Agheel Lake North. When you can move, press Pause."
+button = "I am at the grace"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Go to it, and wake it"
+detail = "A) A golden knight on a horse, on the road that leads north from the grace to the Church of Elleh. B) A black rider on the bridge over the river, south-east of the grace; rest until nightfall first. C) Dragon-Burnt Ruins, in the lake south of the grace: go near the people round the campfire, and the dragon comes down. When you see its bar, press Pause."
+button = "I see its bar"
+expect = ["looks", "bar"]
+
+[[step]]
+wait = 30
+title = "Stay near it, but let it live"
+detail = "Ride or dodge around it. Go away a little and come back once, but not so far that the bar goes."
+
+[[step]]
+do = "Beat it"
+detail = "Beat it now. The moment it falls, press Pause, while its bar is still there if you can. If it beats you, go back and try again."
+button = "It has fallen"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still, where it fell"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

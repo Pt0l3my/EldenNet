@@ -74,7 +74,7 @@ block   = "self"
 when    = ["since('in_service') && !since('gone_ahead')"]
 spoiler = 2
 lexicon = ["Nokron", "Eternal", "City"]
-over    = ["lore.powers.grace.road#on"]   # B75: this errand, not the common road
+over    = ["lore.powers.grace.road#on", "lore.places.liurnia.rays"]   # B75: this errand, not the common road
 text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
 
 # The body (level 3): from the climb until she tells her past; not that she knows of the climb. The telling can be
@@ -164,3 +164,23 @@ block   = "self"
 when    = ["during('pledged') && passed('ranni.order_told')"]
 spoiler = 3
 text    = "You told this Tarnished of your order: moon, stars and a cold dark in the golden order's place, far from this land, so that no life here is held by it."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["since('in_tower')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Rennala", "Radagon", "Carian"]
+text      = "Your mother is Rennala, queen of the Carian house, and your father was Radagon, who left her."
+
+[[segment]]
+id        = "me_brothers"
+when      = ["since('in_tower')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Rennala", "Radagon", "Radahn", "Rykard"]
+text      = "Rennala and Radagon had three children: Radahn, the general, Rykard, and you."

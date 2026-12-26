@@ -1,0 +1,200 @@
+# V50: the great names of the land that everybody has heard (B119), Ranni's brothers (B120), and "Does anyone live around
+# here?" for the four people who hold no line on it since V49 (docs/lore/reviews/V50 on docs/lore).
+#   eldennet-engine eval --set tests/v50/v50.toml --jobpack <folder>
+schema = 1
+name = "v50"
+
+[arm.general]
+overrides = "arms/general"
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-ranni.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-hewg.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-fia.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-blaidd.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-alexander.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-boc.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-irina.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-patches.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-millicent.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-latenna.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-yura.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-varre.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-rogier.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-jar-bairn.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "gn"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-names-tanith.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "kt"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-kin-ranni-tower.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "kd"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-kin-ranni-doll.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "kd"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-kin-iji.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "kd"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-kin-blaidd.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-here-d.toml"
+arms = ["positive", "general"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-here-hyetta.toml"
+arms = ["positive", "general"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-here-varre.toml"
+arms = ["positive", "general"]
+repeat = 2
+
+[[run]]
+pack = "v50-names-and-kin"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v50-here-yura.toml"
+arms = ["positive", "general"]
+repeat = 2

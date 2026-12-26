@@ -237,8 +237,43 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   CHECK(all.find("Summary: (nothing yet)") != std::string::npos);
   CHECK(all.find("Return only the JSON object, with exactly these keys.") != std::string::npos);
   const json schema = memory_schema();
-  CHECK(schema["required"].size() == 5);
+  CHECK(schema["required"].size() == 6);
   CHECK(schema["properties"]["keepsakes"]["maxItems"] == 6);
+  CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
+        json::array({"passing", "kept", "never forgotten"}));
+}
+
+TEST_CASE("memory job: a weight is one of three words, shown and answered; the word shown leaves it as it was") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  const auto of = [&](const json& weight, json id = nullptr) {
+    json k = keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"}, "tarnished", std::move(id));
+    k["weight"] = weight;
+    const auto v = validate_reply(reply(json::array({k})), "stop", in, ValidateCtx{});
+    REQUIRE(v.has_value());
+    REQUIRE(v->journal.keepsakes.size() == 1);
+    return v->journal;
+  };
+  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(of("kept").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("never forgotten").keepsakes[0].weight == doctest::Approx(0.9));
+  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.5));  // no word of the three
+  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of(0.7).keepsakes[0].weight == doctest::Approx(0.7));  // as it was asked before
+  // A keepsake of the journal: the word it stood under keeps its weight, another moves it by one step (0.2).
+  in.journal = of(0.5);
+  const auto m = memory_messages(s.prompts, in, "");
+  REQUIRE(m.has_value());
+  std::string all;
+  for (const proto::Message& x : *m) all += x.joined() + "\n";
+  CHECK(all.find("k1 [seen, kept, about") != std::string::npos);
+  CAPTURE(all);
+  CHECK(all.find("0.5") == std::string::npos);
+  CHECK(of("kept", "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.7));
+  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(protected_keepsake(of("never forgotten", "k1")).has_value());
 }
 
 TEST_CASE("memory job: step 1, the reply's shape: empty, not JSON, truncated, a key missing; a wrapped object parses") {
@@ -378,12 +413,133 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   const auto still = validate_reply(reply(json::array(), "Wren came by.", "Wren"), "stop", once_more, ctx);
   REQUIRE(still.has_value());
   CHECK_FALSE(still->journal.told_name_heard);
+  // Nothing, written as text, is no name, even where the Tarnished happened to say the word.
+  proto::db::JobInputResult word = evidence();
+  word.evidence.push_back(said(6, "PlayerSaid", "None of that was mine."));
+  for (const char* none : {"null", "None"}) {
+    const auto v = validate_reply(reply(json::array(), "They came by.", none), "stop", s.input(word), ctx);
+    REQUIRE(v.has_value());
+    CHECK_FALSE(v->journal.told_name.has_value());
+  }
   // A name never said is refused, and without a told name the character's name is dropped from the journal.
   const auto unsaid = validate_reply(reply(json::array(), "Wren came by. It rained.", "Ash", 5), "stop", in, ctx);
   REQUIRE(unsaid.has_value());
   CHECK_FALSE(unsaid->journal.told_name.has_value());
   CHECK(unsaid->journal.summary == "It rained.");
   CHECK(unsaid->journal.disposition == 0);  // a delta outside −1..1 is read as 0
+}
+
+TEST_CASE("memory job: what a talk left it feeling is one clean sentence, until the next talk leaves another or none") {
+  const Shipped s;
+  const JobInput in = s.input(evidence());
+  ValidateCtx ctx;
+  ctx.character = "Wren";
+  const auto answer = [](const json& feeling) {
+    json o = json::parse(reply(json::array(), "They came by."));
+    o["feeling"] = feeling;
+    return o.dump();
+  };
+  const auto felt = [&](const json& feeling, const JobInput& job) {
+    const auto v = validate_reply(answer(feeling), "stop", job, ctx);
+    REQUIRE(v.has_value());
+    CHECK(v->unknown_keys == 0);
+    return v->journal.feeling;
+  };
+  const std::string uneasy = "I am uneasy, for they spoke of the lantern going out.";
+  CHECK(felt(uneasy, in) == uneasy);
+  CHECK(felt(nullptr, in).empty());
+  CHECK(felt(7, in).empty());  // of another kind
+  for (const char* none : {"null", "None.", "...", "", "Nothing."}) {  // no schema, and nothing said as text
+    CAPTURE(none);
+    CHECK(felt(none, in).empty());
+  }
+  CHECK(felt("Wren made me glad.", in).empty());               // a name nobody told
+  CHECK(felt("As an AI I cannot feel anything.", in).empty());  // unfit as a summary's sentence is
+  std::string long_one = "I am";
+  for (int i = 0; i < 32; ++i) long_one += " so";
+  CHECK(felt(long_one + " glad.", in).empty());
+  // The next talk moves it: another, or none. A job in which the Tarnished said nothing leaves it as it was.
+  JobInput next = in;
+  next.journal.emplace();
+  next.journal->feeling = uneasy;
+  CHECK(felt("I am glad they came back.", next) == "I am glad they came back.");
+  CHECK(felt(nullptr, next).empty());
+  next.lines.clear();
+  CHECK(felt(nullptr, next) == uneasy);
+  // A reply from before the key was asked for is still one.
+  CHECK(validate_reply(reply(json::array(), "They came by."), "stop", in, ctx).has_value());
+}
+
+TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked for again, never a wiped journal") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  in.journal = Journal{};
+  in.journal->summary = "An earlier summary.";
+  ValidateCtx ctx;
+  ctx.character = "Wren";
+  const auto ends = [&](const std::string& summary) {
+    const auto v = validate_reply(reply(json::array(), summary), "stop", in, ctx);
+    return v ? v->journal.summary : std::string("! ") + to_string(v.error());
+  };
+  CHECK(ends("Wren came by.") == "! name");
+  CHECK(ends("Wren came by. Wren went on. It rained.") == "! name");       // more than half of it goes
+  CHECK(ends("Wren came by. It rained. They left.") == "It rained. They left.");
+  CHECK(ends("wren came by. It rained.") == "wren came by. It rained.");   // a small bird: no name has no capital
+  in.journal.reset();
+  CHECK(ends("Wren came by.") == "! name");  // the first journal too: nothing would be left of the talk
+  CHECK(std::string(retry_reminder(JobFailure::Name)).find("told_name") != std::string::npos);
+  CHECK(std::string(retry_reminder(JobFailure::Name)).find("Wren") == std::string::npos);
+  // A character may be called by a word: only what is written as a name calls them by it.
+  ctx.character = "Grace";
+  CHECK(ends("They rested at a grace by the church.") == "They rested at a grace by the church.");
+  CHECK(ends("They rested. I spoke with Grace.") == "They rested.");
+  ctx.character = "will";
+  CHECK(ends("They will come again.") == "They will come again.");
+  CHECK(ends("Will they come again? I do not know.") == "Will they come again? I do not know.");
+  CHECK(ends("I wait. I told Will of the road.") == "I wait.");
+  ctx.character = "I";
+  CHECK(ends("They came by, and I spoke.") == "They came by, and I spoke.");
+  ctx.character = "xXwrenXx";
+  CHECK(ends("It rained. I met xXwrenXx.") == "It rained.");
+}
+
+TEST_CASE("memory job: a told name is counted in letters, not bytes") {
+  const Shipped s;
+  proto::db::JobInputResult by = evidence();
+  by.evidence[0].text = "Evening. I'm Александр.";
+  const auto v = validate_reply(reply(json::array(), "They came by.", "Александр"), "stop", s.input(by), {});
+  REQUIRE(v.has_value());
+  CHECK(v->journal.told_name == std::optional<std::string>("Александр"));
+}
+
+TEST_CASE("memory job: a field of the wrong kind drops its keepsake, null takes the default, and nothing throws") {
+  const Shipped s;
+  const JobInput in = s.input(evidence());
+  const ValidateCtx ctx;
+  const json good = {{"id", nullptr},  {"text", "They came by the church."}, {"basis", "said"}, {"about", "tarnished"},
+                     {"refs", {"L1"}}, {"weight", 0.5},                      {"check_key", nullptr}};
+  const auto kept = [&](const char* key, json value) {
+    json k = good;
+    k[key] = std::move(value);
+    const auto v = validate_reply(reply(json::array({k})), "stop", in, ctx);
+    REQUIRE(v.has_value());
+    return v->journal.keepsakes.size();
+  };
+  CHECK(kept("basis", nullptr) == 1);
+  CHECK(kept("about", nullptr) == 1);
+  for (const char* key : {"basis", "about", "text"}) {
+    CAPTURE(key);
+    for (const json& odd : {json(7), json(true), json::array({"said"}), json::object()}) CHECK(kept(key, odd) == 0);
+  }
+  for (const char* key : {"id", "weight", "check_key", "emotion", "tags"}) {
+    CAPTURE(key);
+    for (const json& odd : {json(7), json(true), json("x"), json::array({1})}) CHECK(kept(key, odd) == 1);
+  }
+  json o = json::parse(reply(json::array({good})));
+  o["disposition_delta"] = std::uint64_t{18446744073709551615u};
+  const auto v = validate_reply(o.dump(), "stop", in, ctx);
+  REQUIRE(v.has_value());
+  CHECK(v->journal.disposition == 0);
 }
 
 TEST_CASE("memory job: the lines carry MEM §2.3's fields: stable refs, kinds, actors, places and the turn's keys") {

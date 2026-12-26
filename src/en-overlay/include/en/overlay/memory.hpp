@@ -12,10 +12,10 @@
 //   conversation's id as a string of digits; `conversation/<id>`, its lines as they were shown, the Tarnished's typed
 //   ones and the NPC's displayed ones, nothing unshown (SP2). Both private (PV4; GraceUI D274).
 // - **History › Memories** (`history.memories`): `memories/<journey>`, each NPC with a profile that remembers
-//   something of the journey; `journal/<journey>.<persona>`, its card (the journal's summary, the disposition word, the
-//   name the Tarnished told, when written, the facts in words from MEM §2.2's rendered keys only, never `stage_seen`,
-//   `world_*`, `spoke_pt` or `verified:`, SP1), its keepsakes (each one witness's own, at most 8, the protected one
-//   marked), its memory work, and its Forget; and `memory.state`, the backups' count and times (no path) and whether a
+//   something of the journey; `journal/<journey>.<persona>`, its card (the journal's summary, the disposition word,
+//   what the last talk left them with, the name the Tarnished told, when written, the facts in words from MEM §2.2's
+//   rendered keys only, never `stage_seen`, `world_*`, `spoke_pt` or `verified:`, SP1), its keepsakes (each one
+//   witness's own, at most 8, the protected one marked), its memory work, and its Forget; and `memory.state`, the backups' count and times (no path) and whether a
 //   forget may go now. Private where they hold the memory job's words (PV4).
 // - **Characters › Journey** (`characters.journey`; S14.3.b, O210, PAGES §4.6.4): `journey.graph/<journey>`, the
 //   body GraceUI's graph component draws (protocol 1.28, D361): {nodes, links}. The nodes are the people met on the
@@ -95,10 +95,13 @@ inline constexpr std::size_t kGraphPartMoments = 500;
 
 // How an NPC came by a memory (MEM §2.5), as the pages say it: "Seen", "You told them", "Heard from others".
 enum class Learned : std::uint8_t { Seen, Told, Heard };
+// How long a memory stays with them: the memory job's three words for a weight (en-core's kWeightWords; MEM §2.3), as
+// the pages say them: "Passing", "A long while", "Never forgotten".
+enum class Stays : std::uint8_t { Passing, Long, Always };
 
 struct KeepsakeFacts {
   std::string text;      // the memory job's words (PV4)
-  double weight = 0;     // 0 to 1
+  Stays stays = Stays::Passing;
   Learned how = Learned::Seen;
   std::string about;     // our label: "you", "themselves", "the world", or another NPC's name as the game shows it
   bool kept = false;     // the protected one (MEM §2.3)
@@ -122,6 +125,7 @@ struct MemberFacts {
   bool journal = false;
   std::string summary;
   int disposition = 0;  // -2 to 2
+  std::string feeling;  // what the last talk left them with, and why (MEM §2.4); empty when nothing
   std::optional<std::uint64_t> written_pt;
   std::string told_name;
   bool told_name_heard = false;  // it only overheard the name

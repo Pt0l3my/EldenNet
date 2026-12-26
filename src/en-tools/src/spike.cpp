@@ -65,11 +65,12 @@ constexpr std::array<std::string_view, 9> kSpikes = {"none", "s0a",       "s0b",
 constexpr std::array<std::string_view, 11> kGroups = {"session", "world", "combat", "player", "flags", "text",
                                                       "ui",      "place", "camera", "params", "status"};
 constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "gate_closed", "level", "banner", "badge"};
-constexpr std::array<std::string_view, 9> kBanners = {"unknown_build",    "anticheat",        "not_started",
+constexpr std::array<std::string_view, 10> kBanners = {"unknown_build",    "anticheat",        "not_started",
                                                       "discovery_failed", "register_faulted", "inert",
-                                                      "session_failed",   "task_tripped",     "spike_run"};
+                                                      "session_failed",   "task_tripped",     "spike_run",
+                                                      "core_fault"};
 static_assert(kSpikes.size() == en::proto::watch::kSpikeCount);
-static_assert(kBanners.size() == static_cast<std::size_t>(en::core::BannerReason::SpikeRun) + 1);
+static_assert(kBanners.size() == static_cast<std::size_t>(en::core::BannerReason::CoreFault) + 1);
 constexpr std::array<std::string_view, 7> kPhases = {"gate",       "banner",   "ready",  "title",
                                                      "playthrough", "in_world", "loading"};
 constexpr std::array<std::string_view, 3> kLevels = {"starting", "l1", "l2"};

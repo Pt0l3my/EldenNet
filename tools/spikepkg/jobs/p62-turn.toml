@@ -1,0 +1,114 @@
+# Package 62's first job, for the owner's wish O261 (the one spoken to turns to the player) and the paper on it
+# (docs/ops/spikes/2026-12-25-first-writes.md on docs/lodestar, step 1 of section 2.3). Reading alone: how the game's own
+# talks turn a person who stands. Round 49 has one case (D, 165 degrees off, turned 0.4 s after his first line began).
+# Three people who stand, each spoken to from behind, once with the player still and once with the player walking round.
+# The questions: which word changes before the body's first stride; whether +0x30 of the speech part names the player for
+# each of them, and from which distance; whether the turn comes again when the player has moved; where the heading that a
+# person wants is kept. So the four nearest, their parts and what stands behind each part are copied, as in p58-camp.
+# The flags: the three people's stages, and four that Quarry's table waits for (3908, 3909, 400349, 11109279).
+# Places: the players' wiki, read 2026-12-25, and the table of appearances (y1.130); D's was met in round 49.
+schema = 1
+id = "p62-turn"
+what = "three people spoken to from behind"
+
+[seek]
+flags = [[108, 110], [118, 118], [953, 953], [3180, 3193], [3580, 3588], [3900, 3909], [4040, 4049], [400349, 400349],
+         [11109279, 11109279], [1045389200, 1045389209]]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "talk_record.line", "speech_a.offer_kind",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds", "vitals.noticed",
+          "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at the grace The First Step"
+detail = "ABOUT 8 MINUTES, no fight. WHO: a character for whom White Mask Varre still stands at the start of Limgrave. WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. Speak to nobody yet. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Stand right behind Varre, without talking"
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask. WHERE: beside the grace The First Step. Go round to his BACK, one step away, NO TALK KEY. Turn the camera so that you see his head, and press Pause. Not there? Press Pause for each of his rows and tell me."
+button = "I am behind Varre"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Varre, still"
+
+[[step]]
+do = "Talk to Varre from behind, and stand still"
+detail = "Press the talk key where you are, behind him. Keep your feet still while he speaks and watch: does he turn to you, or only his head? If a box asks for an answer, choose any. When he has finished, press Pause."
+button = "Varre has finished"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Talk to Varre again, and walk round him"
+detail = "Go to his back once more and press the talk key. While he speaks, walk slowly once round him, no more than two steps away. When he has finished, press Pause."
+button = "I walked round Varre"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Travel towards D, and stand right behind him"
+detail = "WHO: D, Hunter of the Dead, a knight in gold and silver armour, beside a dead man. WHERE: Stormhill. Travel to the grace Summonwater Village Outskirts, if you have it: he is on the road just WEST of the village. If not, from the grace Stormhill Shack go EAST along the road, over the bridge Saintsbridge. To his BACK, one step away, NO TALK KEY, his head in view, press Pause."
+button = "I am behind D"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind D, still"
+detail = "He may murmur to himself. That is not the talk."
+
+[[step]]
+do = "Talk to D from behind, and stand still"
+detail = "Press the talk key where you are, behind him. Keep your feet still while he speaks. When he has finished, press Pause."
+button = "D has finished"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Talk to D again, and walk round him"
+detail = "Go to his back once more and press the talk key. While he speaks, walk slowly once round him, no more than two steps away. When he has finished, press Pause."
+button = "I walked round D"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Travel to Kenneth Haight, and stand behind him"
+detail = "WHO: Kenneth Haight, a nobleman who calls out from above. WHERE: east Limgrave, on TOP of the ruins that cross the road like a bridge, between the graces Third Church of Marika and Mistwood Outskirts. From the church take the road west; the slope beside the ruins leads up. To his BACK, one step away, NO TALK KEY, press Pause."
+button = "I am behind Kenneth"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Kenneth, still"
+detail = "He may call out by himself. That is not the talk."
+
+[[step]]
+do = "Talk to Kenneth from behind, and stand still"
+detail = "Press the talk key where you are, behind him. Keep your feet still while he speaks. He asks for help with his fort: if a box asks for an answer, choose the one that says yes. When he has finished, press Pause."
+button = "Kenneth has finished"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Talk to Kenneth again, and walk round him"
+detail = "Go to his back once more and press the talk key. While he speaks, walk slowly once round him; mind the edge of the ruins. When he has finished, press Pause."
+button = "I walked round Kenneth"
+expect = ["looks", "field:1"]
+
+[[step]]
+wait = 10
+title = "Stand still beside Kenneth"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

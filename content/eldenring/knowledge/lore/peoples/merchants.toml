@@ -53,3 +53,16 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
   topics  = ["what the buried did", "the caravan and the yellow flame"]
   text    = "The tale is that the caravan's people cried out from the dark for the yellow flame, and it came."
   inside  = "The tale is that those of your people who were buried cried out from the dark for the yellow flame, and it came."
+
+# B99: the hunter of merchants. That nobody is killed for good by him is the game's, not theirs to know.
+[[entry]]
+id      = "lore.peoples.merchants.bell_hunter"
+audience = ["faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["bell bearing hunter", "hunter of merchants", "hunts merchants", "hunting merchants", "kills merchants", "killing merchants", "murdered merchant", "merchant's bell"]
+src     = ["lore-note:peoples.merchants.bell_hunter"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose sword strikes from farther off than any sword should."

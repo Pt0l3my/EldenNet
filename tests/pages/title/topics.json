@@ -222,19 +222,19 @@
       },
       {
         "about": "What is in the download, and what each part does",
-        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "headings": "What is in the download · Installing · Coming from an earlier version · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
         "title": "Installing, starting and updating"
       },
       {
         "about": "What leaves this PC, where it goes and when",
-        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · What voices send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -251,8 +251,14 @@
         "title": "Keys and pad"
       },
       {
+        "about": "Characters heard as well as read, through your own speech server",
+        "headings": "What you need · The first voice · Voices from your game · Recordings of your own · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "id": "voices",
+        "title": "Voices"
+      },
+      {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -311,10 +317,6 @@
             {
               "part": "GraceUI",
               "version": "0.2.12"
-            },
-            {
-              "part": "Build",
-              "version": "0.1.0"
             }
           ]
         }
@@ -488,7 +490,7 @@
           ],
           [
             {
-              "text": "Conversation is in text, in a box on screen. Characters only talk: they take no other action."
+              "text": "You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no other action."
             }
           ],
           [
@@ -524,7 +526,14 @@
           ],
           [
             {
-              "text": "There are no voices: lines are text only."
+              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+            },
+            {
+              "doc": "voices",
+              "text": "Voices"
+            },
+            {
+              "text": " tells."
             }
           ],
           [
@@ -593,10 +602,10 @@
             },
             {
               "code": true,
-              "text": "eldennet-launcher.exe"
+              "text": "EldenNet.exe"
             },
             {
-              "text": ". The first time, read the notices it shows before the game starts."
+              "text": ", beside the game. The first time, read the notices it shows before the game starts."
             }
           ],
           [
@@ -672,21 +681,18 @@
           ],
           [
             {
-              "text": "Under "
-            },
-            {
               "strong": true,
               "text": "Combat lines"
             },
             {
-              "text": ", press "
+              "text": " needs nothing from you: in a fight near you, one fighter at a time says a new line. "
             },
             {
               "strong": true,
               "text": "Write lines now"
             },
             {
-              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
+              "text": " has more written ones made for when an answer comes too late. "
             },
             {
               "strong": true,
@@ -959,7 +965,7 @@
       },
       {
         "label": "How they speak",
-        "value": "Everyday, with old idiom"
+        "value": "Everyday, old idiom"
       },
       {
         "label": "News",
@@ -1218,7 +1224,7 @@
     ]
   },
   "profiles/persona.ferryman": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
@@ -1258,7 +1264,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -1275,7 +1281,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -1302,7 +1308,7 @@
     "target": "persona.ferryman"
   },
   "profiles/persona.weaver": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
@@ -1344,7 +1350,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -1570,7 +1576,7 @@
             "value": "Read"
           },
           {
-            "label": "All 84",
+            "label": "All 99",
             "value": "As shipped"
           }
         ],
@@ -2924,7 +2930,7 @@
     "target": "summon.spirit"
   },
   "types.notes/card.river_warden": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. A model reads it when it prepares lines for them; their shipped lines stay as they are.",
@@ -2963,7 +2969,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2980,7 +2986,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -3320,7 +3326,7 @@
       }
     ],
     "rev": 1315743361,
-    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
+    "sentence": "What you set here holds for this type alone. They say short lines.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -4997,6 +5003,44 @@
         "value": "0"
       }
     ]
+  },
+  "voice": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File"
+        },
+        {
+          "id": "whose",
+          "label": "Whose voice"
+        },
+        {
+          "id": "state",
+          "label": "State"
+        }
+      ],
+      "rows": []
+    },
+    "game": {
+      "sentence": "Your game's recordings wait for a speech server."
+    },
+    "names": {},
+    "sentence": "Voices are off: characters are read, not heard.",
+    "tried": {}
+  },
+  "voice.people": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "count",
+        "label": "Recordings"
+      }
+    ],
+    "rows": []
   },
   "wizard": {
     "checks": [

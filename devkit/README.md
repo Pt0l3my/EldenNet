@@ -10,11 +10,12 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 |---|---|---|
 | `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in. Then the map's files and the text, each a pure reader of bytes: `model`, `placement`, `texture`, `tile_mask`, `text`, and `paths` for where they lie; `pixels`, which makes plain pixels of the two packed formats the map's pictures and the icons have, BC1 and BC7, whole or one tile at a time; `map_tiles`, which gives one of the map's pictures by its numbers; `icons`, which gives an icon's pack of textures by its number; `map_area`, which leaves of a picture what is map; `land` and `heights`, which work out how high the ground of an open world lies, for the map in relief; and `caves`, which finds the floor of a map under the ground (0013 §14) |
 | `en_devkit_trial` | `include/en/dk/trial.hpp`, `src/trial.cpp` | The key trial. Only the command links it |
-| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`). The executable is given by its path, chosen in a window (`--ask`) or found (`--installed`, `installed.hpp`) |
-| `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for, the heights of a sheet's ground or of a cave's floor, the great fights' numbers out of a map's event script, where such a script sets a flag that the caller names, which flags it asks before it sets such a flag, and before it switches a character that the caller names on or off, where a map's talk scripts set or clear a named flag and what they ask before, every flag of up to ten talks that the caller names, and how many of the icons, or of the characters' images, have which format, size and number of levels; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
+| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. `devkit words` holds text of our own (`--ours`, files or folders) against those tables and says where six words on end or more of ours stand in a text of the game as well (`own_words.hpp`; MEM §5.6's `kb-draft --check`): our file, the line, the word it begins at and how many, never a word nor which text of the game it was. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map`, `devkit_text` and `devkit_words`. What a command says also goes into a log beside its report (`say.hpp`). The executable is given by its path, chosen in a window (`--ask`) or found (`--installed`, `installed.hpp`) |
+| `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for, the heights of a sheet's ground or of a cave's floor, the great fights' numbers out of a map's event script, where such a script sets a flag that the caller names, which flags it asks before it sets such a flag, and before it switches a character that the caller names on or off, where a map's talk scripts set or clear a named flag and what they ask before, every flag of up to ten talks that the caller names, how many of the icons, or of the characters' images, have which format, size and number of levels, and three counts, over the talk scripts, the voices' recordings and the characters' models; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
 | `en_dk_messages` | `messages` | What EldenNet's dashboard and the program below say to each other, written, read and checked by one text of the rules for both sides (0013 §13.3, §13.4). It holds nothing of the reader, and it is all of the devkit that `eldennet.dll` may link: the configuration stops otherwise |
-| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, and one tile of an image in it (0013 §18). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, never in the game, and only once the player has agreed to Safe use there (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
+| `en_devkit_voices`, `en_devkit_sound` | `include/en/dk`, `src`, `vorbis` | People's voices: which recordings make a sample of a voice, and the sample decoded, below. Only the second has libvorbis behind it (`cmake/vorbis.cmake`; THIRD_PARTY.md), and neither can reach `eldennet.dll` or the dashboard |
+| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014) and for the game's next lines (proposal 0018) and voices (O260). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, one tile of an image in it (0013 §18), the next lines of somebody's talk (0013 §20), and a sample of a person's voice (0013 §21). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, with the game closed and only once the player has agreed to Safe use there; a talk's next lines and a voice's sample are asked for while the game runs, each behind a setting of its own (O267, O260) (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
 the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
@@ -36,9 +37,41 @@ A talk script is read for two things and for nothing else: where it sets or clea
 it asks on the way there (DP52, 0013 §16), and which flags it sets, clears and asks at all, for up to ten talks that the
 caller names (DP54, 0013 §17). Nothing of what is said is handed over, nor the number of a line.
 
+For O267 a talk script is also followed, by what is known now, to the lines that it would say next (`next_lines`, 0013 §20):
+up to the next choice or the end, with the lines behind each answer, or to what it asks that isn't known. `talk_leads` holds
+which calls and questions of the game's scripts are which, and `talk_scripts` finds a body's talk and the talk's script.
+The dashboard asks for them with the game's flags as they stand (`Lines` in `messages.hpp`) and gets a line as its row of
+the talk sheet, never what it says; they stand in no file and no log. The first count below uses the same code: it stopped
+at the first wait of every script, which is mended, and the next one tells how far this gets (0013 §20.9).
+
+A person's voice is picked out of the player's own files for one use, a sample for the player's own voice server
+(0013 §21, O260). `voice_banks` finds the recordings that a voice number of the talk sheet leads to, and where each lies,
+without keeping a bank open. `voice_pick` chooses among a person's rows: one recording of 6 to 10 seconds, the nearest to
+8 first, or, where there is none, several of one rate with a pause between; the choice for a number is always the same.
+`voice_sound` decodes the pick, in memory alone: 16 bits, one channel, at most 60 seconds, written to no file and no log.
+The sound engine leaves the code books and some bits out of its recordings, so the decoder first writes the plain Vorbis
+stream's heads and packets (`vorbis_set_up`), and libvorbis does the rest. It has decoded invented recordings alone so
+far: the tests make them with libvorbis's own encoder and compare every sample. The program `eldennet-devkit.exe` answers with it in
+two steps, for the talk sheet can only be read in the game: `talk_rows` tells where in it a person's own rows are, from
+what the talks' scripts name, and whoever asks reads the numbers there and asks for the sample with them.
+
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
 Where their packs lie is a lead, which the same count bears out or not.
+
+Three counts tell what later work needs to know before it can begin (`en_devkit_counts`). None hands over the number of a
+line, a text, a script, a recording or a character.
+
+- `talk_count` (0013 §20.9, DataPiler DP58): which kinds of steps and questions the talk scripts are made of, how long the
+  runs of a talk's rows are, whether a person's rows are their own, and how far `next_lines` gets in each script and
+  what it halts at.
+- `voice_count` (0013 §21.4, DP59): the voices' banks (`sound_bank`) and recordings (`recording`), by packing, rate and
+  length, how many rows lead to one, and whether a person has enough of them. A recording is read by its head and by where
+  its packets begin and end. **Nothing is decoded there and there is no sound:** the library that counts can't reach the
+  decoder. What we know of the packing comes from the
+  descriptions in ww2ogg (Adam Gashlin, BSD-3) and vgmstream (ISC); the code is our own.
+- `model_count` (0013 §19.4, DP57): of up to 200 characters, spread evenly, how large the models are and what hangs on a
+  joint.
 
 What the steps of both kinds of script mean is known from other projects' notes alone, so each is a lead until a run on the
 owner's PC bears it out (0013 §15.5, §15.7, §15.12, §16.7): the counts that come with the answers are for that.
@@ -55,9 +88,10 @@ is `en_dk_open_again`.
 - A key is taken from the player's own game when used. It is never stored, printed or logged, nor is where it lies.
 - Nothing of the game is in here: no file, text, key, path list or byte of its code. The tests invent all they read.
 - Commands print, log and report counts, numbers and checks only. A text goes from the reader to its caller and nowhere
-  else: `cli_test.py` looks for one in everything that `devkit text` says.
-- `eldennet-devkit.exe` hands a text, a tile or the names in an icon's pack to the dashboard, which asked for it, and to
-  nothing else. The build stops when it imports anything but the system's plain libraries, so it has no way to the network.
+  else: `cli_test.py` looks for one in everything that `devkit text` and `devkit words` say.
+- `eldennet-devkit.exe` hands a text, a tile, the names in an icon's pack or the rows of a talk's next lines to the
+  dashboard, which asked for it, and to nothing else. The build stops when it imports anything but the system's plain
+  libraries, so it has no way to the network.
 - Every reader treats its input as hostile, and has a fuzz target (`fuzz/dk_*`). So do the messages, both ways.
 - `--installed` finds the game as EldenNet's launcher does, with the launcher's own code: the one `launcher.toml`
   remembers, else the one in Steam's libraries. It only reads them, writes nothing there, opens no window and says which
@@ -73,6 +107,8 @@ interface on such a folder, from C++ and from Python, in a library built for the
 `en_devkit_child` (`eldennet-devkit.exe` through its pipes, by a second hand's messages: every question, every rule broken,
 and that it is gone at once when its input closes or whoever started it is killed). `child_test.py` and `library_test.py`
 take `--wine` for the Windows builds.
+`tests/invented_voice.packed` is seven seconds of tones made by `spoken()` and `murmur()` of `tests/spoken_sound.cpp`: a
+recording with a sound in it for the stand-in game of `tests/fakegame`, which has no encoder. Nobody's voice is in it.
 `en_devkit_reading` is the second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
 and `--oodle` also plays the part of `devkit check` that runs beside the game.
 

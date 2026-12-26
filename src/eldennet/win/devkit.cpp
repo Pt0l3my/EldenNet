@@ -60,11 +60,18 @@ void write_notes(Devkit& devkit) {
 
 }  // namespace
 
+std::string game_path(const Shell& s) {
+  if (s.host != nullptr) return utf8_path(s.host->game);
+  std::wstring room(32'768, L'\0');
+  const DWORD n = GetModuleFileNameW(nullptr, room.data(), static_cast<DWORD>(room.size()));
+  return n > 0 && n < room.size() ? utf8_of(std::wstring_view(room.data(), n)) : std::string();
+}
+
 const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space, std::uint64_t now) noexcept {
   if (s.host == nullptr) return nullptr;
   return en::proto::ffi_guard(en::proto::Component::DllMain, static_cast<const en::overlay::DevkitFacts*>(nullptr), [&] {
     if (g_tools == nullptr) {
-      g_tools = new Tools(s.paths.dll_dir + L"\\eldennet-devkit.exe", utf8_path(s.host->game));
+      g_tools = new Tools(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path(s));
     }
     if (space.take_devkit_check()) g_tools->devkit.check();
     if (const auto text = space.take_devkit_ask()) g_tools->devkit.show(*text);

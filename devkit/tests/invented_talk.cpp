@@ -1,5 +1,6 @@
 #include "invented_talk.hpp"
 
+#include <bit>
 #include <array>
 #include <string_view>
 
@@ -86,9 +87,16 @@ Words plain(std::int64_t n) {
   }
   return out;
 }
+Words part(float n) {
+  Words out;
+  put(out.bytes, 0x80, 1), put(out.bytes, std::bit_cast<std::uint32_t>(n), 4);
+  return out;
+}
 Words flag(std::int64_t n) { return flag(plain(n)); }
 Words flag(const Words& n) { return joined({plain(15), n}, {0x85}); }
 Words elsewise() { return joined({plain(5), plain(1), plain(2)}, {0x86}); }
+Words ask(std::int64_t question) { return joined({plain(question)}, {0x84}); }
+Words still_out() { return joined({}, {0xb9}); }
 Words handed(std::int64_t turn) { return joined({plain(turn)}, {0xb8}); }
 Words came_back() { return joined({}, {0xba}); }
 Words with(std::uint8_t what, const Words& a, const Words& b) { return joined({a, b}, {what}); }

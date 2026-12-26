@@ -11,6 +11,7 @@
 
 #include "en/launcher/appid.hpp"
 #include "en/launcher/backup.hpp"
+#include "en/launcher/blake3.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/graceui_install.hpp"
@@ -38,6 +39,11 @@ constexpr int kExitUsage = 2;
 constexpr int kExitCannot = 3;
 constexpr std::size_t kCrashRecordsKept = 20;
 
+struct List {  // --steps: a package's list of steps, and the sum of its bytes
+  gal::job::StepsFile file;
+  std::string sum;
+};
+
 struct Ctx {
   Options o;
   Paths p;
@@ -45,6 +51,7 @@ struct Ctx {
   GameSpec game = elden_ring();
   // --read-job: the job's file once it passed its check, and this run's folder once it was made.
   std::optional<CheckedJob> job;
+  std::optional<List> steps;  // --steps: the package's list, once read
   std::optional<JobRun> job_run;
 };
 
@@ -129,7 +136,7 @@ Stale clean_stale_appid(const Ctx& c, const std::vector<ProcessEntry>& processes
 }
 
 fs::path dll_path(const Ctx& c) {
-  return c.o.dll ? fs::absolute(path_from_utf8(*c.o.dll)) : c.p.exe_dir / L"eldennet.dll";
+  return c.o.dll ? fs::absolute(path_from_utf8(*c.o.dll)) : c.p.home / L"eldennet.dll";
 }
 
 std::string dll_label(const fs::path& dll) { return safe_module_name(narrow(dll.filename().wstring())); }
@@ -252,6 +259,26 @@ std::optional<CheckedJob> load_job(const std::string& file, const std::string& w
   return std::nullopt;
 }
 
+// A package's list of steps (--steps, --check-steps), or why it is refused, told as a job file's is.
+std::optional<List> load_steps(const std::string& file) {
+  const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
+  if (!text) {
+    say("steps ok=0 read=0");
+    console_line("The list of steps cannot be read, or is larger than it may be.", "EldenNet steps: ");
+    return std::nullopt;
+  }
+  auto read = gal::job::read_steps(*text);
+  if (read) {
+    say("steps ok=1 id=%s steps=%zu", read->id.c_str(), read->steps.size());
+    Blake3 h;
+    h.update(*text);
+    return List{std::move(*read), to_hex(h.finish())};
+  }
+  say("steps ok=0 problems=%zu", read.error().size());
+  for (const gal::SchemaError& e : read.error()) console_line(gal::describe(e), "EldenNet steps: ");
+  return std::nullopt;
+}
+
 // ---- One start, watched to its end ----
 
 struct Run {
@@ -259,6 +286,7 @@ struct Run {
   int error_exit = 0;          // an E-code's exit when the run could not start or load
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
   std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
+  bool no_window = false;      // the game ended by itself and never showed a window
 };
 
 // A run with a folder of its own (an observer's, S0-E and S4; an S0 run's): spikes\<word>-<n>, made before the game
@@ -284,6 +312,41 @@ SpikeFolder make_spike_folder(const Ctx& c) {
       made ? 1 : 0);
   if (!made) return SpikeFolder{std::nullopt, ec ? static_cast<DWORD>(ec.value()) : DWORD{ERROR_ALREADY_EXISTS}, 0};
   return SpikeFolder{folder, 0, static_cast<std::uint32_t>(std::stoul(name.substr(name.rfind('-') + 1)))};
+}
+
+// A start with a package's list of steps (--steps) gets a folder of its own, steps\<id>-<n>: its answers, and in a
+// launcher with the probe option its notes and pictures. The last start's answers say where the list goes on.
+struct ListFolder {
+  std::optional<fs::path> path;  // nothing where it cannot be made: the panel runs, and no answer is kept
+  std::string name;
+  ListStart start;
+};
+ListFolder make_steps_folder(const Ctx& c) {
+  ListFolder out;
+  out.start.sum = c.steps->sum;
+  const std::string& id = c.steps->file.id;
+  const fs::path all = c.p.en / L"steps";
+  std::error_code ec;
+  fs::create_directories(all, ec);
+  std::vector<std::string> names;
+  for (fs::directory_iterator it(all, ec), end; !ec && it != end; it.increment(ec)) {
+    if (it->is_directory(ec)) names.push_back(narrow(it->path().filename().wstring()));
+  }
+  const std::uint32_t last = last_numbered(id, names);
+  if (last != 0 && !c.o.steps_anew) {
+    if (const auto text = read_text(all / widen(id + "-" + std::to_string(last)) / widen(kAnswersFile), 256u << 10)) {
+      out.start.before = answers_so_far(*text, out.start.sum, c.steps->file.steps.size());
+    }
+  }
+  out.name = id + "-" + std::to_string(last + 1);
+  ec.clear();
+  const fs::path folder = all / widen(out.name);
+  if (fs::create_directory(folder, ec) && !ec) out.path = folder;
+  say("steps folder=%u made=%d answered=%zu", last + 1, out.path ? 1 : 0, out.start.before.size());
+  if (!out.path) {
+    console_line("The folder for your answers could not be made: write them down yourself, please.", "EldenNet steps: ");
+  }
+  return out;
 }
 
 Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe, const std::string& build,
@@ -435,11 +498,32 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.read_pace_s = c.o.read_pace_s;
   plan.read_pace_ms = c.o.read_pace_ms;
   plan.read_plan = c.o.read_plan;
-  if (c.job) plan.job = &c.job->job;
+  if (c.job) {
+    plan.job = &c.job->job;
+    plan.answers_file = read_folder(c) / widen(kAnswersFile);
+  }
+  if (c.steps) {
+    plan.steps = &c.steps->file;
+  }
+  if (c.steps && !c.steps->file.steps.empty()) {
+    ListFolder folder = make_steps_folder(c);
+    plan.steps_pace_s = c.o.steps_pace_s;
+    plan.steps_start = std::move(folder.start);
+    if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
+#if defined(EN_LAUNCHER_SHOTS)
+    if (folder.path) {
+      plan.shots_dir = *folder.path / L"shots";
+      plan.shots_where = "steps\\" + folder.name + "\\shots";
+    }
+#endif
+  }
 #if defined(EN_LAUNCHER_SHOTS)
   // The foes watch's pictures (plan 19, and a focused job, which runs that watch too; O221, K303): beside the
   // round's files.
-  if (plan.read && w::is_pictured(plan.read_plan)) plan.shots_dir = read_folder(c) / L"shots";
+  if (plan.read && w::is_pictured(plan.read_plan)) {
+    plan.shots_dir = read_folder(c) / L"shots";
+    plan.shots_where = narrow(plan.shots_dir->lexically_relative(c.p.en).wstring());
+  }
 #endif
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
@@ -457,6 +541,8 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
   out.tabs = wb->block().dash_tabs.load(std::memory_order_acquire);
+  out.no_window = !res.window_seen && !res.closed_by_us && !res.timed_out &&
+                  (res.record.kind == EndKind::Clean || res.record.kind == EndKind::Exit);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
   if (plan.read) {
     check_read_reports(read_folder(c));
@@ -511,6 +597,21 @@ int do_start(Ctx& c) {
     c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
     if (!c.job) return kExitUsage;
   }
+  if (c.o.steps) {
+    c.steps = load_steps(*c.o.steps);
+    if (!c.steps) return kExitUsage;
+  }
+#if defined(EN_LAUNCHER_SHOTS)
+  // A play package of a probe tree is started by a double click, with its list beside eldennet.dll.
+  if (!c.steps && !c.o.read && !c.o.vanilla && c.o.spike == w::Spike::None) {
+    const fs::path beside = c.p.home / widen(kListBeside);
+    std::error_code ec;
+    if (fs::exists(beside, ec)) {
+      c.steps = load_steps(narrow(beside.wstring()));
+      if (!c.steps) c.steps = List{unread_list(), {}};
+    }
+  }
+#endif
   explain_last_crash(c.p);
   const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,
@@ -526,10 +627,12 @@ int do_start(Ctx& c) {
   bool inject_dll = !c.o.vanilla;
   const Gate g = gate(c, *exe);
   if (inject_dll && g.outcome.kind != GateOutcome::Kind::Passed) {
-    // E05: launch anyway, and EldenNet stays inactive (its own gate stops it at L1).
-    if (!ask(ErrorCode::E05, error_text(ErrorCode::E05, g.outcome.version.empty() ? "unknown" : g.outcome.version))) {
-      return exit_code(ErrorCode::E05);
-    }
+    // E05, or E14 for EldenNet's own list: launch anyway, and EldenNet stays inactive (its own gate stops it at L1).
+    const bool own = g.outcome.kind == GateOutcome::Kind::NoBuilds;
+    const ErrorCode e = own ? ErrorCode::E14 : ErrorCode::E05;
+    const std::string what = own ? "the list of game builds in its gal folder is missing or damaged"
+                             : g.outcome.version.empty() ? "unknown" : g.outcome.version;
+    if (!ask(e, error_text(e, what))) return exit_code(e);
   }
 
   // Pre-flight (ARCH §4.3).
@@ -560,14 +663,15 @@ int do_start(Ctx& c) {
   // (graceui_install.hpp): never in a development run, and never in a test package's, which E13 looks at instead.
   if (inject_dll) {
     if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui) {
-      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.exe_dir / L"GraceUI",
+      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.home / L"GraceUI",
                   exe->parent_path() / L"GraceUI");
     }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
     if (gr.result != GraceCheck::Ok && !c.o.read && c.o.spike == proto::watch::Spike::None) {
-      tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr)));
+      tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr),
+                                            gr.result == GraceCheck::NotListed ? kDeleteThatFile : 0));
     }
     // A read round does not use GraceUI, installed or not: say so on the console (no dialogue to click away), so
     // that nobody waits for its notices or its keys.
@@ -641,6 +745,9 @@ int do_start(Ctx& c) {
 
   const AppidMethod method = c.o.appid_method.value_or(c.cfg.appid_method);
   const RemoveAfter remove_after = c.o.remove_after.value_or(c.cfg.remove_after);
+  // A start that the game ends by itself this soon, with no window shown, was refused by Steam's own check.
+  constexpr std::uint64_t kNoWindowMs = 60000;
+  const bool may_fall_back = method == AppidMethod::Env && !c.o.appid_method && c.o.spike == w::Spike::None;
   const std::uint32_t runs = (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) ? c.o.runs : 1;
   const std::string spike_log = c.o.spike == w::Spike::None
                                     ? std::string{}
@@ -648,6 +755,18 @@ int do_start(Ctx& c) {
   std::vector<RunResult> results;
   for (std::uint32_t run = 1; run <= runs; ++run) {
     Run r = run_once(c, run, runs, *exe, g.build, inject_dll, method, remove_after);
+    if (may_fall_back && r.no_window && r.error_exit == 0 && r.result.run_ms < kNoWindowMs) {
+      // The number in the environment did not hold (O269; proposal 0019 §3.4): this start and every later one take the
+      // file. Where Steam has started the game its own way meanwhile, the player closes that one first.
+      say("appid method=env held=0 run_ms=%llu", static_cast<unsigned long long>(r.result.run_ms));
+      c.cfg.appid_method = AppidMethod::File;
+      save_config(c.p, c.cfg);
+      Sleep(2000);
+      const auto now = list_processes();
+      if (running(now, "start_protected_game.exe")) return fail(ErrorCode::E04);
+      if (running(now, narrow(exe->filename().wstring()))) return fail(ErrorCode::E03);
+      r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after);
+    }
     if (r.start_vanilla && c.o.spike == w::Spike::None) {
       say("start_without_eldennet=1");
       r = run_once(c, run, runs, *exe, g.build, false, method, remove_after);
@@ -712,6 +831,18 @@ int do_check_job(const Ctx& c) {
   return kExitDone;
 }
 
+// --check-steps: a package's list of steps, read as a start reads it, and each step as the panel will show it.
+int do_check_steps(const Ctx& c) {
+  const auto steps = load_steps(*c.o.check_steps);
+  if (!steps) return kExitUsage;
+  std::size_t n = 0;
+  for (Task& t : steps_tasks(steps->file)) {
+    std::ranges::replace(t.detail, '\n', ' ');
+    console_line(std::to_string(++n) + ". " + t.title + ". " + t.detail, "EldenNet steps: ");
+  }
+  return kExitDone;
+}
+
 int do_backup_only(const Ctx& c) {
   const BackupReport b = back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
   say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
@@ -771,6 +902,9 @@ int do_diagnostics(Ctx& c) {
 }
 
 int run_launcher() {
+  // Beside the game lie other mods' libraries under Windows' own names: this program takes Windows' from its folder alone
+  // (with /DEPENDENTLOADFLAG for those it is linked to; CMakeLists.txt).
+  SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
   int argc = 0;
   LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   std::vector<std::string> args;
@@ -792,7 +926,7 @@ int run_launcher() {
       DWORD written = 0;
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text.data(), static_cast<DWORD>(text.size()), &written, nullptr);
     }
-    tell("eldennet-launcher", text);
+    tell("EldenNet", text);
     return kExitDone;
   }
 
@@ -803,9 +937,14 @@ int run_launcher() {
   }
   c.p = std::move(*paths);
   if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
+  // A research package is one of its own, wherever it was unpacked. Out of its place, a start leaves no file.
+  const bool research = c.o.read || c.o.spike != w::Spike::None;
+  if (c.o.action == Action::Start && !research && !c.o.game && !c.o.steam && !in_its_place(c.p, c.game)) {
+    return exit_code(ErrorCode::E15);
+  }
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
-                                           "check_job"};
+                                           "check_job", "check_steps"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -828,6 +967,9 @@ int run_launcher() {
       break;
     case Action::CheckJob:
       code = do_check_job(c);
+      break;
+    case Action::CheckSteps:
+      code = do_check_steps(c);
       break;
     case Action::Help:
       break;

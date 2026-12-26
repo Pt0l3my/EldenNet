@@ -120,6 +120,7 @@ status = "confirmed"
 npc_name_ids = [101, 102]
 place_name_ids = []
 npc_param_ids = [7]
+npc_heights = [7, 190, 8, 720]
 )";
 
 constexpr FieldNeed kFieldNeeds[] = {
@@ -224,6 +225,7 @@ TEST_CASE("a layout reads for the build the gate matched, with every table") {
   CHECK(layout->fmg()->groups_at == 0x28);
   CHECK(layout->dlrf()->name_ptr_off == 8);
   CHECK(layout->selftest().npc_name_ids == std::vector<std::uint32_t>{101, 102});
+  CHECK(layout->selftest().npc_heights == std::vector<std::uint32_t>{7, 190, 8, 720});
   CHECK(layout->max_copy_size() == 0x118);  // the largest copy and its far fields' bytes
   CHECK_FALSE(layout->has_leads());
 }
@@ -472,6 +474,43 @@ TEST_CASE("the two tables of places keep to their form: both of them, each with 
                   "is a lead, which a release build refuses"));
 }
 
+TEST_CASE("the talk's words keep to their form: its tables, and a sheet with the text's number, and the voice's where it is known") {
+  const std::string sheet = "[talk_words.sheet]\nslot = 3\nrows = 9\nrow_size = 0x60\ntype_mark = 7\n"
+                            "status = \"confirmed\"\nfields = { text = { off = 0x4, ty = \"i32\" } }\n";
+  const std::string tables = "[talk_words]\nlines = [360, 1]\nanswers = [33]\nstatus = \"confirmed\"\n";
+  const auto with = [](std::string words, std::string_view from = "", std::string_view to = "") {
+    if (!from.empty()) words.replace(words.find(from), from.size(), to);
+    return changed("[param_list]\n", words + "[param_list]\n");
+  };
+  const auto l = load_layout(gated(), with(tables + sheet), kNeeds, LayoutMode::Release);
+  REQUIRE(l.has_value());
+  REQUIRE(l->talk_words().has_value());
+  CHECK(l->talk_words()->lines == std::vector<std::uint32_t>{360, 1});
+  CHECK(l->talk_words()->answers == std::vector<std::uint32_t>{33});
+  CHECK(l->talk_words()->sheet.slot == 3);
+  CHECK(l->max_copy_size() >= 0x60);
+  CHECK_FALSE(l->has_leads());
+  CHECK(has_error(refusal(with(tables)), "layout.toml: talk_words.sheet", "is missing"));
+  CHECK(has_error(refusal(with(tables + sheet, "lines = [360, 1]\n", "")), "layout.toml: talk_words.lines", "names no table"));
+  CHECK(has_error(refusal(with(tables + sheet, "slot = 3", "slot = 5")), "layout.toml: talk_words.sheet.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(with(tables + sheet, "text = {", "words = {")), "layout.toml: talk_words.sheet.fields",
+                  "must be text and, where known, voice, text_f and voice_f (all i32)"));
+  {
+    const auto more = load_layout(gated(), with(tables + sheet, "ty = \"i32\" } }",
+                                                "ty = \"i32\" }, voice = { off = 0x8, ty = \"i32\", status = \"lead\" } }"),
+                                  kNeeds, LayoutMode::Dev);
+    REQUIRE(more.has_value());
+    REQUIRE(more->talk_words()->sheet.field("voice"));
+    CHECK(more->talk_words()->sheet.field("voice")->off == 0x8);
+    CHECK(more->talk_words()->sheet.field("text")->off == 0x4);
+    CHECK_FALSE(more->talk_words()->sheet.field("voice_f"));
+    CHECK(more->has_leads());
+  }
+  CHECK(has_error(refusal(with(tables + sheet, "confirmed", "lead")), "layout.toml: talk_words",
+                  "is a lead, which a release build refuses"));
+}
+
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {
   CHECK(has_error(refusal(changed("run_slot = 2", "run_slot = 4")), "layout.toml: task.run_slot",
                   "must be below vtable_slots"));
@@ -637,4 +676,45 @@ minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
   CHECK(!all[static_cast<std::size_t>(en::proto::Group::Status)].runs(LayoutMode::Dev));
   // A file that does not pass says nothing here: its errors are check_layout's to tell.
   CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
+}
+
+TEST_CASE("layout: the characters' sets are read whole, and a table that a reader could not follow is refused") {
+  const std::string manager =
+      "[class.characters]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.characters.fields]\n"
+      "main_player = { off = 0x10, ty = \"ptr\", group = \"world\" }\n";
+  const std::string sets =
+      "[chr_sets]\nrecords = 0x1000\nrecord_step = 0x58\nfirst = 0x6F\ncount = 4\nblocks = 0x200\nblock_step = 0x160\n"
+      "number = 0x8\nblock = 0xC\nslots_len = 0x10\nslots = 0x18\nslot_step = 0x10\npairs = 0x4000\npairs_len = 0x3000\n"
+      "most = 1500\nsummoned = 0x71\nstatus = \"confirmed\"\n[param_list]\n";
+  const auto with = [&](const std::string& from, const std::string& to) {
+    std::string t = sets;
+    if (!from.empty()) t.replace(t.find(from), from.size(), to);
+    return changed("[param_list]\n", manager + t);
+  };
+  const auto read = load_layout(gated(), with("", ""), kNeeds, LayoutMode::Release);
+  REQUIRE(read.has_value());
+  REQUIRE(read->chr_sets().has_value());
+  CHECK(read->chr_sets()->records == 0x1000);
+  CHECK(read->chr_sets()->block_step == 0x160);
+  CHECK(read->chr_sets()->summoned == 0x71);
+  CHECK(read->chr_sets()->most == 1500);
+  CHECK_FALSE(read->has_leads());
+  CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: chr_sets",
+                  "is a lead, which a release build refuses"));
+  CHECK(has_error(refusal(changed("[param_list]\n", sets)), "layout.toml: chr_sets", "needs class.characters"));
+  // Nothing may be left out, no address may be off its alignment, and the summoned are one of the sets with a record.
+  for (const char* line : {"records = 0x1000\n", "pairs_len = 0x3000\n", "slot_step = 0x10\n", "summoned = 0x71\n"}) {
+    CAPTURE(line);
+    CHECK_FALSE(refusal(with(line, "")).empty());
+  }
+  for (const auto& [from, to] : std::vector<std::pair<std::string, std::string>>{{"records = 0x1000", "records = 0x1004"},
+                                                                                {"pairs = 0x4000", "pairs = 0x4004"},
+                                                                                {"slots = 0x18", "slots = 0x1C"},
+                                                                                {"slots = 0x18", "slots = 0x40"},
+                                                                                {"summoned = 0x71", "summoned = 0x73"},
+                                                                                {"summoned = 0x71", "summoned = 0x6E"},
+                                                                                {"most = 1500", "most = 0"}}) {
+    CAPTURE(to);
+    CHECK_FALSE(refusal(with(from, to)).empty());
+  }
 }

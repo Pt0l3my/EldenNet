@@ -152,11 +152,15 @@ enum class ShotCover : std::uint8_t { Clear, Layered, Covered };
 
 // What the launcher tells the tester about the pictures, in plain words, on the console alone. The test picture's
 // place is written with the system's own name for the folder, so that no path of the tester's is in any line.
-[[nodiscard]] std::string shot_test_text(bool layered);
+[[nodiscard]] std::string shot_test_text(bool layered, std::string_view folder);
+// Beside a package's list of steps the test picture is deleted at once: that folder goes out with the tester's logs.
+[[nodiscard]] std::string shot_ready_text(std::string_view folder);
 [[nodiscard]] std::string shot_none_text();
 [[nodiscard]] std::string shot_covered_text();
 [[nodiscard]] std::string shot_kept_back_text();
 // The same verdict where the layout names no bit for the system page (proto::watch::kLookBlind): no picture at all.
 [[nodiscard]] std::string shot_blind_text();
+// Both of them beside a package's list of steps, where EldenNet itself says when a page with that name may be up.
+[[nodiscard]] std::string shot_list_none_text(bool blind);
 
 }  // namespace en::launcher

@@ -15,11 +15,11 @@ constexpr std::array<std::string_view, 9> kSpikes = {"none", "s0a",       "s0b",
 static_assert(kSpikes.size() == proto::watch::kSpikeCount);
 // T1's terminal states, and none before one.
 constexpr std::array<std::string_view, 5> kStates = {"none", "ready", "inert", "banner", "exit"};
-constexpr std::array<std::string_view, 10> kBanners = {"none",          "unknown_build",    "anticheat",
+constexpr std::array<std::string_view, 11> kBanners = {"none",          "unknown_build",    "anticheat",
                                                        "not_started",   "discovery_failed", "register_faulted",
                                                        "inert",         "session_failed",   "task_tripped",
-                                                       "spike_run"};
-static_assert(kBanners.size() == static_cast<std::size_t>(core::BannerReason::SpikeRun) + 2);
+                                                       "spike_run",     "core_fault"};
+static_assert(kBanners.size() == static_cast<std::size_t>(core::BannerReason::CoreFault) + 2);
 constexpr std::array<std::string_view, 6> kWaits = {"none", "layout", "files", "build", "anticheat", "not_started"};
 constexpr std::array<std::string_view, 12> kGroups = {"session", "world", "combat", "player", "flags", "text",
                                                       "ui",      "place", "camera", "params", "status", "none"};

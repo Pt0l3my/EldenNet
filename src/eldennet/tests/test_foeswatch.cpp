@@ -1,6 +1,7 @@
 // The foes watch's tally (foeswatch.hpp): the reader's looks in, the round's places, episodes and changes out.
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -329,6 +330,23 @@ TEST_CASE("the foes watch: every cap counts what it dropped") {
   other.look(more, self_of(500), 9000, *wide);
   CHECK(wide->hits_more == 7);
   CHECK(wide->self_hits == 2);
+}
+
+TEST_CASE("foes watch: six characters in one run, whose flags the title screen clears, keep every change") {
+  auto out = std::make_unique<WorldFoes>();
+  FoesWatch watch;
+  // Some 480 of the 701 flags set for each character (package 61's list), all of them clear at the title screen.
+  constexpr std::size_t kAsked = 701, kSet = 484, kCharacters = 6;
+  std::vector<std::uint8_t> title(kAsked, 1), loaded(kAsked, 1);
+  std::fill_n(loaded.begin(), kSet, std::uint8_t{3});
+  std::uint64_t ms = 1000;
+  for (std::size_t c = 0; c < kCharacters; ++c) {
+    watch.flags(title, self_of(0), ms += 1000, *out);
+    watch.flags(loaded, self_of(500), ms += 1000, *out);
+  }
+  CHECK(out->change_n == (2 * kCharacters - 1) * kSet);
+  CHECK(out->changes_dropped == 0);
+  CHECK(out->changes[out->change_n - 1].ms == ms);
 }
 
 TEST_CASE("the foes watch: the flags' first answers and their changes") {

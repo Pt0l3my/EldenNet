@@ -59,7 +59,7 @@ Your notes are a layer over EldenNet's profile of a character: four fields, each
 | reply_words_max | The longest reply, in words | 10 to 60 |
 
 The five ways of speaking, as the editor names them: `archaic-regal` (Old and stately), `formal` (Formal and
-measured), `colloquial` (Everyday, with old idiom), `broken` (Broken, in fragments) and `chant` (Chanting, in
+measured), `colloquial` (Everyday, old idiom), `broken` (Broken, in fragments) and `chant` (Chanting, in
 refrains).
 
 ### In the profile editor

@@ -41,6 +41,7 @@ Persona someone(std::string id, std::optional<Presence::By> by) {
   if (by) {
     p.presence = Presence{};
     p.presence->by = *by;
+    p.presence->off_by = *by == Presence::By::Grace ? Presence::Switch::AtGraces : Presence::Switch::InDoll;
     p.presence->stages = {"near"};
     p.presence->not_in = {"roundtable"};
   }
@@ -261,7 +262,8 @@ TEST_CASE("companions through the core: nobody before their step, then the talk 
   REQUIRE(r.core.state().phase == Phase::InWorld);
   CHECK_FALSE(r.last.ui.hint.has_value());  // her step not taken: no one is there
   (void)r.key();
-  CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+  CHECK(r.partner().empty());  // the box with nobody in it (O255)
+  r.close();
   r.flags = kMetAtGrace;
   r.world(20);  // the flags' frame, then the three seconds a greeting of the game's may take
   REQUIRE(r.last.ui.hint.has_value());
@@ -312,7 +314,7 @@ TEST_CASE("companions through the core: who travels along is spoken to with nobo
     r.core.set_behaviour(b);
     r.world(8);
     (void)r.key();
-    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    CHECK(r.partner().empty());
   }
   SUBCASE("a companion at a grace goes before her") {
     r.flags.insert(kMetAtGrace.begin(), kMetAtGrace.end());
@@ -398,6 +400,36 @@ TEST_CASE("companions through the core: she speaks under the name her stage give
   CHECK(p.name_at(p.stages.size() - 1) == "Ranni");  // kept by the later stages
 }
 
+TEST_CASE("companions through the core: her words have no head to stand over, so her page says so (O257)") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.world(30);
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  r.requests.clear();
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the night long?"}}});
+  for (int i = 0; i < 40 && r.requests.empty(); ++i) r.world(1);
+  REQUIRE_FALSE(r.requests.empty());
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = r.requests.back().id;
+  d.text = "Long enough. Speak on. ";
+  Outputs o = r.feed(CoreInput{d});
+  int pages = 0;
+  for (int i = 0; i < 20; ++i) {
+    if (o.ui.page) {
+      ++pages;
+      CHECK(o.ui.page->body.raw == 0);
+    }
+    for (const proto::GameCommand& c : o.game) {
+      if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) CHECK(t->handles.size() == 0);
+    }
+    r.world(1);
+    o = r.last;
+  }
+  CHECK(pages > 0);
+}
+
 TEST_CASE("companions through the core: a land new to the journey is a moment of hers, and no first land is") {
   Travel r;
   r.flags = kDollAnswered;
@@ -416,6 +448,62 @@ TEST_CASE("companions through the core: a land new to the journey is a moment of
   r.region = "liurnia";
   r.world(4);
   CHECK(r.core.deeds().deeds().size() == 1);  // known already
+}
+
+TEST_CASE("companions through the core: who comes at the graces alone keeps a new land for the next one, until told") {
+  struct Folder {  // removed with everything in it
+    std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("en-core-kept-" + std::to_string(std::random_device{}()));
+    ~Folder() {
+      std::error_code ec;
+      std::filesystem::remove_all(path, ec);
+    }
+  } folder;
+  Travel r(folder.path / "saves");
+  r.flags = kMetAtGrace;
+  r.world(30);
+  REQUIRE(r.core.store().mode() == StorePath::Mode::Open);  // nothing can be forgotten without one
+  CHECK(r.core.deeds().deeds().empty());
+  r.region = "liurnia";
+  r.world(40);
+  CHECK(r.core.deeds().deeds().empty());  // no grace near: nobody there to say it
+  const auto late = [&] {
+    std::vector<const Deed*> out;
+    for (const Deed& d : r.core.deeds().deeds()) {
+      if (d.late) out.push_back(&d);
+    }
+    return out;
+  };
+  r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};
+  r.world(1);
+  REQUIRE(late().size() == 1);
+  const Deed& d = *late()[0];
+  CHECK(std::holds_alternative<augur::PlaceEntered>(d.ev.kind));
+  CHECK(d.line.rfind("since you last stood beside them, the Tarnished has come into ", 0) == 0);
+  CHECK(d.line.find("just") == std::string::npos);
+  REQUIRE(d.ev.audience.size() == 1);
+  CHECK(d.ev.audience[0].persona.index == r.of(kShe));
+  const augur::EventId first = d.ev.id;
+  r.world(8);
+  CHECK(late().size() == 1);  // once for each time she comes
+  SUBCASE("no line of hers told it: told again at the next grace, as a moment of its own") {
+    r.grace.reset();
+    r.world(4);
+    r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};
+    r.world(1);
+    REQUIRE(late().size() == 2);
+    CHECK(late()[1]->ev.id != first);
+  }
+  SUBCASE("made to forget: she has nothing to tell") {
+    const Outputs o = r.feed(CoreInput{CoreInput::Forget{1, kShe}});
+    REQUIRE(o.forgot.size() == 1);
+    REQUIRE(o.forgot[0].end == Outputs::Forgot::End::Done);
+    r.grace.reset();
+    r.world(4);
+    r.grace = proto::NearGrace{3.0f, 5.0f, {3, 0, 0}};
+    r.world(1);
+    for (const Deed* x : late()) CHECK(x->ev.audience.empty());
+  }
 }
 
 TEST_CASE("companions through the core: she knows a place only when it was reached with her") {
@@ -488,4 +576,233 @@ TEST_CASE("companions through the core: the box names the portrait this journey 
   CHECK(portrait().empty());
   const std::vector<std::string>& kept = r.core.store().reached();
   CHECK(std::none_of(kept.begin(), kept.end(), [](const std::string& k) { return k.starts_with("pic_"); }));
+}
+
+namespace {
+constexpr const char* kAshes = "latenna";
+constexpr const char* kStone = "sellen";
+
+std::string prompt_of(const proto::LlmRequest& r) {
+  std::string out;
+  for (const proto::Message& m : std::get<proto::ChatRequest>(r.body).messages) out += m.joined() + "\n";
+  return out;
+}
+
+// A line of the Tarnished's to whoever the open box is for, and the prompt it makes.
+std::string asked(Travel& r, const char* line) {
+  r.requests.clear();
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{line}}});
+  for (int i = 0; i < 40 && r.requests.empty(); ++i) r.world(1);
+  REQUIRE_FALSE(r.requests.empty());
+  return prompt_of(r.requests.back());
+}
+
+// The model's answer to it, whole, and its pages shown.
+void answered(Travel& r, const char* line) {
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = r.requests.back().id;
+  d.text = line;
+  (void)r.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = d.id;
+  e.chat = proto::ChatResult{};
+  (void)r.feed(CoreInput{e});
+  for (int i = 0; i < 12; ++i) {
+    r.t += 250;
+    const Outputs o = r.feed(in(r.snapshot()));
+    if (!o.ui.page || o.ui.page->kind != proto::PageKind::Speech) continue;
+    r.t += 10;
+    (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{o.ui.page->id, r.t}}});
+  }
+}
+}  // namespace
+
+TEST_CASE("companions through the core: with several who travel along, the key comes to the latest, then to the last spoken with") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.world(30);
+  const auto open = [&] {
+    (void)r.key();
+    REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+    return r.partner();
+  };
+  CHECK(open() == kDoll);
+  r.close();
+  r.world(40);
+  r.flags["latenna.trusting"] = true;
+  r.world(20);
+  const std::string second = open();
+  r.close();
+  r.world(40);
+  r.flags["sellen.stone_given"] = true;
+  r.world(20);
+  // Nobody has had a talk with a line said yet: the one whose stage began last.
+  CHECK(second == kAshes);
+  CHECK(open() == kStone);
+  r.close();
+  r.world(8);
+  const auto& chars = r.core.snapshot()->chars;
+  std::size_t with = 0;
+  for (std::size_t i = 0; i < chars.size(); ++i) with += companion_of(chars[i].handle).has_value() ? 1 : 0;
+  CHECK(with == 3);
+  // Each by her own switch.
+  Behaviour b = r.core.behaviour();
+  b.features.in_stone = false;
+  r.core.set_behaviour(b);
+  r.world(40);
+  CHECK(open() == kAshes);
+  r.close();
+  b.features.in_ashes = false;
+  r.core.set_behaviour(b);
+  r.world(40);
+  CHECK(open() == kDoll);
+}
+
+TEST_CASE("companions through the core: in her ashes she is in her ashes, whatever her stage says of her body") {
+  Travel r;
+  r.flags = {{"latenna.trusting", true}};
+  r.world(30);
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  REQUIRE(r.partner() == kAshes);
+  const std::string prompt = asked(r, "Are you there?");
+  CHECK(prompt.find("You are in the ashes that this Tarnished carries") != std::string::npos);
+  CHECK(prompt.find("called up as a spirit beside this Tarnished") == std::string::npos);
+  CHECK(prompt.find("Limgrave") != std::string::npos);  // she knows the land they are in
+}
+
+TEST_CASE("companions through the core: one shut in is told nothing of the way: no land, no hour, nobody near, no deed") {
+  Travel r;
+  r.flags = {{"sellen.stone_given", true}};
+  r.world(30);
+  r.region = "liurnia";
+  r.world(8);
+  CHECK(r.core.deeds().deeds().empty());  // a land new to the journey is no moment of hers
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  REQUIRE(r.partner() == kStone);
+  const std::string prompt = asked(r, "Where are we now?");
+  CHECK(prompt.find("You are in a glintstone in this Tarnished's keeping") != std::string::npos);
+  const std::size_t now = prompt.rfind("Where are we now?");
+  REQUIRE(now != std::string::npos);
+  const std::size_t since = prompt.find("You are in a glintstone in this Tarnished's keeping");
+  CHECK(prompt.find("Liurnia", since) == std::string::npos);
+  CHECK(prompt.find("Sorceries taught here") == std::string::npos);
+  for (const augur::Event& e : r.events) {
+    for (const augur::AudienceEntry& a : e.audience) {
+      if (a.persona.index != r.of(kStone)) continue;
+      CHECK_FALSE(std::holds_alternative<augur::PlaceEntered>(e.kind));
+    }
+  }
+}
+
+TEST_CASE("companions through the core: a line she says unasked names her portrait while it is up (O243)") {
+  struct Folder {  // removed with everything in it
+    std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("en-core-own-portrait-" + std::to_string(std::random_device{}()));
+    ~Folder() {
+      std::error_code ec;
+      std::filesystem::remove_all(path, ec);
+    }
+  } folder;
+  Travel r(folder.path / "saves");
+  r.core.set_game_build("2.7.2.0-ww");  // whose checks these are
+  r.flags = kDollAnswered;
+  r.world(30);
+  REQUIRE(r.core.store().mode() == StorePath::Mode::Open);
+  bool kept = false;
+  SUBCASE("none taken yet") {}
+  SUBCASE("taken") { kept = true; }
+  if (kept) (void)r.feed(CoreInput{CoreInput::PortraitTaken{1, kDoll}});
+  r.world(200);
+  r.requests.clear();
+  r.region = "liurnia";  // a land new to the journey, reached with her: hers to remark on
+  std::optional<proto::PageView> page;
+  proto::ChatBox box;
+  for (int i = 0; i < 400 && !page; ++i) {
+    r.world(1);
+    for (const proto::LlmRequest& q : std::vector<proto::LlmRequest>(r.requests)) {
+      if (q.id < kOwnLineRequests || !std::holds_alternative<proto::ChatRequest>(q.body)) continue;
+      proto::LlmEvent d;
+      d.kind = proto::EventKind::Delta;
+      d.id = q.id;
+      d.text = "So the bridge stays down.";
+      (void)r.feed(CoreInput{d});
+      proto::LlmEvent e;
+      e.kind = proto::EventKind::Ended;
+      e.id = q.id;
+      e.chat = proto::ChatResult{};
+      (void)r.feed(CoreInput{e});
+    }
+    r.requests.clear();
+    if (r.last.ui.page && r.last.ui.page->id.conv == 0) {
+      page = r.last.ui.page;
+      box = r.last.ui.chat;
+    }
+  }
+  REQUIRE(page);
+  CHECK(page->body.raw == 0);  // over no one's head
+  CHECK(box.view == proto::BoxView::Closed);
+  CHECK(box.portrait == (kept ? kDoll : ""));
+  CHECK(box.partner == (kept ? page->speaker : ""));
+  r.world(80);
+  CHECK(r.last.ui.chat.portrait.empty());  // gone with the line
+}
+
+TEST_CASE("companions through the core: one shut in hears nothing that is said to somebody else") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.flags["sellen.stone_given"] = true;
+  r.person = true;
+  r.world(30);
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  REQUIRE(r.partner() != kStone);
+  REQUIRE(r.partner() != kDoll);
+  (void)asked(r, "Where does the old road lead?");
+  std::size_t said = 0, doll = 0;
+  for (const augur::Event& e : r.events) {
+    const bool line = std::holds_alternative<augur::PlayerSaid>(e.kind);
+    said += line ? 1 : 0;
+    for (const augur::AudienceEntry& a : e.audience) {
+      CHECK(a.persona.index != r.of(kStone));
+      doll += line && a.persona.index == r.of(kDoll) ? 1 : 0;
+    }
+  }
+  CHECK(said == 1);
+  CHECK(doll == 1);  // who travels along awake hears it
+}
+
+TEST_CASE("companions through the core: one shut in has learned nothing since the last talk but what the Tarnished told") {
+  struct Folder {  // removed with everything in it
+    std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("en-core-shut-in-" + std::to_string(std::random_device{}()));
+    ~Folder() {
+      std::error_code ec;
+      std::filesystem::remove_all(path, ec);
+    }
+  } folder;
+  Travel r(folder.path / "saves");
+  r.flags["sellen.stone_given"] = true;
+  r.world(30);
+  REQUIRE(r.core.store().mode() == StorePath::Mode::Open);
+  (void)r.key();
+  REQUIRE(r.partner() == kStone);
+  (void)asked(r, "Are you there?");
+  answered(r, "Yes, I am listening.");
+  r.close();
+  r.world(40);
+  for (const CatalogueFlag& f : r.core.knowledge().catalogue().flags) {  // every great foe falls meanwhile
+    if (f.alias.starts_with("boss.") || f.alias.starts_with("runes.ge")) r.flags[f.alias] = true;
+  }
+  r.world(40);
+  (void)r.key();
+  REQUIRE(r.partner() == kStone);
+  const std::string prompt = asked(r, "What do you say?");
+  CHECK(prompt.find("\"Yes, I am listening.\"") != std::string::npos);  // she remembers the talk
+  CHECK(prompt.find("Since you last spoke with the Tarnished, you have learned") == std::string::npos);
+  CHECK(prompt.find("In the land, you have heard") == std::string::npos);
+  CHECK(prompt.find("is dead") == std::string::npos);  // nor in what she knows of the lore
 }

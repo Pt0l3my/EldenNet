@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.liurnia.lake_country"
-audience = ["home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+audience = ["home:liurnia", "kind:sorcery", "heard"]
 subjects = ["region:raya_lucaria"]
 when    = ["true"]
 spoiler = 0
@@ -169,7 +169,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 
   [[entry.part]]
   id      = "soldiers"
-  topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison"]
+  topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison", "liurnia"]
   text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
 
   # B28: a landmark.
@@ -322,3 +322,72 @@ text    = "South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A 
   topics  = ["church of inhibition", "church on the hill"]
   lexicon = ["Church", "Inhibition", "Frenzied", "Flame", "Village"]
   text    = "The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village."
+
+# B107: the ruins and towers of the lake country by name; what lies under them is not said.
+[[entry]]
+id      = "lore.places.liurnia.ruins"
+when    = ["true"]
+spoiler = 0
+topics  = ["ruins by the lake", "ruins in the lake", "ruins in the water", "sunken ruins", "drowned ruins", "ruins are those", "old ruins"]
+see     = ["lore.places.liurnia.shallows", "lore.places.liurnia.highways"]
+src     = ["lore-note:places.liurnia.ruins"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B107-ruins-and-towers-by-name"
+text    = "Old ruins stand in the shallows and along the shores of Liurnia's lake."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "laskyar"
+  topics  = ["laskyar ruins", "laskyar"]
+  lexicon = ["Laskyar", "Ruins"]
+  text    = "The Laskyar Ruins stand in the southern shallows of Liurnia's lake: pillars and broken halls with water about them."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "purified"
+  topics  = ["purified ruins"]
+  lexicon = ["Purified", "Ruins"]
+  text    = "The Purified Ruins stand near the east shore of Liurnia's lake, and soldiers hold them."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "kingsrealm"
+  topics  = ["kingsrealm ruins", "kingsrealm"]
+  lexicon = ["Kingsrealm", "Ruins", "Caria", "Manor"]
+  text    = "The Kingsrealm Ruins lie in the north-west of Liurnia, near the road to Caria Manor."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "converted"
+  topics  = ["converted tower"]
+  lexicon = ["Converted", "Tower"]
+  text    = "The Converted Tower stands past the marsh in the south-west of Liurnia, with its back wall broken down."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "fringe"
+  topics  = ["converted fringe tower", "fringe tower"]
+  lexicon = ["Converted", "Fringe", "Tower"]
+  text    = "The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "lookout"
+  topics  = ["lookout tower", "highway lookout tower", "watchtower"]
+  text    = "A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes at whoever comes near."
+
+# B123: where to go, asked in the lake country, which lies north of the castle that a newcomer is sent to first.
+[[entry]]
+id      = "lore.places.liurnia.rays"
+audience = ["all"]
+when    = ["region('liurnia') && !flag('boss.rennala')"]
+spoiler = 1
+topics  = ["where should i go", "where do i go", "where to go", "what should i do", "what do i do now", "what are we meant to do", "which way"]
+src     = ["lore-note:powers.grace.guidance"]
+lexicon = ["Stormveil", "Castle", "Academy", "Raya", "Lucaria"]
+content = "base"
+drafted = "assisted"
+review  = "B123-which-way-from-here"
+text    = "Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya Lucaria, whose queen holds a Great Rune."

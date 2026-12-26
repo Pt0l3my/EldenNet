@@ -1,0 +1,43 @@
+# What diallos has said in the talk of v44-diallos.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening, friend. Diallos, of House Hoslow, if I may."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I'm in good health, thank you... I'd be better for word of my servant."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I'm looking for my servant, Lanya. She has gone missing, and I... I mean to find her."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That won't do, friend. There are quiet corners here, do take one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You look like someone who gets about. Might you have come across Lanya on the road?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do... though mostly at the wrong moment, I'm afraid."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Of course, forgive me. I'm searching for Lanya, my servant, and so far I've found nothing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Safe roads to you, friend."
+first_token_ms = 600
+chunk_ms = 40

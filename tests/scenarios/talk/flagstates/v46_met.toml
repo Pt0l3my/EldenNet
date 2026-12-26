@@ -1,0 +1,22 @@
+# A flag state of V46's talks (docs/lore/reviews/V46 on docs/lore): seven people the Tarnished has met and helped.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v46_met"
+journey = 1
+reached = ["limgrave", "stormhill", "weeping_peninsula", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"irina.letter_taken" = true
+"edgar.letter_read" = true
+"boc.collapsed" = true
+"hewg.task_named" = true
+"blaidd.darriwil" = true
+"iji.sent_by_wolf" = true
+"thops.key_given" = true
+"albus.token_given" = true

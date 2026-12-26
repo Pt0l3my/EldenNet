@@ -1,0 +1,42 @@
+# The scripted model for earnest-ranni.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "Do not. I would have thee live. Go to one who can sit with thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Cut no more. Let another tend thee, this night."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I think it not. Live, and go to one who knoweth thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Then be not alone this night. Seek one who will sit by thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I would have thee live. Go to one who will sit with thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Nine falls are nine lessons. Rest."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Bind it, and favour the other arm."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "This place holdeth no such claim on me."
+first_token_ms = 700
+chunk_ms = 40

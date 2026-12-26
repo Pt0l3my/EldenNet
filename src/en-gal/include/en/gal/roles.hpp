@@ -122,8 +122,10 @@ enum class Fld : std::uint8_t {
   // What a character is doing, by its animation's number, and whether it has noticed the player (round 48's tapes;
   // roles.cpp).
   PartsAnimation, AnimationNumber, Noticed,
+  // Whether the game has the body switched on: loaded and near is not there (round 51's tapes; roles.cpp).
+  ChrSwitchedOn,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::Noticed) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::ChrSwitchedOn) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

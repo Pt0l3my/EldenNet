@@ -375,6 +375,20 @@ TEST_CASE("gates: a call-out's: a calm card's voice with nothing scripted near, 
   CHECK(callout_gate(p.w.actors[0], p.w, p.c()) == Held::Voice);  // a persona is talked with, never called out to
 }
 
+TEST_CASE("speaker rules: a place no distance can be told from (a broken read) is near nobody") {
+  Rig r;
+  const Eligible any = [](const BarkActor&) { return true; };
+  r.soldier(1, {5, 0, 0});
+  r.w.now.mono = 40000;
+  r.w.actors[0].side = augur::SideId{augur::SideId::Kind::Tarnished};
+  Trigger side = *r.triggers.find("low_hp");
+  side.speaker = SpeakerRule::NearestSideEngaged;
+  const augur::Event low = event_of(augur::LowHp{card_ref(1), 0.2f});
+  CHECK(pick_speaker(side, low, r.w, any) == proto::ChrHandle{1});
+  r.w.actors[0].pos = {1e25f, 0, 0};
+  CHECK_FALSE(pick_speaker(side, low, r.w, any));
+}
+
 TEST_CASE("speaker rules: each picks by its rule; ties within 2 m prefer on screen, then the lower handle") {
   Rig r;
   const Eligible any = [](const BarkActor&) { return true; };

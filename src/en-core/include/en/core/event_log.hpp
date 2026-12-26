@@ -69,6 +69,13 @@ struct Commit {
   std::string scope;
   // Started: the own line it answers (target rule 0, NPC §5.9), its view id: `opened_by = Npc(line)`.
   std::optional<std::uint32_t> opened_by;
+  // PlayerSaid: how its listener was found, for the log alone (NPC §9.2): `alone`, `named` (with `@`), `model` (the
+  // decision call's pick), `missed` (that call named nobody), `failed`, `late` (no answer by its bound), `no_model`
+  // (several could answer and no decision call can be made): in the last four the likeliest by the signs got it. And how
+  // many could have answered, 0 when that was not asked.
+  std::string_view chosen;
+  std::uint8_t of = 0;
+  bool own = false;  // PlayerSaid: to a character the player wrote, whom the log never names
   Mono at = 0;
 
   friend bool operator==(const Commit&, const Commit&) = default;
@@ -104,6 +111,8 @@ class MemoryLog final : public EventStore {
   static constexpr std::size_t kCapacity = 4096;
 
   void apply(const Commit& commit) override;
+  // What was said with this persona (with everybody: empty) goes: a Forget, or another character than the last.
+  void forget(std::string_view persona);
   [[nodiscard]] const std::deque<LoggedEvent>& events() const noexcept { return events_; }
   [[nodiscard]] std::uint64_t dropped() const noexcept { return dropped_; }
   // The conversation's last `n` shown lines with `persona` before conversation `before` (block 6 (a)), oldest first.

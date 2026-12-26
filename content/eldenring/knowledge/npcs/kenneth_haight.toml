@@ -31,8 +31,8 @@ id      = "new_court"
 block   = "self"
 when    = ["during('new_court')"]
 spoiler = 3
-lexicon = ["Limgrave"]
-text    = "You have found Limgrave the lord you were looking for, and you stand behind her seat in the storm castle."
+lexicon = ["Limgrave", "Nepheli", "Loux"]
+text    = "You have found Limgrave the lord you were looking for, Nepheli Loux, whom you chose yourself, and you stand behind her seat in the storm castle."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 
@@ -43,3 +43,35 @@ by        = "own"
 when      = ["since('new_court')"]
 news      = "w:castle_fallen"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Limgrave"]
+text      = "Your house has a fort in the east of Limgrave. You speak proudly and at length of its name, and never of a wife or children."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_fort"
+block     = "self"
+when      = ["since('at_fort')"]
+spoiler   = 1
+text      = "This Tarnished beat the knight who had taken your fort, and gave it back to you."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('kenneth.fort_retaken')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Limgrave"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first hailed this Tarnished from the top of a ruin in the east of Limgrave, and asked them to win your fort back."

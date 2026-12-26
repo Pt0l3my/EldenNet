@@ -1,0 +1,9 @@
+# A flag state of V42's talks (docs/lore/reviews/V42 on docs/lore): a first meeting in weeping_peninsula.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v42_headland"
+journey = 1
+region = "weeping_peninsula"
+reached = ["limgrave", "weeping_peninsula"]
+
+[flags]

@@ -64,7 +64,8 @@ id      = "lore.peoples.homelands.this_land"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["lands between", "land called", "name of this land"]
+# The last five are how a new player asks it (B121). "This world" alone would answer every sentence that has it.
+topics  = ["lands between", "land called", "name of this land", "what land", "what is this world", "what world", "world is this", "about this world"]
 src     = ["lore-note:peoples.homelands.this_land"]
 lexicon = ["Lands", "Between"]
 content = "base"
@@ -75,14 +76,14 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
   [[entry.part]]
   id      = "lie"
   subjects = ["region:limgrave"]
-  audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "kind:folk~rumour"]
+  audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "heard"]
   topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region"]
   lexicon = ["Limgrave", "Liurnia", "Altus", "Plateau", "Caelid"]
   text    = "Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with the capital. Caelid lies east."
 
   [[entry.part]]
   id      = "over_sea"
-  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "sail", "beyond the fog", "other countries"]
+  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "leave these lands", "leave the lands between", "sail", "beyond the fog", "other countries"]
   lexicon = []
   text    = "There are other lands over the sea, and whoever comes from them is an outlander here."
 

@@ -2,7 +2,7 @@
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
@@ -33,7 +33,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -104,7 +104,7 @@ page ai.models:
   Memory
   Works, but slowly: 21 s for a few words. Characters may remember a talk late.
   COMBAT LINES
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -164,6 +164,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey:
   Journey
@@ -200,7 +201,7 @@ page characters.journey:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
-  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+  How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.
 page characters.named:
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
@@ -278,6 +279,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -298,6 +301,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -370,7 +374,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -405,7 +409,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 84
+  All 99
   As shipped
   Content
   Included
@@ -439,7 +443,7 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit: absent
@@ -465,7 +469,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
@@ -473,7 +477,7 @@ page content: present
 == a paired device
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
@@ -504,7 +508,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -575,7 +579,7 @@ page ai.models:
   Memory
   Works, but slowly: 21 s for a few words. Characters may remember a talk late.
   COMBAT LINES
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -635,6 +639,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey:
   Journey
@@ -671,7 +676,7 @@ page characters.journey:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
-  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+  How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.
 page characters.named:
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
@@ -749,6 +754,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -769,6 +776,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -841,7 +849,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -876,7 +884,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 84
+  All 99
   As shipped
   Content
   Included
@@ -907,7 +915,7 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit: absent
@@ -933,7 +941,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present
@@ -946,7 +954,7 @@ page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories
@@ -977,7 +985,7 @@ page home:
   Payloads
   What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -1048,7 +1056,7 @@ page ai.models:
   Memory
   Works, but slowly: 21 s for a few words. Characters may remember a talk late.
   COMBAT LINES
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -1108,6 +1116,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey:
   Journey
@@ -1144,7 +1153,7 @@ page characters.journey:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
-  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+  How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.
 page characters.named:
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
@@ -1222,6 +1231,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -1242,6 +1253,7 @@ page history.memories:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  On
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -1314,7 +1326,7 @@ page system.status:
   WHAT PASSES
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Home
   How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
 page system.logs: present
@@ -1349,7 +1361,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 84
+  All 99
   As shipped
   Content
   Included
@@ -1383,12 +1395,13 @@ page tools.report:
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
 page tools.devkit:
   Devkit
   I agree to Safe use
+  On
   Check my game
   EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
   NOW
@@ -1443,10 +1456,11 @@ page tools.devkit:
   Bug report
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
 page tools.texts:
   Game texts
   I agree to Safe use
+  On
   Open my game again
   A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
   THE TEXT
@@ -1487,6 +1501,7 @@ page tools.texts:
 page tools.map:
   Game map
   I agree to Safe use
+  On
   Open my game again
   The map of your own copy of Elden Ring, with every piece of it found, for making and checking mods.
   ABOVE GROUND
@@ -1520,6 +1535,7 @@ page tools.map:
 page tools.pictures:
   Game pictures
   I agree to Safe use
+  On
   Open my game again
   An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
   THE PICTURE
@@ -1580,7 +1596,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.
   Status
   How EldenNet stands on this PC, and which versions are here.
 page docs: present

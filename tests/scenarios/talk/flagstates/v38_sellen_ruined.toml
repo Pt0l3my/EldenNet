@@ -1,0 +1,31 @@
+# A flag state of V38's questions alone (tests/v38/v38.toml; docs/lore/reviews/V38 on
+# docs/lore). Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag
+# id and no text of the game.
+schema = 1
+state = "v38_sellen_ruined"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "raya_lucaria", "caelid",
+           "altus", "gelmir", "volcano_manor", "leyndell", "mountaintops", "roundtable"]
+
+region = "raya_lucaria"
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"boss.rennala" = true
+"boss.radahn" = true
+"story.festival_on" = true
+"story.star_fell" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"sellen.first_master_told" = true
+"sellen.at_body" = true
+"sellen.stone_given" = true
+"sellen.in_puppet" = true
+"sellen.at_library" = true
+"sellen.took_academy" = true
+"sellen.blade_given" = true
+"sellen.changed" = true

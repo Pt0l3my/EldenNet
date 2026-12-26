@@ -187,7 +187,8 @@ uint32_t has_cap(const char* name, uint64_t length) {
   const std::string cap = text_of(name, length);
   if (g_fake->serve_only) {  // grace-host's list (session.cpp)
     return cap == "pages" || cap == "tiles" || cap == "world-state" || cap == "wake" || cap == "log" ||
-                   cap == "browser-view"
+                   cap == "browser-view" ||
+                   (cap == "files" && std::find(g_fake->caps.begin(), g_fake->caps.end(), cap) != g_fake->caps.end())
                ? 1
                : 0;
   }
@@ -871,6 +872,24 @@ GraceUiStatus answer(GraceUiConsumer me, uint64_t reply, const char* frame, uint
   g.answers[reply] = text_of(frame, length);
   return GRACEUI_OK;
 }
+// The same with a file for the browser (D464): refused, the command still waits.
+GraceUiStatus answer_file(GraceUiConsumer me, uint64_t reply, const char* frame, uint64_t length,
+                          const GraceUiFile* file) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  const nlohmann::json f = nlohmann::json::parse(text_of(frame, length), nullptr, false);
+  if (g.file_refused || file == nullptr || file->size < sizeof(GraceUiFile) || file->name_length == 0 ||
+      file->name_length > GRACEUI_FILE_NAME_MAX || file->bytes == nullptr || file->length == 0 ||
+      file->length > GRACEUI_FILE_MAX || f.is_discarded() || !f.is_object() || !f.value("ok", false)) {
+    return GRACEUI_REFUSED;
+  }
+  const GraceUiStatus answered = answer(me, reply, frame, length);
+  if (answered == GRACEUI_OK) {
+    g.files[reply] = Grace::File{text_of(file->name, file->name_length),
+                                 std::string(reinterpret_cast<const char*>(file->bytes), file->length)};
+  }
+  return answered;
+}
 // A tile's answer (D298): of a request of the mod's still waiting, once, its bytes an image tile's with BYTES and none
 // otherwise; past its ten seconds too late.
 GraceUiStatus answer_tile(GraceUiConsumer me, uint64_t reply, const GraceUiTile* tile_in) {
@@ -923,6 +942,15 @@ GraceUiStatus describe_hotkey(GraceUiConsumer me, uint32_t id, GraceUiHotkeyBind
   b->pad_chord = h.chord;
   std::snprintf(b->key_text, sizeof b->key_text, "%s", h.key != 0 ? key_words(h.key).c_str() : "");
   std::snprintf(b->chord_text, sizeof b->chord_text, "%s", h.chord != 0 ? "D-pad Up, then View" : "");
+  return GRACEUI_OK;
+}
+
+GraceUiStatus set_hotkey_enabled(GraceUiConsumer me, uint32_t id, uint32_t enabled) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (id == 0 || id > g.hotkeys.size()) return GRACEUI_REFUSED;
+  ++g.pauses_asked;
+  g.hotkeys[id - 1].enabled = enabled != 0;
   return GRACEUI_OK;
 }
 
@@ -1028,15 +1056,66 @@ GraceUiStatus stop_serving(GraceUiConsumer me) {
   return g.stop_answer;
 }
 
-// ABI 1.8's (D259): EldenNet does not opt in to drawing a panel each frame, so any call is counted, and refused.
-GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t, const GraceUiPresentHook*) {
+// ABI 1.8's (D259): a panel's callback, kept with its capacities, or cleared; it closes the registration window.
+GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t panel, const GraceUiPresentHook* hook) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "on-present") == g.caps.end()) return GRACEUI_REFUSED;
   ++g.present_sets;
-  return GRACEUI_REFUSED;
+  const auto it = g.panels.find(panel);
+  if (it == g.panels.end() || hook == nullptr || hook->size < sizeof(GraceUiPresentHook)) return GRACEUI_REFUSED;
+  if (hook->callback == nullptr) {
+    it->second.hook = GraceUiPresentHook{};
+    return GRACEUI_OK;
+  }
+  if (hook->vertex_capacity == 0 || hook->vertex_capacity > GRACEUI_DRAW_VERTEX_BYTES_MAX / sizeof(GraceUiDrawVert) ||
+      hook->index_capacity == 0 || hook->index_capacity > GRACEUI_DRAW_INDEX_BYTES_MAX / sizeof(uint16_t) ||
+      hook->command_capacity == 0 || hook->command_capacity > GRACEUI_DRAW_COMMANDS_MAX) {
+    return GRACEUI_REFUSED;
+  }
+  std::uint32_t hooks = 0;
+  for (const auto& [id, p] : g.panels) hooks += id != panel && p.hook.callback != nullptr ? 1u : 0u;
+  if (hooks >= GRACEUI_PRESENT_HOOKS_PER_MOD) return GRACEUI_FULL;
+  g.window_closed = true;
+  it->second.hook = *hook;
+  return GRACEUI_OK;
 }
 
 }  // namespace
+
+void Grace::frame(std::uint64_t time_us) {
+  bool any = false;
+  for (const auto& [id, p] : panels) any = any || p.shown;
+  if (!any) return;
+  ++present_frames;
+  for (auto& [id, p] : panels) {
+    p.drawn.clear();
+    if (!p.shown || p.hook.callback == nullptr) continue;
+    GraceUiPresentFrame f{};
+    f.size = sizeof f;
+    f.panel = id;
+    f.frame = present_frames;
+    f.time_us = static_cast<int64_t>(time_us);
+    f.delta_seconds = 1.0f / 60.0f;
+    f.width = p.desc.width;
+    f.height = p.desc.height;
+    GraceUiDrawList list{};
+    list.size = sizeof list;
+    list.command_size = sizeof(GraceUiDrawCommand);
+    if (p.hook.callback(p.hook.user, &f, &list) != GRACEUI_PRESENT_DRAW) continue;
+    std::string why;
+    if (list.vertex_count > p.hook.vertex_capacity || list.index_count > p.hook.index_capacity ||
+        list.command_count > p.hook.command_capacity) {
+      why = "capacity";
+    }
+    if (!why.empty() || !list_ok(*this, p, list, why)) {
+      ++refused_lists;
+      last_refusal = "frame: " + why;
+      continue;
+    }
+    p.drawn.assign(list.vertices, list.vertices + list.vertex_count);
+  }
+}
 
 Grace::Grace() {
   g_fake = this;
@@ -1064,7 +1143,9 @@ Grace::Grace() {
   table.log = &log_line;
   table.set_caret = &set_caret;
   table.answer_tile = &answer_tile;
+  table.answer_file = &answer_file;
   table.describe_hotkey = &describe_hotkey;
+  table.set_hotkey_enabled = &set_hotkey_enabled;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
   table.capture = &capture;
@@ -1093,7 +1174,7 @@ const GraceUiApi1* Grace::api() {
 void Grace::press(const std::string& action, std::uint32_t count, std::uint32_t by) {
   if (holding) return;  // a hotkey fires only while no holder has input (D77)
   for (std::size_t i = 0; i < hotkeys.size(); ++i) {
-    if (hotkeys[i].action == action) {
+    if (hotkeys[i].action == action && hotkeys[i].enabled) {
       GraceUiEvent e = event_of(GRACEUI_EVENT_HOTKEY);
       e.hotkey_id = static_cast<std::uint32_t>(i + 1);
       e.count = count;
@@ -1207,14 +1288,14 @@ void Grace::unwatch(const std::string& topic) {
   frames.push_back(R"({"v":1,"t":"unsub","space":"eldennet","id":0,"topic":")" + topic + "\"}");
 }
 
-std::uint64_t Grace::command(const std::string& name, const std::string& args_json) {
+std::uint64_t Grace::command(const std::string& name, const std::string& args_json, const std::string& view) {
   GraceUiEvent e{};
   e.size = sizeof e;
   e.kind = GRACEUI_EVENT_COMMAND;
   e.reply = next_reply++;
   queue(*this, e);
   frames.push_back(R"({"v":1,"t":"cmd","space":"eldennet","id":)" + std::to_string(e.reply) + R"(,"name":")" + name +
-                   R"(","args":)" + args_json + "}");
+                   R"(","args":)" + args_json + (view.empty() ? "" : R"(,"view":")" + view + "\"") + "}");
   return e.reply;
 }
 

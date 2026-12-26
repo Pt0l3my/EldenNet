@@ -29,6 +29,7 @@ struct WorldOptions {
   bool place_id = true;     // and for the area's own number of the place's name
   bool place_rows = false;  // and for the two tables of places, which the param store then holds beside the other
   std::uint32_t place_points = 3, place_graces = 2;  // and how many rows its layout gives each of their tables
+  bool talk_words = false;  // and for the talk's sheet of six rows (entry 7) and its texts (tables 9 and 8, answers 10)
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
 };
@@ -81,6 +82,7 @@ class FakeWorld {
   std::vector<std::uint64_t> npc_handles;
   std::uint64_t player_handle = 0;
   std::uint64_t near = 0;      // the near list's array
+  std::uint64_t view = 0;      // the camera's view: its transform, its field of view at 0x40
   // Another copy of the param table's block, its header, references and rows all as they should be.
   std::uint64_t make_params(std::uint32_t rows);
   // A table of places' block, and its place in the store's list: entry 5 the points, entry 6 the graces.
@@ -93,6 +95,10 @@ class FakeWorld {
   };
   std::uint64_t make_spots(std::span<const Spot> rows, std::string_view name);
   void put_table(std::uint32_t entry, std::uint64_t block);
+  // The talk's sheet: rows by their ids, each with the number of its words.
+  std::uint64_t make_talk(std::span<const std::pair<std::uint32_t, std::int32_t>> rows, std::string_view name);
+  // A text table of one group from `first` on, an entry a text: an empty one has none.
+  std::uint64_t put_texts(std::uint32_t table, std::uint32_t first, std::span<const std::u16string> texts);
   // Where the player stands in the map, with [place_rows].
   void stand(std::uint32_t map, const std::array<float, 3>& pos);
 

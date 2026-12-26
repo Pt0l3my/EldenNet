@@ -1,0 +1,24 @@
+# The scripted model for taken-patches.toml (mockllm): each passage in the person's own words, so that the scripted run
+# goes from asking to saying. Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Heh, see, there's a chest at the end of Lantern Row. Nobody guarding it, not a soul. It's practically begging. A kindness, you'd be doing it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Mother Quill's cellar, the ladder there? Don't. The third rung's sawn through, and don't ask me how I know."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There's a big fella, Bort he's called, and I owe him some runes. If he asks, you've not seen me. Tell him I went north."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "All right, I'll tell you! It's under the third gravestone, the key, by the yew. Now would you put that thing away?"
+first_token_ms = 600
+chunk_ms = 40

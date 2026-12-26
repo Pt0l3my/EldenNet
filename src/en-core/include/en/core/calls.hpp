@@ -22,7 +22,9 @@
 //   a check withheld; nothing is ever taken from a request (its prompt) or a result (its text, its message), so no
 //   prompt, unshown answer, key, base URL or server's words can reach a row. A model id that looks like a path is
 //   left out (PV5). A call's payload (its prompts as sent, its answers as they came, a reply's Recall line among them)
-//   is the DLL's to keep apart (en-shell's payloads.hpp), joined to the rows by requests(): the record holds none.
+//   is the DLL's to keep apart (en-shell's payloads.hpp), joined to the rows by requests(): the record holds none. The
+//   game's own lines that a prompt carries (proposal 0017) are the one thing it holds of a request, in no row, for the
+//   log files to leave them out.
 // - **The traces** (System › Traces; en-proto's traces.hpp): the same rows' lines (a reply, an own-initiative line, a
 //   call-out reply), each with its queue (from the row's send to its first request's first attempt, as the client's
 //   result gives it) and its first page shown (the commit of its first page, whatever the page said), its verdict by
@@ -93,6 +95,8 @@ class CallRecord {
   // The requests of a row the record still holds, in order (a regeneration's after its reply's first): AI › Payloads'
   // join (en-shell's payloads.hpp). Empty for a model list, which has none, and for a row the record no longer holds.
   [[nodiscard]] std::vector<proto::RequestId> requests(std::uint64_t row) const;
+  // The game's own lines that the request's prompt carries, as one text; empty for nearly every one.
+  [[nodiscard]] std::string_view game_words(proto::RequestId request) const;
   // System › Traces: the lines among the rows, as many as the view keeps, and the session's lines summed up.
   [[nodiscard]] const proto::TracesView& traces() const noexcept { return traces_; }
 
@@ -100,6 +104,7 @@ class CallRecord {
   struct Entry {
     proto::CallRow row;
     std::vector<proto::RequestId> requests;  // every request of the row, the one whose answer counts last
+    std::vector<std::pair<proto::RequestId, std::string>> game_words;  // the requests that carry the game's own lines
     std::optional<std::uint64_t> list;       // a model list's own id
     std::optional<std::pair<proto::ConvId, proto::ReplyId>> reply;  // a conversation's reply
     bool ended = false;     // the last request (or the list) ended

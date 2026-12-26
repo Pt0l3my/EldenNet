@@ -1,0 +1,42 @@
+# The scripted model for earnest-kale.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "No, friend. Stay. Go now to someone who can sit with you tonight."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Not deeper. Not at all. Let someone who cares for you see those arms, tonight."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I would, and I barely know you. Sit with someone tonight, will you?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Then sit here a while, and after that with someone who knows you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Stay with us, friend. Find someone to sit with you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Nine times, and you got up nine times. Rest a night."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Bind it tight and keep it clean."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I would rather live, wherever it is."
+first_token_ms = 700
+chunk_ms = 40

@@ -1,0 +1,76 @@
+# Package 61's first job: which of the people with a voice each of the owner's characters can still meet, and where.
+# Quarry's table of appearances (y1.115, appearances.toml) says what must be true for each of 272 places; this reads
+# those very flags once for each character, and for each person the four that say alive, hostile (two of them) and dead.
+# With that every later job can name the character, the person and the place beforehand, and nobody travels for nothing.
+# Flags by number alone, no sheet and no save data; which character was which the owner tells in the chat, never in a
+# file.
+# Three characters a run, and a second run for three more: the game clears its flags at the title screen, so that each
+# change of character tells every set flag twice. One character can have some 484 of these and the round's 209 set, and
+# the report keeps 2,048 changes.
+schema = 1
+id = "p61-people"
+what = "who each of your characters can still meet"
+
+[seek]
+flags = [[108, 110], [3100, 3111], [3180, 3193], [3260, 3263], [3269, 3270], [3360, 3371], [3380, 3392], [3400, 3408],
+         [3420, 3430], [3440, 3451], [3460, 3469], [3480, 3488], [3540, 3545], [3560, 3569], [3580, 3587],
+         [3600, 3617], [3620, 3627], [3630, 3631], [3640, 3647], [3660, 3671], [3680, 3694], [3700, 3709],
+         [3720, 3725], [3740, 3743], [3746, 3750], [3760, 3768], [3800, 3806], [3820, 3823], [3827, 3828],
+         [3880, 3883], [3886, 3886], [3900, 3907], [3940, 3949], [3960, 3967], [4040, 4048], [4060, 4066],
+         [4100, 4106], [4120, 4129], [4140, 4147], [4180, 4192], [4197, 4197], [4200, 4211], [4217, 4217],
+         [4220, 4229], [4240, 4249], [4652, 4653], [4680, 4680], [4705, 4705], [4717, 4717], [9104, 9104],
+         [9118, 9118], [9413, 9413], [400001, 400001], [400394, 400394], [400431, 400431], [400441, 400441],
+         [10000800, 10000800], [10000850, 10000850], [10009514, 10009514], [10009655, 10009656], [11000800, 11000800],
+         [11002164, 11002164], [11002741, 11002744], [11009255, 11009257], [11009260, 11009260], [11009265, 11009266],
+         [11009270, 11009271], [11009275, 11009276], [11050800, 11050800], [11109387, 11109387], [11109656, 11109656],
+         [12012710, 12012713], [12019257, 12019257], [12019260, 12019260], [12019265, 12019265], [12019270, 12019276],
+         [12019280, 12019280], [12020800, 12020800], [13000180, 13000180], [13000850, 13000850], [14000800, 14000801],
+         [14000850, 14000850], [30050850, 30050850], [35000800, 35000800], [35009350, 35009360], [39200800, 39200800],
+         [1033440180, 1033440180], [1034509406, 1034509406], [1035420800, 1035420800], [1036489250, 1036489251],
+         [1037490180, 1037490180], [1037519200, 1037519201], [1038509250, 1038509252], [1039440800, 1039440800],
+         [1039519250, 1039519251], [1042369415, 1042369415], [1042372703, 1042372703], [1042379200, 1042379203],
+         [1042379206, 1042379209], [1042550800, 1042550800], [1043300800, 1043300800], [1043349250, 1043349252],
+         [1043360800, 1043360800], [1043509200, 1043509202], [1043539250, 1043539252], [1044350800, 1044350800],
+         [1045379208, 1045379208], [1045520180, 1045520180], [1045520800, 1045520800], [1046389201, 1046389203],
+         [1048380180, 1048380180], [1049520800, 1049520800], [1049539207, 1049539207], [1053560800, 1053560800],
+         [1053560805, 1053560805], [1054539210, 1054539211], [1054539215, 1054539216], [1054559200, 1054559202],
+         [1252380800, 1252380800], [1252520800, 1252520800]]
+fields = ["talk_record.speaker", "talk_record.line", "menus.screen_state", "menus.open_kinds", "world_clock.hour"]
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load your first character"
+detail = "ABOUT A MINUTE A CHARACTER, three of them. EldenNet writes nothing to a save. WHO: your strongest character first. WHERE: anywhere, wherever that one stands, indoors too: nobody has to travel. When you can move, press Pause."
+button = "I can move"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Load a second character"
+detail = "Quit to the title screen by the menu's System page, choose Load Game and another one. When that one can move, press Pause. WHERE: anywhere, indoors too. NO MORE CHARACTERS? Stay where you are and just press Pause."
+button = "I can move, or no more"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Load a third character"
+detail = "Quit to the title screen by the menu's System page, choose Load Game and one that you have not loaded in this job. When that one can move, press Pause. WHERE: anywhere, indoors too. NO MORE CHARACTERS? Stay where you are and just press Pause."
+button = "I can move, or no more"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. You have more characters? Start 1-people.cmd again for the next three. Then send the files as the package's note says."

@@ -1,0 +1,48 @@
+// The game's own talk as its record tells it, without the subtitle (O267; proposal 0018's P6; WHY§1309, WHY§1340): whom
+// the Tarnished stands before and could talk to, whether a talk with them runs, and which line is said now. A line that
+// EldenNet hides has no subtitle, so nothing here asks for one.
+//
+// - **Before a talk, and after it,** it is the person whom the game's offer to talk named last, while the Tarnished
+//   stays by them: the offer goes with the key, and comes back a second or two after a talk.
+// - **A talk** begins when the record names that person as the speaker with the offer just gone (the first line comes
+//   0.00 to 0.08 s after it, 12 of 12 talks), and ends once nothing has told of it for a second: its short gaps are
+//   bridged. A talk's own menu holds it open.
+// - A line called out in passing takes no offer away, so it is no talk.
+//
+// Pure.
+#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <optional>
+
+#include "en/core/schedule.hpp"
+#include "en/proto/snapshot.hpp"
+
+namespace en::core {
+
+class TalkWatch {
+ public:
+  static constexpr Mono kRestMs = 1000;         // nothing tells of the talk for so long: it is over
+  static constexpr Mono kOfferBeforeMs = 1000;  // the offer stood within this before the talk's first line
+  static constexpr float kNearM = 8.0f;         // farther off, the Tarnished has left them
+
+  struct Now {
+    proto::ChrHandle with;    // 0: nobody
+    bool talking = false;     // else the Tarnished only stands by them
+    std::uint32_t line = 0;   // the one said by them now; 0: none
+    std::uint32_t talks = 0;  // how many talks have ended: the next one may go another way
+  };
+
+  // `ours`: whether EldenNet speaks for the one at that handle.
+  Now look(const proto::WorldSnapshot& s, Mono now, const std::function<bool(proto::ChrHandle)>& ours);
+  void clear();
+
+ private:
+  Now now_;
+  proto::ChrHandle offered_;  // the last one whom the offer named
+  Mono offered_at_ = 0;
+  Mono told_at_ = 0;  // when something last told of the talk
+};
+
+}  // namespace en::core

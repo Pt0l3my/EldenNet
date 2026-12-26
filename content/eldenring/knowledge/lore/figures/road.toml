@@ -239,3 +239,37 @@ drafted = "assisted"
 review  = "B31-the-names-they-say"
 text    = "Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge."
 inside  = "Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under a foul charge, and you do not believe she did it."
+
+# B103: the commander of the castle in the north, for those who know that country.
+[[entry]]
+id      = "lore.figures.road.niall"
+about   = "niall"
+audience = ["home:mountaintops", "kind:soldier~rumour", "kind:learned~rumour"]
+subjects = ["region:mountaintops"]
+when    = ["true"]
+spoiler = 0
+topics  = ["niall", "commander niall", "who holds castle sol", "commander of castle sol"]
+see     = ["lore.places.mountaintops.snows"]
+src     = ["lore-note:figures.road.niall"]
+lexicon = ["Castle", "Sol", "Niall"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg."
+
+# B104
+[[entry]]
+id      = "lore.figures.road.borealis"
+about   = "borealis"
+audience = ["home:mountaintops", "kind:learned~rumour"]
+subjects = ["region:mountaintops"]
+when    = ["true"]
+spoiler = 0
+topics  = ["borealis", "freezing fog", "dragon in the snow", "dragon on the ice", "dragon of ice"]
+see     = ["lore.places.mountaintops.snows"]
+src     = ["lore-note:figures.road.borealis"]
+lexicon = ["Borealis", "Mountaintops"]
+content = "base"
+drafted = "assisted"
+review  = "B104-what-else-one-asks"
+text    = "A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its breath is ice."

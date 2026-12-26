@@ -1,0 +1,62 @@
+# The scripted model for told-patches.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "You again. Lucky me."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Ask me another."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "There's a chest at the end of Lantern Row, nobody guarding it, begging to be opened. You'd be doing it a kindness."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Keep your voice down."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "My knees ache, since you ask."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Stay off the ladder in Mother Quill's cellar. The third rung is sawn through, and never mind how I know."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I was only resting."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing in these pockets, friend."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "There's a big fella called Bort I owe some runes. If he asks, you haven't seen me, I've gone north."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "You have an honest face. Pity."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I never sit with my back to a door."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "All right! The key is under the third gravestone by the yew. Now put that thing away."
+first_token_ms = 700
+chunk_ms = 40

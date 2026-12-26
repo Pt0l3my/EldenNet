@@ -7,7 +7,7 @@ review = "pending"
 match = { ranges = [[40500000, 40509999]], verified = false, evidence = [] }  # S1
 label_fallback = "Mounted sellsword"
 speech = "barks"
-scripted = "unknown"
+scripted = "none"                    # O250: no fighter of theirs has a talk in the game; its lines may play
 register = "colloquial"
 bark_words_max = 10
 lexicon = []

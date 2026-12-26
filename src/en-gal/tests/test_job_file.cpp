@@ -258,6 +258,7 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
       {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
+      {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
@@ -345,9 +346,9 @@ TEST_CASE("job file: event flags of its own, by ranges") {
   CHECK(told("[[3759, 3745]]").find("seek.flags[0]") != std::string::npos);
   CHECK(told("[[0, 3]]").find("seek.flags[0]") != std::string::npos);
   CHECK(told("[[1, 5], [5, 6]]").find("seek.flags[1]: holds a flag that is named twice") != std::string::npos);
-  CHECK(read_job(with("[[watch]]", "[seek]\nflags = [[1, 46]]\n[[watch]]")));
-  CHECK(told("[[1, 47]]").find("seek.flags: must be 46 flags at most") != std::string::npos);
-  CHECK(told("[[1, 36], [50, 60]]").find("seek.flags: must be 46 flags at most") != std::string::npos);
+  CHECK(read_job(with("[[watch]]", "[seek]\nflags = [[1, 512]]\n[[watch]]")));
+  CHECK(told("[[1, 513]]").find("seek.flags: must be 512 flags at most") != std::string::npos);
+  CHECK(told("[[1, 502], [550, 560]]").find("seek.flags: must be 512 flags at most") != std::string::npos);
 }
 
 TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {
@@ -468,4 +469,41 @@ TEST_CASE("job file: every cut and every changed byte: refused or within the lim
       text[i] = was;
     }
   }
+}
+
+TEST_CASE("steps file: a list for a package without a reading, and each rule has a file that breaks it") {
+  const std::string good =
+      "schema = 1\nid = \"play-9\"\nwhat = \"a talk\"\n"
+      "[[step]]\ntitle = \"Go\"\nwhere = \"the hall\"\ndo = \"Walk in.\"\nshould = \"He turns.\"\nminutes = 2\n"
+      "[[step]]\ntitle = \"Stand\"\nwait = 20\n";
+  const auto r = read_steps(good);
+  REQUIRE(r);
+  CHECK(r->id == "play-9");
+  REQUIRE(r->steps.size() == 2);
+  CHECK(r->steps[0] == PlayStep{"Go", "the hall", "Walk in.", "He turns.", "", 2, 0});
+  CHECK(r->steps[1].wait_s == 20);
+  const auto refused = [&](std::string_view from, std::string_view to) {
+    std::string s = good;
+    const std::size_t at = s.find(from);
+    REQUIRE(at != std::string::npos);
+    const auto bad = read_steps(s.replace(at, from.size(), to));
+    if (bad) return std::string("accepted");
+    std::string all;
+    for (const SchemaError& e : bad.error()) all += describe(e) + "\n";
+    return all;
+  };
+  CHECK(refused("schema = 1", "schema = 2") != "accepted");
+  CHECK(refused("play-9", "Play 9").find("a-z") != std::string::npos);
+  CHECK(refused("title = \"Go\"\n", "").find("line 4") != std::string::npos);
+  CHECK(refused("do = \"Walk in.\"\n", "") != "accepted");
+  CHECK(refused("minutes = 2", "minutes = 0") != "accepted");
+  CHECK(refused("wait = 20", "wait = 0") != "accepted");
+  CHECK(refused("wait = 20", "wait = 20\nminutes = 1") != "accepted");  // a wait says its own length
+  CHECK(refused("the hall", std::string(kMaxPlace + 1, 'x')).find("characters") != std::string::npos);
+  CHECK(refused("minutes = 2", "object = \"menus\"") != "accepted");  // it names nothing of the game
+  CHECK(refused("the hall", "the h\xC3\xA4ll").find("printable") != std::string::npos);
+  CHECK_FALSE(read_steps("schema = 1\nid = \"a\"\nwhat = \"b\"\n"));  // no step
+  // A job's file is not a list of steps, nor the other way round.
+  CHECK_FALSE(read_steps(kSmall));
+  CHECK_FALSE(read_job(good));
 }

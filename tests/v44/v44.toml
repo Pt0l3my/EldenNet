@@ -1,0 +1,148 @@
+# V44: does somebody come back to their own matter again and again within one talk, and does the turn's last sentence
+# make it so; and four notes on what people keep to themselves, in the words they stand in since V42 (docs/lore/reviews/V44
+# on docs/lore).
+#   eldennet-engine eval --set tests/v44/v44.toml --jobpack <folder>
+schema = 1
+name = "v44"
+
+[arm.reply]
+overrides = "arms/reply"
+
+[arm.heard]
+overrides = "arms/heard"
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-hewg.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-jar-bairn.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-enia.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-hyetta.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-diallos.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-edgar.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-thops.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-d.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-yura.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-gostoc.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-patches.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "tk"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-roderika.toml"
+arms = ["positive", "reply", "heard"]
+repeat = 2
+
+[[run]]
+pack = "v44-one-talk"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-thops.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v44-one-talk"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-gostoc.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v44-one-talk"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-gurranq.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v44-one-talk"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-dung-eater.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v44-one-talk"
+code = "sh"
+kind = "test_question"
+scenario = "../scenarios/talk/v44-gostoc-shop.toml"
+arms = ["positive"]
+repeat = 3

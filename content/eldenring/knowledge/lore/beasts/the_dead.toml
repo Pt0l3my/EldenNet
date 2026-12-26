@@ -22,6 +22,12 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   topics  = ["ghost", "pale shade", "phantom"]
   text    = "Pale shades linger where people died, murmuring. They answer no one and harm no one."
 
+  # B99: the dead with flesh on them.
+  [[entry.part]]
+  id      = "rotting"
+  topics  = ["rotting corpse", "walking corpse", "putrid corpse", "rotting dead"]
+  text    = "Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and dull, and are dangerous by their number."
+
   # Names them as the faith does. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "live_in_death"

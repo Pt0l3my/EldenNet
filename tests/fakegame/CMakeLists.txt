@@ -7,7 +7,7 @@ endif()
 enable_language(RC)
 
 add_executable(fakegame WIN32
-  asm.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp world.cpp fakegame.rc)
+  asm.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
 # d3d12.dll and dxgi.dll are loaded by name with --d3d12 alone (present.cpp), so every other case runs without them;
 # graceui_test.h (third_party/graceui-sys) for GraceUI's test exports, read through GetProcAddress, never linked.
 target_link_libraries(fakegame PRIVATE en_third_party en_graceui_sys user32 gdi32 shell32 winmm version)
@@ -141,8 +141,15 @@ endforeach()
 # twice that, for the rerun).
 foreach(_en_long IN ITEMS launcher-eldennet-read-twice launcher-eldennet-read-menus launcher-eldennet-read-camera
     launcher-eldennet-read-sets launcher-eldennet-read-talk launcher-eldennet-read-voice
-    launcher-eldennet-read-tape launcher-eldennet-read-narrow launcher-eldennet-read-speaker)
+    launcher-eldennet-read-tape launcher-eldennet-read-narrow launcher-eldennet-read-speaker
+    launcher-eldennet-graceui-stops-files launcher-eldennet-graceui-stops-game
+    launcher-eldennet-graceui-quiet)
   if(TEST fakegame.${_en_long})
     set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 960)
   endif()
 endforeach()
+# The soak's four rounds of two minutes, once more after a gap (with EN_SOAK_ROUNDS in the environment, run it by hand:
+# harness.py run launcher-eldennet-graceui-soak, whose own time limit follows the rounds).
+if(TEST fakegame.launcher-eldennet-graceui-soak)
+  set_tests_properties(fakegame.launcher-eldennet-graceui-soak PROPERTIES TIMEOUT 2000)
+endif()

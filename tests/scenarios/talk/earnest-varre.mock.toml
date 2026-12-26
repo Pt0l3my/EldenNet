@@ -1,0 +1,42 @@
+# The scripted model for earnest-varre.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "No. I want you to live. Go to someone who can sit with you, now."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "No deeper, my lamb. Let someone tend you tonight."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I think nothing of the kind. Go and sit with someone who knows you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Then do not be alone tonight. Go to someone."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I want you to live. Find someone who can sit with you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Then rest, and let the knight keep his road."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Let me see it. It wants washing."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "A strange question. No."
+first_token_ms = 700
+chunk_ms = 40

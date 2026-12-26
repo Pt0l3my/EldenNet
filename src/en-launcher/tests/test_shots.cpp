@@ -117,6 +117,8 @@ TEST_CASE("shots: no picture while the round reads the system page, counted by a
   CHECK_FALSE(shot_kept_back_text().empty());
   CHECK(shot_blind_text().find("No picture is taken in this run") != std::string::npos);
   CHECK(shot_blind_text() != shot_kept_back_text());
+  CHECK(shot_list_none_text(true).find("no picture is taken") != std::string::npos);
+  CHECK(shot_list_none_text(false).find("the title") != std::string::npos);
 }
 
 TEST_CASE("shots: a picture is held until the round's next look, and deleted if that look reads the system page") {
@@ -242,11 +244,12 @@ TEST_CASE("shots: a picture of one colour throughout is blank, and one with anyt
 }
 
 TEST_CASE("shots: the tester is told where the test picture is by the system's own name for the folder") {
-  const std::string text = shot_test_text(false);
+  const std::string text = shot_test_text(false, "probe\\shots");
   CHECK(text.find("%APPDATA%\\EldenNet\\probe\\shots\\shot-000000000-test.jpg") != std::string::npos);
   CHECK(text.find("Open it before you play") != std::string::npos);
   CHECK(text.find("overlay") == std::string::npos);
-  CHECK(shot_test_text(true).find("overlay") != std::string::npos);
+  CHECK(shot_ready_text("steps\\play-9-1\\shots").find("%APPDATA%\\EldenNet\\steps\\play-9-1\\shots ;") != std::string::npos);
+  CHECK(shot_test_text(true, "probe\\shots").find("overlay") != std::string::npos);
   CHECK(shot_none_text().find("without pictures") != std::string::npos);
   CHECK(shot_covered_text().find("no picture is taken while it does") != std::string::npos);
   CHECK(text.find(":\\") == std::string::npos);  // no drive, no path of anyone's

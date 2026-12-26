@@ -181,6 +181,12 @@ bool crash_requested() noexcept {
   return g_block != nullptr && g_block->control.crash_request.load(std::memory_order_acquire) != 0;
 }
 
+void look(std::uint32_t from, std::uint32_t to) noexcept {
+  if (g_block == nullptr || to == 0) return;
+  const std::uint32_t n = w::last_look(*g_block).looks + 1;
+  w::set_look(*g_block, n, n >= from && n < to ? w::kLookSystem : 0);
+}
+
 std::uint32_t marks() noexcept { return g_block == nullptr ? 0 : g_block->marks.count.load(std::memory_order_acquire); }
 
 }  // namespace galtest::watch

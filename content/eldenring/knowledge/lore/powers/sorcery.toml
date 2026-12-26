@@ -50,7 +50,7 @@ text    = "Sorceries and incantations are learned from those who teach them, for
 
   [[entry.part]]
   id      = "scrolls"
-  topics  = ["scroll", "prayerbook", "prayer book", "old writings"]
+  topics  = ["scroll", "prayerbook", "prayer book", "old writings", "book of sorceries", "book of prayers", "book of spells"]
   text    = "Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it."
 
 # B27: the academy's first masters. Who they are and where they sit is not here, and the entry names no one who

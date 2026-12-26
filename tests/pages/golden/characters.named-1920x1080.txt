@@ -273,7 +273,7 @@ text    ink.hi        919, 451  262x28   clip1 glyphs 23 "What they like to talk
 text    ink.body     1231, 453  591x25   clip1 glyphs 58 "the river's moods; coins and what they buy; the weather over the water"
 line    rule          919, 485  936x1    clip1
 text    ink.hi        919, 491  131x28   clip1 glyphs 12 "How they speak"
-text    ink.body     1231, 493  202x25   clip1 glyphs 21 "Everyday, with old idiom"
+text    ink.body     1231, 493  160x25   clip1 glyphs 17 "Everyday, old idiom"
 line    rule          919, 525  936x1    clip1
 text    ink.hi        919, 531   38x28   clip1 glyphs 4 "News"
 text    ink.body     1231, 533  329x25   clip1 glyphs 32 "Speaks of news that touches them or you"
@@ -323,4 +323,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 324 items, 10766 vertices, 33555 indices, 4 commands; check_draw_list: passes
+# 324 items, 10750 vertices, 33531 indices, 4 commands; check_draw_list: passes

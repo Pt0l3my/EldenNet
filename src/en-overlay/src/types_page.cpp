@@ -167,7 +167,7 @@ std::string about_words(const TypeRow& r) {
     return out;
   }
   if (r.profile) return "What you set here holds for this character alone. Their profile is on Named NPCs.";
-  if (r.voiced) return "What you set here holds for this type alone. They say short lines, prepared or written ahead.";
+  if (r.voiced) return "What you set here holds for this type alone. They say short lines.";
   return "What you set here holds for this type alone. Nothing gives them a voice in this version.";
 }
 

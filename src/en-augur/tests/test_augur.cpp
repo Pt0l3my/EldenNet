@@ -866,6 +866,21 @@ TEST_CASE("a loading screen clears engagements, squads and the K store, silently
   CHECK(r.of<LoadingStarted>()[0].interrupts == kInterruptAll);
 }
 
+TEST_CASE("the title clears them too, where no loading screen was seen before it") {
+  Rig r;
+  r.step(with_foe(0, 5));
+  r.step(with_foe(250, 5));
+  REQUIRE(r.of<Engaged>().size() == 1);
+  proto::WorldSnapshot title = snap(500);
+  title.player.reset();
+  title.life.main_player = false;
+  title.life.screen = proto::Screen::Title;
+  r.step(title, {LifeFact{FactKind::TitleReached, 0, {}}});
+  CHECK(r.augur.kstore().entries().empty());
+  CHECK(r.augur.world().squads().empty());
+  CHECK(r.of<Disengaged>().empty());
+}
+
 TEST_CASE("Engaged within 25 m at 0.6 or more interrupts chat input, ambient and autonomous lines") {
   Rig r;
   r.step(with_foe(0, 5));

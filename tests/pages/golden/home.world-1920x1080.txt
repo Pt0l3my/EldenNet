@@ -232,10 +232,11 @@ fill    ground.well  1471,  10  140x35   r3
 text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86   80x45   clip1 glyphs 4 "Home"
-stroke  edge         1700,  89  180x40   r3 w1 clip1
-text    ink.hi       1720,  95   75x28   clip1 glyphs 7 "Pause AI"
+stroke  edge         1659,  89  221x40   r3 w1 clip1
+text    ink.hi       1679,  95   75x28   clip1 glyphs 7 "Pause AI"
 fill    gold         1810,  95   50x28   r14 clip1
 circle  on.gold      1836,  99   20x20   clip1
+text    ink.hi       1778,  97   17x25   clip1 glyphs 2 "On"
 text    ink.mute      340, 136  852x25   clip1 glyphs 83 "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
@@ -336,7 +337,7 @@ segment gold         1324,1206    5x5    r1 w2 clip1 ^
 line    rule         1377,1182  476x1    clip1
 text    ink.hi       1392,1192   38x28   clip1 glyphs 4 "Logs"
 text    ink.mute     1392,1220  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
-text    ink.mute     1392,1245  397x25   clip1 glyphs 38 "personal in it, and the folder to send it from."
+text    ink.mute     1392,1245  422x25   clip1 glyphs 40 "personal in it, and every log in one file to send."
 segment gold         1821,1206   14x0    w2 clip1 v
 segment gold         1830,1201    5x5    w2 clip1 v
 segment gold         1830,1206    5x5    r1 w2 clip1 ^
@@ -350,4 +351,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 348 1516x26   r5 w3 clip1
-# 326 items, 10596 vertices, 34140 indices, 4 commands; check_draw_list: passes
+# 327 items, 10604 vertices, 34152 indices, 4 commands; check_draw_list: passes

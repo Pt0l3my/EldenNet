@@ -60,3 +60,31 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   topics  = ["witchbane ruins", "witchbane"]
   lexicon = ["Witchbane", "Ruins"]
   text    = "The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison."
+
+# B107: more landmarks of the peninsula; the chest in the tower is not named.
+[[entry]]
+id      = "lore.places.weeping_peninsula.landmarks"
+when    = ["true"]
+spoiler = 0
+topics  = ["tower of return", "tower in the south-west"]
+see     = ["lore.places.weeping_peninsula.headland"]
+src     = ["lore-note:places.weeping_peninsula.landmarks"]
+lexicon = ["Tower", "Return", "Weeping", "Peninsula", "Godrick"]
+content = "base"
+drafted = "assisted"
+review  = "B107-ruins-and-towers-by-name"
+text    = "The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "callu"
+  topics  = ["callu baptismal church", "callu", "baptismal church"]
+  lexicon = ["Callu", "Baptismal", "Church", "Ailing", "Village"]
+  text    = "The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "forest_ruins"
+  topics  = ["demi-human forest ruins", "forest ruins", "ruins in the woods"]
+  lexicon = ["Weeping", "Peninsula"]
+  text    = "In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their own."

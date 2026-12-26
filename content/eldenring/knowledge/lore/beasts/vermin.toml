@@ -42,3 +42,17 @@ content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught."
+
+# B99: the pale folk of the rot. Whose children they are is left out.
+[[entry]]
+id      = "lore.beasts.vermin.pests"
+audience = ["home:caelid", "kind:learned", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["pests", "kindred of rot", "giant prawn", "prawn with a spear", "creature with many arms", "many arms"]
+see     = ["lore.places.caelid.swamp"]
+src     = ["lore-note:beasts.vermin.pests"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their many arms. They make those spears themselves, so they are no mere beasts."

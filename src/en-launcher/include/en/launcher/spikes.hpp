@@ -24,6 +24,9 @@ inline constexpr std::wstring_view kSpikeDirVariable = L"ELDENNET_SPIKE_DIR";
 // not the word, a dash and 1 to 9 digits (a spike log, another word's folder, a sign, a space) counts for nothing.
 // Empty for any other spike.
 [[nodiscard]] std::string next_spike_folder(proto::watch::Spike spike, std::span<const std::string> existing);
+// The same for any word of ours (lower case; a package's list of steps names its starts' folders by its id): the highest
+// number there, 0 for none.
+[[nodiscard]] std::uint32_t last_numbered(std::string_view word, std::span<const std::string> existing);
 
 // The game's environment, made from the launcher's own entries ("NAME=value", in their order; Windows' "=C:=..."
 // entries kept as they are). Names compare as Windows compares them, ignoring case.

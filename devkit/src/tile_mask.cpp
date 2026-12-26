@@ -40,6 +40,7 @@ proto::Expected<TileMasks, Fault> read_tile_masks(std::span<const std::byte> fil
   if (file.size() > limits.max_bytes) {
     return proto::Unexpected{Fault{FaultKind::TooLarge, 0, file.size(), limits.max_bytes}};
   }
+  // SAFETY: the file's bytes seen as characters, their own length.
   Walk w{{reinterpret_cast<const char*>(file.data()), file.size()}};
   const auto refuse = [&](FaultKind kind) { return proto::Unexpected{Fault{kind, w.at, 0, file.size()}}; };
   (void)w.take("\xef\xbb\xbf");

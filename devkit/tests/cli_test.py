@@ -125,17 +125,19 @@ def log_of(report):
     return open(at, encoding="utf-8").read() if os.path.exists(at) else ""
 
 
-def text_table(texts):
-    """A text table: one run of numbers from 100 on, each with its text."""
+def text_table(texts, first=100):
+    """A text table: one run of numbers from the first on, each with its text, or None for a number that has none."""
     head = 0x28 + 16
     out, at = b"", head + 8 * len(texts)
     places = b""
     for t in texts:
-        places += struct.pack("<Q", at + len(out))
+        places += struct.pack("<Q", 0 if t is None else at + len(out))
+        if t is None:
+            continue
         out += t.encode("utf-16-le") + b"\0\0"
     size = head + len(places) + len(out)
     return (struct.pack("<BBBBIBBHIII", 0, 0, 2, 0, size, 1, 0xFF, 0, 1, len(texts), 0xFF) + struct.pack("<QQ", head, 0)
-            + struct.pack("<IiiI", 0, 100, 99 + len(texts), 0) + places + out)
+            + struct.pack("<IiiI", 0, first, first - 1 + len(texts), 0) + places + out)
 
 
 def binder(files):
@@ -239,6 +241,61 @@ def check_looks(a, engine, rng, key, check):
     r = subprocess.run(engine + ["devkit", "text", exe, "--out", "x.json", "--text", "y.json"], capture_output=True,
                        text=True)
     check("text: exit 2 (%d)" % r.returncode, r.returncode == 2)
+
+
+def check_words(a, engine, rng, key, check):
+    """`devkit words`: it says where our words stand and how many, and neither a word nor a text's number."""
+    game = os.path.join(a.work, "words game")
+    os.makedirs(game)
+    exe = os.path.join(game, "wordsgame.exe")
+    texts = ["The Quillonberry bridge was never built by hands", "Lord of the Long Marrow Fen", "",
+             "I have sold marrow lanterns all night."]
+    tables = binder([("Bridges.fmg", text_table(texts))])
+    bhd, bdt = archive(rng, {"/msg/engus/item.msgbnd.dcx": tables, "/msg/engus/menu.msgbnd.dcx": tables}, key)
+    for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", executable(der(key[0])))):
+        with open(os.path.join(game, "wordsgame" + end), "wb") as f:
+            f.write(data)
+    ours = os.path.join(a.work, "words ours")
+    os.makedirs(os.path.join(ours, "people"))
+    for name, text in (("one.toml", "text = \"nothing of theirs\"\n"), ("two.toml", "# first\n\nx = \"Lord of the Long "
+                                                                          "Marrow Fen\"\n")):
+        with open(os.path.join(ours, "people", name), "w", encoding="utf-8") as f:
+            f.write(text)
+    out = os.path.join(a.work, "words.json")
+    said = ""
+
+    def run(want, *places):
+        nonlocal said
+        args = [x for p in places for x in ("--ours", p)]
+        r = subprocess.run(engine + ["devkit", "words", exe, "--out", out] + args, capture_output=True, text=True)
+        check("words: exit %d, not %d %s" % (want, r.returncode, r.stderr), r.returncode == want)
+        report = open(out, encoding="utf-8").read()
+        said += r.stdout + r.stderr + report + log_of(out)
+        lint = subprocess.run(engine + ["lint", "--report", out], capture_output=True, text=True)
+        check("words: lint --report: " + lint.stdout.strip(), lint.returncode == 0)
+        return json.loads(report)
+
+    j = run(0, ours)
+    check("words: a name alone %s" % j["found"], j["complete"] and j["found"] == [
+        {"file": ["people", "two_toml"], "line": 3, "word": 2, "words": 6, "texts": 2, "whole": True, "name": True}])
+    with open(os.path.join(ours, "people", "one.toml"), "a", encoding="utf-8") as f:
+        f.write("more = \"that quillonberry bridge was never built by us\"\n")
+    j = run(1, ours)
+    check("words: a line too near %s" % j["found"], [(x["file"], x["line"], x["word"], x["words"], x["whole"])
+                                                     for x in j["found"]] ==
+          [(["people", "one_toml"], 2, 3, 6, False), (["people", "two_toml"], 3, 2, 6, True)])
+    check("words: one file alone", len(run(0, os.path.join(ours, "people", "two.toml"))["found"]) == 1)
+    line = os.path.join(a.work, "words line.toml")
+    with open(line, "w", encoding="utf-8") as f:
+        f.write("text = \"I have sold marrow lanterns all night.\"\n")
+    check("words: a whole line of somebody's is no name",
+          [(x["words"], x["whole"], x["name"]) for x in run(1, line)["found"]] == [(7, True, False)])
+    for word in ("uillonb", "marrow", "bridge", "fmg", "wordsgame", "engus", a.work.lower()):
+        check("words says %r" % word, word not in said.lower())
+    for args in ([exe, "--out", out], [exe, "--ours", ours], [exe, "--out", out, "--ours", ours + " no"],
+                 [exe, "--out", out, "--ours"], [exe, "--out", out, "--ours", ours, "--talk", "x"]):
+        r = subprocess.run(engine + ["devkit", "words"] + args, capture_output=True, text=True)
+        check("words: exit 2, not %d, for %s" % (r.returncode, args[1:]), r.returncode == 2)
 
 
 def check_installed(a, engine, check):
@@ -497,6 +554,7 @@ def main():
 
     check_match(a, engine, rng, keys[0], check)
     check_looks(a, engine, rng, keys[0], check)
+    check_words(a, engine, rng, keys[0], check)
     check_installed(a, engine, check)
 
     for x in problems:

@@ -14,7 +14,7 @@
 
 namespace en::launcher {
 
-enum class Action : std::uint8_t { Start, BackupOnly, Cleanup, Diagnostics, Watch, Help, CheckJob };
+enum class Action : std::uint8_t { Start, BackupOnly, Cleanup, Diagnostics, Watch, Help, CheckJob, CheckSteps };
 // When the DLL is loaded: into the suspended process (the default, ARCH §4.6), once the game's window shows, or a
 // while after (`title`: `title_wait_s` after the window, about when the title screen shows; a late load, ARCH §3.3).
 enum class InjectAt : std::uint8_t { Suspended, Window, Title };
@@ -47,6 +47,11 @@ struct Options {
   std::string read_job_sha256;              // --read-job-sha256 HEX: 64 lower-case digits
   bool allow_sheet = false;                 // --allow-sheet
   std::optional<std::string> check_job;     // --check-job FILE: read a job file, say what it holds, and exit
+  // --steps FILE: a package's list of steps for its tester (answers.hpp), beside a plain start; the panel shows it.
+  std::optional<std::string> steps;
+  std::optional<std::string> check_steps;   // --check-steps FILE: read such a file, say what it holds, and exit
+  std::uint32_t steps_pace_s = 0;           // --steps-pace-s S: the tests' pace for them
+  bool steps_anew = false;                  // --steps-anew: from the first step, whatever the last start had answered
   std::uint32_t read_pace_s = 0;            // --read-pace-s S: the tests' pace for the round's tasks (tasks.hpp)
   std::uint32_t read_pace_ms = 0;           // --read-pace-ms MS: each paced task so much longer (with --read-pace-s)
   std::uint32_t spike_pace_s = 0;           // --spike-pace-s S: the tests' pace for an S0 run's tasks (s0.hpp)

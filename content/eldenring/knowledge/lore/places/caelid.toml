@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.caelid.rot_country"
-audience = ["home:caelid", "home:dragonbarrow", "home:limgrave~rumour", "kind:folk~rumour", "kind:learned~rumour"]
+audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]

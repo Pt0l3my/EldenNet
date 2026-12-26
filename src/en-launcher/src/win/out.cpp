@@ -9,6 +9,7 @@
 #include <thread>
 
 #include "en/launcher/lines.hpp"
+#include "en/proto/log_stamp.hpp"
 #include "win.hpp"
 
 namespace en::launcher::win {
@@ -33,6 +34,17 @@ void write_all(HANDLE h, const char* data, DWORD n) {
   if (h != nullptr && h != INVALID_HANDLE_VALUE) WriteFile(h, data, n, &written, nullptr);
 }
 
+// A row of the log file, with the date and time before it (log_stamp.hpp), in one write: two launchers may share the
+// file. The console's copy has none.
+void to_log(std::string_view row) {
+  if (g_log == INVALID_HANDLE_VALUE) return;
+  SYSTEMTIME t{};
+  GetLocalTime(&t);
+  std::string out = proto::stamp_text({t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds});
+  out.append(row);
+  write_all(g_log, out.data(), static_cast<DWORD>(out.size()));
+}
+
 std::string stamp_line(const char* text) {
   char line[256];
   const int n = std::snprintf(line, sizeof line, "%s %s t=%llu\n", g_who, text,
@@ -43,7 +55,7 @@ std::string stamp_line(const char* text) {
 // A line for the log alone (the console's own notes).
 void log_only(const std::string& line) {
   AcquireSRWLockExclusive(&g_lock);
-  write_all(g_log, line.data(), static_cast<DWORD>(line.size()));
+  to_log(line);
   ReleaseSRWLockExclusive(&g_lock);
 }
 
@@ -66,8 +78,7 @@ void console_writer(LineQueue* q, HANDLE out, ConsoleHook hook) {
 void to_console_locked(std::string line) {
   if (g_queue == nullptr) return;
   if (!g_queue->push(std::move(line)) && g_queue->dropped() == 1) {
-    const std::string note = stamp_line("console dropped=1 queue_full=1");
-    write_all(g_log, note.data(), static_cast<DWORD>(note.size()));
+    to_log(stamp_line("console dropped=1 queue_full=1"));
   }
 }
 
@@ -185,7 +196,7 @@ void say(const char* fmt, ...) {
   line[n++] = '\n';
   // The log first, then the console's queue, in the same order for every line (WHY§290).
   AcquireSRWLockExclusive(&g_lock);
-  write_all(g_log, line, static_cast<DWORD>(n));
+  to_log(std::string_view(line, static_cast<std::size_t>(n)));
   if (g_queue != nullptr) {
     to_console_locked(std::string(line, static_cast<std::size_t>(n)));
   } else {

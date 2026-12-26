@@ -67,7 +67,9 @@ struct NoteHook {
 // What the panel says under its tasks: the question while there is one, else how to write a note. `key_works`: the
 // key is ours; else only a click on the line opens the box.
 [[nodiscard]] std::string note_line(const NoteBook& book, bool key_works);
-// The box's own heading.
-[[nodiscard]] std::string note_heading(std::size_t about);
+// What stands after it once, beside the first step of a package's list: where notes and pictures go.
+[[nodiscard]] std::string list_note_text();
+// The box's own heading. `wrong`: the tester has just said that step `about` went wrong.
+[[nodiscard]] std::string note_heading(std::size_t about, bool wrong = false);
 
 }  // namespace en::launcher

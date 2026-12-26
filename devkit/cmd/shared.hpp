@@ -33,5 +33,6 @@ int run_keys(int argc, char** argv);
 int run_check(int argc, char** argv);
 int run_map(int argc, char** argv);
 int run_text(int argc, char** argv);
+int run_words(int argc, char** argv);
 
 }  // namespace en::dk::cmd

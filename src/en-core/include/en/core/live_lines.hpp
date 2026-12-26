@@ -18,6 +18,7 @@
 //   any card's line, so its own may answer it (an `answer:idle` key).
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -55,6 +56,11 @@ struct LiveIn {
   Safety safety = Safety::Faithful;
   const proto::LlmEvent* llm = nullptr;  // an event of an own request
   const Heard* heard = nullptr;          // the heard lines (NPC §9.8)
+  // A fighter's line as its moment comes (fight_lines.hpp; O262): whether its call may go, the card of a named one who
+  // fights (null: none), and the light check's keys (O224; null while features.light_check is off).
+  bool fight = false;
+  std::function<const Card*(std::size_t)> persona_card;
+  const LightList* light = nullptr;
 };
 
 // The moment, for the call's prompt.

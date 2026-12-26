@@ -1,6 +1,7 @@
 #pragma once
-// Starting without EAC (ARCH §4.5): `steam_appid.txt` beside the game's executable (the file method, the default), or
-// `SteamAppId` and `SteamGameId` in the game's environment (the env method, a setting pending S0-C). The launcher
+// Starting without EAC (ARCH §4.5): `SteamAppId` and `SteamGameId` in the game's environment (the env method, the
+// default since O269: nothing is written beside the game), or `steam_appid.txt` beside the game's executable (the file
+// method, which a start goes over to by itself when the game has ended without a window). The launcher
 // records a file it created in `launcher-state.toml`, removes it after the game's window has appeared (or at the
 // game's exit, or never: `remove_after`), and never deletes one it did not create; every start and `--cleanup` remove
 // a stale one of ours while the game is not running.

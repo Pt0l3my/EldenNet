@@ -44,7 +44,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["you stand behind her seat in the storm castle", "The one who ruled the castle on the cliffs is dead, and the road north through it lies open."]
+prompt_has = ["you stand behind her seat in the storm castle", "The one who ruled the castle on the cliffs is dead."]
 
 [[step]]
 do = "esc"

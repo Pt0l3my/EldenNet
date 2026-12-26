@@ -2,7 +2,7 @@
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -16,6 +16,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -49,7 +50,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -111,7 +112,7 @@ page ai.models:
   Works.
   COMBAT LINES
   Write lines now
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -187,6 +188,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -283,6 +285,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -329,6 +333,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -388,6 +393,7 @@ page tools.workshop:
   Spoilers
   Workshop
   Record this session
+  On
   EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more.
   THE LAST PROMPT AND REPLY
   The newest call of a conversation or of the profile editor, as sent and as answered. Keys and your character's name are left out.
@@ -542,7 +548,7 @@ page tools.workshop:
   Bug report
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page settings.general: present
 page settings.interface: present
 page settings.developer:
@@ -562,7 +568,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Workshop
@@ -572,7 +578,7 @@ page content: present
 == a paired device
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -586,6 +592,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -619,7 +626,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -681,7 +688,7 @@ page ai.models:
   Works.
   COMBAT LINES
   Write lines now
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -755,6 +762,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -851,6 +859,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -897,6 +907,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -971,7 +982,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present
@@ -986,7 +997,7 @@ page setup#ready: present
 == this PC's browser, debug.panel off
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -1000,6 +1011,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -1033,7 +1045,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -1095,7 +1107,7 @@ page ai.models:
   Works.
   COMBAT LINES
   Write lines now
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -1169,6 +1181,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -1265,6 +1278,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -1311,6 +1326,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -1385,7 +1401,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present

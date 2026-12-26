@@ -577,6 +577,7 @@ struct TapeSeek::Impl {
       at += 8;
     };
     const auto bytes8 = [&](std::size_t room, std::size_t used) {
+      // SAFETY: a piece of our own slab seen as bytes; the slab was made as large as its pieces.
       const std::span<std::uint8_t> part(reinterpret_cast<std::uint8_t*>(t.slab.data() + at), used);
       at += room;
       guard();

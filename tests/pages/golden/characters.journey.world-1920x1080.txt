@@ -336,8 +336,8 @@ segment gold         1324,1353    5x5    w2 clip1 v
 segment gold         1324,1358    5x5    r1 w2 clip1 ^
 line    rule         1377,1334  476x1    clip1
 text    ink.hi       1392,1344   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute     1392,1372  439x25   clip1 glyphs 42 "How EldenNet looks in game: its chat box, and where "
-text    ink.mute     1392,1397  169x25   clip1 glyphs 18 "people's lines show."
+text    ink.mute     1392,1372  422x25   clip1 glyphs 40 "How EldenNet looks in game: its chat box, and the "
+text    ink.mute     1392,1397  219x25   clip1 glyphs 23 "words over people's heads."
 segment gold         1821,1358   14x0    w2 clip1 v
 segment gold         1830,1353    5x5    w2 clip1 v
 segment gold         1830,1358    5x5    r1 w2 clip1 ^

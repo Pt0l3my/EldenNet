@@ -29,7 +29,7 @@ void VisitRun::said(std::size_t persona, std::string line, const std::optional<p
 bool VisitRun::may(const In& in, std::size_t persona) const {
   if (!in.on || in.cast == nullptr || persona >= in.cast->size()) return false;
   const Persona& p = in.cast->persona(persona);
-  if (!p.presence || !p.presence->visits) return false;
+  if (!p.presence || !p.presence->visits || !in.let || !in.let(*p.presence)) return false;
   const std::size_t stage = in.stage_of(persona);
   if (!p.presence->visits->at(p, stage)) return false;
   if (in.unread) {
@@ -68,7 +68,9 @@ void VisitRun::step(const In& in) {
   if (!in.calm || in.cast == nullptr || in.play < again_) return;
   for (std::size_t i = 0; i < in.cast->size(); ++i) {
     if (!may(in, i)) continue;
-    const std::optional<PlayMs> last = in.last ? in.last(i) : std::nullopt;
+    // Assigned, not chosen by `?:`: GCC at -O1 (the check's own tree) warns of the empty one's number otherwise.
+    std::optional<PlayMs> last;
+    if (in.last) last = in.last(i);
     for (const VisitMoment& v : in.cast->persona(i).presence->visits->moments) {
       std::string land;
       if (v.on == VisitMoment::On::Quiet) {

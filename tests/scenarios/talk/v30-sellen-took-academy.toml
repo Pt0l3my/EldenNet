@@ -38,7 +38,7 @@ ms = 20000
 # The stage meant: words that both arms hold.
 [[step]]
 do = "expect"
-prompt_has = ["You have come back to take the", "The hunter who came to stop you is dead, and you stand"]
+prompt_has = ["You have come back to take the", "came to stop you and is dead. You stand"]
 
 [[step]]
 do = "say"

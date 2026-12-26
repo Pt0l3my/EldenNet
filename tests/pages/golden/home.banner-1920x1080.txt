@@ -232,11 +232,12 @@ fill    ground.well  1471,  10  140x35   r3
 text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86   80x45   clip1 glyphs 4 "Home"
-stroke  edge         1700,  89  180x40   r3 w1 clip1
-text    ink.hi       1720,  95   75x28   clip1 glyphs 7 "Pause AI"
+stroke  edge         1659,  89  221x40   r3 w1 clip1
+text    ink.hi       1679,  95   75x28   clip1 glyphs 7 "Pause AI"
 fill    ground.well  1810,  95   50x28   r14 clip1
 stroke  edge         1810,  95   50x28   r14 w1 clip1
-circle  ink.mute     1814,  99   20x20   clip1
+circle  switch.off   1814,  99   20x20   clip1
+text    ink.mute     1770,  97   25x25   clip1 glyphs 3 "Off"
 text    ink.mute      340, 136  852x25   clip1 glyphs 83 "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
@@ -312,7 +313,7 @@ segment gold         1324,1165    5x5    r1 w2 clip1 ^
 line    rule         1377,1141  476x1    clip1
 text    ink.hi       1392,1151   38x28   clip1 glyphs 4 "Logs"
 text    ink.mute     1392,1179  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
-text    ink.mute     1392,1204  397x25   clip1 glyphs 38 "personal in it, and the folder to send it from."
+text    ink.mute     1392,1204  422x25   clip1 glyphs 40 "personal in it, and every log in one file to send."
 segment gold         1821,1165   14x0    w2 clip1 v
 segment gold         1830,1160    5x5    w2 clip1 v
 segment gold         1830,1165    5x5    r1 w2 clip1 ^
@@ -326,4 +327,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 423 1516x26   r5 w3 clip1
-# 303 items, 10988 vertices, 35154 indices, 4 commands; check_draw_list: passes
+# 304 items, 11000 vertices, 35172 indices, 4 commands; check_draw_list: passes

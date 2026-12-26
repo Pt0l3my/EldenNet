@@ -50,7 +50,7 @@ TEST_CASE("dash: a start serves, joins another one, or leaves it to the game") {
   CHECK_FALSE(dash_text(DashFirst::Serve));
   CHECK_FALSE(dash_text(DashFirst::Other));
   CHECK_FALSE(dash_text(DashFirst::InGame));
-  CHECK(dash_text(DashFirst::Without)->text.find("eldennet-launcher.exe") != std::string::npos);
+  CHECK(dash_text(DashFirst::Without)->text.find("EldenNet.exe") != std::string::npos);
   CHECK(dash_text(DashFirst::NotYet));
 }
 

@@ -95,3 +95,35 @@ by        = "own"
 when      = ["since('lord_fallen')"]
 news      = "w:manor_lord_fallen"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["passed('tanith.joined')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+text      = "You were a dancer in another land when the lord of this house first saw you. He took you for his consort, and you have stayed at his side."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["!passed('tanith.joined')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you come from, or of your people, you say that it was another land, and that a guest hears no more of it than that."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('tanith.joined')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 80
+lexicon   = ["Volcano", "Manor"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first received this Tarnished in the great hall of the Volcano Manor, and offered them a place in the house."

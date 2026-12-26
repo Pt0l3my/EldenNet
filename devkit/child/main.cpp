@@ -85,9 +85,10 @@ std::optional<std::filesystem::path> path_of(const std::string& utf8) {
   try {
     std::filesystem::path out(std::u8string(utf8.begin(), utf8.end()));
     if (out.is_absolute()) return out;
+    return std::nullopt;
   } catch (const std::system_error&) {
+    return std::nullopt;  // no path this PC can name
   }
-  return std::nullopt;
 }
 
 void answer_questions(Waiting& waiting, bool lowered) {
@@ -108,8 +109,9 @@ template <class Work>
   try {
     work();
   } catch (...) {
+    end(kCrashed);
   }
-  end(kCrashed);
+  end(kCrashed);  // no work ends by itself
 }
 
 }  // namespace

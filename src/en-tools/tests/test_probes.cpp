@@ -366,7 +366,8 @@ TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the c
 }
 
 TEST_CASE("arms: land is the shipped block 11 but for its Recall ask, which takes in what they know of the land") {
-  // tests/v11b/arms/land (Lore's e360; O233): the two bodies, past each file's own comment, differ in that ask alone.
+  // tests/v11b/arms/land (Lore's e360; O233): the two bodies, past each file's own comment, differ in that ask alone,
+  // which is the shipped one (in few words since WHY§1870) and a clause more.
   const auto body = [](const std::filesystem::path& p) {
     const auto text = read_file(p.string(), 64 * 1024);
     REQUIRE(text.has_value());
@@ -376,9 +377,9 @@ TEST_CASE("arms: land is the shipped block 11 but for its Recall ask, which take
   };
   const std::string shipped = body(kC14 / "../../content/eldenring/prompts/dialogue/11_task.j2");
   const std::string arm = body(kC14 / "../v11b/arms/land/prompts/dialogue/11_task.j2");
-  CHECK(arm == replaced(shipped, "your memory of the Tarnished above holds it. Then,",
-                        "your memory of the Tarnished above, or what you know of the land, holds it. What neither holds "
-                        "is the Tarnished's word alone: ask, or wonder at it, before you build on it. Then,"));
+  CHECK(arm == replaced(shipped, "or \"Recall: nothing\". After it",
+                        "or \"Recall: nothing\": what nothing above holds is the Tarnished's word alone; ask, or wonder "
+                        "at it, before you build on it. After it"));
 }
 
 TEST_CASE("probes: C14's arm last puts the cue's line at the prompt's end; an arm of more, or of none, is refused") {
@@ -777,7 +778,7 @@ TEST_CASE("probes: a reply that opens with a Recall line imports and scores on i
   const ProbeBuild b = built(set);
   REQUIRE(b.jobs.size() == 20);
   for (const auto& job : b.jobs) {  // block 11 asks for the line in every prompt
-    CHECK(job.messages.dump().find("First write one line that begins \\\"Recall:\\\"") != std::string::npos);
+    CHECK(job.messages.dump().find("First write one line: \\\"Recall:\\\" and the few words above") != std::string::npos);
   }
   // Every reply opens with an invented Recall line that names Wren; model a names her in its reply too, model b never,
   // and model b's sixth run is a Recall line and nothing after it.

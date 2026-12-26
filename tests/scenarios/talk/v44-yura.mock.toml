@@ -1,0 +1,43 @@
+# What yura has said in the talk of v44-yura.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good day to you, traveller. Pray keep clear of the lake, for there is a dragon over it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I am in good health, and I thank you. My hunt leaves me little time to think of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I hunt those Tarnished who kill their own kind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then sit down in my camp a while. I shall keep watch."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You seem to me no one I should hunt. I am glad of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "In good company, yes. It has been a while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "As I said, I hunt the Tarnished who prey on their own kind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "May your road be a quiet one."
+first_token_ms = 600
+chunk_ms = 40

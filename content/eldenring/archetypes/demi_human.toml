@@ -9,7 +9,7 @@ review = "pending"
 match = { ranges = [[41000000, 41009999]], verified = false, evidence = [] }  # S1
 label_fallback = "Feral raider"
 speech = "barks"
-scripted = "unknown"
+scripted = "none"                    # O250: no fighter of theirs has a talk in the game; its lines may play
 register = "broken"
 bark_words_max = 8
 lexicon = []

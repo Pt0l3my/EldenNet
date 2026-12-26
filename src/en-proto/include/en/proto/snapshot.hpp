@@ -198,6 +198,10 @@ struct Ui {
   std::optional<std::uint32_t> offer_kind;
   std::optional<bool> offer_shown;
   std::optional<ChrHandle> offer_at_hand;
+  // A page of the game's menus that shows the Tarnished's name is up (the status page or the system page): for the
+  // pictures of a test's panel (O265), which are never taken under one. Empty where it was not read or the build names
+  // neither. No recording carries it.
+  std::optional<bool> name_page;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };
@@ -349,6 +353,9 @@ struct Chr {
   std::optional<bool> noticed;
   // Switched off by the game: loaded, and not there. Empty where not read; the core fills it then (en-core's There).
   std::optional<bool> off;
+  // Not among those the game lists as near: found by its handle, since a great foe's bar, the talk or the set of the
+  // summoned names it (Engine's K767). It may stand anywhere, and may have fallen.
+  bool followed = false;
   BlockId block;
   std::array<float, 3> pos{};
 

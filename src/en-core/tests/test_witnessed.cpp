@@ -153,6 +153,15 @@ TEST_CASE("seen_line: each kind's words, by name and without one") {
   CHECK(prompt::estimate_tokens(line(augur::KilledNear{}, soldier(1), 3)) <= kHeardLineTokens);
 }
 
+TEST_CASE("late_line: a great foe's fall as one told of it later has it; from no other line") {
+  CHECK(late_line("the Tarnished just brought down a great foe nearby") ==
+        "since you last stood beside them, the Tarnished has brought down a great foe");
+  CHECK(late_line("the Tarnished just brought down a great foe nearby, by the name of Old Tusk") ==
+        "since you last stood beside them, the Tarnished has brought down a great foe, by the name of Old Tusk");
+  CHECK(late_line("the Tarnished just killed a castle soldier nearby").empty());
+  CHECK(late_line({}).empty());
+}
+
 TEST_CASE("aged_line: a moment ago, and no \"just\"; an aged line stays as it is") {
   const std::string aged = aged_line("the Tarnished just killed a castle soldier nearby");
   CHECK(aged == "a moment ago the Tarnished killed a castle soldier nearby");

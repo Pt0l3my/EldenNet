@@ -1,0 +1,46 @@
+# A flag state of V39's talks (docs/lore/reviews/V39 on docs/lore): the witch in the doll and the maiden at the graces, the
+# Tarnished newly come to The Consecrated Snowfield. Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v39_snowfield"
+journey = 1
+region = "snowfield"
+reached = [
+  "limgrave",
+  "weeping_peninsula",
+  "stormhill",
+  "stormveil",
+  "roundtable",
+  "liurnia",
+  "raya_lucaria",
+  "underground",
+  "caelid",
+  "dragonbarrow",
+  "altus",
+  "gelmir",
+  "leyndell",
+  "mountaintops",
+  "snowfield",
+]
+
+[flags]
+"melina.accord" = true
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"boss.rennala" = true
+"runes.ge2" = true
+"story.festival_on" = true
+"boss.radahn" = true
+"story.star_fell" = true
+"runes.ge3" = true
+"ranni.met_in_tower" = true
+"ranni.in_service" = true
+"ranni.blade_given" = true
+"ranni.body_seen" = true
+"ranni.doll_found" = true
+"ranni.doll_answered" = true
+"runes.ge4" = true
+"boss.morgott" = true

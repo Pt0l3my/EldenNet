@@ -1,6 +1,6 @@
 # EldenNet's bundled documents (Docs; PAGES §4.6.9; roadmap S11.4.a)
 
-The eleven documents of the Docs page, drafts for the owner's review. Each is one file, `<id>.md`, in a Markdown subset
+The twelve documents of the Docs page, drafts for the owner's review. Each is one file, `<id>.md`, in a Markdown subset
 that maps one to one onto GraceUI's document block (GraceUI's proposal 0013, §1, G44). The space publishes each as a
 member `docs/<id>` of its family and lists it in the master list with its title and headings; nothing in game or in the
 browser fetches anything for them (PV6).
@@ -13,6 +13,7 @@ browser fetches anything for them (PV6).
 | `privacy` | Privacy | What EldenNet keeps on this PC, and how to clear it |
 | `spoilers` | Spoilers: how EldenNet keeps them | Why nobody tells you what lies ahead |
 | `keys` | Keys and pad | Every key and button, and where to change them |
+| `voices` | Voices | Characters heard as well as read, through your own speech server |
 | `troubleshooting` | Troubleshooting | What each message means, and what to do |
 | `writing-character` | Writing your own character | A profile for somebody you have met |
 | `writing-content` | Writing content | Your own notes and files in place of EldenNet's |
