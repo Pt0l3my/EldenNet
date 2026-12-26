@@ -6090,7 +6090,7 @@ def check_zeroed(r):
     run, failures = r.runs[0], []
     failures += any_line(run, "ELDENNET", "settings", file=1, held=0, refused=0)
     failures += any_line_kv(run, "ELDENNET", "ai_config", {"result": "missing"})
-    failures += any_line(run, "ELDENNET", "own_voices", people=0, files=0, used=0)
+    failures += any_line(run, "ELDENNET", "own_voices", people=0, files=0, on=0)
     failures += any_line(run, "ELDENNET", "samples_read", files=0, kept=0, held=0)
     for what in ("settings_problem", "own_voices_list", "samples_list"):
         need(not run.events("ELDENNET", what), "a file of zeros gave a %s line" % what, failures)

@@ -186,7 +186,8 @@ shape = "state"
 family = true
 private = true
 
-# Voice › Custom voice samples, and what Voice samples lets choose from (O277): the player's own files, by their names.
+# Voice › Custom voice samples (O277): the player's own files, by their names. And what a window to choose from shows of
+# them: names and lengths alone, as GraceUI takes no private topic for a choice (GR170); it keeps, logs and searches none.
 [[topic]]
 id = "voice.custom"
 shape = "state"
@@ -195,7 +196,6 @@ private = true
 [[topic]]
 id = "voice.library"
 shape = "state"
-private = true
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
 # for and whether it asks to be shown; and its last step's sentence and check list.

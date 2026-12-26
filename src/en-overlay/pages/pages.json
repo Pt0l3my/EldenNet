@@ -4086,8 +4086,7 @@
     },
     {
       "id": "voice.library",
-      "shape": "state",
-      "private": true
+      "shape": "state"
     },
     {
       "id": "wizard",
