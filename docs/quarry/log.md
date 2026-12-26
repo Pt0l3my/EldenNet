@@ -3053,6 +3053,8 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Every place in the reader that makes room by a number was gone through** after the find of y1.187. Each is held against a fixed limit or against the bytes that are there. The one of y1.187 was the only one whose limit was itself counted by a number out of the file.
 - **Two finds in Engine's shared collection of voice files, by reading (mended by Engine, K1147):** a folder used by an older and a newer EldenNet in turn lost its list, since the older one sets the newer one's list aside; and one file with the highest number in its name used up all numbers that follow.
 
+  *Later (2026-12-26):* the fuzz round is through: all 22 of the reader's targets, five minutes each, with the sanitizers. The slow script was its one find; mended, that target ran clean again.
+
 ### y1.190 Somebody at hand could be gone for one reading, and nothing counted it
 
 `2026-12-26` · FACT for the code and the cases, LIKELY for what happened in the owner's session · `#reader` `#floating` `#tests` · refs: K1150, WHY§569, WHY§572, y1.124, `docs/ops/probes/2026-11-22-l5.md`, `test/near-list`
