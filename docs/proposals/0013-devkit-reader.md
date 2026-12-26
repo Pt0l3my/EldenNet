@@ -1348,6 +1348,7 @@ Tools › Game models, the fourth and last viewer; off game, in the browser on t
   row). There is no `kind`: characters alone. The reader keeps one model and one view of it, and lets go of them when another is asked for.
 - **How one chooses.** A number with Show; Previous and Next; a list of the ways to turn it, 15 degrees at a time to each side, up and down, half round, and back; a list of the pieces, with the whole at the top. Another
   number keeps the side it is seen from. Two quick turns are two steps, also while a model is still being read.
+  *Later (2026-12-26, ESQ33):* the list of ways stands right under the picture, so that each press shows what it does. Buttons of their own beside Previous and Next would take four commands more, and one is left.
 - **What goes when.** Every view is a revision of the square, so GraceUI lets the last one's tiles go, and a tile that is still on its way for it is not shown. While another model is read, no tile
   of the last one is asked for: the reader keeps one model, and would read the last one a second time for it. The log has "models", "model" or "tiles", the time and "ok" or the
   fault's word: no number.
