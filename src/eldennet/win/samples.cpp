@@ -24,10 +24,13 @@
 namespace eldennet {
 
 struct SamplesRead {
+  bool held = false;  // the list is there and can't be read now: nothing else is told
   std::string kept;
   std::vector<en::voice::SampleBook::File> files;
 };
 struct SamplesOut {
+  bool again = false;       // nothing to keep: what is kept is to be read, for the list was held
+  bool failed = false;      // T10's: the list couldn't be written before
   std::optional<std::string> kept;
   std::vector<en::voice::SampleBook::File> files;
 };
@@ -45,6 +48,7 @@ constexpr std::size_t kWordsMax = 4096;
 constexpr std::size_t kFilesMost = 256;
 constexpr std::size_t kNamesAtOnce = 16;
 constexpr std::uint64_t kRestMs = 5'000;
+constexpr std::uint64_t kHeldMs = 5'000, kHeldMostMs = 300'000;  // to the next look at a list that is held
 
 std::wstring samples_folder(const Shell& s) {
   const std::wstring voices = voices_folder(s);
@@ -66,6 +70,7 @@ struct SampleRun {
   ev::SampleBook book;
   ov::SampleFacts facts;
   bool read = false;                   // T10 has read what was kept
+  std::uint64_t again_at = 0, again_ms = kHeldMs;  // it couldn't: the next try, and twice as long after each
   std::optional<std::uint32_t> asked;  // the reader's number for it
   Ask ask;
   std::uint64_t rest_until = 0;     // after a question that the reader failed at
@@ -141,9 +146,14 @@ void read_samples(Shell& s) noexcept {
     const std::wstring root = samples_folder(s);
     if (root.empty()) return;
     auto read = std::make_unique<SamplesRead>();
-    read->kept = read_text(root + L"\\chosen.json", kKeptMax).value_or(std::string());
+    WholeText list =
+        read_whole(root + L"\\chosen.json", root + L"\\chosen.old.json", kKeptMax, &ev::SampleBook::is_kept);
+    if (list.aside) log(Line("samples_list").flag("aside", true), LogLevel::Warn);
+    read->held = list.held;
+    read->kept = std::move(list.text);
     WIN32_FIND_DATAW found{};
-    if (HANDLE h = FindFirstFileW((root + L"\\*.wav").c_str(), &found); h != INVALID_HANDLE_VALUE) {
+    if (HANDLE h = list.held ? INVALID_HANDLE_VALUE : FindFirstFileW((root + L"\\*.wav").c_str(), &found);
+        h != INVALID_HANDLE_VALUE) {
       do {
         if ((found.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) != 0) continue;
         const std::wstring name = found.cFileName;
@@ -156,7 +166,8 @@ void read_samples(Shell& s) noexcept {
       } while (read->files.size() < kFilesMost && FindNextFileW(h, &found) != FALSE);
       FindClose(h);
     }
-    log(Line("samples_read").num("files", read->files.size()).flag("kept", !read->kept.empty()));
+    log(Line("samples_read").num("files", read->files.size()).flag("kept", !read->kept.empty())
+            .flag("held", read->held));
     const std::unique_ptr<SamplesRead> older(s.samples_next.exchange(read.release(), std::memory_order_acq_rel));
     SetEvent(s.wake);
   });
@@ -164,8 +175,9 @@ void read_samples(Shell& s) noexcept {
 
 void write_samples(Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    const std::unique_ptr<SamplesOut> out(s.samples_out.exchange(nullptr, std::memory_order_acq_rel));
+    std::unique_ptr<SamplesOut> out(s.samples_out.exchange(nullptr, std::memory_order_acq_rel));
     if (!out) return;
+    if (out->again) return read_samples(s);
     const std::wstring root = samples_folder(s);
     if (root.empty() || !make_dirs(root)) return;
     std::uint32_t wrote = 0, gone = 0, failed = 0;
@@ -181,9 +193,20 @@ void write_samples(Shell& s) noexcept {
       }
       ++(write_text(base + L".txt", f.words) && write_text(base + L".wav", f.wav) ? wrote : failed);
     }
-    if (out->kept && !write_text(root + L"\\chosen.json", *out->kept)) ++failed;
-    log(Line("samples_kept").num("wrote", wrote).num("gone", gone).num("failed", failed),
-        failed != 0 ? LogLevel::Warn : LogLevel::Debug);
+    const bool unkept = out->kept && !write_text(root + L"\\chosen.json", *out->kept);
+    if (unkept) ++failed;
+    // A list that can't be written is said once, however often it is tried.
+    if (!unkept || !out->failed) {
+      log(Line("samples_kept").num("wrote", wrote).num("gone", gone).num("failed", failed),
+          failed != 0 ? LogLevel::Warn : LogLevel::Debug);
+    }
+    if (unkept) {
+      // The player's choices are in it: tried again when this thread next wakes, unless a newer one waits by then.
+      out->files.clear();
+      out->failed = true;
+      SamplesOut* none = nullptr;
+      if (s.samples_out.compare_exchange_strong(none, out.get(), std::memory_order_acq_rel)) (void)out.release();
+    }
   });
 }
 
@@ -192,13 +215,26 @@ void samples_people(const std::vector<ev::SamplePerson>& people) { run().book.pe
 bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, std::uint64_t now) {
   SampleRun& r = run();
   ev::SampleBook& b = r.book;
-  if (std::unique_ptr<SamplesRead> read{s.samples_next.exchange(nullptr, std::memory_order_acq_rel)}; read && !r.read) {
+  std::unique_ptr<SamplesRead> read{s.samples_next.exchange(nullptr, std::memory_order_acq_rel)};
+  if (read && read->held) {
+    r.again_at = now + r.again_ms;
+    r.again_ms = std::min(r.again_ms * 2, kHeldMostMs);
+  } else if (read && !r.read) {
     // Another version of EldenNet may find more in the same game: its list is read anew, and the choices stay.
     b.read_kept(read->kept, s.build_key + "/" + std::string(kVersionLabel));
     for (const ev::SampleBook::File& f : read->files) b.read_sample(f.id, f.wav, f.words);
     r.read = true;
   }
-  if (!r.read) return false;
+  if (!r.read) {
+    if (r.again_at != 0 && now >= r.again_at && s.samples_out.load(std::memory_order_acquire) == nullptr) {
+      r.again_at = 0;
+      auto ask = std::make_unique<SamplesOut>();
+      ask->again = true;
+      s.samples_out.store(ask.release(), std::memory_order_release);
+      if (s.watch_wake != nullptr) SetEvent(s.watch_wake);
+    }
+    return false;
+  }
   b.allow(wanted.own);
 
   using en::shell::Recordings;

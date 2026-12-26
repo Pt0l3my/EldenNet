@@ -99,6 +99,15 @@ if(WIN32 AND EN_BUILD_TESTS)
   endif()
 endif()
 
+# The DLL's files (win/files.cpp) by themselves, on both Windows toolchains.
+if(WIN32 AND EN_BUILD_TESTS)
+  add_executable(en_files_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_files.cpp ${CMAKE_CURRENT_SOURCE_DIR}/win/files.cpp)
+  target_include_directories(en_files_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win)
+  target_link_libraries(en_files_tests PRIVATE en_doctest)
+  add_test(NAME en_files_tests COMMAND en_files_tests)
+endif()
+
 if(NOT MSVC)
   message(STATUS "eldennet: the DLL is built by an MSVC-like compiler only (NativeSys's structured exception "
     "handling); cmake/clang-cl-xwin.cmake builds it")
@@ -109,6 +118,7 @@ enable_language(RC)
 set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/exports.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/boot.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/platform.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/logger.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/block.cpp

@@ -117,6 +117,8 @@ class SampleBook {
   // What the kept file holds, for the game of version `game`. Another version's list of speakers is asked for anew; the
   // choices stay, as the numbers of a recording don't change.
   void read_kept(std::string_view json, std::string_view game);
+  // Whether a list is one that read_kept() takes. Any other must not be written over: the player's choices are in it.
+  [[nodiscard]] static bool is_kept(std::string_view json);
   // The kept file, whenever it has changed since the last call.
   [[nodiscard]] std::optional<std::string> take_kept();
   // A sample's file as it was read at the start: the persona, and its sound and words.
