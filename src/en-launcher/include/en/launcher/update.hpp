@@ -43,7 +43,9 @@ struct Found {
   std::string detail;
   std::string page;  // its page, where there is one to open
 };
-[[nodiscard]] Found text(const std::optional<std::vector<Release>>& list, std::string_view running);
+// `status`: what GitHub answered, 0 where nothing came. Too many questions from one address are refused for up to an hour.
+[[nodiscard]] Found text(const std::optional<std::vector<Release>>& list, std::string_view running,
+                         std::uint32_t status = 0);
 
 // ---- A file the player gave ----
 

@@ -133,7 +133,10 @@ std::string long_day(const std::string& d) {
 
 }  // namespace
 
-Found text(const std::optional<std::vector<Release>>& list, std::string_view running) {
+Found text(const std::optional<std::vector<Release>>& list, std::string_view running, std::uint32_t status) {
+  if (!list && (status == 403 || status == 429)) {
+    return {"GitHub asks to wait a while", "It was asked too often. Look again in an hour.", {}};
+  }
   if (!list) return {"GitHub can't be reached", "Check the internet connection, then look again.", {}};
   const Release* const r = newest(*list);
   if (r == nullptr) return {"Nothing published yet", "EldenNet has no version on GitHub so far.", {}};
@@ -260,7 +263,7 @@ std::string text(const Given& g, std::string_view running, const std::vector<Rel
 Done put(const fs::path& top, const fs::path& home, const VersionOf& version_of) {
   Done d;
   d.eldennet = install_eldennet(top, home, version_of);
-  if (d.ok()) d.graceui = install_graceui(top / "GraceUI", home / "GraceUI");
+  if (d.ok()) d.graceui = install_graceui(top / "GraceUI", home / "GraceUI", GraceFor::Launcher);
   return d;
 }
 
@@ -272,12 +275,6 @@ const char* grace_missing(GraceStep s) noexcept {
       return "Windows still uses the one there";
     case GraceStep::CarriedBad:
       return "it is damaged";
-    case GraceStep::KeptMajor:
-      return "another mod may need the older one";
-    case GraceStep::KeptNewer:
-      return "a newer one is there";
-    case GraceStep::KeptUnknown:
-      return "something else is in its folder";
     case GraceStep::KeptLink:
       return "its folder is a link";
     default:

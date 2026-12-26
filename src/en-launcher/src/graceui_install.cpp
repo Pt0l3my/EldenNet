@@ -70,7 +70,18 @@ GraceStep plan_graceui(const GraceReport& have, bool holds_files, const GraceRep
 
 bool recover_graceui(const fs::path& folder) { return recover(grace_folder(folder)); }
 
-GraceInstall install_graceui(const fs::path& carried, const fs::path& folder) {
+namespace {
+// In the launcher's own folder: what is there stays only where it is the very one that came, whole and alone.
+GraceStep plan_own(const GraceReport& have, const GraceReport& carried) noexcept {
+  const bool told = have.result != GraceCheck::NoFolder && have.result != GraceCheck::NoManifest &&
+                    have.result != GraceCheck::Unreadable;
+  if (!told) return GraceStep::Installed;
+  if (have.version != carried.version || have.abi_major != carried.abi_major) return GraceStep::Updated;
+  return have.result == GraceCheck::Ok ? GraceStep::Kept : GraceStep::Repaired;
+}
+}  // namespace
+
+GraceInstall install_graceui(const fs::path& carried, const fs::path& folder, GraceFor whose) {
   GraceInstall r;
   std::error_code same_ec;
   if (fs::equivalent(carried, folder, same_ec)) return r;
@@ -89,7 +100,8 @@ GraceInstall install_graceui(const fs::path& carried, const fs::path& folder) {
   GraceReport named;  // what the carried one says of itself: enough to decide, and most starts end here
   named.version = manifest->version;
   named.abi_major = manifest->abi_major;
-  r.step = plan_graceui(have, holds_others(folder, "user"), named);
+  r.step = whose == GraceFor::Launcher ? plan_own(have, named)
+                                       : plan_graceui(have, holds_others(folder, "user"), named);
   if (!changed(r.step)) return r;
   r.from = have.version;
   if (check_graceui(carried).result != GraceCheck::Ok) {

@@ -1190,7 +1190,7 @@ class Updating {
     const std::uint64_t t0 = mono_ms();
     const Answer a = ask_releases(c_.o.releases_port);
     list_ = a.status == 200 ? update::read_releases(a.body) : std::nullopt;
-    const update::Found f = update::text(list_, EN_LAUNCHER_VERSION);
+    const update::Found f = update::text(list_, EN_LAUNCHER_VERSION, a.status);
     const update::Release* const r = list_ ? update::newest(*list_) : nullptr;
     say("releases status=%lu listed=%d newest=%s ms=%llu", a.status, list_ ? static_cast<int>(list_->size()) : -1,
         r != nullptr ? r->version.c_str() : "none", static_cast<unsigned long long>(mono_ms() - t0));

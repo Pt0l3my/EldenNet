@@ -233,8 +233,7 @@ TEST_CASE("what is said after an update: never less than what stayed as it was")
     CHECK(d.whole());
     CHECK(update::text(d) == "EldenNet is now 0.3.0.");
   }
-  for (const GraceStep s : {GraceStep::CarriedBad, GraceStep::KeptNewer, GraceStep::KeptMajor, GraceStep::KeptUnknown,
-                            GraceStep::KeptLink, GraceStep::Failed}) {
+  for (const GraceStep s : {GraceStep::CarriedBad, GraceStep::KeptLink, GraceStep::Failed}) {
     d.graceui.step = s;
     CHECK(d.ok());
     CHECK_FALSE(d.whole());
@@ -274,6 +273,10 @@ TEST_CASE("what the page says of GitHub's list, for the version that runs") {
   f = update::text(std::nullopt, "0.3.0");
   CHECK(f.title == "GitHub can't be reached");
   CHECK(f.page.empty());
+  for (const std::uint32_t wait : {403U, 429U}) {
+    CHECK(update::text(std::nullopt, "0.3.0", wait).title == "GitHub asks to wait a while");
+  }
+  CHECK(update::text(std::nullopt, "0.3.0", 500).title == "GitHub can't be reached");
   CHECK(update::text(std::vector<update::Release>{{.version = "9.0.0", .day = {}, .test = false, .sums = {}, .tag = "v9.0.0"}}, "0.3.0")
             .detail.empty());
 }
