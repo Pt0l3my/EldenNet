@@ -6,6 +6,7 @@ With --wine the Windows build's program runs under it."""
 import argparse
 import importlib.util
 import json
+import math
 import os
 import random
 import shutil
@@ -74,6 +75,39 @@ def icon_pictures():
             picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF))
 
 
+def upright(half, low, high):
+    """A piece as wide and as high as twice `half`, whose foot is at the depth `low` and whose top is at `high`."""
+    return [(-half, -half, low), (half, -half, low), (half, half, high), (-half, half, high)], [0, 1, 2, 0, 2, 3]
+
+
+# Somebody made up: a wall, a piece that names a corner it doesn't have, and before the wall one that leans by 45 degrees.
+PIECES = [upright(1, 0, 0), ([(0, 0, 0)] * 3, [0, 1, 3]), upright(0.5, 0.25, 1.25)]
+SIDE = 256
+
+
+def view(across, column, row, walls, reach):
+    """The tile of a model's picture that the reader has to draw: how many pixels are seen, and all of them. `walls` are
+    seen from the front, each by half its side and its grey, the nearest last; `reach` is half the way through the whole
+    model, which is what half the picture stands for."""
+    size, seen, out = across * SIDE, 0, bytearray()
+
+    def far(at, turned):  # from the picture's middle, in metres
+        return ((-2 if turned else 2) * at / size + (1 if turned else -1)) * reach
+
+    points = [[(at + part) for part in (0.25, 0.75)] for at in range(size)]
+    for y in range(row * SIDE, (row + 1) * SIDE):
+        for x in range(column * SIDE, (column + 1) * SIDE):
+            greys = []
+            for down in points[y]:
+                for right in points[x]:
+                    on = [g for half, g in walls if max(abs(far(right, False)), abs(far(down, True))) <= half]
+                    greys += on[-1:]
+            seen += bool(greys)
+            grey = (2 * sum(greys) + len(greys)) // (2 * len(greys)) if greys else 0
+            out += bytes((grey, grey, grey, (2 * 255 * len(greys) + 4) // 8))
+    return seen, bytes(out)
+
+
 def model():
     """A model without a mesh."""
     head = b"FLVER\0L\0" + struct.pack("<9I", 0x2001A, 0, 0, 0, 0, 0, 0, 0, 0)[:36]
@@ -131,9 +165,6 @@ class Talk:
         self.p.stdout.close(), self.p.stderr.close()
         return code, took, rest, printed
 
-
-SHEET = [(4_000, 0, 0), (5_000, 5_000, 0), (5_001, 0, 5_001), (5_002, 5_002, 5_002), (5_010, 0, 0),
-         (5_011, 5_011, 5_011), (6_000, 5_000, 0)]  # of the talk sheet: a row and its two voices
 
 
 SPOKEN = ["Marrow, fen?", "", "Nobody hears this.", "Härrow \u2014 westfennel.", "Quillonberry!"]
@@ -208,19 +239,20 @@ def games(work, oodle, bodies=(12, 13), heard=None):
                          ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
+    # Four characters: one with a shape, one whose binder has no model, one that is no binder, and one without a shape.
+    for number, content in ((2010, h.binder([("x\\skeleton.hkx", b"no model"), ("x\\c2010.flver", lib.shape(PIECES))])),
+                            (3000, h.binder([("x\\c3000.hkx", b"no model")])), (3251, b"no binder at all, of any kind"),
+                            (9999, h.binder([("x\\c9999.flver", model())]))):
+        whole["/chr/c%04d.chrbnd.dcx" % number] = content
     # Somebody with a talk, one whose talk has no script, and one without a talk; the script lies with another map.
     whole["/map/mapstudio/m12_01_00_00.msb.dcx"] = lib.placement(
         ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
                     ((77, bodies[0], 712_000_010), (78, bodies[1], 712_000_099), (0, 14, 0))])
     whole["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder(
         [("x\\t712000010.esd", lib.talk_script(lib.SPEAKS)), ("x\\t712000011.esd", lib.talk_script(lib.SPEAKS_TOO))])
-    # Somebody else, who says the row 5002, and the recordings of three voices, one of them of 5011.
-    whole["/script/talk/m12_08_00_00.talkesdbnd.dcx"] = h.binder(
-        [("x\\t500000001.esd", lib.talk_script([([], [lib.says(5_002)])]))])
-    whole["/enus/vc123.bnk"] = lib.sound_bank([(5_000, 123_456), (5_001, 234_567), (5_002, 456_789), (5_011, 345_678),
-                                                   (712_000_001, 123_456), (712_000_002, 234_567), (712_000_004, 345_678),
+    whole["/enus/vc123.bnk"] = lib.sound_bank([(712_000_001, 123_456), (712_000_002, 234_567), (712_000_004, 345_678),
                                                    (712_000_005, 567_890)])  # the last isn't there
-    for number, seconds in ((123_456, 7), (234_567, 9.5), (456_789, 8), (345_678, 2)):
+    for number, seconds in ((123_456, 7), (234_567, 9.5), (345_678, 2)):
         whole["/enus/wem/%s/%d.wem" % (str(number)[:2], number)] = heard if heard and seconds == 7 else silence(seconds)
     faulty = {"/msg/engus/item.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))])),
               "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)), ("Odd.fmg", b"\1no table" * 12)]),
@@ -314,7 +346,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 6}, path_of(exe))
+        return message({"t": "open", "v": 8}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -352,7 +384,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 6, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 8, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -429,6 +461,36 @@ def main():
         image(72, 12, 0, 0, 0, 0, "malformed"),
     ]
 
+    def person(id_, number, before_, after, has=True, why="ok", size=(0, 0, 0), pieces=()):
+        return ({"t": "model", "id": id_, "number": number},
+                {"t": "model", "id": id_, "has": has, "why": why, "before": before_, "after": after, "size": list(size),
+                 "triangles": sum(p[2] for p in pieces), "pieces": [list(p) for p in pieces], "more": 0})
+
+    def seen(id_, number, level, column, row, want, piece=None, turn=0, tilt=0):
+        answer = ({"t": "fault", "id": id_, "why": want} if isinstance(want, str) else
+                  ({"t": "view", "id": id_, "seen": want[0]}, want[1] if want[0] else b""))
+        return {"t": "view", "id": id_, "number": number, "piece": piece, "turn": turn, "tilt": tilt, "level": level,
+                "column": column, "row": row}, answer
+
+    # The wall faces the eye: 230. The other leans by 45 degrees: 45 + 185 / sqrt(2). From behind the wall hides it.
+    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), [(1, 230), (0.5, 176)], math.sqrt(0.75)
+    people = [
+        ({"t": "models", "id": 80}, {"t": "models", "id": 80, "models": 4, "first": 2010}),
+        person(81, 2010, None, 3000, size=(2000, 2000, 1250), pieces=[("ok", 4, 2), ("malformed", 0, 0), ("ok", 4, 2)]),
+        person(82, 3000, 2010, 3251, why="not_found"), person(83, 3251, 3000, 9999, why="malformed"),
+        person(84, 9999, 3251, None), person(85, 3001, 3000, 3251, has=False),
+        person(86, 4294967295, 9999, None, has=False), person(87, 0, None, 2010, has=False),
+        seen(88, 2010, 4, 0, 0, view(1, 0, 0, both, reach)), seen(89, 2010, 3, 1, 0, view(2, 1, 0, both, reach)),
+        seen(90, 2010, 2, 1, 2, view(4, 1, 2, both, reach)), seen(91, 2010, 0, 0, 0, (0, b"")),
+        seen(92, 2010, 4, 0, 0, view(1, 0, 0, both[:1], reach), turn=12),
+        seen(93, 2010, 4, 0, 0, view(1, 0, 0, [(0.5, 176)], lone), piece=2),
+        seen(94, 2010, 4, 0, 0, (0, b""), piece=1), seen(95, 2010, 4, 0, 0, "not_found", piece=3),
+        seen(96, 9999, 4, 0, 0, (0, b"")), seen(97, 3000, 4, 0, 0, "not_found"), seen(98, 3251, 4, 0, 0, "malformed"),
+        seen(99, 3001, 4, 0, 0, "not_found"),
+        seen(100, 2010, 4, 0, 0, view(1, 0, 0, [(1, 230)], math.sqrt(2)), piece=0),
+        seen(101, 2010, 4, 0, 0, (0, b""), piece=0, tilt=-6),
+    ]
+
     start = opening(whole)
     questions = [message(q) for q, _ in asked]
     answers = [w for _, w in asked]
@@ -441,13 +503,16 @@ def main():
     for i in range(0, len(pictures), 12):
         talk("pictures from %d" % i, start + b"".join(message(q) for q, _ in pictures[i:i + 12]),
              [ready, *(w for _, w in pictures[i:i + 12])], 0)
+    for i in range(0, len(people), 12):
+        talk("models from %d" % i, start + b"".join(message(q) for q, _ in people[i:i + 12]),
+             [ready, *(w for _, w in people[i:i + 12])], 0)
     # A talk's next lines (0013 section 20): of a body, or of a talk by its number.
     def lines(id_, of, talk_=0, said=(), why="over", asks=None, behind=(), needs=(), chosen=(), **who):
         body = {"map": 0, "entity": 0, "row": 0, "talk": 0, **who}
         return (message({"t": "lines", "id": id_, **body, "on": [6001], "off": [], "known": [[57, 1]],
                          "chosen": list(chosen)}),
                 {"t": "lines", "id": id_, "of": of, "talk": talk_, "lines": list(said), "why": why, "asks": asks,
-                 "behind": list(behind), "needs": list(needs), "more": False})
+                 "behind": list(behind), "stays": [], "needs": list(needs), "more": False})
 
     behind = [[1, 900, "over", None, [5010]], [2, 777, "over", None, []]]
     here_ = {"map": 0x0C010000}
@@ -457,25 +522,6 @@ def main():
             lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
             lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]
     talk("the next lines", start + b"".join(q for q, _ in said) + questions[1], [ready, *(w for _, w in said), answers[1]], 0)
-    # A sample of a person's voice: rows are theirs up to 5002, which somebody else says; 5011's recording is too short.
-    def voice(id_, talks, nth, scripts, rows, parts=(), choices=0, seconds=0.0, sheet=SHEET):
-        body = b"".join(struct.pack("<iii", *row) for row in sheet)
-        return (message({"t": "voice", "id": id_, "talks": talks, "nth": nth}, body),
-                ({"t": "voice", "id": id_, "scripts": scripts, "rows": rows, "parts": [list(p) for p in parts],
-                  "choices": choices, "rate": 48_000 if parts else 0}, bytes(2 * int(48_000 * seconds))))
-
-    seven, longer = (5_000, 0, True), (5_001, 1, True)
-    heard = [voice(30, [712_000_010], 0, 1, 4, [seven], 2, 7), voice(31, [712_000_010], 1, 1, 4, [longer], 2, 9.5),
-             voice(32, [712_000_010], 2, 1, 4, [seven], 2, 7), voice(33, [712_000_099], 0, 0, 0),
-             voice(34, [712_000_010], 0, 1, 1, sheet=[(5_010, 5_010, 0)]),
-             voice(35, [500_000_001, 712_000_010], 0, 2, 5, [(5_002, 0, True)], 3, 8)]
-    # Where to look for the rows first: what follows 5000 ends before 5002, which somebody else says.
-    def rows(id_, talks, scripts, *runs):
-        return (message({"t": "rows", "id": id_, "talks": talks}),
-                ({"t": "rows", "id": id_, "scripts": scripts}, b"".join(struct.pack("<iI", *run) for run in runs)))
-
-    heard = [rows(28, [712_000_010], 1, (5_000, 2), (5_010, 1_000)), rows(29, [712_000_099], 0), *heard]
-    talk("a voice", start + b"".join(q for q, _ in heard) + questions[1], [ready, *(w for _, w in heard), answers[1]], 0)
     # Everybody with a voice, by the texts and the banks alone: one speaker, whose bodies stand on one map.
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
@@ -523,11 +569,13 @@ def main():
          message({"t": "tables", "id": 2, "binder": "items"}) + message({"t": "tables", "id": 3, "binder": "menus"}) +
          message({"t": "tile", "id": 4, "map": "base", "level": 0, "column": 1, "row": 39}) +
          message({"t": "maps", "id": 5}) + message({"t": "packs", "id": 6, "kind": "icons"}) +
-         message({"t": "pack", "id": 7, "kind": "icons", "number": 3}),
+         message({"t": "pack", "id": 7, "kind": "icons", "number": 3}) + message({"t": "models", "id": 8}) +
+         message({"t": "model", "id": 9, "number": 7}),
          [ready, checked(1, tile="unsupported", items=not_oodle, menus="unsupported", model="not_found"), items,
           {"t": "tables", "id": 3, "refused": 1, "tables": [[0, 4, 4]]}, {"t": "fault", "id": 4, "why": "unsupported"},
           {"t": "maps", "id": 5, "base": 1, "under": 0, "expansion": 0}, {"t": "fault", "id": 6, "why": "not_found"},
-          {"t": "fault", "id": 7, "why": "not_found"}], 0)
+          {"t": "fault", "id": 7, "why": "not_found"}, {"t": "models", "id": 8, "models": 0, "first": None},
+          person(9, 7, None, None, has=False)[1]], 0)
 
     gone = os.path.join(os.path.dirname(whole), "no such.exe")
     talk("no such program", opening(gone), [{"t": "fault", "id": 0, "why": "not_found"}], 1, close=False)
@@ -542,8 +590,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 6})),
-            ("not a full path", message({"t": "open", "v": 6}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 8})),
+            ("not a full path", message({"t": "open", "v": 8}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

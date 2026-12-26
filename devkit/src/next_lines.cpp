@@ -4,8 +4,11 @@
 #include <bit>
 #include <cstddef>
 #include <deque>
+#include <map>
+#include <optional>
 #include <set>
 #include <span>
+#include <tuple>
 
 #include "en/dk/sha256.hpp"
 #include "talk_calls.hpp"
@@ -425,6 +428,49 @@ class Run {
 
 NextLines next_lines(const Talk& talk, const TalkNow& now, const NextLineLimits& limits) {
   return Run(talk, now, limits).all();
+}
+
+namespace {
+
+// All that the branches of a state ask, whatever they are handed.
+void ask_in(const Talk& talk, std::uint32_t state, std::vector<TalkHeld>& into) {
+  const Given nothing;
+  TalkWords words(nothing);
+  std::vector<Talk::Range> lists{talk.states()[state].branches};
+  std::set<std::uint32_t> seen;
+  while (!lists.empty()) {
+    const Talk::Range list = lists.back();
+    lists.pop_back();
+    for (std::uint32_t i = 0; i < list.count; ++i) {
+      const std::uint32_t b = talk.ways_on()[list.first + i];
+      if (!seen.insert(b).second) continue;
+      static_cast<void>(words.work_out(talk.branches()[b].words));
+      if (talk.branches()[b].within.count != 0) lists.push_back(talk.branches()[b].within);
+    }
+  }
+  into.insert(into.end(), words.held.begin(), words.held.end());
+}
+
+}  // namespace
+
+std::vector<TalkStay> asked_where_it_stays(const Talk& talk, std::span<const std::uint32_t> out,
+                                           std::span<const std::uint32_t> round) {
+  std::map<std::tuple<bool, std::int64_t, TalkHow, std::optional<double>>, std::uint32_t> all;
+  const auto take = [&](std::uint32_t state, bool calling) {
+    std::vector<TalkHeld> held;
+    ask_in(talk, state, held);
+    for (const TalkHeld& h : held) ++all[{calling, h.question, h.how, h.with}];
+  };
+  for (std::size_t i = 0; i < out.size(); ++i) take(out[i], i + 1 != out.size());
+  for (const std::uint32_t state : round) {
+    if (std::find(out.begin(), out.end(), state) == out.end()) take(state, false);
+  }
+  std::vector<TalkStay> stays;
+  for (const auto& [what, times] : all) {
+    const auto& [calling, question, how, with] = what;
+    stays.push_back({calling, question, how, with, times});
+  }
+  return stays;
 }
 
 NextPassages next_passages(const Talk& talk, const TalkNow& now, const NextLineLimits& limits) {

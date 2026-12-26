@@ -1,10 +1,7 @@
 #include <doctest.h>
 
-#include <algorithm>
-#include <cstddef>
 #include <cstdint>
 #include <map>
-#include <numeric>
 #include <string>
 #include <utility>
 #include <vector>
@@ -45,10 +42,6 @@ Bytes binder(const std::vector<std::pair<std::string, Bytes>>& scripts) {
 }
 
 using Named = std::map<std::uint32_t, std::vector<std::int64_t>>;
-using Rows = std::vector<std::size_t>;
-Rows theirs(const Named& all, const std::vector<std::uint32_t>& talks, const std::vector<std::int32_t>& sheet) {
-  return persons_rows(all, talks, sheet).rows;
-}
 
 }  // namespace
 
@@ -61,67 +54,6 @@ TEST_CASE("a talk's rows: those its calls name, each once, also by the call that
   CHECK(with.rows == std::vector<std::int64_t>{7});
   CHECK(with.unknown);
   CHECK(named(script({})).rows.empty());
-}
-
-TEST_CASE("a person's rows: each named one and what follows it without a gap") {
-  const std::vector<std::int32_t> sheet{-3, 9, 10, 11, 12, 14, 15, 20, 21, 2'147'483'647};
-  const Named all{{7'000'001, {10, 13, 20}}, {7'000'002, {15, 2'147'483'647}}, {8'000'001, {}}};
-  CHECK(theirs(all, {7'000'001}, sheet) == Rows{2, 3, 4, 7, 8});  // no row 13, and 14 isn't reached from there
-  CHECK(theirs(all, {7'000'002}, sheet) == Rows{6, 9});
-  CHECK(theirs(all, {7'000'001, 7'000'002}, sheet) == Rows{2, 3, 4, 6, 7, 8, 9});
-  const PersonsRows silent = persons_rows(all, std::vector<std::uint32_t>{8'000'001, 9'000'000}, sheet);
-  CHECK(silent.scripts == 1);
-  CHECK(silent.rows.empty());
-  CHECK(theirs(all, {}, sheet).empty());
-  CHECK(theirs(all, {7'000'001}, {}).empty());
-}
-
-TEST_CASE("a person's rows: none that another speaker's talk names, nor what follows it") {
-  const std::vector<std::int32_t> sheet{10, 11, 12, 13, 14, 15, 16};
-  const Named all{{7'000'001, {10, 14}}, {7'000'009, {11}}, {8'000'001, {12}}, {8'000'002, {14, 16}}};
-  // 11 is named by a talk of the same speaker, LIKELY, that wasn't told of: neither theirs by itself nor another's.
-  CHECK(theirs(all, {7'000'001}, sheet) == Rows{0, 1});
-  CHECK(theirs(all, {8'000'001}, sheet) == Rows{2, 3});
-  CHECK(theirs(all, {7'000'001, 8'000'001}, sheet) == Rows{0, 1, 2, 3, 4, 5, 6});  // 8'000'002 isn't another's now
-  CHECK(persons_rows(all, std::vector<std::uint32_t>{7'000'001, 7'000'009, 8'000'001}, sheet).scripts == 3);
-}
-
-TEST_CASE("a person's rows: a run without an end isn't followed for ever") {
-  std::vector<std::int32_t> sheet(3'000);
-  std::iota(sheet.begin(), sheet.end(), 1);
-  CHECK(theirs({{1, {5}}}, {1}, sheet).size() == kLongestTalkRun);
-  CHECK(theirs({{1, {5, 100}}}, {1}, sheet).size() == 95 + kLongestTalkRun);
-}
-
-TEST_CASE("a person's runs lead to the same rows for somebody who asks for one row after the other") {
-  using Runs = std::vector<TalkRun>;
-  constexpr std::int32_t kLast = 2'147'483'647;
-  const Named all{{7'000'001, {-1, 0, 10, 14, kLast, std::int64_t{kLast} + 5}}, {7'000'009, {11}},
-                  {8'000'001, {12, 14}}, {9'000'001, {500, 520, 1'700}}};
-  const auto runs = [&](std::vector<std::uint32_t> talks) { return persons_runs(all, talks); };
-  CHECK(runs({7'000'001}).scripts == 1);
-  CHECK(runs({7'000'001}).runs == Runs{{10, 2}, {kLast, 1}});  // 12 is another's, and so is 14
-  CHECK(runs({7'000'001, 7'000'009}).runs == Runs{{10, 1}, {11, 1}, {kLast, 1}});
-  CHECK(runs({9'000'001}).runs == Runs{{500, 20}, {520, 1'000}, {1'700, 1'000}});
-  CHECK(runs({}).runs.empty());
-  CHECK(runs({6'000'001}).scripts == 0);
-
-  std::vector<std::int32_t> sheet;
-  for (std::int32_t row = 5; row < 3'000; ++row) {
-    if (row % 7 != 3) sheet.push_back(row);
-  }
-  sheet.push_back(kLast);
-  for (const std::vector<std::uint32_t>& talks : {std::vector<std::uint32_t>{7'000'001}, {7'000'001, 7'000'009}, {8'000'001}, {9'000'001}}) {
-    Rows reached;
-    for (const TalkRun& run : persons_runs(all, talks).runs) {
-      for (std::uint32_t i = 0; i < run.most; ++i) {
-        const auto at = std::lower_bound(sheet.begin(), sheet.end(), run.first + static_cast<std::int32_t>(i));
-        if (at == sheet.end() || *at != run.first + static_cast<std::int32_t>(i)) break;
-        reached.push_back(static_cast<std::size_t>(at - sheet.begin()));
-      }
-    }
-    CHECK(reached == theirs(all, talks, sheet));
-  }
 }
 
 TEST_CASE("whose voice it is: of the rows from a named one up to the next that any script names") {
