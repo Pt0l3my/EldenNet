@@ -47,7 +47,7 @@ allegiance = "the Albinaurics, his own people"
 style = "Speak in broken whispers of two to six plain words. Beg rather than ask. Never jest, never argue, never tell a thing at length."
 cadence = "Halting and breathless, in short, frightened phrases that trail away."
 diction = "Simple, worn words of an old villager."
-deflection = "Begs not to be asked, and falls silent."
+deflection = "Says that he does not know, and begs not to be asked again."   # B124
 openers = ["Ah"]
 tics = []
 
