@@ -1716,8 +1716,20 @@ agrees, and for each of our people how many are theirs and begin as their talks 
 **What EldenNet does with it** (Engine, K944): a recording with a row of one of ours belongs to them alone, and one without any stays with everybody of its key. "EldenNet isn't sure" is shown only where a key has two of ours and the recording has no row. A speaker is matched by the talks too, where the
 content's identity file names one.
 
-**It rests on a third lead, LIKELY,** beside the two of 21.7: a script names a row, that row and those that follow it without a gap are its talk's, and a voice is ten times its row's number (8,885 of 10,307). A line for which this fails has no rows, and never another's. How often the scripts and the talk sheet agree is
-what `en-0117` counts.
+**It rests on a third lead,** beside the two of 21.7, and it holds (21.10): a script names a row, that row and those that follow it without a gap are its talk's, and a voice is ten times its row's number (8,885 of 10,307). A line for which this fails has no rows, and never another's.
+
+### 21.10 The expansion's voices, and whose line it is, counted (DataPiler's DP63; job `en-0117`, 2026-12-26)
+
+On the owner's PC, game 2.7.2.0. `test/expansion-voices` cb6687bb0.
+
+- **The expansion's numbers have ten digits,** 1,724 of its 1,790 with words, and the reader looked for them under the name of the nine-digit ones. Of 513 of them held against the 1,947 sounds that no number led to, **471 agree upon one beginning of the name,** and 139 upon the next. So LIKELY some 1,590 of them have a
+  recording. In the talk sheet it is 286 of 513, which is what its share of such numbers makes.
+- **The beginning's letters aren't known, and needn't be.** The reader finds its hash in the player's own files, once in each process, from the numbers of the talk texts that have words (`VoiceBanks::learn`). Nothing of it stands in our code. LIKELY a tenth of a second.
+- **When it learns nothing:** from fewer than ten numbers; when fewer than half of them get a sound; or when another beginning does nearly as well. The last matters: where every line has a neighbour, a wrong beginning leads each line to its neighbour's sound, and gets as many. The game's lines have gaps enough (471 to 139).
+- **The speaker's key** is the number without its last six digits, here four digits long. Its bodies' talks begin otherwise (401 to 460), so it is the scripts that tie them to it (21.9). That part no count has seen: LIKELY.
+- **Whose line it is, by the scripts,** agrees with the talk sheet in 12,970 of 13,210 pairs of a talk and a voice, and leaves out 349. Of 7,238 voices with a recording 1,105 have no script that is known to say them.
+- **Seluvis has 155 lines and Pidia 25, D 126 and Devin 36, and none of these is the other's too.** Melina has 41 of her 60.
+- **Irina and Hyetta have the same 154 lines,** and Yura and Shabriri LIKELY too (137 and 135, all of Shabriri's another talk's as well). No file tells them apart, so they stay with both.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 

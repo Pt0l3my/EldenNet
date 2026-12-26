@@ -2714,3 +2714,13 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **It parts Seluvis from Pidia and D from Devin, whose talks are different.** Irina and Hyetta share a talk, as Yura and Shabriri do: a line of that talk has the rows of both.
 - **The same way ties a talk that has no body to its speaker,** by the lines that it says and not by its own number. Melina's is the one we need.
 - A line that no script is known to say has no rows and stays with everybody of its number. Leaving it open costs a sentence on the page; guessing would give somebody another's voice.
+- *Later (2026-12-26, `en-0117`):* it holds, FACT for the counts: the scripts and the talk sheet agree in 12,970 of 13,210 pairs. Seluvis and Pidia, D and Devin share no line. Irina and Hyetta share all 154 of theirs, so nothing parts them (y1.158).
+
+### y1.158 The name of the expansion's sounds is found in the player's files each time, and never written down
+
+`2026-12-26` · FACT (counts, `en-0117`, game 2.7.2.0); LIKELY for how many recordings it brings; METHOD · `#devkit` `#datapiler` `#voices` · refs: O270, y1.154, y1.157; 0013 §21.10; DataPiler DP63; `test/expansion-voices` cb6687bb0
+
+- **The expansion's lines have numbers of ten digits, and their sounds' names another beginning.** 471 of 513 numbers agree upon it. The letters of it are unknown, and the reader does without: it takes the digits off the hashes in the player's own files and keeps what the most agree upon.
+- **A wrong beginning can do as well as the right one.** The hash multiplies and then changes the lowest bits, so two numbers that differ in one digit leave nearly the same rest. Where every line has a neighbour with a sound, a wrong beginning leads each to its neighbour's: 60 of 60 in a trial. The test therefore isn't how many
+  agree, but how far behind the next one is.
+- **The tables have seven times as many numbers as words.** Held against all of them, the right beginning gets one in eight, and a rule of "at least half" would have thrown it away. My own test showed it, because it was made with the game's proportions.
