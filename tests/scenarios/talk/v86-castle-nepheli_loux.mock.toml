@@ -1,0 +1,13 @@
+# The replies of v86-castle-nepheli_loux.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Watch it, and say nothing."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "High. Leave it at that."
+first_token_ms = 600
+chunk_ms = 40
