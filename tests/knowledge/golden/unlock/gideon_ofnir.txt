@@ -1391,7 +1391,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1717,7 +1718,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1913,7 +1915,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
 + known topic rumour s2 text lore.places.depths.roots#dwellers
-    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
+    Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its
+    own, with headless soldiers and knights about it.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
