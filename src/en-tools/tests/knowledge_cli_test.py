@@ -73,7 +73,7 @@ def main():
     # And the shipped looks that meet a search word of the invented library's (KN20): none meets a shipped one's.
     looks = [line for line in out.splitlines() if line.startswith("KN20 warn ")]
     need(all(".test_" in line or ".strangers." in line for line in looks), "lint --knowledge, the fixtures: KN20 on %s" % looks)
-    need("288 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard) + len(looks)) in out,
+    need("301 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard) + len(looks)) in out,
          "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
@@ -85,7 +85,7 @@ def main():
     # The shipped content: no error, and no warning but KN16's; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
     shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
-    need(code == 0 and "282 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
+    need(code == 0 and "295 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
 
     # The pilot's overrides replace the shipped index of characters whole, so it lists the same ones.

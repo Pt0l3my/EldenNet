@@ -323,6 +323,21 @@ known topic rumour s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
+known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+    Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
+    beastmen with blades live at the back.
+known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+    The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
+    held in its ring.
+known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+    Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
+    their own.
+known topic rumour s0 text lore.places.gelmir.caves#seethewater
+    Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal shuts it.
+    Poison fills it, and creatures of the rot live there.
+known topic rumour s0 text lore.places.gelmir.caves#grave
+    The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
+    through it.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon

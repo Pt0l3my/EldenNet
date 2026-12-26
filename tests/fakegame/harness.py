@@ -5921,6 +5921,7 @@ def check_voice_samples(r):
     d = r.during
     failures = ["the browser: %s" % d["error"]] if "error" in d else []
     people = {x["name"]: (x["count"], x["group"]) for x in (d.get("people") or {}).get("rows", [])}
+    need(people.pop("You", None) == ("No voice chosen", "Yourself"), "the player isn't in the list", failures)
     voiced = {k: v for k, v in people.items() if v[0] != "None"}
     print("whom the page lists: %d; with a recording: %s" % (len(people), voiced))
     print("the sample: %s; the files: %s, then %s" % (d.get("sample"), d.get("files"), d.get("gone")))
@@ -6042,10 +6043,11 @@ def browse_voice_files(paths, out):
         out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=30)
         out["part"] = view.command(E, "voice.part", {"id": row})
         out["next"] = view.wait(E, person, timeout=10, want=lambda b: b.get("part") and
-                                b["part"]["rows"] != out["page"]["part"]["rows"])
+                                b["part"]["rows"][0]["part"] != out["page"]["part"]["rows"][0]["part"])
         out["you"] = view.upload(E, "voice.add", {"id": "you"}, good, timeout=100)
         out["yours"] = kept()
-        out["removed"] = view.command(E, "voice.remove", {"id": row})
+        out["unasked"] = view.command(E, "voice.remove", {"id": row})
+        out["removed"] = view.command(E, "voice.remove", {"id": row, "confirm": True})
         out["gone"] = view.wait(E, person, lambda b: not b.get("files", {}).get("rows"), timeout=10)
         for _ in range(50):
             out["left"] = kept()
@@ -6077,13 +6079,16 @@ def check_voice_files(r):
          "the answers: %s; %s" % (says("added"), says("you")), failures)
     for step, why in (("no_sound", "no sound file"), ("silent", "Nobody is heard"), ("nobody", "Nobody EldenNet knows")):
         need("ok" not in (d.get(step) or {"ok": 1}) and why in says(step), "%s: %s" % (step, d.get(step)), failures)
-    need(d.get("kept") == ["files.json", who + "/1.wav"] and "you/1.wav" in (d.get("yours") or []) and
+    need(d.get("kept") == sorted(["files.json", who + "/1.wav"]) and "you/1.wav" in (d.get("yours") or []) and
          d.get("left") == ["files.json", "you/1.wav"], "the files", failures)
+    need((d.get("unasked") or {}).get("error") == "confirm_required", "Remove unconfirmed: %s" % d.get("unasked"),
+         failures)
     channels, rate, seconds = d.get("file") or (0, 0, 0)
     need((channels, rate) == (1, 24000) and abs(seconds - sum(OWN_FILE_S)) < 0.6, "the file as kept", failures)
     parts = [((d.get(k) or {}).get("part") or {}).get("rows") for k in ("page", "next")]
     print("the parts: %s" % parts)
-    need(all(parts) and parts[0] != parts[1], "another part was asked for", failures)
+    need(all(parts) and parts[0][0]["part"] != parts[1][0]["part"] and parts[1][0]["which"][0] == "2",
+         "another part was asked for", failures)
     need(len(server.said) == 1 and len(server.names) == 1, "spoken: %d, samples sent: %d" %
          (len(server.said), len(server.names)), failures)
     # Numbers and our own ids alone in the log: nothing of a file's words, no path, no address.
