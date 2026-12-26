@@ -211,12 +211,14 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "abandoned"
   topics  = ["abandoned cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Abandoned", "Cave", "Caelid", "Dragonbarrow"]
   text    = "The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a fallen tree. The scarlet rot has filled it."
 
   [[entry.part]]
   id      = "gaol_cave"
   topics  = ["gaol cave"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Gaol", "Cave", "Fort", "Gael"]
   text    = "The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of his wits is at the back of it."
 
@@ -252,17 +254,20 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "caelid_tomb"
   topics  = ["caelid catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Caelid", "Catacombs", "Cathedral", "Dragon", "Communion"]
   text    = "The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their doors. Skeletons walk there among poison flowers."
 
   [[entry.part]]
   id      = "lesser_tree"
   topics  = ["minor erdtree catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Minor", "Erdtree", "Catacombs", "Caelid"]
   text    = "The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the last hall."
 
   [[entry.part]]
   id      = "war_dead"
   topics  = ["war-dead catacombs", "war dead"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["War-Dead", "Catacombs", "Wailing", "Dunes", "Radahn", "Malenia"]
   text    = "The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in there, Radahn's soldiers against Malenia's."

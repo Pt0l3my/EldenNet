@@ -167,6 +167,7 @@ text    = "A shallow river runs out of Agheel Lake in a gorge, between rock wall
   [[entry.part]]
   id      = "waylaid"
   topics  = ["river cave", "murkwater cave", "robber", "robbed", "waylaid"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Murkwater", "Cave"]
   text    = "Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it."
 
@@ -185,6 +186,7 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
   [[entry.part]]
   id      = "dens"
   topics  = ["shore cave", "coastal cave", "demi-human", "at dusk", "after dusk"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Coastal", "Cave"]
   text    = "Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk."
 
@@ -347,6 +349,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "highroad"
   topics  = ["highroad cave", "highroad"]
+  near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Highroad", "Cave", "Limgrave"]
   text    = "Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of stone guards the last chamber."
 
@@ -364,24 +367,28 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "stormfoot"
   topics  = ["stormfoot catacombs", "stormfoot"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Stormfoot", "Catacombs", "Church", "Elleh"]
   text    = "The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone pillar breathes fire down the passage."
 
   [[entry.part]]
   id      = "murkwater"
   topics  = ["murkwater catacombs"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Murkwater", "Catacombs", "Agheel", "Lake"]
   text    = "The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the graves waits in the last hall."
 
   [[entry.part]]
   id      = "deathtouched"
   topics  = ["deathtouched catacombs", "deathtouched"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Deathtouched", "Catacombs", "Stormhill"]
   text    = "The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and bow. One that falls gets up again, unless it is struck once more where it lies."
 
   [[entry.part]]
   id      = "fringefolk"
   topics  = ["fringefolk hero's grave", "fringefolk"]
+  near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Fringefolk", "Hero", "Grave", "First", "Step", "Church", "Elleh"]
   text    = "The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An imp's seal shuts its door, and a great chariot rolls up and down its passages."
 
