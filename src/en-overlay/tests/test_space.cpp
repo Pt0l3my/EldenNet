@@ -634,7 +634,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
                                          "characters.journey", "characters.named", "history.events",
                                          "history.conversations", "history.memories", "history.world",
-                                         "encyclopedia", "voice.samples", "tools.monitor", "tools.workshop"});
+                                         "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -856,11 +856,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 98);
+  CHECK(s.values().size() == 99);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 98);
+  CHECK(body["description"].size() == 99);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

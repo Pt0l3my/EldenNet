@@ -70,6 +70,14 @@ button = "Just above his head"
 minutes = 2
 
 [[step]]
+title = "Two people, one of them named"
+where = "Roundtable Hold, the grace Table of Lost Grace. In the round room, between Brother Corhyn and one more of those who stand there. Skip this one if fewer than two are left in your game."
+do = "Look at the round table, at neither of them. Press B, type: Corhyn, what do you pray for? Then press Enter."
+should = "Corhyn answers, though you never looked at him. If somebody else does, write in a note who it was."
+button = "The right one answered"
+minutes = 2
+
+[[step]]
 title = "Somebody very tall"
 where = "North-west Liurnia, the grace Road to the Manor. War Counselor Iji, a giant smith, sits by the road beside the grace. Skip this one if you haven't been there."
 do = "Stand ten steps from him, so that you see his head. Press B, ask him anything, and press Enter. Take a picture while his words are over him."

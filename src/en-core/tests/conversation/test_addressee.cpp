@@ -99,6 +99,8 @@ TEST_CASE("one who may answer, the slot unusable or `@` the partner: no call, an
     CHECK(decisions(r) == 0);
     REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
     CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].chosen == "alone");  // for the log
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].of == 1);
   }
   SUBCASE("the slot unusable") {
     Rig r;
@@ -106,14 +108,17 @@ TEST_CASE("one who may answer, the slot unusable or `@` the partner: no call, an
     r.decisions = false;
     r.say("Still burning?");
     CHECK(decisions(r) == 0);
-    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].chosen == "no_model");
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].of == 2);
   }
   SUBCASE("`@` the partner") {
     Rig r;
     two(r);
     r.ui(proto::UiEvent{proto::UiEvent::Submit{"Still burning?", "lantern_keeper"}});
     CHECK(decisions(r) == 0);
-    CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].chosen == "named");
   }
   SUBCASE("one beyond the talk key's 8 m") {
     Rig r;
@@ -166,6 +171,8 @@ TEST_CASE("another's pick moves the box to them with the line, as `@` does; only
   REQUIRE(said.size() == 1);
   CHECK(said[0].persona == "wren");
   CHECK(said[0].text == "Will you mend my net?");
+  CHECK(said[0].chosen == "model");  // kept while the box moved
+  CHECK(said[0].of == 2);
   CHECK(decisions(r) == 1);  // the moved line is not decided again
   CHECK(r.last.ui.chat.history.back().listener == "Wren");
   CHECK_FALSE(r.last.ui.chat.history.back().picking);
@@ -442,6 +449,7 @@ TEST_CASE("late, a miss or a key never offered: the header's target answers, and
     r.wait(200);
     REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
     CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+    CHECK(r.of(Commit::Kind::PlayerSaid)[0].chosen == "late");
     CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
     r.picked("B");  // the late pick's end changes nothing
     CHECK(r.ended.empty());

@@ -2,7 +2,7 @@
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -185,6 +185,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -411,7 +412,7 @@ page content: present
 == a paired device
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -594,6 +595,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -827,7 +829,7 @@ page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -1012,6 +1014,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:

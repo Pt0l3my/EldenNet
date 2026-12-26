@@ -341,6 +341,12 @@ struct Conversation::Impl {
     Mono at = 0;
   };
   std::optional<Parted> parted;
+  // How the line on its way found its listener (Commit::chosen), kept while the box moves to another with it.
+  struct Chosen {
+    std::string_view how;
+    std::size_t of = 0;
+  };
+  Chosen chosen;
   // Proposal 0012 §3.5: the last line given back to the box, its addressee no longer hearing, by serial.
   std::uint32_t returned = 0;
   std::string returned_text, returned_note;
@@ -1766,7 +1772,11 @@ struct Conversation::Impl {
   // NPC §9.2 (O97): a line sent with no one named, which two or more may answer, waits for the addressee decision;
   // any other goes to the header's target at once.
   void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}) {
-    if (!addressed && pick(line)) return;
+    if (addressed) {
+      if (chosen.how.empty()) chosen = {"named", 0};  // else picked already, and moved here
+    } else if (pick(line)) {
+      return;
+    }
     answer(std::move(line), std::nullopt, time);
   }
 
@@ -1785,7 +1795,8 @@ struct Conversation::Impl {
   // slot unusable, or speech gated), and the target answers at once.
   bool pick(const std::string& line) {
     const ConversationWorld& w = in->world;
-    if (!w.decisions || !w.speech || w.dormant || snap() == nullptr || cast() == nullptr) return false;
+    chosen = {};
+    if (!w.speech || w.dormant || snap() == nullptr || cast() == nullptr) return false;
     std::vector<const Candidate*> who = willing(conv->hearing);  // the nearest first, those with no body last
     const Candidate* own = candidate_of(conv->handle);
     if (own != nullptr) who.insert(who.begin(), own);
@@ -1798,7 +1809,9 @@ struct Conversation::Impl {
       });
     }
     if (who.size() > kAddresseeMaxOptions) who.resize(kAddresseeMaxOptions);
-    if (std::none_of(who.begin(), who.end(), [&](const Candidate* c) { return c != own; })) return false;
+    const bool alone = std::none_of(who.begin(), who.end(), [&](const Candidate* c) { return c != own; });
+    chosen = {alone ? "alone" : "no_model", std::max<std::size_t>(who.size() + (own == nullptr ? 1 : 0), 1)};
+    if (alone || !w.decisions) return false;
     // Whom they were talking with a moment ago: with nobody addressed yet, the line may go on from there.
     const Candidate* was = conv->spoke_up && conv->player_lines == 0 ? parted_from(who) : nullptr;
     struct Option {
@@ -1867,9 +1880,10 @@ struct Conversation::Impl {
   // §9.2: the pick. The header's target answers as before; another, still within hearing and willing, takes the line
   // in a conversation of its own (retarget after the page up, as `@` does). Any other key, a miss or the deadline: the
   // header's target.
-  void picked(const std::string& key) {
+  void picked(const std::string& key, std::string_view how) {
     Active::Picking p = std::move(*conv->picking);
     conv->picking.reset();
+    chosen = {how, p.keys.size()};
     std::string id = conv->persona_id;
     for (const auto& [k, persona] : p.keys) {
       if (k == key) id = persona;
@@ -1934,6 +1948,11 @@ struct Conversation::Impl {
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
     c.text = line;
+    c.chosen = chosen.how;
+    c.of = static_cast<std::uint8_t>(chosen.of);  // never above kAddresseeMaxOptions
+    chosen = {};
+    const PersonaRow* row = cast() != nullptr ? cast()->pack().row(conv->persona_id) : nullptr;
+    c.own = row != nullptr && row->own;
     commit(std::move(c));
     ++conv->player_lines;
     ++conv->committed;
@@ -2000,7 +2019,11 @@ struct Conversation::Impl {
       }
     }
     if (conv && conv->picking && e.id == conv->picking->request) {
-      if (e.kind == proto::EventKind::Ended) picked(e.pick ? e.pick->key : conv->picking->rule);
+      if (e.kind == proto::EventKind::Ended) {
+        const bool answered = e.pick && e.pick->by != proto::DecidedBy::Rules;
+        const std::string_view how = answered ? "model" : e.pick && e.pick->miss ? "missed" : "failed";
+        picked(e.pick ? e.pick->key : conv->picking->rule, how);
+      }
       return;
     }
     if (!conv || !conv->reply || !conv->reply->live || e.id != conv->reply->request) return;  // a cancelled one's
@@ -2510,7 +2533,7 @@ struct Conversation::Impl {
     if (in->world.gap_hold && in->world.in_world && !in->world.loading) return gap_hold();
     if (conv->picking && now >= conv->picking->deadline) {  // §9.2: late, so the header's target answers
       out->cancels.push_back(conv->picking->request);
-      picked(conv->picking->rule);
+      picked(conv->picking->rule, "late");
       if (!conv) return;
     }
     const ConversationWorld& w = in->world;

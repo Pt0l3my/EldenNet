@@ -284,6 +284,11 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
           c.kind == en::core::Commit::Kind::NpcPage) {
         l.num("chars", c.text.size());
       }
+      if (c.kind == en::core::Commit::Kind::PlayerSaid && !c.chosen.empty()) {
+        // Whose the line was and by what sign (NPC §9.2); a character the player wrote is never named.
+        l.word("who", c.own ? std::string_view("own") : std::string_view(c.persona));
+        l.word("chosen", c.chosen).num("of", c.of);
+      }
       if (c.kind == en::core::Commit::Kind::NpcSaid) l.word("voice", voice_word(s, c.persona));
       if (c.kind == en::core::Commit::Kind::Ended) {
         l.word("reason", en::core::to_string(c.reason)).num("player_lines", c.player_lines);

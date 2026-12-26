@@ -148,7 +148,7 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Recordings · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Recordings of your own · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
@@ -1038,7 +1038,7 @@
             "value": "Read"
           },
           {
-            "label": "All 98",
+            "label": "All 99",
             "value": "As shipped"
           }
         ],
@@ -1356,9 +1356,25 @@
       ],
       "rows": []
     },
+    "game": {
+      "sentence": "Your game's recordings wait for a speech server."
+    },
     "names": {},
     "sentence": "Voices are off: characters are read, not heard.",
     "tried": {}
+  },
+  "voice.people": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "count",
+        "label": "Recordings"
+      }
+    ],
+    "rows": []
   },
   "wizard": {
     "checks": [
