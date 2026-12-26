@@ -111,7 +111,7 @@ as EldenNet's space fills them. EldenNet's own part of the frame is its rail, §
 EldenNet                                   [collapse]
 Home
 AI                 ▸ Providers · Models · Self-test · Payloads · Director (WIP)
-Voice              ▸ Text and subtitles · Text-to-speech and Voice samples (a try-out) · Speech-to-text (WIP)
+Voice              ▸ Text and subtitles · Text-to-speech, Voice samples, Custom voice samples (try-outs) · Speech-to-text (WIP)
 Characters         ▸ Journey · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
@@ -683,6 +683,17 @@ shorter than 10, nearest to 8, one that is theirs alone before one shared with a
   of an added file never reaches EldenNet. **Open the folder** (`voice.folder` with the character's id) opens that
   character's own folder on this PC, in both views; a sound file put there is taken while their page is open, and the
   row beside the button says what came of it. The name of such a file is in no log and on no page.
+- *The same evening, by the owner's word on prealpha.16 (O277's note, WHY§2042, WHY§2044; engine wip/b32), in place of
+  that section:* a page of its own beside this one, **Custom voice samples** (`voice.custom`), holds the voices the
+  player brings, for everybody: the drop zone (`voice.add`, several at once, with the file's name), Open the folder
+  (`voice.folder` with the id `custom`), and each voice with its name, whoever speaks with it, Hear, Another part and
+  Remove (deletes it from the PC, asked once more). Here, **Custom voice sample** has the button Choose a voice, whose
+  window lists them (`voice.library`, `voice.choose`), and the one they have with its switch (`voice.turn`), Hear and
+  Remove (`voice.take_off`, off this character alone). **In use** has one row at most, and a row's button is drawn only
+  where it does something. The names are shown on these pages alone, both topics private.
+- *Say it (2026-12-26, WHY§2037; engine wip/b32).* Under In use a line for words of the player's own: `voice.try` with
+  the character's id and `words`, at most 200 bytes, said by the player's speech server in that voice. It is for names:
+  how one sounds, and how a spelling for `names.txt` would. The words are kept nowhere and are in no log.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every

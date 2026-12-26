@@ -16,3 +16,7 @@ section. Ids are `lore-note:beasts.spirit_beasts.<section>`. Everything here is 
 - **Lexicon:** none.
 - **Later (2026-12-04):** the steed's line read "Some Tarnished ride a horned steed". What holds is one rider's
   steed, so the line says only what an onlooker sees (the Engine session's question).
+
+**B144 (2026-12-26):** the jellyfish and the steed are now known to travellers and Tarnished too, and to folk by
+hearsay: anybody can see them. "horse" alone is no longer a search word of the steed, because it brought the steed's
+line to every question about a knight on a horse.

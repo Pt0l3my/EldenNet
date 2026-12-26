@@ -6785,3 +6785,13 @@ answer to a line waits until the line has been said.
 
 **Follows from.** O62, O217, O249 (nobody without a voice in the game starts to speak by this alone), O260, O267, O270;
 GraceUI's G28.
+
+*Note (2026-12-26, the owner, with prealpha.16 in hand).* The voices are one collection, not files for each character:
+"for custom voices, my idea was that we add another page to Voice main tab: Custom Voice Samples, and here the user
+could add custom voices, including a drop zone and add file button inside the drop zone (allow multiple files added in
+one go). then on the Voice Samples page, the user had a Custom Voice Sample section in place of "Your own voice files"
+and there the user had a button to open up a UI index (now windows) and see the usable voice files from the custom voice
+samples folder. click on one to select and press Ok button."; "and also add a remove and toggle button (to activate
+using custom voice file and to remove." Built so (WHY§2042): the switch turns the voice on and off for that character,
+Remove on their page takes it off them alone, and Remove on the new page deletes it from the PC. The voices are shown by
+their files' names, which stay on the PC as the files do.

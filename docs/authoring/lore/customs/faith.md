@@ -49,3 +49,6 @@ only how it stands along the roads. The Church of Elleh has its own entry (`plac
 - **Who would know it, and from when:** `kind:learned~rumour`, `kind:faithful~rumour`; once the journey is under way
   (one Great Rune held).
 - **Leaves out:** where they have been seen. That stands in `customs.faith.oracle_envoys`.
+
+**B144 (2026-12-26), `churches#likeness`** [W, the page on sacred tears]: many of the churches hold a great stone
+statue of Marika, and the tears that strengthen a flask are found before it. Leaves out what became of her.

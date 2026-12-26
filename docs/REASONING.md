@@ -2052,6 +2052,19 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2034 | 2026-12-26 | What is known at large is told instead of what is heard of the one asked for | FACT | `#knowledge` `#prompt` |
 | 2035 | 2026-12-26 | A place's name is read whole | DECIDED | `#knowledge` `#retrieval` |
 | 2036 | 2026-12-26 | What a mod brought into one copy of the game is nothing to another | DECIDED, FACT | `#launcher` `#graceui` `#install` |
+| 2037 | 2026-12-26 | A name said wrong is heard and mended on the page, not in a check outside the game | DECIDED | `#voice` `#pages` |
+| 2038 | 2026-12-26 | An answer that stands still says why in the log | FACT | `#dialogue` `#logs` |
+| 2039 | 2026-12-26 | A figure held to a bar quotes the bar from the design, never from memory | METHOD | `#roadmap` |
+| 2040 | 2026-12-26 | After a power cut in the middle of a save, a file of zeros is no file of the player's | LIKELY for the power cut, FACT for what our readers did | `#shell` `#launcher` `#data` |
+| 2041 | 2026-12-26 | The logs packed with the game closed, by the same code | DECIDED, FACT | `#launcher` `#logs` `#privacy` |
+| 2042 | 2026-12-26 | The custom voices are one collection, and a voice is given from it | DECIDED | `#voice` `#pages` |
+| 2043 | 2026-12-26 | One voice is in use, and the page names that one alone | FACT for the page and the lines, SPECULATION for what was heard | `#voice` `#pages` |
+| 2044 | 2026-12-26 | A button that would do nothing isn't there | DECIDED | `#pages` `#ui` |
+| 2045 | 2026-12-26 | A window that is out of use is taken down, not hidden | FACT for the mend, SPECULATION for the cause | `#launcher` `#steps` |
+| 2046 | 2026-12-26 | A drop is shown before it falls, and only where it can be taken | FACT | `#launcher` `#ui` |
+| 2047 | 2026-12-26 | A card that names one kind of foe makes every foe one of them | FACT | `#content` `#combat` |
+| 2048 | 2026-12-26 | With nothing to tell of a thing in sight, one model says so and the other tells a tale | FACT | `#prompt` `#knowledge` |
+| 2049 | 2026-12-26 | A title in the encyclopedia counts as a name | FACT | `#retrieval` |
 
 ## Entries
 
@@ -28899,3 +28912,157 @@ still names the person or the place.
 - (FACT) The Updates page put its GraceUI by the rule of the launcher's own folder, "whatever lies there", also where
   EldenNet.exe lies in the game's own folder. There another mod's newer GraceUI would have gone. It asks now whether the
   game's program lies in that folder.
+
+### 2037. A name said wrong is heard and mended on the page, not in a check outside the game
+
+`2026-12-26` · DECIDED · `#voice` `#pages` · refs: O260, O270, WHY§1890, WHY§1954, PAGES§4.6
+
+- (FACT) What was left of the voices' last job was the names an ear finds wrong. The plan was a second voice check, a
+  program outside the game with twenty names in it. The first one spoke from a made sample, which the owner found hard
+  to listen to; since then each character speaks from their own recording in the game.
+- (DECIDED) Voice samples gets one line and a button: words of the player's own, said in that character's voice. A
+  name is heard there in two seconds, a spelling of it too, and the one that sounds right goes into `names.txt`. The
+  twenty names and Lore's six sentences for the ear can be typed there, so no second program is made.
+- (FACT) The words go to the player's speech server as an answer's do, with `names.txt` applied. The case that opens
+  this page types some, finds them at the server, and finds no word of them in the log.
+
+### 2038. An answer that stands still says why in the log
+
+`2026-12-26` · FACT · `#dialogue` `#logs` · refs: NPC§5.8, O267
+
+- (FACT) An answer of ours waits while the game's own talk goes on near by, or while a menu hides the screen, and is
+  dropped after 10 s of the one or 30 s of the other. Nothing in the log told so: an evening's log showed answers asked
+  for and never shown, 18 of 44 in one session, without a word on which of them had waited.
+- (DECIDED) The log has a line as it begins, as it goes on and as it is dropped, with the reason and how long it stood.
+  The log's story counts them. A case of the stand-in game has somebody else talk over an answer.
+
+### 2039. A figure held to a bar quotes the bar from the design, never from memory
+
+`2026-12-26` · METHOD · `#roadmap` · refs: DESIGN§1.3, O128, S11.1.d
+
+- (FACT) Going through the roadmap's oldest open parts, I wrote that the first page's time in the owner's session met
+  the design's bar, with two figures for the bar that the design doesn't have. The look into the table, one step
+  later, turned "done" into "met on a local server, not yet timed in the game over the cloud".
+- (METHOD) A part is marked done with its bar in view: the line of the design is opened first, then the result is
+  written beside it.
+
+### 2040. After a power cut in the middle of a save, a file of zeros is no file of the player's
+
+`2026-12-26` · LIKELY for the power cut, FACT for what our readers did · `#shell` `#launcher` `#data` · refs: WHY§2031, WHY§2032, Quarry's y1.186
+
+- (FACT) EldenNet writes beside a file and renames over it. What is written may still wait in memory when the power
+  goes. (LIKELY) The new name can then stand on the disk before its content: an empty file, or one of nothing but
+  zeros. Nothing here can show that.
+- (DECIDED) The new file is flushed before the rename, in the one place both writers of the shell share, and in the
+  launcher's. What the flush answers is not looked at, for a disk that can't do it must still save.
+- (FACT) Such a file was refused before, and since a refused file is never written over, the settings' and providers'
+  pages stayed shut until it was mended by hand; so did the keys' (by reading, not tried). It is read as an empty one
+  now. One other letter in it, and it is the player's.
+- (FACT) A file that is too long is answered with zeros too, for its size to be refused. Taken for an empty one it
+  would have been written over, so the length is asked first (Quarry's catch, with a test).
+- (FACT) MinGW's library copies over no file, even when it is told to. A copy that is to replace another is laid beside
+  it and renamed, which also keeps the old one when the copy stops half way.
+
+### 2041. The logs packed with the game closed, by the same code
+
+`2026-12-26` · DECIDED, FACT · `#launcher` `#logs` `#privacy` · refs: O258, O271, WHY§1904
+
+- (DECIDED) Pack all logs is on the launcher's window too, for whoever closed the game first. What goes in is chosen in
+  one place for both, a small library of its own (`en-logs`) that links nothing: two lists would drift apart, and the
+  one that forgot a rule would hand out what it must not.
+- (DECIDED) A forget in the menu stops an archive that is being made, for it holds what was said. In the game that is a
+  counter; the launcher is another program, which no counter reaches. So the packer looks again once the archive has its
+  name: a log that it packed and that is gone since means a forget, and the archive goes. A forget after that look finds
+  the archive by its name. A full log that was put aside under its second name is no forget.
+- (FACT) requests.log holds whole prompts, and a prompt may quote what a character remembers. The page therefore says of
+  the keys and the saves that they are never in the file, and not of the memories.
+
+### 2042. The custom voices are one collection, and a voice is given from it
+
+`2026-12-26` · DECIDED · `#voice` `#pages` · refs: O277, WHY§2031, GraceUI:DESIGN§7.2
+
+- (FACT) The owner's wish spoke of "the custom voice folder". I read it as a folder for each character, and prealpha.16
+  had one drop zone and one list on each character's page. With it in hand the owner drew it anew: a page of its own
+  for all custom voices, and on a character's page a button that opens a window to pick one from.
+- (DECIDED) A voice belongs to nobody. It is called by its file's name, made ready once, and can be given to several
+  characters and to the player. What a character has is a number, and whether it is on.
+- (DECIDED) A list of the former kind is read over. Its files stay where they lie, each called by the character it was
+  added for, so nothing has to be moved and nothing can be lost by a move that stops half way.
+- (METHOD) A sketch of the page, shown to the owner before the building, would have taken minutes, and saved building it
+  twice.
+
+### 2043. One voice is in use, and the page names that one alone
+
+`2026-12-26` · FACT for the page and the lines, SPECULATION for what was heard · `#voice` `#pages` · refs: O277, O270
+
+- (FACT) With a custom voice chosen, the page showed two rows under In use: the custom one, and the recording that
+  would have spoken without it. The owner asked how to take the normal one away. Only the custom one was used.
+- (FACT) The owner heard no change in play. EldenNet's log has every line of that character in those minutes made from
+  the custom voice. The speech proxy's log, which came later, has the same sample by its length and its words, and its
+  own measure finds the lines as near to that sample as lines usually are to theirs (0.66 to 0.74, where the middle of
+  all is 0.66). No talk of the game's own is in the log then.
+- (SPECULATION) So what the owner heard as the old voice isn't known. The proxy keeps each line as a sound file, and
+  the ear can settle it.
+- (DECIDED) The page has one row under In use. A recording is marked only when it is the one that speaks.
+
+### 2044. A button that would do nothing isn't there
+
+`2026-12-26` · DECIDED · `#pages` `#ui` · refs: O277, GraceUI:DESIGN§7.2
+
+- (FACT) In the owner's session Use was pressed five times in two seconds on a voice that was in use, and Another part
+  eight times on a file that has one part. Each press was answered, and nothing on the page showed it.
+- (DECIDED) Two mends, one on each side. GraceUI's buttons show that they are pointed at, pressed, at work and done.
+  EldenNet draws a row's button only where it does something: Use not on the voice in use nor on a recording too short
+  or too long, Back only where the player chose, Another part only where there is another.
+- (METHOD) A row's button takes its argument from a member of the row, and is missing where the member is. So the
+  page's data says which buttons there are, and a test can read it.
+
+### 2045. A window that is out of use is taken down, not hidden
+
+`2026-12-26` · FACT for the mend, SPECULATION for the cause · `#launcher` `#steps` · refs: WHY§2014, ARCH§4.15
+
+- (FACT) The steps' own window rests while the game's picture has the list. The owner saw it as a blank block over
+  that list, in a session whose log says that it was hidden. Hiding it had been the mend before (2014).
+- (SPECULATION) A hidden window whose display setting is changed may be put back on the screen by Windows. It doesn't
+  happen under Wine, and nothing here can show it.
+- (DECIDED) The window is destroyed while it rests, with its place kept, and made anew when it is needed. A test counts
+  the windows of its kind, and fails when the window is only hidden.
+
+### 2046. A drop is shown before it falls, and only where it can be taken
+
+`2026-12-26` · FACT · `#launcher` `#ui` · refs: O274
+
+- (FACT) The older way of taking a dropped file tells a program only once the file has fallen. To show the zone while a
+  file is held over it, the window takes part in the drag itself, as a drop target.
+- (DECIDED) Over the zone it glows and says to let go; for a file that is no zip, or while EldenNet is at work, it says
+  so before the drop.
+- (FACT) A window with administrator rights gets no drag from the desktop, which has none. There the older way is
+  opened instead. Wine counts every program as one with those rights, so the test asks how the window stands towards
+  the desktop, not whether it has the rights.
+
+### 2047. A card that names one kind of foe makes every foe one of them
+
+`2026-12-26` · FACT · `#content` `#combat` · refs: V80, B159
+
+- (FACT) Eight fighters were asked for 48 lines each against the Tarnished. The larger model had 19 faults, and all of
+  them stood with the two whose card tells whom they hunt: one took the living foe for one of the dead, the other
+  accused the foe of killing their own kind. The six without such a sentence had none.
+- (METHOD) V83 tries one sentence more on how the two meet anybody else, before their cards change.
+
+### 2048. With nothing to tell of a thing in sight, one model says so and the other tells a tale
+
+`2026-12-26` · FACT · `#prompt` `#knowledge` · refs: B158, V82
+
+- (FACT) Asked about a thing pointed at that no line in the prompt tells of, the larger model said that it doesn't know
+  in 38 of 60 replies, the smaller one in 8. The smaller told what the thing is or is for in 13 and gave it a wrong name
+  in 2; the larger did neither.
+- (LIKELY) An empty prompt is safer than one with another land's place in it, and a line of its own is better than both.
+
+### 2049. A title in the encyclopedia counts as a name
+
+`2026-12-26` · FACT · `#retrieval` · refs: B158, B159
+
+- (FACT) A general line, such as the one on churches at large, is found "by name" once its page in the encyclopedia
+  bears the bare word as its title. So "was it named?" can't tell a name from a common word.
+- (DECIDED) The rule on things pointed at asks what is left of a line's score without the word pointed at, and a test
+  holds a page with such a title.

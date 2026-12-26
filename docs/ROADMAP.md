@@ -5721,6 +5721,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     are mended.
     Later the same day (WHY§2012): the guide still had none, for her recordings went to somebody else by the number of
     the talk that says them. Mended for prealpha.15.
+    Later the same day (engine wip/b32, WHY§2037): Voice samples has a character say any words the player writes there
+    (Say it), so a name and its spellings can be heard at once, where the plan was a voice check outside the game.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
@@ -5739,6 +5741,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2032, WHY§2033): built whole. No file of the player's is written over or lost when it can't
     be read or copied in just then (Quarry), GraceUI 0.2.184 is on its main branch and pinned, and prealpha.16 carries
     it all to the owner, with a step for each part. Left: what the owner finds, a real XWM or FUZ first of all.
+    Later the same day (WHY§2042, WHY§2043): the owner played it. A real XWM is read, the folder works, and the player's
+    own line is said and waited for. By the owner's word the files become one collection with a page of its own, from
+    which a character is given a voice, with a switch and a Remove. Left: GraceUI 0.2.185's window to choose in and its
+    file names, OGG files (Quarry), and a real FUZ.
 
 ### S17.3 Later [idea]
 

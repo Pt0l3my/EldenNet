@@ -16,6 +16,8 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Lexicon:** Dragonbarrow.
 - **Later (B28, 2026-12-22):** [W] Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead. [W]
   The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
+- **Later (B159, 2026-12-26):** the Divine Tower of Caelid stands in the Dragonbarrow and is the tower asked of in
+  Caelid too. LIKELY: that it is in sight from there follows from where it stands, at the edge of the high ground.
 
 ### sanctum: the hall at the far end (B18)
 - **Held to be so:**
@@ -35,3 +37,15 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 
 - **Later (2026-12-22, library batch B27):** `heights#mother`. The facts, their audience and the reading are in
   `docs/authoring/lore/batch-27.md`.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it,
+    and two beastmen with blades live at the back.
+  - [WIKI s0] The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's
+    battlemages is held in its ring.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** its own people, Caelid, hunters, warriors and the learned as rumour, from the
+  start.
+- **Leaves out:** what the two beastmen guard.

@@ -53,6 +53,17 @@ at all: O217 and O249 stand, so nobody of whom the game has no voice starts to s
   `taken` beside it. Nothing of the player's is deleted, and a file that can't be used stays where it is and is not
   tried again until it changes. This is the way for the menu in the game, which takes no files.*
 
+*The same evening, by the owner's word on prealpha.16 (O277's note, WHY§2042), one collection for everybody:*
+
+- *A page of its own, **Custom voice samples**: the drop zone for several files at once, the button Open the folder, and
+  every voice with whoever speaks with it, Hear, Another part and Remove. A voice is called by its file's name; GraceUI
+  hands on that name from 0.2.185, without its path.*
+- *On a character's page, **Custom voice sample**: **Choose a voice** opens a window with the whole collection;
+  the voice they have stands below with a switch, Hear, and a Remove that takes it off them alone.*
+- *The files lie in `voices\custom` itself, as `<name> (<number>).wav`. What an earlier EldenNet kept under a character
+  is read over and stays where it lies. Two hundred voices are the most.*
+- *While the switch is on, this voice is the only one shown as in use, and the only one used (WHY§2043).*
+
 ## 4. What a file is turned into
 
 Nothing of it is played by the game: a sample goes to the player's own speech server, and EldenNet plays the answer. So
@@ -87,7 +98,8 @@ the right form is the server's: one channel, 24,000 samples a second, 16 bits, a
 - A voice is taken only from who may give it: the player's own, or that of somebody who agreed. The page says so in one
   line, as the guide does.
 - The files stay on the PC and go to the player's own speech server alone, never into a log, a report or the log pack;
-  not their names either. A server on the internet needs the player's own choice, as today.
+  not their names either. A server on the internet needs the player's own choice, as today. *(Since that evening the
+  pages show the names, on this PC; the speech server isn't told them.)*
 - EldenNet ships no voice.
 
 ## 7. The parts, in order

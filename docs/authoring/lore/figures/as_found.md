@@ -40,7 +40,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:traveller~rumour`, `kind:trader`; from the start.
 - **Versions:** none; it says what has been so or has been seen, and stays true.
-- **Leaves out:** where he turns up later, and his snares.
+- **Leaves out:** where he turns up later, and his snares. B145 looked at the chest that he leaves out as bait: no step
+  of the game says that the Tarnished has met with it, so it stays out.
 
 ### roderika: as anyone finds them
 - **Held to be so:**
