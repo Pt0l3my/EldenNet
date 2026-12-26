@@ -400,11 +400,17 @@ program knows its five places, and a file can't name another.
 | `trial = "row"` | the text's number of the list's last line is at none until the press | a step of the tester's, together with `save = "changed"` |
 | `trial = "learn"` | which lines are spoken is noted, in memory alone; nothing is changed; a second one learns anew | a step of the tester's |
 | `trial = "text"`, `"voice"`, `"both"` | those lines are spoken without their text, their voice, or either | a step of the tester's, after one that learns |
+| `trial = "hush"`, `"hush_far"`, `"hush_both"` | the voice's number of those lines leads to one that no sound has, near their own, far from any, or the near one and no text (package 67) | a step of the tester's, after one that learns |
 | `save = "first"`, `"again"`, `"changed"`, `"back"` | the game's save written in this step is kept (`first`) or compared with that one | a step of the tester's |
 
 A trial comes only after the first press. What the launcher says of a save is "the same", "not the same" or "not told",
 in the step's answer and in its log. Where `again` was not "the same", `changed` and `back` are "not told" (K952). In every
 step with a word of the talk the report counts how long each line stood (`trial_lines`), by 1, 2, 3 and no number of it.
+
+From package 67 on, all the lines learned are changed before the talk begins, eight at most at one time (round 58: with
+two at a time the third was not reached, because a line without a voice is over at once). While a step asks for a save,
+the panel's last line says whether the game has written it, so the step's text tells the tester to wait for that line.
+The launcher's log says in counts why a word on a save is what it is (`save_facts`, `save_blocks`).
 
 Such a file is refused by every program unless four things hold:
 
