@@ -139,6 +139,8 @@ TEST_CASE("asked deed: an offer, a leave asked for and a thing to spare are aski
         "Is there anything you can do about the rot in Caelid?", "Is there anything you can tell me about poison?",
         "Any chance you know the way to the castle?", "Would it be all right if I asked you something?",
         "Can I keep this ring I found?", "Can I keep that in mind for now?", "You might have a point there.",
+        "Let me use this torch to show you the drawing.",
+        "Shall we head back to the main point?", "Any chance of a kiss from the queen for a poor soldier?",
         "Have you a name?", "I have no time to spare.", "Take me back to the beginning.",
         "Shall we go now to the matter of the rune?", "Shall we set out the facts first?",
         "Shall we set off the trap from here?", "Shall we make for a better world?", "May I lean on your judgement?",

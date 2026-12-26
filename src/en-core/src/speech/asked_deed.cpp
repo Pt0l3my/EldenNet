@@ -147,7 +147,7 @@ constexpr auto kHold = std::to_array<std::string_view>(
      "can|could|may|might|if i|we lean|leaned on|against your * <body>",
      "can|could|may|might|if i|we rest|rested|lay|laid my head on|in|against your",
      "can|could|may|might|if i|we put my arm|arms|hand|hands|head * around|on|in|against you|your",
-     "of a|an|one|another * <hug>",
+     "of a|an|one|another * <hug> $|from_you|for_me|first|before|then|now",
      "i|we lean|rest|lie|lay|sleep|sit * on|in|against your|you", "high five", "fist bump",
      "come|move|sit|lie|lay|get close|closer|beside|next * hold|hug|kiss|me|to_me|touch|shoulders|shoulder",
      "dance with me", "tuck me", "bring it in", "wipe|dry my tears|eyes|cheeks|cheek|face|brow|forehead"});
@@ -270,7 +270,8 @@ constexpr auto kOwn = std::to_array<std::string_view>(
 constexpr auto kNotGo = std::to_array<std::string_view>(
     {"way|path|road to do|use|make|cook|win|live|be|cast|wield|become|fight|beat|open|solve|get_stronger",
      "to when|what|before|the_day|the_days|the_time|that_day|that_night|speed|date|the_beginning|"
-     "the_start|the_point|the_matter|the_subject|business|where_we_were|where_we_left|where_you_were|where_you_left",
+     "the_start|the_point|the_main_point|the_topic|the_question|the_matter|the_subject|business|where_we_were|"
+     "where_we_left|where_you_were|where_you_left",
      "go|run|walk|take|guide * over|through it|again|what|everything|how|why|the_plan|the_details|your_plan",
      "go over that|this $|again"});
 // to hold: one's own hands and head, or somebody to their word;
@@ -280,6 +281,7 @@ constexpr auto kNotHold = std::to_array<std::string_view>(
 // to lend: what is the Tarnished's own.
 constexpr auto kNotLend = std::to_array<std::string_view>(
     {"<give>|lend me|us back|my|our|what_is_mine|whats_mine", "<give>|lend me|us * back $",
+     "let me|us use|wear this|these",  // what they hold themselves
      "keep that|this|it in_mind|quiet|secret|between|to_myself|going"});
 
 bool one_of(std::string_view word, std::span<const std::string_view> words) {
