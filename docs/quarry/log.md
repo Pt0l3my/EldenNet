@@ -2966,3 +2966,24 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What it says.** Each round's lines are all found once they have been mended, and the next round's hardly better than before. The list is careful: what it takes for an asking nearly always is one. It knows about a third of what a new wording asks, or less, and more signs of our own making don't change that.
 - **So:** its next signs should come from what players type, and a round of tests counts only on lines that nobody mended for. What a miss costs decides whether more is worth it: LIKELY little, for the person then answers as they would have without the list.
 - **On the way:** beside the whole suites, one file and its test go through clang-cl, the linker and Wine in seconds, taken from the build's own commands. That is the quick check y1.179 asks for before a push.
+
+### y1.182 Windows' decoder for XWM can be tried under Wine after all, but not with the ten bytes that a real XWM needs
+
+`2026-12-26` · FACT for the trial, LIKELY for the ten bytes · `#devkit` `#voices` `#tests` · refs: O277, proposal 0022 §7, 0013 §24, K1076, K1078, `test/voice-files`
+
+- **The trial.** Wine has the same class as Windows' `wmadmod.dll` and gives it GStreamer's decoder. With GStreamer's plugins unpacked beside it, not installed, the reader's way through `IMediaObject` runs from end to end: 44 packets of our own go in, and two seconds of a tone come out, as XWM and behind a FUZ's lips.
+- **What it corrected at once:** Wine's decoder says "more input first" (0xC00D6D72, the newer interface's word) where the older one promises S_FALSE. The reader takes both.
+- **What it can't show.** An XWM leaves out ten bytes of the encoder's options. Our own packets need theirs (1), Microsoft's LIKELY 0x1F, and a wrong value gives noise or nothing. No packer here makes a sound with 0x1F, so one real file on a PC decides.
+- **A process of its own for the player's files** (K1081). In the one that reads the game's recordings a file would wait for up to two minutes behind "who is there", would find nobody where the game can't be opened, and would take the game's talk down with it if it brought the decoder down. So the messages have `no_game`, and `eldennet.dll` starts a second reader for these files alone.
+- **A trap in our own code:** whoever empties `Recordings::take_heard()` for one answer throws away those that others wait for. `take_heard(ref)` takes one.
+- **On the way:** the last frame of an MP3 with an old tag behind it was lost, for a frame counts only if another or the file's end follows. The tag is cut off first now. A file that begins with zeros and is no MP3 (M4A) was taken for one, until the kind asked for a frame's head at the very place where the zeros end.
+
+### y1.183 A line's voice taken away: many rows name a voice that isn't there
+
+`2026-12-26` · FACT for the counts, LIKELY for the rest · `#devkit` `#voices` `#talk` · refs: O267, proposal 0018 P2 and P3, Lodestar's round 57, `en-0110`, `en-0111`, `en-0116`, `en-0117`
+
+- **The numbers alone say nothing:** of the talk sheet's 10,309 rows one has a text's number and no voice's, one the other way round. But some 1,250 different voice numbers lead to no recording (the expansion's left out), and some 1,200 texts with words have none under their number.
+- **So there is a third way to silence a line** beside no number and a silent recording: a number that no sound has. Round 57 showed that a line whose number is none is skipped. What the game does when the number is there and the sound isn't, nobody has seen; the row's time-out, or the common one, may hold the line.
+- **Whether a silent recording exists isn't known:** no count decoded one. And LIKELY it would have to lie in a bank that is loaded beside the speaker, so the way above comes first.
+- **Both voices of a row have to be changed:** 10,301 rows have a second one, for the other voice of the player.
+- **Whose rows:** the next passage up to the choice, which the reader tells already (0013 §20.8), is a handful of rows. No list by person is needed.

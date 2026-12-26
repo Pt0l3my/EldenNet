@@ -1952,3 +1952,43 @@ owner opens a page that they open anyway, and no package is made for it.
   A place found doesn't make the self-test fail: it says something about EldenNet, not about the player's game.
 
 **Still open:** the first answer from the real game.
+
+## 24. A sound file of the player's own, read by the reader (O277; proposal 0022 §4; 2026-12-26, `test/voice-files`)
+
+A player may give a character, or their own, a voice from a file of theirs. The file, the page and the choice of the stretch are EldenNet's (proposal 0022). This is what the reader's program does with the file's bytes: one channel, 24,000 samples a second, 16 bits, in memory alone.
+
+### 24.1 What is read
+
+A file is told by what it holds, never by its name. At most 32 MiB, and of what is longer than ten minutes the first ten.
+
+| Kind | What of it |
+|---|---|
+| WAV | 8, 16, 24 and 32 bits, floats of 32 and 64 bits, 1 to 8 channels (their mean), 8,000 to 192,000 samples a second, the extended form, MP3 inside a WAV. A length of nothing, of 0xFFFFFFFF or past the file's end means the rest of the file: programs that write as they go leave such |
+| MP3 | by dr_mp3 0.7.4 (THIRD_PARTY.md). Names and pictures before and behind the sound are passed over. It counts as an MP3 only if it begins as one, and with three frames at least, for a chance find lies in many a file |
+| XWM | the packets go to Windows' own decoder (`wmadmod.dll`), handed the head that the file has |
+| FUZ | the lips are passed over, and what is behind them is read as above |
+| else | OGG, FLAC, M4A, WMA and everything besides: "unsupported" |
+
+- **From one rate to another** goes a windowed sinc (`one_rate`). What isn't the tone lies 64 to 83 dB under it (8-bit files apart, which are no better themselves), and what 24,000 samples can't hold is gone instead of standing somewhere it doesn't belong.
+- Quiet at the ends, loudness and the best stretch are Engine's side, on what comes back.
+
+### 24.2 How it is asked (the messages' version 11)
+
+- **`file`**: the whole length, where this piece begins, and up to 128 KiB. A piece from 0 puts the file before it away; a piece out of its turn puts away the one on its way, and the answer is a fault.
+- **Its answer** says whether the file is whole now, and then the kind, its own rate and channels, how it read, how many samples came of it and whether it was longer.
+- **`file_sound`**: up to 20 s from a given sample on, answered as a recording's sound is. The program keeps the sound of the last whole file, until the next one begins or it ends.
+- **`no_game`**, as the first message instead of `open`: a talk about the player's own files alone. No game is looked for; the files are answered and the self-test, and of everything else the answer is that it isn't there.
+- **In `eldennet.dll`** (`PlayerFiles`, asked through `Recordings::file`) the files have a process of their own, which begins that way. So a file waits neither for a game that can't be opened nor for a long question about its recordings, and one that brings the reader down takes only itself with it. One piece goes at a time, one file after the other, at most four wait, and the process ends five seconds after the last.
+- **What it tells:** once for each file, all of its sound together with what was read, or a word when the program isn't there or stopped. The log has one line a file: its kind, how it went, how long it took and how long its sound lasts.
+
+### 24.3 How it stays harmless
+
+- It is a stranger's file, so it is read where the game's recordings are: in the program of its own that has given up the right to write, with a limit on its memory (§13.2). `eldennet.dll` and the dashboard can't link the decoders: the configuration stops otherwise.
+- No name of a file is in a message or in the log, and the reader itself logs nothing.
+- A fuzz target over all of it (`dk_voice_file`), and every cut and many a changed byte in the tests.
+
+### 24.4 XWM: what is known and what isn't
+
+- **FACT here, under Wine with GStreamer's decoder behind the same interface:** sound that we packed ourselves goes the whole way, as XWM and as FUZ, and comes out as the tone it was made of.
+- **An XWM leaves out ten bytes that the decoder has to be told.** Those of Microsoft's own encoder are, LIKELY, always the same, with 0x1F as the options, and the reader puts them in. Our own packer uses other options, so this can't be proved here. A real XWM or FUZ on a player's PC is the test.
+- **A Windows without the decoder** (LIKELY the N editions without their media pack): "unsupported", and the page can say so. The program loads COM only for such a file.
