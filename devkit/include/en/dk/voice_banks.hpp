@@ -50,6 +50,10 @@ class VoiceBanks {
     std::uint64_t at = 0;                    // within that bank
     std::uint32_t bytes = 0;
   };
+  struct Made {  // a sound that no recording holds
+    std::uint32_t maker = 0;  // SoundBank::Sound's
+    SoundBank::Settings settings;
+  };
   struct Place {
     Entry entry;
     std::uint64_t at = 0, bytes = 0;
@@ -70,6 +74,15 @@ class VoiceBanks {
   std::uint32_t learn(std::span<const std::int32_t> numbers);
   // Which of recordings() a voice plays, the lowest first. None when no bank has an event of its name.
   [[nodiscard]] std::optional<std::span<const std::uint32_t>> played(std::int32_t voice) const;
+  // Every sound that is made as it plays, as the banks have them, and what a voice's event plays: numbers of recordings()
+  // and of made(), the lowest first.
+  [[nodiscard]] std::span<const Made> made() const noexcept { return made_; }
+  struct Plays {
+    std::vector<std::uint32_t> recordings, made;
+    std::uint32_t bank = 0;  // which of banks(): the first that has the event
+  };
+  [[nodiscard]] const Plays* plays(std::int32_t voice) const;
+  [[nodiscard]] const std::map<std::uint32_t, Plays>& every() const noexcept { return *events_; }  // by its name's hash
   struct Event {
     std::uint32_t name = 0;  // its hash
     std::uint32_t bank = 0;  // which of banks(): the first that has it
@@ -82,16 +95,13 @@ class VoiceBanks {
   [[nodiscard]] static std::optional<dk::Recording> head(const Install& game, const Place& place);
 
  private:
-  struct Plays {
-    std::vector<std::uint32_t> recordings;
-    std::uint32_t bank = 0;
-  };
   using Events = std::map<std::uint32_t, Plays>;  // by the hash of the name
   [[nodiscard]] const Plays* named_after(std::uint32_t voice) const;
   VoiceBanks() : events_(std::make_unique<Events>()) {}
 
   std::vector<Bank> banks_;
   std::vector<Recording> recordings_;
+  std::vector<Made> made_;
   std::unique_ptr<Events> events_;  // never none; a map may throw as it moves, in the standard library of Windows
   std::optional<std::uint32_t> beginning_;  // of the longer numbers' names, as its hash
 };

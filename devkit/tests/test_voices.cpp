@@ -2,8 +2,12 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
+#include <optional>
 #include <random>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "en/dk/recording.hpp"
@@ -75,6 +79,37 @@ TEST_CASE("sound bank: from an event to its recordings, alone, in a group and in
   std::vector<Which> plays;
   for (const auto& e : b.events()) plays.push_back(e.sounds);
   CHECK(plays == std::vector<Which>{{0}, {0, 1}, {1, 2, 3}, {}, {}, {}});
+}
+
+TEST_CASE("sound bank: what the maker of a sound is told, with the sound or in an entry of its own") {
+  using invented::kSilencePacker;
+  constexpr std::uint32_t kTone = 0x0064'0002;
+  BankSpec s;
+  const auto made = [&](std::uint32_t source, Bytes told, std::uint32_t packer = kSilencePacker) {
+    s.sounds.push_back({.number = static_cast<std::uint32_t>(s.sounds.size()) + 1, .recording = source, .packer = packer,
+                        .settings = std::move(told)});
+  };
+  made(1, invented::silence(6.5f));
+  made(70, {}), made(71, {}), made(72, {}), made(73, {});  // apart, another maker's, of another kind, nowhere
+  made(2, invented::silence(-1)), made(3, invented::silence(std::numeric_limits<float>::quiet_NaN()));
+  made(4, invented::silence(1e9f)), made(5, Bytes(11)), made(6, invented::silence(2), kTone);
+  made(70, invented::silence(3));  // its own go before
+  s.settings = {{70, kSilencePacker, invented::silence(9)}, {71, kTone, invented::silence(9)},
+                {72, kSilencePacker, invented::silence(9), 16}};
+  const SoundBank b = bank(s);
+  CHECK(b.odd() == 0);
+  std::vector<std::tuple<std::uint32_t, bool, std::optional<float>>> told;
+  for (const auto& sound : b.sounds()) {
+    CHECK(sound.made());
+    told.emplace_back(sound.settings.bytes, sound.settings.apart, sound.settings.seconds);
+  }
+  constexpr std::nullopt_t kNo = std::nullopt;
+  CHECK(told == decltype(told){{12, false, 6.5f}, {12, true, 9.0f}, {0, false, kNo}, {12, true, 9.0f}, {0, false, kNo},
+                               {12, false, kNo}, {12, false, kNo}, {12, false, kNo}, {11, false, kNo}, {12, false, kNo},
+                               {12, false, 3.0f}});
+  CHECK(b.sounds()[0].maker() == kSilenceMaker);
+  s = {}, s.others = {{16, Bytes(5)}, {17, Bytes(8, std::byte{1})}};
+  CHECK(bank(s).odd() == 2);
 }
 
 TEST_CASE("sound bank: an event with more actions than one byte tells, and a group within itself") {
@@ -256,6 +291,68 @@ TEST_CASE("the voices' count: banks, recordings, the way from a row, and who has
   REQUIRE(few);
   CHECK(few->checked == 2);
   CHECK(few->people.empty());
+}
+
+TEST_CASE("the voices' count: what nobody hears, how long, in how many banks, and who has one") {
+  invented::Game game;
+  BankSpec first, second;
+  const auto made = [](BankSpec& b, std::uint32_t voice, float seconds) {
+    b.line(voice, 4), b.sounds.back().packer = invented::kSilencePacker, b.sounds.back().settings = invented::silence(seconds);
+  };
+  const auto file = [&](std::uint32_t recording, double seconds, std::vector<std::uint16_t> packets, std::uint32_t largest) {
+    game.put(recording_path(recording, 0),
+             invented::recording({.seconds = seconds, .packets = std::move(packets), .largest = largest}), false);
+  };
+  first.line(11, 100'011), file(100'011, 6, {40, 3, 200, 120}, 200);  // heard: 371 bytes in 6 s, as invented ones are
+  first.line(12, 100'012), file(100'012, 20, std::vector<std::uint16_t>(900, 1), 1);
+  made(first, 13, 4), made(first, 14, 4);
+  second.line(21, 100'021), file(100'021, 1, std::vector<std::uint16_t>(60, 100), 100);
+  made(second, 22, 40);
+  second.sounds.push_back({.number = 9, .recording = 3, .packer = 0x0064'0002});  // a tone, that no event plays
+  game.put(voice_bank_path(100, 0), invented::sound_bank(first), false);
+  game.put(voice_bank_path(kMainVoiceBank, 0), invented::sound_bank(second), false);
+  static_cast<void>(game.open());
+
+  const std::vector<VoicedRow> rows{{110, {11, 11}}, {120, {12, 13}}, {130, {13, -1}}, {210, {21, 0}}};
+  const std::vector<std::vector<std::int32_t>> people{{110}, {210}, {110, 210}, {999}, {}};
+  const auto c = count_voices(*game.install, {.rows = rows, .people = people});
+  REQUIRE(c);
+  CHECK(c->made == 4);
+  CHECK(c->learnt == 0);
+  using Four = std::array<std::uint32_t, 3>;
+  const auto reached = [](const VoiceCount::Reached& r) { return Four{r.sounds, r.banks, r.rows}; };
+  REQUIRE(c->made_so.size() == 3);  // the tone first, by its maker's number
+  CHECK(c->made_so[0].maker == 100);
+  CHECK(c->made_so[0].settings == 6);
+  CHECK(c->made_so[0].length == kVoiceLengths);
+  CHECK(reached(c->made_so[0]) == Four{1, 0, 0});
+  CHECK(c->made_so[1].maker == kSilenceMaker);
+  CHECK(c->made_so[1].length == 1);
+  CHECK(reached(c->made_so[1]) == Four{2, 1, 2});
+  CHECK(c->made_so[2].length == 4);
+  CHECK(reached(c->made_so[2]) == Four{1, 1, 0});
+  REQUIRE(c->packed.size() == 3);
+  CHECK(c->packed[0].thin == 0);  // the silent one: 900 packets of one byte, each with two of its length
+  CHECK(c->packed[0].packet == 0);
+  CHECK(c->packed[0].length == 3);
+  CHECK(reached(c->packed[0]) == Four{1, 1, 1});
+  CHECK(c->packed[1].packet == 3);
+  CHECK(reached(c->packed[1]) == Four{1, 1, 1});
+  CHECK(c->packed[2].thin == 5);  // 6,120 bytes in one second
+  CHECK(c->packed[2].packet == 2);
+  CHECK(c->packed[2].length == 0);
+  // Any length, 3 s, 5, 15 and 30.
+  CHECK(reached(c->silent[0]) == Four{4, 2, 2});
+  CHECK(reached(c->silent[1]) == Four{4, 2, 2});
+  CHECK(reached(c->silent[2]) == Four{2, 2, 1});
+  CHECK(reached(c->silent[3]) == Four{2, 2, 1});
+  CHECK(reached(c->silent[4]) == Four{1, 1, 0});
+  std::vector<std::uint32_t> own;
+  for (const auto& s : c->silent) {
+    own.push_back(s.people);
+    CHECK(s.common == 1);
+  }
+  CHECK(own == std::vector<std::uint32_t>{3, 3, 3, 3, 2});
 }
 
 TEST_CASE("the voices' count: without a bank there is nothing to count") {
