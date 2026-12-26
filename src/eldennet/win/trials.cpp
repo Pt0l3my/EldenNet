@@ -64,7 +64,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   hp_ = hp;
   const std::uint32_t line = alone.talk.line.value_or(0);
   seen.line = line == 0xFFFF'FFFFu ? 0 : line;
-  const std::span<const ErBackend::WorldAlone::NearOne> near(alone.near_ones.data(),
+  const std::span<const ErBackend::WorldAlone::NearOne> people(alone.near_ones.data(),
                                                              std::min<std::size_t>(alone.near_one_n, alone.near_ones.size()));
   // The one the game offers a talk with, and no other: at peace, on their feet and before the player by the game's own
   // word. Whoever that was at the span's beginning stays the one until the next press.
@@ -72,8 +72,8 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
     chosen_ = alone.offer.at_hand_handle.value_or(0);
   }
   trial::Person person;
-  const auto one = std::find_if(near.begin(), near.end(), [&](const auto& n) { return n.handle == chosen_; });
-  if (chosen_ != 0 && one != near.end()) {
+  const auto one = std::find_if(people.begin(), people.end(), [&](const auto& n) { return n.handle == chosen_; });
+  if (chosen_ != 0 && one != people.end()) {
     if (const auto place = backend.look_place(gt, one->at); place && place->handle == chosen_) {
       person.handle = place->handle;
       person.handle_at = place->handle_at;
@@ -87,7 +87,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
                                ? static_cast<std::uint32_t>(one->distance * 100.0f)
                                : at_hand ? 0u : 0xFFFF'FFFFu;
       person.fit = !one->dead;
-      seen.near = &person;
+      seen.person = &person;
       seen.me = place->player;
     }
   }

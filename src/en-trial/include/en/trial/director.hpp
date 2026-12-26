@@ -54,7 +54,7 @@ struct Seen {
   std::uint32_t marks = 0, since_mark_ms = 0;
   bool busy = false;       // a danger, a loading screen, a filmed scene, the page for quitting: no trial
   std::uint64_t me = 0;    // the Tarnished's number
-  const Person* near = nullptr;  // the nearest person, or nobody
+  const Person* person = nullptr;  // the nearest person, or nobody
   std::uint32_t line = 0;  // the row spoken now, 0 for none
   std::uint64_t now_us = 0;
 };

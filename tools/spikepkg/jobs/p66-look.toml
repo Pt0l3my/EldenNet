@@ -1,0 +1,72 @@
+# The package of the three changes the owner allowed (O268), first job: (a) one standing person's head turned to the
+# player for ten seconds, then let go. The word it writes is the game's own look-at on the person's speech part
+# (speech.looks_at, a lead; docs/ops/spikes/2026-12-25-first-writes.md, section 2): named afresh while the wait runs, and
+# at rest again after it. Nothing of it is in a save, and a loading makes the person anew.
+# White Mask Varre: in round 52 his head followed the player in his talks, to about 60 degrees each side, and his look-at
+# rested in every silent look beside him. So a head that turns here, with no talk, is ours.
+schema = 1
+id = "p66-look"
+what = "Varre's head: ten seconds to you, then let go"
+
+[seek]
+fields = ["speech_a.offer_kind", "talk_record.speaker", "menus.screen_state", "animation.number"]
+
+# His own object tells whether the body turns with the head; his speech part (by its place, the tenth) holds the word
+# itself, his and that of whoever else is near.
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x100
+part = 10
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 4 MINUTES, no fight, NO TALK. BRING: a character made for tests, for whom White Mask Varre still stands at the start. WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Stand at Varre's SIDE, without talking"
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Stand at his side, one step from his shoulder, so that the game offers the talk. NO TALK KEY. See his head. AFTER THE PRESS THE FIRST CHANGE: for ten seconds the program asks the game to turn his head to you. Press Pause. Not there? End and tell me."
+button = "I see Varre's head"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "CHANGE: Varre's head is asked to turn to you"
+detail = "Stand still and watch his head and his body. End, above the arrow keys, stops it at once."
+trial = "look"
+mark = true
+
+[[step]]
+wait = 10
+title = "He is let go: stand still and watch"
+detail = "Nothing is changed any more. Does his head go back by itself?"
+mark = true
+
+[[step]]
+do = "Go to Varre's other side, without talking"
+detail = "One step from his other shoulder, so that the game offers the talk again. AFTER THE PRESS THE SAME CHANGE once more, for ten seconds. This time WALK slowly past his front to the side you came from, no more than two steps from him. Press Pause, then walk."
+button = "I am at his other side"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "CHANGE: walk slowly past his front"
+detail = "Does his head go with you? End, above the arrow keys, stops it at once."
+trial = "look"
+mark = true
+
+[[step]]
+wait = 10
+title = "He is let go: stand still and watch"
+mark = true
+
+[[step]]
+do = "Travel to the Church of Elleh and back"
+detail = "Open the map, travel to the grace Church of Elleh, north of here, and then back to The First Step. The two loadings make Varre anew. Stand before him, NO TALK: does he stand where and how he stood at first? Press Pause. (Is the church's grace not lit? Travel to The First Step itself.)"
+button = "I see Varre again"
+expect = ["looks"]

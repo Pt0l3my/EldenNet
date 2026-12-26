@@ -1,0 +1,254 @@
+EldenNet, three small trials: package @PACKAGE@
+@UNDERLINE@
+
+THIS PACKAGE CHANGES SOMETHING IN THE GAME, three times, for a moment each. You said yes to these three on 25 December,
+and it does nothing beside them. Everything before it only read.
+
+You start it from its own folder, unpacked anywhere but in the game's folder, and send back the folder of step 5.
+
+
+What it changes
+---------------
+
+  1. A HEAD (1-look.cmd). White Mask Varre's head is asked to turn to you, for ten seconds, twice, without a talk. It is
+     the word the game itself uses when somebody looks at you in a talk. After the ten seconds the game has it back.
+  2. ONE LINE'S NUMBER (2-save.cmd). In the game's list of spoken lines, the last line, one that nobody near you speaks,
+     loses the number of its text for up to a minute and a half. Then the number is put back. The program compares your
+     save files before, during and after, and says "the same", "not the same" or "not told", and nothing more.
+  3. ONE TALK (3-talk.cmd). Words of Varre's that you have heard already and that he repeats: once without the
+     subtitle, once without the voice, once without both, and then as they were.
+
+  What for: 1 is so that people turn to you when you speak to them. 2 and 3 are so that somebody can answer you in their
+  own words while the game's own talk goes on unseen and unheard, as you asked.
+
+  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when you are hurt or walk away, when you rest or
+  travel, when the reader falls silent for two seconds, and when the game closes. So a change MAY END EARLY, at a
+  loading screen or when you go to another window. The step then counts as not gathered, and nothing is wrong.
+  THE KEY THAT STOPS IT: End, above the arrow keys. It puts everything back at once, and nothing is changed again until
+  the game has been started anew.
+  THE WORST we expect is that the game crashes. Nothing of the changes is meant to be in a save. The second job tests
+  just that, for the list of lines, before the third job uses it on a talk.
+
+
+Which character
+---------------
+
+  ONE MADE FOR TESTS, for all three jobs, and never one you care for. A new one is best: leave the first cave, and you
+  stand at the grace The First Step with Varre beside it. Do not talk to him before the third job.
+  Play offline, as always with our packages.
+
+
+The jobs
+--------
+
+  1-look.cmd    Varre's head, twice for ten seconds                about 4 minutes, no fight, no talk
+  2-save.cmd    four rests at the grace, one line changed          about 5 minutes, no fight, no talk
+  3-talk.cmd    Varre's repeated words, without text and voice     about 6 minutes, no fight
+
+  IN THIS ORDER. Run 3-talk.cmd ONLY when 2-save.cmd has ended with "the same" in every row of its saves. If it says
+  "not the same" or "not told", stop there, and send me the files: the talk then waits for another way.
+  Each job starts the game, asks a few things of you, and ends when you quit the game.
+
+
+Before you start
+----------------
+
+  - Close the game, and start Steam.
+  - Unzip this package into a folder of its own, not the game's folder and not an older package's.
+  - Turn on Do not disturb in Windows (the bell at the right end of the taskbar), turn notifications off in any
+    program that shows its own, and close any overlay or small always-on-top window. The launcher takes pictures of
+    the game's window, and it cannot see a notification that Windows draws over the game.
+  - The launcher backs up your saves before each start (%APPDATA%\EldenNet\save-backups) and does not run without
+    that backup.
+  - The game runs offline, without Easy Anti-Cheat. Never take a save played with mods into online play.
+  - Windows or your security software may warn about an unsigned program. Allow it only if the SHA-256 values match
+    ("Check the files", below); otherwise stop and tell us.
+  - If a character of yours has a name of ONE SINGLE LETTER, do not run with it, and tell me: the guard that takes
+    your name out of the files cannot catch a single letter.
+
+
+The steps
+---------
+
+1. Double-click the job's start file. The game starts. The start file runs one command, the launcher with the job's own
+   file from the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read
+   it, but do not change it: the launcher refuses a job file that is not the one this package was made with.
+
+2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Load no save, and begin no new game, until its
+   first row turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says
+   so on its console. Look at it before you go on: it is shot-000000000-test.jpg in the job's shots folder (step 5).
+   It must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
+
+3. DO THE PANEL'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
+   confirmed with the PAUSE KEY, or with the row's button. Each press marks a moment in the files and takes a picture
+   of the game's window. A row that begins with CHANGE is one in which something is changed; every other row only reads.
+
+   1-look.cmd (Varre's head):
+
+     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. VARRE stands beside it,
+     in white robes and a smooth white mask. Do NOT talk to him in this job.
+     Stand at his SIDE, one step from his shoulder, so that the game offers the talk, and turn the camera so that you
+     see his head. THE CHANGE comes with your press: for ten seconds his head is asked to turn to you. Watch: does it
+     turn? How far? Does his body move too? Then he is let go for ten seconds: does the head go back by itself? From
+     his other side the same once more, and this time you walk slowly past his front: does his head go with you? At
+     the end travel by the map to the Church of Elleh and back. Does he stand where and how he stood at first?
+
+   2-save.cmd (four rests):
+
+     WHERE: the same grace. Rest, close its menu, stand, count to ten, press. FOUR TIMES, with fifteen seconds of
+     standing still in between: the game saves at each rest, and the saves have to lie a little apart to be compared.
+     The first two rests change nothing: they show whether the save stays the same by itself. For the THIRD one line's
+     number is taken out, and your press puts it back, so do not take longer than a minute and a half there. The fourth
+     is after it.
+     The last lines on the console say what came out for each rest.
+
+   3-talk.cmd (one talk, only after "the same" in the second job):
+
+     WHERE: the same grace. Game sound on, subtitles on. Talk to Varre until he says the same few words each time.
+     Then hear these words five times: as they are, WITHOUT THE SUBTITLE, WITHOUT THE VOICE, WITHOUT BOTH, and as
+     they are again. After each, press when he is silent. Tell me for each: did you see text, did you hear him, and did
+     the talk last about as long as before?
+
+   NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
+   otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
+   game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
+   step and a picture of that moment. Write no name of a person or an account in it.
+   The game reads none of the keys you type into it.
+
+   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause, or the panel's button "Went wrong". The row
+   ends as with Pause, and the box opens about it: say what happened, or press Escape to go on without words.
+
+   A STEP YOU CANNOT DO: press F8, or the button "Skip". The rest still counts, and the panel does not ask about it.
+
+   A PICTURE of your own, whenever something is worth one: F9, or the button "Picture".
+
+   When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer with
+   Scroll Lock, at that moment or some steps later, or not at all, and go on with the next row. The box opens by itself
+   only after F10.
+
+   The box needs the game in a window or borderless window: in exclusive full screen the game may minimise when the box
+   takes the keyboard.
+
+   If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
+
+4. Quit the game when the last row says so. The console says whether the job's files passed their check, and the start
+   file then writes a page of the job's pictures for you to look at (foes-sheet.html in the job's folder). It stays
+   on your PC.
+
+5. SEND BACK the whole folder
+
+     %APPDATA%\EldenNet\probe
+
+   (type %APPDATA%\EldenNet into Explorer's address bar), with the folders job-p66-look, job-p66-save and, if you ran
+   it, job-p66-talk in it. The older jobs' folders can stay out.
+
+   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
+   answers.jsonl (how each row ended, and the word on each save), notes.txt (your notes: open it, and change or remove
+   any line you like), and lodestar-tape.bin (the tape, in the first job alone).
+   LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
+   foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
+   with 7-Zip. NO SAVE FILE is among them, and none is to be sent.
+   If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
+
+   Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
+   then again-2), and the first run's stay as they are. Send both.
+
+6. TELL ME IN THE CHAT, in a line or two for each job: what you saw and heard at each CHANGE, whether you pressed End,
+   and whether the game stuttered.
+
+If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
+do not try that job again, and send its folder as it is. You never need to copy a line from the console: everything it
+says is in the logs.
+
+
+What it reads and writes
+------------------------
+
+  WRITES into the game's memory: the five numbers named here and nothing else. Whom one person looks at (8 bytes), and
+  in a row of the list of lines the number of the text and of the voice, for either body (4 bytes each). Before each
+  write the program looks for itself: the memory is the game's own data and not its code, the number that says whose
+  place it is stands beside it, and the place holds what it held at rest or what we wrote. Otherwise it writes nothing
+  and gives the place up. It calls nothing in the game and hooks nothing.
+  READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
+  which of its main objects; your character and those near you, five times a second; 209 of the game's event flags; and
+  the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
+  of a line, and no word of one, goes into any file.
+  THE SAVE FILES are read by the launcher, on your PC, in the second job alone, and never written. No byte of them, no
+  size and no sum goes into a file: the one thing kept is the word.
+  A TAPE (lodestar-tape.bin, first job): how the numbers of the four characters nearest to you change from look to look.
+  Text, your character's name and your account's number are blanked before anything reaches it. 512 MB at the very most.
+  THE PICTURES: at each press while a save is loaded, when a menu changes, one each half minute otherwise, and one for
+  each note. Only the game's own window, only while it is in front, and none while the main menu's system page or its
+  status page is up, since both show your character's name. Other pages with the name may be in one: please look
+  through them.
+
+
+What it never does
+------------------
+
+  - It never changes your save files or the game's files (steam_appid.txt aside, which the launcher writes beside the
+    game while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
+  - It never changes the game's code, never calls anything in the game, and never adds anything to it.
+  - It never goes online, and the game cannot reach FromSoftware's servers without Easy Anti-Cheat.
+  - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
+    The launcher holds five keys while the job runs, Pause, Scroll Lock, F8, F9 and F10, and gives them back when the
+    game ends. End is only looked at: the game gets it as always. The note box takes the keyboard only while it is open.
+  - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
+    or a log. Your notes are in notes.txt alone: I read them, write down what they teach me and not the words, and
+    delete the file.
+  - When the game's window closes, everything has been put back, EldenNet writes its last files, and touches nothing of
+    the game after that.
+
+Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
+alone. The programs are labelled @LABEL@.
+
+
+What is in it
+-------------
+
+  the .cmd files          The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
+  eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
+                          loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
+  eldennet.dll            EldenNet in the game: the build of this package alone, which knows the next file.
+  eldennet-trial.dll      The one file that can change something in the game's memory. No other package of ours has it,
+                          and none of the programs you play with knows it.
+  eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
+  gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
+                          places found so far. Nothing taken from the game.
+  README-TRIAL.txt        This file.
+  SHA256SUMS              The SHA-256 of every other file in this package.
+  LICENSE.txt, THIRD_PARTY.md, THIRD-PARTY-NOTICES.txt
+                          EldenNet's licence (MIT), and what it is built with.
+
+
+If the game crashes or freezes
+------------------------------
+
+  - Your saves were backed up before the game started: each backup is a folder in %APPDATA%\EldenNet\save-backups,
+    named by date and time, with a manifest of the files' sizes and hashes. The game's own save is not touched by
+    EldenNet; only if the game itself reports a damaged save, copy ER0000.sl2 (and ER0000.sl2.bak) from the newest
+    backup back into %APPDATA%\EldenRing\<the same number>\, with the game closed.
+  - If the game freezes, close it with Alt+F4, or end eldenring.exe in Task Manager.
+  - Send the files of step 5, the newest crash record included. The next start of the launcher explains it once,
+    if the game was still on screen when it ended.
+  - To play normally again, start the game from Steam as usual. Nothing of EldenNet stays loaded.
+
+
+Check the files
+---------------
+
+In PowerShell, in this folder:
+
+  Get-FileHash -Algorithm SHA256 eldennet-launcher.exe, eldennet.dll, eldennet-trial.dll, eldennet-engine.exe
+
+Each value must equal its line in SHA256SUMS (letter case aside).
+
+
+Safe use, and what we condemn
+-----------------------------
+
+The devkit's own words, as "eldennet-engine.exe probe-exe --help" prints them:
+
+@DISCLOSURE@

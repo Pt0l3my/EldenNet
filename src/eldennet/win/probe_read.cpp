@@ -2095,7 +2095,7 @@ class Round {
     // A job of the trials (O268): the file that writes, from beside this DLL. Without it nothing is tried, and the
     // round goes on as one that reads.
     if (job_ && job_->writes()) {
-      const en::trial::Loaded file = en::trial::load(s_.dll_dir);
+      const en::trial::Loaded file = en::trial::load(s_.paths.dll_dir);
       log(Line("read").word("stage", "trials").flag("loaded", file.api != nullptr).word("why", file.why),
           file.api != nullptr ? LogLevel::Info : LogLevel::Error);
       if (file.api != nullptr) {

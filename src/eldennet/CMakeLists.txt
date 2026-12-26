@@ -168,7 +168,8 @@ if(EN_BUILD_TESTS AND CMAKE_OBJDUMP)
   if(Python3_Interpreter_FOUND)
     set(_en_trial_dlls "")
     if(EN_TRIAL)
-      set(_en_trial_dlls --trial-dll $<TARGET_FILE:eldennet_trial> --writer $<TARGET_FILE:eldennet-trial>)
+      set(_en_trial_dlls --trial-dll $<TARGET_FILE:eldennet_trial> --writer $<TARGET_FILE:eldennet-trial>
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-trial)
     endif()
     add_test(NAME eldennet_dll_checks
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/dll_checks.py

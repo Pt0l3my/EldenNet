@@ -55,7 +55,7 @@ struct Play {
   explicit Play(std::vector<Span> spans) : d(hands, rows, spans) {
     seen.me = kMe;
     person = {kThem, 0x1008, 0x9000, 0x1100, 0x9030, kNobody, 150, true};
-    seen.near = &person;
+    seen.person = &person;
   }
   void press() {
     ++seen.marks;

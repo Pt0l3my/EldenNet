@@ -11488,8 +11488,9 @@ def read_events_gal(gal):
              'offer_shown = { off = 0x5C, ty = "f32", group = "ui" }\n'
              '\n[class.speech_b]\ncopy_size = 0x150\nstatus = "lead"\n[class.speech_b.fields]\n'
              'at_hand = { off = 0x148, ty = "ptr", group = "ui" }\n'
-             '\n[class.speech]\ncopy_size = 0x30\nstatus = "lead"\n[class.speech.fields]\n'
-             'spoken_to = { off = 0x28, ty = "handle", group = "world" }\n')
+             '\n[class.speech]\ncopy_size = 0x38\nstatus = "lead"\n[class.speech.fields]\n'
+             'spoken_to = { off = 0x28, ty = "handle", group = "world" }\n'
+             'looks_at = { off = 0x30, ty = "handle", group = "world" }\n')
     with open(layout, "w") as f:
         f.write(body)
 
@@ -14058,11 +14059,13 @@ PACKAGE = read_package()
 # (Package 50's four after the package's own: the proof that a job file does what the compiled job did.)
 READ_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word).decode()
              for name, job, word in PACKAGE.READ_JOBS + PACKAGE.PROOF_JOBS}
+TRIAL_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word, trial=True).decode()
+              for name, job, word in PACKAGE.TRIAL_JOBS}
 
 
 def start_file_line(job, program):
     """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy."""
-    lines = [l.strip() for l in READ_JOBS[job].splitlines() if l.strip().startswith(program + " ")]
+    lines = [l.strip() for l in {**READ_JOBS, **TRIAL_JOBS}[job].splitlines() if l.strip().startswith(program + " ")]
     assert len(lines) == 1, "the start file of %s runs %s %d times" % (job, program, len(lines))
     return lines[0].split(" > ")[0].split()[1:]  # (where it sends what the program prints is the command window's)
 
@@ -14164,7 +14167,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p61-people": [1] * 3, "p61-field": [1] * 3,
                 "p62-turn": [1] * 10, "p62-hold": [1] * 7,
                 "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8,
-                "p64-head": [1] * 8, "p64-hold": [1] * 3}
+                "p64-head": [1] * 8, "p64-hold": [1] * 3,
+                "p66-look": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -15787,6 +15791,178 @@ case("launcher-eldennet-read-own-spoilt", own_job_args(OWN_JOB, frames=1500), ex
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),
      check=check_own_spoilt,
      what="a job file refused by the DLL: " + " ".join(check_own_spoilt.__doc__.split()))
+
+
+# ---- The trials that change something in the game for a moment (O268; docs/ops/spikes/2026-12-25-first-writes.md) ----
+#
+# The DLL of their own package (EN_TRIAL), with the file that writes beside it, over the fake game's own places.
+EN_TRIAL_NEEDS = EN_PICTURE_NEEDS + ("eldennet_trial", "trial_writer")
+
+# A look at the player, a stretch without one, and a second look.
+TRIAL_LOOK = """schema = 1
+id = "own-again"
+what = "the harness's own: a look"
+
+[seek]
+fields = ["speech.looks_at"]
+
+[[step]]
+do = "Stand before somebody"
+detail = "When the game offers a talk, press Pause."
+button = "A talk is offered"
+
+[[step]]
+wait = 10
+title = "They look at you"
+trial = "look"
+mark = true
+
+[[step]]
+wait = 10
+title = "They are left alone"
+mark = true
+
+[[step]]
+wait = 10
+title = "They look at you again"
+trial = "look"
+mark = true
+
+[[step]]
+do = "Walk away"
+detail = "Then press Pause."
+button = "I walked away"
+"""
+
+
+def trial_args(text, *more, frames=2700, word=True):
+    return (LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}", "--read", "--read-job", "{jobfile}",
+                     "--read-job-sha256", sha_of(text)] + (["--allow-write"] if word else []) +
+            ["--read-pace-s", "5"] + PACE_MS +
+            game(*JOB_GAME, *more, "--close-window-at", str(frames), frames=frames + 120))
+
+
+def install_trial(text, writer=True, job=None):
+    def then(paths):
+        (with_job_file(job) if job else with_own_job(text))(paths)
+        shutil.copy2(paths["eldennet_trial"], paths["eldennetdll"])
+        if writer:
+            shutil.copy2(paths["trial_writer"], os.path.join(paths["endir"], "eldennet-trial.dll"))
+    return install_eldennet(None, probe=True, gal_change=read_foes_gal, then=then)
+
+
+SPAN_COLUMNS = ("what", "mark", "begun", "ended", "why", "refused", "opened", "lines", "learned", "begun_ms")
+PLACE_COLUMNS = ("span", "place", "end", "open_ms", "writes", "looks", "held", "emptied", "leaving_ms")
+
+
+def trial_report(result, failures, d=None):
+    """The report's two lists of the trials, as rows by their columns' names."""
+    if d is None:
+        with open(os.path.join(job_home(result.paths), "lodestar-found.json")) as f:
+            d = json.load(f)
+    told = d.get("trials") or {}
+    rows = []
+    for key, columns in (("trial_spans", SPAN_COLUMNS), ("trial_places", PLACE_COLUMNS)):
+        flat = told.get(key, [])
+        need(len(flat) % len(columns) == 0, "%s: %d numbers" % (key, len(flat)), failures)
+        rows.append([dict(zip(columns, flat[i:i + len(columns)])) for i in range(0, len(flat), len(columns))])
+    return told, rows[0], rows[1]
+
+
+def check_trial_look(emptied, marks=(1, 3), d=None):
+    def check(result):
+        failures = any_line(result, "ELDENNET", "read", stage="job", read=1, why="none")
+        failures += any_line(result, "ELDENNET", "read", stage="trials", loaded=1, why="none")
+        failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+        told, spans, places = trial_report(result, failures, d)
+        need([(s["what"], s["mark"], s["begun"], s["why"], s["opened"]) for s in spans] == [(0, m, 1, 0, 1) for m in marks],
+             "the two looks: %s" % spans, failures)
+        need([p["span"] for p in places] == [0, 1] and all(p["place"] == 1 for p in places), "their places: %s" % places,
+             failures)
+        # (Where the game empties the word, a frame may now and then come before the next write: a gap of a few frames
+        # within a look is one look.)
+        said, looks = result.events("FAKEGAME", "looks"), []
+        for e in said:
+            if e["on"] == "1" and looks and int(e["frame"]) - int(looks[-1]["frame"]) <= (3 if emptied else 0):
+                looks.pop()
+            else:
+                looks.append(e)
+        need([(e["who"], e["on"]) for e in looks] == [("3", "1"), ("3", "0")] * 2,
+             "who looked, by the game's own word: %s" % [(e["who"], e["on"], e["frame"]) for e in said], failures)
+        for p in places:
+            need(3000 <= p["open_ms"] <= 9000 and p["held"] > 0, "a look's time: %s" % p, failures)
+            if emptied:  # the game empties it in every frame: it is written again each time, and rests by itself at the end
+                need(p["end"] == 3 and p["writes"] > 100 and p["emptied"] > 100 and p["leaving_ms"] < 500,
+                     "a look that the game empties: %s" % p, failures)
+            else:        # the game leaves it: one write, and ours is put back once the time for the game's own has gone by
+                need(p["end"] == 2 and p["writes"] <= 2 and p["emptied"] == 0 and 1500 <= p["leaving_ms"] <= 4000,
+                     "a look that the game leaves: %s" % p, failures)
+        if len(looks) == 4:
+            lasted = [int(looks[i + 1]["frame"]) - int(looks[i]["frame"]) for i in (0, 2)]
+            seen = [int(looks[1]["frames"]), int(looks[3]["frames"]) - int(looks[1]["frames"])]
+            need(all(s >= 0.9 * n for s, n in zip(seen, lasted)), "frames with the look: %s of %s" % (seen, lasted), failures)
+            print("    looks: frames %s of %s; writes %s" % (seen, lasted, [p["writes"] for p in places]))
+        return failures
+    check.__doc__ = """Somebody the game offers a talk with looks at the player for two of a job's waits and not for the
+    one between them, by the game's own word; %s.""" % (
+        "the game empties the word in every frame, and our file writes it again in time for the next" if emptied else
+        "the game leaves the word alone, and our file puts back what stood there")
+    return check
+
+
+def check_trial_refused(result):
+    """A job of the trials with the DLL of every other package: the launcher takes it by the start file's word, the DLL
+    refuses it, and nobody looks at the player."""
+    failures = any_line(result, "LAUNCHER", "job", ok=1)
+    failures += any_line(result, "ELDENNET", "read", stage="job", read=0, why="refused")
+    need(not result.events("FAKEGAME", "looks"), "somebody looked at the player", failures)
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "trials"], "the trials were begun", failures)
+    return failures
+
+
+def check_trial_alone(result):
+    """The trials' DLL without the file that writes beside it: the round reads on, and nothing is tried."""
+    failures = any_line(result, "ELDENNET", "read", stage="trials", loaded=0, why="file")
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    need(not result.events("FAKEGAME", "looks"), "somebody looked at the player", failures)
+    return failures
+
+
+TRIAL_NEAR = ["--prompt", "--prompt-spans", "2,60"]
+for _name, _more in (("emptied", ["--look-emptied"]), ("left", [])):
+    _check = check_trial_look(bool(_more))
+    case("launcher-eldennet-trial-look-" + _name, trial_args(TRIAL_LOOK, *TRIAL_NEAR, *_more),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+         prepare=install_trial(TRIAL_LOOK), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
+
+
+def job_trial_look(result, d, foes, pictured, folder):
+    """Varre's head: the two looks of the job are begun after their presses, taken once each and let go, and the tape has
+    his speech part."""
+    return check_trial_look(True, marks=(2, 5), d=d)(result)
+
+
+TRIAL_CASES = {
+    "p66-look": ("5", TRIAL_NEAR[:1] + ["--prompt-spans", "2,100", "--look-emptied"], 5400, job_trial_look),
+}
+for _name, _job, _ in PACKAGE.TRIAL_JOBS:
+    if _job not in TRIAL_CASES:
+        continue
+    _pace, _happen, _close_at, _more = TRIAL_CASES[_job]
+    case("launcher-eldennet-trial-job-" + _job.split("-")[1],
+         LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+         start_file_line(_job, "eldennet-launcher.exe") + ["--read-pace-s", _pace] + PACE_MS +
+         game(*JOB_GAME, *_happen, "--close-window-at", str(_close_at), frames=_close_at + 120),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
+         prepare=install_trial(None, job=_job), check=check_read_job(_job, _more),
+         what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
+case("launcher-eldennet-trial-refused", trial_args(TRIAL_LOOK, *TRIAL_NEAR, frames=1500), exit=None,
+     program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(TRIAL_LOOK)),
+     check=check_trial_refused, what=" ".join(check_trial_refused.__doc__.split()))
+case("launcher-eldennet-trial-alone", trial_args(TRIAL_LOOK, *TRIAL_NEAR), program="{launcher}", needs=EN_TRIAL_NEEDS,
+     toolchains=("clang-cl",), env=EN_ENV, timeout=200, prepare=install_trial(TRIAL_LOOK, writer=False),
+     check=check_trial_alone, what=" ".join(check_trial_alone.__doc__.split()))
 
 
 def main():

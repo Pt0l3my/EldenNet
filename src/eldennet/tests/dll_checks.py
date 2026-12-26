@@ -166,8 +166,13 @@ WRITER_IMPORTS = {
     "kernel32.dll": None,  # the C runtime's own needs differ by build; what must not be there is below
     "user32.dll": {"GetAsyncKeyState"},
 }
-WRITER_NEVER = re.compile(r"^(OpenProcess|CreateRemoteThread\w*|VirtualProtect\w*|VirtualAlloc\w*Ex|LoadLibrary\w*|"
-                          r"SetWindowsHook\w*|CreateFile\w*|WinHttp\w*|FlushInstructionCache)$")
+WRITER_NEVER = re.compile(r"^(OpenProcess|CreateRemoteThread\w*|VirtualProtect\w*|VirtualAlloc\w*Ex|"
+                          r"SetWindowsHook\w*|WinHttp\w*|FlushInstructionCache|MapViewOfFile\w*|DeleteFile\w*)$")
+# The static C runtime brings LoadLibraryExW (its look for Windows' newer calls) and CreateFileW (its console) into any
+# DLL, so these two are held to the file's own sources: no file, no library, no other program and no text of its own.
+WRITER_SOURCES = ("src", "win/dll.cpp", "include/en/trial/trial.hpp", "include/en/trial/director.hpp")
+WRITER_WRITES_NOT = re.compile(r"\b(LoadLibrary\w*|CreateFile\w*|WriteFile|fopen|fputs|printf|[io]?fstream|CreateProcess\w*|"
+                               r"VirtualProtect\w*|OutputDebugString\w*)\b")
 
 
 def knows_the_writer(dll):
@@ -189,6 +194,19 @@ def exports_and_imports(objdump, dll):
         if current is not None and m:
             current.add(m.group(1))
     return exports, imports
+
+
+def check_writer_sources(src):
+    failures = []
+    for part in WRITER_SOURCES:
+        at = os.path.join(src, part)
+        files = [os.path.join(at, n) for n in sorted(os.listdir(at))] if os.path.isdir(at) else [at]
+        for path in files:
+            with open(path, encoding="utf-8") as f:
+                found = sorted(set(WRITER_WRITES_NOT.findall(strip_comments(f.read()))))
+            if found:
+                failures.append("the writer's %s names %s" % (os.path.basename(path), found))
+    return failures
 
 
 def check_writer(objdump, dll):
@@ -214,6 +232,7 @@ def main():
     parser.add_argument("--dll", action="append", default=[])
     parser.add_argument("--trial-dll", help="the eldennet.dll of the package of the trials (O268)")
     parser.add_argument("--writer", help="eldennet-trial.dll itself")
+    parser.add_argument("--writer-source", help="its module, src/en-trial")
     args = parser.parse_args()
     failures = check_sources(args.source)
     for module in args.module:
@@ -226,6 +245,8 @@ def main():
         failures.append("the trials' eldennet.dll does not know its file: the check above would see nothing")
     if args.writer:
         failures += check_writer(args.objdump, args.writer)
+    if args.writer_source:
+        failures += check_writer_sources(args.writer_source)
     for dll in args.dll + ([args.trial_dll] if args.trial_dll else []):
         f, n = check_binary(args.objdump, dll, allowed)
         failures += f

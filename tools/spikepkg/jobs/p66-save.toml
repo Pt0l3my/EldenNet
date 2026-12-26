@@ -1,0 +1,57 @@
+# The package of the three changes (O268), second job: (b) whether a save keeps the game's list of spoken lines. The
+# launcher reads the game's save file after each rest, on the owner's PC, and compares its sealed copy of the sheets:
+# "the same", "not the same" or "not told", and nothing else of it. The row changed in between is the list's last, a line
+# that nobody near the grace speaks; its text's number goes to none and back (docs/ops/spikes/2026-12-25-first-writes.md,
+# section 6). If the second save already differs from the first, the question is not answered this way.
+# It comes before p66-talk: a change that a save kept would be no temporary one.
+schema = 1
+id = "p66-save"
+what = "whether a save keeps the list of lines"
+
+[seek]
+fields = ["menus.screen_state"]
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 5 MINUTES, no fight, no talk. BRING: the character of the job before. WHERE: the grace The First Step, in the south-west of Limgrave. You will rest there four times, some seconds apart: the game saves at each rest, and the program compares the saves. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "First rest, nothing is changed"
+detail = "Rest at the grace, close its menu, and stand. Count to ten, so that the game has written its save. Then press Pause."
+button = "I rested, and stand"
+save = "first"
+
+[[step]]
+wait = 15
+title = "Stand still"
+detail = "The saves have to lie a little apart."
+
+[[step]]
+do = "Second rest, nothing is changed"
+detail = "The same again: does the save stay the same when nobody changes anything? Rest, close the menu, stand, count to ten, press Pause. AFTER THE NEXT WAIT COMES THE CHANGE: the last line in the game's list, one that nobody here speaks, loses the number of its text until your press."
+button = "I rested again, and stand"
+save = "again"
+
+[[step]]
+wait = 15
+title = "Stand still"
+detail = "Still nothing is changed."
+
+[[step]]
+do = "CHANGE: third rest, with one line changed"
+detail = "One line's number is at none now. Rest, close the menu, stand, count to ten, and press Pause within a minute and a half: the press puts the number back. End, above the arrow keys, puts it back at once."
+button = "I rested, and stand"
+trial = "row"
+save = "changed"
+
+[[step]]
+wait = 15
+title = "Stand still: the number is back"
+
+[[step]]
+do = "Fourth rest, nothing is changed any more"
+detail = "Rest, close the menu, stand, count to ten, press Pause. This save is compared with the first one too."
+button = "I rested the last time"
+save = "back"

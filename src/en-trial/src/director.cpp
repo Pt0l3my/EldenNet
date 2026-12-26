@@ -122,7 +122,7 @@ void Director::look(const Seen& seen) noexcept {
 }
 
 void Director::step_look(const Seen& seen) noexcept {
-  const Person* p = seen.near;
+  const Person* p = seen.person;
   if (seen.line != 0) return finish(Why::Strayed);  // somebody speaks: that look is the game's own
   if (done_) {
     if (p == nullptr || p->handle != person_ || !p->fit || p->distance_cm > kLeaveCm) finish(Why::Far);

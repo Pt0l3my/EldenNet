@@ -17,6 +17,7 @@ using namespace en::gal::job;
 namespace {
 
 constexpr ReadOptions kWord{true};
+constexpr ReadOptions kBothWords{true, true};  // for the trials' jobs (O268)
 
 constexpr std::string_view kSmall =
     "schema = 1\n"
@@ -116,7 +117,7 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
 TEST_CASE("job file: package 64's two jobs look for the points that move with a body, beside a tape") {
   std::uint32_t seen = 0;
   for (const auto& [name, text] : kAllJobs) {
-    const auto job = read_job(text, kWord);
+    const auto job = read_job(text, kBothWords);
     REQUIRE(job);
     const bool points = name == "p64-head" || name == "p64-hold";
     CHECK(job->points == points);
@@ -385,10 +386,35 @@ TEST_CASE("job file: every file in the repository is one the program takes") {
   CHECK(std::size(kAllJobs) >= 17);
   for (const JobText& job : kAllJobs) {
     CAPTURE(job.name);
-    const auto r = read_job(job.text, kWord);
-    CHECK_MESSAGE(r, refusal(std::string(job.text), kWord));
+    const auto r = read_job(job.text, kBothWords);
+    CHECK_MESSAGE(r, refusal(std::string(job.text), kBothWords));
     if (r) CHECK(r->id == job.name);
   }
+}
+
+TEST_CASE("job file: the trials' three jobs, and no other, need the word for a change; the compare comes before the talk") {
+  std::vector<std::string> trials;
+  for (const JobText& job : kAllJobs) {
+    CAPTURE(job.name);
+    const bool writes = read_job(job.text, kBothWords)->writes();
+    CHECK(read_job(job.text, kWord).has_value() != writes);
+    if (writes) trials.emplace_back(job.name);
+  }
+  std::ranges::sort(trials);
+  CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk"});
+  const auto of = [&](std::string_view name) {
+    std::vector<Trial> out;
+    for (const JobText& job : kAllJobs) {
+      if (job.name != name) continue;
+      for (const Step& s : read_job(job.text, kBothWords)->steps) {
+        if (s.trial != Trial::None) out.push_back(s.trial);
+      }
+    }
+    return out;
+  };
+  CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
+  CHECK(of("p66-save") == std::vector{Trial::Row});
+  CHECK(of("p66-talk") == std::vector{Trial::Learn, Trial::Text, Trial::Voice, Trial::Both});
 }
 
 TEST_CASE("job file: event flags of its own, by ranges") {
