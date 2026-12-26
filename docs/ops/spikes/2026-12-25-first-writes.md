@@ -310,7 +310,9 @@ talk. All three go into a package of their own, whose texts Engine reads first.
 1. **The code that writes is a file of its own, `eldennet-trial.dll`.** `eldennet.dll` holds none of it, in no build: neither
    the player's, nor the owner's plays, nor the packages that read. Only the package of the trials carries the file, and
    only a job whose start file says `--allow-write` loads it. The packers of every other package refuse it. This is
-   stricter than section 1, point 1: the probe build alone would have brought the code into the plays too.
+   stricter than section 1, point 1: the probe build alone would have brought the code into the plays too. The loading
+   is as narrow (K935): only the `eldennet.dll` built with `EN_TRIAL` for this package knows the file's name. The other
+   two builds' import lists and words are checked for it, and the packers refuse a DLL that holds it.
 2. **It knows five places and no other:** the look on a person's speech part (8 bytes), and in a row of the game's list of
    lines the numbers of the text and of the voice, for either body (4 bytes each). A caller names the place's kind, never
    a size.
@@ -318,8 +320,9 @@ talk. All three go into a package of their own, whose texts Engine reads first.
    the number that says whose place it is still stands beside it (the person's handle; the row's own number in the
    list), and the place holds what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up.
 4. **It puts back by itself:** at the caller's word, when a place's time is over (12 s for the look, 110 s for a row),
-   when the caller has not been heard for two seconds, and at the owner's key. After the key it takes no order until
-   the game is started anew.
+   when the caller has not been heard for two seconds, and at the owner's key (End). A quick tap counts too: the key is
+   looked at forty times a second, and a stroke between two looks is not lost. After the key it takes no order until the
+   game is started anew.
 5. **Two threads.** The rows are written once each. Only the look is written again and again, about once a millisecond,
    by the file's own thread.
 6. **The compare is made by the launcher** while the game runs, from the game's save as it lies on the disk, on the
@@ -343,3 +346,13 @@ first, the compare can tell nothing this way, and the talk is not tried until an
 **The talk learns its own rows.** The owner opens a talk that the person repeats, once as it is. The program keeps in memory
 which rows were spoken, and no number of them goes anywhere. Then the same talk with the text at none, with the voice at
 none, with both, and once more as it is. If other rows come than the ones learned, it stays as it is and the report says so.
+Two rows are open at a time, the one that is spoken and the one after it. The first is opened with the step, before the
+talk begins, and each is back a fifth of a second into the next line at the latest, the last a second after the talk.
+
+**On the stand-in game (2026-12-26)** all three jobs run from their own start files. Its lines read their row from the
+list as they begin, so the game itself says which line had a text and which had a voice: with both changed, neither of
+the two learned lines had either, and every line before and after had both. Its saves come in three kinds: one that does
+not keep the list (the same four times), one that keeps it (not the same while the row is changed, the same after), and one
+that is sealed anew every time (the second save already says that this way tells nothing). With End a second into the
+change the number was back before the rest, and even a save that keeps the list was then the same. None of this says
+what Elden Ring does: it says that the package would tell us.
