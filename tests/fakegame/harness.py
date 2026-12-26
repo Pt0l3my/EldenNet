@@ -2119,8 +2119,8 @@ case("launcher-window-graceui-older", PRESSER + ["1500,enter"] + HOMEARGS + ["--
          ("LAUNCHER", "graceui", {"step": "kept", "build": "same"}),
          ("LAUNCHER", "graceui", {"was": GRACE_NEWER, "told": 1}),
          ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("LAUNCHER", "end", {"kind": "clean"}))), grace_kept),
-     what="a copy where a newer GraceUI lay before a zip was unpacked over it: the window says so and changes nothing of "
-          "it, and once the player starts it all the same, the one that lies there counts", **GRACE_RUN)
+     what="a copy where a newer GraceUI lay before a zip was unpacked over it: the window says so and changes nothing "
+          "of it, and once the player starts it all the same, the one that lies there counts", **GRACE_RUN)
 case("launcher-graceui-older-no-window", ["--no-window"] + IGAME + ["--steam", "{steam}"] + game(frames=600),
      program="{installed}", prepare=with_graceui(most=GRACE_NEWER),
      check=both(lambda r: any_line_kv(r, "LAUNCHER", "graceui", {"was": GRACE_NEWER, "told": 1}) +
