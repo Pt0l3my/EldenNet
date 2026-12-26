@@ -111,7 +111,7 @@ text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and 
 # The first death among the demigods, by name. It waited for one Great Rune until B46 (O235).
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"
-audience = ["kind:death_wise", "kind:learned"]
+audience = ["kind:death_wise", "kind:learned", "heard"]   # B134: the first of all the deaths that folk tell of
 when    = ["true"]
 spoiler = 0
 topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod"]
@@ -126,12 +126,14 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   # B20: who killed him, as far as the land tells it: no name and no hand behind them.
   [[entry.part]]
   id      = "knives"
+  audience = ["kind:death_wise", "kind:learned"]
   topics  = ["assassins", "who killed godwyn", "black knives"]
   text    = "Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives they bore."
 
   # B54: the hand behind them is found out in the game, by those who follow it.
   [[entry.part]]
   id      = "sender"
+  audience = ["kind:death_wise", "kind:learned"]
   topics  = ["who sent the assassins", "sent the assassins", "had godwyn killed", "wanted godwyn dead", "behind godwyn's death"]
   lexicon = ["Godwyn"]
   text    = "Who sent the assassins against Godwyn was never made known."
@@ -157,6 +159,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   # B38: left out of B10 for want of a source.
   [[entry.part]]
   id      = "son"
+  audience = ["kind:death_wise", "kind:learned"]
   topics  = ["marika's son", "godfrey's son", "godwyn's father", "son of the queen"]
   lexicon = ["Godwyn", "Marika", "Godfrey"]
   text    = "Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole."
@@ -172,7 +175,7 @@ about   = "malenia"
 audience = ["home:caelid", "heard"]
 when    = ["true"]
 spoiler = 0
-topics  = ["malenia", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
+topics  = ["malenia", "miquella", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
 see     = ["lore.history.shattering.caelid_battle", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:figures.golden_lineage.malenia"]
 lexicon = ["Malenia", "Radahn", "Miquella"]
@@ -358,20 +361,13 @@ said    = ["Rennala's husband was Radagon, the Golden Order's red-haired champio
            "When Godfrey had been sent away, the Golden Order's red-haired champion, Radagon, left his wife Rennala to be Marika's second husband."]   # B129
 
   # B132: his children by both his wives. Those whom the game keeps for later are not counted: it says "best known".
+  # It answers for the two who fought in Caelid too: a line on one father and two mothers was given to the twins (V65).
   [[entry.part]]
   id      = "children"
   audience = ["kind:learned", "kind:faithful~rumour", "kind:sorcery~rumour"]
-  topics  = ["radagon's children", "radagon have children", "radagon have any children", "children of radagon", "radagon's son", "radagon's sons", "radagon's daughter"]
+  topics  = ["radagon's children", "radagon have children", "radagon have any children", "children of radagon", "radagon's son", "radagon's sons", "radagon's daughter", "radahn and malenia", "malenia and radahn", "malenia radahn's sister", "radahn malenia's brother"]
   lexicon = ["Radagon", "Radahn", "Rykard", "Rennala", "Malenia", "Miquella", "Marika"]
   text    = "Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika."
-
-  # B132: V62 had people say that the two are of wholly different blood.
-  [[entry.part]]
-  id      = "half"
-  audience = ["kind:learned", "kind:faithful~rumour", "kind:sorcery~rumour"]
-  topics  = ["radahn and malenia brother", "malenia and radahn brother", "radahn and malenia related", "malenia and radahn related", "radahn related to malenia", "malenia related to radahn", "radahn malenia's brother", "malenia radahn's sister", "radahn's sister", "half brother", "half sister"]
-  lexicon = ["Radahn", "Malenia", "Radagon", "Rennala", "Marika"]
-  text    = "Radahn and Malenia had one father, Radagon, but not one mother: Rennala bore him, and Marika bore her."
 
   # B38: so that whoever is asked has an answer that holds.
   [[entry.part]]

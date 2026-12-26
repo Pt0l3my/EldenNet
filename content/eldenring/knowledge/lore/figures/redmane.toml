@@ -22,7 +22,7 @@ review  = "B10-the-queens-house"
 
   [[entry.part]]
   id      = "general"
-  topics  = ["radahn"]
+  topics  = ["radahn", "rules caelid", "rule caelid", "lord of caelid", "ruler of caelid", "in charge of caelid"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "Radahn is the general who is said to hold the stars still."

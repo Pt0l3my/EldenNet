@@ -152,8 +152,6 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Marika's second husband.
 known topic fact s0 text lore.figures.golden_lineage.radagon#children
     Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
-known topic fact s0 text lore.figures.golden_lineage.radagon#half
-    Radahn and Malenia had one father, Radagon, but not one mother: Rennala bore him, and Marika bore her.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
 known topic fact s0 text lore.figures.golden_lineage.radagon#lord
@@ -363,6 +361,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#lord
+    The Elden Lord is the queen's own lord, and all the Lands Between are his to rule. First it was Godfrey and then
+    Radagon. Nobody has followed them.
 known topic fact s0 text lore.powers.ring_and_runes.ring#woken
     A Great Rune taken from a demigod sleeps until it is brought to the top of a Divine Tower, where its power wakes
     again.

@@ -119,6 +119,10 @@ to = "lore.figures.golden_lineage.radagon#base"
 [[belongs.tie]]
 to = "lore.powers.fingers.two_fingers#base"
 
+[[belongs.tie]]                     # B134: the prince's death is no hearsay to her; what more she knows is hers to tell
+to      = "lore.figures.golden_lineage.godwyn"
+when    = ["true"]
+
 [[belongs.tie]]                     # her own house: her counsellor names her its first heir while she is served
 to      = "lore.figures.carian.rennala"
 when    = ["since('in_service')"]
