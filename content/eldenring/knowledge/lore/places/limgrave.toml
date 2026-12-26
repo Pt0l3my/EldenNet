@@ -21,12 +21,15 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "lie"
+  subjects = ["region:weeping_peninsula"]    # B158: the bridge is theirs too
   topics  = ["east", "south", "lake", "bridge", "headland"]
   text    = "East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
 
   [[entry.part]]
   id      = "soldiers"
-  topics  = ["soldiers", "camp", "ruins", "gate", "gatefront ruins", "gatefront", "limgrave"]
+  subjects = ["region:stormhill"]     # B157: the ruins at hand on the hill above too
+  topics  = ["soldiers", "camp", "gate", "gatefront ruins", "gatefront", "limgrave"]
+  near    = ["ruins"]
   text    = "Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers."
 
   [[entry.part]]
@@ -92,7 +95,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 [[entry]]
 id      = "lore.places.limgrave.castle"
 audience = ["home:stormhill", "home:stormveil", "heard"]
-subjects = ["region:stormveil", "boss:godrick", "w:castle_fallen"]
+subjects = ["region:stormveil", "region:stormhill", "boss:godrick", "w:castle_fallen"] # B158: seen from the hill
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "castle on the cliffs", "storm"]
@@ -133,7 +136,8 @@ id      = "lore.places.limgrave.church"
 subjects = ["npc:kale", "npc:ranni"]
 when    = ["true"]
 spoiler = 0
-topics  = ["church", "ruin", "shelter"]
+topics  = ["church", "shelter"]
+near    = ["ruin"]
 src     = ["lore-note:places.limgrave.church"]
 lexicon = ["Church", "Elleh"]
 content = "base"

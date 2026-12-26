@@ -1,0 +1,53 @@
+# V82: things in sight that no line of ours tells of: what people say of them, now that no far-off place comes up in their
+# stead (B158; docs/lore/reviews/V82 on docs/lore).
+#   eldennet-engine eval --set tests/v82/v82.toml --jobpack <folder>
+schema = 1
+name = "v82"
+
+[[run]]
+pack = "v82-things-in-sight"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-thops.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v82-things-in-sight"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-edgar.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v82-things-in-sight"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-corhyn.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v82-things-in-sight"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-gowry.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v82-things-in-sight"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-ranni.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v82-things-in-sight"
+code = "sight"
+kind = "test_question"
+scenario = "../scenarios/talk/v82-sight-roderika.toml"
+arms = ["positive"]
+repeat = 6

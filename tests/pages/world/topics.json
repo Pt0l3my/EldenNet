@@ -330,7 +330,7 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Voices from your game · Voice files of your own · A voice for yourself · Files in the voices folder · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Custom voices · A voice for yourself · Files in the voices folder · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
@@ -7403,6 +7403,82 @@
       "sentence": "Made in 0.9 s, 4.2 s long: you should hear it now. The voice is just one of those there are: Voice samples has a Try it for each character."
     }
   },
+  "voice.custom": {
+    "files": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Voice",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "used",
+          "label": "Used by"
+        },
+        {
+          "id": "stretch",
+          "label": "Made from"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        }
+      ],
+      "rows": [
+        {
+          "at": 0,
+          "id": "file.1",
+          "length": "0:21",
+          "ms": 21000,
+          "name": "Harbour master",
+          "part": "file.1",
+          "stretch": "0:00 to 0:06",
+          "used": "Toll-Boy (off)"
+        },
+        {
+          "at": 1,
+          "id": "file.2",
+          "length": "1:00",
+          "ms": 60000,
+          "name": "Old Marrec",
+          "part": "file.2",
+          "stretch": "0:12 to 0:20",
+          "used": "Lantern-Keeper"
+        }
+      ]
+    },
+    "folder": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Or by hand"
+        }
+      ],
+      "rows": [
+        {
+          "id": "custom",
+          "words": "Sound files you put into this folder are taken while this page is open."
+        }
+      ]
+    }
+  },
+  "voice.library": {
+    "choices": [
+      {
+        "label": "Harbour master",
+        "note": "0:21 · Toll-Boy (off)",
+        "value": "file.1"
+      },
+      {
+        "label": "Old Marrec",
+        "note": "1:00 · Lantern-Keeper",
+        "value": "file.2"
+      }
+    ],
+    "empty": "No custom voice yet. Add one under Voice › Custom voice samples."
+  },
   "voice.people": {
     "columns": [
       {
@@ -7422,14 +7498,14 @@
         "name": "You"
       },
       {
-        "count": "46 recordings · 2 files of yours · 7.9 s in use",
-        "group": "Your own file",
+        "count": "46 recordings · “Old Marrec”",
+        "group": "With a custom voice",
         "id": "lantern_keeper",
         "name": "Lantern-Keeper"
       },
       {
         "count": "18 recordings",
-        "group": "Your own file",
+        "group": "With a custom voice",
         "id": "weir_ghost",
         "name": "Weir-Ghost"
       },
@@ -7466,11 +7542,11 @@
     ]
   },
   "voice.person/lantern_keeper": {
-    "files": {
+    "custom": {
       "columns": [
         {
-          "id": "file",
-          "label": "File",
+          "id": "name",
+          "label": "Voice",
           "tag": "mark",
           "tag_tone": "tone"
         },
@@ -7480,47 +7556,32 @@
           "numeric": true
         },
         {
-          "id": "words",
-          "label": "What it says"
+          "id": "on",
+          "label": "In use",
+          "switch": {
+            "command": "voice.turn",
+            "key": "id",
+            "off": "Off",
+            "on": "On"
+          }
         }
       ],
       "rows": [
         {
-          "file": "File 1",
-          "id": "lantern_keeper.file.1",
-          "length": "0:21",
-          "words": ""
-        },
-        {
-          "file": "File 2",
           "id": "lantern_keeper.file.2",
           "length": "1:00",
-          "mark": "In use",
-          "tone": "gold",
-          "words": "Come in out of the rain."
+          "name": "Old Marrec",
+          "on": "On"
         }
       ]
     },
-    "folder": {
-      "columns": [
-        {
-          "id": "words",
-          "label": "Or by hand"
-        }
-      ],
-      "rows": [
-        {
-          "id": "lantern_keeper",
-          "words": "Sound files you put into their folder are taken while this page is open."
-        }
-      ]
-    },
+    "file": "file.2",
     "id": "lantern_keeper",
     "now": {
       "columns": [
         {
           "id": "words",
-          "label": "Words"
+          "label": "Voice"
         },
         {
           "id": "length",
@@ -7534,34 +7595,31 @@
       ],
       "rows": [
         {
+          "back": "lantern_keeper",
           "by": "You",
           "id": "lantern_keeper",
           "length": "7.9 s",
-          "words": "File 2: Come in out of the rain."
+          "words": "Old Marrec: Come in out of the rain."
         }
       ]
     },
     "part": {
       "columns": [
         {
-          "id": "part",
+          "id": "stretch",
           "label": "From, to"
         },
         {
           "id": "which",
           "label": "Part"
-        },
-        {
-          "id": "words",
-          "label": "What it says"
         }
       ],
       "rows": [
         {
-          "id": "lantern_keeper.file.2",
-          "part": "0:12 to 0:20",
-          "which": "2 of 4",
-          "words": "Come in out of the rain."
+          "id": "file.2",
+          "part": "file.2",
+          "stretch": "0:12 to 0:20",
+          "which": "2 of 4"
         }
       ]
     },
@@ -7592,6 +7650,7 @@
           "id": "lantern_keeper.302.0",
           "length": "8.3 s",
           "ms": 8300,
+          "use": "lantern_keeper.302.0",
           "words": "I have kept this light for thirty winters, and not one of them was as long as this."
         },
         {
@@ -7599,6 +7658,7 @@
           "id": "lantern_keeper.303.0",
           "length": "5.4 s",
           "ms": 5400,
+          "use": "lantern_keeper.303.0",
           "words": "You came by the river road. Nobody comes by the river road."
         },
         {
@@ -7610,7 +7670,10 @@
         }
       ]
     },
-    "sentence": "Their answers are made with the voice of your file in use.",
+    "says": {
+      "sentence": "0:12 to 0:20: Come in out of the rain."
+    },
+    "sentence": "Their answers are made with this custom voice.",
     "tried": {}
   },
   "wizard": {

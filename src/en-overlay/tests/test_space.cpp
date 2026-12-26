@@ -546,7 +546,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
-                                        "voice.tts", "voice.samples", "voice.stt", "map", "behaviour.acts"});
+                                        "voice.tts", "voice.samples", "voice.custom", "voice.stt", "map",
+                                        "behaviour.acts"});
   // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
   std::vector<std::string> later;
   for (const json& p : pages["pages"]) {
@@ -599,7 +600,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
-                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again", "voice.part",
+                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again",
+                                          "voice.choose", "voice.turn", "voice.take_off", "voice.part",
                                           "voice.words", "voice.remove", "voice.add"}));
   // The floor's minor, GraceUI 0.2.184's (D264: register_pages refuses a newer one): 1.40's chosen row in a form and in
   // a drop zone (D499), on 1.39's file for the browser
@@ -636,7 +638,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
                                          "characters.journey", "characters.named", "history.events",
                                          "history.conversations", "history.memories", "history.world",
-                                         "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples"});
+                                         "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples",
+                                         "voice.custom"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -674,14 +677,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
         if (b["kind"] == "upload") {
           ++uploads;
           CHECK(b["command"] == "voice.add");
-          CHECK(b["key"] == "id");
+          CHECK_FALSE(b.contains("key"));  // for nobody yet: a voice is given to them on their own page
+          CHECK(b["several"] == true);
         }
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
-  // Back, Hear and Use.
-  CHECK(row_actions == 17);
+  // Three on each of the two tables of Models and servers, Memories' Forget this character, eight on Voice samples and
+  // four on Custom voice samples.
+  CHECK(row_actions == 19);
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -3536,7 +3540,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  topics["voice.people"] = s.body("voice.people", f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library"}) topics[topic] = s.body(topic, f);
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);

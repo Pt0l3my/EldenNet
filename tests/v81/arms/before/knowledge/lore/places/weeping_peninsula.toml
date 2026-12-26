@@ -1,0 +1,159 @@
+# The library: places / weeping_peninsula (proposal 0006 §3; B4, the grassland's neighbours). Our own words, written
+# from the research note docs/authoring/lore/places/weeping_peninsula.md and never from the game's text: the rainy
+# peninsula south of the long bridge. Places are named as the map names them (owner, 2026-12-04). Everything here is
+# spoiler 0: the castle's rising is under way before the Tarnished arrives, so it is open from the start (owner,
+# 2026-12-04). Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.weeping_peninsula.headland"
+when    = ["true"]
+spoiler = 0
+topics  = ["weeping peninsula", "peninsula", "headland", "always rain", "rains the most"]
+near    = ["raining", "rainy", "this rain", "rain here", "so much rain", "it rain", "rain stop", "the rain"]
+see     = ["lore.places.limgrave.roads", "lore.peoples.misbegotten.servants"]
+src     = ["lore-note:places.weeping_peninsula.headland"]
+lexicon = ["Castle", "Morne"]
+content = "base"
+drafted = "assisted"
+review  = "B4-neighbours"
+text    = "South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small villages."
+
+  [[entry.part]]
+  id      = "bridge"
+  topics  = ["long bridge", "road south"]
+  near    = ["bridge"]
+  text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it."
+
+  [[entry.part]]
+  id      = "tomb"
+  topics  = ["walking tomb", "tomb", "bell", "headless"]
+  text    = "A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it."
+
+  [[entry.part]]
+  id      = "castle"
+  subjects = ["npc:edgar", "npc:irina"]
+  topics  = ["castle morne", "morne", "southern castle", "castle"]
+  text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
+
+  # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
+  [[entry.part]]
+  id      = "rising"
+  topics  = ["risen", "uprising", "servants", "rebel", "rise against", "rose against", "rise up"]
+  text    = "The misbegotten servants of Castle Morne rose against their masters and took it."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "pilgrimage"
+  topics  = ["church of pilgrimage", "pilgrims", "church on the cliff"]
+  near    = ["church"]
+  lexicon = ["Church", "Pilgrimage"]
+  text    = "On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "ailing"
+  topics  = ["ailing village", "sick village", "mad villagers"]
+  near    = ["village"]
+  lexicon = ["Ailing", "Village"]
+  text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."
+
+  # B37: the ruins in the west; what lies under them is not said.
+  [[entry.part]]
+  id      = "witchbane"
+  topics  = ["witchbane ruins", "witchbane"]
+  near    = ["ruins"]
+  lexicon = ["Witchbane", "Ruins"]
+  text    = "The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison."
+
+# B107: more landmarks of the peninsula; the chest in the tower is not named.
+[[entry]]
+id      = "lore.places.weeping_peninsula.landmarks"
+when    = ["true"]
+spoiler = 0
+topics  = ["tower of return", "tower in the south-west"]
+see     = ["lore.places.weeping_peninsula.headland"]
+src     = ["lore-note:places.weeping_peninsula.landmarks"]
+lexicon = ["Tower", "Return", "Weeping", "Peninsula", "Godrick"]
+content = "base"
+drafted = "assisted"
+review  = "B107-ruins-and-towers-by-name"
+text    = "The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "callu"
+  topics  = ["callu baptismal church", "callu", "baptismal church"]
+  lexicon = ["Callu", "Baptismal", "Church", "Ailing", "Village"]
+  text    = "The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "forest_ruins"
+  topics  = ["demi-human forest ruins", "forest ruins", "ruins in the woods"]
+  lexicon = ["Weeping", "Peninsula"]
+  text    = "In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their own."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.weeping_peninsula.caves"
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of the peninsula", "caves in the peninsula", "mines of the peninsula", "mines in the peninsula"]
+src     = ["lore-note:places.weeping_peninsula.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "earthbore"
+  topics  = ["earthbore cave", "earthbore"]
+  lexicon = ["Earthbore", "Cave", "Weeping", "Peninsula"]
+  text    = "Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps at the back."
+
+  [[entry.part]]
+  id      = "tombsward_cave"
+  topics  = ["tombsward cave"]
+  lexicon = ["Tombsward", "Cave", "Weeping", "Peninsula"]
+  text    = "Tombsward Cave is hidden in the wooded cliffs in the west of the Weeping Peninsula. Its floor is a pool of poison, and a great poison flower grows inside."
+
+  [[entry.part]]
+  id      = "morne_tunnel"
+  topics  = ["morne tunnel"]
+  lexicon = ["Morne", "Tunnel", "Weeping", "Peninsula", "Tower", "Return", "Misbegotten"]
+  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners work it, and Misbegotten have moved in among them."
+
+  [[entry.part]]
+  id      = "tombsward_ruins"
+  topics  = ["tombsward ruins"]
+  lexicon = ["Tombsward", "Ruins", "Weeping", "Peninsula"]
+  text    = "The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed on the dead there."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.weeping_peninsula.tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of the peninsula", "tombs in the peninsula", "catacombs of the peninsula", "catacombs in the peninsula"]
+src     = ["lore-note:places.weeping_peninsula.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "tombsward"
+  topics  = ["tombsward catacombs", "tombsward"]
+  lexicon = ["Tombsward", "Catacombs", "Church", "Pilgrimage", "Erdtree"]
+  text    = "The Tombsward Catacombs are in the hillside south of the Church of Pilgrimage, by the peninsula's lesser Erdtree. A pillar of rock hides their doors, and skeletons walk inside."
+
+  [[entry.part]]
+  id      = "impaler"
+  topics  = ["impaler's catacombs", "impaler"]
+  lexicon = ["Impaler", "Catacombs", "Weeping", "Peninsula"]
+  text    = "The Impaler's Catacombs have their doors in the tall cliffs on the east side of the Weeping Peninsula. Imps climb the walls, and one floor rises to press whoever stands on it against spikes."
+
+  [[entry.part]]
+  id      = "weeping_gaol"
+  topics  = ["weeping evergaol", "evergaol on the peninsula"]
+  lexicon = ["Weeping", "Evergaol", "Peninsula", "Zamor"]
+  text    = "The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of Zamor, a town in the far snows, is held in it."

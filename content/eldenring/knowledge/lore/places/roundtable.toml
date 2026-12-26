@@ -30,7 +30,7 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
   [[entry.part]]
   id      = "folk"
   audience = ["home:roundtable", "kind:guided", "kind:tarnished~rumour", "kind:folk~rumour"]
-  topics  = ["smith", "hold's folk", "given up"]
+  topics  = ["smith", "smith nearby", "smith near", "smith around", "hold's folk", "given up"]
   text    = "Some at the Roundtable Hold guide, some trade or smith, and some have given up the road."
 
   # Tells what the Fingers ask. It waited for one Great Rune until B46 (O235).

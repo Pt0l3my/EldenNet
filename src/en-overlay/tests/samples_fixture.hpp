@@ -1,7 +1,7 @@
 #pragma once
 // Voice › Voice samples' invented facts for the fixture states (tests/pages/<state>/topics.json): not read yet at the
-// title; everyone's in the world, with one person's open and two files of the player's among them; and none to be had in
-// the others. Every word is ours.
+// title; everyone's in the world, with one person's open and two custom voices among them; and none to be had in the
+// others. Every word is ours.
 #include <string_view>
 
 #include "en/overlay/samples.hpp"
@@ -20,6 +20,7 @@ inline SampleFacts samples_world() {
               {"toll_boy", "Toll-Boy", true, 0, 3, 0, Choice::None, false, false},
               {"speaker-70", "Bellwether", false, 70, 31, 0, Choice::None, false, false},
               {"speaker-71", "", false, 71, 1, 0, Choice::None, false, false}};
+  f.people[1].picked = true;
   f.open = "lantern_keeper";
   f.lines_there = true;
   f.lines = {{301, 0, 1'900, false, "Mind the step."},
@@ -30,7 +31,8 @@ inline SampleFacts samples_world() {
   return f;
 }
 
-// The Lantern-Keeper with two files of the player's, the second in use, and the player with no voice yet.
+// Two custom voices, the Lantern-Keeper speaking with the second, the first chosen for the Toll-Boy and off; and the
+// player with no voice yet.
 inline SampleFacts files_world() {
   SampleFacts f = samples_world();
   SampleFacts::Person you;
@@ -38,11 +40,11 @@ inline SampleFacts files_world() {
   f.people.insert(f.people.begin(), you);
   SampleFacts::Person& keeper = f.people[2];
   keeper.choice = SampleFacts::Choice::File;
-  keeper.files = 2;
+  keeper.file = 2;
   keeper.use_ms = 7'900;
-  f.files = {{1, 21'000, 0, 6'000, 0, 2, "", false},
-             {2, 60'000, 12'300, 20'200, 1, 4, "Come in out of the rain.", true}};
-  for (SampleFacts::Line& l : f.lines) l.in_use = false;
+  f.people[5].file = 1;
+  f.files = {{1, "Harbour master", 21'000, 0, 6'000, 0, 2, "", false},
+             {2, "Old Marrec", 60'000, 12'300, 20'200, 1, 4, "Come in out of the rain.", false}};
   return f;
 }
 

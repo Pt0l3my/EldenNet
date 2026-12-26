@@ -122,6 +122,27 @@ TEST_CASE("floating: a giant's words stand over their head, and most people's al
   CHECK(tall_of({{kB, {3.0f}}, {kA, {4.5f}}}, kA) == Stature{4.5f});
   CHECK(tall_of({{kB, {3.0f}}}, kA) == Stature{});
   CHECK(tall_of({}, kA) == Stature{});
+
+  // A height read once stays with its body: where a later look can't tell it, and for five seconds where none has it.
+  Statures all;
+  all.seen(kA, {7.2f}, 1000);
+  all.seen(kB, {}, 1000);
+  CHECK(all.list(1000) == std::vector<Tall>{{kA, {7.2f}}});
+  CHECK(all.newest_has(kB));
+  all.seen(kA, {}, 1100);
+  CHECK(all.newest_has(kA));
+  CHECK_FALSE(all.newest_has(kB));
+  CHECK(all.list(1100) == std::vector<Tall>{{kA, {7.2f}}});
+  CHECK(all.list(1100 + Statures::kKeptMs) == std::vector<Tall>{{kA, {7.2f}}});
+  CHECK(all.list(1101 + Statures::kKeptMs).empty());
+  // How somebody rests is as last told, their height beside it.
+  all.seen(kA, {7.2f, kSeat}, 9000);
+  all.seen(kA, {0.0f, 1.0f}, 9100);
+  CHECK(all.list(9100) == std::vector<Tall>{{kA, {7.2f, 1.0f}}});
+  // Never more than its room: the one unseen longest goes.
+  for (std::uint64_t i = 0; i < Statures::kMost; ++i) all.seen(proto::ChrHandle{0x9000 + i}, {3.0f}, 9200 + i);
+  CHECK(all.list(9400).size() == Statures::kMost);
+  CHECK(tall_of(all.list(9400), kA) == Stature{});
 }
 
 TEST_CASE("floating: the words of one who sits, kneels or lies stand over their head as they are") {
