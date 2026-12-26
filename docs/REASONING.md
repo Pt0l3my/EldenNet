@@ -2040,6 +2040,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2027 | 2026-12-26 | One place as an entry's own text answers for its whole land | FACT | `#retrieval` `#content` |
 | 2028 | 2026-12-26 | New lines weaken old ones that share a rare word | FACT | `#retrieval` `#method` |
 | 2029 | 2026-12-26 | One person's subtitle can be taken away by the line's own row, and the line keeps its length | FACT | `#takeover` `#voice` |
+| 2030 | 2026-12-26 | A voice file of the player's own must not wait for the game's recordings | METHOD | `#voice` `#pages` |
 
 ## Entries
 
@@ -28723,3 +28724,17 @@ still names the person or the place.
   asked before it is tried.
 - The trial's program changed two rows at a time, so the third line was heard and read all the same. The takeover must
   change every line it knows before the talk begins.
+
+### 2030. A voice file of the player's own must not wait for the game's recordings
+
+`2026-12-26` · METHOD · `#voice` `#pages` · refs: O277, WHY§1883, docs/proposals/0022-voices-of-the-players-own.md
+
+- The first run of the whole way (browser, drop zone, reader, judge, file, answer) stopped at its first step: the list on
+  Voice samples held the player alone. It showed a character only once the game's recordings had been read, and in that
+  run there were none to read. Every unit test had passed, for each began with a list that was there.
+- So with a game that can't be read, those who need a file most could not have been given one. Everybody EldenNet speaks
+  for stands in the list now; of whom nothing is known yet it says "Not read yet".
+- Two readings of the same branch by peers, one hour later, found two ways to lose a player's file for good: one that
+  can't be opened for a moment was taken for gone and deleted, and a list that can't be read counted as empty and was
+  written over. Neither shows in a test that only does what the page offers. A file of the player's is deleted by their
+  own Remove alone.

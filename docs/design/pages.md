@@ -674,6 +674,13 @@ shorter than 10, nearest to 8, one that is theirs alone before one shared with a
 - *Where it stays.* The words and the sound are read from the player's own files in a process beside the game; a
   recording in use is kept as a file in `%APPDATA%\EldenNet\voices\game`; nothing of either goes into a log, a report
   or a download, and a recording goes nowhere but to the speech server the player gave.
+- *The player's own voice files (O277, proposal 0022; from the package after prealpha.15).* **You** stand first in the
+  list, for the player's typed lines; then those with a file of the player's own. On the right, between the one in use
+  and the recordings: **Your own voice files** (Hear, Use, Remove, and a drop zone with Add file, `voice.add`, in the
+  browser view on this PC) and **The part in use** (which seconds of the file, Another part, `voice.part`, and what is
+  said there, `voice.words`). For the player alone, **Another's voice** follows. Everybody EldenNet speaks for is
+  listed, whether the game's recordings could be read or not. No file's name is ever known to EldenNet: they are File 1,
+  File 2 and so on.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every

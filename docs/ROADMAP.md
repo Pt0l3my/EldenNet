@@ -5703,6 +5703,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2022): the folder, the choice of the best stretch, the page and the player's spoken line are
     written, with their tests. Left: reading the files in the reader's own program, and the drop zone, which waits for
     GraceUI 0.2.184.
+    Later the same day (WHY§2030): the whole way runs in the stand-in game, from the browser's drop zone to the voice in
+    use, for a character and for the player. Left: a file that can't be opened for a moment is never lost (Quarry), the
+    guide (Support), GraceUI 0.2.184 on its main branch, and Windows' own decoder with a real XWM or FUZ, which only
+    play can show.
 
 ### S17.3 Later [idea]
 
