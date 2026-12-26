@@ -29,6 +29,7 @@ void TalkSaid::want(const std::optional<core::TalkWant>& want, std::uint64_t now
 
 void TalkSaid::named(std::span<const core::GameLine> lines, std::uint64_t now_ms) {
   if (!want_) return;
+  named_.clear();  // a flag may have changed since they were named before
   for (const core::GameLine& l : lines) {
     if (named_.size() < kMost) named_.push_back(l.id);
   }
