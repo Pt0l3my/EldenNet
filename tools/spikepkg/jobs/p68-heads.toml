@@ -29,7 +29,7 @@ part = 13
 
 [[step]]
 do = "Travel to the grace Road to the Manor"
-detail = "ABOUT 6 MINUTES, no fight. BRING: a character for whom Smithing Master Iji still sits at his place. WHERE: the grace Road to the Manor, in the north-west of Liurnia of the Lakes, on the road from the Kingsrealm Ruins north to Caria Manor. When you can move, press Pause."
+detail = "ABOUT 6 MINUTES, no fight. BRING: a character for whom War Counselor Iji (Smithing Master Iji) still sits at his place. WHERE: the grace Road to the Manor, in the north-west of Liurnia of the Lakes, on the road from the Kingsrealm Ruins north to Caria Manor. When you can move, press Pause."
 button = "I am at Road to the Manor"
 expect = ["looks", "points:player"]
 

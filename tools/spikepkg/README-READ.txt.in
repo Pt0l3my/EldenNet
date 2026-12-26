@@ -9,17 +9,20 @@ OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on th
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
-What for: you told us that the words over Iji stand over the middle of his back, and that the words over Kale, who
-sits by his fire, float far too high. For people of the common build EldenNet has known since package 64 V2 where the
-head is. These two are built otherwise: Iji is a troll who sits, and Kale has a body of his own. This job looks for
-their heads, so that the words can hang over them too.
+What for: you told us that the words over War Counselor Iji (Smithing Master Iji) stand over the middle of his back,
+and that the words over Kale, who sits by his fire, float far too high. For people of the common build EldenNet has
+known since package 64 V2 where the head is. These two are built otherwise: Iji is a troll who sits, and Kale has a
+body of his own. This job looks for their heads, so that the words can hang over them too.
+
+IF YOU HAVE ELDENNET prealpha.17 TO TRY AS WELL, which also asks for a look at Iji: take the two in either order.
+Neither needs the other. Only never run both at once.
 
 
 Which character
 ---------------
 
-  1-heads.cmd: a character for whom SMITHING MASTER IJI still sits at his place in Liurnia, and MERCHANT KALE in the
-  Church of Elleh. The graces Road to the Manor and Church of Elleh must both be lit.
+  1-heads.cmd: a character for whom WAR COUNSELOR IJI (Smithing Master Iji) still sits at his place in Liurnia, and
+  MERCHANT KALE in the Church of Elleh. The graces Road to the Manor and Church of Elleh must both be lit.
 
 
 The jobs
