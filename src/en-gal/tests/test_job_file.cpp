@@ -114,22 +114,32 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
   check_limits(*settings, true);
 }
 
-TEST_CASE("job file: package 64's two jobs look for the points that move with a body, beside a tape") {
+TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that move with a body, beside a tape") {
   std::uint32_t seen = 0;
+  // The steps of a job that ask whether a body's points were followed.
+  const auto asks = [](const JobFile& j, Expect what) {
+    return std::ranges::count_if(j.steps, [&](const Step& s) {
+      return std::ranges::any_of(s.expect, [&](const Ask& a) { return a.what == what; });
+    });
+  };
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold";
-    CHECK(job->points == points);
-    if (!points) continue;
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p67-head";
+    CHECK(job->points == (points || again));
+    CHECK(asks(*job, Expect::Player) == (again ? 7 : 0));
+    CHECK(asks(*job, Expect::Talker) == (again ? 3 : 0));
+    if (!points && !again) continue;
     ++seen;
     CHECK(job->bodies);
     CHECK_FALSE(job->needs_word());
-    CHECK(job->watches == std::vector<Watch>{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}});
-    CHECK(job->marks() == (name == "p64-head" ? 8 : 3));
+    std::vector<Watch> watches{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}};
+    if (again) watches.push_back({Object::Parts, 0, 0x400, true});
+    CHECK(job->watches == watches);
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : 8));
     check_limits(*job, false);
   }
-  CHECK(seen == 2);
+  CHECK(seen == 3);
   // Without a watch there is no tape, and nothing says that a step was looked at.
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
@@ -400,6 +410,8 @@ TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by
   REQUIRE(fewer.has_value());
   CHECK(std::ranges::any_of(fewer->steps, [](const Step& s) { return s.expect == std::vector<Ask>{{Expect::Fewer, 0}}; }));
   CHECK(refusal(with("[\"looks\", \"changed:1\"]", "[\"fewer\"]")).find("[seek.items] gives none") != std::string::npos);
+  // A question about a body's points, in a job that looks for none.
+  CHECK(refusal(with("[\"looks\", \"changed:1\"]", "[\"points:talker\"]")).find("seek.points is not set") != std::string::npos);
 }
 
 TEST_CASE("job file: every file in the repository is one the program takes") {

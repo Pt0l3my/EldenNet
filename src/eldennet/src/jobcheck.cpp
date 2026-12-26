@@ -60,19 +60,29 @@ std::vector<JobTrial> job_trials(const job::JobFile& file) {
   return out;
 }
 
-void JobSigns::look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, bool struck, bool fewer) noexcept {
+std::uint32_t JobSigns::spans(std::uint32_t marks, std::uint64_t ms) noexcept {
   const std::uint32_t span = std::min(marks, kJobSpans - 1);
   if (span != span_) {
     span_ = span;
     since_ms_ = ms;
   }
-  if (!line && !bar && !struck && !fewer) return;
   std::uint32_t bits = 1u << span;
   if (span != 0 && ms - since_ms_ <= late_ms_[span - 1]) bits |= 1u << (span - 1);
+  return bits;
+}
+
+void JobSigns::look(std::uint32_t marks, std::uint64_t ms, bool line, bool bar, bool struck, bool fewer) noexcept {
+  const std::uint32_t bits = spans(marks, ms);
   if (line) lines_.fetch_or(bits, std::memory_order_release);
   if (bar) bars_.fetch_or(bits, std::memory_order_release);
   if (struck) blows_.fetch_or(bits, std::memory_order_release);
   if (fewer) fewer_.fetch_or(bits, std::memory_order_release);
+}
+
+void JobSigns::points(std::uint32_t marks, std::uint64_t ms, bool player, bool talker) noexcept {
+  const std::uint32_t bits = spans(marks, ms);
+  if (player) players_.fetch_or(bits, std::memory_order_release);
+  if (talker) talkers_.fetch_or(bits, std::memory_order_release);
 }
 
 std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
@@ -105,6 +115,10 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
           return ((facts.blows >> span) & 1u) != 0;
         case job::Expect::Fewer:
           return ((facts.fewer >> span) & 1u) != 0;
+        case job::Expect::Player:
+          return ((facts.players >> span) & 1u) != 0;
+        case job::Expect::Talker:
+          return ((facts.talkers >> span) & 1u) != 0;
       }
       return false;
     };

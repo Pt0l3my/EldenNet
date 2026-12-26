@@ -91,6 +91,8 @@ enum class Expect : std::uint8_t {
   Field,    // a field of [seek] fields changed during the step, or a little after its press
   Struck,   // someone near lost health and lived on
   Fewer,    // the job's list of goods holds fewer of an item than a look before
+  Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
+  Talker,   // likewise somebody near who can speak ("points:talker")
 };
 struct Ask {
   Expect what = Expect::Looks;

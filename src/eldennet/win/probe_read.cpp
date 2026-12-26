@@ -551,6 +551,11 @@ class Body final : public en::gal::TaskBody {
       quiet_.asks().across_now(true);
       points->step(gt, reader_, quiet_.now_us());
       quiet_.asks().across_now(false);
+      const lodestar::PointsSeek::Held held = points->held();
+      if (foes_zero_us_ != 0 && frame.qpc_now_us >= foes_zero_us_) {
+        job_signs_.points(world_marks_.load(std::memory_order_acquire), (frame.qpc_now_us - foes_zero_us_) / 1000, held.player,
+                          held.talker);
+      }
     }
     // The focused jobs' two (Engine's K303): the watch of small numbers, one copy of each of its objects ten times
     // a second (plan 21), and the tables' survey, a share of its walk a step (plan 20).
@@ -3990,6 +3995,8 @@ class Round {
       facts.bars = body_ != nullptr ? body_->job_signs().bars() : 0;
       facts.blows = body_ != nullptr ? body_->job_signs().blows() : 0;
       facts.fewer = body_ != nullptr ? body_->job_signs().fewer() : 0;
+      facts.players = body_ != nullptr ? body_->job_signs().players() : 0;
+      facts.talkers = body_ != nullptr ? body_->job_signs().talkers() : 0;
       facts.moved = moved;
       const lodestar::LayoutFound read = layout_watch_ != nullptr ? layout_watch_->found() : lodestar::LayoutFound{};
       std::vector<std::uint32_t> fields(job_->fields.size(), 0);

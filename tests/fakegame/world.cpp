@@ -615,6 +615,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.model = 0x1100 + 0x10 * (index % 5);
   a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
+  if (index == 3 && !options().near_rig.empty()) a.a.npc_param_id = 523'990'000;  // --near-rig: of a kind that can speak
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);

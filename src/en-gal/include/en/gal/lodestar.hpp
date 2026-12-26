@@ -1612,7 +1612,8 @@ struct SmallFound {
 // The points that move with a body (the head's job; Engine's K915; lodestar_trial.hpp's PointsSeek). What the walks
 // found and what the file beside this report holds; the points themselves are in the file alone.
 //   walked: rows of 8: the subject, its slot (0 the player), its kind, the objects read, the deepest step, the objects
-//     kept, the points in them, and whether the walk was whole (1) or stopped at its cap (0).
+//     kept, the points in them, and how the walk ended (0 its room for objects was full, 1 whole, 2 its time was up).
+//   under_way: the walk that was not over: its subject, the objects read, those met, and its looks (nothing: none was).
 struct PointsFound {
   std::uint32_t looks = 0, subjects = 0, subjects_more = 0;  // looks; bodies followed; and those beyond the room for them
   std::uint64_t objects = 0, refused = 0;                    // objects read by the walks; and addresses that did not read
@@ -1620,8 +1621,10 @@ struct PointsFound {
   std::uint64_t changes = 0, bytes = 0;                      // a point's new places written; the file's bytes
   std::uint32_t breaks = 0;                                  // steps of a way that led elsewhere later on
   std::uint32_t turns_cut = 0;                               // looks whose time did not reach every kept object
+  std::uint32_t left = 0;                                    // walks given up, as the body had gone
+  std::uint32_t probes_most = 0;                             // the longest search of a walk's table for one address
   bool full = false;                                         // the file's cap was met
-  std::vector<std::uint32_t> walked;
+  std::vector<std::uint32_t> walked, under_way;
 };
 
 // The proof of the talk's words by EldenNet's own reader (lodestar_trial.hpp's WordsProof): counts alone. No number of a

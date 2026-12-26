@@ -252,7 +252,7 @@ struct Options {
   std::vector<std::uint32_t> near_off;
   // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
-  // the first character near sits all the time.
+  // the first character near sits all the time. The third is of a kind that can speak.
   std::vector<std::uint32_t> near_rig;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).

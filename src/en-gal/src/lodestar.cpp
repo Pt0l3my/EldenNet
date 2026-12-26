@@ -1206,6 +1206,9 @@ constexpr auto kKeys = std::to_array<Key>({
     O("body_points"), U("point_looks"), U("point_subjects"), U("point_subjects_more"), U("point_objects"),
     U("point_refused"), U("points_kept"), U("points_held"), U("points_more"), U("point_changes"), U("point_bytes"),
     U("point_breaks"), U("point_turns_cut"), B("point_full"), AU("point_walks"),
+    // Since schema 53 (round 54, where no walk ended): the walks given up, the longest search of their table, and the
+    // walk that was not over.
+    U("point_left"), U("point_probes_most"), AU("point_under_way"),
     // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
     O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"), AU("trial_lines"),
     // And the talk's words as EldenNet's own reader proved and found them (lodestar.hpp's WordsFound): counts alone.
@@ -1242,7 +1245,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 52, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 53, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -2986,6 +2989,9 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("point_turns_cut", f.turns_cut);
     w.boolean("point_full", f.full);
     numbers(w, "point_walks", f.walked);
+    w.number("point_left", f.left);
+    w.number("point_probes_most", f.probes_most);
+    numbers(w, "point_under_way", f.under_way);
     w.end_object();
   }
   if (found.trials) {

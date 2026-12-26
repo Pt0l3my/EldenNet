@@ -118,7 +118,13 @@ TEST_CASE("job check: a line and a bar count in their span, and in the one befor
   CHECK(s.fewer() == 0);
   s.look(2, 26'500, false, false, false, true);
   CHECK(s.fewer() == 0b100);
-  s.look(40, 30'000, true, false);  // more marks than there are spans: the last, and nothing past it
+  s.points(2, 26'600, true, false);  // a body's points are followed: the player's, then somebody's who can speak
+  CHECK(s.players() == 0b100);
+  CHECK(s.talkers() == 0);
+  s.points(3, 40'000, false, true);
+  CHECK(s.players() == 0b100);
+  CHECK(s.talkers() == 0b1100);      // the press itself counts for the step before it
+  s.look(40, 41'000, true, false);  // more marks than there are spans: the last, and nothing past it
   CHECK((s.lines() >> 15) == 1);
 }
 

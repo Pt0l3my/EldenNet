@@ -251,6 +251,8 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "bar") return Ask{Expect::Bar, 0};
   if (text == "struck") return Ask{Expect::Struck, 0};
   if (text == "fewer") return Ask{Expect::Fewer, 0};
+  if (text == "points:player") return Ask{Expect::Player, 0};
+  if (text == "points:talker") return Ask{Expect::Talker, 0};
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
   if (!of_field && text.substr(0, changed.size()) != changed) return std::nullopt;
@@ -520,6 +522,9 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if (a.what == Expect::Fewer && (!out.items || out.items->list.len == 0)) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the list of goods, and [seek.items] gives none");
+      }
+      if ((a.what == Expect::Player || a.what == Expect::Talker) && !out.points) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a body's points, and seek.points is not set");
       }
     }
   }

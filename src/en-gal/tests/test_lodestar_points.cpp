@@ -328,6 +328,14 @@ TEST_CASE("the points of a body: the nearest are walked too, by the same way, an
     const auto path = File::way(file.subjects[0], p.node);
     CHECK_FALSE((path.size() >= 2 && path[0] == Rig::kAt && path[1] == 0x40));
   }
+  // The player steps up to them: the game offers a talk, and their distance reads below zero. They keep their slot.
+  (void)seek.drain();
+  const std::array<Seek::Near, 1> hand{{{g.w.npc_handles[1], g.w.npcs[1], 1234, 30002, -1.0f, false}}};
+  seek.nearby(hand);
+  theirs.head(g.w, 1.0f);
+  g.look(seek, 3);
+  CHECK(seek.found().subjects == 2);
+  CHECK(seek.found().changes >= 2);
   // They leave: the slot is free, and nothing more is told of them.
   seek.nearby({});
   g.look(seek, 2);
@@ -350,6 +358,7 @@ TEST_CASE("the points of a body: a way that leads elsewhere is told, and a new w
   g.w.world();
   g.look(seek, 10);
   const lodestar::PointsFound f = seek.found();
+  CHECK(f.left == 0);
   CHECK(f.subjects == 2);
   CHECK(f.walked.size() == 16);
   const File file(seek.drain());
@@ -389,4 +398,82 @@ TEST_CASE("the points of a body: the save data and the sheet are not entered, an
   const std::u16string_view name = u"Invented";
   const auto* raw = reinterpret_cast<const std::byte*>(name.data());
   CHECK(std::search(bytes.begin(), bytes.end(), raw, raw + 6) == bytes.end());
+}
+
+// Behind the body, far more addresses than a walk has room for, as in the game (round 54): each of `n` objects of a
+// long block, a little apart as a heap has them, leads to eight others.
+static void crowd(Game& g, std::uint64_t body, std::uint32_t n) {
+  const std::uint64_t block = g.w.mem.alloc(std::size_t{n} * 0x100);
+  std::uint32_t any = 1;
+  const auto next = [&] { return (any = any * 1'103'515'245u + 12'345u) >> 8; };
+  std::vector<std::uint64_t> at(n);
+  for (std::uint32_t k = 0; k < n; ++k) at[k] = block + std::uint64_t{k} * 0x100 + 16 * (next() % 12);
+  for (const std::uint64_t object : at) {
+    for (std::uint32_t w = 0; w < 8; ++w) g.w.mem.put<std::uint64_t>(object + 8 * w, at[next() % n]);
+  }
+  g.w.mem.put<std::uint64_t>(body + 0x40, at[0]);
+}
+
+TEST_CASE("the points of a body: a walk that meets more than it has room for ends all the same, and soon") {
+  Game g;
+  const Rig rig(g.w, g.w.player, g.feet(g.w.player));
+  crowd(g, g.w.player, 20'000);
+  g.o.objects = g.o.objects_near = 8'192;  // the room is full with a part of them, and the table no larger than it must be
+  Seek seek(g.o);
+  g.look(seek, 12);
+  const lodestar::PointsFound f = seek.found();
+  REQUIRE(f.walked.size() == 8);
+  CHECK(f.walked[3] == 8'192);
+  CHECK(f.walked[7] == 0);
+  CHECK(f.under_way.empty());
+  // No search of the table was long: with its home in half of it alone, the last ones went through thousands.
+  CHECK(f.probes_most > 0);
+  CHECK(f.probes_most < 64);
+  const File file(seek.drain());
+  CHECK(file.subjects[0].whole == 0);
+  CHECK(File::at(file.subjects[0], Seek::kTurnAfter, 48 * Rig::kHead, {Rig::kAt, Rig::kJoints}) != nullptr);
+  CHECK(seek.held().player);
+  CHECK_FALSE(seek.held().talker);
+}
+
+TEST_CASE("the points of a body: a walk ends by its time, the nearest objects found; and those who can speak come first") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const Rig theirs(g.w, g.w.npcs[1], g.feet(g.w.npcs[1]));
+  crowd(g, g.w.player, 60'000);
+  g.o.walk_most_us = 5 * Seek::kEveryUs;
+  Seek seek(g.o);
+  // The nearest is an animal; the one behind it can speak.
+  const std::array<Seek::Near, 2> near{{{g.w.npc_handles[0], g.w.npcs[0], 0, 46'900'008, 1.0f, false},
+                                        {g.w.npc_handles[1], g.w.npcs[1], 1234, Seek::kPeople + 10'000, 3.0f, false}}};
+  seek.nearby(near);
+  g.look(seek, 8);
+  // Under way, and the report says so.
+  lodestar::PointsFound f = seek.found();
+  CHECK(f.walked.empty());
+  REQUIRE(f.under_way.size() == 4);
+  CHECK(f.under_way[0] == 0);
+  CHECK(f.under_way[1] > 0);
+  CHECK(f.under_way[2] > f.under_way[1]);
+  CHECK_FALSE(seek.held().player);
+  g.look(seek, 20);
+  f = seek.found();
+  REQUIRE(f.walked.size() == 24);
+  CHECK(f.walked[1] == 0);
+  CHECK(f.walked[7] == 2);
+  CHECK(f.walked[8 + 2] == Seek::kPeople + 10'000);
+  CHECK(f.walked[16 + 2] == 46'900'008);
+  CHECK(f.left == 0);
+  CHECK(seek.held().player);
+  CHECK(seek.held().talker);
+  seek.nearby({});
+  g.look(seek, 1);
+  CHECK(seek.held().player);
+  CHECK_FALSE(seek.held().talker);
+  const File file(seek.drain());
+  const std::vector<std::uint32_t> way{Rig::kAt, Rig::kMark};
+  for (const File::Subject& s : file.subjects) {
+    if (s.kind != 46'900'008) CHECK(File::at(s, Seek::kWorld, Rig::kMarkAt, way) != nullptr);
+  }
+  CHECK(file.subjects[0].whole == 2);
 }
