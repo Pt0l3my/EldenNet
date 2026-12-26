@@ -129,6 +129,24 @@ TEST_CASE("samples: who speaks is asked for once, for the page or for a voice, a
   }
 }
 
+TEST_CASE("samples: two of ours under one number each have its lines, and EldenNet isn't sure of either") {
+  SampleBook b;
+  b.people({{"elder", "The Elder", {5100}}, {"younger", "The Younger", {5200}}, {"wren", "Wren", {4100}}});
+  REQUIRE(b.next(true, false, {}));
+  b.told_who(std::vector<GameSpeaker>{{50, {5100, 5200}, 4, 2}, {10, {4100}, 3, 2}});
+  CHECK(b.entry("elder")->unsure);
+  CHECK(b.entry("younger")->unsure);
+  CHECK_FALSE(b.entry("wren")->unsure);
+  REQUIRE(b.entries().size() == 3);  // nobody besides: the number is theirs
+  REQUIRE(b.next(true, false, {}) == Ask{What::Lines, 50, {}, false});
+  b.told_lines(50, std::vector<GameLine>{line(1, 4000), line(2, 8000)});  // one answer for both
+  REQUIRE(b.entry("elder")->use);
+  CHECK(b.entry("elder")->use->recording == GameRecording{2, 0});
+  CHECK(b.entry("younger")->use == b.entry("elder")->use);
+  REQUIRE(b.choose("younger", {1, 0}));  // by ear, and for that one alone
+  CHECK(b.entry("elder")->use->recording == GameRecording{2, 0});
+}
+
 TEST_CASE("samples: the one spoken with first, their lines, then the sound; the sample is a file of its own") {
   SampleBook b = known();
   const std::vector<std::string> near = {"stranger", "miller"};

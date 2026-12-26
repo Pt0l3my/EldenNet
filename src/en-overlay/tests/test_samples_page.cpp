@@ -88,6 +88,10 @@ TEST_CASE("samples page: one person's recordings with their words and length, th
 
   f = samples_world();
   const auto says = [&] { return samples_person_body(f, f.open)["sentence"].get<std::string>(); };
+  f.people[1].unsure = true;
+  CHECK(says() == "Their answers are made with the voice of the recording in use. EldenNet isn't sure that all of these are "
+                  "theirs. Listen, and choose another if the voice is wrong.");
+  f.people[1].unsure = false;
   f.people[1].ready = false;
   CHECK(says() == "It is being taken out of your game.");
   f.people[1].choice = SampleFacts::Choice::EldenNet;

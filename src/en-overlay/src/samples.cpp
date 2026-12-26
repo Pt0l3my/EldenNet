@@ -118,6 +118,10 @@ json samples_person_body(const SampleFacts& f, std::string_view id) {
   } else {
     s = "Their answers are made with the voice of the recording in use.";
   }
+  // Said of nobody else: that somebody shares a voice with them is the story's to tell, never the page's.
+  if (p->ours && !p->own_file && p->unsure) {
+    s += " EldenNet isn't sure that all of these are theirs. Listen, and choose another if the voice is wrong.";
+  }
   return json{{"sentence", std::move(s)},
               {"now", json{{"columns", json::array({column("words", "Words"), column("length", "Length", {{"numeric", true}}),
                                                     column("by", "Chosen by")})},

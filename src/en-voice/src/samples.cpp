@@ -127,7 +127,14 @@ const std::vector<GameLine>* SampleBook::lines(std::string_view id) const noexce
 void SampleBook::rebuild() {
   std::vector<Entry> before = std::move(entries_);
   entries_.clear();
-  std::vector<bool> taken(speakers_.size(), false);
+  std::vector<int> taken(speakers_.size(), 0);  // by how many of ours
+  const auto speaks = [&](const SamplePerson& p, const GameSpeaker& s) {
+    return std::any_of(p.rows.begin(), p.rows.end(),
+                       [&](std::uint32_t r) { return std::find(s.rows.begin(), s.rows.end(), r) != s.rows.end(); });
+  };
+  for (const SamplePerson& p : people_) {
+    for (std::size_t i = 0; i < speakers_.size(); ++i) taken[i] += speaks(p, speakers_[i]) ? 1 : 0;
+  }
   const auto add = [&](Entry& e, const GameSpeaker& s) {
     e.keys.push_back(s.key);
     e.rows.insert(e.rows.end(), s.rows.begin(), s.rows.end());
@@ -158,18 +165,14 @@ void SampleBook::rebuild() {
     e.name = p.name;
     e.ours = true;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
-      const std::vector<std::uint32_t>& rows = speakers_[i].rows;
-      if (std::none_of(p.rows.begin(), p.rows.end(),
-                       [&](std::uint32_t r) { return std::find(rows.begin(), rows.end(), r) != rows.end(); })) {
-        continue;
-      }
-      taken[i] = true;
+      if (!speaks(p, speakers_[i])) continue;
+      e.unsure = e.unsure || taken[i] > 1;
       add(e, speakers_[i]);
     }
     finish(e);
   }
   for (std::size_t i = 0; i < speakers_.size(); ++i) {
-    if (taken[i]) continue;
+    if (taken[i] != 0) continue;
     Entry e;
     e.id = std::string(kOther) + std::to_string(speakers_[i].key);
     add(e, speakers_[i]);

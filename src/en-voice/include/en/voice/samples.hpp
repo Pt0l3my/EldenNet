@@ -85,6 +85,7 @@ class SampleBook {
     std::string id;    // a persona's, or "speaker-<key>" of somebody EldenNet doesn't speak for
     std::string name;  // empty: nobody has told it yet
     bool ours = false;
+    bool unsure = false;  // their lines share a number with another's of ours: some may not be theirs
     std::vector<std::uint32_t> keys;
     std::vector<std::uint32_t> rows;
     std::uint32_t recordings = 0;

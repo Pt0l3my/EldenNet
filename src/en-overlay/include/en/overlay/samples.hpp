@@ -44,6 +44,7 @@ struct SampleFacts {
     Choice choice = Choice::None;
     bool ready = false;     // its sound is there
     bool own_file = false;  // a file of the player's goes before it
+    bool unsure = false;    // some of the recordings may be another's
   };
   struct Line {
     std::uint32_t voice = 0, which = 0;
