@@ -199,7 +199,8 @@ class Analyser {
   }
 
   // After the Recall line a model may put the label before the answer too (e590; 5 of some 7,500 replies, each of them
-  // the answer itself). That label alone goes, and what follows is speech and begins as a sentence does.
+  // the answer itself). That label alone goes, and what follows is speech and begins as a sentence does. Where it says no
+  // more than "nothing", the word for a Recall line without a find, that goes with it (e592).
   std::vector<Cp> labelled(std::vector<Cp> c) {
     const std::size_t n = c.size();
     std::vector<Cp> none;
@@ -215,6 +216,24 @@ class Analyser {
     ++k;
     while (k < n && blank_or_mark(c[k].cp)) ++k;
     if (k >= n && open_) return stop(none);
+    const Match none_found = match_ci(c, k, "nothing");
+    if (none_found == Match::Short && open_) return stop(none);
+    if (none_found == Match::Yes) {
+      std::size_t w = k + 7;
+      const auto marks = [&] {
+        while (w < n && (c[w].cp == '*' || c[w].cp == '_')) ++w;
+      };
+      marks();
+      const bool dot = w < n && c[w].cp == '.';
+      if (dot) ++w;
+      marks();
+      if (w >= n && open_) return stop(none);
+      if (w >= n || c[w].cp == '\n' || c[w].cp == '\r' || (dot && (c[w].cp == ' ' || c[w].cp == '\t'))) {
+        while (w < n && blank_or_mark(c[w].cp)) ++w;
+        if (w >= n && open_) return stop(none);
+        k = w;
+      }
+    }
     found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, k))});
     c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(k));
     if (!c.empty() && c[0].cp >= 'a' && c[0].cp <= 'z') c[0].cp -= 'a' - 'A';

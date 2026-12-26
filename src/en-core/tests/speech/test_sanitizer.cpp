@@ -211,6 +211,12 @@ TEST_CASE("step 1: a first line beginning Recall: is dropped to its line break, 
   CHECK(texts(whole("Recall: x\nRecalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
   CHECK(texts(whole("Recall: x\nAye.\nRecall: the ford.")) == V{"Aye.", "Recall: the ford."});
   CHECK(whole("Recall: x\nRecall:").sentences.empty());
+  // Where it says no more than that there was nothing, that goes with it (e592); a sentence that begins so is speech.
+  CHECK(texts(whole("Recall: the ford.\n\nRecall: nothing.\n\nAye. No.")) == V{"Aye.", "No."});
+  CHECK(texts(whole("Recall: x\nRecall: **nothing**\nAye.")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing. I've no more to say.")) == V{"I've no more to say."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing here is yours. Go.")) == V{"Nothing here is yours.", "Go."});
+  CHECK(whole("Recall: x\nRecall: nothing.\n").sentences.empty());
   // Not a Recall line: another word, no colon, or later in the reply.
   CHECK(texts(whole("Recalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
   CHECK(texts(whole("Recall the ford? Aye.")) == V{"Recall the ford?", "Aye."});
