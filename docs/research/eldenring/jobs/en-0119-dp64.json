@@ -1,0 +1,38 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0119-dp64",
+ "title": "Where the colours of the game's character models lie, as counts (DP64)",
+ "about": "For colours in the viewer of the game's characters: this opens up to 200 of your game's own character models, spread evenly, follows each of their pieces to the picture that holds its colours, and counts how many get there, where the others stop, and which formats and sizes those pictures have. No model, nothing of a picture, no name and no character's number leaves your PC. It doesn't need Smithbox; the game has to be closed. A few minutes.",
+ "needs": "0.2.76",
+ "ops": [
+  {
+   "op": "count_colours",
+   "as": "t_dp64"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0119-dp64",
+   "tables": [
+    "t_dp64"
+   ],
+   "columns": {
+    "t_dp64": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "colour_counts"
+   ]
+  }
+ ]
+}

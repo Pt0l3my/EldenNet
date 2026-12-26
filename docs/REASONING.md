@@ -1970,6 +1970,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1963 | 2026-12-26 | A check asks for what was promised, not for the way it came | METHOD | `#launcher` `#tests` |
 | 1964 | 2026-12-26 | A mod is told by its file's name, and "none of your other mods" was not true | LIKELY | `#launcher` `#compat` |
 | 1965 | 2026-12-26 | What Wine lets pass: a folder that a running program holds | METHOD | `#launcher` `#test` |
+| 1966 | 2026-12-26 | A matter left out of a prompt can come back through the speaker's name | METHOD | `#fightlines` `#prompts` |
+| 1967 | 2026-12-26 | A voice field that names what somebody says at a moment is said at nearly every such moment | METHOD | `#fightlines` `#voice` |
+| 1968 | 2026-12-26 | Told that somebody knows a name and keeps it back, a model gives away what it has read elsewhere | FACT | `#prompts` `#models` |
+| 1969 | 2026-12-26 | How many hard names stand in a prompt says little of how many are spoken | METHOD | `#tests` `#voices` |
+| 1970 | 2026-12-26 | A true line about one pair is applied to other people when it stands beside their question | FACT | `#library` `#models` |
+| 1971 | 2026-12-26 | What brings a line to a question it wasn't written for: equal scores, one page, links | FACT | `#library` |
+| 1972 | 2026-12-26 | Topics added to one line are held against every question in the test talks, before and after | METHOD | `#library` |
+| 1973 | 2026-12-26 | Phrases fitted to known questions do nothing for the ones held back | METHOD | `#library` |
+| 1974 | 2026-12-26 | A slow recording may be cut off by a speech server that has only heard fast speech | SPECULATION | `#voices` |
+| 1975 | 2026-12-26 | What a busy machine turned red in the long check | FACT | `#tests` |
 
 ## Entries
 
@@ -27868,3 +27878,86 @@ WHY§1491
 - For cases: where Wine is kinder than Windows, the case asks for the order of the log's lines (told to end, ended, then
   taken out), not for the rename having worked. The same goes for deleting a program that runs, and for a file opened
   by a guard against malware.
+
+### 1966. A matter left out of a prompt can come back through the speaker's name
+
+`2026-12-26` · METHOD · `#fightlines` `#prompts` · refs: V59, O208
+
+- A matter left out of a prompt to keep it out of the replies can come back through the speaker's name. Test the
+  prompt without the matter as strictly as the one with it.
+
+### 1967. A voice field that names what somebody says at a moment is said at nearly every such moment
+
+`2026-12-26` · METHOD · `#fightlines` `#voice` · refs: V60, B101
+
+- It was so in 56 of 64 lines. A plan that mends a wrong word needs a bar on the word that takes its place.
+
+### 1968. Told that somebody knows a name and keeps it back, a model gives away what it has read elsewhere
+
+`2026-12-26` · FACT · `#prompts` `#models` · refs: V63
+
+- Told so, the smaller model fills in what it has read of the game elsewhere: 13 and 18 of 44 replies gave something
+  away or made it up, against 2 with a plain denial. A denial that is untrue to the person can still be the safer
+  line.
+
+### 1969. How many hard names stand in a prompt says little of how many are spoken
+
+`2026-12-26` · METHOD · `#tests` `#voices` · refs: V64
+
+- The question with the most names in its prompt (13) brought two or more in 3 replies of 8. Count replies before
+  choosing questions for a listening test.
+
+### 1970. A true line about one pair is applied to other people when it stands beside their question
+
+`2026-12-26` · FACT · `#library` `#models` · refs: V65, V66
+
+- Pulled into neighbouring questions, such a line is applied by the smaller model to other people: 11 wrong of 60 with
+  it, 4 without. To its own question the same line had 20 right of 20, and without it 8. It needs a narrow door, not a
+  better text.
+
+### 1971. What brings a line to a question it wasn't written for: equal scores, one page, links
+
+`2026-12-26` · FACT · `#library` · refs: B136, unit_select.cpp
+
+- At an equal score the picked lines go by id, not by their place in the file. Lines on one page of the encyclopedia
+  bring one another along, and links between pages can too.
+- A line meant for one question alone wants an id that sorts early, a page of its own, and no word in its text that
+  other questions share.
+
+### 1972. Topics added to one line are held against every question in the test talks, before and after
+
+`2026-12-26` · METHOD · `#library` · refs: B135, B136
+
+- Topics added to one line can pull it into talk that no pack asks about. A comparison of the picked lines over every
+  question in the test talks, before and after, finds it in a minute and a half. Here it found a line on other people's
+  children in "Do you have any brothers or sisters?".
+
+### 1973. Phrases fitted to known questions do nothing for the ones held back
+
+`2026-12-26` · METHOD · `#library` · refs: B135
+
+- Phrases added on one half of eighty questions did nothing for the half that had been held back. Reach comes from new
+  lines or broader topics, not from phrases fitted to known questions.
+
+### 1974. A slow recording may be cut off by a speech server that has only heard fast speech
+
+`2026-12-26` · SPECULATION · `#voices` · refs: O260, O270, WHY§1942
+
+- The first try of the button Try it with a voice taken from the game failed on the server's side: its page answered
+  with an error event twice, each after about three seconds (`voice_line failed=server status=200`).
+- What the source of the owner's speech proxy allows as a cause: it limits each line's length by the speed of the lines
+  it has spoken before, or by one measured for the voice. The owner has set that speed to the fastest. A line in a slow
+  voice from the game may need more than the limit, and then counts as a run-away and is given up after three takes. The
+  other candidate is a graphics card without memory to spare at that moment, which it tries again twice as well.
+- The proxy's own log says which: "ran past the end of the line" for the first, "ALLOC" for the second. Until a log of
+  such a moment is there, neither is told as the cause (WHY§1958).
+
+### 1975. What a busy machine turned red in the long check
+
+`2026-12-26` · FACT · `#tests` · refs: WHY§1857
+
+- Of 245 cases with the stand-in game two were red at the first go and passed alone. In the one its setup had not got an
+  answer from the stand-in game within a minute, with a load of 22 on four processors: three rounds of checks and two
+  builds ran beside it. In the other one look of 182 found the speaker's partner not yet written.
+- So nothing is built at full strength beside the long check. The rounds beside it get the lowest priority and two
+  compilers at the most.

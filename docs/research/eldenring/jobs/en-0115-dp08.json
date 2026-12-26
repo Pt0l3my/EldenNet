@@ -1,0 +1,84 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0115-dp08",
+ "title": "How wide and how tall are fifteen more kinds of body (DP8, DP24)",
+ "about": "Reads two numbers for each of 15 kinds of body: how tall and how wide the game takes them to be. EldenNet needs it to tell when you stand close enough to someone very big. No name and no text is read. It needs Smithbox open and takes a few seconds.",
+ "needs": "0.2.70",
+ "ops": [
+  {
+   "op": "check_fields",
+   "as": "t_known",
+   "param": "NpcParam",
+   "fields": [
+    "hitHeight",
+    "hitRadius"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "npc",
+   "param": "NpcParam",
+   "fields": [
+    "id",
+    "hitHeight",
+    "hitRadius"
+   ],
+   "ids": [
+    22700010,
+    36609006,
+    40500010,
+    40700010,
+    41010010,
+    41910010,
+    42000010,
+    42101114,
+    42200010,
+    43401110,
+    45000010,
+    46000010,
+    46300010,
+    60010010,
+    523190010
+   ]
+  },
+  {
+   "op": "filter",
+   "as": "t_dp8",
+   "rows": "npc",
+   "ids": [
+    22700010,
+    36609006,
+    40500010,
+    40700010,
+    41010010,
+    41910010,
+    42000010,
+    42101114,
+    42200010,
+    43401110,
+    45000010,
+    46000010,
+    46300010,
+    60010010,
+    523190010
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "en-0115-dp08",
+   "tables": [
+    "t_dp8"
+   ],
+   "columns": {
+    "t_dp8": [
+     "id",
+     "hitHeight",
+     "hitRadius"
+    ]
+   },
+   "notes": [
+    "vanilla_rows"
+   ]
+  }
+ ]
+}
