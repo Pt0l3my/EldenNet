@@ -3021,3 +3021,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **An empty file wasn't harmless everywhere either.** `settings.toml` and `secrets.toml` take one, `providers.toml` was refused for its missing schema. It counts as none now, at the start and when it is read again.
 - **Shown by** a start of the launcher on five such files: before, settings and providers were refused and both lists set aside; now none is. That the keys were refused too is by reading: with no provider nobody asks for them in that start.
 - **From the round on fe7dcb83:** MinGW's library copies a file over no other, even when told to (`copy_file` with `overwrite_existing` answers "File exists"), so the launcher's second `launcher.old.toml` failed in that build alone. Copied beside it and renamed, it works in both, and a copy that stops half way no longer costs the one before.
+
+### y1.187 OGG files, the first real XWM, and the count of voices that comes out
+
+`2026-12-26` · FACT for the reading, the cases and the owner's log, LIKELY for why the counts fit · `#voices` `#devkit` `#tests` · refs: O277, K1123, K1131, y1.173, y1.180, 0013 §24.1, §24.4, `test/voice-ogg` d373568c8
+
+- **A real XWM of the owner's was read** by Windows' own decoder with `prealpha.16`: 212.7 s of sound in 0.8 s, and it sounded as it should. So the ten bytes that an XWM leaves out, and that we could only suppose (0013 §24.4), are the right ones for at least one real encoder. Three WAV files took 0.1 to 0.3 s. No FUZ yet.
+- **OGG cost one more source file of a library that is there already:** libogg's reader of pages. Files by a common encoder (`oggenc`), at six settings and rates, are read; Opus and FLAC in the same pages are told apart by the first packet and refused.
+- **libvorbis trusts a file's code books too far for a stranger's file.** A head of some bytes may announce 8 million entries, and two lists of that length are laid on the stack. So the books are read and counted once, by libvorbis's own reader of them, before the decoder is made.
+- **A fuzz target behind a checksum tests nothing but the checksum.** An Ogg's page with one changed bit is thrown away, so the target gives each page the sum it should have first. 220,000 runs with the sanitizers then found nothing, but for one harmless line in libogg at an empty buffer, which is no longer reached.
+- **The voices' count:** the owner's log has 97 people with 8,867 recordings, each counted once now. y1.173 had reckoned some 8,770 different ones, before the reader followed the rows that scripts name (up to 128 more, y1.180). The two meet. Melina has her own voice, heard by the owner.

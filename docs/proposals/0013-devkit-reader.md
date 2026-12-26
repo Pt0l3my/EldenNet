@@ -1967,12 +1967,13 @@ A file is told by what it holds, never by its name. At most 32 MiB, and of what 
 | MP3 | by dr_mp3 0.7.4 (THIRD_PARTY.md). Names and pictures before and behind the sound are passed over. It counts as an MP3 only if it begins as one, and with three frames at least, for a chance find lies in many a file |
 | XWM | the packets go to Windows' own decoder (`wmadmod.dll`), handed the head that the file has |
 | FUZ | the lips are passed over, and what is behind them is read as above |
-| else | OGG, FLAC, M4A, WMA and everything besides: "unsupported" |
+| OGG | where it holds Vorbis (`test/voice-ogg` d373568c8, K1123), by libogg 1.3.5 and libvorbis 1.3.7, which the game's own recordings need anyway. The first such stream of the file; its title and pictures are passed over unread. A page that is torn costs its own sound alone, and a file that was cut off is read as far as it goes. Code books of more than 16,384 entries, or of 4 million numbers together, are refused before they are made: an encoder's largest has 6,561 |
+| else | Opus and FLAC, in an Ogg or not, M4A, WMA and everything besides: "unsupported" |
 
 - **From one rate to another** goes a windowed sinc (`one_rate`). What isn't the tone lies 64 to 83 dB under it (8-bit files apart, which are no better themselves), and what 24,000 samples can't hold is gone instead of standing somewhere it doesn't belong.
 - Quiet at the ends, loudness and the best stretch are Engine's side, on what comes back.
 
-### 24.2 How it is asked (the messages' version 11)
+### 24.2 How it is asked (the messages' version 12, since the kind "ogg")
 
 - **`file`**: the whole length, where this piece begins, and up to 128 KiB. A piece from 0 puts the file before it away; a piece out of its turn puts away the one on its way, and the answer is a fault.
 - **Its answer** says whether the file is whole now, and then the kind, its own rate and channels, how it read, how many samples came of it and whether it was longer.
@@ -1991,7 +1992,7 @@ A file is told by what it holds, never by its name. At most 32 MiB, and of what 
 ### 24.4 XWM: what is known and what isn't
 
 - **FACT here, under Wine with GStreamer's decoder behind the same interface:** sound that we packed ourselves goes the whole way, as XWM and as FUZ, and comes out as the tone it was made of.
-- **An XWM leaves out ten bytes that the decoder has to be told.** Those of Microsoft's own encoder are, LIKELY, always the same, with 0x1F as the options, and the reader puts them in. Our own packer uses other options, so this can't be proved here. A real XWM or FUZ on a player's PC is the test.
+- **An XWM leaves out ten bytes that the decoder has to be told.** Those of Microsoft's own encoder are, LIKELY, always the same, with 0x1F as the options, and the reader puts them in. Our own packer uses other options, so this couldn't be proved here. **A real XWM of 212.7 s was read on the owner's PC with `prealpha.16` in 0.8 s, and sounded as it should** (K1131, FACT). No real FUZ has been read yet.
 - **A Windows without the decoder** (LIKELY the N editions without their media pack): "unsupported", and the page can say so. The program loads COM only for such a file.
 
 ### 24.5 What EldenNet keeps of it (`test/own-voices-read` 52a554056; the DLL's side is Engine's)
