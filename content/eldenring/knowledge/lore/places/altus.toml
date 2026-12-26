@@ -114,3 +114,105 @@ content = "base"
 drafted = "assisted"
 review  = "B140-what-is-that-castle"
 text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour lead them."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.altus.caves"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of altus", "caves in altus", "mines of altus", "mines in altus"]
+src     = ["lore-note:places.altus.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "sages"
+  topics  = ["sage's cave", "sages cave"]
+  lexicon = ["Sage", "Cave", "Altus"]
+  text    = "Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are no walls at all."
+
+  [[entry.part]]
+  id      = "grotto"
+  topics  = ["perfumer's grotto"]
+  lexicon = ["Perfumer", "Grotto", "Omen"]
+  text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+  [[entry.part]]
+  id      = "altus_tunnel"
+  topics  = ["altus tunnel"]
+  lexicon = ["Altus", "Tunnel", "Erdtree", "Plateau"]
+  text    = "The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two warriors made of crystal guard the end."
+
+  [[entry.part]]
+  id      = "old_tunnel"
+  topics  = ["old altus tunnel"]
+  lexicon = ["Old", "Altus", "Tunnel"]
+  text    = "The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest chamber."
+
+  [[entry.part]]
+  id      = "sealed_tunnel"
+  topics  = ["sealed tunnel"]
+  lexicon = ["Sealed", "Tunnel"]
+  text    = "The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not really there."
+
+  [[entry.part]]
+  id      = "perfumers"
+  topics  = ["perfumer's ruins"]
+  lexicon = ["Perfumer", "Ruins", "Altus", "Omen"]
+  text    = "The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for a living guards the place."
+
+  [[entry.part]]
+  id      = "writheblood"
+  topics  = ["writheblood ruins", "writheblood"]
+  lexicon = ["Writheblood", "Ruins", "Altus", "Windmill", "Village"]
+  text    = "The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there, and a killer who works blood sorcery keeps to the cellar."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.altus.tombs"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of altus", "tombs in altus", "catacombs of altus", "catacombs in altus"]
+src     = ["lore-note:places.altus.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "unsightly"
+  topics  = ["unsightly catacombs", "unsightly"]
+  lexicon = ["Unsightly", "Catacombs", "Perfumer", "Ruins", "Altus", "Omen"]
+  text    = "The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are kept there out of sight, and a perfumer stays to look after them."
+
+  [[entry.part]]
+  id      = "wyndham_tomb"
+  topics  = ["wyndham catacombs"]
+  lexicon = ["Wyndham", "Catacombs", "Ruins"]
+  text    = "The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a great stone cat guards the last hall."
+
+  [[entry.part]]
+  id      = "auriza"
+  topics  = ["auriza hero's grave", "auriza"]
+  lexicon = ["Auriza", "Hero", "Grave", "Godfrey"]
+  text    = "The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its passages, and two knights who served Godfrey guard the tomb."
+
+  [[entry.part]]
+  id      = "side_tomb"
+  topics  = ["auriza side tomb", "side tomb"]
+  lexicon = ["Auriza", "Side", "Tomb"]
+  text    = "The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from one part of the tomb to another."
+
+  [[entry.part]]
+  id      = "sainted"
+  topics  = ["sainted hero's grave", "sainted"]
+  lexicon = ["Sainted", "Hero", "Grave", "Altus", "Plateau"]
+  text    = "The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can only be hurt where light falls on it."
+
+  [[entry.part]]
+  id      = "lineage_gaol"
+  topics  = ["golden lineage evergaol", "golden lineage"]
+  lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
+  text    = "The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family is held in it, who grafted as he did."

@@ -16,6 +16,7 @@ see = [
   "place.grand_lift_of_dectus", "power.erdtree", "material.roadside_berries", "material.perfumers_flower",
   "person.eleonora", "person.garris", "person.gilika", "person.godefroy", "person.goldmask", "person.magnus",
   "person.rileigh", "person.tricia", "beast.lansseax",
+  "place.caves_of_altus",
 ]
 opens = "start"
 
@@ -42,6 +43,7 @@ see = [
   "place.cathedral_of_dragon_communion", "place.arena_of_caelid", "place.dragonbarrow", "place.haligtree",
   "place.mistwood", "power.scarlet_rot", "material.mushrooms", "material.dull_yellow_flowers", "person.millicent",
   "person.polyanna", "person.anastasia",
+  "place.caves_of_caelid",
 ]
 opens = "start"
 
@@ -125,7 +127,7 @@ title = "Dragonbarrow"
 themes = ["dragons", "danger"]
 regions = ["dragonbarrow"]
 entries = ["lore.places.dragonbarrow.heights"]
-see = ["beast.dragons", "place.caelid", "place.bestial_sanctum", "beast.greyll", "beast.greyoll"]
+see = ["beast.dragons", "place.caelid", "place.bestial_sanctum", "beast.greyll", "beast.greyoll", "place.caves_of_the_dragonbarrow"]
 opens = "start"
 
 [[record]]
@@ -158,6 +160,7 @@ entries = ["lore.places.gelmir.mountain"]
 see = [
   "person.shardbearers", "event.shattering", "place.altus_plateau", "place.fort_laiedd", "place.hermit_village",
   "place.volcano_manor", "material.stones_of_gas_and_acid", "person.azur", "person.ghiza",
+  "place.caves_of_gelmir",
 ]
 opens = "start"
 
@@ -244,6 +247,7 @@ see = [
   "place.tree_sentinel_s_road", "place.waypoint_ruins", "place.forlorn_hound_evergaol", "place.stormhill",
   "place.divine_tower_of_limgrave", "place.weeping_peninsula", "thing.map_stones", "material.roadside_berries",
   "person.varre", "person.boc", "person.henricus", "beast.agheel", "place.limgrave",
+  "place.caves_of_limgrave",
 ]
 opens = "part"
 
@@ -391,6 +395,7 @@ see = [
   "place.lake_of_liurnia", "place.highways_of_liurnia", "place.church_of_vows", "place.village_of_the_albinaurics",
   "place.jarburg", "place.academy_of_raya_lucaria", "power.glintstone_sorcery", "person.hyetta", "person.adan",
   "person.alecto", "person.bols", "person.miriam", "person.ravenmount", "person.vyke", "beast.makar",
+  "place.caves_of_liurnia",
 ]
 opens = "start"
 
@@ -519,6 +524,7 @@ see = [
   "material.roadside_berries", "material.smouldering_flower", "material.crystal_buds", "person.shabriri",
   "person.arghanthy", "person.aureliette", "person.fire_giant", "person.juno_hoslow", "person.niall",
   "beast.borealis", "event.war_with_the_giants",
+  "place.caves_of_the_mountaintops",
 ]
 opens = "start"
 
@@ -648,6 +654,7 @@ entries = ["lore.places.weeping_peninsula.headland"]
 see = [
   "people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave",
   "place.ruins_of_the_peninsula",
+  "place.caves_of_the_peninsula",
 ]
 opens = "start"
 
@@ -677,5 +684,85 @@ title = "Ruins of the peninsula"
 themes = ["travel"]
 regions = ["weeping_peninsula"]
 entries = ["lore.places.weeping_peninsula.landmarks"]
+see = ["place.weeping_peninsula"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_altus"
+kind = "place"
+title = "Caves and tombs of Altus"
+themes = ["travel", "danger"]
+regions = ["altus"]
+entries = ["lore.places.altus.caves", "lore.places.altus.tombs"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_caelid"
+kind = "place"
+title = "Caves and tombs of Caelid"
+themes = ["travel", "danger"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.caves", "lore.places.caelid.tombs"]
+see = ["place.caelid"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_gelmir"
+kind = "place"
+title = "Caves and tombs of Mount Gelmir"
+themes = ["travel", "danger"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.caves"]
+see = ["place.mount_gelmir"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_limgrave"
+kind = "place"
+title = "Caves and tombs of Limgrave"
+themes = ["travel", "danger"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.caves", "lore.places.limgrave.tombs"]
+see = ["place.roads_of_limgrave"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_liurnia"
+kind = "place"
+title = "Caves and tombs of Liurnia"
+themes = ["travel", "danger"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.caves", "lore.places.liurnia.tombs"]
+see = ["place.liurnia_of_the_lakes"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_the_dragonbarrow"
+kind = "place"
+title = "Caves of the Dragonbarrow"
+themes = ["travel", "danger"]
+regions = ["dragonbarrow"]
+entries = ["lore.places.dragonbarrow.caves"]
+see = ["place.dragonbarrow"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_the_mountaintops"
+kind = "place"
+title = "Caves and tombs of the Mountaintops"
+themes = ["travel", "danger"]
+regions = ["mountaintops"]
+entries = ["lore.places.mountaintops.caves"]
+see = ["place.mountaintops_of_the_giants"]
+opens = "start"
+
+[[record]]
+id = "place.caves_of_the_peninsula"
+kind = "place"
+title = "Caves and tombs of the peninsula"
+themes = ["travel", "danger"]
+regions = ["weeping_peninsula"]
+entries = ["lore.places.weeping_peninsula.caves", "lore.places.weeping_peninsula.tombs"]
 see = ["place.weeping_peninsula"]
 opens = "start"

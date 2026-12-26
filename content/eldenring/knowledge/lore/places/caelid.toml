@@ -195,3 +195,73 @@ content = "base"
 drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
 text    = "Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.caelid.caves"
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of caelid", "caves in caelid", "mines of caelid", "mines in caelid"]
+src     = ["lore-note:places.caelid.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "abandoned"
+  topics  = ["abandoned cave"]
+  lexicon = ["Abandoned", "Cave", "Caelid", "Dragonbarrow"]
+  text    = "The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a fallen tree. The scarlet rot has filled it."
+
+  [[entry.part]]
+  id      = "gaol_cave"
+  topics  = ["gaol cave"]
+  lexicon = ["Gaol", "Cave", "Fort", "Gael"]
+  text    = "The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of his wits is at the back of it."
+
+  [[entry.part]]
+  id      = "crystal_tunnel"
+  topics  = ["sellia crystal tunnel"]
+  lexicon = ["Sellia", "Crystal", "Tunnel"]
+  text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners work there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
+
+  [[entry.part]]
+  id      = "caelem"
+  topics  = ["caelem ruins", "caelem"]
+  lexicon = ["Caelem", "Ruins", "Caelid", "Highway"]
+  text    = "The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar."
+
+  [[entry.part]]
+  id      = "forsaken"
+  topics  = ["forsaken ruins"]
+  lexicon = ["Forsaken", "Ruins", "Caelid"]
+  text    = "The Forsaken Ruins lie under the cliffs in the west of Caelid. Great crows have settled in them."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.caelid.tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of caelid", "tombs in caelid", "catacombs of caelid", "catacombs in caelid"]
+src     = ["lore-note:places.caelid.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "caelid_tomb"
+  topics  = ["caelid catacombs"]
+  lexicon = ["Caelid", "Catacombs", "Cathedral", "Dragon", "Communion"]
+  text    = "The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their doors. Skeletons walk there among poison flowers."
+
+  [[entry.part]]
+  id      = "lesser_tree"
+  topics  = ["minor erdtree catacombs"]
+  lexicon = ["Minor", "Erdtree", "Catacombs", "Caelid"]
+  text    = "The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the last hall."
+
+  [[entry.part]]
+  id      = "war_dead"
+  topics  = ["war-dead catacombs", "war dead"]
+  lexicon = ["War-Dead", "Catacombs", "Wailing", "Dunes", "Radahn", "Malenia"]
+  text    = "The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in there, Radahn's soldiers against Malenia's."

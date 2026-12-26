@@ -26,7 +26,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "soldiers"
-  topics  = ["soldiers", "camp", "ruins", "gate", "limgrave"]
+  topics  = ["soldiers", "camp", "ruins", "gate", "gatefront ruins", "gatefront", "limgrave"]
   text    = "Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers."
 
   [[entry.part]]
@@ -313,3 +313,73 @@ content = "base"
 drafted = "assisted"
 review  = "B37-the-ground-they-stand-on"
 text    = "The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.limgrave.caves"
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of limgrave", "caves in limgrave", "mines of limgrave", "mines in limgrave"]
+src     = ["lore-note:places.limgrave.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "groveside"
+  topics  = ["groveside cave", "groveside"]
+  lexicon = ["Groveside", "Cave", "Church", "Elleh"]
+  text    = "Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the back of it."
+
+  [[entry.part]]
+  id      = "mine"
+  topics  = ["limgrave tunnels", "limgrave tunnel"]
+  lexicon = ["Limgrave", "Tunnels", "Agheel", "Lake"]
+  text    = "The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and a troll holds the deepest chamber."
+
+  [[entry.part]]
+  id      = "highroad"
+  topics  = ["highroad cave", "highroad"]
+  lexicon = ["Highroad", "Cave", "Limgrave"]
+  text    = "Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of stone guards the last chamber."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.limgrave.tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of limgrave", "tombs in limgrave", "catacombs of limgrave", "catacombs in limgrave"]
+src     = ["lore-note:places.limgrave.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "stormfoot"
+  topics  = ["stormfoot catacombs", "stormfoot"]
+  lexicon = ["Stormfoot", "Catacombs", "Church", "Elleh"]
+  text    = "The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone pillar breathes fire down the passage."
+
+  [[entry.part]]
+  id      = "murkwater"
+  topics  = ["murkwater catacombs"]
+  lexicon = ["Murkwater", "Catacombs", "Agheel", "Lake"]
+  text    = "The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the graves waits in the last hall."
+
+  [[entry.part]]
+  id      = "deathtouched"
+  topics  = ["deathtouched catacombs", "deathtouched"]
+  lexicon = ["Deathtouched", "Catacombs", "Stormhill"]
+  text    = "The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and bow, and get up again unless struck down twice."
+
+  [[entry.part]]
+  id      = "fringefolk"
+  topics  = ["fringefolk hero's grave", "fringefolk"]
+  lexicon = ["Fringefolk", "Hero", "Grave", "Tarnished", "Limgrave"]
+  text    = "The Fringefolk Hero's Grave lies beside the graveyard where many a Tarnished first comes into Limgrave. An imp's seal shuts its door, and a great chariot rolls up and down its passages."
+
+  [[entry.part]]
+  id      = "stormhill_gaol"
+  topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
+  lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
+  text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
