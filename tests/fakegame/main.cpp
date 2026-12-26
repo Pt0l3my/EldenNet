@@ -772,7 +772,7 @@ void print_usage() {
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
       "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
-      "  --repeat-every P  --usage-every N  --blocks NAME.dll",
+      "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",
       "  --crash av-read|av-write|av-exec|div-zero|illegal|stack-overflow|breakpoint|fastfail|terminate",

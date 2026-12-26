@@ -7,6 +7,7 @@
 #include <random>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/shell/talk_read.hpp"
@@ -170,14 +171,30 @@ TEST_CASE("a talk's reading: what isn't known is not known") {
   TalkReading t;
   Reader reader;
   Game game;
-  SUBCASE("the reader doesn't know the road") { reader.known = {false, {}, {{1, 50, {3}}}, {}}; }
-  SUBCASE("it knows it, and nothing is said on it") { reader.known = {true, {}, {}, {}}; }
-  SUBCASE("the first line can't be read") { reader.known.lines = {900, 2}; }
-  SUBCASE("the game has no words for any of them") { reader.known = {true, {8, 9}, {}, {}}; }
+  std::string_view why;
+  SUBCASE("the reader doesn't know the road") {
+    reader.known = {false, {}, {{1, 50, {3}}}, {}};
+    why = "empty";
+  }
+  SUBCASE("it knows it, and nothing is said on it") {
+    reader.known = {true, {}, {}, {}};
+    why = "empty";
+  }
+  SUBCASE("the first line can't be read") {
+    reader.known.lines = {900, 2};
+    why = "words";
+  }
+  SUBCASE("the game has no words for any of them") {
+    reader.known = {true, {8, 9}, {}, {}};
+    why = "words";
+  }
   t.want(wants(), kKeeper, 0);
   run(t, reader, game, 5);
   CHECK_FALSE(t.lines());
-  CHECK(last(t) == What::Unknown);
+  const auto notes = t.notes();
+  REQUIRE_FALSE(notes.empty());
+  CHECK(notes.back().what == What::Unknown);
+  CHECK(notes.back().why == why);
   CHECK_FALSE(t.ask());
   CHECK_FALSE(t.question());
 }
@@ -237,7 +254,10 @@ TEST_CASE("a talk's reading: an answer to a want before is let go, and one that 
   const auto s = t.question();
   REQUIRE(s);
   t.road(s->ref, std::nullopt, 201 + kTalkReadMs);
-  CHECK(last(t) == What::Unknown);
+  const auto failed = t.notes();
+  REQUIRE_FALSE(failed.empty());
+  CHECK(failed.back().what == What::Unknown);
+  CHECK(failed.back().why == "failed");
   // Nobody at hand: nothing is asked.
   t.want(std::nullopt, {}, 11'000);
   CHECK_FALSE(t.question());

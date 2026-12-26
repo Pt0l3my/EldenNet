@@ -61,6 +61,8 @@ struct Talk {
   std::uint64_t used_ms = 0;                 // the last look at what the reader uses
   std::uint8_t words = 0;                    // the talk's words, as last logged
   std::vector<Tally> tallies;
+  std::string_view none = "unseen";          // why nothing is named for this stretch, as far as the reading has told
+  bool unseen = false;                       // said once of a talk with somebody whose body no snapshot has
   Talk(std::wstring program, std::string game)
       : process(std::move(program)), scripts(process, std::string(kVersionLabel), std::move(game)) {}
 };
@@ -83,7 +85,8 @@ void write_use(Talk& t, std::uint64_t now) {
 void count(Talk& t, const en::proto::TalkTold& told) {
   using Got = en::proto::TalkTold::Got;
   if (told.kind == en::proto::TalkAsk::Kind::Flags || told.id == 0) return;
-  auto at = std::ranges::find_if(t.tallies, [&](const Tally& y) { return y.kind == told.kind && y.table == told.table; });
+  const auto same = [&](const Tally& y) { return y.kind == told.kind && y.table == told.table; };
+  auto at = std::ranges::find_if(t.tallies, same);
   if (at == t.tallies.end()) at = t.tallies.insert(at, Tally{told.kind, told.table});
   ++(told.got == Got::Read ? at->read : told.got == Got::None ? at->none : at->unread);
   at->longest = std::max<std::uint32_t>(at->longest, told.units);
@@ -111,19 +114,29 @@ void write_notes(Talk& t) {
     if (n.exit) l.hex("exit", *n.exit);
     log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
   }
+  // First what the game said in the stretch that ended: the reading's notes may be of the next one already.
+  for (const en::shell::TalkSaid::Note& n : t.said.notes()) {
+    Line l("game_lines");
+    l.word("what", "said").num("named", n.named).num("said", n.said).num("first", n.first).num("in_order", n.in_order)
+        .num("known_ms", n.known_ms).num("first_ms", n.first_ms);
+    if (n.named == 0) l.word("none", t.none);
+    log(l);
+  }
   for (const TalkReading::Note& n : t.reading.notes()) {
+    using Came = TalkReading::Note::What;
+    t.none = n.what == Came::Wanted  ? "asking"
+             : n.what == Came::Late  ? "late"
+             : n.what == Came::Known ? "choice"  // the script stays at one before anybody speaks
+                                     : n.why;
     Line l("game_lines");
     l.word("what", en::shell::to_string(n.what));
     if (n.what != TalkReading::Note::What::Wanted) {
       l.num("ms", n.ms).num("questions", n.questions).num("flags", n.flags).num("lines", n.lines)
           .num("answers", n.answers);
     }
+    if (!n.why.empty()) l.word("why", n.why);
     log(l);
     if (n.what != TalkReading::Note::What::Wanted) write_tallies(t);
-  }
-  for (const en::shell::TalkSaid::Note& n : t.said.notes()) {
-    log(Line("game_lines").word("what", "said").num("named", n.named).num("said", n.said).num("first", n.first)
-            .num("in_order", n.in_order).num("known_ms", n.known_ms).num("first_ms", n.first_ms));
   }
 }
 
@@ -167,7 +180,11 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
   Talk& t = talk(s);
   const std::optional<en::core::TalkWant> want = on ? t.wanted : std::nullopt;
   TalkWhose whose = whose_of(t, want, snapshot);
-  if (want && whose.row == 0) return std::nullopt;  // nobody by that handle was seen yet
+  if (want && whose.row == 0) {  // nobody by that handle was seen yet
+    if (!std::exchange(t.unseen, true)) log(Line("game_lines").word("what", "unseen"));
+    return std::nullopt;
+  }
+  t.unseen = false;
   // A body that walks on to the next square is the same one: what was asked for them holds.
   if (want && t.want == want) whose = t.whose;
   t.want = want;

@@ -1,20 +1,26 @@
 // SPDX-License-Identifier: MIT
-// --blocks NAME.dll (the soak's cases, by hand): who holds what in the process heap. From the first frame that finds the
-// module loaded, its own HeapAlloc, HeapReAlloc and HeapFree go through here (its import table alone is changed, never
+// --blocks NAME.dll,... (the soak's cases, by hand): who holds what in the process heap. From the first frame that finds
+// a module loaded, its own HeapAlloc, HeapReAlloc and HeapFree go through here (its import table alone is changed, never
 // its code, nor any other module's), and every block it still holds is kept with the stack that asked for it. At each
 // `usage` line the stacks that hold something are written beside the status file, `<status file>.blocks`: a line
 // `round <frame>`, then one a stack, `<blocks> <bytes> <module>+<offset> ...`, the innermost first. Numbers and modules'
-// names alone, never a block's bytes. blocks.py reads two rounds against each other and names the functions.
+// names alone, never a block's bytes. blocks.py reads two rounds against each other and names the functions. What the
+// count itself needs lies in a heap of its own, so that the process heap's size stays what it would be without it.
 #include "program.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
+#include <new>
+#include <set>
 #include <string>
 #include <unordered_map>
+#include <utility>
 
 namespace fakegame {
 namespace {
@@ -31,12 +37,37 @@ struct Block {
   std::size_t bytes = 0;
 };
 
-// The fake game's own CRT holds these, whose calls are not among those counted. Never destroyed: the module lives on
-// while this program ends.
+HANDLE own_heap() {
+  static const HANDLE h = HeapCreate(0, 0, 0);
+  return h;
+}
+
+template <typename T>
+struct Own {
+  using value_type = T;
+  Own() = default;
+  template <typename U>
+  explicit(false) Own(const Own<U>&) noexcept {}
+  T* allocate(std::size_t n) {
+    void* p = HeapAlloc(own_heap(), 0, n * sizeof(T));
+    if (p == nullptr) throw std::bad_alloc();
+    return static_cast<T*>(p);
+  }
+  void deallocate(T* p, std::size_t) noexcept { HeapFree(own_heap(), 0, p); }
+  template <typename U>
+  bool operator==(const Own<U>&) const noexcept {
+    return true;
+  }
+};
+
+template <typename K, typename V>
+using Table = std::unordered_map<K, V, std::hash<K>, std::equal_to<K>, Own<std::pair<const K, V>>>;
+
+// Never destroyed: the modules live on while this program ends.
 struct Count {
   SRWLOCK lock = SRWLOCK_INIT;
-  std::unordered_map<const void*, Block> held;
-  std::unordered_map<std::uint64_t, Asked> stacks;
+  Table<const void*, Block> held;
+  Table<std::uint64_t, Asked> stacks;
 };
 Count& count() {
   static Count& c = *new Count;
@@ -156,20 +187,25 @@ std::string where(void* at, std::map<HMODULE, std::string>& names) {
 }  // namespace
 
 void blocks_frame() {
-  static bool begun = false;
-  const Options& o = options();
-  if (begun || o.blocks.empty()) return;
-  const HMODULE m = GetModuleHandleW(o.blocks.c_str());
-  if (m == nullptr) return;
-  begun = true;
-  (void)count();
-  status("blocks begun=%d", turn_all(m));
+  static std::set<std::wstring>& begun = *new std::set<std::wstring>;
+  const std::wstring& all = options().blocks;
+  for (std::size_t from = 0; from < all.size();) {
+    const std::size_t to = std::min(all.find(L',', from), all.size());
+    const std::wstring name = all.substr(from, to - from);
+    from = to + 1;
+    if (begun.contains(name)) continue;
+    const HMODULE m = GetModuleHandleW(name.c_str());
+    if (m == nullptr) continue;
+    begun.insert(name);
+    (void)count();
+    status("blocks begun=%d", turn_all(m));
+  }
 }
 
 void blocks_round(std::uint64_t frame) {
   const Options& o = options();
   if (o.blocks.empty() || o.status_file.empty()) return;
-  std::unordered_map<std::uint64_t, Asked> now;
+  Table<std::uint64_t, Asked> now;
   Count& c = count();
   AcquireSRWLockShared(&c.lock);
   now = c.stacks;

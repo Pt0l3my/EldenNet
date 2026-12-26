@@ -52,6 +52,12 @@ DROPS = {"late": "too late", "offscreen": "its speaker far off and out of sight"
          "epoch": "the moment over", "another": "another line came first"}
 
 
+# Why none of a talk's lines was named before the game said them (the shell's TalkReading and win/game_lines.cpp).
+UNNAMED = {"asking": "no answer yet", "late": "no answer in time", "failed": "the reader had no answer",
+           "empty": "read, and no line found", "flags": "the game's flags not read",
+           "words": "the game's words not read", "choice": "it began at a choice", "unseen": "nobody asked"}
+
+
 def times(n):
     return f"{n} time{'s' if n != 1 else ''}"
 
@@ -187,6 +193,17 @@ def taken(run):
         if lines_said:
             s += f"; {sum(number(f, 'in_order') for f in heard)} of its {lines_said} lines came as named, in their order"
         said.append(s + ".")
+        why = {}
+        for f in heard:
+            if not number(f, "named"):
+                w = UNNAMED.get(f.get("none"), "the log doesn't say why")
+                why[w] = why.get(w, 0) + 1
+        if why:
+            said.append("Where none of its lines was named: " +
+                        ", ".join(f"{w} ({n})" for w, n in sorted(why.items(), key=lambda x: (-x[1], x[0]))) + ".")
+    unseen = sum(f.get("what") == "unseen" for f in lines)
+    if unseen:
+        said.append(f"Talks with somebody whose body the readings didn't have: {unseen}.")
     halts, kinds, stops, opened, stays = {}, {}, {}, [], {}
     for f in lines:
         if f.get("what") != "reader":

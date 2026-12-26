@@ -70,6 +70,9 @@ class TalkReading {
     std::uint32_t answers = 0;
     std::uint32_t questions = 0;
     std::uint32_t ms = 0;
+    // Of Unknown: "failed" (the reader had no answer; its own line says why), "empty" (it read, and nobody speaks before
+    // the place where the script stays), "flags" or "words" (the game's could not be read).
+    std::string_view why;
   };
 
   // What the core wants to know now, and whose it is; asked anew whenever either changes.
@@ -96,7 +99,7 @@ class TalkReading {
   void read_flags(std::vector<std::uint32_t> ids);
   void put_question();
   void words_read(std::uint64_t now_ms);
-  void end(Note::What what, std::uint64_t now_ms);
+  void end(Note::What what, std::uint64_t now_ms, std::string_view why = {});
 
   std::optional<core::TalkWant> want_;
   TalkWhose whose_;

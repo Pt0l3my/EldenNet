@@ -69,7 +69,7 @@ std::optional<TalkAsk> TalkReading::ask() {
 
 void TalkReading::road(std::uint32_t ref, std::optional<TalkRoad> road, std::uint64_t now_ms) {
   if (ref != ref_ || step_ != Step::Asking) return;
-  if (!road) return end(Note::What::Unknown, now_ms);
+  if (!road) return end(Note::What::Unknown, now_ms, "failed");
   // Flags it asks about and hadn't been told: read them, and ask again; the second time what it doesn't know stays so.
   if (!road->needs.empty()) {
     for (const std::uint32_t id : road->needs) {
@@ -81,7 +81,7 @@ void TalkReading::road(std::uint32_t ref, std::optional<TalkRoad> road, std::uin
     }
   }
   if (!road->known) road->answers.clear();
-  if (road->lines.empty() && road->answers.empty()) return end(Note::What::Unknown, now_ms);
+  if (road->lines.empty() && road->answers.empty()) return end(Note::What::Unknown, now_ms, "empty");
   road_ = std::move(*road);
   road_.lines.resize(std::min(road_.lines.size(), kMostTalkLines));
   road_.answers.resize(std::min(road_.answers.size(), kMostTalkAnswers));
@@ -114,7 +114,7 @@ void TalkReading::told(const TalkTold& told, std::uint64_t now_ms) {
     if (step_ != Step::Flags || awaiting_.empty()) return;
     const TalkAsk asked = awaiting_.front();
     awaiting_.erase(awaiting_.begin());
-    if (told.got != TalkTold::Got::Read) return end(Note::What::Unknown, now_ms);
+    if (told.got != TalkTold::Got::Read) return end(Note::What::Unknown, now_ms, "flags");
     for (std::size_t i = 0; i < asked.ids.size(); ++i) flags_.emplace_back(asked.ids[i], (told.set >> i & 1u) != 0);
     if (asks_.empty() && awaiting_.empty()) put_question();
     return;
@@ -157,7 +157,7 @@ void TalkReading::words_read(std::uint64_t now_ms) {
       out.answers.push_back({a.answer, a.text ? word(*a.text, true).text : std::string(), of(a.lines)});
     }
   }
-  if (out.ahead.empty() && out.answers.empty()) return end(Note::What::Unknown, now_ms);
+  if (out.ahead.empty() && out.answers.empty()) return end(Note::What::Unknown, now_ms, "words");
   lines_ = std::move(out);
   end(Note::What::Known, now_ms);
 }
@@ -169,7 +169,7 @@ void TalkReading::tick(std::uint64_t now_ms) {
 std::optional<core::CoreInput::GameLines> TalkReading::lines() { return std::exchange(lines_, std::nullopt); }
 
 // The want is answered, or given up: what was on its way for it is let go, and nothing is asked until it changes.
-void TalkReading::end(Note::What what, std::uint64_t now_ms) {
+void TalkReading::end(Note::What what, std::uint64_t now_ms, std::string_view why) {
   Note n;
   n.what = what;
   n.flags = static_cast<std::uint32_t>(flags_.size());
@@ -177,6 +177,7 @@ void TalkReading::end(Note::What what, std::uint64_t now_ms) {
   n.answers = lines_ ? static_cast<std::uint32_t>(lines_->answers.size()) : 0;
   n.questions = questions_;
   n.ms = static_cast<std::uint32_t>(now_ms - since_ms_);
+  n.why = why;
   notes_.push_back(n);
   ++ref_;
   step_ = Step::Idle;

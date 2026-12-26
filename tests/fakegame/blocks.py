@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: MIT
 """What grew in the process heap over the rounds of a long play, by the functions that asked for it.
 
-    python3 -I tests/fakegame/blocks.py FILE.blocks FOLDER [--from N] [--to N] [--top 25] [--deep 8]
+    python3 -I tests/fakegame/blocks.py FILE.blocks FOLDER... [--from N] [--to N] [--top 25] [--deep 8]
 
-FILE.blocks is what the fake game's --blocks wrote (blocks.cpp); FOLDER holds the module and its .pdb, as a clang-cl
-build leaves them (src/eldennet/probe for the tests' eldennet.dll). A round is counted at some moment of the work, so
-what was only passing through stands in it too: without --from and --to each stack's middle count in the first third of
-the rounds is held against that in the last third (the first two rounds left out: everything is opened there), which
-such passing blocks don't move. With them, two rounds as they stand, counted from 0. Needs llvm-symbolizer."""
+FILE.blocks is what the fake game's --blocks wrote (blocks.cpp); a FOLDER holds a counted module and its .pdb, as a
+clang-cl build leaves them (src/eldennet/probe for the tests' eldennet.dll, a GraceUI build's bin for graceui.dll). A
+round is counted at some moment of the work, so what was only passing through stands in it too: without --from and --to
+each stack's middle count in the first third of the rounds is held against that in the last third (the first two rounds
+left out: everything is opened there), which such passing blocks don't move. With them, two rounds as they stand,
+counted from 0. Needs llvm-symbolizer."""
 import argparse
 import collections
 import os
@@ -35,7 +36,7 @@ def rounds(path):
     return out
 
 
-def named(frames, folder):
+def named(frames, folders):
     """The functions of each `module+0xoffset`, those put in line there included, the innermost first."""
     by_module = collections.defaultdict(list)
     for at in frames:
@@ -43,8 +44,8 @@ def named(frames, folder):
         by_module[module].append((at, off))
     out = {}
     for module, all_of in by_module.items():
-        file = os.path.join(folder, module)
-        if not os.path.isfile(file):
+        file = next((f for f in (os.path.join(folder, module) for folder in folders) if os.path.isfile(f)), None)
+        if file is None:
             continue
         # A frame is where the call returns to: one byte before is inside the call.
         ask = "".join("0x%x\n" % (int(off, 16) - 1) for _, off in all_of)
@@ -58,9 +59,9 @@ def named(frames, folder):
 
 
 def main():
-    a = argparse.ArgumentParser()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("file")
-    a.add_argument("folder")
+    a.add_argument("folder", nargs="+")
     a.add_argument("--from", dest="first", type=int)
     a.add_argument("--to", dest="last", type=int)
     a.add_argument("--top", type=int, default=25)
@@ -86,6 +87,9 @@ def main():
              for k in {k for _, held in first + last for k in held}}
     apart = sum(f for f, _ in last) / len(last) - sum(f for f, _ in first) / len(first)
     names = named({x for k in grown for x in k}, o.folder)
+    whose = collections.Counter()  # by the module that asked, the innermost
+    for k, (_, b) in grown.items():
+        whose[k[0].partition("+")[0]] += b
     # One line of the table a chain of our own functions, whatever the containers between them.
     sums = collections.defaultdict(lambda: [0, 0])
     for k, (n, b) in grown.items():
@@ -95,6 +99,8 @@ def main():
         sums[key][1] += b
     print("%d and %d rounds, %d frames apart: %+d KB in %+d blocks" % (
         len(first), len(last), apart, sum(b for _, b in sums.values()) // 1024, sum(n for n, _ in sums.values())))
+    for module, b in whose.most_common():
+        print("  %s: %+d KB" % (module, b // 1024))
     for key, (n, b) in sorted(sums.items(), key=lambda x: -x[1][1])[:o.top]:
         if b <= 0:
             break

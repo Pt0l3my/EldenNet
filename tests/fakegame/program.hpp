@@ -432,7 +432,7 @@ struct Options {
   std::uint64_t repeat_every = 0;
   std::vector<std::uint64_t> reload_at;
   std::uint64_t usage_every = 0;
-  std::wstring blocks;  // --blocks NAME.dll: whose blocks in the heap are counted by who asked for them (blocks.cpp)
+  std::wstring blocks;  // --blocks NAME.dll,...: whose blocks in the heap are counted by who asked for them (blocks.cpp)
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -453,7 +453,7 @@ std::uint64_t script_frame(std::uint64_t frame) noexcept;
 // --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
 // waits in it, so the line leaves it out); one `usage` line at each frame asked for.
 void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
-// --blocks: called every frame, until the module is found; and at each `usage` line, whose table it writes.
+// --blocks: called every frame, until each module is found; and at each `usage` line, whose table it writes.
 void blocks_frame();
 void blocks_round(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.

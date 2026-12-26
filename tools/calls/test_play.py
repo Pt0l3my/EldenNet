@@ -193,7 +193,10 @@ class PlayTest(unittest.TestCase):
                 "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:1",
                 "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900",
                 "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700",
-                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=empty",
+                "game_lines what=said named=0 said=2 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
+                "game_lines what=unseen",
                 "game_lines what=known ms=410 questions=2 flags=70 lines=3 answers=2",
                 "game_lines what=texts of=lines table=360 read=3 none=0 unread=0 longest=118",
                 "game_lines what=texts of=answers table=33 read=1 none=0 unread=0 longest=9",
@@ -213,9 +216,11 @@ class PlayTest(unittest.TestCase):
                   "or were refused.", "Answers chosen in the game's lists: 1, 1 of them known.",
                   "What the talk's reading came to: 1 known (half within 0.4 s), 1 late (half within 8.0 s).",
                   "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1), round (1), waits (1).",
-                  "The game itself spoke 3 times; with its lines named beforehand 2 times: it began with the first of "
+                  "The game itself spoke 5 times; with its lines named beforehand 2 times: it began with the first of "
                   "them 1 time, with another 0 times and with none of them 1 time; 3 of its 5 lines came as named, in "
                   "their order.",
+                  "Where none of its lines was named: no answer in time (2), read, and no line found (1).",
+                  "Talks with somebody whose body the readings didn't have: 1.",
                   "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
                   "15:bare:- (2), c27:same:0 (1).",
                   "Questions of the scripts that it can't answer, by their number: 4 (1).",
