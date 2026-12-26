@@ -10,6 +10,7 @@ audience = ["kind:folk", "kind:lowly"]
 when    = ["true"]
 spoiler = 0
 topics  = ["rat", "vermin", "cellar"]
+looks   = ["huge", "giant", "big", "rat", "rats", "furry", "red", "eyes", "biting", "pack"]
 see     = ["lore.customs.burial.rites"]
 src     = ["lore-note:beasts.vermin.vermin"]
 content = "base"
@@ -20,6 +21,7 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
   [[entry.part]]
   id      = "bats"
   topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song", "singing out there", "that singing"]
+  looks   = ["winged", "singing", "woman", "women", "ugly", "old", "wings", "flying", "screeching", "hanging", "ceiling", "sad"]
   text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice."
 
   # B85: what lives below.
@@ -27,6 +29,7 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
   id      = "ants"
   audience = ["kind:lowly~rumour", "kind:hunter~rumour", "kind:traveller~rumour"]
   topics  = ["ants", "giant ant", "red ant", "huge insects"]
+  looks   = ["giant", "huge", "insects", "bugs", "six", "legs", "acid", "spitting", "shield", "winged", "nest"]
   lexicon = ["Ainsel"]
   text    = "Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin."
 
@@ -37,6 +40,7 @@ audience = ["kind:wild", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["scarab", "dung beetle", "beetle", "shining ball", "glowing ball", "shiny ball"]
+looks   = ["shiny", "beetle", "bug", "insect", "rolling", "pushing", "glowing", "shining", "ball", "orb"]
 src     = ["lore-note:beasts.vermin.scarabs"]
 content = "base"
 drafted = "assisted"
@@ -50,6 +54,7 @@ audience = ["home:caelid", "kind:learned", "kind:traveller~rumour", "kind:tarnis
 when    = ["true"]
 spoiler = 0
 topics  = ["pests", "kindred of rot", "giant prawn", "prawn with a spear", "creature with many arms", "many arms"]
+looks   = ["shrimp", "insect", "many", "legs", "spears", "pale", "tall", "homing", "threads", "bugs", "standing"]
 see     = ["lore.places.caelid.swamp"]
 src     = ["lore-note:beasts.vermin.pests"]
 content = "base"

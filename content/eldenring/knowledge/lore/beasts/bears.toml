@@ -18,4 +18,5 @@ text    = "Bears keep to the deep woods; a grown one can kill a horse with a blo
   [[entry.part]]
   id      = "great"
   topics  = ["great bear", "monstrous bear", "giant bear", "runebear"]
+  looks   = ["enormous", "giant", "huge", "monstrous", "shaggy", "furry", "bear", "claws", "scratching", "tree", "forest", "roaring"]
   text    = "A few bears grow to a monstrous size, and nothing else in the woods will face one."

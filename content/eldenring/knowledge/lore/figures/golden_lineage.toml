@@ -61,6 +61,7 @@ review  = "B10-the-queens-house"
   [[entry.part]]
   id      = "lord"
   topics  = ["godrick"]
+  looks   = ["old", "grey", "wrinkled", "lord", "crown", "many", "extra", "arms", "limbs", "axes", "golden", "cloak", "cape", "stumpy", "shouting", "bowing"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "The lord of Stormveil Castle is named Godrick, and is counted among the demigods."
@@ -194,6 +195,7 @@ audience = ["home:caelid", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["malenia", "miquella", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
+looks   = ["woman", "lady", "swordswoman", "red", "long", "hair", "winged", "wings", "helmet", "golden", "prosthetic", "metal", "arm", "leg", "blade", "cape", "blind"]
 see     = ["lore.history.shattering.caelid_battle", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:figures.golden_lineage.malenia"]
 lexicon = ["Malenia", "Radahn", "Miquella"]

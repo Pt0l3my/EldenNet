@@ -134,6 +134,9 @@ struct KnPart {
   // An entry's part only, in `places`: its `near` (windows.h defines `near` as nothing), the words that find it only
   // while the two stand in its land ("castle"; Lore's B140). Added to its parent's.
   std::vector<std::string> at_hand;
+  // A library text only: single words for what one sees or hears of the one it tells of ("mask", "robes"; Lore's B142).
+  // No search words and never in a prompt: they answer only a question that describes and doesn't name.
+  std::vector<std::string> looks;
 };
 
 struct LoreEntry {

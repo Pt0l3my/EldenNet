@@ -40,13 +40,13 @@ constexpr std::array<Field, 7> kVersion = {
     list("said", 1, 3, 0, kKnownTextChars)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 15> kLorePart = {
+constexpr std::array<Field, 16> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
     list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside"),
     text("called", 0, 32), list("tales", 2, 4, 0, 160),                  list("said", 1, 3, 0, kKnownTextChars),
-    list("near", 1, 8, 0, 32)};
+    list("near", 1, 8, 0, 32), list("looks", 2, 24, 0, 20)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -56,7 +56,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 22> kEntry = {
+constexpr std::array<Field, 23> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -78,6 +78,7 @@ constexpr std::array<Field, 22> kEntry = {
     list("tales", 2, 4, 0, 160),
     list("said", 1, 3, 0, kKnownTextChars),
     list("near", 1, 8, 0, 32),
+    list("looks", 2, 24, 0, 20),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
@@ -313,6 +314,7 @@ struct Reader {
     if (!may_link) p.known_to = audience_at(t, where);
     if (!may_link) p.subjects = subjects_at(t, where);
     if (!may_link) p.at_hand = strings_at(t, "near");
+    if (lore) p.looks = looks_at(t, where);
     if (lore) p.called = t["called"].value_or(std::string());
     p.line = line_of(t);
     p.at = where;
@@ -412,19 +414,34 @@ struct Reader {
     if (out.size() > kPartsMax) error(line_of(t), where, "holds more than 8 parts, its own text among them");
   }
 
+  // `looks` (Lore's B142): single words in small letters, each once.
+  std::vector<std::string> looks_at(const toml::table& t, const std::string& where) {
+    std::vector<std::string> looks = strings_at(t, "looks");
+    std::set<std::string_view> before;
+    for (std::size_t i = 0; i < looks.size(); ++i) {
+      const std::string& w = looks[i];
+      const std::string at = where + "." + at_index("looks", i);
+      const bool letters = std::all_of(w.begin(), w.end(), [](char c) { return c >= 'a' && c <= 'z'; });
+      if (!letters || w.size() < 3) error(line_of(t), at, "is not one word of three small letters or more");
+      if (!before.insert(w).second) error(line_of(t), at, "stands there twice");
+    }
+    return looks;
+  }
+
   // `near` (Lore's B140) is for a thing that stands in a land, and says nothing that a topic of its unit says already.
   void near_of(const LoreEntry& e) {
     const auto has = [](const std::vector<std::string>& in, const std::string& w) {
       return std::any_of(in.begin(), in.end(), [&](const std::string& t) { return same_topic(t, w); });
     };
     const auto check = [&](const std::vector<std::string>& near_words, const KnPart* p) {
-      const std::string where = (p != nullptr ? p->at : e.at) + ".near";
+      const std::string where = p != nullptr ? p->at : e.at;
       const std::size_t line = p != nullptr ? p->line : e.line;
       if (near_words.empty()) return;
-      if (e.category != "places") error(line, where, "only a place has words of its own land");
-      for (const std::string& w : near_words) {
+      if (e.category != "places") error(line, where + ".near", "only a place has words of its own land");
+      for (std::size_t i = 0; i < near_words.size(); ++i) {
+        const std::string& w = near_words[i];
         if (has(e.topics, w) || (p != nullptr && (has(p->topics, w) || has(e.at_hand, w)))) {
-          errors.add(file, line, where + ": \"" + w + "\" is a search word of its unit already");
+          error(line, where + "." + at_index("near", i), "is a search word of its unit already");
         }
       }
     };
@@ -482,6 +499,13 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts, true);
     e.at_hand = strings_at(et, "near");
     r.near_of(e);
+    if (std::vector<std::string> looks = r.looks_at(et, where); !looks.empty()) {
+      if (et.contains("text")) {
+        e.parts.front().looks = std::move(looks);
+      } else {
+        r.error(e.line, where + ".looks", "go with the entry's own text: a part has its own");
+      }
+    }
     if (et.contains("called") && !et.contains("text")) {
       r.error(e.line, where + ".called", "is the name in the entry's own text: a part has its own");
     }

@@ -30,6 +30,7 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   id      = "ancestors"
   topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower", "hallowhorn grounds", "men with antlers", "people with antlers", "glowing arrows"]
   near    = ["antlers", "horns"]
+  looks   = ["big", "hairy", "men", "giants", "antlers", "antlered", "stag", "headdress", "bow", "arrows", "glowing", "spirit", "underground", "shaman", "floating", "blue"]
   text    = "By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs."
 
   # B22: the city on the heights. Who built it is peoples/ancients'.

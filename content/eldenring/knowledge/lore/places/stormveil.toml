@@ -28,4 +28,5 @@ text    = "Within its gate, Stormveil Castle climbs the cliff in walls, towers a
   [[entry.part]]
   id      = "stitched"
   topics  = ["many arms", "stitched", "grafted", "many limbs", "all those arms", "all the arms", "too many arms", "sewn together"]
+  looks   = ["monster", "spider", "arms", "legs", "limbs", "many", "stitched", "sewn", "swords", "crown", "golden", "shield", "leaping", "flipping"]
   text    = "Things stitched together out of many arms and legs walk Stormveil's halls."

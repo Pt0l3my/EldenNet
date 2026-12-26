@@ -11,6 +11,7 @@ subjects = ["npc:kenneth_haight"]
 when    = ["true"]
 spoiler = 0
 topics  = ["noble", "finery", "highborn"]
+looks   = ["fancy", "robe", "hat", "old", "rich", "clothes", "wrinkled", "zombie", "slow", "torch", "thin", "sword", "walking", "line"]
 src     = ["lore-note:peoples.nobles.wandering"]
 content = "base"
 drafted = "assisted"
@@ -27,6 +28,7 @@ text    = "Nobles in faded finery walk the roads in slow files, as lost as the c
   id      = "pages"
   audience = ["kind:noble", "kind:soldier", "kind:folk~rumour", "kind:traveller~rumour"]
   topics  = ["noble's page", "page with a crossbow", "hooded servant", "servant of the nobles"]
+  looks   = ["blindfold", "masked", "hood", "crossbow", "rapier", "small", "agile", "bodyguard", "thin", "sword"]
   text    = "Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters with a thin sword and a crossbow."
 
   # B139: what the lords do for their people.

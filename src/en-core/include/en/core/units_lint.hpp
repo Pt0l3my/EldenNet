@@ -33,6 +33,8 @@
 //   versions, and whoever a profile calls by a name (`calls`; lint_calls) is a character of the indexes.
 // - KN18 Unheard (warning): a library text that is given to nobody at any fixture state, every character's file read.
 // - KN19 The private self (lint_self_block): what block 3 holds of a character, at each of its stages, fits the block.
+// - KN20 Looks: a word of a library text's `looks` is one of aliases.toml's names, which would slip in as a look; or
+//   (warning) another shipped entry's search word, so that a question that names the one would bring the other.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.

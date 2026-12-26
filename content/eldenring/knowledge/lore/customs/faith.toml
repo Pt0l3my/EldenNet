@@ -43,6 +43,7 @@ audience = ["home:leyndell", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["oracle envoy", "envoys", "pipers", "trumpets", "horn players", "wrapped heads", "bubble", "long pipes", "blowing horns", "blow horns", "blowing bubbles"]
+looks   = ["small", "little", "pale", "white", "figures", "bandaged", "wrapped", "heads", "blowing", "flutes", "bubbles", "trumpets", "floating", "singing"]
 src     = ["lore-note:customs.faith.oracle_envoys"]
 content = "base"
 drafted = "assisted"

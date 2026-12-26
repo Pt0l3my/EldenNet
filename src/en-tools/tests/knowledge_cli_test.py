@@ -70,7 +70,10 @@ def main():
     unheard = [line for line in out.splitlines() if line.startswith("KN18 warn ")]
     ours = [line for line in unheard if "tollfolk" in line or "snowfield" in line or "test_bridge" in line]
     need(len(unheard) == 3 and ours == unheard, "lint --knowledge, the fixtures: KN18 on %s" % unheard)
-    need("284 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard)) in out,
+    # And the shipped looks that meet a search word of the invented library's (KN20): none meets a shipped one's.
+    looks = [line for line in out.splitlines() if line.startswith("KN20 warn ")]
+    need(all(".test_" in line or ".strangers." in line for line in looks), "lint --knowledge, the fixtures: KN20 on %s" % looks)
+    need("284 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard) + len(looks)) in out,
          "lint --knowledge, the fixtures: the summary")
     need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,

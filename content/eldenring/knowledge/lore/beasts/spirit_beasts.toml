@@ -10,6 +10,7 @@ audience = ["kind:spirit_wise", "kind:guide"]
 when    = ["true"]
 spoiler = 0
 topics  = ["jellyfish", "floating spirit", "drifting light"]
+looks   = ["floating", "glowing", "jellyfish", "blue", "ghostly", "see", "through", "transparent", "drifting"]
 see     = ["lore.beasts.the_dead.risen", "lore.powers.spirits.ashes"]
 src     = ["lore-note:beasts.spirit_beasts.spirits"]
 content = "base"

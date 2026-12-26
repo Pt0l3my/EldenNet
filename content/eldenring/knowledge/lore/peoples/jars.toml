@@ -11,6 +11,7 @@ subjects = ["npc:alexander"]
 when    = ["true"]
 spoiler = 0
 topics  = ["living jar", "jar", "clay", "pots with arms", "pots with legs", "walking pot", "big pot", "giant pot"]
+looks   = ["big", "small", "clay", "pottery", "pot", "legs", "walking", "stomping", "lid", "rolling", "punching"]
 src     = ["lore-note:peoples.jars.living_jars"]
 content = "base"
 drafted = "assisted"

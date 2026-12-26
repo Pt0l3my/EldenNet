@@ -487,6 +487,13 @@ inline constexpr std::size_t kPickFill = 6;
 // A thing described and not named (Lore's B57): what a question's own words must come to in a library line, and how many.
 inline constexpr std::size_t kDescribedWords = 2;
 inline constexpr double kDescribedSum = 0.6;  // each word gives one by the square root of the units that hold it
+// More for a line that needs its looks (Lore's B142) to be found: they are everyday words, and somebody else's line in
+// the place of the one asked about is worse than none. Over 4,107 turns, at kDescribedSum they brought the right line to
+// 432 and only somebody else's to 309; at 1.0 to 310 and to 46.
+inline constexpr double kLooksSum = 1.0;
+// So many words of a line's looks make it what was asked about: in a turn full of what the talk named, the
+// best such line takes the last place.
+inline constexpr std::size_t kLooksSure = 3;
 inline constexpr int kPickFloor = 2;
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
@@ -896,6 +903,9 @@ class Knowledge {
   // Sorted lists and no maps: Windows' library moves a map with an allocation, and an Expected's value may not throw.
   std::vector<std::pair<std::string, std::vector<std::size_t>>> texts_with_;  // by stem: into texts_, ascending
   std::vector<std::pair<std::string, std::size_t>> text_of_;                   // by unit id: its first text
+  // The looks (Lore's B142) by stem: the units, as LibraryText counts them, ascending. Apart from the texts' own words, so
+  // that no word of theirs weighs less for being somebody's look as well.
+  std::vector<std::pair<std::string, std::vector<std::size_t>>> looks_with_;
   void index_texts();
   NameSpelling spelling_;
   void index_names();  // the words that are no misspelled name: what the library writes small, and every search word
