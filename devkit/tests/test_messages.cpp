@@ -63,7 +63,7 @@ std::string with(std::string text, std::string_view from, std::string_view to) {
 
 constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
 constexpr std::string_view kReady =
-    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":10})";
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":11})";
 constexpr std::string_view kChecked =
     R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
 constexpr std::string_view kImageAsked =
@@ -127,7 +127,7 @@ constexpr std::string_view kNoModel =
     R"({"after":null,"before":3,"has":false,"id":6,"more":0,"pieces":[],"size":[0,0,0],"t":"model","triangles":0,"why":"ok"})";
 
 TEST_CASE("messages: every question there and back") {
-  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":10})");
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":11})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -149,6 +149,9 @@ TEST_CASE("messages: every question there and back") {
   asked(by_number,
         R"({"chosen":[],"entity":0,"id":1,"known":[],"map":0,"off":[],"on":[],"row":0,"t":"lines","talk":1000})");
   asked(Words{12}, R"({"id":12,"t":"words"})");
+  asked(File{13, 9, 4, std::string("a\0b\xff", 4)}, R"({"from":4,"id":13,"t":"file","total":9})");
+  asked(File{13, kMostFile, kMostFile - 1, "x"}, R"({"from":33554431,"id":13,"t":"file","total":33554432})");
+  asked(FileSound{14, 480'000}, R"({"from":480000,"id":14,"t":"file_sound"})");
   asked(Speakers{9}, R"({"id":9,"t":"speakers"})");
   asked(Says{10, 712, 99'999, 100}, R"({"count":100,"from":99999,"id":10,"key":712,"t":"says"})");
   asked(Sound{11, 712'000'001, 999, 480'000}, R"({"from":480000,"id":11,"t":"sound","voice":712000001,"which":999})");
@@ -157,7 +160,7 @@ TEST_CASE("messages: every question there and back") {
 TEST_CASE("messages: every answer there and back") {
   answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
   answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
-           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":10})");
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":11})");
   Checked checked{1, {}, 812};
   checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
                    Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
@@ -206,6 +209,37 @@ TEST_CASE("messages: every answer there and back") {
   answered(SoundFound{11, 48'000, 4, std::string("\x00\x01\xff\x7f", 4)}, R"({"id":11,"rate":48000,"t":"sound","total":4})");
   answered(SoundFound{11, 48'000, 4, {}}, R"({"id":11,"rate":48000,"t":"sound","total":4})");
   answered(SoundFound{11, 0, 0, {}}, R"({"id":11,"rate":0,"t":"sound","total":0})");
+  answered(SoundFound{14, kFileRate, kMostFileSamples, std::string(2, 'x')},
+           R"({"id":14,"rate":24000,"t":"sound","total":14400000})");
+  answered(FileTaken{.id = 13}, R"({"channels":0,"id":13,"kind":"other","longer":false,"rate":0,"t":"file","total":0,"whole":false,"why":"ok"})");
+  answered(FileTaken{13, true, FileTaken::Kind::Mp3, Outcome::Ok, 44'100, 2, 240'000, false},
+           R"({"channels":2,"id":13,"kind":"mp3","longer":false,"rate":44100,"t":"file","total":240000,"whole":true,"why":"ok"})");
+  answered(FileTaken{13, true, FileTaken::Kind::Fuz, Outcome::Unsupported, 44'100, 1, 0, false},
+           R"({"channels":1,"id":13,"kind":"fuz","longer":false,"rate":44100,"t":"file","total":0,"whole":true,"why":"unsupported"})");
+}
+
+TEST_CASE("messages: a file's pieces and what came of it are held to their rules") {
+  const auto piece = [](std::string_view total, std::string_view from) {
+    return R"({"from":)" + std::string(from) + R"(,"id":13,"t":"file","total":)" + std::string(total) + "}";
+  };
+  CHECK(asking(piece("9", "4"), "abcde") == "read");
+  CHECK(asking(piece("9", "4"), "abcdef") == "body_length");  // one more than are left
+  CHECK(asking(piece("9", "4"), "") == "body_length");
+  CHECK(asking(piece("9", "9"), "a") == "body_length");
+  CHECK(asking(piece("0", "0"), "a") == "range");
+  CHECK(asking(piece("33554433", "0"), "a") == "range");
+  CHECK(asking(R"({"from":14400000,"id":14,"t":"file_sound"})", "") == "range");
+  CHECK(asking(R"({"from":0,"id":14,"t":"file_sound"})", "a") == "body_length");
+
+  const std::string good = R"({"channels":2,"id":13,"kind":"mp3","longer":false,"rate":44100,"t":"file","total":9,"whole":true,"why":"ok"})";
+  CHECK(answering(good) == "read");
+  CHECK(answering(good, "a") == "body_length");
+  CHECK(answering(with(good, R"("total":9)", R"("total":0)")) == "range");
+  CHECK(answering(with(good, R"("total":9)", R"("total":14400001)")) == "range");
+  CHECK(answering(with(good, R"("why":"ok")", R"("why":"malformed")")) == "range");  // no sound came of it, and yet nine
+  CHECK(answering(with(good, R"("whole":true)", R"("whole":false)")) == "range");
+  CHECK(answering(with(good, R"("channels":2)", R"("channels":256)")) == "range");
+  CHECK(answering(with(good, "mp3", "ogg")) == "word");
 }
 
 TEST_CASE("messages: an image's levels and tiles") {
@@ -405,7 +439,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   CHECK(asking("{}") == "word");
   CHECK(asking(R"({"t":"ready"})") == "word");
   CHECK(asking(R"({"t":7})") == "word");
-  CHECK(answering(R"({"t":"open","v":10})") == "word");
+  CHECK(answering(R"({"t":"open","v":11})") == "word");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
 }
@@ -430,7 +464,7 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
   const std::string ready(kReady);
-  CHECK(answering(with(ready, R"("v":10)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("v":11)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
@@ -589,7 +623,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
 }
 
 TEST_CASE("messages: bodies") {
-  const std::string open = R"({"t":"open","v":10})";
+  const std::string open = R"({"t":"open","v":11})";
   CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
   CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
   CHECK(asking(open, "") == "body");
@@ -735,7 +769,7 @@ TEST_CASE("messages: a recording's sound, and what can't be right in it") {
   CHECK(answering(with(found, "48000", "0"), "abcd") == "range");
   CHECK(answering(with(found, "48000", "192001"), "abcd") == "range");
   CHECK(answering(with(found, R"("total":2)", R"("total":0)")) == "range");
-  CHECK(answering(with(found, R"("total":2)", R"("total":11520001)")) == "range");
+  CHECK(answering(with(found, R"("total":2)", R"("total":14400001)")) == "range");
   const std::string whole = with(found, R"("total":2)", R"("total":11520000)"), most(2 * kMostSamplesAtOnce, 'a');
   CHECK(answering(whole, most) == "read");
   CHECK(answering(whole, most + "aa") == "body_length");

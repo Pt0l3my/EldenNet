@@ -2,8 +2,8 @@
 // The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
 // own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, which
 // characters have a model and one of these with its colours, the materials that lead to these, where the talks' scripts
-// lie and one of them, which rows each speaks, who stands on a few maps, and where the voices' recordings lie, and nothing
-// else: no sound. Used by one thread.
+// lie and one of them, which rows each speaks, who stands on a few maps, and where the voices' recordings lie. Of sound
+// it keeps none but that of the last file the player handed in. Used by one thread.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -109,6 +109,8 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
   [[nodiscard]] messages::Answer reply(const messages::Sound& question);
   [[nodiscard]] messages::Answer reply(const messages::Words& question);
+  [[nodiscard]] messages::Answer reply(const messages::File& question);
+  [[nodiscard]] messages::Answer reply(const messages::FileSound& question);
   [[nodiscard]] Read<const VoiceBanks*> banks();
   // The banks once they know how the voices of the talk texts are named, the expansion's among them.
   [[nodiscard]] Read<const VoiceBanks*> named_banks();
@@ -136,6 +138,9 @@ class Reader {
     std::uint32_t unread = 0;           // maps, and talks or binders of them, met on the way to `named` and `people`
   };
   std::unique_ptr<Talks> talks_ = std::make_unique<Talks>();
+  std::string file_;                       // the player's, as far as it has come
+  std::uint32_t file_total_ = 0;           // 0: no file is on its way
+  std::vector<std::int16_t> file_sound_;  // of the last one that was whole
 };
 
 }  // namespace en::dk::child

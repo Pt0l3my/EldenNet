@@ -392,7 +392,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 10}, path_of(exe))
+        return message({"t": "open", "v": 11}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -430,7 +430,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 10, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 11, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -629,6 +629,53 @@ def main():
            struct.pack("<IIIIiI", 1_712, 23, 23, 1 | 1 << 16, 41, 401_000_010)), said], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
+    # The player's own sound files (proposal 0022), in pieces: nothing of the game is needed for them.
+    def piece(id_, file, from_=0, to=None, total=None):
+        return message({"t": "file", "id": id_, "total": len(file) if total is None else total, "from": from_}, file[from_:to])
+
+    def came(id_, kind="other", why="ok", rate=0, channels=0, total=0, whole_=True):
+        return {"t": "file", "id": id_, "whole": whole_, "kind": kind, "why": why, "rate": rate, "channels": channels,
+                "total": total, "longer": False}
+
+    def wave(kind, tag, channels, rate, each, data):
+        parts = kind + b"fmt " + struct.pack("<IHHIIHH", 16, tag, channels, rate, rate * each, each, 16) + b"data"
+        return b"RIFF" + struct.pack("<I", len(parts) + 4 + len(data)) + parts + struct.pack("<I", len(data)) + data
+
+    def their_sound(id_, from_=0):
+        return message({"t": "file_sound", "id": id_, "from": from_})
+
+    # A sound that is already at the wished rate comes back as it was, but for its ends.
+    level = 12_000
+    wav = wave(b"WAVE", 1, 1, 24_000, 2, struct.pack("<h", level) * 600_000)
+    pieces = [(k, k + (128 << 10)) for k in range(0, len(wav), 128 << 10)]
+
+    def steady(fields, body, id_, many):
+        got = struct.unpack("<%dh" % (len(body) // 2), body)
+        middle = got[100:-100]
+        return (fields == {"t": "sound", "id": id_, "rate": 24_000, "total": 600_000} and len(got) == many and
+                min(middle) >= level - 1 and max(middle) <= level + 1)
+
+    no_sound = {"t": "sound", "id": 80, "rate": 0, "total": 0}
+    talk("a player's sound", start + their_sound(80) + b"".join(piece(81, wav, *p) for p in pieces) + their_sound(82) +
+         their_sound(83, 480_000) + their_sound(84, 600_000) + piece(85, b"OggS and more") + their_sound(80),
+         [ready, no_sound, *[came(81, whole_=False)] * (len(pieces) - 1), came(81, "wav", "ok", 24_000, 1, 600_000),
+          lambda fields, body: steady(fields, body, 82, 480_000), lambda fields, body: steady(fields, body, 83, 120_000),
+          ({"t": "sound", "id": 84, "rate": 24_000, "total": 600_000}, b""), came(85, why="unsupported"), no_sound], 0)
+    # A piece out of its turn puts the file away; one from the start begins anew.
+    talk("a player's sound in the wrong order", start + piece(1, wav, 0, 100) + piece(2, wav, 200, 300) +
+         piece(3, wav, 100, 200) + piece(4, wav, 0, 100) + piece(5, wav, 100, 200, total=len(wav) - 1) +
+         piece(6, b"fLaC"), [ready, came(1, whole_=False), {"t": "fault", "id": 2, "why": "malformed"},
+                             {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
+                             {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
+    # An XWM of nonsense: whatever Windows' decoder says of it, or that there is none, no sound comes of it here.
+    xwm = wave(b"XWMA", 0x161, 1, 44_100, 100, b"\x5a" * 1_000)
+
+    def refused(fields, body):
+        return fields in [came(1, "xwm", why, 44_100, 1) for why in ("unsupported", "malformed")]
+
+    talk("a player's XWM", start + piece(1, xwm) + message({"t": "check", "id": 2}),
+         [ready, refused, lambda fields, body: fields["t"] == "check"], 0)
+
     not_oodle = "ok" if a.oodle else "no_oodle"
     items = {"t": "tables", "id": 2, "refused": 0, "tables": [[0, 4, 4]]} if a.oodle else {
         "t": "fault", "id": 2, "why": "no_oodle"}
@@ -657,8 +704,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 10})),
-            ("not a full path", message({"t": "open", "v": 10}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 11})),
+            ("not a full path", message({"t": "open", "v": 11}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 10;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 11;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -54,6 +54,9 @@ inline constexpr std::uint32_t kMostMillis = 60'000;         // of one recording
 inline constexpr std::uint32_t kMostWhich = 1'000;           // recordings of one voice
 inline constexpr std::uint32_t kMostSamples = kMostRate * (kMostMillis / 1'000);
 inline constexpr std::uint32_t kMostSamplesAtOnce = 480'000;  // in one answer: 10 s at the usual 48,000 a second
+inline constexpr std::uint32_t kMostFile = std::uint32_t{32} << 20;  // bytes of a sound file of the player's own
+inline constexpr std::uint32_t kFileRate = 24'000;           // samples a second, of what is made of it
+inline constexpr std::uint32_t kMostFileSamples = kFileRate * 600;
 inline constexpr std::size_t kMostAlike = 100;               // places of our own text, told in one answer
 inline constexpr std::uint32_t kLeastAlike = 6;              // words on end that make one
 inline constexpr std::size_t kMostOwnName = 64;              // of a file of ours
@@ -207,8 +210,23 @@ struct Words {
   std::uint32_t id = 0;
   friend bool operator==(const Words&, const Words&) = default;
 };
+// A sound file of the player's own (proposal 0022), piece after piece: the first begins at 0 and puts the file before away,
+// and each goes on where the last ended. The reader keeps the sound of one file, until another begins.
+struct File {
+  std::uint32_t id = 0;
+  std::uint32_t total = 0;  // bytes of the whole file: from 1 to kMostFile, the same with each piece
+  std::uint32_t from = 0;   // where the piece begins in it
+  std::string bytes;        // from 1 to kMostAsked, and no more than are left
+  friend bool operator==(const File&, const File&) = default;
+};
+// What was made of the last one, or what follows of it. Its answer is Sound's.
+struct FileSound {
+  std::uint32_t id = 0;
+  std::uint32_t from = 0;  // the first sample wished, below kMostFileSamples
+  friend bool operator==(const FileSound&, const FileSound&) = default;
+};
 using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
-                              Sound, Models, Model, View, Words>;
+                              Sound, Models, Model, View, Words, File, FileSound>;
 
 // ---- Answers.
 
@@ -366,8 +384,8 @@ struct SaysFound {
 };
 struct SoundFound {
   std::uint32_t id = 0;
-  std::uint32_t rate = 0;   // samples a second, kMostRate at most; 0 when there is no such recording
-  std::uint32_t total = 0;  // samples of the whole recording
+  std::uint32_t rate = 0;   // samples a second, kMostRate at most; 0 when there is no such recording, or no file's sound
+  std::uint32_t total = 0;  // samples of the whole of it
   std::string sound;        // one channel, each sample a signed number of 16 bits, low byte first: kMostSamplesAtOnce at most,
                             // none from `total` on. It stands in no log
   friend bool operator==(const SoundFound&, const SoundFound&) = default;
@@ -424,6 +442,20 @@ struct WordsFound {
   std::uint32_t millis = 0;
   friend bool operator==(const WordsFound&, const WordsFound&) = default;
 };
+// How the player's file came through.
+struct FileTaken {
+  enum class Kind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz };  // by what the file holds, never by its name
+  std::uint32_t id = 0;
+  bool whole = false;  // false: more pieces are to come, and nothing below is known yet
+  Kind kind = Kind::Other;
+  // Unsupported: a kind of file, or of sound in it, that isn't read; for Xwm and Fuz, LIKELY that this Windows came
+  // without its decoder. Malformed: there is no sound in it that can be read.
+  Outcome why = Outcome::Ok;
+  std::uint32_t rate = 0, channels = 0;  // the file's own, 0 where they weren't found: kMostRate and 255 at most
+  std::uint32_t total = 0;               // samples made of it, kFileRate a second: kMostFileSamples at most, 0 unless Ok
+  bool longer = false;                   // than that: its beginning was read
+  friend bool operator==(const FileTaken&, const FileTaken&) = default;
+};
 struct Fault {
   std::uint32_t id = 0;
   Outcome why = Outcome::Failed;  // never Ok
@@ -431,7 +463,7 @@ struct Fault {
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
                             ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
-                            ViewDrawn, WordsFound>;
+                            ViewDrawn, WordsFound, FileTaken>;
 
 // ---- A message's bytes.
 

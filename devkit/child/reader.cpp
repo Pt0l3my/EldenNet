@@ -17,9 +17,11 @@
 #include "en/dk/talk_leads.hpp"
 #include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
+#include "en/dk/voice_file.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 #include "shipped_texts.hpp"
+#include "wma.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -116,6 +118,24 @@ std::string bytes_of(std::span<const std::int16_t> samples) {
     out += static_cast<char>(n & 0xff), out += static_cast<char>(n >> 8);
   }
   return out;
+}
+
+messages::FileTaken::Kind kind_of(VoiceFileKind kind) noexcept {
+  using Kind = messages::FileTaken::Kind;
+  switch (kind) {
+    case VoiceFileKind::Other: break;
+    case VoiceFileKind::Wav: return Kind::Wav;
+    case VoiceFileKind::Mp3: return Kind::Mp3;
+    case VoiceFileKind::Xwm: return Kind::Xwm;
+    case VoiceFileKind::Fuz: return Kind::Fuz;
+  }
+  return Kind::Other;
+}
+
+// So much of a sound as one answer holds, from sample `from` on.
+std::string some_of(std::span<const std::int16_t> all, std::uint32_t from) {
+  const std::size_t at = std::min<std::size_t>(from, all.size());
+  return bytes_of(all.subspan(at, std::min(all.size() - at, std::size_t{messages::kMostSamplesAtOnce})));
 }
 
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
@@ -680,9 +700,7 @@ messages::Answer Reader::reply(const messages::Sound& question) {
     return messages::Fault{question.id, Outcome::TooLarge};
   }
   out.rate = sound->rate, out.total = static_cast<std::uint32_t>(sound->samples.size());
-  const std::span<const std::int16_t> all(sound->samples);
-  const std::size_t from = std::min<std::size_t>(question.from, all.size());
-  out.sound = bytes_of(all.subspan(from, std::min<std::size_t>(all.size() - from, messages::kMostSamplesAtOnce)));
+  out.sound = some_of(sound->samples, question.from);
   return out;
 }
 
@@ -723,6 +741,43 @@ messages::Answer Reader::reply(const messages::Words& question) {
   }
   const auto took = std::chrono::steady_clock::now() - begin;
   out.millis = static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(took).count());
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::File& question) {
+  static_assert(kMostVoiceFile == messages::kMostFile && kVoiceFileRate == messages::kFileRate &&
+                kVoiceFileRate * kMostVoiceFileSeconds == messages::kMostFileSamples &&
+                kMostRateRead <= messages::kMostRate);
+  if (question.from == 0) {
+    file_.clear(), file_sound_ = {};
+    file_total_ = question.total;
+  } else if (question.total != file_total_ || question.from != file_.size()) {
+    file_ = {}, file_total_ = 0;
+    return messages::Fault{question.id, Outcome::Malformed};
+  }
+  file_ += question.bytes;
+  messages::FileTaken out{.id = question.id};
+  if (file_.size() < file_total_) return out;
+  const std::string file = std::exchange(file_, {});
+  file_total_ = 0;
+  VoiceFile read = read_voice_file(std::as_bytes(std::span(file)), decode_wma);
+  out.whole = true;
+  out.kind = kind_of(read.kind);
+  out.why = read.fault ? word(read.fault->kind) : Outcome::Ok;
+  if (read.rate <= messages::kMostRate) out.rate = read.rate;
+  if (read.channels <= 0xff) out.channels = read.channels;
+  file_sound_ = std::move(read.samples);
+  out.total = static_cast<std::uint32_t>(file_sound_.size());
+  out.longer = read.longer;
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::FileSound& question) {
+  messages::SoundFound out;
+  out.id = question.id;
+  if (file_sound_.empty()) return out;
+  out.rate = kVoiceFileRate, out.total = static_cast<std::uint32_t>(file_sound_.size());
+  out.sound = some_of(file_sound_, question.from);
   return out;
 }
 

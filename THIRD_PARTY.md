@@ -54,6 +54,20 @@ checked against its SHA-256 when the build is configured.
   [ww2ogg](https://github.com/hcs64/ww2ogg) (Adam Gashlin, BSD-3) and
   [vgmstream](https://github.com/vgmstream/vgmstream) (ISC). None of their code is here.
 
+## dr_mp3
+
+- **dr_mp3 0.7.4** (proposal 0022), by David Reid, with the decoding of
+  [minimp3](https://github.com/lieff/minimp3) in it: `dr_mp3.h` of [dr_libs](https://github.com/mackron/dr_libs) at the
+  release's commit `aec2dd20667f54acfdb66031217df6d240f56c52`, downloaded at configure time into the build tree and
+  checked by SHA-256 (`f5c8020eeebb79877184432efdd2651f24869f5bb8f379d45450fd0aed1ee915`), with its `LICENSE`
+  (`dd1c647e6f767f8ff4b2dfae0fed314726600a01e0cf1ef556afddd5fa96ff15`; `cmake/mp3.cmake`). Compiled unmodified, its
+  warnings off, behind a small C file of ours that lets its decoding of one frame out (`devkit/mp3`).
+- Use: the MP3 files that a player hands in for a voice, read in the devkit's own process (`en_devkit_voice_files`).
+  `eldennet.dll`, the dashboard and DataPiler's library never link it: the configuration stops otherwise.
+- Licence: the public domain (Unlicense) or MIT No Attribution, as one chooses; minimp3 is in the public domain (CC0).
+  Both read on 2026-12-26, with no clause on AI use. Neither asks for a notice; a program that holds it comes with the
+  text all the same.
+
 ## System libraries (not vendored)
 
 | Library | Licence | Use |
