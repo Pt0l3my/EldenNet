@@ -1842,6 +1842,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of them, and with them C2's banner for an unknown build. Left: the three routes and the ten hours in the real game.
     Later (2026-12-25, WHY§1906): a game closed while a thread of a DLL's opens a file no longer ends as a crash; the
     stand-in game closes six so in every run (engine 5259379e).
+    Later (2026-12-26, WHY§2020): a crash's record keeps the calls that led there, as program file and offset, since
+    the owner's first start of prealpha.14 ended by itself at a place that none of us could explain.
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers
@@ -5685,6 +5687,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     are mended.
     Later the same day (WHY§2012): the guide still had none, for her recordings went to somebody else by the number of
     the talk that says them. Mended for prealpha.15.
+- b Voice files of the player's own for each character, and a voice for the player [active]
+  - refs: O277, O270, O267, GraceUI:DESIGN§7.2
+  - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
+    XWM and FUZ; the player on the same list, whose typed line is said before its answer is heard. For the package after
+    prealpha.15.
+    Later the same day (WHY§2022): the folder, the choice of the best stretch, the page and the player's spoken line are
+    written, with their tests. Left: reading the files in the reader's own program, and the drop zone, which waits for
+    GraceUI 0.2.184.
 
 ### S17.3 Later [idea]
 

@@ -6737,3 +6737,32 @@ stays out of everything published.
 **What it changes.** The release's build and its page; the risk K4; GraceUI's release in the same way.
 
 **Follows from.** O22, O269, K4.
+
+## O277
+
+**May the player give a character a voice file of their own, and have a voice themselves?** · *2026-12-26 · Decided by
+the owner*
+
+**Question.** A voice of the player's own had to be made ready as a WAV, named after the character and put into a folder
+by hand; and what the player types was never said aloud.
+
+**Decision.** Each character on Voice samples gets a place for voice files of the player's own, by a drop zone or by
+**Add file…**; EldenNet turns WAV, MP3, XWM and FUZ into the form the speech server takes. The player stands on the list
+too, silent until they choose a voice: a file of their own, or another character's. The plan is
+[proposal 0022](proposals/0022-voices-of-the-players-own.md).
+
+**Owner's words.** "custom voice sample upload. allow the user to upload voice files, either by dropping files into drop
+zone, or adding them with add file button. each NPC will have a custom voice sample button that will access the custom
+voice folder. the user can drop verious audio files such as wav or mp3 or fuz (from CE engine) or xml, and EldenNet will
+automatically convert it into correct format and sampling for Elden Ring."; and "player TTS, whilst the game does not
+supply a voice for the player, users could still add their own voice sample as long as the player is listed on voice
+samples list, the user can just add and select a custom voice or select from another NPC."
+
+**What we settle ourselves, unless the owner says otherwise.** "xml" is read as xwm, the sound inside a fuz file. Files
+are added in the browser on this PC, where GraceUI takes them; the menu in the game chooses among those there are. The
+answer to a line waits until the line has been said.
+
+**What it changes.** Roadmap S17.2.b; the guide on voices and the page on what leaves the PC, with the build.
+
+**Follows from.** O62, O217, O249 (nobody without a voice in the game starts to speak by this alone), O260, O267, O270;
+GraceUI's G28.
