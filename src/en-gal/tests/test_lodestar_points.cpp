@@ -344,6 +344,60 @@ TEST_CASE("the points of a body: a search told where to begin enters that one po
   CHECK(steps(Rig::kAt) == std::array{true, false, false});
 }
 
+TEST_CASE("the points of a body: a great one's head lies beyond a person's bounds, and is found within the wider ones") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const std::uint64_t head = g.w.mem.alloc(0x80);
+  g.w.mem.put<std::uint64_t>(mine.rig + 0x48, head);
+  const auto put = [&](float aside, float above) {
+    g.w.mem.put<float>(head + 0x20, mine.feet[0] + aside);
+    g.w.mem.put<float>(head + 0x24, mine.feet[1] + above);
+    g.w.mem.put<float>(head + 0x28, mine.feet[2]);
+  };
+  const auto found = [&](float reach, float highest) {
+    g.o.reach = reach;
+    g.o.highest = highest;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    return File::at(file.subjects[0], Seek::kWorld, 0x20, {Rig::kAt, 0x48}) != nullptr;
+  };
+  for (const auto& [aside, above] : {std::pair{2.5f, 1.5f}, std::pair{0.5f, 4.5f}, std::pair{3.5f, 7.5f}}) {
+    put(aside, above);
+    CHECK_FALSE(found(Seek::kReach, Seek::kHighest));
+    CHECK(found(Seek::kWideReach, Seek::kWideHighest));
+  }
+  for (const auto& [aside, above] : {std::pair{4.5f, 1.5f}, std::pair{0.5f, 8.5f}}) {
+    put(aside, above);
+    CHECK_FALSE(found(Seek::kWideReach, Seek::kWideHighest));
+  }
+}
+
+TEST_CASE("the points of a body: one of a low kind with whom the game offers a talk is one who can speak") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const Rig theirs(g.w, g.w.npcs[1], g.feet(g.w.npcs[1]));
+  const Rig animal(g.w, g.w.npcs[0], g.feet(g.w.npcs[0]));
+  Seek seek(g.o);
+  std::array<Seek::Near, 2> near{{{g.w.npc_handles[0], g.w.npcs[0], 0, 46'900'008, 1.0f, false},
+                                  {g.w.npc_handles[1], g.w.npcs[1], 1234, 46'040'220, 3.0f, false}}};
+  seek.nearby(near);
+  g.look(seek, 1);
+  near[1].distance = -1.0f;  // the tester has come to stand before them
+  seek.nearby(near);
+  g.look(seek, 25);
+  const lodestar::PointsFound f = seek.found();
+  REQUIRE(f.walked.size() == 24);
+  CHECK(f.walked[8 + 2] == 46'040'220);  // before the animal, though that was the nearer at first
+  CHECK(f.walked[16 + 2] == 46'900'008);
+  CHECK(seek.held().talker);
+  near[1].distance = 3.0f;  // and stays so when they step back
+  seek.nearby(near);
+  g.look(seek, 1);
+  CHECK(seek.held().talker);
+}
+
 TEST_CASE("the points of a body: the nearest are walked too, by the same way, and nobody's object is another's") {
   Game g;
   const Rig mine(g.w, g.w.player, g.feet(g.w.player));

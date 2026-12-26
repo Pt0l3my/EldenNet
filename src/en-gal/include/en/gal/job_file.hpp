@@ -155,7 +155,8 @@ struct JobFile {
   // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
   bool points = false;
   // [seek] points_from: of a body's own pointers the search enters this one alone, a place in the character's object
-  // (a multiple of 8, below 0x1000). It needs `points`. 0: every pointer.
+  // (a multiple of 8, below 0x1000). It needs `points`. 0: every pointer. With it places further from the feet count too:
+  // 4 m aside and 8 m above, for a body greater than a person's.
   std::uint32_t points_from = 0;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.

@@ -1468,8 +1468,11 @@ class PointsSeek {
   static constexpr std::uint32_t kDepth = 6, kSpan = 0x1000, kMaxSpan = 0x4000, kLeastSpan = 0x40, kStepMm = 3,
                                  kStillLooks = 5, kStepObjects = 4096, kLinkChecks = 256, kFromDepth = 4;
   static constexpr std::uint64_t kEveryUs = 100'000;
-  static constexpr std::uint32_t kPeople = 500'000'000;  // the kinds of those who can speak begin here (rounds 41 to 54)
+  // The kinds of those who can speak begin here (rounds 41 to 54), but for a few great ones, who are known by the talk
+  // the game offers with them (the war counsellor's kind is 46040220).
+  static constexpr std::uint32_t kPeople = 500'000'000;
   static constexpr float kReach = 1.0f, kLowest = 0.25f, kHighest = 2.6f, kNearTo = 8.0f, kLeaveAt = 14.0f;
+  static constexpr float kWideReach = 4.0f, kWideHighest = 8.0f;
   static constexpr std::int16_t kGone = 32767;
   // A point's shape: the space it is in, and what stands beside it.
   enum : std::uint8_t {
@@ -1500,6 +1503,9 @@ class PointsSeek {
     // Of the body's own pointers a walk enters this one alone, and goes kFromDepth steps deep. For a road whose first
     // step is known (round 55's to the bones): a walk of everything has more points three steps deep than it can keep.
     std::uint32_t only_word = kNotRead;
+    // How far from the feet a place may lie, aside and above. A troll who sits has his head beyond a person's bounds,
+    // and the narrow road above has room for the wider ones (kWide...).
+    float reach = kReach, highest = kHighest;
     std::uint64_t (*clock)(void*) = nullptr;               // null: by kStepObjects a look, and every kept object
     void* clock_self = nullptr;
   };

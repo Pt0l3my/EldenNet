@@ -3074,7 +3074,11 @@ class Round {
       }
       o.save_slot = static_cast<std::uint32_t>(*save - base);
       o.sheet_word = sheet->off;
-      if (job_->points_from != 0) o.only_word = job_->points_from;
+      if (job_->points_from != 0) {
+        o.only_word = job_->points_from;
+        o.reach = lodestar::PointsSeek::kWideReach;
+        o.highest = lodestar::PointsSeek::kWideHighest;
+      }
       o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
       o.clock_self = s_.sys;
       points_ = new lodestar::PointsSeek(std::move(o));  // lives for the process
