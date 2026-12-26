@@ -340,7 +340,7 @@ bool recover_eldennet(const fs::path& top) {
 bool of_two_versions(const fs::path& top) {
   const auto all = sums_of(top / kHomeName);
   const SumLine* const program = all ? program_line(*all) : nullptr;
-  return program != nullptr && !is_it(top / kProgramFile, *program);
+  return program != nullptr && is_there(top / kProgramFile) && !is_it(top / kProgramFile, *program);
 }
 
 std::string eldennet_install_text(const HomeInstall& r) {

@@ -79,7 +79,8 @@ using VersionOf = std::function<std::optional<std::string>(const std::filesystem
 [[nodiscard]] bool left_part_way(const std::filesystem::path& top);
 bool recover_eldennet(const std::filesystem::path& top);
 // EldenNet.exe isn't the one that the list in the folder beside it names: that folder is of another version, as after an
-// update stopped before its last step, or a zip unpacked over the old folder while the program ran.
+// update stopped before its last step, or a zip unpacked over the old folder while the program ran. False without one:
+// the player has given it another name, and which version that is nobody asks.
 [[nodiscard]] bool of_two_versions(const std::filesystem::path& top);
 
 // The sentence the player reads: after a change, and where nothing could be put there. Empty for the others.

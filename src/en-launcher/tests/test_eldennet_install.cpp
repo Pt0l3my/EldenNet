@@ -206,6 +206,9 @@ TEST_CASE("no copy is left with a folder and a program of two versions") {
   Pc two;
   write_file(two.top / "EldenNet.exe", "0.1.0-prealpha.12 program");
   CHECK(of_two_versions(two.top));
+  Pc named;  // under another name it is no other version
+  fs::rename(named.top / "EldenNet.exe", named.top / "Elden Ring with EldenNet.exe");
+  CHECK_FALSE(of_two_versions(named.top));
   release(two.game, kOld);
   CHECK_FALSE(of_two_versions(two.game));
   CHECK(two.run().step == HomeStep::CarriedBad);
