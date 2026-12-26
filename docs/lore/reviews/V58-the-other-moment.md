@@ -5,6 +5,11 @@ down, by turns, and never for both. Here each is asked for the other one, at the
 for all four moments at the festival, where he can be called and wasn't asked: K978 says that those who fight there
 will soon be heard for the first time.
 
+**Note of 2026-12-26, before any answer was seen:** K980 takes that sentence of K978 back. No build lets anybody who
+is called speak in a fight, at the festival or elsewhere, with a voice of the game's or without. What was mended there
+is only that the reader knows them for called. So this pack is for later and nothing waits on it: it can be run
+whenever it suits, and is read by this plan then.
+
 The set is `tests/v58/v58.toml` on feat/lore: 21 moments, each asked twice, 42 requests a model, sixteen lines in each.
 
 ## How it is read

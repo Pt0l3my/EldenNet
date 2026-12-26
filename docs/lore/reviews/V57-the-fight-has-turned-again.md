@@ -66,3 +66,6 @@ counted. The plan allowed no third round.
   something to speak of, while "harder than before" is only a degree.
 - So a model writes a good fight here, but not this moment. If the moment is still wanted, the lines are better written
   by hand.
+
+**Settled the same day (K980):** the place in the task stays empty, and `foe_turned` becomes a moment for the journal
+alone. No lines are written for it, by hand either.
