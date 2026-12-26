@@ -219,13 +219,14 @@ void kit(const std::wstring& reader, const std::wstring& game) {
   const ULONGLONG t0 = GetTickCount64();
   while (GetTickCount64() - t0 < 60'000) {
     d.step(true, {true, false}, GetTickCount64());
-    if (d.facts().state == State::Stopped || d.facts().checked) break;
+    if (d.facts().state == State::Stopped || d.facts().own.known) break;
     Sleep(10);
   }
   const auto& f = d.facts();
   std::printf("state=%d\nwhy=%d\ngame=%s\narchives=%u\nusable=%u\noodle=%s\nchecked=%d\nparts=", static_cast<int>(f.state),
               static_cast<int>(f.why), word(f.game), f.archives, f.usable, word(f.oodle), f.checked);
   for (const auto part : f.parts) std::printf("%s ", word(part));
+  std::printf("\nown=%s %u %u %zu", word(f.own.why), f.own.lines, f.own.names, f.own.places.size());
   std::printf("\nnotes=");
   HANDLE process = p.id() != 0 ? OpenProcess(SYNCHRONIZE, FALSE, p.id()) : nullptr;
   d.close(GetTickCount64());

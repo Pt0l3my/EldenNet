@@ -105,6 +105,12 @@ title = "What it can read"
 blocks = [{ kind = "component", component = "check_list", topic = "devkit", props = { empty = "Each kind of file appears here once your game has been opened." } }]
 
 [[page.sections]]
+id = "same_words"
+title = "Same words"
+description = "EldenNet's texts are written for it, and copy none of the game's. Listed here is each place where six words of theirs on end, or more, stand in a text of your game too, a hundred at most, for EldenNet's makers to look at. The log has the same list."
+blocks = [{ kind = "component", component = "table", topic = "devkit", props = { empty = "Nothing is listed." } }]
+
+[[page.sections]]
 id = "game"
 title = "Your game"
 blocks = [{ kind = "component", component = "key_value_list", topic = "devkit", props = { empty = "Its version appears here once it has been opened." } }]

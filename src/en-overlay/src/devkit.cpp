@@ -106,6 +106,38 @@ std::string checked_words(const DevkitFacts& f) {
                   : "The devkit can read only a part of your copy of the game: see What it can read.";
 }
 
+// ---- EldenNet's own texts.
+
+json own_row(const DevkitOwnWords& o) {
+  constexpr std::string_view kLabel = "EldenNet's own texts";
+  if (!o.known) return row(kLabel, "wait", "Not compared yet.");
+  if (o.why != DevkitFault::None) return row(kLabel, "fail", fault_words(o.why));
+  if (o.lines == 0 && o.names == 0) {
+    return row(kLabel, "pass", "None of them has six words on end that a text of your game has too.");
+  }
+  const std::size_t all = std::size_t{o.lines} + o.names;
+  const std::string see = all <= o.places.size() ? " See Same words."
+                                                 : " Same words lists the first " + std::to_string(o.places.size()) +
+                                                       " of " + std::to_string(all) + ".";
+  if (o.lines == 0) {
+    return row(kLabel, "pass", "Nothing but " + (o.names == 1 ? "1 long name" : std::to_string(o.names) + " long names") +
+                                   " of the game's stands in them." + see);
+  }
+  return row(kLabel, "warn", (o.lines == 1 ? "1 place has" : std::to_string(o.lines) + " places have") +
+                                 " six words on end, or more, that a text of your game has too." + see);
+}
+
+std::string_view kind_words(DevkitOwnWords::Kind k) noexcept {
+  switch (k) {
+    case DevkitOwnWords::Kind::Part: return "Part of a text";
+    case DevkitOwnWords::Kind::Whole: return "A whole text";
+    case DevkitOwnWords::Kind::Name: return "A name";
+  }
+  return "";
+}
+
+json column(std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; }
+
 // ---- Game texts.
 
 std::string_view binder_words(DevkitBinder b) noexcept {
@@ -342,7 +374,7 @@ std::string_view word_in(const json& of, const char* key) {
 json devkit_body(const DevkitFacts& f, bool agreed) {
   std::string sentence = standing(f, agreed, "Check my game");
   json out{{"agreed", agreed}, {"sentence", sentence.empty() ? checked_words(f) : std::move(sentence)}};
-  json checks = json::array(), items = json::array();
+  json checks = json::array(), items = json::array(), rows = json::array();
   if (agreed && f.state == State::Open) {
     checks.push_back(row("The game's archives", word_of(f.usable == f.archives), count_of(f.usable, f.archives)));
     checks.push_back(row("The game's own unpacker", word_of(f.oodle == DevkitFault::None),
@@ -356,6 +388,16 @@ json devkit_body(const DevkitFacts& f, bool agreed) {
                            !f.checked                ? "Not read yet."
                            : p == DevkitFault::None ? "Read."
                                                      : fault_words(p)));
+    }
+    checks.push_back(own_row(f.own));
+    for (const DevkitOwnWords::Place& p : f.own.places) {
+      rows.push_back(json{{"id", std::to_string(rows.size())},
+                          {"file", p.file},
+                          {"line", std::to_string(p.line)},
+                          {"word", std::to_string(p.word)},
+                          {"words", std::to_string(p.words)},
+                          {"texts", std::to_string(p.texts)},
+                          {"kind", kind_words(p.kind)}});
     }
     if (f.version) {
       const auto& v = *f.version;
@@ -373,6 +415,10 @@ json devkit_body(const DevkitFacts& f, bool agreed) {
   }
   out["checks"] = std::move(checks);
   out["items"] = std::move(items);
+  out["columns"] = json::array({column("file", "EldenNet's file"), column("line", "Line"), column("word", "From word"),
+                                column("words", "Words on end"), column("texts", "In texts of the game"),
+                                column("kind", "They are")});
+  out["rows"] = std::move(rows);
   return out;
 }
 
@@ -401,7 +447,6 @@ json devkit_texts_body(const DevkitFacts& f, bool agreed) {
                           {"texts", std::to_string(t.texts)}});
     }
   }
-  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["columns"] = json::array({column("table", "Table"), column("kind", "Texts of"), column("numbers", "Numbers"),
                                 column("texts", "With a text")});
@@ -461,7 +506,6 @@ json devkit_pictures_body(const DevkitFacts& f, bool agreed) {
                           {"format", image.format}});
     }
   }
-  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["columns"] = json::array({column("picture", "Picture"), column("name", "Name in the game"), column("size", "Size"),
                                 column("format", "Format")});
@@ -545,7 +589,6 @@ json devkit_models_body(const DevkitFacts& f, bool agreed, const CharacterFacts*
                             {"drawn", drawn_words({&p, 1})}});
     }
   }
-  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["ways"] = json{{"columns", json::array({column("way", "Turn it"), column("by", "By")})}, {"rows", std::move(ways)}};
   out["people"] = json{{"columns", json::array({column("name", "Name"), column("number", "Number")})},

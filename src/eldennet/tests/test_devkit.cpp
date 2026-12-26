@@ -149,6 +149,12 @@ struct Bench {
     process.says(c);
     step();
     REQUIRE(kit.facts().checked);
+    REQUIRE(std::holds_alternative<msg::Words>(process.asked.back()));
+    msg::WordsFound w;
+    w.id = last_id();
+    process.says(w);
+    step();
+    REQUIRE(kit.facts().own.known);
     (void)kit.take_notes();
   }
   // Opened for Game texts, with an invented list: two tables of the items' and one of the menus'.
@@ -299,6 +305,70 @@ TEST_CASE("devkit: it is started, told the game, asked for the self-test, and it
   CHECK(notes[2].how == "ok");
 }
 
+TEST_CASE("devkit: EldenNet's own texts are compared once the self-test is answered, and the log gets our places") {
+  using Kind = msg::WordsFound::Kind;
+  Bench b;
+  b.checking();
+  const auto& own = b.kit.facts().own;
+  CHECK_FALSE(own.comparing);  // one after the other: the self-test is what the player waits for
+  msg::Checked c;
+  c.id = b.last_id();
+  b.process.says(c);
+  b.step();
+  CHECK(own.comparing);
+  CHECK_FALSE(own.known);
+  REQUIRE(std::holds_alternative<msg::Words>(b.process.asked.back()));
+  (void)b.kit.take_notes();
+  b.step(Devkit::kAnswerMs + 1'000);  // it takes as long as it needs
+  CHECK(b.kit.facts().state == State::Open);
+  b.process.says(msg::WordsFound{b.last_id(), 300, 420'000, 9'000, 1, 1,
+                                 {{"personas/some_one.toml", 40, 12, 7, 2, Kind::Whole},
+                                  {"world/a.toml", 3, 1, 6, 1, Kind::Name}}, 812});
+  b.step();
+  CHECK(own.known);
+  CHECK_FALSE(own.comparing);
+  CHECK((own.files == 300 && own.words == 420'000 && own.texts == 9'000 && own.lines == 1 && own.names == 1));
+  REQUIRE(own.places.size() == 2);
+  CHECK(own.places[0].file == "personas/some_one.toml");
+  CHECK((own.places[0].line == 40 && own.places[0].word == 12 && own.places[0].words == 7 && own.places[0].texts == 2));
+  CHECK(own.places[0].kind == en::overlay::DevkitOwnWords::Kind::Whole);
+  CHECK(own.places[1].kind == en::overlay::DevkitOwnWords::Kind::Name);
+  const auto notes = b.kit.take_notes();
+  REQUIRE(notes.size() == 2);
+  CHECK((notes[0].what == Devkit::Note::What::Asked && notes[0].asked == "words" && notes[0].how == "ok"));
+  CHECK_FALSE(notes[0].own.has_value());
+  CHECK((notes[1].what == Devkit::Note::What::Own && notes[1].ms == 812));
+  REQUIRE(notes[1].own.has_value());
+  CHECK(notes[1].own->places.size() == 2);
+  const std::size_t asked = b.process.asked.size();
+  b.step();
+  CHECK(b.process.asked.size() == asked);  // once for each opening
+
+  // A fault is its own row's, and the rest stands.
+  Bench f;
+  f.checking();
+  c.id = f.last_id();
+  f.process.says(c);
+  f.step();
+  f.process.says(msg::Fault{f.last_id(), msg::Outcome::NoOodle});
+  f.step();
+  CHECK((f.kit.facts().own.known && f.kit.facts().own.why == DevkitFault::NoOodle));
+  CHECK(f.kit.facts().state == State::Open);
+
+  // Another answer than its own, and none at all.
+  for (const bool answers : {true, false}) {
+    Bench n;
+    n.checking();
+    c.id = n.last_id();
+    n.process.says(c);
+    n.step();
+    if (answers) n.process.says(msg::MapsFound{n.last_id(), 1, 1, 1});
+    n.step(answers ? 100 : Devkit::kWordsMs);
+    CHECK(n.kit.facts().state == State::Stopped);
+    CHECK(n.kit.facts().why == (answers ? Why::Broken : Why::NoAnswer));
+  }
+}
+
 TEST_CASE("devkit: Check my game opens the game anew, and never in the middle of an opening or a check") {
   Bench b;
   b.up();
@@ -320,14 +390,14 @@ TEST_CASE("devkit: Check my game opens the game anew, and never in the middle of
   b.step();
   CHECK(b.kit.facts().checking);
   CHECK(b.process.starts == 2);
-  CHECK(b.last_id() == 2);
+  CHECK(b.last_id() == 3);
   b.process.says(msg::Fault{b.last_id(), msg::Outcome::Failed});
   b.step();
   CHECK(b.kit.facts().checked);
   CHECK(b.kit.facts().parts[0] == DevkitFault::Failed);
   b.step();
   CHECK(b.process.starts == 2);  // the presses in between are forgotten
-  CHECK(b.process.asked.size() == 4);
+  CHECK(b.process.asked.size() == 6);  // each opening's: to open, the self-test, and EldenNet's own texts
 }
 
 TEST_CASE("devkit: it ends a few seconds after the last tool closed, and at once when the agreement goes") {

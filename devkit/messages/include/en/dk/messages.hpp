@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 9;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 10;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -54,6 +54,9 @@ inline constexpr std::uint32_t kMostMillis = 60'000;         // of one recording
 inline constexpr std::uint32_t kMostWhich = 1'000;           // recordings of one voice
 inline constexpr std::uint32_t kMostSamples = kMostRate * (kMostMillis / 1'000);
 inline constexpr std::uint32_t kMostSamplesAtOnce = 480'000;  // in one answer: 10 s at the usual 48,000 a second
+inline constexpr std::size_t kMostAlike = 100;               // places of our own text, told in one answer
+inline constexpr std::uint32_t kLeastAlike = 6;              // words on end that make one
+inline constexpr std::size_t kMostOwnName = 64;              // of a file of ours
 static_assert(std::size_t{kMostSamplesAtOnce} * 2 <= kMostAnswered);
 static_assert(kMostSpeakers * (16 + 2 * kMostBodies * 4) <= kMostAnswered);
 static_assert(kMostSayings * kMostBodies * 4 <= kMostAnswered / 2);
@@ -199,8 +202,13 @@ struct Sound {
   std::uint32_t from = 0;   // the first sample wished
   friend bool operator==(const Sound&, const Sound&) = default;
 };
+// EldenNet's own shipped text against the English texts of the player's game: where are six words on end the same?
+struct Words {
+  std::uint32_t id = 0;
+  friend bool operator==(const Words&, const Words&) = default;
+};
 using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
-                              Sound, Models, Model, View>;
+                              Sound, Models, Model, View, Words>;
 
 // ---- Answers.
 
@@ -393,6 +401,29 @@ struct ViewDrawn {
   std::string pixels;      // as ImageDrawn's
   friend bool operator==(const ViewDrawn&, const ViewDrawn&) = default;
 };
+// Of the game's texts nothing but counts. The file is ours, and what stands in it is in EldenNet's repository.
+struct WordsFound {
+  enum class Kind : std::uint8_t {
+    Part,   // of a text of the game's
+    Whole,  // such a text from end to end
+    Name,   // likewise, and every such text reads as a name or a title
+  };
+  struct Place {
+    std::string file;               // below the content's folder: letters, digits and _ . - /, kMostOwnName at most
+    std::uint32_t line = 0, word = 0;  // where the first of the words stands, each from 1
+    std::uint32_t words = 0;        // how many on end, kLeastAlike or more
+    std::uint32_t texts = 0;        // of the game, that have as many as kLeastAlike of them: 1 or more
+    Kind kind = Kind::Part;
+    friend bool operator==(const Place&, const Place&) = default;
+  };
+  std::uint32_t id = 0;
+  std::uint32_t files = 0, words = 0;  // of ours
+  std::uint32_t texts = 0;             // of the game's
+  std::uint32_t lines = 0, names = 0;  // places that are no name, and those that are
+  std::vector<Place> places;           // the names last, and by file, line and word: the first kMostAlike of them all
+  std::uint32_t millis = 0;
+  friend bool operator==(const WordsFound&, const WordsFound&) = default;
+};
 struct Fault {
   std::uint32_t id = 0;
   Outcome why = Outcome::Failed;  // never Ok
@@ -400,7 +431,7 @@ struct Fault {
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
                             ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
-                            ViewDrawn>;
+                            ViewDrawn, WordsFound>;
 
 // ---- A message's bytes.
 

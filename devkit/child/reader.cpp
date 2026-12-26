@@ -11,6 +11,7 @@
 #include "en/dk/characters.hpp"
 #include "en/dk/map_area.hpp"
 #include "en/dk/model.hpp"
+#include "en/dk/own_words.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/talk_leads.hpp"
@@ -18,6 +19,7 @@
 #include "en/dk/tile_mask.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
+#include "shipped_texts.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -677,6 +679,46 @@ messages::Answer Reader::reply(const messages::Sound& question) {
   const std::span<const std::int16_t> all(sound->samples);
   const std::size_t from = std::min<std::size_t>(question.from, all.size());
   out.sound = bytes_of(all.subspan(from, std::min<std::size_t>(all.size() - from, messages::kMostSamplesAtOnce)));
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Words& question) {
+  using Kind = messages::WordsFound::Kind;
+  static_assert(kWordsOnEnd == messages::kLeastAlike);
+  const auto begin = std::chrono::steady_clock::now();
+  const auto ours = shipped_texts();
+  OwnWords own;
+  for (const ShippedText& t : ours) own.add(t.text);
+  messages::WordsFound out;
+  out.id = question.id;
+  out.files = own.files(), out.words = static_cast<std::uint32_t>(own.words());
+  for (const TextBinder binder : {TextBinder::Menus, TextBinder::Items}) {
+    const auto read = texts(binder);
+    if (!read) return messages::Fault{question.id, read.error()};
+    if ((*read)->refused != 0) return messages::Fault{question.id, Outcome::Unsupported};
+    for (const Table& t : (*read)->tables) {
+      const std::uint64_t table = (std::uint64_t{static_cast<std::uint32_t>(t.number)} << 33) |
+                                  (std::uint64_t{binder == TextBinder::Menus} << 32);
+      t.table.each([&](std::int32_t number) {
+        const auto text = t.table.text(number);
+        if (!text || text->empty()) return;
+        ++out.texts;
+        own.compare(*text, table | static_cast<std::uint32_t>(number));
+      });
+    }
+  }
+  const std::vector<Stretch> all = own.stretches();
+  for (const bool names : {false, true}) {
+    for (const Stretch& s : all) {
+      if (s.name != names) continue;
+      ++(names ? out.names : out.lines);
+      if (out.places.size() == messages::kMostAlike) continue;
+      out.places.push_back({std::string(ours[s.file].name), s.line, s.place, s.words, s.texts,
+                            s.name ? Kind::Name : s.whole ? Kind::Whole : Kind::Part});
+    }
+  }
+  const auto took = std::chrono::steady_clock::now() - begin;
+  out.millis = static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(took).count());
   return out;
 }
 
