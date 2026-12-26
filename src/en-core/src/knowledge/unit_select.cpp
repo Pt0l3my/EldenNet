@@ -1330,8 +1330,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const auto beside_only = std::find_if(topic.rbegin(), topic.rend(), [](const Candidate& c) { return !c.found; });
     if (beside_only == topic.rend()) {
       // All that is left was found by the talk or the moment. One line gives way, the last, and only to somebody or
-      // something whose looks the question tells.
-      const bool sure = over == described.size() && described.front().looks >= kLooksSure && !topic.back().own;
+      // something whose looks the question tells. (Nothing is left where the standing lines alone fill the turn.)
+      const bool sure = !topic.empty() && over == described.size() && described.front().looks >= kLooksSure &&
+                        !topic.back().own;
       if (sure) topic.pop_back();
       described.resize(described.size() - over + (sure ? 1 : 0));
       break;
