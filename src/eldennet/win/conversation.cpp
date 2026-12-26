@@ -300,6 +300,9 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
       }
       log(l);
     }
+    if (const auto& h = out.answer_held; h) {
+      log(Line("answer_held").word("what", h->what).word("by", h->by).num("ms", h->ms));
+    }
     if (out.ended) log(Line("conversation").word("ended", en::core::to_string(*out.ended)));
   });
 }

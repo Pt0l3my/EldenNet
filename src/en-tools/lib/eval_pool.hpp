@@ -22,6 +22,19 @@
 //   recent = ["..."]                       # lines the key holds already, at most 6
 //   note = "..."                           # for the reader
 //
+// With `one = true` beside `seeds`, the set asks as the fight goes instead (fight_lines.hpp; O262): each run is the call
+// the game sends when a fighter's moment comes, for one line, on the `bark_fight` slot's sampling. An [[ask]] may then
+// say what the game would know at that moment; `recent` is what was said in the fight:
+//
+//   shapes = ["short", "threat"]           # what the line is to be, one item each: cry, short, threat, call, ask;
+//                                          #   default ["short"]; a call only with one of its own near
+//   state = "hurt"                         # how the speaker fares: hurt, badly hurt; default well
+//   near = 2                               # how many of its own stand near, 0 to 9
+//   just_now = "..."                       # what one of them just said
+//   ring = ["..."]                         # the speaker's own last lines, at most 6
+//   may_name = true                        # the line may call the foe "Tarnished", as one in four may; never a call,
+//                                          #   nor a line against another foe
+//
 // A moment the job would never fill for that speaker, or never against that opponent, is refused: pool_keys and
 // calm_keys say which there are. A mutter's keys (`idle`), which name a place and an hour, are not asked for here.
 //
@@ -41,6 +54,7 @@
 #include <nlohmann/json.hpp>
 
 #include "en/core/bark_pool.hpp"
+#include "en/core/fight_lines.hpp"
 #include "en/proto/expected.hpp"
 #include "eval_x1.hpp"
 
@@ -52,12 +66,17 @@ struct PoolAsk {
   std::string stage;
   std::vector<std::string> moments, against, recent;
   std::string note;
+  // With PoolSet::one.
+  std::vector<core::FightShape> shapes;
+  core::LiveMoment moment;
+  bool may_name = false;
   std::size_t source_line = 0;
 };
 
 struct PoolSet {
   std::string name, pack;
   int seed = 1, seeds = 2;
+  bool one = false;  // one line for each moment, as the fight goes, in place of batches
   std::vector<PoolAsk> asks;
 };
 
@@ -78,14 +97,15 @@ class PoolAsks {
                                                                     // variant, `code` the moment, `state` the opponent
   [[nodiscard]] const std::string& note(std::size_t item) const;    // its ask's, for the reader
   struct Read {
-    bool readable = false;  // the reply held a list of lines
+    bool readable = false;  // the reply held a list of lines; of one line: it held a word at all
     struct Line {
       std::string text;     // as it would show; a refused one as the model wrote it
       std::string refused;  // the check that refused it, in fixed words; empty: kept
     };
     std::vector<Line> lines;
     std::size_t kept = 0;
-    [[nodiscard]] bool enough() const noexcept { return kept >= core::kPoolBatchAcceptMin; }
+    std::size_t needed = core::kPoolBatchAcceptMin;  // one, of one line
+    [[nodiscard]] bool enough() const noexcept { return kept >= needed; }
   };
   [[nodiscard]] Read read(std::size_t item, std::string_view reply) const;
   // The written lines the item's batch stands in for, and who says them: the card's label and the variant's temper.

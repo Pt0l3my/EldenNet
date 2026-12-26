@@ -928,6 +928,11 @@ names a persona or a card with its variant, the moments, and whom they are again
 `own` (at rest, to one's own side). `lib/eval_pool.hpp` has the schema. `small.toml` is the tests', `roster29.toml` asks
 whether great foes' voices stay apart, and `x2.toml` makes the lines of X2.
 
+With `one = true` the set asks as the fight goes (O262): each run is the call the game sends when a fighter's moment
+comes, for one line, with 40 tokens. An `[[ask]]` then also says what the line is to be (`shapes`: `cry`, `short`,
+`threat`, `call`, `ask`) and what the game would know: `state`, `near`, `just_now`, `ring`, `may_name`, and in `recent`
+what was said in that fight. The answer is the line itself, and the sheet and the score work as above.
+
 X2 asks whether prepared lines are as good as written ones. `--taste` writes, for each key, the card's own three lines
 and the lines each model gave that the game would keep. `make` pairs them into one page, 54 questions with three pairs a
 key, that five raters or more open in a browser of their own: two lines, which fits better, and two boxes (sounds as if

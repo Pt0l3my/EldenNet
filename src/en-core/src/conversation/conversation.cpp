@@ -2710,7 +2710,7 @@ struct Conversation::Impl {
       conv->hold = native ? Hold::Native : Hold::Hidden;
       conv->held_since = now;
       conv->native_ended_at.reset();
-      return;
+      return note_held("began", Mono{0});
     }
     const Mono held = now - conv->held_since;
     bool resume = false;
@@ -2735,6 +2735,7 @@ struct Conversation::Impl {
     if (resume) {
       move_on(conv->held_since);
       if (conv->failure_until) *conv->failure_until += held;
+      note_held("went_on", held);
       conv->hold = Hold::None;
     }
   }
@@ -2819,7 +2820,12 @@ struct Conversation::Impl {
   }
 
   // Held too long: what was not shown is dropped, never committed; back to Open.
+  void note_held(std::string_view what, Mono held) {
+    out->held = HeldNote{what, conv->hold == Hold::Native ? "talk" : "hidden", static_cast<std::uint32_t>(held)};
+  }
+
   void drop_held() {
+    note_held("dropped", now - conv->held_since);
     conv->hold = Hold::None;
     if (conv->reply) {
       ReplyRun& r = *conv->reply;
