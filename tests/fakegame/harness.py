@@ -1561,9 +1561,10 @@ HOMEARGS = ["--"] + IGAME + ["--window"]
 COPIES = ("Invented Install", "Invented Install Two")
 
 
-def as_downloaded(config="", copies=COPIES):
+def as_downloaded(config="", copies=COPIES, menu=False):
     """A case's prepare: the package's form in a folder of its own, away from the game, with the list of its files; the
-    `copies` in a Steam library; `config` in launcher.toml, where a copy's program stands as {copy1} or {copy2}."""
+    `copies` in a Steam library; `config` in launcher.toml, where a copy's program stands as {copy1} or {copy2}. `menu`:
+    with GraceUI and the dashboard's program too."""
     def prepare(paths):
         with_steam(paths)
         common = os.path.join(paths["case"], "Library Two", "steamapps", "common")
@@ -1580,6 +1581,9 @@ def as_downloaded(config="", copies=COPIES):
         shutil.copy2(paths["launcher"], os.path.join(top, "EldenNet.exe"))
         shutil.copy2(paths["eldennet"], os.path.join(ours, "eldennet.dll"))
         shutil.copytree(paths["galdir"], os.path.join(ours, "gal"))
+        if menu:
+            shutil.copy2(paths["dashboard"], os.path.join(ours, "eldennet-dashboard.exe"))
+            shutil.copytree(os.path.dirname(paths["graceui"]), os.path.join(top, "GraceUI"))
         with open(os.path.join(paths["case"], "gal-leads.toml")) as f, \
                 open(os.path.join(ours, "gal", "leads.toml"), "w") as g:
             g.write(f.read())
@@ -1668,6 +1672,36 @@ case("launcher-window-starts-copy", PRESSER + ["500,down,enter"] + HOMEARGS +
      what="EldenNet.exe in the folder it was unpacked into: its window lists the two copies in Steam's library, the "
           "player picks the second with the keys alone and starts it, EldenNet is put there and the game runs with it, "
           "the window goes with the game's own, and the first copy is as it was")
+case("launcher-window-installs", PRESSER + ["500,tab,tab,enter,6000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
+     check=window_case(put=(1,), lines=(
+         ("LAUNCHER", "copy", {"n": 1, "has": "none", "mods": "none"}), ("LAUNCHER", "eldennet", {"step": "installed"}),
+         ("LAUNCHER", "window", {"closed": 1, "at": "player"})), none=(("LAUNCHER", "started"),)),
+     what="the button on the first copy's card puts EldenNet there and starts nothing; the other copy is as it was")
+case("launcher-window-removes", PRESSER + ["500,tab,tab,enter,6000,enter,500,enter,3000,escape"] + HOMEARGS +
+     ["--steam", "{steam}"], program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
+     prepare=as_downloaded(),
+     check=window_case(lines=(
+         ("LAUNCHER", "eldennet", {"step": "installed"}), ("LAUNCHER", "eldennet", {"remove": "gone"}),
+         ("LAUNCHER", "window", {"closed": 1, "at": "player"})), none=(("LAUNCHER", "started"),)),
+     what="put there by the button and taken out by it again, which asks once more: both copies are as they were")
+
+
+def menu_ended_first(r):
+    """The menu in the browser runs from the copy's own folder: it was told to end, and had ended, before EldenNet was
+    taken out. (Windows moves no folder that a program runs in. Wine does, so the order is what there is to see.)"""
+    told = {"LAUNCHER dashboard started=1": "started", "LAUNCHER dashboard asked=1 gone=1": "gone",
+            "LAUNCHER eldennet remove=gone": "removed"}
+    seen = [word for line in r.lines for head, word in told.items() if line.startswith(head)]
+    return [] if seen == ["started", "gone", "removed"] else ["the menu and the removal: %s" % seen]
+
+
+case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,6000," + "tab," * 5 +
+     "enter,500,enter,5000,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
+     needs=LOADER_NEEDS + ("graceui", "dashboard"), toolchains=("clang-cl",), timeout=120,
+     env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"),
+     prepare=as_downloaded(menu=True), check=both(window_case(left=(2,), none=(("LAUNCHER", "started"),)), menu_ended_first),
+     what="EldenNet taken out of a copy while its menu is open in the browser: the menu's program ends first")
 case("launcher-window-closed", PRESSER + ["500,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
      needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),), none=(("LAUNCHER", "started"),)),

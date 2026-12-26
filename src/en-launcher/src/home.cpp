@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <utility>
 
 namespace en::launcher::home {
 namespace {
@@ -24,8 +25,8 @@ constexpr float kListHead = kHeadBottom + 22;  // the line with the two buttons
 constexpr float kListTop = kListHead + 32 + 12;
 constexpr float kFoot = 108;
 constexpr float kCardGap = 12;
-constexpr float kCardSmall = 80;
-constexpr float kCardOpen = 203;
+constexpr float kCardSmall = 114;
+constexpr float kCardOpen = 237;
 constexpr float kOther = 118;
 
 Ink of(Tone t) { return t == Tone::Good ? kMoss : t == Tone::Attention ? kEmber : kMute; }
@@ -62,6 +63,25 @@ struct Drawer {
     return measure ? measure(f, s) : 7.0f * float(s.size());
   }
 };
+
+// In the list: drawn and pressed only where the list shows.
+bool listed(Kind k) { return k == Kind::Copy || k == Kind::Act || k == Kind::Choice || k == Kind::Other; }
+
+const char* act_text(Act a, bool sure) {
+  switch (a) {
+    case Act::Install:
+      return "Install EldenNet";
+    case Act::Update:
+      return "Update";
+    case Act::Repair:
+      return "Repair";
+    case Act::Remove:
+      return sure ? "Press again to remove" : "Remove";
+    case Act::None:
+      break;
+  }
+  return "";
+}
 
 // Round the control the keyboard is at.
 void focus_ring(Drawer& d, Box b, float round) {
@@ -208,10 +228,46 @@ View Home::view(float height, const Measure& measure) const {
     d.text({b.right() - 20 - state_w, b.y + 37, state_w, 20}, Face::Small, kFaint, c.detail, Align::Right);
     if (here(Kind::Copy, i) && !busy) focus_ring(d, b, 6);
     if (!busy) list.push_back({{Kind::Copy, i}, b});
+    // The third line: the mods found in it, and the button that puts EldenNet there or takes it out.
+    float mods_end = b.right() - 20;
+    if (c.act != Act::None) {
+      const bool sure = c.act == Act::Remove && look.sure == i;
+      const bool wanted = c.act != Act::Remove && !busy;
+      const std::string says = act_text(c.act, sure);
+      const float w = d.wide(Face::Button, says) + 28;
+      const Box o{b.right() - 20 - w, b.y + 70, w, 30};
+      d.fill(o, over(Kind::Act, i) && !busy ? kGround4 : kGround1, 4);
+      d.frame(o, busy ? with(kEdge, 0x55) : sure ? kEmber : wanted ? kGold : with(kEdge, 0x88), 4);
+      d.text(o, Face::Button, busy ? kFaint : sure ? kEmber : wanted ? kGoldHi : kMute, says, Align::Centre);
+      if (here(Kind::Act, i) && !busy) focus_ring(d, o, 4);
+      if (!busy) list.push_back({{Kind::Act, i}, o});
+      mods_end = o.x - 14;
+    }
+    if (c.mods.empty()) {
+      d.text({left, b.y + 74, mods_end - left, 20}, Face::Small, kFaint, "No other mods found here");
+    } else {
+      float mx = left;
+      for (std::size_t n = 0; n < c.mods.size(); ++n) {
+        const std::size_t after = c.mods.size() - n - 1;
+        const std::string more = "+" + std::to_string(c.mods.size() - n);
+        const float w = d.wide(Face::Small, c.mods[n]) + 20;
+        const float room_after = after > 0 ? d.wide(Face::Small, "+9") + 28 : 0.0f;
+        const bool fits = mx + w + room_after <= mods_end;
+        const Box chip{mx, b.y + 72, fits ? w : d.wide(Face::Small, more) + 20, 25};
+        d.fill(chip, kGround1, 12);
+        d.frame(chip, with(kEdge, 0x88), 12);
+        d.text(chip, Face::Small, kBody, fits ? c.mods[n] : more, Align::Centre);
+        if (!fits) break;
+        mx = chip.right() + 8;
+      }
+    }
     if (!on || c.choices.empty()) continue;
     const float in = b.right() - 20;
-    d.fill({left, b.y + 78, in - left, 1}, kRule);
-    d.text({left, b.y + 92, 300, 20}, Face::Label, kMute, "Start it with");
+    d.fill({left, b.y + 112, in - left, 1}, kRule);
+    d.text({left, b.y + 126, 160, 20}, Face::Label, kMute, "Start it with");
+    if (!c.hint.empty()) {
+      d.text({left + 170, b.y + 126, in - left - 170, 20}, Face::Small, kEmber, c.hint, Align::Right);
+    }
     const float each = (in - left - kOther - 10 * float(c.choices.size())) / float(c.choices.size());
     const auto option = [&](Kind k, std::size_t n, Box o, const Choice& what, bool chosen) {
       d.fill(o, chosen ? 0xFF332C1Eu : over(k, n) && !busy ? kGround3 : kGround1, 5);
@@ -223,10 +279,10 @@ View Home::view(float height, const Measure& measure) const {
     };
     float ox = left;
     for (std::size_t n = 0; n < c.choices.size(); ++n) {
-      option(Kind::Choice, n, {ox, b.y + 121, each, 62}, c.choices[n], n == c.chosen);
+      option(Kind::Choice, n, {ox, b.y + 155, each, 62}, c.choices[n], n == c.chosen);
       ox += each + 10;
     }
-    option(Kind::Other, 0, {ox, b.y + 121, kOther, 62}, {"Other\u2026", "Your own file"}, false);
+    option(Kind::Other, 0, {ox, b.y + 155, kOther, 62}, {"Other\u2026", "Your own file"}, false);
   }
   if (v.list_whole > v.list.h + 1) {
     const float part = v.list.h / v.list_whole;
@@ -299,7 +355,16 @@ View Home::view(float height, const Measure& measure) const {
 }
 
 std::optional<Control> Home::press(const Control& c) {
+  const std::optional<std::size_t> was_sure = std::exchange(look.sure, std::nullopt);
   switch (c.kind) {
+    case Kind::Act:
+      if (c.index >= look.cards.size() || look.cards[c.index].act == Act::None) return std::nullopt;
+      look.at = c.index;
+      if (look.cards[c.index].act == Act::Remove && was_sure != c.index) {
+        look.sure = c.index;  // asked once more, on the button itself
+        return std::nullopt;
+      }
+      return c;
     case Kind::Copy:
       if (c.index >= look.cards.size() || c.index == look.at) return std::nullopt;
       look.at = c.index;
@@ -318,7 +383,7 @@ std::optional<Control> Home::press(const Control& c) {
 }
 
 void Home::bring(const Control& c, const View& v) {
-  if (c.kind != Kind::Copy && c.kind != Kind::Choice && c.kind != Kind::Other) return;
+  if (!listed(c.kind)) return;
   for (const Place& p : v.places) {
     if (p.control != c) continue;
     if (p.box.y < v.list.y + 4) scrolled_ -= v.list.y + 4 - p.box.y;
@@ -357,6 +422,9 @@ std::optional<Control> Home::key(Key k, const View& v) {
       }
     }
   };
+  if (k != Key::Press && k != Key::Enter && std::exchange(look.sure, std::nullopt) && k == Key::Escape) {
+    return std::nullopt;  // the question on the button is taken back, and no more
+  }
   switch (k) {
     case Key::Next:
       step(1);
@@ -412,25 +480,26 @@ std::optional<Control> Home::key(Key k, const View& v) {
   return press({Kind::Copy, to});
 }
 
-std::optional<Control> Home::click(float x, float y, const View& v) {
-  focus_.reset();
-  // The last of them first: a way to start a copy lies on the copy's own card.
+// The last of them first: a way to start a copy lies on the copy's own card.
+std::optional<Control> Home::at(float x, float y, const View& v) {
   for (auto it = v.places.rbegin(); it != v.places.rend(); ++it) {
-    const Kind k = it->control.kind;
-    const bool listed = k == Kind::Copy || k == Kind::Choice || k == Kind::Other;
-    if (!it->box.has(x, y) || (listed && !v.list.has(x, y))) continue;
-    return press(it->control);
+    if (it->box.has(x, y) && (!listed(it->control.kind) || v.list.has(x, y))) return it->control;
   }
   return std::nullopt;
 }
 
+void Home::down(float x, float y, const View& v) { down_ = at(x, y, v); }
+
+std::optional<Control> Home::click(float x, float y, const View& v) {
+  focus_.reset();
+  const auto was = std::exchange(down_, std::nullopt);
+  const auto now = at(x, y, v);
+  if (!now || now != was) return std::nullopt;
+  return press(*now);
+}
+
 bool Home::hover(float x, float y, const View& v) {
-  std::optional<Control> now;
-  for (auto it = v.places.rbegin(); it != v.places.rend() && !now; ++it) {
-    const Kind k = it->control.kind;
-    const bool listed = k == Kind::Copy || k == Kind::Choice || k == Kind::Other;
-    if (it->box.has(x, y) && (!listed || v.list.has(x, y))) now = it->control;
-  }
+  const std::optional<Control> now = at(x, y, v);
   const bool changed = now != under_;
   under_ = now;
   return changed;

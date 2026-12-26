@@ -1,7 +1,8 @@
 # Installing, starting and updating
 
-EldenNet is a mod of its own with its own launcher. It needs no mod loader, changes no game file, and runs beside
-GraceUI, the menu and on-screen layer it draws through.
+EldenNet is a program of its own. It has its place on your PC outside the game, finds your copies of the game, and puts
+itself into the ones you choose. It needs no mod loader, changes no game file, and runs beside GraceUI, the menu and
+on-screen layer it draws through.
 
 ## What is in the download
 
@@ -21,14 +22,16 @@ In the `EldenNet` folder:
 
 ## Installing
 
-1. Unpack the whole download into a folder of your own, such as one in Downloads. `EldenNet.exe` and the folders
-   `EldenNet` and `GraceUI` stay beside each other.
+1. Unpack the whole download into a folder of your own, outside the game's folder, and keep it: it is where you start
+   EldenNet from. `EldenNet.exe` and the folders `EldenNet` and `GraceUI` stay beside each other.
 2. Start Steam, then run `EldenNet.exe`. Its window lists the copies of the game in your Steam libraries.
-3. Choose the copy you want to play, and press **Launch**. EldenNet puts itself into that copy's folder, called
-   `<game folder>` here, copies your saves, and starts the game.
+3. Press **Install EldenNet** on the card of each copy you want to play with it. EldenNet puts itself into that copy's
+   folder, called `<game folder>` here.
+4. Choose the copy to play now, and press **Launch**. EldenNet copies your saves, and starts the game. Launch also
+   installs, where you haven't yet.
 
-From then on `EldenNet.exe` also lies in `<game folder>`, beside `eldenring.exe`: start it from there or from your own
-folder, as you like. Once the game has run with it, you can delete your own folder.
+From then on `EldenNet.exe` also lies in `<game folder>`, beside `eldenring.exe`: you can start that copy from there
+too.
 
 You can also unpack the download into `<game folder>` by hand. In Steam, right-click the game, choose Manage, then
 Browse local files, and open its `Game` folder.
@@ -48,7 +51,11 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
 - **Your copies of the game**, each with its folder, its version and whether EldenNet knows that version. The one you
   started last is chosen. **Search this PC** looks for more on this PC's drives, and only when you press it. **Add a
   folder…** takes one the search didn't reach.
-- **Start it with**: EldenNet alone, or a mod loader you already use:
+- **The mods found in each copy**, by name, such as ReShade or ModEngine2. EldenNet knows them by the names of their
+  files, and neither opens nor changes any of them.
+- **The button on a copy's card**: **Install EldenNet**, **Update**, **Repair** or **Remove**, whichever fits.
+- **Start it with**: EldenNet, or a mod loader you already use and EldenNet. A mod that the game takes in by itself
+  comes along in either case, and the window says so:
   [With a mod loader you already use](doc:installing#With a mod loader you already use).
 - **Dashboard**, **Saves**, **Logs** and **Help** open the menu in your browser, the folders of your save copies and of
   EldenNet's logs, and the note that came with the download.
@@ -132,10 +139,10 @@ Started so, System › Status › Compatibility reads "Started by another loader
 
 ## Updating EldenNet
 
-Close the game, unpack the new download into a folder of your own, and run its `EldenNet.exe`: with **Launch** it takes
-the older one's place in the copy you choose. You can also unpack it into `<game folder>` yourself, replacing the files
-there. Your settings, keys,
-memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so they stay as they are.
+Close the game, unpack the new download into a folder of your own, and run its `EldenNet.exe`. A copy with an older
+EldenNet says so on its card: press **Update** there, or just **Launch**. The folder of the version before can go then.
+Your settings, keys, memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so
+they stay as they are.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
 EldenNet then stays inactive until an update adds that build. The game itself runs as usual. Such an update may be new
@@ -163,10 +170,12 @@ browser.
 
 ## Removing EldenNet
 
-1. Close the game.
-2. Delete `EldenNet.exe` and the `EldenNet` folder from `<game folder>`, and the `GraceUI` folder unless another mod
-   uses it.
-3. `%APPDATA%\EldenNet` holds your settings, keys, memories, notes, logs, crash records and save backups. Copy out any
+1. Close the game, and run the `EldenNet.exe` in your own folder.
+2. Press **Remove** on the copy's card, and once more when it asks. That takes `EldenNet.exe` and the `EldenNet` folder
+   out of `<game folder>`, all but your plugins. The `GraceUI` folder stays, for another mod may use it: delete it if
+   none does. By hand, deleting them does the same.
+3. Delete your own folder, once no copy needs it.
+4. `%APPDATA%\EldenNet` holds your settings, keys, memories, notes, logs, crash records and save backups. Copy out any
    save backup you want to keep, then delete it too to remove everything.
 
 > **Note.** Removing the game leaves `%APPDATA%\EldenNet` as it is: whoever installs it again goes on where they were.

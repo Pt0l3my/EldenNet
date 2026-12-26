@@ -2,6 +2,7 @@
 // of each copy of the game (copies.hpp).
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -60,6 +61,7 @@ struct Seen {
   std::optional<Control> click(Kind k, std::size_t i = 0) {
     for (const Place& p : v.places) {
       if (p.control != Control{k, i}) continue;
+      h.down(p.box.x + p.box.w / 2, p.box.y + 3, v);
       auto c = h.click(p.box.x + p.box.w / 2, p.box.y + 3, v);
       now();
       return c;
@@ -99,7 +101,7 @@ TEST_CASE("the window: every place lies in it, the listed ones in the list, and 
     CHECK(p.box.right() <= v.width);
     CHECK(p.box.bottom() <= v.height);
     const Kind k = p.control.kind;
-    if (k != Kind::Copy && k != Kind::Choice && k != Kind::Other) continue;
+    if (k != Kind::Copy && k != Kind::Act && k != Kind::Choice && k != Kind::Other) continue;
     CHECK(p.box.y >= v.list.y);
     CHECK(p.box.bottom() <= v.list.bottom());
   }
@@ -173,6 +175,14 @@ TEST_CASE("the window by the mouse: a copy, a way to start it, the tick, Launch"
   CHECK(s.click(Kind::Launch) == Control{Kind::Launch, 0});
   CHECK_FALSE(h.focus().has_value());  // no ring for somebody who uses the mouse
   CHECK_FALSE(h.click(500, 60, s.v).has_value());
+  // Pressed in one place and let go in another: neither of them.
+  const auto box = [&](Kind k) {
+    return std::find_if(s.v.places.begin(), s.v.places.end(), [&](const Place& p) { return p.control.kind == k; })->box;
+  };
+  const Box launch = box(Kind::Launch), dashboard = box(Kind::Dashboard);
+  h.down(dashboard.x + 5, dashboard.y + 5, s.v);
+  CHECK_FALSE(h.click(launch.x + 5, launch.y + 5, s.v).has_value());
+  CHECK_FALSE(h.click(launch.x + 5, launch.y + 5, s.v).has_value());  // and a button let go that was never pressed
   const View v = s.v;
   CHECK(h.hover(v.places.back().box.x + 2, 5, v));
   CHECK_FALSE(h.hover(v.places.back().box.x + 3, 5, v));
@@ -220,6 +230,62 @@ TEST_CASE("the window with nothing found, while it searches, without Steam and w
   Seen t{stuck};
   CHECK_FALSE(t.has(Kind::Launch));
   CHECK_FALSE(t.key(Key::Enter).has_value());
+}
+
+TEST_CASE("the button on a copy's card: it installs and updates at once, and asks once more before it takes out") {
+  Home h = two();
+  h.look.cards[0].act = Act::Remove;
+  h.look.cards[0].mods = {"ERSS", "ReShade", "ModEngine2"};
+  h.look.cards[1].act = Act::Install;
+  picture(h, "mods");
+  Seen s{h};
+  CHECK(s.says("ReShade"));
+  CHECK(s.says("No other mods found here"));  // the second copy
+  CHECK(s.click(Kind::Act, 1) == Control{Kind::Act, 1});
+  CHECK(h.look.at == 1);  // its card is the chosen one now
+
+  CHECK_FALSE(s.click(Kind::Act, 0).has_value());
+  CHECK(s.says("Press again to remove"));
+  picture(h, "sure");
+  CHECK(s.click(Kind::Act, 0) == Control{Kind::Act, 0});
+  CHECK_FALSE(s.says("Press again to remove"));
+  // Anything else in between takes the question back.
+  CHECK_FALSE(s.click(Kind::Act, 0).has_value());
+  s.click(Kind::Copy, 1);
+  CHECK_FALSE(s.click(Kind::Act, 0).has_value());
+  CHECK_FALSE(s.key(Key::Escape).has_value());
+  CHECK_FALSE(h.look.sure.has_value());
+  CHECK(s.key(Key::Escape) == Control{Kind::Close, 0});
+
+  // By the keyboard: the button is a stop of its own, and Enter there is not Launch.
+  Home k = two();
+  k.look.cards[0].act = Act::Update;
+  Seen t{k};
+  for (int i = 0; i < 12 && !(k.focus() && k.focus()->kind == Kind::Act); ++i) t.key(Key::Next);
+  REQUIRE(k.focus() == Control{Kind::Act, 0});
+  CHECK(t.key(Key::Enter) == Control{Kind::Act, 0});
+  k.look.starting = true;
+  t.now();
+  CHECK_FALSE(t.has(Kind::Act));
+}
+
+TEST_CASE("more mods than a card has room for: the last chip counts the rest") {
+  Home h = two();
+  h.look.cards[0].act = Act::Install;
+  h.look.cards[0].mods.assign(14, "Elden Mod Loader");
+  const Seen s{h};
+  float end = 0, button = 0;
+  int shown = 0;
+  std::string last;
+  for (const Paint& p : s.v.paints) {
+    if (p.shape != Shape::Text || p.box.y > h.view(h.wants(), wide).list.y + 114) continue;
+    if (p.text == "Install EldenNet") button = p.box.x;
+    if (p.text == "Elden Mod Loader") ++shown;
+    if (p.text == "Elden Mod Loader" || p.text.starts_with("+")) end = p.box.right(), last = p.text;
+  }
+  CHECK(shown > 2);
+  CHECK(last == "+" + std::to_string(14 - shown));
+  CHECK(end < button);
 }
 
 TEST_CASE("the window with more copies than fit: the list scrolls, and the keyboard brings its copy into sight") {
@@ -283,7 +349,7 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   c = card_of(f);
   CHECK(c.name == "ELDEN RING, from Steam");
   CHECK(c.state == "EldenNet isn't in this copy yet");
-  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Launch puts it there");
+  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Install it, or just press Launch");
 
   f.starters.push_back(Starter{"launch.bat", {}, "ModEngine2", "config_mine.toml"});
   f.starters.push_back(Starter{"my own start.cmd", {}, "", ""});
@@ -296,6 +362,29 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   CHECK(c.choices[2].title == "my own start.cmd and EldenNet");
   CHECK(c.chosen == 1);
 
+  CHECK(card_of(facts(HasEldenNet::None)).act == Act::Install);
+  CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).act == Act::Update);
+  CHECK(card_of(facts(HasEldenNet::Older)).act == Act::Repair);
+  CHECK(card_of(facts(HasEldenNet::Same)).act == Act::Remove);
+  CHECK(card_of(facts(HasEldenNet::Own)).act == Act::None);  // it can't take itself away
+  CHECK(card_of(facts(HasEldenNet::Newer, "1.0.0")).act == Act::None);
+  CHECK(card_of(facts(HasEldenNet::Stranger)).act == Act::None);
+
+  // What the game takes in by itself comes along whoever starts it: no "alone" there.
+  CopyFacts m = facts(HasEldenNet::Same);
+  m.mods.known = {Mod::Erss, Mod::ReShade, Mod::ModEngine2};
+  c = card_of(m);
+  CHECK(c.mods == std::vector<std::string>{"ERSS", "ReShade", "ModEngine2"});
+  CHECK(c.choices[0].title == "The game and EldenNet");
+  CHECK(c.choices[0].detail == "ERSS and ReShade come along by themselves");
+  CHECK(c.hint.empty());
+  m.mods.known = {Mod::ModLoader, Mod::SeamlessCoop};
+  c = card_of(m);
+  CHECK(c.choices[0].detail == "Elden Mod Loader comes along by itself");
+  CHECK(c.hint == "EldenNet stays off while Seamless Co-op runs");
+  m.mods = {{Mod::ModEngine2}, {}};
+  CHECK(card_of(m).choices[0].title == "EldenNet alone");
+
   CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).detail == "Game 2.7.2.0 \u00b7 Launch updates it");
   CHECK(card_of(facts(HasEldenNet::Older)).state == "EldenNet is damaged here");
   CHECK(card_of(facts(HasEldenNet::Newer, "1.0.0")).detail == "Game 2.7.2.0 \u00b7 Launch starts that one");
@@ -307,6 +396,9 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   CHECK(c.can_start);  // E05 asks, as it always did
   f.gate.kind = GateOutcome::Kind::Unreadable;
   CHECK_FALSE(card_of(f).can_start);
+  CHECK(card_of(f).act == Act::Remove);
+  f.has = HasEldenNet::None;
+  CHECK(card_of(f).act == Act::None);
 }
 
 TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start the player chose") {
@@ -323,7 +415,7 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   };
   const CopySetting* none = nullptr;
   const auto read = [&](const CopySetting* setting = nullptr) {
-    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(),
+    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(), false,
                      version);
   };
   CHECK(read(none).has == HasEldenNet::None);
@@ -343,7 +435,8 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   CHECK(read().has == HasEldenNet::Older);
   write_file(game / "EldenNet.exe", "somebody else's");
   CHECK(read().has == HasEldenNet::Stranger);
-  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(), version)
+  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(), false,
+                  version)
             .has == HasEldenNet::Own);
 
   // The start the player picked by hand comes first and is chosen; one gone since is forgotten.

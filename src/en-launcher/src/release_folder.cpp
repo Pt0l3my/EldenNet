@@ -2,8 +2,10 @@
 #include "en/launcher/release_folder.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <iterator>
 #include <system_error>
+#include <thread>
 
 #include "en/launcher/graceui.hpp"
 
@@ -17,12 +19,6 @@ constexpr int kAsides = 9;
 fs::path beside(const ReleaseFolder& r, const std::string& name) { return r.folder.parent_path() / name; }
 
 std::string aside_name(const ReleaseFolder& r, int i) { return i == 1 ? r.aside : r.aside + "-" + std::to_string(i); }
-
-bool moved(const fs::path& from, const fs::path& to) {
-  std::error_code ec;
-  fs::rename(from, to, ec);
-  return !ec;
-}
 
 // The carried folder's files, and nothing else that may lie in it.
 bool copy_files(const ReleaseFolder& r, const fs::path& carried, const std::vector<std::string>& files,
@@ -93,11 +89,11 @@ bool recover(const ReleaseFolder& r) {
     const bool own = !r.keeps.empty() && is_real_folder(aside / r.keeps);
     // One left with somebody's files alone has neither, and is not a folder of ours to bring back.
     if (!is_there(r.folder) && (own || is_there(aside / r.marker))) {
-      did = moved(aside, r.folder) || did;
+      did = move_patiently(aside, r.folder) || did;
       continue;
     }
     if (own && is_there(r.folder) && !is_there(r.folder / r.keeps)) {
-      did = moved(aside / r.keeps, r.folder / r.keeps) || did;
+      did = move_patiently(aside / r.keeps, r.folder / r.keeps) || did;
     }
     if (is_there(r.folder)) did = remove_listed(r, aside) || did;
   }
@@ -107,6 +103,19 @@ bool recover(const ReleaseFolder& r) {
     did = (fs::remove_all(incoming, ec) > 0 && !ec) || did;
   }
   return did;
+}
+
+bool move_patiently(const fs::path& from, const fs::path& to, int patience_ms) {
+  constexpr int kEachMs = 100;
+  for (int waited = 0;; waited += kEachMs) {
+    std::error_code ec;
+    fs::rename(from, to, ec);
+    if (!ec) return true;
+    const bool held = ec == std::errc::permission_denied || ec == std::errc::device_or_resource_busy ||
+                      ec == std::errc::text_file_busy;
+    if (!held || waited >= patience_ms) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds(kEachMs));
+  }
 }
 
 Replaced put_in_place(const ReleaseFolder& to, const fs::path& carried, const std::vector<std::string>& files,
@@ -124,19 +133,31 @@ Replaced put_in_place(const ReleaseFolder& to, const fs::path& carried, const st
   if (!copy_files(to, carried, files, incoming)) return fail("copy");
   if (!sound(incoming)) return fail("check");
   const bool replaces = is_there(to.folder);
-  if (replaces && !moved(to.folder, aside)) return fail("rename");
-  if (!moved(incoming, to.folder)) {
-    if (replaces) moved(aside, to.folder);  // if this fails too, the next start does it (recover)
+  if (replaces && !move_patiently(to.folder, aside)) return fail("rename");
+  if (!move_patiently(incoming, to.folder)) {
+    if (replaces) (void)move_patiently(aside, to.folder);  // if this fails too, the next start does it (recover)
     return fail("rename");
   }
   Replaced done;
   if (replaces) {
     // The player's folder that could not be brought across stays aside, whole, and the next start tries again.
     const bool own = !to.keeps.empty();
-    if (own && is_real_folder(aside / to.keeps)) moved(aside / to.keeps, to.folder / to.keeps);
+    if (own && is_real_folder(aside / to.keeps)) (void)move_patiently(aside / to.keeps, to.folder / to.keeps);
     if (!(own && is_there(aside / to.keeps)) && !remove_listed(to, aside)) done.aside = aside_name(to, n);
   }
   return done;
+}
+
+Taken take_away(const ReleaseFolder& r) {
+  if (r.listed(r.folder).empty()) return Taken::NoList;
+  int n = 1;
+  while (n <= kAsides && is_there(beside(r, aside_name(r, n)))) ++n;
+  if (n > kAsides) return Taken::InUse;
+  const fs::path aside = beside(r, aside_name(r, n));
+  if (!move_patiently(r.folder, aside)) return Taken::InUse;
+  if (remove_listed(r, aside)) return Taken::Gone;
+  (void)move_patiently(aside, r.folder);  // if this fails, the player finds it beside, under the name of a replaced one
+  return Taken::OthersLeft;
 }
 
 }  // namespace en::launcher

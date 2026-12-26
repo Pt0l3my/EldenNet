@@ -116,6 +116,11 @@ std::vector<fs::path> fixed_drives() {
   return out;
 }
 
+bool knows_profiles() {
+  const auto kind = reg_string(HKEY_CLASSES_ROOT, L".me3", nullptr);
+  return kind && !kind->empty();
+}
+
 std::optional<fs::path> steam_folder() {
   if (auto p = reg_string(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath")) return fs::path(*p);
   if (auto p = reg_string(HKEY_LOCAL_MACHINE, L"SOFTWARE\\WOW6432Node\\Valve\\Steam", L"InstallPath")) {

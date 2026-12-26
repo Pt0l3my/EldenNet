@@ -586,6 +586,11 @@ LRESULT HomeWindow::on(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       if (changed) lay_out(false);
       return 0;
     }
+    case WM_LBUTTONDOWN: {
+      const std::lock_guard lock(mutex_);
+      home_.down(x, y, view_);
+      return 0;
+    }
     case WM_LBUTTONUP: {
       std::optional<Control> c;
       {

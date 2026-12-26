@@ -31,14 +31,20 @@ struct Choice {  // a way to start a copy
   std::string detail;
 };
 
+// What the button on a copy's card does; None where there is no button.
+enum class Act : std::uint8_t { None, Install, Update, Repair, Remove };
+
 struct Card {  // a copy of the game
   std::string name;
   std::string path;
   Tone tone = Tone::Plain;
-  std::string state;            // "Ready"
-  std::string detail;           // "Game 2.7.2.0 · EldenNet up to date"
+  std::string state;              // "Ready"
+  std::string detail;             // "Game 2.7.2.0 · EldenNet up to date"
+  std::vector<std::string> mods;  // the player's other mods found in it, by name
+  Act act = Act::None;
   std::vector<Choice> choices;  // EldenNet alone comes first
   std::size_t chosen = 0;
+  std::string hint;  // beside "Start it with": what to know of the mods
   bool can_start = true;
 };
 
@@ -50,7 +56,8 @@ struct Look {
   Tone note_tone = Tone::Plain;
   bool searching = false;
   bool steam = false;
-  bool at_once = false;  // "Next time, start this copy at once"
+  bool at_once = false;             // "Next time, start this copy at once"
+  std::optional<std::size_t> sure;  // the copy whose "Remove" was pressed once: the next press takes EldenNet out
   // A start under way: what it does now, how far it is (0 to 1), and whether Cancel still can stop it.
   bool starting = false;
   std::string doing;
@@ -70,6 +77,7 @@ enum class Kind : std::uint8_t {
   Search,
   Add,
   Copy,
+  Act,
   Choice,
   Other,
   AtOnce,
@@ -78,7 +86,7 @@ enum class Kind : std::uint8_t {
 };
 struct Control {
   Kind kind = Kind::Launch;
-  std::size_t index = 0;  // Copy: which one; Choice: which of the chosen copy's
+  std::size_t index = 0;  // Copy and Act: which copy; Choice: which of the chosen copy's
   friend bool operator==(const Control&, const Control&) = default;
 };
 struct Place {
@@ -178,6 +186,8 @@ class Home {
   // A key or a click: what the player asked for. A copy, a way to start it and the tick are settled here already, and
   // come back too, for launcher.toml. Nothing where there is nothing to do.
   std::optional<Control> key(Key k, const View& v);
+  // The button of the mouse, down and up again: a control is pressed when both are on it.
+  void down(float x, float y, const View& v);
   std::optional<Control> click(float x, float y, const View& v);
   // True where something looks different now.
   bool hover(float x, float y, const View& v);
@@ -189,9 +199,11 @@ class Home {
 
  private:
   std::optional<Control> press(const Control& c);
+  static std::optional<Control> at(float x, float y, const View& v);
   void bring(const Control& c, const View& v);
 
   std::optional<Control> focus_;
+  std::optional<Control> down_;
   std::optional<Control> under_;  // the mouse's place
   float scrolled_ = 0;
 };

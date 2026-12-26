@@ -1,0 +1,107 @@
+# What to test in 0.1.0-prealpha.13, shown over the game by the launcher's panel (O265): the launcher's window (O271),
+# each character's own voice out of the player's game (O270), hard names said aloud (Lore's list for the voices evening), and
+# the words over those who sit, stand or tower (O257). In a copy of the game without other mods alone (O272). Every step says
+# where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-13"
+what = "the new launcher, and their own voices"
+
+[[step]]
+title = "The launcher's window"
+where = "You have just used it: you chose your copy of the game without mods, pressed Update or Install, and then Launch."
+do = "Did it find both of your copies, and name the right mods beside the other one? If anything was wrong, missing or ugly, write it in a note."
+should = "Both copies are there without searching, or after Search this PC. The clean one says that no other mods were found."
+button = "It found them"
+minutes = 1
+
+[[step]]
+title = "Take your own recording out"
+where = "The title screen, before you load your character. Your speech server is running."
+do = "Press F5 and open Voice, Text-to-speech. Under Recordings press Open the folder. Move kale.wav out of it, and everyone.wav if you have one. Your own files go before the game's, so he would keep the old voice."
+should = "The folder holds no recording of yours any more. The folder game in it is EldenNet's: leave that one."
+button = "They are out"
+minutes = 1
+
+[[step]]
+title = "Try the voice"
+where = "The same page: F5, Voice, Text-to-speech."
+do = "Press Try it."
+should = "Within a few seconds you hear one sentence. If the page says that the server failed, write that in a note, and keep your speech server's log of this minute for me."
+button = "I heard it"
+minutes = 1
+
+[[step]]
+title = "See whose voices your game has"
+where = "Still the title screen: F5, Voice, Voice samples."
+do = "Wait until the list is there, choose Merchant Kale, and press Hear at the one marked In use and at two others."
+should = "A list of names within half a minute, each with a number of recordings. Each one you hear is Kale's voice from the game."
+button = "I heard him"
+minutes = 2
+
+[[step]]
+title = "Ask Kale something"
+where = "Load your character. Limgrave, the grace Church of Elleh. Merchant Kale sits by his fire inside the ruined church, a few steps from the grace."
+do = "Stand three steps from him. Press B, type: What lies beyond Limgrave? Then press Enter. While his words are over him, take a picture with this panel's key."
+should = "He answers in his own voice from the game, and his words stand close above his hat. Write down any name that he says wrong."
+button = "It was his voice"
+minutes = 2
+
+[[step]]
+title = "Give Kale another recording"
+where = "The same place. F5, Voice, Voice samples, Merchant Kale."
+do = "Press Use at another recording, one of 6 to 10 seconds in a calm voice. Close the menu with F5 and ask him something."
+should = "The page marks the new one as in use, chosen by you. His next answer sounds like that recording."
+button = "It changed"
+minutes = 2
+
+[[step]]
+title = "Hard names: Sir Gideon"
+where = "Roundtable Hold, the grace Table of Lost Grace. Sir Gideon stands in his study, the room that Ensha stands before."
+do = "Press B, type: Where are the shardbearers? Then press Enter. Listen to the names, and take a picture while his words are over him."
+should = "Measured and polished, in his own voice. Write down any name that he says wrong, says in two ways, or spells out. His words stand a hand above his helmet."
+button = "I listened"
+minutes = 2
+
+[[step]]
+title = "Hard names: Fia"
+where = "The same grace, the Table of Lost Grace. Fia sits on the bed in the small bedroom. Skip this one if she is gone in your game."
+do = "Stand before her. Press B, type: What lies beyond Limgrave? Then press Enter."
+should = "Soft and slow, with some sorrow in it. Write down any name that sounds wrong, and say in the note who said it."
+button = "I listened"
+minutes = 2
+
+[[step]]
+title = "Two people, one of them named"
+where = "Roundtable Hold, the grace Table of Lost Grace. In the round room, between Brother Corhyn and one more of those who stand there. Skip this one if fewer than two are left in your game."
+do = "Look at the round table, at neither of them. Press B, type: Corhyn, what do you pray for? Then press Enter."
+should = "Corhyn answers, though you never looked at him. If somebody else does, write in a note who it was."
+button = "The right one answered"
+minutes = 2
+
+[[step]]
+title = "Hard names: Miriel"
+where = "Liurnia, the grace Church of Vows. Miriel, the great tortoise, is inside the church. Skip this one if you haven't been there."
+do = "Press B, type: Which demigods are Radagon's children? Then press Enter."
+should = "Slow and kind, in the voice from the game. Write down any name that sounds wrong."
+button = "I listened"
+minutes = 2
+
+[[step]]
+title = "Hard names: Alexander"
+where = "Caelid, Redmane Castle, the grace Chamber Outside the Plaza, with the character who hasn't fought Radahn yet. The great jar stands in the plaza. Skip this one if the festival hasn't begun or he isn't there."
+do = "Press B, type: Who called you all here? Then press Enter. Don't start the fight: later tests need this character before it."
+should = "Booming and cheerful, in his own voice. Write down any name that sounds wrong."
+button = "I listened"
+minutes = 2
+
+[[step]]
+title = "Somebody very tall"
+where = "North-west Liurnia, the grace Road to the Manor. War Counselor Iji, a giant smith, sits by the road beside the grace. Skip this one if you haven't been there."
+do = "Stand ten steps from him, so that you see his head. Press B, ask him anything, and press Enter. Take a picture while his words are over him."
+should = "His words stand above his head, not in front of his chest."
+button = "Above his head"
+minutes = 2
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."

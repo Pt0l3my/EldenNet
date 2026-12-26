@@ -65,13 +65,15 @@ void take_starter(CopyFacts& f, Starter s) {
 }
 
 CopyFacts read_copy(const Copy& copy, const fs::path& top, const std::string& version, const fs::path& builds_toml,
-                    const CopySetting* setting, const GameSpec& game, const VersionOf& version_of) {
+                    const CopySetting* setting, const GameSpec& game, bool profiles_on_pc,
+                    const VersionOf& version_of) {
   CopyFacts f;
   f.exe = copy.exe;
   f.by = copy.by;
   f.gate = gate_game(copy.exe, builds_toml);
   f.has = eldennet_in(copy.exe.parent_path(), top, version, version_of, f.version);
   f.starters = find_starters(copy.exe);
+  f.mods = find_mods(copy, f.starters, profiles_on_pc);
   std::error_code ec;
   if (setting != nullptr && setting->starter && may_start(setting->starter->file, game) &&
       fs::is_regular_file(setting->starter->file, ec)) {
@@ -92,7 +94,20 @@ home::Card card_of(const CopyFacts& f) {
     c.name += ", from Steam";
   }
   c.path = path_to_utf8(dir);
-  c.choices.push_back({"EldenNet alone", "None of your other mods"});
+  for (const Mod m : f.mods.known) c.mods.emplace_back(name_of(m));
+  c.mods.insert(c.mods.end(), f.mods.others.begin(), f.mods.others.end());
+  if (std::find(f.mods.known.begin(), f.mods.known.end(), Mod::SeamlessCoop) != f.mods.known.end()) {
+    c.hint = "EldenNet stays off while Seamless Co-op runs";
+  }
+  const std::string along = coming_along(f.mods);
+  if (along.empty()) {
+    c.choices.push_back({"EldenNet alone", "None of your other mods"});
+  } else {
+    // The game takes these in from its own folder at every start, so "alone" would be untrue.
+    const bool one = along.find(" and ") == std::string::npos;
+    c.choices.push_back(
+        {"The game and EldenNet", along + (one ? " comes along by itself" : " come along by themselves")});
+  }
   for (std::size_t i = 0; i < std::min(f.starters.size(), kStartersShown); ++i) {
     const Starter& s = f.starters[i];
     const std::string shows = s.shows.empty() ? path_to_utf8(s.file.filename()) : s.shows;
@@ -110,13 +125,16 @@ home::Card card_of(const CopyFacts& f) {
     case HasEldenNet::Own:
     case HasEldenNet::Same:
       says(home::Tone::Good, "Ready", "EldenNet up to date");
+      if (f.has == HasEldenNet::Same) c.act = home::Act::Remove;
       break;
     case HasEldenNet::None:
-      says(home::Tone::Attention, "EldenNet isn't in this copy yet", "Launch puts it there");
+      says(home::Tone::Attention, "EldenNet isn't in this copy yet", "Install it, or just press Launch");
+      c.act = home::Act::Install;
       break;
     case HasEldenNet::Older:
       says(home::Tone::Attention, f.version.empty() ? "EldenNet is damaged here" : "EldenNet is older here",
            f.version.empty() ? "Launch puts it right" : "Launch updates it");
+      c.act = f.version.empty() ? home::Act::Repair : home::Act::Update;
       break;
     case HasEldenNet::Newer:
       says(home::Tone::Good, "A newer EldenNet is in this copy", "Launch starts that one");
@@ -132,6 +150,7 @@ home::Card card_of(const CopyFacts& f) {
   } else if (f.gate.kind == GateOutcome::Kind::Unreadable) {
     says(home::Tone::Attention, "The game's file can't be read", "check it in Steam");
     c.can_start = false;
+    if (c.act != home::Act::Remove) c.act = home::Act::None;
   }
   return c;
 }

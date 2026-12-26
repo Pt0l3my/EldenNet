@@ -916,6 +916,7 @@ int do_start(Ctx& c) {
 // EldenNet put into the chosen copy where it isn't yet; from there on this start takes everything of EldenNet's from that
 // copy. What stands in the way comes back as a sentence, empty when nothing does.
 std::string put_eldennet(Ctx& c, const fs::path& exe) {
+  end_dashboard();  // it runs from a copy's own folder, open in the browser or not, and Windows won't move that then
   const HomeInstall r = install_eldennet(c.p.exe_dir, exe.parent_path());
   say("eldennet step=%s from=%s to=%s aside=%d at=%s", to_string(r.step), r.from.empty() ? "none" : r.from.c_str(),
       r.to.empty() ? "none" : r.to.c_str(), r.aside.empty() ? 0 : 1, *r.failed_at ? r.failed_at : "none");
@@ -959,12 +960,14 @@ class Copies {
         static_cast<std::size_t>(std::ranges::count_if(
             all, [](const CopyFacts& f) { return f.has == HasEldenNet::Own || f.has == HasEldenNet::Same; })),
         static_cast<std::size_t>(std::ranges::count_if(all, [](const CopyFacts& f) { return !f.starters.empty(); })));
+    for (std::size_t i = 0; i < all.size(); ++i) say_copy(i, all[i]);
     copies_ = std::move(all);
   }
   // One more, found or added: true when it wasn't in the list.
   bool add(const fs::path& exe, FoundBy by) {
     if (find(exe) < copies_.size()) return false;
     copies_.push_back(facts(Copy{exe, by}));
+    say_copy(copies_.size() - 1, copies_.back());
     c_.cfg.keep(exe);
     save_config(c_.p, c_.cfg);
     return true;
@@ -1000,11 +1003,21 @@ class Copies {
 
  private:
   [[nodiscard]] CopyFacts facts(const Copy& f) const {
-    return read_copy(f, c_.p.exe_dir, EN_LAUNCHER_VERSION, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game);
+    return read_copy(f, c_.p.exe_dir, carried_, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game,
+                     profiles_);
+  }
+  // Which it is in the list, what it holds, and its mods by our own words for them: never its place.
+  static void say_copy(std::size_t i, const CopyFacts& f) {
+    say("copy n=%zu by=%s has=%s starters=%zu mods=%s", i + 1, to_string(f.by), to_string(f.has), f.starters.size(),
+        to_log(f.mods).c_str());
   }
 
   Ctx& c_;
   HomeWindow& w_;
+  // The EldenNet this download holds, by its own word: the one a copy is measured by, and the one Install puts there.
+  const std::string carried_ =
+      our_version(c_.p.exe_dir / kHomeName / L"eldennet.dll").value_or(EN_LAUNCHER_VERSION);
+  const bool profiles_ = knows_profiles();
   std::vector<CopyFacts> copies_;
 };
 
@@ -1060,6 +1073,45 @@ void open_place(HWND owner, const fs::path& at, const char* what) {
   say("open what=%s ok=%d", what, r > 32 ? 1 : 0);
 }
 
+// The button on a copy's card: EldenNet put there with the GraceUI it carries, or taken out again. Nothing of it while
+// that copy's game runs, for Windows holds the files then.
+void do_act(const fs::path& top, HomeWindow& w, Copies& copies, std::size_t i) {
+  const CopyFacts f = copies.all()[i];
+  const bool out = card_of(f).act == home::Act::Remove;
+  if (running(list_processes(), narrow(f.exe.filename().wstring()))) {
+    say("act %s=0 why=game_running", out ? "remove" : "install");
+    return say_note(copies, "Elden Ring is running. Close it first, then try again.", home::Tone::Attention);
+  }
+  w.change([&](home::Look& l) {
+    l.note.clear();
+    l.starting = true;
+    l.doing = out ? "Taking EldenNet out of this copy\u2026" : "Putting EldenNet into this copy\u2026";
+    l.part = 0.5f;
+    l.can_cancel = false;
+  });
+  end_dashboard();  // it may run from this very copy, and hold its files
+  std::string text;
+  bool good = false;
+  if (out) {
+    const HomeLeave r = remove_eldennet(top, f.exe.parent_path());
+    say("eldennet remove=%s", to_string(r));
+    good = r == HomeLeave::Gone || r == HomeLeave::YoursLeft || r == HomeLeave::NotThere;
+    text = eldennet_remove_text(r);
+  } else {
+    const HomeInstall r = install_eldennet(top, f.exe.parent_path());
+    say("eldennet step=%s from=%s to=%s aside=%d at=%s", to_string(r.step), r.from.empty() ? "none" : r.from.c_str(),
+        r.to.empty() ? "none" : r.to.c_str(), r.aside.empty() ? 0 : 1, *r.failed_at ? r.failed_at : "none");
+    good = in_place(r.step);
+    text = r.step == HomeStep::NotCarried
+               ? "This EldenNet.exe has no download around it to install from. Unpack the whole download, and start "
+                 "the EldenNet.exe in it."
+               : eldennet_install_text(r);
+    if (good) put_graceui(top / L"GraceUI", f.exe.parent_path() / L"GraceUI", false);
+  }
+  copies.read_again(i);
+  say_note(copies, text, good ? home::Tone::Good : home::Tone::Attention);
+}
+
 int do_start(Ctx& c);
 
 // The window: the copies, how the chosen one is started, Launch; and again after a start that came to nothing or a game
@@ -1110,6 +1162,10 @@ int do_home(Ctx& c, std::string note) {
         }
         case home::Kind::Copy:
         case home::Kind::Choice: copies.show(); break;
+        case home::Kind::Act:
+          copies.take(l);
+          if (asked->index < copies.all().size()) do_act(own.exe_dir, window, copies, asked->index);
+          break;
         case home::Kind::Search:
           if (!search_pc(c, window, copies)) return kExitDone;
           break;

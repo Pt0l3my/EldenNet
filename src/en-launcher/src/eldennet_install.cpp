@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <charconv>
+#include <fstream>
+#include <string_view>
 #include <system_error>
 
 #include "en/launcher/exe.hpp"
@@ -133,10 +135,7 @@ bool put_program(const fs::path& from, const fs::path& to, const SumLine& want) 
   const fs::path half = to.parent_path() / (std::string(kProgramFile) + ".eldennet-new");
   std::error_code ec;
   fs::copy_file(from, half, fs::copy_options::overwrite_existing, ec);
-  if (!ec && right(half)) {
-    fs::rename(half, to, ec);
-    if (!ec) return true;
-  }
+  if (!ec && right(half) && move_patiently(half, to)) return true;
   fs::remove(half, ec);
   return false;
 }
@@ -309,9 +308,12 @@ std::string eldennet_install_text(const HomeInstall& r) {
     case HomeStep::KeptLink:
       return "The folder EldenNet in this copy of the game is a link to somewhere else, so nothing was changed there.";
     case HomeStep::Failed:
+      if (r.failed_at == std::string_view("program")) {
+        return "EldenNet's folder in this copy of the game is the new one, but the EldenNet.exe beside it could not be "
+               "replaced. If that copy was played just now, wait until its EldenNet has ended, then press Launch.";
+      }
       return "EldenNet could not be put into this copy of the game, and what was there is unchanged. Close the game "
-             "and "
-             "every program that uses its folder, then try again.";
+             "and every program that uses its folder, then try again.";
     default:
       return {};
   }
@@ -319,6 +321,76 @@ std::string eldennet_install_text(const HomeInstall& r) {
     text += " The old folder held files that are not EldenNet's: they are in " + r.aside + ", beside it.";
   }
   return text;
+}
+
+const char* to_string(HomeLeave s) noexcept {
+  switch (s) {
+    case HomeLeave::Gone:
+      return "gone";
+    case HomeLeave::YoursLeft:
+      return "yours_left";
+    case HomeLeave::NotThere:
+      return "not_there";
+    case HomeLeave::Own:
+      return "own";
+    case HomeLeave::Kept:
+      return "kept";
+    case HomeLeave::InUse:
+      return "in_use";
+  }
+  return "kept";
+}
+
+HomeLeave remove_eldennet(const fs::path& top, const fs::path& game_dir, const VersionOf& version_of) {
+  std::error_code ec;
+  if (fs::equivalent(top, game_dir, ec) && !ec) return HomeLeave::Own;
+  const ReleaseFolder folder = home_folder(game_dir / kHomeName);
+  const fs::path exe = game_dir / kProgramFile;
+  const bool has_folder = is_there(folder.folder);
+  const bool has_program = is_there(exe);
+  if (!has_folder && !has_program) return HomeLeave::NotThere;
+  if ((has_folder && !is_real_folder(folder.folder)) || (has_program && !version_of(exe))) return HomeLeave::Kept;
+  // Asked first, so that nothing is half taken away: a program that runs can't be opened for writing.
+  if (has_program && !std::ofstream(exe, std::ios::binary | std::ios::app)) return HomeLeave::InUse;
+  bool left = false;
+  if (has_folder) {
+    switch (take_away(folder)) {
+      case Taken::Gone:
+        break;
+      case Taken::OthersLeft:
+        left = true;
+        break;
+      case Taken::NoList:
+        return HomeLeave::Kept;
+      case Taken::InUse:
+        return HomeLeave::InUse;
+    }
+  }
+  if (has_program) {
+    fs::remove(exe, ec);
+    if (is_there(exe)) return HomeLeave::InUse;
+  }
+  return left ? HomeLeave::YoursLeft : HomeLeave::Gone;
+}
+
+std::string eldennet_remove_text(HomeLeave s) {
+  switch (s) {
+    case HomeLeave::Gone:
+      return "EldenNet was taken out of this copy of the game. Your settings, memories and saves are untouched.";
+    case HomeLeave::YoursLeft:
+      return "EldenNet was taken out of this copy of the game. Files in its folder that aren't EldenNet's, such as "
+             "your plugins, are still there.";
+    case HomeLeave::NotThere:
+      return "EldenNet isn't in this copy of the game.";
+    case HomeLeave::Own:
+      return "This EldenNet runs from the game's own folder, so it can't take itself out. Close it, then delete "
+             "EldenNet.exe and the folder EldenNet there.";
+    case HomeLeave::Kept:
+      return "In this copy's Game folder there is an \"EldenNet\" that isn't this program's, so nothing was changed.";
+    case HomeLeave::InUse:
+      return "Windows still uses EldenNet in this copy of the game. Close the game, wait a moment, then try again.";
+  }
+  return {};
 }
 
 }  // namespace en::launcher

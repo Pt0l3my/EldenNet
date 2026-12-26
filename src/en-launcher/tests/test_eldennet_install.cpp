@@ -199,7 +199,55 @@ TEST_CASE("started from the very copy, from a build's folder and from a damaged 
   const HomeInstall p = program.run();
   CHECK(p.step == HomeStep::Failed);
   CHECK(std::string(p.failed_at) == "program");
+  CHECK(eldennet_install_text(p).find("the new one") != std::string::npos);  // the folder was exchanged
   CHECK_FALSE(fs::exists(program.game / "EldenNet.exe"));
+}
+
+TEST_CASE("taken out of a copy again: its own files alone, and nothing where it isn't EldenNet's") {
+  Pc pc;
+  const auto leave = [&] { return remove_eldennet(pc.top, pc.game, said_version); };
+  CHECK(leave() == HomeLeave::NotThere);
+  REQUIRE(pc.run().step == HomeStep::Installed);
+  write_file(pc.game / "GraceUI" / "graceui.toml", "another mod's too");
+  CHECK(leave() == HomeLeave::Gone);
+  CHECK_FALSE(fs::exists(pc.home));
+  CHECK_FALSE(fs::exists(pc.game / "EldenNet.exe"));
+  CHECK(fs::exists(pc.game / "eldenring.exe"));
+  CHECK(fs::exists(pc.game / "GraceUI" / "graceui.toml"));
+  CHECK(fs::exists(pc.top / "EldenNet" / "eldennet.dll"));
+
+  // The player's plugins, and a file nobody listed, stay where they were; it goes back in over them.
+  REQUIRE(pc.run().step == HomeStep::Installed);
+  write_file(pc.home / "plugins" / "mine.toml", "mine");
+  write_file(pc.home / "note.txt", "somebody's");
+  CHECK(leave() == HomeLeave::YoursLeft);
+  CHECK(read_file(pc.home / "plugins" / "mine.toml") == "mine");
+  CHECK(read_file(pc.home / "note.txt") == "somebody's");
+  CHECK_FALSE(fs::exists(pc.home / "eldennet.dll"));
+  CHECK_FALSE(fs::exists(pc.game / "EldenNet.exe"));
+  CHECK_FALSE(fs::exists(pc.game / kHomeAside));
+
+  // Its program still runs: nothing is half taken away. (A folder of that name can't be written to either.)
+  Pc runs;
+  REQUIRE(runs.run().step == HomeStep::Installed);
+  fs::remove(runs.game / "EldenNet.exe");
+  fs::create_directories(runs.game / "EldenNet.exe");
+  CHECK(remove_eldennet(runs.top, runs.game, [](const fs::path&) { return std::optional<std::string>("0.2.0"); }) ==
+        HomeLeave::InUse);
+  CHECK(fs::exists(runs.home / "eldennet.dll"));
+
+  // Not ours to take: no list, somebody else's program, a link; and this very copy.
+  CHECK(leave() == HomeLeave::Kept);
+  CHECK(fs::exists(pc.home / "note.txt"));
+  fs::remove_all(pc.home);
+  write_file(pc.game / "EldenNet.exe", "somebody else's");
+  CHECK(leave() == HomeLeave::Kept);
+  CHECK(fs::exists(pc.game / "EldenNet.exe"));
+  CHECK(remove_eldennet(pc.game, pc.game, said_version) == HomeLeave::Own);
+  for (const HomeLeave s : {HomeLeave::Gone, HomeLeave::YoursLeft, HomeLeave::NotThere, HomeLeave::Own, HomeLeave::Kept,
+                            HomeLeave::InUse}) {
+    CHECK_FALSE(eldennet_remove_text(s).empty());
+  }
 }
 
 TEST_CASE("an exchange cut short is finished or taken back by the next start") {

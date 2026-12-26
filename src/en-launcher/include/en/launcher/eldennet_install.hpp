@@ -74,4 +74,20 @@ using VersionOf = std::function<std::optional<std::string>(const std::filesystem
 // The sentence the player reads: after a change, and where nothing could be put there. Empty for the others.
 [[nodiscard]] std::string eldennet_install_text(const HomeInstall& r);
 
+// EldenNet taken out of a copy again, as the player asked: its folder's listed files, and EldenNet.exe beside it where
+// that is ours. `plugins` and whatever isn't EldenNet's stay; GraceUI stays, for other mods may use it; the player's
+// settings, memories and logs lie elsewhere (%APPDATA%) and are not touched.
+enum class HomeLeave : std::uint8_t {
+  Gone,
+  YoursLeft,  // gone, but files that aren't EldenNet's are still in its folder
+  NotThere,
+  Own,    // EldenNet.exe was started from this very copy: it can't take itself away
+  Kept,   // a link, a folder without EldenNet's list, or somebody else's program: nothing was changed
+  InUse,  // Windows didn't let go of it: nothing was changed, or EldenNet.exe alone is left
+};
+[[nodiscard]] const char* to_string(HomeLeave s) noexcept;  // "gone", "yours_left", …
+[[nodiscard]] HomeLeave remove_eldennet(const std::filesystem::path& top, const std::filesystem::path& game_dir,
+                                        const VersionOf& version_of = our_version);
+[[nodiscard]] std::string eldennet_remove_text(HomeLeave s);
+
 }  // namespace en::launcher

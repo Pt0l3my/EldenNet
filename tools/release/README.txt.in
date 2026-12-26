@@ -30,15 +30,15 @@ costs a few answers.
 {{/dry}}
 INSTALL
 
-1. Unpack this whole download into a folder of your own.
+1. Unpack this whole download into a folder of your own, outside the game's.
+   Keep it: it is where you start EldenNet from.
 2. Start Steam. Do not start the game.
-3. Run EldenNet.exe. Its window lists the copies of ELDEN RING on this PC.
-   Choose the one to play and press Launch: EldenNet puts itself into that
-   copy's folder, copies your saves to a safe place, and starts the game
-   offline, with GraceUI @GRACE_VERSION@, the mod its menu is drawn by. An older
-   EldenNet there is replaced; your settings and memories stay.
-4. The game's own folder holds EldenNet.exe too from then on, beside
-   eldenring.exe. Start it from there or from here.
+3. Run EldenNet.exe. Its window lists the copies of ELDEN RING on this PC, and
+   the mods found in each. Press "Install EldenNet" on the ones to play with
+   it. An older EldenNet there is replaced; your settings and memories stay.
+4. Choose the copy to play and press Launch. EldenNet copies your saves to a
+   safe place and starts the game offline, with GraceUI @GRACE_VERSION@, the mod
+   its menu is drawn by. (Launch installs too, where you haven't yet.)
 5. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
    your lines go to, a short test, and how much the characters speak.
 
@@ -61,8 +61,9 @@ GOOD TO KNOW
   folder in it named config: your AI provider's key is in it.
 - If you used a version before this one: your settings and memories are found by
   themselves. Delete the folder that you had unpacked that one into.
-- To remove EldenNet, close the game and delete EldenNet.exe and the folders
-  EldenNet and GraceUI. To remove everything, delete %APPDATA%\EldenNet too.
+- To remove EldenNet, close the game, run EldenNet.exe and press "Remove" on the
+  copy's card; delete the folder GraceUI there if no other mod uses it. To
+  remove everything, delete %APPDATA%\EldenNet too.
 
 To read or change things while the game is closed, run eldennet-dashboard.exe in
 the folder EldenNet: it opens the same menu in your browser.
