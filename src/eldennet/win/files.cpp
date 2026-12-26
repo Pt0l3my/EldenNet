@@ -22,6 +22,21 @@ bool missing(const std::wstring& path) {
   return why == ERROR_FILE_NOT_FOUND || why == ERROR_PATH_NOT_FOUND;
 }
 
+bool write_part(const std::wstring& part, std::string_view text) {
+  HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE) return false;
+  DWORD put = 0;
+  const bool ok = WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &put, nullptr) && put == text.size();
+  CloseHandle(f);
+  return ok;
+}
+
+// Whether the last move failed since something stands at the name it was to have.
+bool name_is_taken() {
+  const DWORD why = GetLastError();
+  return why == ERROR_ALREADY_EXISTS || why == ERROR_FILE_EXISTS;
+}
+
 }  // namespace
 
 std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes) {
@@ -72,12 +87,30 @@ WholeText read_whole(const std::wstring& path, const std::wstring& old, std::siz
 
 bool write_text(const std::wstring& path, std::string_view text) {
   const std::wstring part = path + L".part";
-  HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-  if (f == INVALID_HANDLE_VALUE) return false;
-  DWORD put = 0;
-  const bool ok = WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &put, nullptr) && put == text.size();
-  CloseHandle(f);
-  return ok && MoveFileExW(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
+  return write_part(part, text) && MoveFileExW(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE;
+}
+
+bool write_new(const std::wstring& path, std::string_view text) {
+  const std::wstring part = path + L".part";
+  if (!write_part(part, text)) return false;
+  for (int tries = 0; tries < 3; ++tries) {
+    if (MoveFileExW(part.c_str(), path.c_str(), 0) != FALSE) return true;
+    if (!name_is_taken() || !move_free(path, path)) break;
+  }
+  (void)DeleteFileW(part.c_str());
+  return false;
+}
+
+bool move_free(const std::wstring& path, const std::wstring& to) {
+  const std::size_t name = to.find_last_of(L"\\/") + 1;  // 0 where there is no folder
+  std::size_t dot = to.rfind(L'.');
+  if (dot == std::wstring::npos || dot < name) dot = to.size();
+  for (int n = to == path ? 2 : 1; n <= 100; ++n) {
+    const std::wstring other = n == 1 ? to : to.substr(0, dot) + L" (" + std::to_wstring(n) + L")" + to.substr(dot);
+    if (MoveFileExW(path.c_str(), other.c_str(), 0) != FALSE) return true;
+    if (!name_is_taken()) return false;
+  }
+  return false;
 }
 
 bool replace_kept(const std::wstring& path, std::string_view text, bool (*ours)(std::string_view)) {

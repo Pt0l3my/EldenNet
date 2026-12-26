@@ -48,6 +48,12 @@ bool write_text(const std::wstring& path, std::string_view text);  // to path.pa
 // where that can't be kept: it can't be read, is longer than 1 MiB, or there is no writing beside it.
 bool replace_kept(const std::wstring& path, std::string_view text, bool (*ours)(std::string_view));
 
+// A new file of ours in a folder that the player also puts files into: one that already stands at its name is theirs, and
+// is given another name first, `4 (2).wav` for `4.wav`. False where neither could be done; theirs is there either way.
+bool write_new(const std::wstring& path, std::string_view text);
+// `path` moved to `to`, or to `to (2)` and so on before its ending where that is taken: never over another file.
+bool move_free(const std::wstring& path, const std::wstring& to);
+
 // write_text() with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
 bool write_private(const std::wstring& path, std::string_view text);
 bool make_dirs(const std::wstring& path);

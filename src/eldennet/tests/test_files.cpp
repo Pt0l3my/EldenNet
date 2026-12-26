@@ -130,3 +130,41 @@ TEST_CASE("files: a list of a form that isn't known goes aside before one is wri
   CHECK((list.held && !list.aside));
   CHECK(whole(file) == "a later list");
 }
+
+TEST_CASE("files: a new file of ours takes the name of one of the player's and never its place") {
+  const Folder dir;
+  const std::wstring path = dir / L"4.wav";
+  CHECK(write_new(path, "ours"));
+  CHECK(whole(path) == "ours");
+  std::filesystem::remove(path);
+  REQUIRE(write_text(path, "theirs, copied in meanwhile"));
+  REQUIRE(write_text(dir / L"4 (2).wav", "theirs too"));
+  CHECK(write_new(path, "ours"));
+  CHECK(whole(path) == "ours");
+  CHECK(whole(dir / L"4 (2).wav") == "theirs too");
+  CHECK(whole(dir / L"4 (3).wav") == "theirs, copied in meanwhile");
+  {
+    const Holding other(path);  // still being copied in: it can't be moved, so nothing is written
+    CHECK_FALSE(write_new(path, "ours again"));
+  }
+  CHECK(whole(path) == "ours");
+  CHECK(whole(dir / L"4.wav.part") == "(none)");
+}
+
+TEST_CASE("files: a file is moved to a name that is free, whatever stands there") {
+  const Folder dir;
+  REQUIRE(make_dirs(dir / L"a.b\\taken"));
+  const std::wstring from = dir / L"a.b\\hello.mp3", bare = dir / L"a.b\\hello";
+  for (const char* text : {"one", "two", "three"}) {
+    REQUIRE(write_text(from, text));
+    CHECK(move_free(from, dir / L"a.b\\taken\\hello.mp3"));
+  }
+  CHECK(whole(from) == "(none)");
+  CHECK(whole(dir / L"a.b\\taken\\hello.mp3") == "one");
+  CHECK(whole(dir / L"a.b\\taken\\hello (2).mp3") == "two");
+  CHECK(whole(dir / L"a.b\\taken\\hello (3).mp3") == "three");
+  REQUIRE(write_text(bare, "no ending"));
+  CHECK(move_free(bare, bare));  // the folder's own dot is none of the name's
+  CHECK(whole(dir / L"a.b\\hello (2)") == "no ending");
+  CHECK_FALSE(move_free(bare, dir / L"a.b\\other"));  // there is none any more
+}
