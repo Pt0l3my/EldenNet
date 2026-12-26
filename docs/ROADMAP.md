@@ -917,6 +917,9 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     reader by Quarry, the page by Engine Support; engine 2d7b0afb): an item's icon by its number. The models'
     viewer is begun on 2026-12-26 with the owner's yes (O78's note; Quarry builds both halves). Left after it: a content
     plugin against the game's ids once there are content plugins.
+    Later the same day (engine f98f3dc5): the models' viewer is in (Game models), in the game's own colours, with a list
+    by name of the characters that have a model of their own; whoever's number could tell a turn of their story is on no
+    list (WHY§1930).
 
 ### S7.13 Spoilers by grounding alone (O86)
 
