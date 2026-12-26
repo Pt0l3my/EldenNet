@@ -12,7 +12,8 @@
 //   is not the talk scripts' (talk_scripts.hpp): there a person waits for the answer, and here a question may take a
 //   while.
 // - One that stops answers whatever waits with why. The next ask starts another, not before a while has passed; and
-//   after a few in a row that answered nothing, or one that can't read this game, none is started any more.
+//   after a few in a row that answered nothing, or one that can't read this game, none is started any more, until the
+//   player asks to look again.
 // - The words and the sound are the game's: in memory alone, in no file and no log of ours. For the log there are a
 //   word and counts.
 #include <cstdint>
@@ -86,6 +87,8 @@ class Recordings {
   std::uint32_t says(std::uint32_t key, When when);
   std::uint32_t sound(Recording recording, When when);
   void drop(std::uint32_t ref);
+  // The player asks to look again: the next ask starts a process, though none was started any more.
+  void again() noexcept;
 
   struct Heard {
     std::uint32_t ref = 0;

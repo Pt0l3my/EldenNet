@@ -125,6 +125,14 @@ std::string_view NpcNames::of_row(std::uint32_t param) const noexcept {
   return of_id(row->second.name_id);
 }
 
+bool NpcNames::settled(std::uint32_t param) const noexcept {
+  const auto row = rows_.find(param);
+  if (row == rows_.end() || !row->second.named || !row->second.done) return false;
+  if (row->second.name_id == 0) return true;
+  const auto text = texts_.find(row->second.name_id);
+  return text != texts_.end() && text->second.done;
+}
+
 std::string_view NpcNames::of_id(std::uint32_t name_id) const noexcept {
   const auto text = texts_.find(name_id);
   return text != texts_.end() ? std::string_view(text->second.name) : std::string_view();

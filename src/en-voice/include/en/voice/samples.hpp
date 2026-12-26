@@ -63,8 +63,9 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
 // Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talks' code: a
-// talk's number is ten times that and a digit. The code finds only a speaker who has no body on any map: with a body
-// the rows say whose the voice is, for two of ours may share a code.
+// talk's number is ten times that and a digit. The rows say whose a voice is, for two of ours may share a code. The
+// code finds a speaker who has no body on any map, and, for somebody who would have none otherwise, one with
+// strangers' bodies.
 struct SamplePerson {
   std::string id;
   std::string name;
@@ -103,6 +104,7 @@ class SampleBook {
     std::shared_ptr<const Sample> sample;  // the one they speak from: of `made`, until that of `use` has come
     std::optional<GameRecording> made;
     bool none = false;  // no recording of theirs makes a sample
+    std::size_t unnamed = 0;  // so many of the rows, from the first, the game has no name for
   };
 
   // Whom EldenNet speaks for, in the order they are shown. The list made anew keeps what was chosen.
@@ -168,8 +170,9 @@ class SampleBook {
   [[nodiscard]] std::uint64_t samples_change() const noexcept { return samples_change_; }
   [[nodiscard]] std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples() const;
 
-  // Names of those EldenNet doesn't speak for, which the running game tells: the first row of each whose name isn't
-  // known, and the name for it.
+  // Names of those EldenNet doesn't speak for, which the running game tells: a row of each whose name isn't known, and
+  // what the game says of it. With no name for that row the next of theirs is asked for, and then nobody's: whoever has
+  // none keeps no other from their turn.
   [[nodiscard]] std::vector<std::uint32_t> nameless(std::size_t most) const;
   void told_name(std::uint32_t row, std::string_view name);
 
@@ -183,6 +186,7 @@ class SampleBook {
   };
   struct Kept {
     std::optional<Use> use;
+    std::optional<GameRecording> made;  // the one their file is of: until the sound of `use` has come, another
     bool none = false;
     std::string name;  // of somebody EldenNet doesn't speak for
   };
@@ -191,6 +195,7 @@ class SampleBook {
   [[nodiscard]] const Held* held(std::string_view id) const noexcept;
   Held& hold(std::string_view id);
   void rebuild();
+  void take_file(Entry& e, std::shared_ptr<const Sample> sample);
   void settle(Entry& e, const Held& h);
   void lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed);
   void part(Entry& e, std::vector<GameLine>& lines) const;

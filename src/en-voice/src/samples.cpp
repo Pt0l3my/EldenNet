@@ -134,21 +134,44 @@ const std::vector<GameLine>* SampleBook::lines(std::string_view id) const noexce
   return h != nullptr && h->whole ? &h->all : nullptr;
 }
 
+// A file that was there at the start, by what is kept of it: one that nobody chose, or that nothing says which recording
+// it is of, is none, and another is made.
+void SampleBook::take_file(Entry& e, std::shared_ptr<const Sample> sample) {
+  const auto k = kept_.find(e.id);
+  if (!e.use || k == kept_.end() || !k->second.made) return;
+  e.sample = std::move(sample);
+  e.made = k->second.made;
+}
+
 // The entries out of the people, the speakers and what is kept; samples there are stay with their person.
 void SampleBook::rebuild() {
   std::vector<Entry> before = std::move(entries_);
   entries_.clear();
   std::vector<int> taken(speakers_.size(), 0);  // by how many of ours
-  const auto speaks = [&](const SamplePerson& p, const GameSpeaker& s) {
-    if (s.rows.empty()) {
-      return p.talk_code != 0 &&
-             std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
-    }
+  const auto by_row = [](const SamplePerson& p, const GameSpeaker& s) {
     return std::any_of(p.rows.begin(), p.rows.end(),
                        [&](std::uint32_t r) { return std::find(s.rows.begin(), s.rows.end(), r) != s.rows.end(); });
   };
+  // Whoever has no body on any map is known by the number their talks begin with. A row says it better, so this counts
+  // for a speaker that no row of ours names; and where strangers' bodies stand beside that voice, only for somebody who
+  // would have none otherwise, and not for sure.
+  const auto by_code = [](const SamplePerson& p, const GameSpeaker& s) {
+    return p.talk_code != 0 &&
+           std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
+  };
+  std::vector<bool> rowed(speakers_.size(), false);
+  for (std::size_t i = 0; i < speakers_.size(); ++i) {
+    rowed[i] = std::any_of(people_.begin(), people_.end(), [&](const auto& p) { return by_row(p, speakers_[i]); });
+  }
+  const auto voiced = [&](const SamplePerson& p) {
+    return std::any_of(speakers_.begin(), speakers_.end(), [&](const auto& s) { return by_row(p, s); });
+  };
+  const auto speaks = [&](const SamplePerson& p, std::size_t i) {
+    if (rowed[i]) return by_row(p, speakers_[i]);
+    return by_code(p, speakers_[i]) && (speakers_[i].rows.empty() || !voiced(p));
+  };
   for (const SamplePerson& p : people_) {
-    for (std::size_t i = 0; i < speakers_.size(); ++i) taken[i] += speaks(p, speakers_[i]) ? 1 : 0;
+    for (std::size_t i = 0; i < speakers_.size(); ++i) taken[i] += speaks(p, i) ? 1 : 0;
   }
   const auto add = [&](Entry& e, const GameSpeaker& s) {
     e.keys.push_back(s.key);
@@ -168,9 +191,7 @@ void SampleBook::rebuild() {
       e.made = was->made;
     } else if (const auto r = std::find_if(read_.begin(), read_.end(), [&](const auto& f) { return f.first == e.id; });
                r != read_.end()) {
-      e.sample = r->second;
-      if (e.use) e.made = e.use->recording;
-      if (!e.use) e.sample = nullptr;  // a file nobody chose: another one is made
+      take_file(e, r->second);
     }
     entries_.push_back(std::move(e));
   };
@@ -180,8 +201,9 @@ void SampleBook::rebuild() {
     e.name = p.name;
     e.ours = true;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
-      if (!speaks(p, speakers_[i])) continue;
-      e.unsure = e.shared = e.shared || taken[i] > 1;
+      if (!speaks(p, i)) continue;
+      e.shared = e.shared || taken[i] > 1;
+      e.unsure = e.unsure || e.shared || (!rowed[i] && !speakers_[i].rows.empty());
       add(e, speakers_[i]);
     }
     finish(e);
@@ -211,6 +233,8 @@ void SampleBook::allow(bool on) {
       if (!e.sample) continue;
       e.sample = nullptr;
       e.made.reset();
+      kept_[e.id].made.reset();
+      kept_changed_ = true;
       files_.push_back({e.id, {}, {}});
     }
   }
@@ -231,6 +255,11 @@ void SampleBook::read_kept(std::string_view file, std::string_view game) {
       if (voice && which && millis) {
         const auto by = v.find("player");
         k.use = Use{{*voice, *which}, *millis, by != v.end() && by->is_boolean() && by->get<bool>()};
+      }
+      const auto made = v.find("made");
+      if (made != v.end() && made->is_object()) {
+        const auto of = number(*made, "voice"), take = number(*made, "which");
+        if (of && take) k.made = GameRecording{*of, *take};
       }
       const auto none = v.find("none");
       k.none = same && none != v.end() && none->is_boolean() && none->get<bool>();
@@ -276,6 +305,7 @@ std::optional<std::string> SampleBook::take_kept() {
       v["millis"] = k.use->millis;
       v["player"] = k.use->player;
     }
+    if (k.made) v["made"] = {{"voice", k.made->voice}, {"which", k.made->which}};
     if (k.none) v["none"] = true;
     if (!k.name.empty()) v["name"] = k.name;
     if (!v.empty()) j["people"][id] = std::move(v);
@@ -291,8 +321,7 @@ void SampleBook::read_sample(std::string_view id, std::string_view wav, std::str
   std::shared_ptr<const Sample> sample = make_sample(wav, words);
   if (!sample) return;
   if (Entry* e = find(id); e != nullptr && !e->sample && e->use) {
-    e->sample = std::move(sample);
-    e->made = e->use->recording;
+    take_file(*e, std::move(sample));
     ++change_;
     ++samples_change_;
   } else if (e == nullptr) {
@@ -471,6 +500,8 @@ void SampleBook::told_sound(GameRecording recording, std::optional<Sound> sound)
       continue;
     }
     files_.push_back({e.id, sample->wav, sample->words});
+    kept_[e.id].made = recording;
+    kept_changed_ = true;
     e.sample = std::move(sample);
     e.made = recording;
     ++change_;
@@ -559,15 +590,18 @@ std::vector<std::uint32_t> SampleBook::nameless(std::size_t most) const {
   std::vector<std::uint32_t> out;
   for (const Entry& e : entries_) {
     if (out.size() >= most) break;
-    if (!e.ours && e.name.empty() && !e.rows.empty()) out.push_back(e.rows.front());
+    if (!e.ours && e.name.empty() && e.unnamed < e.rows.size()) out.push_back(e.rows[e.unnamed]);
   }
   return out;
 }
 
 void SampleBook::told_name(std::uint32_t row, std::string_view name) {
-  if (name.empty()) return;
   for (Entry& e : entries_) {
-    if (e.ours || !e.name.empty() || e.rows.empty() || e.rows.front() != row) continue;
+    if (e.ours || !e.name.empty() || e.unnamed >= e.rows.size() || e.rows[e.unnamed] != row) continue;
+    if (name.empty()) {
+      ++e.unnamed;
+      continue;
+    }
     e.name = name_of(name);
     kept_[e.id].name = e.name;
     kept_changed_ = true;
