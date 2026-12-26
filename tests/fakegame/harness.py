@@ -6142,9 +6142,10 @@ def check_devkit_page(r):
          "the texts' commands: %s" % answers, failures)
     need(bodies[0]["rows"] == [] and bodies[-1]["rows"] == [] and bodies[-1]["parts"] == [],
          "without the agreement the page has nothing of the game's: %s" % bodies[-1:], failures)
-    full = [b for b in bodies if len(b["rows"]) == 3]
+    full = [b for b in bodies if len(b["rows"]) == 4]
     need(full and [(x["id"], x["numbers"], x["texts"]) for x in full[0]["rows"]] ==
-         [("items/0", "4", "3"), ("items/1", "30", "30"), ("menus/0", "4", "4")], "the tables: %s" % full[:1], failures)
+         [("items/0", "4", "3"), ("items/1", "30", "30"), ("menus/0", "4", "4"), ("menus/1", "5", "5")],
+         "the tables: %s" % (full[:1] or [len(b["rows"]) for b in bodies]), failures)
     shown = [b["parts"][0]["fields"][0]["value"] for b in bodies if b["parts"]]
     need(shown and all(any(w in s for w in r.paths["devkit_words"]) for s in shown), "the texts shown: %d" % len(shown),
          failures)
