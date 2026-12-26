@@ -622,7 +622,7 @@ opens = "shut"
   id = "dung"
   spoiler = 3
   when = ["flag('boss.mohg_lord')"]
-  text = "The beasts that feed there leave bloody dung, thick with the eggs of flies. Thrown in a pot, it looses a swarm that makes an enemy bleed."
+  text = "The beasts that feed there leave bloody dung, thick with the eggs of flies. Put in a pot and thrown, it looses a swarm that makes an enemy bleed."
 
 [[record]]
 id = "place.volcano_manor"

@@ -353,6 +353,7 @@ struct KnowledgePersona {
     std::string line;
   };
   std::vector<OwnInfo> owns;
+  std::vector<std::string> others;  // private.ties: who else is in its life, which block 3 tells it at every stage
 };
 
 // A known item with what block 5b needs of it: whether an active tie covers it (with or without a certainty), its rank,

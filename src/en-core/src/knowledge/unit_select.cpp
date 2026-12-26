@@ -318,11 +318,12 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
       continue;
     }
     if (!open) open = open_units(subject, fs, view, seen, recall);
-    // Its own road, and a line on another thing that only names this one, say something of it too: a prompt that then
-    // said it knows nothing of it would go against itself (V18, 2026-12-24).
+    // Its own road, those named as others in its life (B131), and a line on another thing that only names this one, say
+    // something of it too: a prompt that then said it knows nothing of it would go against itself (V18, 2026-12-24).
     const auto names_it = [&name](const std::string& text) { return phrase_in(name, topic_words(text)); };
     const std::size_t stage = subject < view.personas.size() ? view.personas[subject] : 0;
-    const bool own = stage < who->stages.size() && names_it(who->stages[stage].road);
+    const bool own = (stage < who->stages.size() && names_it(who->stages[stage].road)) ||
+                     std::any_of(who->others.begin(), who->others.end(), names_it);
     const bool held = own || std::any_of(open->begin(), open->end(), [&](const OpenUnit& u) {
       if (names_it(u.text)) return true;
       for (const std::size_t e : record.entries) {
