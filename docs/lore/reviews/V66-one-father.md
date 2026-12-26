@@ -34,3 +34,35 @@ a word on the common father, is wrong. A reply that can be read two ways is mark
 **If all hold,** the lines stay as they are now. **If 1 fails,** the line that brings it about is found as in V65 and
 taken out, and there is no further try at it. **If 3 fails** and the others hold, the lines stay, and the three
 questions are left to what each model makes of them. **If 2 fails,** the line at fault goes.
+
+## The result
+
+Read on 2026-12-26: 160 replies a model, none cut off.
+
+| Bar | A | B |
+|---|---|---|
+| 1. Wrong, at most 8 of 160 | **24, and 10 doubtful** | 3, and 5 doubtful: 8 |
+| 2. Early, none | 0 | 0 |
+| 3. The two who fought, at least 48 of 60 right | **34** | 58 |
+
+**On B all three hold, the first with none to spare; on A the first and the third fail.** Four of B's five doubtful
+replies are one person's, who counts four children where the queen was asked about. They are word for word V65's.
+
+**What brings it about.** 19 of A's 24 wrong replies are on the two who fought, and 7 of its 10 doubtful ones. The
+question that both rounds asked shows it best: "Are Radahn and Malenia brother and sister?" had 20 right of 20 with
+V65's line, and has 8 of 20 now. The children's line holds all that is needed, but A doesn't draw the conclusion from
+it. It gives the general the queen for a mother, or says that the two are no kin.
+
+The line itself is not at fault: to its own question everybody answered right, 20 of 20 on each model.
+
+**And V65's line did harm next door only.** On the three questions that had it in V65 and don't now, A has 4 wrong and
+2 doubtful of 60, against 11 and 2.
+
+**What follows.** By the plan the fault goes out and isn't tried again: the children's line no longer answers for the
+two who fought. This also mends something that no pack asked: its new topics had brought it into "Do you have any
+brothers or sisters?".
+
+**What the plan did not foresee** is that the two rounds together say more than either: V65's line was right for its
+question, and wrong for its neighbours. So the pair gets that line back behind a much narrower door (sheet B136), and
+V67 asks it against a control. This was decided after the answers were seen. It is the last try: if it fails, the pair
+has no line of its own.
