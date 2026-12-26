@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 8;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 9;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -370,6 +370,7 @@ struct ModelFound {
   struct Piece {
     Outcome why = Outcome::Ok;  // how it read: any other word, and it has nothing to show
     std::uint32_t corners = 0, triangles = 0;
+    bool coloured = false;  // drawn in the game's own colours, and not as clay
     friend bool operator==(const Piece&, const Piece&) = default;
   };
   std::uint32_t id = 0;

@@ -695,8 +695,9 @@ TEST_CASE("devkit: Game models in words") {
   REQUIRE(b["ways"]["rows"].size() == 6);
   CHECK(b["ways"]["rows"][0] == json{{"id", "turn/left"}, {"way", "To the left"}, {"by", "15 degrees"}});
   REQUIRE(b["pieces"]["rows"].size() == 3);
-  CHECK(b["pieces"]["rows"][0] == json{{"id", "piece/all"}, {"piece", "The whole model"}, {"triangles", "1500"}});
-  CHECK(b["pieces"]["rows"][2] == json{{"id", "piece/1"}, {"piece", "2"}, {"triangles", "300"}});
+  CHECK(b["pieces"]["rows"][0] == json{{"id", "piece/all"}, {"piece", "The whole model"}, {"triangles", "1500"}, {"drawn", "Partly as grey clay"}});
+  CHECK(b["pieces"]["rows"][2] == json{{"id", "piece/1"}, {"piece", "2"}, {"triangles", "300"}, {"drawn", "As grey clay"}});
+  CHECK(b["pieces"]["rows"][1]["drawn"] == "In its colours");
   for (const char* table : {"ways", "pieces"}) {  // each column is one of a row's members
     for (const json& c : b[table]["columns"]) CHECK(b[table]["rows"][0].contains(c["id"].get<std::string>()));
   }
@@ -718,6 +719,10 @@ TEST_CASE("devkit: Game models in words") {
   }
 
   auto& s = *m.shown;
+  s.pieces[1].coloured = true;
+  CHECK(devkit_models_body(f, true)["pieces"]["rows"][0]["drawn"] == "In its colours");
+  s.pieces[0].coloured = s.pieces[1].coloured = false;
+  CHECK(devkit_models_body(f, true)["pieces"]["rows"][0]["drawn"] == "As grey clay");
   s.more = 3;
   s.ask.piece = 1;
   b = devkit_models_body(f, true);
@@ -733,6 +738,7 @@ TEST_CASE("devkit: Game models in words") {
   s.pieces[1].why = DevkitFault::Malformed;
   CHECK(sentence().find("Number 50, piece 2 of 5: it could not be read. ") == 0);
   CHECK(devkit_models_body(f, true)["pieces"]["rows"][2]["triangles"] == "Could not be read");
+  CHECK(devkit_models_body(f, true)["pieces"]["rows"][2]["drawn"] == "Not drawn");
   s.ask.piece = 7;  // that isn't there
   CHECK(devkit_model(m) == nullptr);
   CHECK(sentence().find("there is no shape in it") != std::string::npos);

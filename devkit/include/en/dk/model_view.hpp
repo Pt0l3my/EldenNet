@@ -1,6 +1,6 @@
 #pragma once
-// A picture of a model's shape (0013 §19): grey as clay, lit from where the eye is, each triangle by how it faces, and
-// clear where there is nothing. From afar, so that a length is the same near and far.
+// A picture of a model (0013 §19): in the colours of what it wears, or grey as clay, lit from where the eye is, by how
+// each place faces, and clear where there is nothing. From afar, so that a length is the same near and far.
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -10,6 +10,7 @@
 #include "en/dk/fault.hpp"
 #include "en/dk/geometry.hpp"
 #include "en/dk/model.hpp"
+#include "en/dk/model_colours.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/proto/expected.hpp"
 
@@ -26,12 +27,24 @@ struct ModelEye {
 // The box around the triangles of one piece, by its place in Model::meshes, or of all; none when there is no triangle.
 [[nodiscard]] std::optional<Box> shape_box(const Model& model, std::optional<std::size_t> piece);
 
+// Which way the shape faces at every corner of every triangle, for each piece as many as its `triangles`: the mean of
+// the triangles that meet there, by their size, but for those that lean away from its own by more than 60 degrees. So what
+// was round looks round, and an edge stays one.
+using ModelNormals = std::vector<std::vector<Point>>;
+[[nodiscard]] ModelNormals model_normals(const Model& model);
+
+struct ModelLook {
+  const ModelNormals* normals = nullptr;  // the model's; with none each triangle is flat
+  const ModelColours* colours = nullptr;  // likewise; with none all is clay, as is a piece that has none
+};
+
 // The model as one eye sees it. The picture is a square that the whole shape fits in, however the eye turns, with the
 // middle of its box in its own middle.
 class ModelPicture {
  public:
-  // The model has to stay as long as the picture does. A turn, a tilt or a piece that there isn't gives an empty one.
-  ModelPicture(const Model& model, std::optional<std::size_t> piece, ModelEye eye);
+  // The model and its look have to stay as long as the picture does. A turn, a tilt or a piece that there isn't gives an
+  // empty one.
+  ModelPicture(const Model& model, std::optional<std::size_t> piece, ModelEye eye, ModelLook look = {});
 
   // One tile of `side` pixels each way, where the picture has `across` tiles each way. Faults: Malformed, for a tile
   // that isn't in it or no size; TooLarge, for a shape that takes more work than any of the game's.
@@ -45,7 +58,12 @@ class ModelPicture {
   struct Piece {
     std::vector<Seen> corners;
     std::span<const std::uint32_t> triangles;  // the model's own
+    std::vector<float> facing;                 // the eye, for each of their corners: 1 or -1 for straight; empty when flat
+    std::span<const Spot> spots;               // the model's own, with a skin
+    Skin* skin = nullptr;
+    bool cut_out = false;  // nothing stands where the picture is clear
   };
+  const ModelColours* colours_ = nullptr;
   std::vector<Piece> pieces_;
 };
 

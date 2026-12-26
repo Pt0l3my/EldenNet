@@ -1,8 +1,9 @@
 #pragma once
 // The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
 // own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, which
-// characters have a model and one of these, where the talks' scripts lie and one of them, which rows each speaks, who
-// stands on a few maps, and where the voices' recordings lie, and nothing else: no sound. Used by one thread.
+// characters have a model and one of these with its colours, the materials that lead to these, where the talks' scripts
+// lie and one of them, which rows each speaks, who stands on a few maps, and where the voices' recordings lie, and nothing
+// else: no sound. Used by one thread.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -69,9 +70,11 @@ class Reader {
     std::uint32_t more = 0;
   };
 
-  struct OneModel {  // and one picture of it, which stays right when both move together
+  struct OneModel {  // and one picture of it, whose model, normals and colours stay where they are
     std::uint32_t number = 0;
     dk::Model model;
+    ModelNormals normals;
+    ModelColours colours;
     messages::View from;  // what the picture is of: its piece, its turn and its tilt
     std::optional<ModelPicture> picture;
   };
@@ -86,6 +89,7 @@ class Reader {
   [[nodiscard]] Read<const Icons*> icons();
   [[nodiscard]] Read<const OnePack*> pack(std::uint32_t number);
   [[nodiscard]] Read<const std::vector<std::uint16_t>*> characters();
+  [[nodiscard]] const Materials* materials();
   [[nodiscard]] Read<OneModel*> model(std::uint32_t number);
   [[nodiscard]] messages::Outcome piece_of(MapId map, bool model) const;
 
@@ -118,7 +122,9 @@ class Reader {
   std::optional<Icons> icons_;
   std::optional<OnePack> pack_;
   std::optional<std::vector<std::uint16_t>> characters_;
-  std::optional<OneModel> model_;
+  std::optional<Materials> materials_;  // none also when they can't be read; asked for once
+  bool materials_known_ = false;
+  std::unique_ptr<OneModel> model_;
   struct Talks {  // on its own, for a map of the standard library's may throw when it moves
     TalkScripts scripts;
     Standing standing;

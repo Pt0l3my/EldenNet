@@ -113,20 +113,8 @@ class Character {
 
   ColourEnd piece(const Model& model, const Model::Mesh& mesh, std::uint64_t triangles, PicturePacks& packs,
                   std::map<std::string, Picture>& known) {
-    if (mesh.material >= model.materials.size()) return ColourEnd::NoMaterial;
-    const Model::Material& own = model.materials[mesh.material];
-    const std::string name = bare_name(own.file);
-    if (name.empty()) return ColourEnd::NoMaterial;
-    const auto files = materials_ == nullptr ? std::span<const Materials::Place>() : materials_->find(name);
-    if (files.empty()) return ColourEnd::NoFile;
-    auto pictures = materials_->read(*files_, files.front());
-    if (!pictures) return ColourEnd::BrokenFile;
-    // What the model names itself stands in the place of the file's.
-    for (const MaterialPicture& p : own.pictures) {
-      if (p.path.empty()) continue;
-      const auto same = std::find_if(pictures->begin(), pictures->end(), [&](const auto& q) { return q.kind == p.kind; });
-      if (same != pictures->end()) same->path = p.path;
-    }
+    const auto pictures = worn_pictures(*files_, materials_, model, mesh);
+    if (!pictures) return pictures.error();
     std::size_t kinds = 0, by_name = pictures->size(), by_kind = by_name;
     for (std::size_t i = pictures->size(); i-- > 0;) {
       const ColourSigns signs = colour_signs((*pictures)[i]);

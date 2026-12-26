@@ -388,9 +388,10 @@ class Cave(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
 
 
-def shape(pieces, worn=None):
+def shape(pieces, worn=None, bare=()):
     """A model's file, of pieces that are each its corners and its triangles' numbers of them. `worn`: the name of the one
-    material that all of them have; each corner then lies in a picture where its own first two numbers say."""
+    material that all of them have but those numbered in `bare`; each corner then lies in a picture where its own first two
+    numbers say."""
     count, data, meshes, sets, buffers = len(pieces), b"", b"", b"", b""
     each, materials = 16 if worn else 12, 1 if worn else 0
     # behind the material, the meshes, their sets, their corners, and the one layout
@@ -399,7 +400,7 @@ def shape(pieces, worn=None):
         at = len(data)
         data += b"".join(struct.pack("<3f", *c) + (struct.pack("<2h", int(c[0] * 2048), int(c[1] * 2048)) if worn else b"")
                          for c in corners)
-        meshes += bytes(32) + struct.pack("<4I", 1, lists + 8 * i, 1, lists + 8 * i + 4)
+        meshes += struct.pack("<II24x", 0, 9 if i in bare else 0) + struct.pack("<4I", 1, lists + 8 * i, 1, lists + 8 * i + 4)
         sets += struct.pack("<IBBHII4I", 0, 0, 1, 0, len(numbers), len(data), 12, 0, 16, 0)
         buffers += struct.pack("<8I", i, 0, each, len(corners), 0, 0, each * len(corners), at)
         data += struct.pack("<%dH" % len(numbers), *numbers)

@@ -108,6 +108,10 @@ const PicturePacks::Pack& PicturePacks::pack(const std::string& path) {
     out.why = opened(binder_, out);
     return out;
   }
+  if (bytes_ > kMostBytes) {
+    out.why = Fault{FaultKind::TooLarge, 0, bytes_, kMostBytes};
+    return out;
+  }
   auto bytes = files_->read(path);
   if (!bytes) {
     out.why = bytes.error();
@@ -133,6 +137,7 @@ std::optional<Fault> PicturePacks::opened(std::span<const std::byte> bytes, Pack
   for (const Binder::File& f : binder->files()) {
     std::span<const std::byte> inner = f.bytes;
     if (f.packed) {
+      if (bytes_ > kMostBytes) return Fault{FaultKind::TooLarge, 0, bytes_, kMostBytes};
       auto plain = files_->opened({inner.begin(), inner.end()});
       if (!plain) return plain.error();
       bytes_ += plain->size();

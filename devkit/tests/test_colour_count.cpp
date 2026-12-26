@@ -1,5 +1,7 @@
 #include <doctest.h>
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -110,6 +112,28 @@ TEST_CASE("the colours' count: how far each piece gets on the way to its picture
   CHECK(c->by_both == 6);
   CHECK(c->files_plain == 1);
   CHECK(c->files_layered == 1);
+  // Whoever draws a character gets as far with each piece as the count does.
+  const auto materials = Materials::open(files);
+  REQUIRE(materials);
+  std::array<std::uint32_t, kColourEnds> ends{};
+  for (const std::uint16_t number : {std::uint16_t{7}, std::uint16_t{8}}) {
+    const auto own = files.read(character_model_path(number));
+    REQUIRE(own);
+    const auto model = model_in(*own, ModelParts::Colours);
+    REQUIRE(model);
+    const ModelColours colours(files, &*materials, number, *own, *model);
+    REQUIRE(colours.ends().size() == model->meshes.size());
+    for (std::size_t i = 0; i < model->meshes.size(); ++i) {
+      CHECK((colours.of(i) != nullptr) == (colours.ends()[i] == ColourEnd::Found));
+      if (!model->meshes[i].fault) ++ends[static_cast<std::size_t>(colours.ends()[i])];
+    }
+    const ModelColours without(files, nullptr, number, *own, *model);
+    CHECK(std::ranges::none_of(without.ends(), [](ColourEnd e) { return e == ColourEnd::Found; }));
+  }
+  for (std::size_t i = 0; i < kColourEnds; ++i) {
+    CAPTURE(i);
+    CHECK(ends[i] == c->ends[i].pieces);
+  }
   // The characters.
   CHECK(c->there == 4);
   CHECK(c->taken == 4);

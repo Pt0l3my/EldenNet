@@ -12,27 +12,13 @@
 #include "en/dk/fault.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/material.hpp"
+#include "en/dk/model_colours.hpp"
 #include "en/dk/model_count.hpp"
 #include "en/dk/picture_packs.hpp"
 #include "en/dk/texture.hpp"
 #include "en/proto/expected.hpp"
 
 namespace en::dk {
-
-// How far a piece gets on the way to its colours. Of several that hold, the first counts.
-enum class ColourEnd : std::uint8_t {
-  Found,         // a picture that can be drawn, and the corners' spots in it
-  NoMaterial,    // the piece names none that its model has, or that one has no file's name
-  NoFile,        // no binder has that file
-  BrokenFile,    // it can't be read
-  NoColour,      // it names no picture that is one of colours by its kind or its name
-  NoPath,        // it does, and leaves open which
-  NotThere,      // no pack has the picture
-  BrokenPack,    // a pack that may have it can't be read
-  BrokenImage,   // the picture itself can't be read, or its form can't be unpacked
-  NoSpots,       // all is there, but the corners' spots are not
-};
-inline constexpr std::size_t kColourEnds = 10;
 
 struct Share {  // of all pieces that were read
   std::uint32_t pieces = 0;

@@ -74,8 +74,8 @@ line, a text, a script, a recording or a character.
   joint.
 - `colour_count` (0013 §19.8, DP64): of the same characters, how many pieces of the models get to a picture with their
   colours, by the material that each names and the packs of pictures that its path leads to; where the others stop; and in
-  which formats and sizes those pictures are. What `material`, `picture_packs` and the reader of models say of colours is a
-  lead until this count bears it out.
+  which formats and sizes those pictures are. It has borne out what `material`, `picture_packs` and the reader of models say
+  of colours, for the game's version 2.7.2.0: 2,774 of 2,835 pieces get there.
 
 What the steps of both kinds of script mean is known from other projects' notes alone, so each is a lead until a run on the
 owner's PC bears it out (0013 §15.5, §15.7, §15.12, §16.7): the counts that come with the answers are for that.

@@ -81,13 +81,14 @@ def upright(half, low, high):
 
 
 # Somebody made up: a wall, a piece that names a corner it doesn't have, and before the wall one that leans by 45 degrees.
+COAT = 0xA2B7  # the colour of the first piece, as a picture has it
 PIECES = [upright(1, 0, 0), ([(0, 0, 0)] * 3, [0, 1, 3]), upright(0.5, 0.25, 1.25)]
 SIDE = 256
 
 
 def view(across, column, row, walls, reach):
     """The tile of a model's picture that the reader has to draw: how many pixels are seen, and all of them. `walls` are
-    seen from the front, each by half its side and its grey, the nearest last; `reach` is half the way through the whole
+    seen from the front, each by half its side and its colour, the nearest last; `reach` is half the way through the whole
     model, which is what half the picture stands for."""
     size, seen, out = across * SIDE, 0, bytearray()
 
@@ -97,14 +98,13 @@ def view(across, column, row, walls, reach):
     points = [[(at + part) for part in (0.25, 0.75)] for at in range(size)]
     for y in range(row * SIDE, (row + 1) * SIDE):
         for x in range(column * SIDE, (column + 1) * SIDE):
-            greys = []
+            on = []
             for down in points[y]:
                 for right in points[x]:
-                    on = [g for half, g in walls if max(abs(far(right, False)), abs(far(down, True))) <= half]
-                    greys += on[-1:]
-            seen += bool(greys)
-            grey = (2 * sum(greys) + len(greys)) // (2 * len(greys)) if greys else 0
-            out += bytes((grey, grey, grey, (2 * 255 * len(greys) + 4) // 8))
+                    on += [c for half, c in walls if max(abs(far(right, False)), abs(far(down, True))) <= half][-1:]
+            seen += bool(on)
+            out += bytes((2 * sum(c[i] for c in on) + len(on)) // (2 * len(on)) if on else 0 for i in range(3))
+            out.append((2 * 255 * len(on) + 4) // 8)
     return seen, bytes(out)
 
 
@@ -193,10 +193,11 @@ def silence(seconds):
     return b"RIFF" + struct.pack("<I", len(inner)) + inner
 
 
-def games(work, oodle, bodies=(12, 13), heard=None):
+def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
     """Two invented games: one with all that the tools need, and one with a fault nearly everywhere. The harness of
     tests/fakegame takes them from here too, with rows of EldenNet's own for the two who have a talk (`bodies`) and a
-    recording that isn't silent for the 7 seconds of one line (`heard`)."""
+    recording that isn't silent for the 7 seconds of one line (`heard`). The list of materials has `rest` bytes of nothing
+    beside its one material."""
     h, lib = helpers("cli_test"), helpers("library_test")
     rng = random.Random(13)
     key = h.pair(rng)
@@ -239,8 +240,13 @@ def games(work, oodle, bodies=(12, 13), heard=None):
                          ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
-    # Four characters: one with a shape, one whose binder has no model, one that is no binder, and one without a shape.
-    for number, content in ((2010, h.binder([("x\\skeleton.hkx", b"no model"), ("x\\c2010.flver", lib.shape(PIECES))])),
+    # Four characters: one with a shape and colours for the first of its pieces, one whose binder has no model, one that is
+    # no binder, and one without a shape.
+    coat = ("x\\coat.matbin", lib.material([("albedo", "x\\chr\\c2010\\Tile.tif")]))
+    materials = h.binder([coat, ("x\\rest.txt", bytes(rest))] if rest else [coat])
+    whole["/material/allmaterial.matbinbnd.dcx"] = h.dcx(materials) if oodle else materials
+    whole["/chr/c2010_h.texbnd.dcx"] = h.binder([("x\\c2010.tpf", lib.tile([COAT] * 4))])
+    for number, content in ((2010, h.binder([("x\\skeleton.hkx", b"no model"), ("x\\c2010.flver", lib.shape(PIECES, "x\\Coat.matxml", (2,)))])),
                             (3000, h.binder([("x\\c3000.hkx", b"no model")])), (3251, b"no binder at all, of any kind"),
                             (9999, h.binder([("x\\c9999.flver", model())]))):
         whole["/chr/c%04d.chrbnd.dcx" % number] = content
@@ -322,7 +328,8 @@ def main():
     shutil.rmtree(a.work, ignore_errors=True)
     here = os.path.join(a.work, "here")
     os.makedirs(here)
-    whole, faulty, first, plain, dark = games(os.path.abspath(a.work), a.oodle)
+    whole, faulty, first, plain, dark = games(
+        os.path.abspath(a.work), a.oodle, rest=74 << 20)  # as much as the game's own list takes, unpacked
     # Its voices' numbers are ten times their rows': two people whose talks begin alike and who say two lines each, one of
     # them with two bodies, and a talk that no body has, which says the fifth line.
     voiced = voices_alone(os.path.abspath(a.work), "shared voices", (712_000_000, ["fen", *[""] * 39, "marrow"]),
@@ -346,7 +353,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 8}, path_of(exe))
+        return message({"t": "open", "v": 9}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -384,7 +391,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 8, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 9, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -472,22 +479,24 @@ def main():
         return {"t": "view", "id": id_, "number": number, "piece": piece, "turn": turn, "tilt": tilt, "level": level,
                 "column": column, "row": row}, answer
 
-    # The wall faces the eye: 230. The other leans by 45 degrees: 45 + 185 / sqrt(2). From behind the wall hides it.
-    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), [(1, 230), (0.5, 176)], math.sqrt(0.75)
+    # The wall faces the eye: its colours as they are. The other is clay and leans by 45 degrees: 45 + 185 / sqrt(2). From
+    # behind the wall hides it.
+    coat, clay = helpers("library_test").pixels_of([COAT])[:3], (176,) * 3
+    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), [(1, coat), (0.5, clay)], math.sqrt(0.75)
     people = [
         ({"t": "models", "id": 80}, {"t": "models", "id": 80, "models": 4, "first": 2010}),
-        person(81, 2010, None, 3000, size=(2000, 2000, 1250), pieces=[("ok", 4, 2), ("malformed", 0, 0), ("ok", 4, 2)]),
+        person(81, 2010, None, 3000, size=(2000, 2000, 1250), pieces=[("ok", 4, 2, True), ("malformed", 0, 0, False), ("ok", 4, 2, False)]),
         person(82, 3000, 2010, 3251, why="not_found"), person(83, 3251, 3000, 9999, why="malformed"),
         person(84, 9999, 3251, None), person(85, 3001, 3000, 3251, has=False),
         person(86, 4294967295, 9999, None, has=False), person(87, 0, None, 2010, has=False),
         seen(88, 2010, 4, 0, 0, view(1, 0, 0, both, reach)), seen(89, 2010, 3, 1, 0, view(2, 1, 0, both, reach)),
         seen(90, 2010, 2, 1, 2, view(4, 1, 2, both, reach)), seen(91, 2010, 0, 0, 0, (0, b"")),
         seen(92, 2010, 4, 0, 0, view(1, 0, 0, both[:1], reach), turn=12),
-        seen(93, 2010, 4, 0, 0, view(1, 0, 0, [(0.5, 176)], lone), piece=2),
+        seen(93, 2010, 4, 0, 0, view(1, 0, 0, [(0.5, clay)], lone), piece=2),
         seen(94, 2010, 4, 0, 0, (0, b""), piece=1), seen(95, 2010, 4, 0, 0, "not_found", piece=3),
         seen(96, 9999, 4, 0, 0, (0, b"")), seen(97, 3000, 4, 0, 0, "not_found"), seen(98, 3251, 4, 0, 0, "malformed"),
         seen(99, 3001, 4, 0, 0, "not_found"),
-        seen(100, 2010, 4, 0, 0, view(1, 0, 0, [(1, 230)], math.sqrt(2)), piece=0),
+        seen(100, 2010, 4, 0, 0, view(1, 0, 0, [(1, coat)], math.sqrt(2)), piece=0),
         seen(101, 2010, 4, 0, 0, (0, b""), piece=0, tilt=-6),
     ]
 
@@ -590,8 +599,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 8})),
-            ("not a full path", message({"t": "open", "v": 8}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 9})),
+            ("not a full path", message({"t": "open", "v": 9}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

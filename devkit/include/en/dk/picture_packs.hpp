@@ -44,6 +44,9 @@ inline constexpr std::size_t kPackPlaceKinds = 9;
 // The packs of one model, each unpacked when it is first needed.
 class PicturePacks {
  public:
+  // Of all packs together, five times what any of the game's characters needs. A pack past it isn't opened: TooLarge.
+  static constexpr std::uint64_t kMostBytes = std::uint64_t{384} << 20;
+
   struct Found {
     PackPlace place = PackPlace::Nowhere;
     std::span<const std::byte> image;  // as it is stored; good for as long as this holds its packs
