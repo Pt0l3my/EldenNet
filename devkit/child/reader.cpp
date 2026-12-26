@@ -501,17 +501,29 @@ Reader::Read<const VoiceBanks*> Reader::banks() {
   return &*talks_->banks;
 }
 
+Reader::Read<const VoiceBanks*> Reader::named_banks() {
+  const auto known = banks();
+  if (!known || talks_->spoken) return known;
+  const auto spoken = texts(TextBinder::Menus);
+  if (!spoken) return Unexpected{spoken.error()};
+  std::vector<std::int32_t> numbers, worded;
+  for (const Table& t : (*spoken)->tables) {
+    if (!is_spoken(t.number)) continue;
+    t.table.each([&](std::int32_t n) {
+      numbers.push_back(n);
+      if (t.table.has(n) == TextTable::Has::Text) worded.push_back(n);
+    });
+  }
+  static_cast<void>(talks_->banks->learn(worded));
+  talks_->spoken.emplace(std::move(numbers));
+  return known;
+}
+
 Reader::Read<VoicePeople*> Reader::people() {
   if (!talks_->people) {
-    const auto known = banks();
+    const auto known = named_banks();
     if (!known) return Unexpected{known.error()};
-    const auto spoken = texts(TextBinder::Menus);
-    if (!spoken) return Unexpected{spoken.error()};
-    std::vector<std::int32_t> numbers;
-    for (const Table& t : (*spoken)->tables) {
-      if (is_spoken(t.number)) t.table.each([&](std::int32_t n) { numbers.push_back(n); });
-    }
-    auto found = VoicePeople::open(game_.install, **known, std::move(numbers));
+    auto found = VoicePeople::open(game_.install, **known, *talks_->spoken);
     if (!found) return no(found.error());
     const std::vector<std::int32_t> voices = found->voices();
     const TalkingBodies all = talking_bodies(files());
@@ -576,7 +588,8 @@ messages::Answer Reader::reply(const messages::Says& question) {
 messages::Answer Reader::reply(const messages::Sound& question) {
   messages::SoundFound out;
   out.id = question.id;
-  const auto known = banks();
+  auto known = banks();
+  if (known && !(*known)->played(question.voice)) known = named_banks();  // the expansion's, asked for first of all
   if (!known) return messages::Fault{question.id, known.error()};
   const auto plays = (*known)->played(question.voice);
   if (!plays || question.which >= plays->size()) return out;

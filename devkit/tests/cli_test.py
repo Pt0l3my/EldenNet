@@ -126,12 +126,14 @@ def log_of(report):
 
 
 def text_table(texts, first=100):
-    """A text table: one run of numbers from the first on, each with its text."""
+    """A text table: one run of numbers from the first on, each with its text, or None for a number that has none."""
     head = 0x28 + 16
     out, at = b"", head + 8 * len(texts)
     places = b""
     for t in texts:
-        places += struct.pack("<Q", at + len(out))
+        places += struct.pack("<Q", 0 if t is None else at + len(out))
+        if t is None:
+            continue
         out += t.encode("utf-16-le") + b"\0\0"
     size = head + len(places) + len(out)
     return (struct.pack("<BBBBIBBHIII", 0, 0, 2, 0, size, 1, 0xFF, 0, 1, len(texts), 0xFF) + struct.pack("<QQ", head, 0)

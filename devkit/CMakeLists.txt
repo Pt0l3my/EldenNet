@@ -39,7 +39,7 @@ en_link_rule(en_devkit_next_lines ALLOW en_devkit en_proto en_gal en_third_party
 # People's voices in the player's own files (0013 §21): the way from a line to its recording, and which of a person's
 # recordings make a sample of their voice. For the reader's own process and the counts, and never for the game's (K887).
 add_library(en_devkit_voices STATIC src/sound_bank.cpp src/recording.cpp src/vorbis_set_up.cpp src/voice_banks.cpp
-  src/voice_pick.cpp src/voice_people.cpp)
+  src/voice_pick.cpp src/voice_people.cpp src/voice_names.cpp)
 en_dll_module(en_devkit_voices)
 target_include_directories(en_devkit_voices PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_voices PUBLIC en_devkit)
@@ -54,8 +54,7 @@ en_link_never(en_devkit_counts REACHES en_devkit_sound en_vorbis)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
 add_library(en_devkit_counts STATIC src/talk_count.cpp src/talk_before.cpp src/talk_named.cpp src/talk_ways.cpp
-  src/voice_count.cpp src/speaker_count.cpp src/voice_names.cpp
-  src/voice_name_count.cpp src/model_count.cpp)
+  src/voice_count.cpp src/speaker_count.cpp src/voice_name_count.cpp src/model_count.cpp)
 en_dll_module(en_devkit_counts)
 target_include_directories(en_devkit_counts PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_counts PUBLIC en_devkit_next_lines en_devkit_voices en_devkit)

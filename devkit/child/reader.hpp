@@ -94,7 +94,9 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
   [[nodiscard]] messages::Answer reply(const messages::Sound& question);
   [[nodiscard]] Read<const VoiceBanks*> banks();
-  // Without whose bodies they are: that takes every map, and only Speakers needs it.
+  // The banks once they know how the voices of the talk texts are named, the expansion's among them.
+  [[nodiscard]] Read<const VoiceBanks*> named_banks();
+  // With whose bodies they are and whose lines: the first look takes every map and every talk.
   [[nodiscard]] Read<VoicePeople*> people();
   // Of the talk sheet, the rows that each talk there is names; read once.
   [[nodiscard]] const std::map<std::uint32_t, std::vector<std::int64_t>>& named();
@@ -109,6 +111,7 @@ class Reader {
     Standing standing;
     std::optional<std::map<std::uint32_t, std::vector<std::int64_t>>> named;  // of the sheet, by every talk there is
     std::optional<VoiceBanks> banks;
+    std::optional<std::vector<std::int32_t>> spoken;  // the talk texts' numbers, once `banks` has learnt their names
     std::optional<VoicePeople> people;
     std::uint32_t unread = 0;           // maps, and talks or binders of them, met on the way to `named` and `people`
   };

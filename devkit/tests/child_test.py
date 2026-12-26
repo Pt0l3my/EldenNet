@@ -242,24 +242,20 @@ def games(work, oodle):
     return *out, first, lib.pixels_of(COLOURS, WIDE), lib.pixels_of([0] * 4096, WIDE)
 
 
-def shared_voices(work):
-    """A game with voices alone, whose numbers are ten times their rows': two people whose talks begin alike and who say two
-    lines each, one of them with two bodies, and a talk that no body has, which says the fifth line."""
+def voices_alone(work, name, words, bodies, talks, plays):
+    """A game with voices alone. `words` are a first number and the texts from there on, `bodies` have an entity, a row and a
+    talk, `talks` a number and the rows that they say, and `plays` are the names of voices of 4 seconds, or their numbers."""
     h, lib = helpers("cli_test"), helpers("library_test")
     rng = random.Random(17)
     key = h.pair(rng)
-    script = lambda row: lib.talk_script([([], [lib.says(row)])])
-    files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])),
-                                                     ("B.fmg", h.text_table(["fen", *[""] * 39, "marrow"], 712_000_000))]),
+    files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])), ("B.fmg", h.text_table(words[1], words[0]))]),
              "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
-                 ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
-                             ((77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010))]),
+                 ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in bodies]),
              "/script/talk/m12_09_00_00.talkesdbnd.dcx": h.binder(
-                 [("x\\t%09d.esd" % talk, script(row)) for talk, row in
-                  ((1_000, 71_200_004), (712_000_010, 71_200_000), (712_100_010, 71_200_002))]),
-             "/enus/vc123.bnk": lib.sound_bank([(712_000_000 + n, 123_456) for n in range(0, 50, 10)]),
+                 [("x\\t%09d.esd" % talk, lib.talk_script([([], [lib.says(row) for row in rows_])])) for talk, rows_ in talks]),
+             "/enus/vc123.bnk": lib.sound_bank([(voice, 123_456) for voice in plays]),
              "/enus/wem/12/123456.wem": silence(4)}
-    folder = os.path.join(work, "shared voices")
+    folder = os.path.join(work, name)
     os.makedirs(folder)
     bhd, bdt = h.archive(rng, files, key)
     for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", h.executable(h.der(key[0])))):
@@ -294,7 +290,20 @@ def main():
     here = os.path.join(a.work, "here")
     os.makedirs(here)
     whole, faulty, first, plain, dark = games(os.path.abspath(a.work), a.oodle)
-    voiced = shared_voices(os.path.abspath(a.work))
+    # Its voices' numbers are ten times their rows': two people whose talks begin alike and who say two lines each, one of
+    # them with two bodies, and a talk that no body has, which says the fifth line.
+    voiced = voices_alone(os.path.abspath(a.work), "shared voices", (712_000_000, ["fen", *[""] * 39, "marrow"]),
+                          [(77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010)],
+                          [(1_000, [71_200_004]), (712_000_010, [71_200_000]), (712_100_010, [71_200_002])],
+                          [712_000_000 + n for n in range(0, 50, 10)])
+    # Longer numbers, whose names begin as nobody told the reader. Most of the texts have no words, and the last of those
+    # that do has no voice.
+    blocks = [1_712_000_000 + n for n in (0, 130, 340, 770, 1_290, 2_050, 3_110, 4_870)]
+    tens = [n + more for n in blocks for more in (0, 10, 20)]
+    later = voices_alone(os.path.abspath(a.work), "later voices",
+                         (tens[0], ["fen" if n in tens else None for n in range(tens[0], tens[-1] + 1)]),
+                         [(77, 41, 401_000_010)], [(401_000_010, [n // 10 for n in blocks])],
+                         ["Play_Odd01_%d" % n for n in tens[:-1]] + ["Rustle_%d" % n for n in range(7)])
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
     soon = a.soon or (5 if a.wine else 1)  # seconds to end in
@@ -495,6 +504,15 @@ def main():
     talk("shared voices", opening(voiced) + message({"t": "says", "id": 50, "key": 712, "from": 0, "count": 100}) +
          message({"t": "speakers", "id": 51}),
          [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_)], 0)
+    # Voices with longer numbers: their sound asked for first of all, then whose they are and what they say.
+    whole_ = 4 * 48_000
+    said = ({"t": "says", "id": 62, "total": 23, "language": "engus",
+             "sayings": [[n, 0, 4_000, True, 3, 1] for n in tens[:-1]]}, (struct.pack("<i", 41) + b"fen") * 23)
+    talk("later voices", opening(later) + message({"t": "sound", "id": 60, "voice": tens[3], "which": 0, "from": whole_ - 5}) +
+         message({"t": "speakers", "id": 61}) + message({"t": "says", "id": 62, "key": 1_712, "from": 0, "count": 100}),
+         [lambda fields, body: fields["t"] == "ready", ({"t": "sound", "id": 60, "rate": 48_000, "total": whole_}, bytes(10)),
+          ({"t": "speakers", "id": 61, "unread": 0, "more": False},
+           struct.pack("<IIIIiI", 1_712, 23, 23, 1 | 1 << 16, 41, 401_000_010)), said], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
     not_oodle = "ok" if a.oodle else "no_oodle"
