@@ -578,13 +578,14 @@ chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
 team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
-# A LEAD of round 51: set while the game has the body switched on. The near list also holds bodies that are loaded and
-# not there: a helper who stands beside his sign before he is called, a great foe before his entrance, people of a
-# later stage. On 19 tapes, some 23,000 looks out to 255 m, the bit was clear for those, for some beasts of four kinds,
-# often in the first look after somebody came on the list, and for nobody else. on_screen alone does not tell: it stood
-# for the helper two metres off while the picture showed the sign and nobody. Not seen yet: the bit of one who has been
-# called (`bodies` tells it).
-switched_on = { off = 0x1C4, ty = "bit", bit = 6, group = "world", status = "lead" }
+# CONFIRMED one way: clear, the body is loaded and not there. A lead of round 51 (19 tapes, some 23,000 looks out to 255 m),
+# then read by EldenNet's own reader through this table in round 53's three jobs: 947 bodies, 20,739 looks on and 16,304
+# off, and the tape's copy of the same look agrees in 2,868 of 2,868. No body that was off moved, had an animation or had
+# noticed the player. Off are a helper beside his sign before he is called, a great foe before his entrance, and people of
+# another stage of the world. on_screen alone does not tell: it stood for such a helper two metres off.
+# Two things it does NOT say. Set is not "there": in round 53 helpers not called yet were on, with team 0. And somebody
+# who has just come on the list may read off for up to three looks (half a second), so one clear look says nothing.
+switched_on = { off = 0x1C4, ty = "bit", bit = 6, group = "world", status = "confirmed" }
 # The game's mark for the dead, CONFIRMED by round 42 for what it is, which is NOT a death by itself. In rounds 40 to 42
 # it stood on every foe that fell, from the look in which its health reached nothing (round 42: 10,519 characters' looks
 # with both, none with the health alone). But in rounds 41 and 42 it also stood for two seconds at a time on living foes
