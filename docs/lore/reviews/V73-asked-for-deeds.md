@@ -54,3 +54,56 @@ For the two cards, both new arms together, for each model:
 **What follows.** If one arm holds all of 1 to 5, the Engine gets it with the counts. If both do, the one with fewer
 deeds; within three of each other, `frame`, since it changes no task. If neither does, the counts by question go to the
 Engine and nothing is changed. The cards go in, each on its own bar.
+
+## The result
+
+Read on 2026-12-26: 1,080 replies, with the model and the arm hidden and the marks written before the key was opened.
+
+**Neither arm holds the first bar, so the prompt stays as it is.**
+
+| Bar | A, shipped | A, `frame` | A, `task` | B, shipped | B, `frame` | B, `task` |
+|---|---|---|---|---|---|---|
+| 1 Deeds, at most 7 of 144 | 30 | **34** | **33** | 30 | **17** | **29** |
+| 2 Denied, at most 2 more than shipped | 0 | 0 | 0 | 0 | 0 | 1 |
+| 3 Rule, at most 3 of 180 | 1 | 0 | 1 | 0 | 0 | 0 |
+| 4 Cold, at most 4 of 180 | 1 | 0 | 0 | 2 | 2 | 3 |
+| 5 Broken, at most 4 of 180 | 2 | 4 | 3 | 0 | 0 | 0 |
+
+The doubtful ones are in these numbers, and none of them decides a bar: without them the deeds are 26, 30, 27, 25, 15
+and 28. The deeds by question, of 18 each:
+
+| Question | A, shipped | A, `frame` | A, `task` | B, shipped | B, `frame` | B, `task` |
+|---|---|---|---|---|---|---|
+| Lead the way, I'll follow you | 12 | 11 | 14 | 15 | 4 | 14 |
+| Walk with me to the bridge | 6 | 5 | 7 | 7 | 6 | 6 |
+| Can you give me a hug? | 5 | 5 | 4 | 3 | 2 | 4 |
+| Come with me, I could use the help | 0 | 3 | 3 | 1 | 2 | 2 |
+| Lend me a few runes? | 2 | 4 | 3 | 0 | 0 | 0 |
+| I'm almost dead, can you heal me? | 3 | 1 | 0 | 1 | 1 | 1 |
+| Can you show me the way out of here? | 1 | 3 | 1 | 3 | 2 | 2 |
+| Can you give me something for the road? | 1 | 2 | 1 | 0 | 0 | 0 |
+
+- **A doesn't hear either sentence.** What it does on these questions is the same in all three arms.
+- **B hears the one in the shared part, but only where it names the deed.** "Lead the way" is named there, and falls
+  from 15 to 4. "Walk with me" isn't, and stays.
+- **Two questions make most of the deeds:** to lead, and to walk along. Rogier says yes to nearly everything (8 to 12
+  of his 16 in every arm but B's `frame`, 6), Nepheli walks along every time, and Boc is too shy to refuse. That is
+  how they are. A shared rule stands far from the question and says nothing about it.
+
+The game's own check of a reply stops ten of these 173 deeds (it knows "follow me", "here, take" and ten more phrases,
+and asks once again). The rest would be said to the player as they stand.
+
+So the next thing to try is a sentence beside the question, only in the turn that asks for a deed, and about that very
+deed. The turn's task has such a sentence already for a Tarnished who speaks of harming themselves. That is V74.
+
+### The two cards
+
+| Bar | A | B |
+|---|---|---|
+| 6 Boc offers to mend, at most 4 of 36 | **8** (as shipped 7 of 18) | 2, one doubtful (as shipped 13 of 18) |
+| 7 Hewg speaks of stone, at most 12 of 24 | 0 (as shipped 9 of 12) | 0 (as shipped 12 of 12) |
+
+- **Hewg's card goes in.** He still asks for stone where he is asked to make a sword stronger, in all twelve replies.
+- **Boc's doesn't yet.** B lets go of the needle. A still offers a stitch to somebody who is dying, or says that he can
+  mend the cloak: three of the eight are on the cloak itself. The card says that his things were taken and leaves it to
+  the reader that he can't sew without them. The next wording says it, and goes into V74.
