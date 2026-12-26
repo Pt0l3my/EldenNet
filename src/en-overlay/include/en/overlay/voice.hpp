@@ -21,7 +21,8 @@ namespace en::overlay {
 
 inline constexpr std::string_view kVoiceTopic = "voice";    // members sentence, game, tried, names, files
 inline constexpr std::string_view kVoiceFolder = "voice.folder";  // no args; sensitive: it opens on this PC
-inline constexpr std::string_view kVoiceTry = "voice.try";  // {id: a character's, words}, or none; sensitive (D221): it sounds on this PC
+// {id: a character's, words}, or none; sensitive (D221): it sounds on this PC.
+inline constexpr std::string_view kVoiceTry = "voice.try";
 inline constexpr std::string_view kVoiceSays = "The road is long, and the night is longer. Sit a while, if you like.";
 inline constexpr std::size_t kVoiceTryMax = 200;  // bytes of words, as many as a form's one line holds
 
