@@ -192,6 +192,21 @@ when = ["since('accord') && reached('snowfield')"]
 to   = "lore.places.haligtree.tree#state"
 when = ["since('accord') && reached('haligtree')"]
 [[belongs.tie]]
+to   = "lore.places.depths.roots#dwellers"
+when = ["since('accord') && reached('depths')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#rising"
+when = ["since('accord') && reached('weeping_peninsula')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#ailing"
+when = ["since('accord') && reached('weeping_peninsula')"]
+[[belongs.tie]]
+to   = "lore.places.stormveil.within#base"
+when = ["since('accord') && reached('stormveil')"]
+[[belongs.tie]]
+to   = "lore.places.stormveil.within#stitched"
+when = ["since('accord') && reached('stormveil')"]
+[[belongs.tie]]
 to   = "lore.places.farum_azula.city#beastmen"
 when = ["since('accord') && reached('farum_azula')"]
 

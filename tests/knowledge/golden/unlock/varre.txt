@@ -853,6 +853,8 @@ known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
@@ -1006,7 +1008,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.powers.grace.road#on
@@ -1032,7 +1034,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1065,6 +1067,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1097,7 +1101,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1148,7 +1152,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1186,7 +1190,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1224,7 +1228,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1268,6 +1272,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1318,7 +1324,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1356,7 +1362,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + self - - s2 text loyalty
     You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights.
     This one has doubted the Fingers to your face, and you have begun to prove them.
@@ -1396,6 +1402,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1454,7 +1462,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1576,7 +1584,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on

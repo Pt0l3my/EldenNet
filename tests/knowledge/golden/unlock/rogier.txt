@@ -1007,6 +1007,8 @@ known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -1133,7 +1135,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1169,7 +1171,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1213,6 +1215,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1240,7 +1244,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1297,7 +1301,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1342,7 +1346,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1388,7 +1392,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1436,6 +1440,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1484,7 +1490,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1529,7 +1535,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1577,6 +1583,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1609,7 +1617,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1655,7 +1663,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1767,7 +1775,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no

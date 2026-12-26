@@ -289,6 +289,8 @@ known topic rumour s0 text lore.places.mountaintops.snows#garrison
     it.
 known topic rumour s0 text lore.places.mountaintops.snows#stargazers
     The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges.
+known topic rumour s0 text lore.places.roundtable.hold
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.stormveil.within
     Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
     them.
@@ -315,6 +317,8 @@ known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -841,6 +845,8 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -998,6 +1004,8 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1106,6 +1114,8 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.

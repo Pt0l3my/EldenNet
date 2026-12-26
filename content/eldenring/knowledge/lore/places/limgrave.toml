@@ -26,7 +26,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "soldiers"
-  topics  = ["soldiers", "camp", "ruins", "gate"]
+  topics  = ["soldiers", "camp", "ruins", "gate", "limgrave"]
   text    = "Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers."
 
   [[entry.part]]
@@ -91,7 +91,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
 [[entry]]
 id      = "lore.places.limgrave.castle"
-audience = ["home:stormhill", "home:stormveil", "home:limgrave~rumour", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+audience = ["home:stormhill", "home:stormveil", "heard"]
 subjects = ["region:stormveil", "boss:godrick", "w:castle_fallen"]
 when    = ["true"]
 spoiler = 0

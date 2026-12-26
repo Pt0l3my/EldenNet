@@ -8,7 +8,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.roundtable.hold"
-audience = ["home:roundtable", "kind:guided", "kind:tarnished~rumour", "kind:folk~rumour"]
+audience = ["home:roundtable", "kind:guided", "heard"]
 subjects = ["npc:gideon_ofnir", "npc:hewg", "npc:enia", "npc:corhyn", "npc:d", "npc:fia"]
 when    = ["true"]
 spoiler = 0
@@ -23,17 +23,20 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
 
   [[entry.part]]
   id      = "peace"
+  audience = ["home:roundtable", "kind:guided", "kind:tarnished~rumour", "kind:folk~rumour"]
   topics  = ["no fighting", "truce", "bloodshed", "fight here", "allowed to fight"]
   text    = "No blood may be shed in the Roundtable Hold: rivals have long sat at one table there."
 
   [[entry.part]]
   id      = "folk"
+  audience = ["home:roundtable", "kind:guided", "kind:tarnished~rumour", "kind:folk~rumour"]
   topics  = ["smith", "hold's folk", "given up"]
   text    = "Some at the Roundtable Hold guide, some trade or smith, and some have given up the road."
 
   # Tells what the Fingers ask. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "errand"
+  audience = ["home:roundtable", "kind:guided", "kind:tarnished~rumour", "kind:folk~rumour"]
   topics  = ["audience", "fingers' errand", "hunt the shardbearers"]
   text    = "The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one after the rest."
 
