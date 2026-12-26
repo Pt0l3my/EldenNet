@@ -1318,6 +1318,11 @@ we condemn.
 and nothing offered to save. The Quarry session had left it until the owner says yes. **Owner's words** (relayed by the
 Quarry session, its QY209): "go for it".
 
+*Note (2026-12-26, later).* **The models get the game's own colours next**, in place of the clay. The reader finds a
+piece's material and its pictures in the game's own files, draws as it does today and hands over the drawn tiles alone,
+so nothing new leaves it, and the bounds above stand: never exported, nothing kept. A count comes first, through
+DataPiler (its DP64, counts alone). **Owner's words** (relayed by the Quarry session, its QY211): "Add colours".
+
 ## O79
 
 **Where does the devkit live?** · *2026-11-15 · Decided by the owner, with an addition*

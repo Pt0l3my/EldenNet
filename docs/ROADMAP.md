@@ -5458,7 +5458,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     starts only as administrator starts with ordinary rights (O271's note; WHY§1957), not seen on Windows yet. Joining a
     loader's start is tried on the stand-in game, and in a real modded copy with the Beta (O272).
     Later (2026-12-26): all five steps are built (ARCH§4.15): the window, joining a loader's start, EldenNet put into the
-    copy, and the guides. Tried on the stand-in game, twelve cases; on Windows with prealpha.13.
+    copy, and the guides. Tried on the stand-in game, twelve cases, and built with both Windows compilers; on Windows
+    itself with prealpha.13.
 
 ## S16 v1.0 [planned]
 
