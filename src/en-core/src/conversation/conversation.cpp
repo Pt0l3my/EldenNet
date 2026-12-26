@@ -1826,6 +1826,7 @@ struct Conversation::Impl {
       AddresseeOption o;
       o.key = std::string(1, static_cast<char>('A' + i));
       o.name = it.persona == conv->persona ? conv->name : shown(it.persona);  // as the player reads it
+      o.also = called_by(per, o.name);
       o.summary = per.summary_at(stage_of(it.persona));
       o.metres = it.bodiless ? 0 : static_cast<int>(std::max(1.0f, std::round(it.dist)));
       o.companion = it.bodiless;
