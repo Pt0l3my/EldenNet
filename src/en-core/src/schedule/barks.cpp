@@ -465,7 +465,8 @@ const Card* Barks::fighter(const Trigger& t, const BarkActor& sp) const {
   }
   if (sp.card != nullptr) return sp.card->may_speak() ? sp.card : nullptr;
   const PersonaStage* st = stage_of(sp);
-  if (st == nullptr || !st->fights || !fight_->persona_card) return nullptr;  // K278: a stage at which it cannot fight
+  // K278: a stage at which it cannot fight; and one at which it says its written lines alone.
+  if (st == nullptr || !st->fights || st->written || !fight_->persona_card) return nullptr;
   const Card* c = fight_->persona_card(sp.persona);
   return c != nullptr && persona_trigger(*c, t) && variant_index(*c, st->id) ? c : nullptr;
 }
@@ -842,7 +843,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   // their CameNear{X, Y} join this step's events, after Augur's, for the own lines and the triggers alike.
   const float talk_m = ctx.behaviour != nullptr ? ctx.behaviour->range.talk_m : Ranges{}.talk_m;
   approach_.step(w, talk_m);
-  std::vector<augur::Event> arrivals = pairs_.step(w, talk_m, [](const BarkActor& x, const BarkActor& y) {
+  std::vector<augur::Event> arrivals = pairs_.step(w, std::min(talk_m, kPairNearM), [](const BarkActor& x, const BarkActor& y) {
     return x.side == y.side && !x.bodiless() && !y.bodiless() && ((x.is_persona() && y.is_persona() && !same_person(x, y)) || (x.is_card() && y.is_card()));
   });
   std::vector<augur::Event> joined;

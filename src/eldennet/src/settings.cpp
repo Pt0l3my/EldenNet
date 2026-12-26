@@ -309,7 +309,7 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// floating (O257): Floating Text's size, height and names.
+// floating (O257): Floating Text's size, height, names and boldness.
 void read_floating(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
@@ -320,6 +320,8 @@ void read_floating(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.number(v, where, kFloatingHeight)) s.floating.height = *n;
     } else if (key == "name") {
       if (const auto b = r.boolean(v, where)) s.floating.name = *b;
+    } else if (key == "bold") {
+      if (const auto b = r.boolean(v, where)) s.floating.bold = *b;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -333,6 +335,8 @@ void read_voice(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "voice." + key;
     if (key == "on") {
       if (const auto b = r.boolean(v, where)) s.voice.on = *b;
+    } else if (key == "own") {
+      if (const auto b = r.boolean(v, where)) s.voice.own = *b;
     } else if (key == "volume") {
       if (const auto n = r.count(v, where, kVoiceVolume)) s.voice.volume = *n;
     } else if (key == "server") {
@@ -504,7 +508,7 @@ void read_allow(Reader& r, const toml::table& t, Settings& s) {
       }
       set.keys[static_cast<std::size_t>(*a)] = *b;
     }
-    s.behaviour.allow[key] = std::move(set);
+    if (!set.empty()) s.behaviour.allow[key] = std::move(set);  // a table that says nothing is as good as none
   }
 }
 
@@ -716,9 +720,9 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
 }
 
 bool voice_edit(VoiceSettings& v, const SettingsEdit& e) {
-  if (e.key == "voice.on") {
+  if (e.key == "voice.on" || e.key == "voice.own") {
     if (e.is_text || e.is_number) return false;
-    v.on = e.flag;
+    (e.key == "voice.on" ? v.on : v.own) = e.flag;
     return true;
   }
   if (e.key == "voice.volume") {
@@ -776,11 +780,13 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   height.number = std::round(static_cast<double>(s.floating.height) * 1e4) / 1e4;  // as the page's steps have it
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
+  flag("floating.bold", s.floating.bold);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);
   text("voice.everyone", s.voice.everyone);
   text("voice.model", s.voice.model);
+  flag("voice.own", s.voice.own);
   for (const auto& [slot, set] : s.behaviour.allow) {
     SettingsEdit e;
     e.key = "allow." + slot;

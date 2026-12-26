@@ -126,6 +126,7 @@ Chr sample_chr(std::uint32_t n) {
   if (n % 3 == 1) c.rests = n % 2 == 0;
   if (n % 5 == 1) c.noticed = n % 2 == 1;
   c.followed = n % 4 == 2;
+  c.called = n % 4 == 3;
   c.block = BlockId::of(96, static_cast<std::uint8_t>(n), 0, 0);
   c.pos = {static_cast<float>(n), -static_cast<float>(n), 1.5f};
   return c;
@@ -314,7 +315,8 @@ TEST_CASE("the render feed survives a round trip") {
   feed.aspect = 1.7777778f;
   feed.camera_ok = true;
   for (std::uint64_t i = 0; i < 8; ++i) {
-    REQUIRE(feed.heads.try_push_back(Head{handle(i), {1.0f * static_cast<float>(i), 2.0f, -3.5f}, i % 2 == 0}));
+    REQUIRE(feed.heads.try_push_back(
+        Head{handle(i), {1.0f * static_cast<float>(i), 2.0f, -3.5f}, i % 2 == 0, {0.5f, 3.5f, -3.5f}, i % 3 == 0}));
   }
   round_trip(feed);
 }

@@ -302,6 +302,9 @@ typedef struct GraceUiTestInput {
   /* Appended for the game's own cursor (D442): */
   uint32_t cursor_off;         /* 1 while the system's cursor is off the game's window for a holder of the mouse */
   uint32_t cursor_aside;       /* 1 while the cursor is put aside at the client area's far corner */
+  /* Appended for a window that takes the game's mouse messages (D496): */
+  uint32_t mouse_words_given;  /* wheel turns, presses and releases given by the mouse's own word instead */
+  uint32_t reserved3;          /* 0 */
 } GraceUiTestInput;
 
 /* request_input (D77): fills *out; answers 1, or 0 if `out` is null. */
@@ -587,6 +590,10 @@ GRACEUI_API uint32_t GraceUI_Test_GetHeapGuard(GraceUiTestHeapGuard* out);
  * guard found (0 if none): recorded as the probe's and not raised, unless raise is 1, when it ends the process as a real
  * breach does. */
 GRACEUI_API uint32_t GraceUI_Test_HeapGuardProbe(uint32_t kind, uint32_t raise);
+
+/* The guard's blocks made after block number `after` (GraceUiTestHeapGuard's `made` at the time) and held still, the
+ * newest first, at most `capacity` into `out`, their breach 0: how many (D473). Waits for the guard. */
+GRACEUI_API uint32_t GraceUI_Test_HeapGuardHeld(uint64_t after, GraceUiTestHeapFound* out, uint32_t capacity);
 
 /* ---- One hook holder in the process (EldenNet's S10.3.d, invariant 16, D240). */
 

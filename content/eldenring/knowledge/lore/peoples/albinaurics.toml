@@ -11,7 +11,8 @@ audience = ["home:liurnia~rumour", "kind:learned~rumour"]
 subjects = ["region:liurnia"]
 when    = ["true"]
 spoiler = 0
-topics  = ["albinauric", "made by hand", "made folk", "can you walk", "your legs", "cannot walk", "can't walk", "stand up"]
+topics  = ["albinauric", "made by hand", "made folk", "can you walk", "your legs", "cannot walk", "can't walk", "stand up", "useless legs", "drag themselves", "crawl on the ground", "grey people"]
+looks   = ["pale", "frail", "grey", "skin", "people", "legs", "crawling", "dragging", "hauling", "ground", "arms", "wheelchair"]
 see     = ["lore.powers.golden_order.order"]
 src     = ["lore-note:peoples.albinaurics.made_folk"]
 lexicon = ["Albinaurics", "Albinauric"]
@@ -30,7 +31,8 @@ inside  = "You are an albinauric: one of a people made by hand, not born. The ol
   # B23: the second kind, as they are met.
   [[entry.part]]
   id      = "younger"
-  topics  = ["second kind", "younger albinauric", "frog-headed"]
+  topics  = ["second kind", "younger albinauric", "frog-headed", "grey skin", "grey-skinned", "frog heads"]
+  looks   = ["small", "grey", "heads", "faces", "clubs", "village", "frail", "rolling"]
   text    = "The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep the use of their legs."
   inside  = "The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs."
 
@@ -47,5 +49,6 @@ inside  = "You are an albinauric: one of a people made by hand, not born. The ol
   id      = "archers"
   audience = ["kind:warrior", "kind:learned", "kind:hunter~rumour", "kind:traveller~rumour"]
   topics  = ["albinauric archer", "archer on a wolf", "woman on a wolf", "rides a wolf", "wolf rider"]
+  looks   = ["woman", "riding", "wolves", "bow", "arrows", "shooting", "far", "glowing", "magic", "giant", "legless"]
   text    = "The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride great wolves."
   inside  = "The older kind of your people are feared as archers, who strike from very far off. Some of the women among them ride great wolves."

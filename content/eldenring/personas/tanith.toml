@@ -155,6 +155,7 @@ journey_title = "The audience"
 journey = "After the house's third hunt she offered to bring the Tarnished before her lord."
 [stages.self]
 seeks = ["Bring this Tarnished before her lord"]
+does = ["go"]                       # she does, by the game's own menu (B148)
 
 [[stages]]
 id = "lord_fallen"
@@ -171,6 +172,7 @@ subjects = ["her lord, and his return",
             "the house and its cause",
             "what this Tarnished has done"]
 seeks = ["Close up the house, and go to where her lord lies"]
+does = []
 
 [[stages]]
 id = "at_the_body"

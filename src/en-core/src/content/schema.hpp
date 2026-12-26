@@ -147,6 +147,12 @@ constexpr Field boolean(std::string_view key) {
   f.kind = Kind::Bool;
   return f;
 }
+// True, false, or one of a few words for something between the two.
+constexpr Field boolean_or(std::string_view key, std::span<const std::string_view> values) {
+  Field f = boolean(key);
+  f.one_of = values;
+  return f;
+}
 constexpr Field number(std::string_view key) {
   Field f = text(key);
   f.kind = Kind::Num;
@@ -252,7 +258,12 @@ class Checker {
         return;
       }
       case Kind::Bool:
-        if (!n.is_boolean()) error(n, path, "must be true or false");
+        if (n.is_boolean()) return;
+        if (const auto* s = n.as_string(); s != nullptr && !f.one_of.empty()) {
+          string_caps(n, path, f, s->get());
+        } else {
+          error(n, path, "must be true or false");
+        }
         return;
       case Kind::Num:
         if (!n.is_number()) error(n, path, "must be a number");

@@ -1,0 +1,9 @@
+graceui = "0.2.181"
+abi = [1, 25]
+protocol = [1, 38]
+caps = []
+released = "2026-12-25"
+[files]
+"LICENSE.txt" = { size = 11, sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+"graceui.dll" = { size = 3, sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+"web/assets/a-01234567.js" = { size = 9, sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }

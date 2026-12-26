@@ -86,6 +86,7 @@ struct CardVariant {
   std::uint8_t weight = 1;  // 1 to 5
   std::string temperament;
   std::string yields;
+  bool written = false;  // a persona's stage with its written lines alone (PersonaStage::written): no call for one
 
   friend bool operator==(const CardVariant&, const CardVariant&) = default;
 };

@@ -81,6 +81,7 @@ struct BarkNote {
   std::string text;
   bool seed = true;
   bool live = false;  // a card's own live line (live_lines.hpp)
+  float dist_m = 0;   // an own line's: how far its speaker stood from the Tarnished
   std::string why;  // Dropped: "late", "offscreen", "epoch", "interrupted", "gone", "gate:<held>"; an own line's
                     // also "silence", "failed", "expired", "ring", "motive", "conversation", "native_talk", "gap"
 

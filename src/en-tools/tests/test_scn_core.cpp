@@ -337,7 +337,7 @@ TEST_CASE("C8's own-line rows: before S3, from no profile, in a boss fight, and 
   boss.boss.active = true;
   CHECK(has(c8_problems(*with, n, boss), "an own line in a boss fight"));
   proto::WorldSnapshot far = s;
-  far.chars[0].pos = {0, 0, 10};
+  far.chars[0].pos = {0, 0, 30};
   CHECK(has(c8_problems(*with, n, far), "beyond range.talk_m"));
   core::BarkNote musing = n;
   musing.trigger = "autonomy";

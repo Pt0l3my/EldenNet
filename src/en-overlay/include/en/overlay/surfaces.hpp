@@ -40,6 +40,7 @@ namespace en::overlay::surfaces {
 inline constexpr std::uint32_t kNameGold = rgba(0xC8, 0xB2, 0x7A, 0xFF);
 inline constexpr std::uint32_t kTextInk = rgba(0xE8, 0xE2, 0xD0, 0xFF);
 inline constexpr std::uint32_t kShadow = rgba(0x00, 0x00, 0x00, 0xB3);      // #000 at 0.7
+inline constexpr std::uint32_t kSoftEdge = rgba(0x00, 0x00, 0x00, 0xCC);    // #000 at 0.8: the soft edge (D491)
 inline constexpr std::uint32_t kBoxGround = rgba(0x00, 0x00, 0x00, 0xB3);   // #000 at 0.70
 inline constexpr std::uint32_t kBoxEdge = rgba(0xC8, 0xB2, 0x7A, 0x80);     // #C8B27A at 0.5
 inline constexpr std::uint32_t kPlayerLine = rgba(0xA8, 0xA3, 0x98, 0xFF);  // the Tarnished's lines, in italic
@@ -243,11 +244,22 @@ struct Face {
   float ascent = 0;
   float descent = 0;
   std::span<const GraceUiGlyph> glyphs;  // sorted by code point
+  // The same glyphs' soft dark edge (GraceUI's D491, ABI 1.25; for the words over people's heads: the owner,
+  // 2026-12-26), in the same atlas with the same advances and pens. Empty where GraceUI has none for this face.
+  std::span<const GraceUiGlyph> edges;
+  // The pairs of characters whose ink would touch by their advances alone, with the room each needs, and the glyph a
+  // font has for both (fi, fl); by GraceUI's measure (D493, ABI 1.26), sorted by first, then second. None with an older one.
+  std::span<const GraceUiPair> pairs;
 
   [[nodiscard]] static Face of(const GraceUiGlyphTable& table) noexcept;
+  // This face with `edge`'s glyphs as its edges, if they are of its size, atlas and generation.
+  [[nodiscard]] Face edged(const GraceUiGlyphTable& edge) const noexcept;
+  // What the edges are drawn with: this face, its glyphs the edges.
+  [[nodiscard]] Face edge() const noexcept;
   [[nodiscard]] bool usable() const noexcept { return !glyphs.empty() && pixel_height > 0; }
   // The glyph for a code point; a missing one is U+FFFD's, else '?''s, else null (nothing drawn, no advance).
   [[nodiscard]] const GraceUiGlyph* find(char32_t cp) const noexcept;
+  [[nodiscard]] const GraceUiPair* pair(char32_t first, char32_t second) const noexcept;  // null for the most
 };
 
 // The surfaces' faces, by role: the text's (the page, the history and the input) and the ui's (the box's header, the
@@ -260,14 +272,22 @@ struct Faces {
   Face italic;
   Face name;
   Face label;  // the box's names (proposal 0012 §3.2): Noto Sans SemiBold
-  Face large;  // the text's face baked larger, for Floating Text's sizes (O257): text over the text's own size is
-               // drawn from it, smaller, never from the text's, larger
+  // What stands over people's heads (O257) is bold where `floating.bold` is on, easier to read over grass and snow (off
+  // from the start: the owner, 2026-12-26). Each cut is baked twice: text over the first one's size is drawn from the
+  // large one, smaller, never from the first, larger. Both are there from the start, since no face is registered after
+  // warm-up.
+  Face large;
+  Face bold;
+  Face bold_large;
   [[nodiscard]] bool usable() const noexcept { return text.usable() && ui.usable(); }
   [[nodiscard]] const Face& tarnished() const noexcept { return italic.usable() ? italic : text; }
   [[nodiscard]] const Face& name_line() const noexcept { return name.usable() ? name : text; }
   [[nodiscard]] const Face& names() const noexcept { return label.usable() ? label : ui; }
-  [[nodiscard]] const Face& at(float px) const noexcept {
-    return large.usable() && px > text.pixel_height ? large : text;
+  [[nodiscard]] const Face& over_head(float px, bool heavy) const noexcept {
+    const bool b = heavy && bold.usable();
+    const Face& usual = b ? bold : text;
+    const Face& big = b ? bold_large : large;
+    return big.usable() && px > usual.pixel_height ? big : usual;
   }
 };
 
@@ -283,7 +303,7 @@ enum class Type : std::uint8_t { Serif, Plain };
 
 // A face EldenNet registers: its role, its font file in GraceUI's folder, and the size it is baked at (at 1080 lines
 // and the default Menu size; GRACEUI_FACE_SCALED scales it with the display). EldenNet ships no font file.
-enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label, Large };
+enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label, Large, Bold, BoldLarge };
 struct FaceFile {
   Role role;
   std::string_view file;  // relative to GraceUI's folder, as GraceUI names it (eldennet-changes §33, §69, §94)
@@ -316,7 +336,8 @@ inline constexpr float kLargeFacePx = 52.0f;  // Floating Text's at 200 % (float
 // notice whose text is not UTF-8, which a cut inside a character would leave (Grace's ABI review, point 4).
 [[nodiscard]] std::size_t utf8_fit(std::string_view utf8, std::size_t max) noexcept;
 
-// The width of `text` in `face` at `px` pixels, with `tracking` em added to each glyph's advance.
+// The width of `text` in `face` at `px` pixels, with `tracking` em added to each glyph's advance, and the room between
+// two characters that would touch without it (Face::pairs).
 [[nodiscard]] float measure(const Face& face, float px, std::u32string_view text, float tracking = 0) noexcept;
 // `text` broken into at most `max_lines` lines of at most `width`, at spaces; a word wider than a line is cut where it
 // must be. What does not fit the last line is cut, ending in "…".

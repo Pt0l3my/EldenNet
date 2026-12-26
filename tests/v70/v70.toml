@@ -1,0 +1,52 @@
+# V70: somebody or something described and not named, with and without B142's looks (docs/lore/reviews/V70 on docs/lore).
+#   eldennet-engine eval --set tests/v70/v70.toml --jobpack <folder>
+schema = 1
+name = "v70"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v70-who-was-that"
+code = "who"
+kind = "test_question"
+scenario = "../scenarios/talk/v70-who-kale.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v70-who-was-that"
+code = "who"
+kind = "test_question"
+scenario = "../scenarios/talk/v70-who-gostoc.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v70-who-was-that"
+code = "who"
+kind = "test_question"
+scenario = "../scenarios/talk/v70-who-thops.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v70-who-was-that"
+code = "who"
+kind = "test_question"
+scenario = "../scenarios/talk/v70-who-gideon-ofnir.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v70-who-was-that"
+code = "who"
+kind = "test_question"
+scenario = "../scenarios/talk/v70-who-corhyn.toml"
+turns = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+arms = ["positive", "without"]
+repeat = 2

@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -668,6 +669,53 @@ TEST_CASE("O246: each who holds a library text holds one of its tales, always th
                 "entry[0].tales[1]: is longer, with its text, than 300 characters"));
   CHECK(any_has(errors("  id      = \"repairs\"\n", "  tales   = [\"Some say not.\", \"Some say so.\"]\n"),
                 "entry[0].part[1].tales: stand beside the text they belong to"));
+}
+
+TEST_CASE("B123: a library text said in other words: each who holds it has one wording, always the same, and the page has the text") {
+  const std::string file = "knowledge/lore/things/test_bridge.toml";
+  const std::string bridge = "lore.things.test_bridge.toll_bridge";
+  const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+  const std::string text = "A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.";
+  const std::vector<std::string> said = {"East of the crossroads the gully has a bridge of stone, and its gate asks a toll.",
+                                         "Whoever crosses the gully by the stone bridge pays at the gate."};
+  const std::string row = "said    = [\"" + said[0] + "\", \"" + said[1] + "\"]\n";
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    swap_text(files, file, base, base + row);
+    derived(files);
+  });
+  const std::vector<OpenUnit> open = open_at(w, "fresh");
+  const OpenUnit* own = find(open, bridge);
+  REQUIRE(own != nullptr);
+  CHECK((own->text == text || own->text == said[0] || own->text == said[1]));
+  CHECK(w.knowledge.unit_text("test_tollwarden", bridge, -1) == own->text);
+
+  // The text and both its wordings are told, about as often as one another.
+  KnVersion v;
+  v.text = text;
+  v.said = said;
+  std::map<std::string, int> told;
+  for (int who = 0; who < 40; ++who) {
+    for (int line = 0; line < 16; ++line) {
+      const std::string one = told_to(v, "npc_" + std::to_string(who), "lore.a.b.c#" + std::to_string(line));
+      CHECK(one == told_to(v, "npc_" + std::to_string(who), "lore.a.b.c#" + std::to_string(line)));
+      ++told[one];
+    }
+  }
+  REQUIRE(told.size() == 3);
+  for (const std::string& one : {text, said[0], said[1]}) {
+    CHECK(told[one] > 40 * 16 / 4);
+    CHECK(told[one] < 40 * 16 * 5 / 12);
+  }
+
+  // What the files are held to.
+  const auto errors = [&](const std::string& at, const std::string& more) {
+    return units_errors([&](std::vector<ContentFile>& files) { swap_text(files, file, at, at + more); });
+  };
+  CHECK(any_has(errors(base, "said    = [\"A bridge of stone\"]\n"), "entry[0].said[0]: is a sentence, with its stop"));
+  CHECK(any_has(errors(base, "said    = [\"" + text + "\"]\n"), "entry[0].said[0]: stands twice"));
+  CHECK(any_has(errors(base, row + "tales   = [\"Some say not.\", \"Some say so.\"]\n"), "entry[0].said: never beside `tales`"));
+  CHECK(any_has(errors("  id      = \"repairs\"\n", "  said    = [\"It is mended.\"]\n"),
+                "entry[0].part[1].said: stands beside the text it says again"));
 }
 
 TEST_CASE("O246: a character is never given a line its [belongs] keeps from it, by any path") {

@@ -312,7 +312,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -330,13 +330,13 @@
       },
       {
         "about": "Characters heard as well as read, through your own speech server",
-        "headings": "What you need · The first voice · Recordings · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "headings": "What you need · The first voice · Voices from your game · Voice files of your own · A voice for yourself · Files in the voices folder · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
         "id": "voices",
         "title": "Voices"
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · When the menu does not open, or looks wrong · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · E15: not in the game's folder · E16: this copy of the game starts only as administrator · E17: your mod loader did not bring the game you chose · Command-line tools · EldenNet.exe · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -604,7 +604,7 @@
           ],
           [
             {
-              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+              "text": "Nobody speaks aloud until you give EldenNet a speech server of your own. Then they do, each with the voice your game gave them, as "
             },
             {
               "doc": "voices",
@@ -621,7 +621,7 @@
           ],
           [
             {
-              "text": "Some parts of the menu have no pages yet, and are not shown."
+              "text": "A page marked WIP is for a later version. It says what is to come, and nothing on it can be changed yet."
             }
           ],
           [
@@ -676,14 +676,21 @@
           ],
           [
             {
-              "text": "Start the game with "
+              "text": "Run "
             },
             {
               "code": true,
               "text": "EldenNet.exe"
             },
             {
-              "text": ", beside the game. The first time, read the notices it shows before the game starts."
+              "text": ", choose your copy of the game in its window and press "
+            },
+            {
+              "strong": true,
+              "text": "Launch"
+            },
+            {
+              "text": ". The first time, read the notices it shows before the game starts."
             }
           ],
           [
@@ -702,7 +709,14 @@
               "text": "Set up EldenNet"
             },
             {
-              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", a few short steps. To have it in your browser while the game runs, press "
+            },
+            {
+              "strong": true,
+              "text": "Open in browser"
+            },
+            {
+              "text": " at the top of the menu. Or type the address yourself: it stands blurred beside that button, and a click on it shows it for a minute."
             }
           ],
           [
@@ -3785,7 +3799,7 @@
             "value": "Read"
           },
           {
-            "label": "All 98",
+            "label": "All 100",
             "value": "As shipped"
           }
         ],
@@ -3858,7 +3872,7 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 98: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 100: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
   },
   "selftest": {
@@ -7378,13 +7392,226 @@
         }
       ]
     },
+    "game": {
+      "sentence": "4 of those who talk with you have a voice in your game, 3 of them taken out so far. Voice samples shows them all."
+    },
     "names": {
       "sentence": "3 names are said as names.txt has them."
     },
     "sentence": "1 character has a voice of their own, the others the voice for everyone. A sentence takes about 0.6 s to make.",
     "tried": {
-      "sentence": "Made in 0.9 s, 4.2 s long: you should hear it now."
+      "sentence": "Made in 0.9 s, 4.2 s long: you should hear it now. The voice is just one of those there are: Voice samples has a Try it for each character."
     }
+  },
+  "voice.people": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "count",
+        "label": "Recordings"
+      }
+    ],
+    "rows": [
+      {
+        "count": "No voice chosen",
+        "group": "Yourself",
+        "id": "you",
+        "name": "You"
+      },
+      {
+        "count": "46 recordings · 2 files of yours · 7.9 s in use",
+        "group": "Your own file",
+        "id": "lantern_keeper",
+        "name": "Lantern-Keeper"
+      },
+      {
+        "count": "18 recordings",
+        "group": "Your own file",
+        "id": "weir_ghost",
+        "name": "Weir-Ghost"
+      },
+      {
+        "count": "212 recordings · 8.1 s in use",
+        "group": "Chosen by EldenNet",
+        "id": "ferry_warden",
+        "name": "Ferry-Warden"
+      },
+      {
+        "count": "3 recordings",
+        "group": "Chosen by EldenNet",
+        "id": "toll_boy",
+        "name": "Toll-Boy"
+      },
+      {
+        "count": "None",
+        "group": "No recording in your game",
+        "id": "mute_miller",
+        "name": "Mute Miller"
+      },
+      {
+        "count": "31 recordings",
+        "group": "Not among those who talk with you",
+        "id": "speaker-70",
+        "name": "Bellwether"
+      },
+      {
+        "count": "1 recording",
+        "group": "Not among those who talk with you",
+        "id": "speaker-71",
+        "name": "Somebody unnamed (71)"
+      }
+    ]
+  },
+  "voice.person/lantern_keeper": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        },
+        {
+          "id": "words",
+          "label": "What it says"
+        }
+      ],
+      "rows": [
+        {
+          "file": "File 1",
+          "id": "lantern_keeper.file.1",
+          "length": "0:21",
+          "words": ""
+        },
+        {
+          "file": "File 2",
+          "id": "lantern_keeper.file.2",
+          "length": "1:00",
+          "mark": "In use",
+          "tone": "gold",
+          "words": "Come in out of the rain."
+        }
+      ]
+    },
+    "folder": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Or by hand"
+        }
+      ],
+      "rows": [
+        {
+          "id": "lantern_keeper",
+          "words": "Sound files you put into their folder are taken while this page is open."
+        }
+      ]
+    },
+    "id": "lantern_keeper",
+    "now": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Words"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        },
+        {
+          "id": "by",
+          "label": "Chosen by"
+        }
+      ],
+      "rows": [
+        {
+          "by": "You",
+          "id": "lantern_keeper",
+          "length": "7.9 s",
+          "words": "File 2: Come in out of the rain."
+        }
+      ]
+    },
+    "part": {
+      "columns": [
+        {
+          "id": "part",
+          "label": "From, to"
+        },
+        {
+          "id": "which",
+          "label": "Part"
+        },
+        {
+          "id": "words",
+          "label": "What it says"
+        }
+      ],
+      "rows": [
+        {
+          "id": "lantern_keeper.file.2",
+          "part": "0:12 to 0:20",
+          "which": "2 of 4",
+          "words": "Come in out of the rain."
+        }
+      ]
+    },
+    "samples": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Words",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        }
+      ],
+      "rows": [
+        {
+          "at": 0,
+          "id": "lantern_keeper.301.0",
+          "length": "1.9 s",
+          "ms": 1900,
+          "words": "Mind the step."
+        },
+        {
+          "at": 1,
+          "id": "lantern_keeper.302.0",
+          "length": "8.3 s",
+          "ms": 8300,
+          "words": "I have kept this light for thirty winters, and not one of them was as long as this."
+        },
+        {
+          "at": 2,
+          "id": "lantern_keeper.303.0",
+          "length": "5.4 s",
+          "ms": 5400,
+          "words": "You came by the river road. Nobody comes by the river road."
+        },
+        {
+          "at": 3,
+          "id": "lantern_keeper.304.0",
+          "length": "31.5 s",
+          "ms": 31500,
+          "words": "(Its words aren't known)"
+        }
+      ]
+    },
+    "sentence": "Their answers are made with the voice of your file in use.",
+    "tried": {}
   },
   "wizard": {
     "checks": [

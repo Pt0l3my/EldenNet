@@ -821,7 +821,7 @@ std::optional<Card> persona_bark_card(const Persona& p) {
   // Its stages its variants, but for a stage that bars its combat keys (`fights = false`, K278): no line is prepared
   // for a stage at which it cannot fight.
   for (const PersonaStage& s : p.stages) {
-    if (s.fights) c.variants.push_back(CardVariant{s.id, 1, {}, {}});
+    if (s.fights) c.variants.push_back(CardVariant{s.id, 1, {}, {}, s.written});
   }
   const nlohmann::json& seed = p.record.at("seed");
   for (const std::string_view key : kPersonaCombatKeys) {

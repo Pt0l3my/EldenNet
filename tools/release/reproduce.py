@@ -12,9 +12,10 @@ gives whole paths. So a release is built at one place whatever the PC: `build` c
 /tmp/eldennet-release/src, points /tmp/eldennet-release/xwin at the SDK, and builds in src/build-release. The versions
 of the compiler, the linker, the CRT and the SDK are pinned elsewhere (BUILD.md, cmake/xwin.lock).
 
-`tools/release/build.py player --build /tmp/eldennet-release/src/build-release` packs what was built. Nothing here is
-uploaded, and no key is asked for. The folder is this script's own: `build` refuses one that it did not make, and empties
-its own before it starts.
+`tools/release/build.py player --build /tmp/eldennet-release/src/build-release` packs what was built, or `build.py play`
+after `--probe`. Nothing here is uploaded, and no key is asked for. The folder is this script's own: `build` refuses one
+that it did not make, and empties its own before it starts. Its file COMMIT names the commit of the programs there, and
+stands only once all of them are built.
 """
 import argparse
 import hashlib
@@ -28,9 +29,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 PLACE = "/tmp/eldennet-release"  # one place on every PC: the programs' bytes follow it
 MARK = "made-by-eldennet-reproduce"
+COMMIT = "COMMIT"  # there once a build is through: the commit its programs are of
 TARGETS = ("eldennet", "eldennet-launcher", "eldennet-dashboard", "eldennet-devkit-child", "en_devkit_library")
 PROGRAMS = ("src/eldennet/eldennet.dll", "src/en-launcher/eldennet-launcher.exe",
             "src/en-launcher/eldennet-dashboard.exe", "devkit/eldennet-devkit.exe", "devkit/eldennet-devkit.dll")
+# A test build's DLL is a target of its own, and lies in a folder of its own: `build.py play` takes it from there. The
+# release's isn't built beside it, so that no tree holds the two by accident.
+PROBE_TARGET, PROBE = "eldennet_probe", "src/eldennet/probe/eldennet.dll"
 
 
 class Refused(Exception):
@@ -67,6 +72,15 @@ def named(commit, repo=REPO):
     return found.stdout.strip()
 
 
+def targets(probe):
+    return tuple(PROBE_TARGET if probe and t == "eldennet" else t for t in TARGETS)
+
+
+def say_commit(commit, place=PLACE):
+    with open(os.path.join(place, COMMIT), "w", encoding="ascii") as f:
+        f.write(commit + "\n")
+
+
 def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
     """The build tree of the commit at the one place. `commit` must be in this checkout; what is not committed is no
     part of it."""
@@ -86,17 +100,19 @@ def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
          "-DCMAKE_TOOLCHAIN_FILE=" + os.path.join(source, "cmake", "clang-cl-xwin.cmake"), "-DCMAKE_BUILD_TYPE=Release",
          "-DEN_WITH_CURL=OFF", "-DEN_BUILD_TESTS=OFF", "-DEN_PROBE=" + ("ON" if probe else "OFF"),
          "-DEN_VERSION_LABEL=" + label], log, env)
-    run(["ninja", "-C", tree] + (["-j", str(jobs)] if jobs else []) + list(TARGETS), log, env)
+    run(["ninja", "-C", tree] + (["-j", str(jobs)] if jobs else []) + list(targets(probe)), log, env)
+    say_commit(commit, place)
     return tree
 
 
 def programs(folder):
-    """Each program's path under a build tree, or beside one another in a folder; those that are there."""
+    """Each program's path under a build tree, or beside one another in a folder; those that are there. The test build's
+    DLL goes by `probe/eldennet.dll`, so that it is never taken for the release's."""
     out = {}
-    for name in PROGRAMS:
-        for path in (os.path.join(folder, name), os.path.join(folder, os.path.basename(name))):
+    for name, short in [(p, os.path.basename(p)) for p in PROGRAMS] + [(PROBE, "probe/" + os.path.basename(PROBE))]:
+        for path in (os.path.join(folder, name), os.path.join(folder, short)):
             if os.path.isfile(path):
-                out[os.path.basename(name)] = path
+                out[short] = path
                 break
     return out
 
@@ -164,6 +180,7 @@ def twice(label, commit, probe):
     os.makedirs(first, mode=0o700)
     try:
         for name, path in programs(build(label, commit, probe)).items():
+            os.makedirs(os.path.dirname(os.path.join(first, name)), exist_ok=True)
             shutil.copyfile(path, os.path.join(first, name))
         tree = build(label, commit, probe, jobs=max(1, (os.cpu_count() or 2) - 1))
         tell(tree)
@@ -179,7 +196,8 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--label", required=True, help="the version, as EN_VERSION_LABEL takes it")
         p.add_argument("--commit", default="HEAD")
-        p.add_argument("--probe", action="store_true", help="the test build of eldennet.dll (EN_PROBE)")
+        p.add_argument("--probe", action="store_true",
+                       help="the test build of eldennet.dll in the release's place (EN_PROBE)")
         if name == "build":
             p.add_argument("--jobs", type=int, default=0)
     p = sub.add_parser("compare")
@@ -191,7 +209,9 @@ def main(argv=None):
             return 0 if compare(a.first, a.second) else 1
         if a.command == "twice":
             return 0 if twice(a.label, a.commit, a.probe) else 1
-        tell(build(a.label, a.commit, a.probe, a.jobs))
+        commit = named(a.commit)
+        print(f"commit {commit}", flush=True)
+        tell(build(a.label, commit, a.probe, a.jobs))
         return 0
     except Refused as e:
         print(f"reproduce: {e}", file=sys.stderr)

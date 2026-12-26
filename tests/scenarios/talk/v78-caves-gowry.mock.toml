@@ -1,0 +1,23 @@
+# The replies of v78-caves-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Cells, and one madman at the back."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Past the northern dunes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Miners, and what fell with a star."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Crows have them now."
+first_token_ms = 600
+chunk_ms = 40

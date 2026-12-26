@@ -17,3 +17,9 @@ role = "a likeness on guard"
 [belongs]
 ground = []
 kinds = []
+
+# What everybody says of the lords is kept out (B134): it is the likeness of one.
+[[belongs.tie]]
+to     = "lore.powers.ring_and_runes.ring#lord"
+when   = ["false"]
+inside = true

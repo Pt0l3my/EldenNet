@@ -16,6 +16,11 @@ see = [
 ]
 opens = "start"
 
+  # B129
+  [[record.note]]
+  id = "blood"
+  text = "The blood of an albinauric sets thick and hard, and it is taken from their dead. It goes into pots: one lures people away with a pale shape, another keeps whoever it hits from healing by a flask."
+
 [[record]]
 id = "people.people_of_the_night"
 kind = "people"
@@ -24,6 +29,11 @@ themes = ["stars"]
 entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
 see = ["place.rivers_under_the_earth", "power.two_fingers", "people.clay_priests"]
 opens = "start"
+
+  # B129
+  [[record.note]]
+  id = "husk"
+  text = "The living silver leaves hard shells lying about the cities under the earth. A grease that strengthens a shield is made with them, and a perfume that lets friends strike harder."
 
 [[record]]
 id = "people.fire_monks"
@@ -62,7 +72,16 @@ kind = "people"
 title = "Common folk"
 themes = ["outcasts"]
 entries = ["lore.peoples.commoners.folk"]
-see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy"]
+see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy", "custom.what_folk_fear", "people.miners"]
+opens = "start"
+
+[[record]]
+id = "people.miners"
+kind = "people"
+title = "Miners"
+themes = ["danger", "sorcery"]
+entries = ["lore.peoples.commoners.miners"]
+see = ["people.common_folk", "power.glintstone_sorcery"]
 opens = "start"
 
 [[record]]
@@ -196,7 +215,7 @@ id = "people.soldiers_of_the_hosts"
 kind = "people"
 title = "Soldiers of the hosts"
 themes = ["war"]
-entries = ["lore.peoples.soldiery.hosts"]
+entries = ["lore.peoples.soldiery.hosts", "lore.peoples.soldiery.up_again"]
 see = [
   "custom.hosts_and_their_camps", "event.shattering", "people.trolls", "people.kaiden",
   "power.crucible_and_its_knights",

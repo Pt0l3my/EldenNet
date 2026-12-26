@@ -29,7 +29,7 @@ float between(const std::vector<std::int16_t>& s, double at) noexcept {
 
 double loud_at(double m) noexcept {
   if (!(m < kGoneM)) return 0;  // a place that is no number too
-  const double near_by = m <= kNearM ? 1.0 : 1.0 / (1.0 + 0.25 * (m - kNearM));
+  const double near_by = m <= kNearM ? 1.0 : 1.0 / (1.0 + kFarther * (m - kNearM));
   return m <= kFadesM ? near_by : near_by * (kGoneM - m) / (kGoneM - kFadesM);
 }
 

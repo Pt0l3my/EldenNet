@@ -1,6 +1,6 @@
 # The sanitizer's "Name:" prefix, counted by class (WHY§410): the test persona's replies open with one of its own
-# names, with a general prefix of two words, and with a real opening ("But know this:") that the general pattern also
-# takes. The eval counts each removal and its class, so that a narrower rule can be judged on data. Our own scenario,
+# names, with somebody's of two words and with a longer one. The eval counts each removal and its class. The last reply
+# opens with words of the character's own before a colon ("But know this:"), which stay (WHY§1925). Our own scenario,
 # with invented data: the persona is bound to the fake game's invented row 81100 by this folder's overrides, in the
 # eval's realm only (NPC §2.1). Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
@@ -37,6 +37,14 @@ ms = 9000
 
 [[step]]
 do = "say"
+text = "And what does the lamp show?"
+
+[[step]]
+do = "wait"
+ms = 9000
+
+[[step]]
+do = "say"
 text = "Is there anything I should know before I go on?"
 
 [[step]]
@@ -46,12 +54,12 @@ ms = 9000
 [[step]]
 do = "expect"
 state = "open"
-player_lines = 3
-npc_lines = 3
+player_lines = 4
+npc_lines = 4
 failures = 0
 regenerations = 0
 name_prefixes = 3
-last_npc = "the lamp shows the road, never the whole of it."
+last_npc = "But know this: the lamp shows the road, never the whole of it."
 
 [[step]]
 do = "esc"

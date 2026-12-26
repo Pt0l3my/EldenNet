@@ -77,15 +77,15 @@ TEST_CASE("watch block: the game's dashboard is appended, not served and without
 }
 
 TEST_CASE("watch block: the read round's plan is appended, zero until the launcher writes it") {
-  CHECK(kVersion == 7);
+  CHECK(kVersion == 8);
   CHECK(offsetof(Block, probe_plan) == 464);  // after the Marks: no field moved
   CHECK(offsetof(Block, marks) == 200);
-  CHECK(sizeof(Block) == 672);
+  CHECK(sizeof(Block) == 1832);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
   CHECK(b->probe_plan.load() == kPlanRounds);
-  CHECK(b->header.size == 672);
+  CHECK(b->header.size == 1832);
   b->probe_plan.store(kPlanSurvey);
   CHECK(valid(*b));
   CHECK(b->probe_plan.load() == 1);
@@ -159,6 +159,27 @@ TEST_CASE("watch block: a moment's kind has our own label, and a number that is 
   CHECK(moment_label(0xFFFF'FFFFu) == "moment");
 }
 
+TEST_CASE("watch block: the calls that led to a crash are appended, sixteen at most, each whole") {
+  CHECK(offsetof(Block, dash_tabs) == 668);  // before them: no field moved
+  CHECK(offsetof(Block, crash_calls) == 672);
+  CHECK(offsetof(Block, crash_call) == 680);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  CHECK(b->crash_calls.load() == 0);
+  add_crash_call(*b, L"game.exe", 8, 0x1234);
+  add_crash_call(*b, L"", 0, 0);  // outside every module
+  CHECK(b->crash_calls.load() == 2);
+  CHECK(module_name(b->crash_call[0]) == "game.exe");
+  CHECK(b->crash_call[0].offset == 0x1234);
+  CHECK(module_name(b->crash_call[1]).empty());
+  const std::wstring longer(200, L'a');
+  for (std::size_t i = 0; i < 2 * kCrashCalls; ++i) add_crash_call(*b, longer.c_str(), longer.size(), i);
+  CHECK(b->crash_calls.load() == kCrashCalls);
+  CHECK(module_name(b->crash_call[kCrashCalls - 1]).size() == kModuleNameBytes - 1);
+  CHECK(module_name(b->crash).empty());  // the record's own place is another field
+}
+
 TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and no field moved") {
   CHECK(offsetof(Block, probe_looks) == 520);  // after the launcher's counts
   CHECK(offsetof(Block, probe_look_bits) == 524);
@@ -167,7 +188,7 @@ TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and
   CHECK(offsetof(Block, shots_cost_ms) == 536);
   CHECK(offsetof(Block, shots_copy_us) == 560);
   CHECK(offsetof(Block, shots_encode_most_us) == 576);
-  CHECK(sizeof(Block) == 672);
+  CHECK(sizeof(Block) == 1832);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);

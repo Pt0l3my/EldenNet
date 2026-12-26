@@ -68,6 +68,22 @@ msg::LinesFound found(std::uint32_t id, Why why = Why::Choice) {
 
 }  // namespace
 
+TEST_CASE("talk scripts: what the script asks where it stays is told in kinds and small numbers") {
+  using How = msg::LinesFound::Stay::How;
+  Rig r;
+  r.opened();
+  r.scripts.ask(question());
+  r.step();
+  msg::LinesFound f = found(1, Why::Waits);
+  f.stays = {{false, 15, How::Bare, std::nullopt, 3}, {true, 27, How::Same, 0, 1}, {false, 60, How::AtLeast, 100, 2}};
+  r.process.say(f);
+  r.step();
+  const auto notes = r.scripts.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].how == "waits");
+  CHECK(notes[0].stays == "15:bare:-:3,c27:same:0:1,60:at_least:100:2");
+}
+
 TEST_CASE("talk scripts: the reader runs while it is wanted, and is asked one question at a time") {
   Rig r;
   r.step(100, false);
@@ -158,6 +174,7 @@ TEST_CASE("talk scripts: what the halt says of the road") {
   CHECK(notes[5].asks == 15);
   CHECK(notes[6].how == "flag");
   CHECK_FALSE(notes[6].asks);  // a flag's number is the game's
+  for (const auto& n : notes) CHECK(n.stays.empty());
   for (const Of of : {Of::Unknown, Of::Silent}) {
     msg::LinesFound f;
     f.of = of;

@@ -21,7 +21,8 @@ text    = "A people of the night built the cities under the earth and hung a sky
 
   [[entry.part]]
   id      = "lord"
-  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic", "silver ball", "silver blob", "silver thing"]
+  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic", "silver ball", "silver blob", "silver thing", "turned into me", "looks like me", "looked like me", "took my shape"]
+  looks   = ["silver", "shiny", "liquid", "metal", "blob", "lump", "ball", "puddle", "rolling", "copied", "copying", "shape", "turned", "looks", "mimicking", "slime"]
   text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
 
   # B103
@@ -33,6 +34,7 @@ text    = "A people of the night built the cities under the earth and hung a sky
   [[entry.part]]
   id      = "dragonkin"
   topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
+  looks   = ["giant", "huge", "crippled", "man", "humanoid", "lightning", "ice", "axe", "wingless", "stumpy", "crawling"]
   text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."
 
   # B55: an open question is said to be open (O237).
@@ -65,6 +67,7 @@ audience = ["kind:learned~rumour", "kind:sorcery~rumour", "kind:hunter~rumour", 
 when    = ["true"]
 spoiler = 0
 topics  = ["men of clay", "clay priest", "clayman", "claymen", "ancient dynasty", "old dynasty", "old tale"]
+looks   = ["slow", "mud", "earth", "statues", "harpoon", "spear", "crumbling", "moaning", "walking", "brown"]
 src     = ["lore-note:peoples.ancients.clay_priests"]
 content = "base"
 drafted = "assisted"
@@ -78,6 +81,7 @@ audience = ["kind:learned", "kind:sorcery", "kind:warrior~rumour", "kind:travell
 when    = ["true"]
 spoiler = 0
 topics  = ["alabaster lord", "onyx lord", "skin of stone", "man of stone", "stone man", "tall man with grey skin"]
+looks   = ["very", "tall", "giant", "purple", "sword", "meteor", "meteorites", "grey", "white", "dark", "skin", "stone", "rock", "long", "hair", "floating"]
 src     = ["lore-note:peoples.ancients.stone_lords"]
 content = "base"
 drafted = "assisted"

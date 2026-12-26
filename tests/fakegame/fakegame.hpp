@@ -490,6 +490,18 @@ struct Rig {
   RigJoint* joints;           // 0x10: kRigJoints of them
   RigMark* mark;              // 0x18
 };
+struct StanceJoint {          // a joint's place in the world (--joints): each line three numbers of its turn, one of its place
+  float row[3][4];
+};
+inline constexpr std::uint32_t kStanceJoints = 84, kStanceNeck = 78, kStanceHead = 79;
+struct Stance {
+  std::uint8_t spare[0x28];
+  StanceJoint* joints;        // 0x28: kStanceJoints of them
+};
+struct Figure {
+  std::uint8_t spare[0x1D8];
+  Stance* stance;             // 0x1D8
+};
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
   AnimPart* anim;             // 0x08: none but with --near-life
@@ -517,7 +529,8 @@ struct ActorFields {          // from +0x08
   ActorParts* parts;          // 0x30
   std::uint64_t felled_by;    // 0x38: who felled it (a death's; last_hit_by is a blow's)
   Rig* rig;                   // 0x40: nothing but with --near-rig
-  std::uint8_t spare1[0x18];  // 0x48
+  Figure* figure;             // 0x48: nothing but with --joints
+  std::uint8_t spare1[0x10];  // 0x50
 };
 
 class Actor {

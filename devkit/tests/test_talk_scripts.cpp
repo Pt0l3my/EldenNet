@@ -90,6 +90,24 @@ TEST_CASE("talk scripts: what lies near a body comes before what lies elsewhere"
   CHECK(machines(all.script(files, 301)) == 1);
 }
 
+TEST_CASE("talk scripts: those that many maps share lie in a file that is no map's, after all the maps'") {
+  invented::Game game;
+  game.put(talks_path({0, 0, 0, 0}), binder({{"t000001000.esd", script(6)}, {"t000000301.esd", script(7)}}));
+  game.put(talks_path({12, 3, 0, 0}), binder({{"t000000301.esd", script(1)}}), false);
+  game.put(talks_path({0, 0, 7, 99}), binder({{"t000000401.esd", script(2)}}), false);
+  game.put(talks_path({9, 99, 0, 0}), binder({{"t000000402.esd", script(3)}}), false);
+  game.put(talks_path({62, 0, 0, 0}), binder({{"t000000403.esd", script(4)}}), false);
+  const GameFiles files = game.open();
+  game.install->keep_rows();
+  TalkScripts one, near, all;
+  CHECK(machines(one.script(files, 1'000)) == 6);
+  CHECK(machines(one.script(files, 301)) == 1);
+  CHECK(machines(near.script(files, 1'000, MapId{60, 42, 37, 0})) == 6);
+  std::map<std::uint32_t, std::size_t> got;
+  CHECK(all.each(files, [&](std::uint32_t talk, const Talk& t) { got.emplace(talk, t.machines().size()); }) == 0);
+  CHECK(got == std::map<std::uint32_t, std::size_t>{{301, 1}, {401, 2}, {402, 3}, {403, 4}, {1'000, 6}});
+}
+
 TEST_CASE("talk scripts: a binder that can't be read is told of when the talk may lie in it") {
   invented::Game game;
   game.put(talks_path({10, 0, 0, 0}), Bytes(300));
@@ -138,4 +156,17 @@ TEST_CASE("talk scripts: whose talk it is, by the body") {
   CHECK(of(square, 0, 901) == -1);  // by its row alone, on its own map only
   CHECK(standing.talk_of(files, {12, 4, 0, 0}, 1, 2).error().kind == FaultKind::Malformed);
   CHECK(map_of_block(0x3c2a'2400) == MapId{60, 42, 36, 0});
+}
+
+TEST_CASE("talk scripts: everybody on every map who has a talk, each pair of a talk and a row once") {
+  invented::Game game;
+  game.put(placement_path({12, 3, 0, 0}), placement({{77, 500, 301}, {0, 501, 0}, {0, 502, -1}, {0, 503, 303, 10}}));
+  game.put(placement_path({60, 42, 36, 0}), placement({{78, 500, 301}, {79, 499, 301}, {0, -1, 300}}));
+  game.put(placement_path({61, 3, 4, 12}), Bytes(300));
+  const GameFiles files = game.open();
+  game.install->keep_rows();
+  const TalkingBodies all = talking_bodies(files);
+  CHECK(all.bodies == std::vector<TalkingBody>{{300, -1}, {301, 499}, {301, 500}});
+  CHECK(all.maps == 2);
+  CHECK(all.unread == 1);
 }

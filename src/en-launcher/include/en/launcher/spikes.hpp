@@ -33,7 +33,17 @@ inline constexpr std::wstring_view kSpikeDirVariable = L"ELDENNET_SPIKE_DIR";
 struct GameEnvironment {
   std::optional<std::uint32_t> appid;     // the env method (ARCH §4.5): SteamAppId and SteamGameId, set to it
   std::optional<std::wstring> spike_dir;  // ELDENNET_SPIKE_DIR, set to it; with none, the launcher's own is dropped
+  // The game runs with the launcher's rights although "Run this program as an administrator" is ticked for it: Windows'
+  // own compatibility variable, with what it already held kept. The player's tick stays as it is (the owner, 2026-12-26).
+  bool as_invoker = false;
 };
+inline constexpr const wchar_t* kCompatVariable = L"__COMPAT_LAYER";
+// What that variable then says: `before`, what it held, and RunAsInvoker once.
+[[nodiscard]] std::wstring compat_as_invoker(std::wstring_view before);
+// Windows keeps the ticks of a program's Compatibility page as one line of such words ("~ RUNASADMIN HIGHDPIAWARE").
+[[nodiscard]] bool asks_for_admin(std::wstring_view layers);
+// The same line without the wish for an administrator; empty where nothing else is ticked, so that the line can go.
+[[nodiscard]] std::wstring layers_without_admin(std::wstring_view layers);
 [[nodiscard]] std::vector<std::wstring> game_environment(std::span<const std::wstring> entries,
                                                          const GameEnvironment& edit);
 

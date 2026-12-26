@@ -22,6 +22,7 @@ text    = "The Land of Reeds lies far over the sea. Its people have fought one a
   id       = "fighters"
   audience = ["kind:far", "kind:warrior~rumour", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
   topics   = ["land of reeds", "reedland", "samurai", "curved sword", "wear in the land of reeds"]
+  looks    = ["foreign", "warrior", "armour", "katana", "straw", "hat", "cloak", "swordsman"]
   text     = "Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved blades leave wounds that bleed and bleed."
 
   # B50, later: hearsay for all, for the reference too has it so.
@@ -64,7 +65,8 @@ id      = "lore.peoples.homelands.this_land"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["lands between", "land called", "name of this land"]
+# The last five are how a new player asks it (B121). "This world" alone would answer every sentence that has it.
+topics  = ["lands between", "land called", "name of this land", "what land", "what is this world", "what world", "world is this", "about this world"]
 src     = ["lore-note:peoples.homelands.this_land"]
 lexicon = ["Lands", "Between"]
 content = "base"

@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -18,6 +19,7 @@
 
 #include "en/launcher/answers.hpp"
 #include "en/launcher/config.hpp"
+#include "en/launcher/join.hpp"
 #include "en/launcher/notes.hpp"
 #include "en/launcher/options.hpp"
 #include "en/launcher/record.hpp"
@@ -27,6 +29,7 @@
 #include "en/launcher/steam.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/launcher/texts.hpp"
+#include "en/proto/steps_view.hpp"
 #include "en/proto/watch.hpp"
 
 namespace en::launcher::win {
@@ -74,6 +77,8 @@ struct ShotTaken {
 };
 // The game's window is the one in front and not minimised: the only time a picture is taken.
 [[nodiscard]] bool window_in_front(HWND game);
+// The program whose window is in front; 0 where Windows names none at the moment.
+[[nodiscard]] DWORD process_in_front();
 // Whether another window lies over the inside of the game's (shot_cover, on every top-level window above the game's
 // in the system's order). `left_out`: the launcher's own panel, where the system agreed to leave it out of copies
 // of the screen; null where it did not. A game's window that cannot be found in that order counts as covered.
@@ -127,9 +132,9 @@ struct Paths {
 // Whether the program lies in the game's folder, where a player's start belongs (O269; place.hpp). False: E15 was told,
 // nothing goes on and no file is left. A start whose --game or --steam points it elsewhere isn't asked.
 [[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
-void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
+bool write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
-void save_config(const Paths& p, const LauncherConfig& c);
+bool save_config(const Paths& p, LauncherConfig& c);  // false: it isn't kept
 
 struct GameAsk {
   std::optional<std::string> game;   // --game: the executable, or a folder holding it
@@ -147,7 +152,10 @@ struct Found {
 // E01, and the player's pick, which launcher.toml then remembers.
 [[nodiscard]] std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const GameSpec& game);
 // The GraceUI that EldenNet carries put into the game's folder where it may be (graceui_install.hpp), and told.
-void put_graceui(const fs::path& carried, const fs::path& into);
+void put_graceui(const fs::path& carried, const fs::path& into, bool tells = true);
+// The copies of the game known without a search: Steam's, the one EldenNet lies in, and those launcher.toml keeps.
+[[nodiscard]] std::vector<Copy> known_copies(const std::optional<std::string>& steam, const Paths& p,
+                                             const LauncherConfig& cfg, const GameSpec& game);
 // The game's executable name, for the list of processes.
 [[nodiscard]] std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
                                         const GameSpec& game);
@@ -158,6 +166,8 @@ void put_graceui(const fs::path& carried, const fs::path& into);
 [[nodiscard]] std::optional<fs::path> steam_folder();  // the registry's Steam path
 [[nodiscard]] bool steam_running(const std::vector<ProcessEntry>& processes);
 [[nodiscard]] std::vector<ProcessEntry> list_processes();
+// The file a process runs, where Windows tells it: a process of an administrator's tells nobody else.
+[[nodiscard]] std::optional<fs::path> file_of(DWORD pid);
 // The game's modules by file name; empty when the process cannot be listed (yet).
 [[nodiscard]] std::vector<std::string> list_modules(DWORD pid);
 [[nodiscard]] bool module_loaded(DWORD pid, const fs::path& dll);
@@ -168,18 +178,54 @@ std::size_t close_windows(DWORD pid);
 // The game's TCP connections to anywhere but this PC (s0c): a count, no address kept.
 [[nodiscard]] std::optional<std::uint32_t> remote_connections(DWORD pid);
 [[nodiscard]] std::vector<std::string> files_in(const fs::path& dir);
+[[nodiscard]] std::vector<fs::path> fixed_drives();  // the PC's own drives, for the search
 
 // ---- Processes (inject.cpp) ----
 
 struct Started {
   PROCESS_INFORMATION pi{};
   DWORD error = 0;
+  bool as_invoker = false;  // Windows wanted an administrator for this copy, and it was started without one
   [[nodiscard]] bool ok() const { return pi.hProcess != nullptr; }
 };
+// `args` as one line that the C runtime's parser takes apart again the same way.
+[[nodiscard]] std::wstring command_line(const std::vector<std::string>& args);
+// This program once more, as administrator and with the same `args`: Windows asks the player. False when they said no, or
+// it could not be started.
+[[nodiscard]] bool start_again_as_admin(const std::vector<std::string>& args);
+// The tick "Run this program as an administrator" for `exe`, where this Windows user set it: whether it is there, and
+// taking it off. One set for every user of the PC, or asked for by the program itself, is neither.
+[[nodiscard]] bool admin_tick(const fs::path& exe);
+[[nodiscard]] bool remove_admin_tick(const fs::path& exe);
+// Whether this program runs as administrator already.
+[[nodiscard]] bool is_admin();
+// Whether we have an administrator's rights and the desktop hasn't: nothing can be dragged from it to us by OLE then.
+[[nodiscard]] bool above_desktop();
 // The game, suspended, in its own folder, with the launcher's environment as `env` edits it (spikes.hpp: the appid for
-// the env method, the spike folder in an observer's run). No handles inherited.
+// the env method, the spike folder in an observer's run). No handles inherited. A copy that Windows starts only as
+// administrator (the player's tick on eldenring.exe) is started a second time with the launcher's own rights.
 [[nodiscard]] Started start_game(const fs::path& exe, const std::vector<std::string>& args,
                                  const GameEnvironment& env);
+
+// The game's environment as a block (spikes.hpp's game_environment over the launcher's own): SteamAppId and SteamGameId
+// for ARCH §4.5's env method, and ELDENNET_SPIKE_DIR in an observer's run, never left over from the launcher's own
+// environment otherwise.
+[[nodiscard]] std::wstring environment_block(const GameEnvironment& edit);
+
+// A start file or program of the player's own, run as they would, and the game it begins (join.cpp; join.hpp). `process`
+// is the caller's to close, and is there only for JoinEnd::Game.
+struct Joined {
+  JoinEnd end = JoinEnd::NoGame;
+  HANDLE process = nullptr;
+  DWORD pid = 0;
+  DWORD code = 0;       // Windows' number, for NotStarted and Closed
+  bool by_job = false;  // the job told of it, before the look through the running processes did
+  std::uint64_t found_ms = 0;
+};
+// `stop`, asked every turn: the player no longer wants it.
+[[nodiscard]] Joined join_game(const Starter& starter, const fs::path& exe, const std::function<bool()>& stop = {});
+// Until the process has its first libraries, which its own first thread brings: false when it ended or none came.
+[[nodiscard]] bool wait_for_libraries(HANDLE process, DWORD pid, DWORD at_most_ms);
 
 struct Injected {
   bool ok = false;
@@ -193,12 +239,12 @@ struct Injected {
 
 // Asks it to end, if it runs, and waits for it, kDashAskMs at most.
 void end_dashboard();
-// Starts it after a session whose game had a browser tab on its dashboard (dash_after).
-void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development);
+// Starts it because the player asked for it, in the launcher's window; it ends with this process at the latest. False: it
+// isn't there or didn't start.
+bool open_dashboard(const Paths& p, const Options& o);
 // What a running game's watch block says of its dashboard, read and never written; nothing without a block.
 struct GameDashboard {
   std::uint32_t port = 0;  // 0 while it is not served
-  std::uint32_t tabs = 0;
   bool inactive = false;   // EldenNet has stopped itself in that game
 };
 [[nodiscard]] std::optional<GameDashboard> game_dashboard(DWORD pid);
@@ -227,6 +273,23 @@ class WatchBlock {
   bool created_ = false;
 };
 
+// The section in which a package's steps go into the game's own picture (en-proto's steps_view.hpp; WHY§1984): made
+// before EldenNet is put into the game, where this start runs a list, and gone with the launcher.
+class StepsShare {
+ public:
+  static std::optional<StepsShare> make(DWORD pid);
+  StepsShare(StepsShare&& o) noexcept;
+  StepsShare& operator=(StepsShare&&) = delete;
+  StepsShare(const StepsShare&) = delete;
+  ~StepsShare();
+  [[nodiscard]] proto::steps::Share& share() const { return *share_; }
+
+ private:
+  StepsShare() = default;
+  HANDLE mapping_ = nullptr;
+  proto::steps::Share* share_ = nullptr;
+};
+
 // The tester's panel (panel.cpp): a window of the launcher's own that lists a round's tasks, on top of the game's
 // window, never taking the keyboard: every step's title with its tick, and the text of the one under way alone. A
 // click on its button posts kPanelConfirm to the thread that made it, a click on its line about notes kPanelNote, and
@@ -245,14 +308,33 @@ class TaskPanel {
   // Makes the window at the top right of the monitor `beside` is on (the primary one for null). False: no window
   // could be made; the tasks are still told on the console.
   bool open(HWND beside);
-  [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
-  [[nodiscard]] HWND window() const noexcept { return hwnd_; }
+  [[nodiscard]] bool is_open() const noexcept { return open_; }  // resting too
+  [[nodiscard]] HWND window() const noexcept { return hwnd_; }     // null while it rests: there is none then
+  [[nodiscard]] RECT place() const noexcept;                       // where it stands, or stood before it rested
   // What it shows: painted again only when it changes. `key_works`: the Pause key confirms (else only the click).
   // `note`: the line about notes, or nothing where no note can be written; `asks`: it is a question. `more`: the
   // small buttons under the panel's own.
   void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note = {},
             bool asks = false, const std::vector<MoreButton>& more = {});
   void close();
+  // How the panel stands on the screen, for the log: it asks to be on top once a second, and a tester saw it gone all
+  // the same beside other mods (2026-12-26), with nothing in the log about it.
+  struct Stands {
+    bool there = false;        // the window exists and is shown
+    bool on_top = false;       // still marked to stay on top
+    char over = '-';           // who lies over its middle: '-' nobody, 'g' the game's window, 'o' another one
+    bool full_screen = false;  // Windows tells of a game with the whole screen to itself: it shows no window over it
+    friend bool operator==(const Stands&, const Stands&) = default;
+  };
+  [[nodiscard]] Stands stands(DWORD game_pid) const noexcept;
+  void raise() noexcept;  // on top again, whatever its text does
+  // Gone while the game's own picture has the list, and made anew where it has it no more; it goes on taking what it is
+  // to show. Hidden alone, the window was left standing on a player's screen, blank, over the picture's own list (the
+  // owner, 2026-12-26): one that doesn't exist can't.
+  void rest(bool on);
+  [[nodiscard]] bool resting() const noexcept { return resting_; }
+  // How many windows of this kind there are on this PC, another launcher's as well: for the log, none while it rests.
+  [[nodiscard]] static int count() noexcept;
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -263,8 +345,13 @@ class TaskPanel {
 
  private:
   int layout(HDC measure, HDC draw);
+  bool make(const RECT& at);
+  void fit();  // as high as what it holds, and painted
 
   HWND hwnd_ = nullptr;
+  bool open_ = false;
+  bool resting_ = false;
+  RECT place_{0, 0, 0, 0};
   HFONT title_font_ = nullptr;
   HFONT text_font_ = nullptr;
   int dpi_ = 96;
@@ -292,8 +379,9 @@ class NoteBox {
   NoteBox(const NoteBox&) = delete;
   NoteBox& operator=(const NoteBox&) = delete;
 
-  // Makes the box under `panel` (on `game`'s monitor where there is no panel). It does not take the keyboard yet.
-  bool open(HWND panel, HWND game, std::string_view heading);
+  // Makes the box under the panel's place (at the top right of `game`'s monitor for null). It does not take the keyboard
+  // yet.
+  bool open(const RECT* panel, HWND game, std::string_view heading);
   // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.
   bool to_front();
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
@@ -332,6 +420,7 @@ struct WatchPlan {
   const gal::job::StepsFile* steps = nullptr;
   std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
   ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
+  proto::steps::Share* steps_share = nullptr;  // the way of its words into the game's picture; none: the panel alone
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;
@@ -355,6 +444,7 @@ struct WatchPlan {
   std::optional<RemoveAfter> remove_appid;  // Window: remove our appid file once the window shows
   std::optional<AppidRecord> appid;
   std::uint32_t appid_value = 0;
+  std::function<void()> on_window;  // called once, as the game's window shows: the launcher's own goes
 };
 
 struct WatchResult {
@@ -378,8 +468,9 @@ void close_game(HANDLE process, DWORD pid, DWORD grace_ms);
 // ---- Dialogs (dialogs.cpp) ----
 
 void set_dialogs(bool enabled, bool answer_yes);
+void set_owner(HWND owner);  // the window that the dialogs belong to; null: none
 // An error with an action (E01, E05, E07, E10): true when the player chose the action.
-[[nodiscard]] bool ask(ErrorCode e, const std::string& text);
+[[nodiscard]] bool ask(ErrorCode e, const std::string& text, std::uint32_t code = 0);
 void tell_error(ErrorCode e, const std::string& text);
 void tell(const std::string& title, const std::string& text);
 // The first-screen notices; true when "Don't show again" was ticked.

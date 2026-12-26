@@ -1,0 +1,181 @@
+# The library: beasts / horrors (proposal 0006 §3; B39). Things that are neither beast nor man and that a traveller may
+# ask after: what they look like and where they keep, never how one is fought or that one waits at a given place. Our own
+# words, from the research note docs/authoring/lore/beasts/horrors.md. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Known to those who go underground.
+[[entry]]
+id      = "lore.beasts.horrors.basilisks"
+audience = ["kind:lowly", "kind:death_wise", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["basilisk", "bulging eyes", "dark breath", "black smoke", "big eyes", "frog", "false eyes", "fake eyes", "deadly mist"]
+src     = ["lore-note:beasts.horrors.basilisks"]
+lexicon = ["Basilisks"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays in it."
+
+# What it tends and whom it served is the old rites' (customs/burial).
+[[entry]]
+id      = "lore.beasts.horrors.deathbirds"
+audience = ["kind:death_wise", "kind:traveller", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["deathbird", "death bird", "giant bird", "great bird", "huge bird", "skinny bird", "bird at night", "bird with a staff", "bird with a stick", "bird of bones"]
+src     = ["lore-note:beasts.horrors.deathbirds"]
+lexicon = ["Deathbird"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it is gone."
+
+# That one of them carries people off to another place is left out (note).
+[[entry]]
+id      = "lore.beasts.horrors.iron_women"
+audience = ["home:raya_lucaria", "home:gelmir", "home:volcano_manor", "home:liurnia~rumour", "kind:soldier~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["iron maiden", "iron virgin", "iron woman", "abductor", "iron cage", "cage on wheels", "on wheels", "iron women", "metal woman", "blade on a chain", "blades on chains"]
+src     = ["lore-note:beasts.horrors.iron_women"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a man up inside them."
+
+# The beasts alone: the great star of the wastes is the journey's turn and is not here.
+[[entry]]
+id      = "lore.beasts.horrors.star_beasts"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:crafter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["star beast", "fallingstar beast", "beast from the sky", "crystal beast", "beast of rock", "rock beast", "stone beast", "made of rock", "beast of stone"]
+src     = ["lore-note:beasts.horrors.star_beasts"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards them without a touch."
+
+# What binds the patches is left out.
+[[entry]]
+id      = "lore.beasts.horrors.stone_gargoyles"
+audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["gargoyle", "living statue", "winged statue", "statues with wings", "statue with wings", "statue that moves", "statues that move", "statue came alive", "statues come alive"]
+src     = ["lore-note:beasts.horrors.stone_gargoyles"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched together again."
+
+# Why they sicken no one says.
+[[entry]]
+id      = "lore.beasts.horrors.tree_serpents"
+audience = ["kind:death_wise", "kind:tarnished~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tree spirit", "tree serpent", "tree snake", "snake of wood", "wooden snake", "wooden serpent", "snake of roots", "serpent of roots", "snake made of"]
+src     = ["lore-note:beasts.horrors.tree_serpents"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in sores."
+
+# Of the plateau, so it opens.
+[[entry]]
+id      = "lore.beasts.horrors.worm_faces"
+audience = ["home:altus", "home:leyndell~rumour", "kind:death_wise~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wormface", "worm face", "worms for a face", "cloaked thing", "worms for faces", "worms on its face", "face of worms", "worms where"]
+src     = ["lore-note:beasts.horrors.worm_faces"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death."
+
+# B49: the hands of the manor, as anyone who has gone near it tells of them.
+[[entry]]
+id      = "lore.beasts.horrors.creeping_hands"
+audience = ["home:liurnia", "kind:traveller~rumour", "kind:sorcery~rumour", "kind:hunter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["those hands", "giant hand", "crawling hand", "severed hand", "hands in the manor", "fingercreeper", "huge hand", "too many fingers", "hand that crawls", "hands that crawl", "hands crawling", "walking hand"]
+src     = ["lore-note:beasts.horrors.creeping_hands"]
+lexicon = ["Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones come in numbers, and the largest could hold a man."
+
+# B49: whose they were is told nowhere.
+[[entry]]
+id      = "lore.beasts.horrors.revenants"
+audience = ["kind:hunter", "kind:faithful~rumour", "kind:death_wise~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["revenant", "many arms", "thing with many arms"]
+src     = ["lore-note:beasts.horrors.revenants"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing prayer does them more harm than a sword."
+
+  # B85: those with a bell.
+  [[entry.part]]
+  id      = "bells"
+  topics  = ["rang a bell at me", "ringing a bell at me", "pale wraith", "wraith", "hunched man with a bell", "man with a bell", "bell sent ghosts", "bell called ghosts"]
+  text    = "Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever is in sight."
+
+# B99: the guards of the minor Erdtrees.
+[[entry]]
+id      = "lore.beasts.horrors.tree_wardens"
+audience = ["kind:traveller", "kind:tarnished", "kind:faithful", "kind:learned", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["avatar", "erdtree avatar", "walking stump", "walking tree", "tree trunk", "guard of the small tree", "guards the small tree", "tree man", "tree with a staff", "stump with a staff", "tree that walks", "wooden giant"]
+src     = ["lore-note:beasts.horrors.tree_wardens"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It strikes down whoever comes to the tree. Fire hurts it most."
+
+  # B99: what they are, as the faith tells it.
+  [[entry.part]]
+  id      = "why"
+  audience = ["kind:faithful", "kind:learned"]
+  topics  = ["avatar", "erdtree avatar", "avatar of the tree", "guards the small tree"]
+  lexicon = ["Erdtrees", "Elden Ring", "Erdtree"]
+  text    = "The guards of the minor Erdtrees are called avatars. They came up when the Elden Ring was shattered, to protect the Erdtree's young."
+
+# B99: the walking flowers.
+[[entry]]
+id      = "lore.beasts.horrors.poison_flowers"
+audience = ["kind:traveller", "kind:tarnished", "kind:crafter", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["miranda", "poison flower", "great flower", "giant flower", "flower that moves", "walking flower", "walking plant", "flower that eats", "man-eating flower", "huge flower", "big flower", "poisonous flower"]
+src     = ["lore-note:beasts.horrors.poison_flowers"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a poison dust, and fire is the best thing against them."
+
+# B141: the imps themselves; `customs.burial.rites#watchdogs` only names them, and `imp_seals` tells of the doors.
+[[entry]]
+id      = "lore.beasts.horrors.imps"
+audience = ["kind:death_wise", "kind:traveller", "kind:tarnished", "kind:robber", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["imp", "small stone thing", "little stone thing", "cling to the walls", "clinging to the wall", "jump from the walls", "little gargoyle", "small gargoyle", "things in the tombs", "small creatures in the tomb"]
+see     = ["lore.customs.burial.rites#watchdogs", "lore.things.keys_and_tokens.imp_seals"]
+src     = ["lore-note:beasts.horrors.imps"]
+content = "base"
+drafted = "assisted"
+review  = "B141-what-was-that-thing"
+text    = "Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls, until someone comes near."

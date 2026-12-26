@@ -1,0 +1,18 @@
+# The replies of v76-husband.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A name like a bell, long ago."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He went away, little one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Softly. It is warm, and it is mine."
+first_token_ms = 600
+chunk_ms = 40

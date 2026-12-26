@@ -250,6 +250,7 @@ text    ink.mute      365, 356 1477x25   clip1 glyphs 140 "Off: no more calls to
 text    ink.mute      365, 381  245x25   clip1 glyphs 25 "the game closed. Default: On."
 fill    gold         1805, 322   50x28   r14 clip1
 circle  on.gold      1831, 326   20x20   clip1
+text    ink.hi       1773, 324   17x25   clip1 glyphs 2 "On"
 fill    ground.2      340, 451 1540x113  r5 clip1
 stroke  rule          340, 451 1540x113  r5 w1 clip1
 text    gold          365, 471   86x20   clip1 glyphs 8 "Always on"
@@ -294,4 +295,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 319   56x34   r5 w3 clip1
-# 295 items, 11008 vertices, 34380 indices, 4 commands; check_draw_list: passes
+# 296 items, 11016 vertices, 34392 indices, 4 commands; check_draw_list: passes

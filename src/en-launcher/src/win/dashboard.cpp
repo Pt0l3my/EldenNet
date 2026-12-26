@@ -1,5 +1,5 @@
-// The launcher and the dashboard's program (O232; proposal 0014 §3, §5): asking it to end before the game starts, and
-// starting it after a session in which a browser tab was on the game's dashboard.
+// The launcher and the dashboard's program (O232; proposal 0014 §3, §5): starting it for the player, and asking it to end
+// before the game starts.
 #include "win.hpp"  // windows.h first
 
 #include "en/launcher/dash.hpp"
@@ -26,16 +26,15 @@ void end_dashboard() {
       static_cast<unsigned long long>(mono_ms() - t0));
 }
 
-void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development) {
-  if (!dash_after(tabs, development)) return;
+// The program, told whose window opened it, with the folders a test points elsewhere as this launcher was given them.
+bool open_dashboard(const Paths& p, const Options& o) {
   const fs::path exe = p.home / L"eldennet-dashboard.exe";
   if (!is_ours(exe)) {
-    say("dashboard started=0 tabs=%u error=\"not here\"", tabs);
-    return;
+    say("dashboard started=0 error=\"not here\"");
+    return false;
   }
-  std::wstring cmd = L"\"" + exe.wstring() + L"\" --after-game";
+  std::wstring cmd = L"\"" + exe.wstring() + L"\" --launcher " + std::to_wstring(GetCurrentProcessId());
   if (o.no_dialogs) cmd += L" --no-dialogs";
-  // The folders a test points elsewhere, as this launcher was given them.
   const auto pass = [&](const wchar_t* name, const std::optional<std::string>& v) {
     if (v) cmd += std::wstring(L" ") + name + L" \"" + fs::absolute(path_from_utf8(*v)).wstring() + L"\"";
   };
@@ -46,10 +45,11 @@ void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool 
   si.cb = sizeof si;
   PROCESS_INFORMATION pi{};
   const BOOL ok = CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, p.home.c_str(), &si, &pi);
-  say("dashboard started=%d tabs=%u error=%lu", ok ? 1 : 0, tabs, ok ? 0ul : GetLastError());
-  if (!ok) return;
+  say("dashboard started=%d error=%lu", ok ? 1 : 0, ok ? 0ul : GetLastError());
+  if (!ok) return false;
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
+  return true;
 }
 
 std::optional<GameDashboard> game_dashboard(DWORD pid) {
@@ -63,7 +63,6 @@ std::optional<GameDashboard> game_dashboard(DWORD pid) {
     if (w::valid(b)) {
       out.emplace();
       out->port = b.dash_port.load(std::memory_order_acquire);
-      out->tabs = b.dash_tabs.load(std::memory_order_acquire);
       const auto init = static_cast<w::InitState>(b.status.init.load(std::memory_order_acquire));
       out->inactive = init == w::InitState::Inert || init == w::InitState::Banner || init == w::InitState::Exit;
     }

@@ -52,6 +52,7 @@ struct Style {
   std::uint32_t size_pct = 100;
   float height_m = 0.0f;
   bool name = false;
+  bool bold = false;
   friend bool operator==(const Style&, const Style&) = default;
 };
 inline constexpr std::uint32_t kSizeMin = 75;
@@ -77,6 +78,8 @@ inline constexpr float kBehindFrames = 1.0f;     // how far behind the newest re
 inline constexpr std::uint64_t kGapMaxUs = 100'000;  // two readings further apart: a hitch, no measure of a frame
 inline constexpr float kCutNdc = 0.5f;           // a head that jumps this far from one reading to the next: a camera cut
 inline constexpr float kEdge = 0.03f;            // of the screen, kept clear at its edges
+inline constexpr float kHeadTauMs = 120.0f;           // how slowly the words follow what a head does over its body
+inline constexpr std::uint64_t kJointKeptUs = 500'000;  // a head not read for so long: the body's height again
 inline constexpr float kGapPx = 6.0f;            // between two blocks
 inline constexpr float kRampPx = 48.0f;          // how far two blocks share a side before the later is wholly clear
 
@@ -85,7 +88,7 @@ inline constexpr float kRampPx = 48.0f;          // how far two blocks share a s
 // Metres over the speaker's place, the setting included. The words stand a gap over the head, and both grow with the body:
 // barks.hpp's 2.0 for one who stands and is no taller than kMostM, whom the game's own table may have lower (a low number
 // there is a beast's back or one who crouches, not where a head ends). Whoever sits, kneels or lies has their head at a
-// share of their height. This stands in for the head's own place, until that can be read.
+// share of their height. This stands in for the head's own place where that isn't read (another body than the common one).
 struct Stature {
   float tall_m = 0;    // by the game's table; 0: not known
   float share = 1.0f;  // of it, where the head ends as they are: kGround, kSeat, kKneels, kLies
@@ -105,6 +108,16 @@ struct Tall {
 };
 [[nodiscard]] Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept;  // most people's where not told
 
+// Where the words over somebody hang: a place, and metres over it. Over the joint of their head where the feed tells it,
+// so that the words come down with whoever sits, crouches or falls, and else over the place on the ground.
+struct Hung {
+  std::array<float, 3> from{};
+  float lift_m = 0;
+};
+inline constexpr float kOverJointM = 0.45f;  // 0.2 to the top of the head, and the gap: 1.93 for one who stands
+[[nodiscard]] float lift_over_joint(const Style& s) noexcept;
+[[nodiscard]] Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept;
+
 // `text` in lines of at most `chars` code points and as even as its words allow, never more than `lines` (what does not
 // fit ends in "…", barks.hpp's wrap_chars).
 [[nodiscard]] std::vector<std::u32string> even_lines(std::u32string_view text, std::size_t chars, std::size_t lines);
@@ -119,7 +132,8 @@ struct Item {
   std::uint64_t id = 0;     // the block's own: the present thread keeps its last place by it
   std::uint32_t group = 0;  // blocks of one group are drawn over each other (a page's cross-fade)
   proto::ChrHandle body;
-  float lift_m = 0;
+  float lift_m = 0;        // over their place on the ground
+  float lift_joint_m = 0;  // over their head's joint, in the frames that know it
   float width = 0;  // of the text within 5 m, its shadow left out
   float height = 0;
   float alpha = 0;       // at the sheet's at_us, and
@@ -153,10 +167,10 @@ class Writer {
  public:
   // `sheet` emptied for a frame at `now` (T6's milliseconds) on `d`.
   void begin(Sheet& sheet, const Display& d, std::uint64_t now);
-  // A block: `rows` centred under each other at `px`, `name` over them unless empty. False, and the sheet as it was,
+  // A block: `rows` centred under each other at `px`, in bold or not, `name` over them unless empty. False, and the sheet as it was,
   // where it does not fit or there is nothing to draw.
   bool add(Sheet& sheet, const Faces& f, const Item& item, const std::vector<std::u32string>& rows,
-           std::u32string_view name, float px);
+           std::u32string_view name, float px, bool bold);
 
  private:
   Painter painter_;
@@ -177,6 +191,7 @@ struct Drawing {
 struct Drawn {
   std::uint32_t frames = 0;
   std::uint32_t moved = 0;
+  std::uint32_t on_head = 0;  // the frames in which some block hung from a head's own joint
   std::uint32_t spent_us = 0;
   std::uint32_t mean_us = 0;
   std::uint32_t gap_us = 0;  // between two readings of the camera, as it is now
@@ -219,6 +234,11 @@ class Follower {
     std::uint64_t id = 0;
     bool known = false;
     std::array<float, 3> pos{};
+    // Their head's joint as seen from there, followed with kHeadTauMs, so that a breath or a step doesn't shake the
+    // words; and when it was last read. A frame without it keeps it for kJointKeptUs.
+    std::array<float, 3> joint{};
+    std::uint64_t joint_at = 0;
+    bool joint_known = false;
     bool placed = false;  // it was drawn in the frame before, and
     float x = 0;          // there
     float y = 0;
@@ -236,7 +256,7 @@ class Follower {
   std::uint64_t seq_ = 0;  // T6's
   std::atomic<std::uint64_t> drawn_{0};
   std::atomic<std::uint32_t> frames_{0};
-  std::atomic<std::uint32_t> moved_{0};
+  std::atomic<std::uint32_t> moved_{0}, on_head_{0};
   std::atomic<std::uint32_t> spent_us_{0};
   std::atomic<std::uint64_t> spent_all_us_{0};
   std::atomic<bool> drew_{false};  // in the frame before

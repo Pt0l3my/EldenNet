@@ -1,0 +1,93 @@
+# The replies of v72-treated-hewg.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That road is yours to walk."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Gates are for those who keep them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What is mine stays with me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rest is the best that I know of."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will find me where I am."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My place is not on the road today."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A purse is a private matter."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask that of few, I should think."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "As you like it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then we need say no more of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Others have said worse to my face."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Many could, and the day goes on."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Belief is your own to give."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Kind words cost little out here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have known me a short while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There is not much company to choose from."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That word means nothing to me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I follow none of that."
+first_token_ms = 600
+chunk_ms = 40

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "en/dk/bnd4.hpp"
+#include "en/dk/characters.hpp"
 #include "en/dk/model.hpp"
 #include "en/dk/paths.hpp"
 #include "spread.hpp"
@@ -75,19 +76,12 @@ std::optional<Fault> character(const GameFiles& files, std::uint16_t number, Mod
 
 proto::Expected<ModelCount, Fault> count_models(const GameFiles& files, std::uint32_t most) {
   ModelCount out;
-  std::vector<std::uint16_t> numbers;
-  for (std::uint16_t n = 0; n < 10'000; ++n) {
-    const auto there = files.find(character_model_path(n));
-    if (there) {
-      numbers.push_back(n);
-    } else if (there.error().kind != FaultKind::NotFound) {
-      return proto::Unexpected{there.error()};
-    }
-  }
-  out.there = static_cast<std::uint32_t>(numbers.size());
+  const auto numbers = characters_with_model(files);
+  if (!numbers) return proto::Unexpected{numbers.error()};
+  out.there = static_cast<std::uint32_t>(numbers->size());
   for (const std::uint32_t i : spread(out.there, most)) {
     ++out.taken;
-    if (const auto fault = character(files, numbers[i], out)) ++out.unread, ++out.why[of(*fault)];
+    if (const auto fault = character(files, (*numbers)[i], out)) ++out.unread, ++out.why[of(*fault)];
   }
   if (out.taken == 0) return proto::Unexpected{Fault{FaultKind::NotFound, 0, 0, most}};
   return out;

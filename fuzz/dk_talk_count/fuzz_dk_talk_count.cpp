@@ -1,6 +1,6 @@
 // The counts over talk scripts (en/dk/talk_count.hpp), over arbitrary bytes taken for two scripts at once: the sums hold
 // together, no number of an answer that is told is larger than 100, and no number of a row is told at all. The
-// same for the steps of a few kinds (en/dk/talk_named.hpp).
+// same for the steps of a few kinds (en/dk/talk_named.hpp), and for the ways to them (en/dk/talk_ways.hpp).
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -8,6 +8,7 @@
 #include <map>
 #include <numeric>
 #include <optional>
+#include <set>
 #include <span>
 #include <utility>
 #include <vector>
@@ -15,6 +16,7 @@
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_count.hpp"
 #include "en/dk/talk_named.hpp"
+#include "en/dk/talk_ways.hpp"
 
 namespace {
 
@@ -22,6 +24,7 @@ void check(bool right) {
   if (!right) std::abort();
 }
 
+bool a_row(std::int64_t n) { return n >= 0 && n < 300 && n % 11 != 10; }
 bool small(std::int32_t with) { return with >= 0 && with <= 100; }
 
 }  // namespace
@@ -73,13 +76,43 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   const std::vector<StepKind> kinds{{1, 5}, {1, 6}, {5, 7}, {1, 11}, {1, 7}, {2, 6}};  // what speaks, sets or offers is no use
   const NamedSteps named =
       find_named_steps(talks, {.kinds = kinds, .rows = rows, .texts = {}, .people = people, .leads = ask.leads}, 1'000'000);
-  check(named.scripts == 0 || named.scripts == 2);
+  check(named.scripts == 0 || named.scripts == 2 || (named.scripts == 1 && named.cut_short));
   for (const auto& [step, scripts, times] : named.steps) {
-    check(step.turn == 1 && !step.another && step.person >= 1 && step.person <= 2 && scripts == 1 && times >= 1);
+    check(step.turn == 1 && !step.another && step.person == 1 && times >= scripts);  // both scripts are theirs, and alike
+    check(scripts == 2 || (scripts == 1 && named.cut_short));
     for (std::size_t n = 0; n < NamedStep::kNumbers; ++n) {
-      check(!step.numbers[n] || (*step.numbers[n] < 0 || *step.numbers[n] >= 300 || *step.numbers[n] % 11 == 10));
+      check(!step.numbers[n] || !a_row(*step.numbers[n]));
       check(!step.numbers[n] || (step.held >> n & 1) == 0);
     }
+  }
+
+  const std::vector<std::int64_t> questions{2, 15, 22};
+  const TalkWaysFound found = find_talk_ways(talks,
+                                             {.steps = std::span(kinds).first(2),
+                                              .questions = questions,
+                                              .behind = kinds,
+                                              .rows = rows,
+                                              .texts = {},
+                                              .people = std::span(people).first(1),
+                                              .leads = ask.leads},
+                                             1'000'000);
+  check(found.scripts <= 2);
+  for (const auto& [way, scripts, times] : found.ways) {
+    const bool none = way.step == StepKind{0, 0};
+    check(scripts == 1 && times >= 1 && way.another == (way.person == 0) && (none || way.step == StepKind{1, 6}));
+    for (const auto& n : way.numbers) check(!n || (!none && !a_row(*n)));
+    check(way.asks.size() <= TalkWay::kMostAsks);
+    bool named_one = way.left_out != 0;
+    std::set<std::uint32_t> flags;
+    for (const WayAsk& a : way.asks) {
+      named_one |= a.question == 2 || a.question == 22;
+      if (a.question == 15) flags.insert(a.flag);
+      check(a.question == 15 || a.flag == 0);
+      check(a.number != WayAsk::Number::Whole || a.how == WayAsk::How::TooMany || !a_row(a.with) || a.with <= 1);
+      check(a.with == 0 || a.number == WayAsk::Number::Whole || a.number == WayAsk::Number::Thousandths);
+    }
+    check(flags.size() <= TalkWay::kMostFlags);
+    check(named_one || (!way.another && !none));  // what is told of others' scripts stands by a named question
   }
   return 0;
 }

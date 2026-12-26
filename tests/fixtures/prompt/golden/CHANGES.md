@@ -5,6 +5,14 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-26 `pilot_start` fnv1a64:0e7c3eda23ef54d0: block 1 says what is unknown to the persona: a name, a road or a day not
+  written in their notes (WHY§1923); "from the inside" gave way for the room.
+- 2026-12-26 `pilot_middle` fnv1a64:1bc9594a9700cd79: the same.
+- 2026-12-26 `pilot_late` fnv1a64:9783fb0e09a83774: the same.
+- 2026-12-26 `first_meeting` fnv1a64:16f47953137298ec: the same.
+- 2026-12-26 `long_talk` fnv1a64:c953bbcfb4039574: the same.
+- 2026-12-26 `crowded_regen` fnv1a64:00f8c03d3a66be3a: the same.
+- 2026-12-26 `over_cap` fnv1a64:75a4123b06dbdd2c: the same.
 - 2026-12-25 `pilot_start` fnv1a64:9223c9750858af8a: block 1 has a sentence for a player who speaks in earnest of
   hurting themselves or ending their life (WHY§1872). 41 tokens more.
 - 2026-12-25 `pilot_middle` fnv1a64:94a0d6cd637606d6: the same.

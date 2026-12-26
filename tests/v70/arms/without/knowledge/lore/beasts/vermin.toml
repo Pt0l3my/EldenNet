@@ -1,0 +1,58 @@
+# The library: beasts / vermin (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
+# roads). Our own words, written from the research note docs/authoring/lore/beasts/vermin.md and never from the game's
+# text. Everything here is spoiler 0. Reviewed by Lore on 2026-12-04, as the owner delegated that day
+# (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.vermin.vermin"
+audience = ["kind:folk", "kind:lowly"]
+when    = ["true"]
+spoiler = 0
+topics  = ["rat", "vermin", "cellar"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:beasts.vermin.vermin"]
+content = "base"
+drafted = "assisted"
+review  = "B7-tarnished-ground"
+text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
+
+  [[entry.part]]
+  id      = "bats"
+  topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song", "singing out there", "that singing"]
+  text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice."
+
+  # B85: what lives below.
+  [[entry.part]]
+  id      = "ants"
+  audience = ["kind:lowly~rumour", "kind:hunter~rumour", "kind:traveller~rumour"]
+  topics  = ["ants", "giant ant", "red ant", "huge insects"]
+  lexicon = ["Ainsel"]
+  text    = "Huge red ants live deep under the land, along the Ainsel, and spit something that burns the skin."
+
+# B13: the scarabs, reviewed by Lore as the owner delegated (O194). Spoiler 0.
+[[entry]]
+id      = "lore.beasts.vermin.scarabs"
+audience = ["kind:wild", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["scarab", "dung beetle", "beetle", "shining ball", "glowing ball", "shiny ball"]
+src     = ["lore-note:beasts.vermin.scarabs"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught."
+
+# B99: the pale folk of the rot. Whose children they are is left out.
+[[entry]]
+id      = "lore.beasts.vermin.pests"
+audience = ["home:caelid", "kind:learned", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["pests", "kindred of rot", "giant prawn", "prawn with a spear", "creature with many arms", "many arms"]
+see     = ["lore.places.caelid.swamp"]
+src     = ["lore-note:beasts.vermin.pests"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their many arms. They make those spears themselves, so they are no mere beasts."

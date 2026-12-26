@@ -14,8 +14,9 @@
 //   library_check <library> <executable> sets <map> <a flag> [stop after so many]
 //   library_check <library> <executable> talk_flags <map> <a talk's number> [stop after so many]
 //   library_check <library> <executable> forms <kind> <packs> [stop after so many]
-//   library_check <library> <executable> count <talks, voices or models> <a map, or how many> [stop after so many]
+//   library_check <library> <executable> count <talks, voices, speakers, models or colours> <a map, or how many> [stop after so many]
 //   library_check <library> <executable> threads <map> <so many>
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -125,7 +126,10 @@ static_assert(sizeof(en_dk_talk_flag) == 16);
 
 std::int32_t take_tally(void* context, const en_dk_tally* tally) {
   Seen& s = *static_cast<Seen*>(context);
-  s.add(tally, sizeof *tally);
+  en_dk_tally t = *tally;
+  // milliseconds: never the same twice
+  if (t.what == EN_DK_TALLY_TOOK || t.what == EN_DK_TALLY_TIMES) std::fill(std::begin(t.n), std::end(t.n), 0u);
+  s.add(&t, sizeof t);
   return ++s.calls == s.stop_after ? 1 : 0;
 }
 static_assert(sizeof(en_dk_tally) == 44 && sizeof(en_dk_line) == 12 && sizeof(en_dk_person_talk) == 8 &&
@@ -177,12 +181,15 @@ int main(int argc, char** argv) {
   const auto forms = reinterpret_cast<decltype(&en_dk_forms)>(call("en_dk_forms"));
   const auto count_talks = reinterpret_cast<decltype(&en_dk_count_talks)>(call("en_dk_count_talks"));
   const auto count_voices = reinterpret_cast<decltype(&en_dk_count_voices)>(call("en_dk_count_voices"));
+  const auto count_speakers = reinterpret_cast<decltype(&en_dk_count_speakers)>(call("en_dk_count_speakers"));
   const auto count_models = reinterpret_cast<decltype(&en_dk_count_models)>(call("en_dk_count_models"));
+  const auto count_colours = reinterpret_cast<decltype(&en_dk_count_colours)>(call("en_dk_count_colours"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr || cave == nullptr ||
       fights == nullptr || flags == nullptr || bodies == nullptr || switches == nullptr || talks == nullptr ||
       sets == nullptr || talk_flags == nullptr || forms == nullptr || open_again == nullptr || keep == nullptr ||
-      there == nullptr || count_talks == nullptr || count_voices == nullptr || count_models == nullptr) {
+      there == nullptr || count_talks == nullptr || count_voices == nullptr || count_speakers == nullptr ||
+      count_models == nullptr || count_colours == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -383,7 +390,9 @@ int main(int argc, char** argv) {
       ask.map_count = 1, ask.line_count = 4, ask.text_count = 2, ask.people_count = 1;
       const std::int32_t answer = what == "talks"    ? count_talks(game, &ask, take_tally, &seen)
                                   : what == "voices" ? count_voices(game, &ask, take_tally, &seen)
-                                                     : count_models(game, number, take_tally, &seen);
+                                  : what == "speakers" ? count_speakers(game, &ask, take_tally, &seen)
+                                  : what == "colours"  ? count_colours(game, number, take_tally, &seen)
+                                                       : count_models(game, number, take_tally, &seen);
       std::printf("count %d calls %llu sum %016llx\n", answer, static_cast<unsigned long long>(seen.calls),
                   static_cast<unsigned long long>(seen.sum));
       continue;

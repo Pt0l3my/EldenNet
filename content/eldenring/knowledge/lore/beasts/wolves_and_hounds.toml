@@ -9,6 +9,7 @@ audience = ["kind:folk", "kind:wild", "kind:hunter"]
 when    = ["true"]
 spoiler = 0
 topics  = ["wolf", "wolf pack"]
+looks   = ["grey", "pack", "jumping", "biting", "fast", "furry", "wild"]
 src     = ["lore-note:beasts.wolves_and_hounds.wolves"]
 content = "base"
 drafted = "assisted"
@@ -18,6 +19,7 @@ text    = "Wolves hunt in packs across the open country, and will run down a lon
   [[entry.part]]
   id      = "strays"
   topics  = ["hound", "dog", "stray dog", "stray hound"]
+  looks   = ["skinny", "mangy", "rabid", "biting", "barking", "red", "bleeding", "growling", "long", "neck"]
   text    = "Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people."
 
 # B99: the lions of the castles.
@@ -27,6 +29,7 @@ audience = ["kind:warrior", "kind:soldier", "kind:tarnished", "home:stormveil", 
 when    = ["true"]
 spoiler = 0
 topics  = ["lion", "old lion", "lion with a blade", "guard lion"]
+looks   = ["huge", "big", "cat", "blade", "sword", "claws", "paws", "mane", "leaping", "fast"]
 src     = ["lore-note:beasts.wolves_and_hounds.lions"]
 content = "base"
 drafted = "assisted"

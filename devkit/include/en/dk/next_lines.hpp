@@ -16,6 +16,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <span>
 #include <utility>
 #include <vector>
 
@@ -28,6 +29,7 @@ struct TalkAnswer {
   std::int64_t question = 0;
   std::int64_t with = 0;
   bool once = false;  // for what the player does, such as the talk's key: when it is asked again, the talk is over
+  friend bool operator==(const TalkAnswer&, const TalkAnswer&) = default;
 };
 
 // Something a script asks that goes on by itself: how long it has been in the state it is in. When nothing else goes on,
@@ -55,7 +57,9 @@ struct TalkNow {
   // numbers behind it; 0: none is known.
   std::int32_t if_bank = 0;
   std::vector<TalkChoice> choices;
-  std::vector<std::int64_t> chosen;  // what the player answers, one choice after another; the first without one halts it
+  // What the player answers, one choice after another; the first without one halts it. The run begins with the talk all
+  // the same, so `flag` has to say what stood then: the talk may have changed some of them since.
+  std::vector<std::int64_t> chosen;
 };
 
 struct NextLine {
@@ -81,14 +85,14 @@ enum class TalkHalt : std::uint8_t {
   Asks,     // a branch asks something that there is no answer to: `asks` is the question's number
   Flag,     // a branch asks a flag whose value isn't known: `asks` is the flag
   Unclear,  // the script does what isn't read here, and what it does next isn't known: `asks` is a TalkUnclear, or the
-            // byte (128 and more) that put something not known into the words
+            // byte (128 and more) of its words that something not known came from
   Odd,      // words that don't come out: `asks` is the byte at which they stop
   TooLong,
   Choice,  // it asks which answer was chosen, and none was given: `offered` are those on the list
 };
 
 enum class TalkUnclear : std::uint8_t {
-  Words = 1,  // words that come to something not known
+  Words = 1,  // words that come to something not known, and nothing tells why
   Held,       // a branch held and led nowhere, and one after it holds too
   Astray,     // a way to a state that isn't of the same machine
   Empty,      // a machine without a state
@@ -96,21 +100,52 @@ enum class TalkUnclear : std::uint8_t {
   NoMachine,  // a call of a machine that isn't there
   Called,     // a machine called where none is looked for, or a second one at once
   Offer,      // an answer whose number isn't known
+  Out,        // words that ask whether what a machine came back with is so, while it is still out
 };
 
 struct NextLines {
   std::vector<NextLine> lines;  // in order, as far as they are known
   TalkHalt why = TalkHalt::Over;
   std::uint32_t state = Talk::kNone;  // in talk.states(): where it halts
+  std::vector<std::uint32_t> out;     // with Waits and Round, the states of all machines that are out, the first one's first
+  std::vector<std::uint32_t> round;   // with Round alone: the states that it goes round in, each once
   std::int64_t asks = 0;
   double seconds = 0;  // that passed while nothing else went on
   std::vector<TalkOffer> offered;           // with Choice alone
+  std::uint32_t choices = 0;                // how many of the answers given it came to
+  std::uint32_t since = 0;                  // of `lines`, the first said after the last of these
   std::uint32_t steps = 0;                  // ways taken from one state to another
   std::uint64_t work = 0;                   // bytes of words worked out
   std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way
   std::set<std::int64_t> answered;          // the questions that an answer was given to
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
 };
+
+// What words ask, and what the answer is held against: for telling what a script wants before it does something.
+enum class TalkHow : std::uint8_t {
+  Otherwise,  // reckoned with, or held against something that isn't a number
+  Same,
+  NotSame,
+  Above,
+  AtLeast,
+  Below,
+  AtMost,
+  Bare,  // held against nothing: where it stands for a condition, anything but 0 is so
+};
+
+// What is asked where a run stays: `out` and `round` as in NextLines. Each once, by rising questions, the machine called
+// last before those that wait for one they called.
+struct TalkStay {
+  bool calling = false;        // in a machine that waits for another
+  std::int64_t question = 0;
+  TalkHow how = TalkHow::Bare;
+  std::optional<double> with;  // none: held against nothing, or a number that isn't known
+  std::uint32_t times = 1;     // so often, over different flags or places
+  friend bool operator==(const TalkStay&, const TalkStay&) = default;
+};
+inline constexpr std::int64_t kAsksFlag = 15;  // the question whether a flag is set
+[[nodiscard]] std::vector<TalkStay> asked_where_it_stays(const Talk& talk, std::span<const std::uint32_t> out,
+                                                         std::span<const std::uint32_t> round);
 
 struct NextLineLimits {
   std::uint32_t max_steps = 4'096;

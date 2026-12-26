@@ -73,6 +73,7 @@ struct Field {
   std::optional<float> lens;               // the game's camera at this angle, 9 m off
   std::optional<std::vector<std::string>> flags;  // the steps the game has set, the others clear; none: unread
   std::vector<bool> filmed;                // each scene's beginning and end, as the core told them
+  std::vector<std::pair<std::uint32_t, bool>> called;  // each row called to a fight, and gone again, as the core told
   std::vector<std::uint32_t> spoke;        // each row recorded as silent that the game's record named, as the core told
   store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
   std::vector<proto::DbRequest> db;   // every store request the core sent, in order
@@ -98,6 +99,7 @@ struct Field {
     page = o.ui.page;
     if (o.filmed) filmed.push_back(*o.filmed);
     if (o.spoke) spoke.push_back(*o.spoke);
+    for (const CalledNote& n : o.called) called.emplace_back(n.row, n.here);
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
     }
@@ -504,6 +506,30 @@ TEST_CASE("core barks: what was said in the fight before the title is no echo in
   CHECK(fight() == kLine);  // said within the minute, but in another fight
 }
 
+TEST_CASE("core barks: one called to a fight is told for the log once, and once when gone for two seconds") {
+  Field f;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.chars.push_back(soldier(kOther, {5, 0, 0}, 500));
+  f.snaps(4);
+  CHECK(f.called.empty());
+  const std::uint32_t row = f.chars[1].param;
+  f.chars[1].called = true;
+  f.snaps(8);
+  CHECK(f.called == std::vector<std::pair<std::uint32_t, bool>>{{row, true}});
+  // Left out of a reading or two: not gone.
+  f.chars[1].called = false;
+  f.snaps(4);
+  f.chars[1].called = true;
+  f.snaps(8);
+  CHECK(f.called.size() == 1);
+  f.chars.pop_back();
+  f.snaps(7);
+  CHECK(f.called.size() == 1);
+  f.snaps(2);
+  CHECK(f.called == std::vector<std::pair<std::uint32_t, bool>>{{row, true}, {row, false}});
+}
+
 TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {
   Field f;
   f.start(camp_content());
@@ -884,12 +910,12 @@ TEST_CASE("core barks: without the shell's word, or with the pools file missing,
   CHECK(f.notes[0].seed);
 }
 
-TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
+TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, its page once it is ready, a P NpcSaid, no conversation") {
   Field f;
   std::vector<ContentFile> files = content_with_overrides();
   f.start(files);
   REQUIRE(f.core.state().level >= Level::L3);
-  f.keeper = true;  // at 2 m: inside the prepare ring at once
+  f.keeper = true;  // at 2 m: noticed at once
   f.snaps(1);
   REQUIRE(f.requests.size() == 1);
   const proto::RequestId id = f.requests[0].id;
@@ -909,8 +935,7 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
   e.id = id;
   e.chat = proto::ChatResult{};
   (void)f.feed(CoreInput{e});
-  CHECK_FALSE(f.page);
-  f.snaps(6);  // CameNear: within talk_m for 1 s
+  f.snaps(1);
   REQUIRE(f.page);
   CHECK(f.page->id.conv == 0);
   CHECK(f.page->text == "Rest a while by the lamp.");

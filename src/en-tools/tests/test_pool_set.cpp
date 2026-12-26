@@ -13,6 +13,10 @@
 
 #include <nlohmann/json.hpp>
 
+#include "content_once.hpp"
+#include "en/core/core.hpp"
+#include "en/llm/config.hpp"
+#include "en/llm/request.hpp"
 #include "eval_callout.hpp"
 #include "eval_pool.hpp"
 #include "eval_probes.hpp"
@@ -223,6 +227,103 @@ TEST_CASE("a batch is read as the job reads one: what it keeps, and the check th
   CHECK_FALSE(none.readable);
   CHECK(none.lines.empty());
   CHECK_FALSE(none.enough());
+}
+
+// A set of single lines, as the fight goes.
+std::string one_text(const std::string& ask) {
+  return "schema = 1\nname = \"o\"\nkind = \"pool\"\npack = \"o\"\none = true\nseeds = 3\n[[ask]]\n" + ask + "\n";
+}
+
+TEST_CASE("one line as the fight goes: the game's own call, its sampling, and one item for each shape") {
+  const PoolSet set = parsed(one_text(
+      "who = [\"istvan\"]\nmoments = [\"engaged\"]\nagainst = [\"tarnished\", \"other\"]\n"
+      "shapes = [\"threat\", \"call\"]\nstate = \"badly hurt\"\nnear = 2\njust_now = \"Behind you.\"\n"
+      "ring = [\"Stand.\"]\nrecent = [\"Come, then.\"]\nmay_name = true"));
+  const PoolAsks asks = made(set);
+  REQUIRE(asks.items().size() == 4);
+  CHECK(asks.items()[0].id == "o-istvan-engaged-t-threat");
+  CHECK(asks.items()[0].code == "engaged, threat");
+  CHECK(asks.items()[3].id == "o-istvan-engaged-o-call");
+
+  // The bytes the game would send for that moment.
+  std::vector<en::core::ContentError> errors;
+  const auto content = content_once(en::core::builtin_content(), en::core::Realm::Eval, errors);
+  REQUIRE(content);
+  const auto cards = content->identity.persona_cards();
+  const auto card = std::find_if(cards.begin(), cards.end(), [](const auto& c) { return persona_of(c) == "istvan"; });
+  REQUIRE(card != cards.end());
+  const auto keys = en::core::pool_keys(*card, card->variants.front().id, content->triggers, {},
+                                        content->pack.persona("istvan"));
+  const auto said = std::vector<std::string>{"Come, then."};
+  std::size_t at = 0;
+  for (const char* ctx : {"vs:tarnished", "vs:other"}) {
+    const auto key = std::find_if(keys.begin(), keys.end(), [&](const auto& k) {
+      return k.trigger == "engaged" && k.ctx == ctx;
+    });
+    REQUIRE(key != keys.end());
+    for (const auto shape : {en::core::FightShape::Threat, en::core::FightShape::Call}) {
+      en::core::FightAsk ask;
+      ask.card = &*card;
+      ask.persona = content->pack.persona("istvan");
+      ask.key = *key;
+      ask.shape = shape;
+      ask.may_name = at == 0;  // against the Tarnished, and never in a call
+      ask.moment.state = "badly hurt";
+      ask.moment.mates = 2;
+      ask.moment.just_now = "Behind you.";
+      ask.moment.ring = {"Stand."};
+      ask.said = said;
+      const auto sent = en::core::fight_messages(content->pack.others, ask);
+      REQUIRE(sent);
+      CHECK(asks.items()[at].messages == en::llm::render_messages(*sent, en::llm::CacheMarks::None));
+      ++at;
+    }
+  }
+
+  const auto pack = pool_jobpack(set, asks);
+  REQUIRE(pack);
+  const json j = json::parse(jobpack_text(*pack));
+  const auto budget = en::llm::default_budget(en::proto::kBarkFight);
+  CHECK(j["defaults"]["max_tokens"] == budget.max_tokens);
+  CHECK(j["defaults"]["temperature"] == budget.temperature);
+  CHECK_FALSE(j["defaults"].contains("response_format"));  // one line of plain text
+}
+
+TEST_CASE("one line as the fight goes: the whole answer is the line, held to the game's checks") {
+  const PoolAsks asks = made(parsed(one_text(
+      "who = [\"istvan\"]\nmoments = [\"engaged\"]\nrecent = [\"Come, then.\"]")));
+  REQUIRE(asks.items().size() == 1);
+  CHECK(asks.items()[0].id == "o-istvan-engaged-t-short");
+  const auto good = asks.read(0, "Mind your footing.");
+  CHECK(good.readable);
+  CHECK(good.enough());
+  REQUIRE(good.lines.size() == 1);
+  CHECK(good.lines[0].refused.empty());
+  const auto again = asks.read(0, "Come, then.");  // said a moment ago
+  CHECK_FALSE(again.enough());
+  REQUIRE(again.lines.size() == 1);
+  CHECK_FALSE(again.lines[0].refused.empty());
+  CHECK_FALSE(asks.read(0, " \n").readable);
+}
+
+TEST_CASE("one line as the fight goes: what the game would never ask is refused") {
+  const auto refused = [](const std::string& more) {
+    return refusal(one_text("who = [\"istvan\"]\nmoments = [\"engaged\"]\n" + more));
+  };
+  CHECK(refused("").empty());
+  CHECK(refused("shapes = [\"shout\"]").find("ask.shapes") != std::string::npos);
+  CHECK(refused("shapes = [\"call\"]").find("one of its own near") != std::string::npos);
+  CHECK(refused("shapes = [\"call\"]\nnear = 1").empty());
+  CHECK(refused("state = \"dead\"").find("ask.state") != std::string::npos);
+  CHECK(refused("near = 12").find("ask.near") != std::string::npos);
+  CHECK(refused("near = \"two\"").find("ask.near") != std::string::npos);
+  CHECK(refused("just_now = \"Behind you.\"").find("ask.just_now") != std::string::npos);
+  CHECK(refused("may_name = 1").find("ask.may_name") != std::string::npos);
+  CHECK(refusal(small_text() + "\nshapes = [\"cry\"]\n").find("one = true") != std::string::npos);
+  // Lines at rest are no part of a fight.
+  const auto calm = PoolAsks::make(parsed(one_text(
+      "card = \"godrick_soldier\"\nvariant = \"veteran\"\nmoments = [\"greet_npc\"]\nagainst = [\"own\"]")));
+  CHECK_FALSE(calm.has_value());
 }
 
 TEST_CASE("the sheet of prepared lines names no server and no model, and its numbers join the reader's answers") {

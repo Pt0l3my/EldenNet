@@ -1,0 +1,28 @@
+# V76: Rennala with six lines that always stand, so that the library reaches her, and with the ten she had (Lore's B149;
+# docs/lore/reviews/V76 on docs/lore).
+#   eldennet-engine eval --set tests/v76/v76.toml --jobpack <folder>
+schema = 1
+name = "v76"
+
+[arm.former]
+overrides = "arms/former"
+
+# Her husband by name, among the others in her life.
+[arm.named]
+overrides = "arms/named"
+
+[[run]]
+pack = "v76-rennala-with-room"
+code = "room"
+kind = "test_question"
+scenario = "../scenarios/talk/v76-rennala.toml"
+arms = ["former", "positive"]
+repeat = 4
+
+[[run]]
+pack = "v76-rennala-with-room"
+code = "husband"
+kind = "test_question"
+scenario = "../scenarios/talk/v76-husband.toml"
+arms = ["positive", "named"]
+repeat = 8

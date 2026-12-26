@@ -249,6 +249,10 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
     // The talk key, before what it opened: a press that opens nothing may say nothing on the screen. Whom it was for by
     // the content's own id; with no one, the nearest character's row, which the content may not know.
     if (out.filmed) log(Line("filmed").flag("on", *out.filmed));  // a scene of the game's own (scene.hpp)
+    for (const en::core::CalledNote& n : out.called) {  // to a fight, or gone from it again (Lodestar's round 53)
+      log(Line("called").flag("here", n.here).word("who", n.who.empty() ? std::string_view("none") : std::string_view(n.who))
+              .num("row", n.row).num("type", n.type).flag("near", !n.followed));
+    }
     if (out.spoke) log(Line("not_silent").num("row", *out.spoke));  // recorded as having no line of the game's own
     for (const en::core::TakenNote& n : out.taken) {  // the game's own talk (O267), in numbers alone
       Line l("game_talk");
@@ -284,12 +288,20 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
           c.kind == en::core::Commit::Kind::NpcPage) {
         l.num("chars", c.text.size());
       }
+      if (c.kind == en::core::Commit::Kind::PlayerSaid && !c.chosen.empty()) {
+        // Whose the line was and by what sign (NPC §9.2); a character the player wrote is never named.
+        l.word("who", c.own ? std::string_view("own") : std::string_view(c.persona));
+        l.word("chosen", c.chosen).num("of", c.of);
+      }
       if (c.kind == en::core::Commit::Kind::NpcSaid) l.word("voice", voice_word(s, c.persona));
       if (c.kind == en::core::Commit::Kind::Ended) {
         l.word("reason", en::core::to_string(c.reason)).num("player_lines", c.player_lines);
         l.num("committed", c.committed);
       }
       log(l);
+    }
+    if (const auto& h = out.answer_held; h) {
+      log(Line("answer_held").word("what", h->what).word("by", h->by).num("ms", h->ms));
     }
     if (out.ended) log(Line("conversation").word("ended", en::core::to_string(*out.ended)));
   });

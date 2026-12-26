@@ -177,6 +177,7 @@ journey = "He came at the Tarnished as the master of a thieves' cave, and begged
 
 [[stages]]
 id = "lake"
+summary = "A bald, sly man with a spear and shield, who sells odds and ends and will fleece whoever he can."   # B125: for whom a line is
 when = "passed('patches.lake')"       # +7; kept, as +8 is no step of ours
 at = "liurnia"
 road = "You've set up shop on a quiet isle in the lake country, selling odds and ends and keeping your head down."

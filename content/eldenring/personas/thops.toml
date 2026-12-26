@@ -76,6 +76,9 @@ when    = ["true"]
 inside  = true
 spoiler = 0
 
+[[belongs.tie]]                     # what his own school teaches is no hearsay to him (B137)
+to = "lore.powers.moon_and_stars.stars#moon"
+
 [[stages]]
 id = "in_the_church"
 when = "true"

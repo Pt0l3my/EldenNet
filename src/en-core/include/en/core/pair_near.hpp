@@ -4,8 +4,8 @@
 // the bark world the scheduler already holds (positions, sides, life), and never reaches Augur's bus or the store: it
 // is T-class, RAM only, heard by no one.
 //
-// The same radius and re-arm as Augur's: within `range.talk_m` for 1 s, re-armed beyond `range.talk_m` + 4 m. Two
-// things differ, because a pair, unlike the Tarnished, does not arrive by the player's doing: a pair first seen
+// Within kPairNearM, or `range.talk_m` where that is less, for 1 s, re-armed 4 m beyond it: the Tarnished may be greeted
+// from afar, but these two are to have met. Two things differ, because a pair, unlike the Tarnished, does not arrive by the player's doing: a pair first seen
 // together is not armed (two NPCs who stand side by side at a hub never "came near"), and a loading screen forgets
 // every pair, so a pair arms only once both were seen on an earlier step and the two were beyond the re-arm distance.
 // Only pairs within the re-arm distance are held, so the state stays small. Each arrival is one CameNear{X, Y}: X the
@@ -26,8 +26,9 @@
 
 namespace en::core {
 
-inline constexpr Mono kPairDwellMs = 1000;      // within talk_m this long (DESIGN §6.5)
-inline constexpr float kPairRearmAddM = 4.0f;   // re-armed beyond talk_m + 4 m (DESIGN §6.5)
+inline constexpr float kPairNearM = 8.0f;
+inline constexpr Mono kPairDwellMs = 1000;      // near each other this long (DESIGN §6.5)
+inline constexpr float kPairRearmAddM = 4.0f;   // re-armed that much farther apart (DESIGN §6.5)
 
 class PairNear {
  public:
@@ -35,7 +36,7 @@ class PairNear {
 
   // One step: the arrivals among `w.actors` that `admits` lets pair, each a CameNear{X, Y} event at the step's time.
   // An inactive world (loading, dormant) forgets every pair and every actor seen.
-  [[nodiscard]] std::vector<augur::Event> step(const BarkWorld& w, float talk_m, const Admits& admits);
+  [[nodiscard]] std::vector<augur::Event> step(const BarkWorld& w, float near_m, const Admits& admits);
   void clear() noexcept;
   [[nodiscard]] std::size_t held() const noexcept { return pairs_.size(); }
 

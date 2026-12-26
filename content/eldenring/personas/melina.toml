@@ -18,6 +18,7 @@ seen_as = "a calm, guarded woman in a dark robe"
 tags = { race = "human" }           # O193: by what is seen; no faction, now or later
 register = "formal"
 reply_words_max = 25
+does = ["go"]                       # she goes with the Tarnished already (B148)
 address_forms = ["Tarnished"]
 pronouns = "she"
 deflections = [

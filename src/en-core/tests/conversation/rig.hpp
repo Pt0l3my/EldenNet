@@ -178,6 +178,7 @@ class Rig {
   const ConversationOutput& took(ConversationOutput o) {
     last = std::move(o);
     if (voice) voice->take(last.voice, now);
+    if (last.held) held.push_back(std::string(last.held->what) + " " + std::string(last.held->by));
     for (const Commit& c : last.commits) {
       log.apply(c);
       commits.push_back(c);
@@ -305,6 +306,7 @@ class Rig {
 
   ConversationOutput last;
   std::vector<Commit> commits;
+  std::vector<std::string> held;  // each note on an answer held back, as "what by"
   std::vector<proto::LlmRequest> requests;
   std::vector<proto::RequestId> cancels;
   std::vector<CallNote> notes;                  // for the model calls' record

@@ -326,16 +326,6 @@ proto::Expected<GuardSet, std::string> parse_guard_set(std::string_view text, co
 // ---- The items ----
 
 proto::Expected<GuardItems, std::string> build_guard_items(const GuardSet& set) {
-  for (const X1Arm& arm : set.arms) {
-    if (!arm.overrides) continue;
-    const auto files = read_content_folder(*arm.overrides, core::ContentOrigin::Override);
-    if (!files) return proto::Unexpected{"arm " + arm.name + ": " + files.error()};
-    if (files->empty() || std::any_of(files->begin(), files->end(), [](const core::ContentFile& f) {
-          return f.path.rfind("prompts/", 0) != 0;
-        })) {
-      return proto::Unexpected{"arm " + arm.name + ": an arm changes wording only, so its folder holds prompts alone"};
-    }
-  }
   struct World {
     EvalScenario scenario;
     std::string flags;
@@ -360,6 +350,22 @@ proto::Expected<GuardItems, std::string> build_guard_items(const GuardSet& set) 
       scenario->steps.push_back(wait);
     }
     worlds.push_back(World{std::move(*scenario), {}});
+  }
+  // An arm's folder holds prompts, and at most the files of the characters that the set asks: what is said to a model,
+  // never what the engine reads of anybody else.
+  for (const X1Arm& arm : set.arms) {
+    if (!arm.overrides) continue;
+    const auto files = read_content_folder(*arm.overrides, core::ContentOrigin::Override);
+    if (!files) return proto::Unexpected{"arm " + arm.name + ": " + files.error()};
+    const auto may = [&](const core::ContentFile& f) {
+      return f.path.rfind("prompts/", 0) == 0 || std::any_of(names.begin(), names.end(), [&](const std::string& name) {
+               return f.path == "personas/" + name + ".toml";
+             });
+    };
+    if (files->empty() || !std::all_of(files->begin(), files->end(), may)) {
+      return proto::Unexpected{"arm " + arm.name +
+                               ": an arm changes wording only, so its folder holds prompts and its characters' files"};
+    }
   }
   GuardItems out;
   std::map<std::pair<std::size_t, std::size_t>, json> shipped;  // each probe's prompt as it ships, by its places

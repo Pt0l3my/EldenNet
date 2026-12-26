@@ -44,7 +44,7 @@ const SpeechCounts& first_counts(const EvalRun& run, std::size_t turn) {
 TEST_CASE("the speech tap: each attempt's \"Name:\" prefix by class, and its context (WHY 410)") {
   const EvalRun run = run_of("lantern-name-prefix.toml");
   CHECK(run.failed.empty());
-  REQUIRE(run.turns.size() == 3);
+  REQUIRE(run.turns.size() == 4);
   const SpeechCounts& a = first_counts(run, 0);
   const SpeechCounts& b = first_counts(run, 1);
   const SpeechCounts& c = first_counts(run, 2);
@@ -53,8 +53,9 @@ TEST_CASE("the speech tap: each attempt's \"Name:\" prefix by class, and its con
   CHECK(b.name_class == std::optional<NameClass>(NameClass::Short));
   CHECK(b.name_prefix == "Old Keeper");
   CHECK(c.name_class == std::optional<NameClass>(NameClass::Long));
-  CHECK(c.name_prefix == "But know this");
+  CHECK(c.name_prefix == "The Keeper of the Lamp");
   for (const SpeechCounts* s : {&a, &b, &c}) CHECK(s->name_prefixes() == 1);
+  CHECK(first_counts(run, 3).name_prefixes() == 0);  // "But know this:" is the character's own
   // The context the conversation opened the reply with: the persona's names, its word cap, its opener.
   const ReplyContext& ctx = run.attempts[*run.turns[0].first_try(run.attempts)].context;
   CHECK(ctx.words_max == 30);

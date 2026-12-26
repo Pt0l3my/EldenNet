@@ -96,7 +96,8 @@ std::string plain_name(std::string_view name) {
   return out;
 }
 
-Given give(std::span<const Recording> recordings, std::span<const Person> people) {
+Given give(std::span<const Recording> recordings, std::span<const Person> people,
+           const std::map<std::string, std::shared_ptr<const Sample>, std::less<>>& game) {
   Given g;
   for (const Recording& r : recordings) {
     std::string& whose = g.whose.emplace_back();
@@ -114,6 +115,11 @@ Given give(std::span<const Recording> recordings, std::span<const Person> people
     if (it == people.end()) continue;
     whose = it->id;
     if (r.sample) g.samples.try_emplace(it->id, r.sample);
+  }
+  for (const Person& p : people) {
+    if (const auto it = game.find(p.id); it != game.end() && it->second && g.samples.try_emplace(p.id, it->second).second) {
+      ++g.from_game;
+    }
   }
   return g;
 }

@@ -1000,6 +1000,40 @@ TEST_CASE("barks: a card's live line that fails, is silence or breaks the rules 
   CHECK(f.let_go() == std::vector<std::string>{"gate:fight"});
 }
 
+TEST_CASE("barks: a persona with its written lines alone in a fight: one of them at once, and no model asked") {
+  for (const bool written : {false, true}) {
+    CAPTURE(written);
+    Quiet f;
+    f.live.fight = true;
+    f.checks.s3_observer = Quiet::ci();
+    f.checks.s7_npc_last_hit_by = Quiet::ci();
+    f.checks.s3_detector["persona:blaidd_test"] = Quiet::ci();
+    ContentPack pack;
+    Persona p = f.personas.persona(0);
+    p.stages[0].written = written;
+    const std::optional<Card> card = persona_bark_card(p);
+    REQUIRE(card.has_value());
+    REQUIRE(card->variants.front().written == written);
+    f.live.persona_card = [&](std::size_t) { return &*card; };
+    pack.personas.push_back(std::move(p));
+    f.personas = Directory::build(std::move(pack), Realm::Eval, f.predicates);
+    f.barks.set_content(&f.triggers, &f.personas);
+    enum : std::uint64_t { B = 0x301 };
+    f.actors.clear();
+    f.card(0x201, "vulgar_militia", {-8, 6, 0}, 2);
+    f.ally(B, {-5, 4, 0});
+    const std::uint32_t militia = static_cast<std::uint32_t>(*f.id.cards().index("vulgar_militia"));
+    const augur::ActorRef blaidd{augur::ActorRef::Kind::Persona, proto::ChrHandle{B}, 0, 0};
+    f.now += 100;
+    f.step({f.event(augur::Struck{card_ref(0x201, militia), blaidd, true, false, 1, 0.35f, 0}, 0.9f)});
+    CHECK(f.asked.size() == (written ? 0u : 1u));
+    REQUIRE(f.views.size() == (written ? 1u : 0u));
+    if (!written) continue;
+    const nlohmann::json& set = f.personas.persona(0).record["seed"]["struck_hard"];
+    CHECK(std::find(set.begin(), set.end(), f.views[0].text) != set.end());
+  }
+}
+
 namespace {
 
 // Two soldiers of one camp fighting the Tarnished, with calls let go for their lines (O262).

@@ -189,6 +189,7 @@ at = "farum_azula"
 chat = "refuse"
 state = "senseless"
 hears = "none"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 journey_on = "event"
 road = "You came for this Tarnished in the crumbling city in the sky, and died there by their hand."
 journey_title = "His death"

@@ -8,6 +8,8 @@
 #include <cstring>
 #include <string>
 
+#include "stale_content.hpp"
+
 #ifndef EN_ENGINE_VERSION
 #define EN_ENGINE_VERSION "dev"
 #endif
@@ -77,6 +79,11 @@ int main(int argc, char** argv) {
     return 2;
   }
   const std::string cmd = argv[1];
+  // These play or export what is built in: run from the tree, they say when it isn't the tree's any more.
+  if (cmd == "eval" || cmd == "scn" || cmd == "decide" || cmd == "speed") {
+    const std::string note = en::tools::stale_note(en::tools::stale_content("content/eldenring"));
+    if (!note.empty()) std::fprintf(stderr, "%s\n", note.c_str());
+  }
   if (cmd == "render-prompt") return run_render_prompt(argc - 1, argv + 1);
   if (cmd == "chat") return run_chat(argc - 1, argv + 1);
   if (cmd == "decide") return run_decide(argc - 1, argv + 1);

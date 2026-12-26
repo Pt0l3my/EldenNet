@@ -1,0 +1,21 @@
+# V77: Rennala once more, with the mends that V76 called for (docs/lore/reviews/V77 on docs/lore). The scenes, the codes
+# and the seeds are V76's, so its replies are the control: only the new text is asked.
+#   eldennet-engine eval --set tests/v77/v77.toml --jobpack <folder>
+schema = 1
+name = "v77"
+
+[[run]]
+pack = "v77-rennala-mended"
+code = "room"
+kind = "test_question"
+scenario = "../scenarios/talk/v76-rennala.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v77-rennala-mended"
+code = "husband"
+kind = "test_question"
+scenario = "../scenarios/talk/v76-husband.toml"
+arms = ["positive"]
+repeat = 8

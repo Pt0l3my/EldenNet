@@ -484,6 +484,9 @@ Expected<VersionInfo, PeError> parse_version(std::span<const std::byte> v, std::
       if (s.key == "ProductName" && !info.product_name) {
         info.product_name = utf16_text(v, s.value_start, s.value_end, limits.max_product_name_units);
       }
+      if (s.key == "ProductVersion" && !info.product_version_text) {
+        info.product_version_text = utf16_text(v, s.value_start, s.value_end, limits.max_product_name_units);
+      }
       return true;
     });
     if (!strings_ok) return Unexpected{bad};

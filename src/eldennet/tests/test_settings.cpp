@@ -219,7 +219,7 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   // ARCH §11.5's own file, as its defaults.
   s = parse_settings("features = { chat = true, barks = true, speak_up = true, callout = true, memory = true, labels = "
                      "true, npc_to_npc = true, self_awareness = true, status_awareness = true }\n"
-                     "range    = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }\n",
+                     "range    = { talk_m = 25.0, hear_m = 20.0, fight_m = 40.0 }\n",
                      false);
   REQUIRE_FALSE(s.refused);
   CHECK(s.settings.behaviour == Behaviour{});
@@ -239,7 +239,7 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
     CHECK(r.problems[0].problem.find("2.5") == std::string::npos);
   }
   CHECK(parse_settings("range = { talk_m = 2.5 }\n", false).problems[0].where == "range.talk_m");
-  CHECK(parse_settings("range = { talk_m = 2.5 }\n", false).problems[0].problem == "must be a number from 3 to 16");
+  CHECK(parse_settings("range = { talk_m = 2.5 }\n", false).problems[0].problem == "must be a number from 3 to 30");
 }
 
 TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; bounds are the core's") {
@@ -698,15 +698,15 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
 }
 
-TEST_CASE("settings: Floating Text's size, height and names, within their bounds, and back from the pages' edits "
+TEST_CASE("settings: Floating Text's size, height, names and boldness, within their bounds, and back from the pages' edits "
           "(O257)") {
   CHECK(parse_settings("", false).settings.floating == FloatingSettings{});
-  const LoadedSettings s = parse_settings("[floating]\nsize = 150\nheight = -0.5\nname = true\n", false);
+  const LoadedSettings s = parse_settings("[floating]\nsize = 150\nheight = -0.5\nname = true\nbold = true\n", false);
   REQUIRE(s.problems.empty());
-  CHECK(s.settings.floating == FloatingSettings{150, -0.5f, true});
+  CHECK(s.settings.floating == FloatingSettings{150, -0.5f, true, true});
   CHECK(parse_settings("floating = { height = 1 }\n", false).settings.floating.height == 1.0f);  // a whole number too
   for (const char* wrong : {"size = 74", "size = 201", "size = 99.5", "size = true", "height = 2.1", "height = -1.01",
-                            "height = \"high\"", "height = nan", "name = 1", "colour = \"red\""}) {
+                            "height = \"high\"", "height = nan", "name = 1", "bold = \"yes\"", "colour = \"red\""}) {
     CAPTURE(wrong);
     const LoadedSettings r = parse_settings(std::string("[floating]\n") + wrong + "\n", false);
     CHECK(r.refused);
@@ -717,12 +717,13 @@ TEST_CASE("settings: Floating Text's size, height and names, within their bounds
   const auto edited = edit_settings("[chat]\nwidth = 30\n",
                                     {SettingsEdit{"floating.size", false, false, {}, true, 125.0},
                                      SettingsEdit{"floating.height", false, false, {}, true, 0.3},
-                                     SettingsEdit{"floating.name", false, true, {}, false, 0}},
+                                     SettingsEdit{"floating.name", false, true, {}, false, 0},
+                                     SettingsEdit{"floating.bold", false, true, {}, false, 0}},
                                     false);
   REQUIRE(edited.ok);
   const LoadedSettings back = parse_settings(edited.text, false);
   REQUIRE(back.problems.empty());
-  CHECK(back.settings.floating == FloatingSettings{125, 0.3f, true});
+  CHECK(back.settings.floating == FloatingSettings{125, 0.3f, true, true});
   CHECK(back.settings.chat.width == 30);
   // The pages show them as the file has them: a height's tenth is a tenth.
   for (const SettingsEdit& e : page_values(back.settings)) {
@@ -734,11 +735,14 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
   CHECK(parse_settings("", false).settings.voice.on);
   CHECK(parse_settings("", false).settings.voice.server.empty());
   CHECK_FALSE(parse_settings("[voice]\non = false\n", false).settings.voice.on);
+  CHECK(parse_settings("", false).settings.voice.own);
   const LoadedSettings s = parse_settings(
-      "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n", false);
+      "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n"
+      "own = false\n",
+      false);
   REQUIRE(s.problems.empty());
-  CHECK(s.settings.voice == VoiceSettings{true, "localhost:7860", 55, "harbour", "m"});
-  for (const std::string& wrong : {std::string("on = 1"), std::string("volume = 101"), std::string("server = 7860"),
+  CHECK(s.settings.voice == VoiceSettings{true, "localhost:7860", 55, "harbour", "m", false});
+  for (const std::string& wrong : {std::string("on = 1"), std::string("own = \"no\""), std::string("volume = 101"), std::string("server = 7860"),
                                    "server = \"" + std::string(201, 'x') + "\"", std::string("everyone = \"a\\nb\""),
                                    std::string("colour = \"red\"")}) {
     CAPTURE(wrong);
@@ -752,7 +756,7 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
   for (const SettingsEdit& e : page_values(s.settings)) {
     if (e.key.rfind("voice.", 0) == 0) edits.push_back(e);
   }
-  CHECK(edits.size() == 5);
+  CHECK(edits.size() == 6);
   const auto edited = edit_settings("[chat]\nwidth = 30\n", edits, false);
   REQUIRE(edited.ok);
   CHECK(parse_settings(edited.text, false).settings.voice == s.settings.voice);
@@ -762,6 +766,7 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
   CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.volume", false, false, {}, true, 101}));
   CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.server", true, false, std::string(201, 'x'), false, 0}));
   CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.colour", true, false, "red", false, 0}));
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.own", true, false, "yes", false, 0}));
   CHECK(by_edits == s.settings.voice);
 }
 
@@ -805,6 +810,10 @@ TEST_CASE("settings: what changed by hand between two readings of the file, each
   };
   const Settings before = read("schema = 2\n[chat]\nrows = 8\n[debug]\nlog_level = \"info\"\n");
   CHECK(changed_by_hand(before, before).empty());
+  // A list of allowances with nothing in it says nothing, and the pages write none back.
+  CHECK(changed_by_hand(before, read("schema = 2\n[chat]\nrows = 8\n[debug]\nlog_level = \"info\"\n"
+                                     "[allow.\"card:reed_cutter\"]\n"))
+            .empty());
   const Settings now = read("schema = 2\n[chat]\nrows = 10\n[debug]\nlog_level = \"debug\"\n[journey]\npictures = 120\n"
                             "[features]\ncallout = false\n");
   std::vector<std::string> keys;

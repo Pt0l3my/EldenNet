@@ -120,8 +120,11 @@ serves. The names it answers with stand on its row on AI › Models and servers.
 
 Only once you give a speech server, under Voice › Text-to-speech, and while **Spoken voices** is on or when you press
 Try it there. Each sentence of an answer goes to your speech server as it is to be said, with the recording that speaks
-for the character and the words that stand beside it. The recording goes along with its first sentence, or with each,
-as the server asks. Neither a name of yours nor anything about this PC goes with them.
+for the character, yours or one out of your own game, and the words said in it. The recording goes along with its first
+sentence, or with each, as the server asks. Neither a name of yours nor anything about this PC goes with them.
+
+If you chose a voice for yourself, under Voice › Voice samples, what you type in the chat box goes there too, sentence
+by sentence, with that voice. Without one, your own lines go to your provider alone.
 
 A speech server is a server of your own: EldenNet takes an address on this PC or in your home network alone, and sends
 to it unencrypted unless that address begins with `https://`. What it keeps of a sentence or a recording is for its own
@@ -149,8 +152,10 @@ keeps.
 
 ## What never leaves this PC
 
-- EldenNet has no telemetry, usage statistics, crash uploads or update checks. Its only traffic is the requests above,
-  to the providers and the speech server you set up.
+- EldenNet has no telemetry, usage statistics or crash uploads. Its only traffic is the requests above, to the providers
+  and the speech server you set up, and one to GitHub that looks for a new version, by the launcher's window: once a day
+  at most, and when you press its button. A tick there turns the daily one off: see
+  [Privacy](doc:privacy#Looking for a new version).
 - Crash records, logs, recordings and save backups stay on this PC.
 - The menu in your browser loads nothing from outside this PC.
 

@@ -1,5 +1,5 @@
 // A persona's own lines (own_lines.hpp, through the bark scheduler; NPC §5.9, §7.8, §9.4; DESIGN §8.9; v0.4 slice 4):
-// the prepare ring's edge and CameNear; the seed fallback below L3; a live line on the dialogue slot, its answer
+// the edges, noticing the Tarnished and CameNear; the seed fallback below L3; a live line on the dialogue slot, its answer
 // sanitized and paged, a lone "." silence; quest business before a greeting; the 30 s validity and the discard that
 // blocks ring entry until a line shows; autonomy as a label; the answer window; the gates (S3, the stage, hostile, a
 // fight); spoke_pt's cooldown; cancellation by a new epoch; the next-speaker decision among greeters (NPC §9.2); the
@@ -58,6 +58,7 @@ struct Road {
   bool shut_in = false;   // or takes nothing in (O252)
   bool both_with = false;     // the warden too travels along with none
   bool engaged = false;
+  bool unseen = false;  // the keeper is out of the Tarnished's view
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
   bool native_talk = false;
@@ -154,7 +155,7 @@ struct Road {
     a.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, a.handle, 0, 0};
     a.pos = {dist, 0, 0};
     a.dist_m = dist;
-    a.on_screen = body == augur::Subject::Body::Own;
+    a.on_screen = body == augur::Subject::Body::Own && !unseen;
     a.body = body;
     a.visiting = visiting;
     a.shut_in = shut_in;
@@ -380,19 +381,17 @@ struct Road {
 
 }  // namespace
 
-TEST_CASE("own lines: below L3 a greeting is a seed, prepared at the ring's edge and shown on CameNear as a page") {
+TEST_CASE("own lines: below L3 a greeting is a seed, ready as the Tarnished is noticed and said from there, a page") {
   Road r;
   r.at(1000);
-  CHECK(r.notes.empty());  // 40 m: outside the prepare ring (talk_m 8 + 12)
+  CHECK(r.notes.empty());  // 40 m: nobody notices them there (talk_m 25)
   r.dist = 15.0f;
-  r.at(1100);  // the ring's edge: a greeting is prepared, here its seed at once
+  r.at(1100);  // noticed: a greeting is asked for, here its seed at once
   REQUIRE(r.count(BarkNote::What::Admitted) == 1);
   CHECK(r.notes[0].trigger == "greet_player");
   CHECK(r.notes[0].cls == LineClass::Autonomous);
   CHECK(r.requests.empty());  // no call below L3
-  CHECK_FALSE(r.page);        // not shown until the Tarnished comes near
-  r.dist = 7.0f;
-  r.at(1200, {r.came_near()});
+  r.at(1200);                 // said from where they stand
   REQUIRE(r.page);
   CHECK(r.page->id.conv == 0);
   CHECK(r.page->surface == proto::Surface::LowerThird);
@@ -429,12 +428,9 @@ TEST_CASE("own lines: a live greeting on the dialogue slot; its answer paged to 
   CHECK(r.requests[0].id < kOwnLineRequests * 2);
   const auto& chat = std::get<proto::ChatRequest>(r.requests[0].body);
   CHECK(chat.slot == proto::kDialogue);
-  CHECK(chat.messages.back().joined() == "The Tarnished has just come near.");
+  CHECK(chat.messages.back().joined() == "The Tarnished has just come into view, some way off.");  // 15 m
   r.answer("Ah, a traveller at last. Sit, if you will.");
-  CHECK_FALSE(r.page);
-  r.dist = 6.0f;
-  r.at(2000, {r.came_near()});
-  REQUIRE(r.page);
+  REQUIRE(r.page);  // as soon as it is there: at 15 m, as it was asked for
   CHECK(r.page->text.find("Ah, a traveller at last.") == 0);
   r.ack_page();
   REQUIRE(r.said.size() == 1);
@@ -578,14 +574,15 @@ TEST_CASE("own lines: a speaker out of sight for a moment keeps their line; one 
   r.at(1200);
   r.at(1200 + kOwnAwayMs - 100);
   CHECK(r.count(BarkNote::What::Dropped) == 0);
-  // Back again: the same line, asked for once, shows as they come near; the next absence is counted from its own start.
+  // Back again but not in view: still theirs, and the next absence is counted from its own start. In view, it is said.
   r.absent = false;
+  r.unseen = true;
   r.at(5400);
+  CHECK_FALSE(r.page);
   r.absent = true;
   r.at(5600);
-  r.absent = false;
-  r.dist = 7.0f;
-  r.at(6000, {r.came_near()});
+  r.absent = r.unseen = false;
+  r.at(6000);
   REQUIRE(r.page);
   r.ack_page();
   CHECK(r.count(BarkNote::What::Admitted) == 1);
@@ -599,22 +596,24 @@ TEST_CASE("own lines: a speaker out of sight for a moment keeps their line; one 
   CHECK(gone.count(BarkNote::What::Dropped, "gone") == 1);
 }
 
-TEST_CASE("own lines: a prepared line lives 30 s; unshown, ring entry asks nothing more until a line shows") {
+TEST_CASE("own lines: a ready line lives 30 s; unsaid, being noticed asks nothing more until a line is said") {
   Road r;
   r.dist = 15.0f;
   r.at(1000);
   REQUIRE(r.count(BarkNote::What::Admitted) == 1);
+  r.unseen = true;  // gone behind a corner before it could be said
   r.at(1000 + kOwnReadyMs + 100);
+  r.unseen = false;
   CHECK(r.count(BarkNote::What::Dropped, "expired") == 1);
   CHECK(r.barks.own().blocked("greet_player|p:keeper_test"));
-  for (int i = 0; i < 5; ++i) {  // in and out of the ring five times
-    r.dist = 25.0f;
+  for (int i = 0; i < 5; ++i) {  // out of their sight and back five times
+    r.dist = 30.0f;
     r.at(40000 + i * 2000);
     r.dist = 15.0f;
     r.at(41000 + i * 2000);
   }
   CHECK(r.count(BarkNote::What::Admitted) == 1);
-  // CameNear is an edge of its own: a line is prepared, shows, and the block lifts.
+  // CameNear is an edge of its own: a line is asked for, said, and the block lifts.
   r.dist = 7.0f;
   r.at(60000, {r.came_near()});
   CHECK(r.count(BarkNote::What::Admitted) == 2);
@@ -624,13 +623,67 @@ TEST_CASE("own lines: a prepared line lives 30 s; unshown, ring entry asks nothi
   CHECK_FALSE(r.barks.own().blocked("greet_player|p:keeper_test"));
 }
 
-TEST_CASE("own lines: an autonomy remark on the tick within talk_m, a label and a feed line, with its subject") {
+TEST_CASE("own lines: nobody speaks up from afar out of the Tarnished's view; near by they do (the owner, 2026-12-26)") {
+  Road r;
+  r.dist = 15.0f;
+  r.unseen = true;
+  r.at(1000, {r.came_near()});  // near enough, and behind a wall for all anybody knows
+  CHECK(r.notes.empty());
+  r.unseen = false;
+  r.at(1100);  // in view
+  REQUIRE(r.count(BarkNote::What::Admitted) == 1);
+  CHECK(r.notes[0].dist_m == 15.0f);
+  // Ready, and the camera has turned away: it waits for the next look at them, and a step back doesn't lose it.
+  r.unseen = true;
+  r.at(1200);
+  CHECK_FALSE(r.page);
+  r.dist = 28.0f;
+  r.at(2000);
+  CHECK(r.count(BarkNote::What::Dropped) == 0);
+  r.unseen = false;
+  r.at(2100);
+  CHECK(r.page);
+
+  Road far;
+  far.dist = 15.0f;
+  far.at(1000);
+  far.unseen = true;
+  far.dist = 29.5f;  // beyond talk_m + 4 m
+  far.at(1100);
+  CHECK(far.count(BarkNote::What::Dropped, "ring") == 1);
+
+  Road near;
+  near.dist = kNearByM;
+  near.unseen = true;
+  near.at(1000);
+  CHECK(near.count(BarkNote::What::Admitted) == 1);
+  near.at(1100);
+  CHECK(near.page);
+
+  // The player's own setting is the one distance for both.
+  Road set;
+  set.behaviour.range.talk_m = 5.0f;
+  set.dist = 7.0f;
+  set.at(1000);
+  CHECK(set.notes.empty());
+  set.dist = 5.0f;
+  set.at(1100);
+  set.at(1200);
+  CHECK(set.page);
+}
+
+TEST_CASE("own lines: an autonomy remark on the tick, from one who has noticed the Tarnished, a label and a feed line, with its subject") {
   Road r;
   r.live = true;
-  r.dist = 15.0f;
+  r.dist = 26.0f;
   r.spoke["greet_player"] = 900;  // greeted already: cooling
   r.at(1000, {r.tick()});
   CHECK(r.requests.empty());  // beyond talk_m
+  r.dist = 15.0f;
+  r.unseen = true;
+  r.at(1500, {r.tick()});
+  CHECK(r.requests.empty());  // and from behind the Tarnished's back
+  r.unseen = false;
   r.dist = 6.0f;
   r.at(2000, {r.tick()});
   REQUIRE(r.requests.size() == 1);
@@ -816,11 +869,11 @@ const proto::DecisionCall* decision_of(const proto::LlmRequest& r) { return std:
 TEST_CASE("own lines: the game speaks first: a greeting waits by the Tarnished until nothing was said for 5 s") {
   Road r;
   r.approach = Approach::Unknown;
-  r.dist = 15.0f;
+  r.dist = 9.0f;
   r.at(1000);
-  REQUIRE(r.count(BarkNote::What::Admitted) == 1);  // prepared meanwhile
+  REQUIRE(r.count(BarkNote::What::Admitted) == 1);  // asked for meanwhile
   r.dist = 7.0f;
-  r.at(2000, {r.came_near()});  // the visit begins
+  r.at(2000, {r.came_near()});  // from here on the game may greet them
   CHECK_FALSE(r.page);
   r.at(2000 + kGameFirstMs - 1);
   CHECK_FALSE(r.page);
@@ -830,10 +883,26 @@ TEST_CASE("own lines: the game speaks first: a greeting waits by the Tarnished u
   CHECK(r.page->text == "Well met, traveller.");
 }
 
+TEST_CASE("own lines: the game speaks first: near by alone; from afar the greeting comes as soon as it is ready") {
+  Road r;
+  r.approach = Approach::Unknown;
+  r.live = true;
+  r.dist = 24.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.dist = 14.0f;
+  r.at(3000);
+  CHECK_FALSE(r.page);
+  r.answer("There you are.");
+  r.step();
+  REQUIRE(r.page);
+  CHECK(r.page->text == "There you are.");
+}
+
 TEST_CASE("own lines: the game speaks first: its line lets the prepared one go, and a later remark comes after it") {
   Road r;
   r.approach = Approach::Unknown;
-  r.dist = 15.0f;
+  r.dist = 9.0f;
   r.at(1000);
   r.dist = 7.0f;
   r.at(2000, {r.came_near()});
@@ -893,7 +962,7 @@ TEST_CASE("own lines: two greeters at one step: the next-speaker decision, each 
   CHECK(call->options[2].key == "none");
   CHECK(call->rule == "A");
   REQUIRE(call->state.size() == 3);
-  CHECK(call->state[0].text == "The Tarnished has just come near.");
+  CHECK(call->state[0].text == "The Tarnished has just come into view, some way off.");  // the nearest is at 15 m
   CHECK(call->state[1].name == "A");
   CHECK(call->state[1].text == "A lamp keeper on the road. Stirred by: a lamp gone out; travellers' news.");
   CHECK(call->state[2].text == "A gate warden who trusts no one. Stirred by: a stranger at the gate.");
@@ -994,7 +1063,7 @@ TEST_CASE("own lines: no next-speaker call with one greeter, no slot, no live li
     REQUIRE(r.requests.size() == 1);
     CHECK(std::holds_alternative<proto::ChatRequest>(r.requests[0].body));
   }
-  SUBCASE("one greeter in reach, the other outside the prepare ring") {
+  SUBCASE("one greeter in reach, the other too far off") {
     Road r;
     r.live = r.decisions = r.second = true;
     r.dist = 15.0f;
@@ -1521,13 +1590,17 @@ TEST_CASE("own lines: who remarks on a deed: one that saw it, at rest, in earsho
       CHECK(r.refused.empty());
     }
   }
-  SUBCASE("beyond the Tarnished's hearing") {
+  SUBCASE("to the Tarnished from as far as they notice them: in view, and no farther than talk_m") {
     Road r = pair_road();
     r.second = false;
-    r.dist = r.behaviour.range.hear_m + 1.0f;
+    r.dist = r.behaviour.range.talk_m - 1.0f;
+    std::size_t asked = 0;
+    SUBCASE("in view") { asked = 1; }
+    SUBCASE("out of it") { r.unseen = true; }
+    SUBCASE("beyond it") { r.dist += 2.0f; }
     r.deed(false, {0});
     r.at(1100);
-    CHECK(r.requests.empty());
+    CHECK(r.requests.size() == asked);
   }
   SUBCASE("the reaction off") {
     Road r = pair_road();

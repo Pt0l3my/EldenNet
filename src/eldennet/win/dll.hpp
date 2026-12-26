@@ -46,12 +46,16 @@
 #include "en/shell/callfiles.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/payloads.hpp"
+#include "en/shell/recordings.hpp"
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
+#include "files.hpp"
 
 namespace en::overlay {
 class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
+class Space;
+struct SampleFacts;
 }
 
 namespace eldennet {
@@ -163,8 +167,8 @@ bool post_report_write(ReportWrite write) noexcept;
 // T6: the one T11 made; false when none waits.
 bool take_report_written(ReportWritten& out) noexcept;
 // T6: a folder of EldenNet's, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
-// into the game); false while one waits. And how it went, once: nothing while it is on its way.
-bool post_folder(en::overlay::Folder which) noexcept;
+// into the game); false while one waits. And how it went, once: nothing while it is on its way. `below`: a folder in it.
+bool post_folder(en::overlay::Folder which, std::wstring below = {});
 std::optional<bool> take_folder_opened() noexcept;
 // T6: every log in one .7z (logpack.cpp; O258), packed on a thread of its own: into memory for the browser (`browser`),
 // which gets it with the answer, or beside the logs, whose folder it then opens. `grace` is the folder of GraceUI's own
@@ -198,19 +202,6 @@ struct Paths {
 [[nodiscard]] Paths find_paths(HMODULE module);
 // A text of Windows' as UTF-8; empty for one that is no valid UTF-16.
 [[nodiscard]] std::string utf8_of(std::wstring_view w);
-[[nodiscard]] std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes);
-// One of the config folder's files (T1, T10, T11): another program may hold it for a moment (an editor that saves it, a
-// virus scan), so it is asked for again for a third of a second while it stands there unread. `held`: it is there and
-// still could not be read, which nobody may take for a file that is missing: written anew, it would lose all it had.
-struct ConfigText {
-  std::optional<std::string> text;
-  bool held = false;
-};
-[[nodiscard]] ConfigText read_config(const std::wstring& path, std::size_t max_bytes);
-bool write_text(const std::wstring& path, std::string_view text);  // to path.part, then renamed over path
-// The same with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
-bool write_private(const std::wstring& path, std::string_view text);
-bool make_dirs(const std::wstring& path);
 // A visible top-level window of this process (ARCH §3.2's WaitWindow).
 [[nodiscard]] bool main_window() noexcept;
 // The thread that owns that window (the game's main thread), or 0 (spike.10, WHY§289).
@@ -303,6 +294,12 @@ struct ConfigAgain;  // below: settings.toml, providers.toml and secrets.toml as
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
 struct VoicesRead;   // voice.cpp: the player's recordings as T10 read them
+struct SamplesRead;  // samples.cpp: the samples out of the player's game, as T10 read what was kept
+struct SamplesOut;   // samples.cpp: those to keep
+struct OwnRead;      // own_voices.cpp: the player's own voice files, as T10 read or judged them
+struct OwnWork;      // own_voices.cpp: what T10 is to write, to read and to judge
+struct PutRead;      // voice_folder.cpp: what stands in a character's folder, or what is in a file there
+struct PutWork;
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 inline constexpr std::size_t kTalkAsks = 16;
@@ -354,6 +351,12 @@ struct Shell {
   std::atomic<ContentNext*> content_next{nullptr};
   std::unique_ptr<ContentNext> content_waiting;  // T6's
   std::atomic<VoicesRead*> voices_next{nullptr};  // the voices folder's recordings, the newest alone, T10 to T6
+  std::atomic<SamplesRead*> samples_next{nullptr};  // what its `game` folder kept, once, T10 to T6
+  std::atomic<SamplesOut*> samples_out{nullptr};    // and what goes there, T6 to T10: the next waits until it is taken
+  std::atomic<OwnRead*> own_next{nullptr};          // the same of its `custom` folder (O277)
+  std::atomic<OwnWork*> own_work{nullptr};
+  std::atomic<PutRead*> put_next{nullptr};          // and of what the player puts into a folder there by hand
+  std::atomic<PutWork*> put_work{nullptr};
   // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
   // takes what the player changed in them by hand.
   std::atomic<ConfigAgain*> config_next{nullptr};
@@ -412,17 +415,26 @@ void push_banner(Shell& s, en::core::BannerReason reason, std::string_view detai
 
 // ---- The spoken voices (voice.cpp; en-voice; O260) ----
 [[nodiscard]] std::wstring voices_folder(const Shell& s);
-void read_voices(Shell& s) noexcept;  // T10: the player's recordings, read whole
+// T10: the player's recordings, read whole; `last` is what stood in their folder then, and nothing is read while it does.
+void read_voices(Shell& s, std::wstring& last) noexcept;
+void read_samples(Shell& s) noexcept;   // T10, once: the samples kept out of the player's game (samples.cpp)
+void write_samples(Shell& s) noexcept;  // T10: the new ones
+void read_own(Shell& s) noexcept;       // T10, once: the list of the player's own voice files (own_voices.cpp)
+void work_own(Shell& s) noexcept;       // T10: writes, reads and judges them
+void work_put(Shell& s) noexcept;       // T10: what the player puts into a character's folder by hand (voice_folder.cpp)
 // T6: one of the `voice.*` settings changed; false when it is refused.
 bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
 // T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.
 void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
 void voice_core_gone(Shell& s) noexcept;
 // T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
-[[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core,
+[[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core,
                                                      const en::proto::WorldSnapshot* latest, std::uint64_t now) noexcept;
-void voice_try(Shell& s) noexcept;  // T6: Voice › Text-to-speech's Try it
+void voice_try(Shell& s, const en::overlay::VoiceTry& what) noexcept;  // T6: Try it, and Say it
 [[nodiscard]] const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept;  // T6: that page's
+// T6: Voice › Voice samples: what it shows, and what the player asked for there.
+[[nodiscard]] const en::overlay::SampleFacts* voice_samples(Shell& s) noexcept;
+void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept;
 // T6, for the log: whether an answer of this persona is asked for aloud, and if not, why.
 [[nodiscard]] const char* voice_word(Shell& s, std::string_view persona) noexcept;
 [[nodiscard]] std::string voice_own_host(Shell& s) noexcept;  // T6: the speech server's, never in a report
@@ -492,6 +504,10 @@ void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts&
 // T6, each wake after it: a report the player saved handed to T11, and T11's answer to the space.
 // `grace_logs`: the folder of GraceUI's logs, for the archive of all of them.
 void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& grace_logs) noexcept;
+
+// The game's own executable as UTF-8, which every reader is asked to open first: this process's, or the one that the
+// dashboard was started for. Empty when it isn't known, or no UTF-8 can write it.
+[[nodiscard]] std::string game_path(const Shell& s);
 
 // ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
 // T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
@@ -617,6 +633,17 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
+
+// ---- The recordings of the game's people (recordings.cpp; en-shell's recordings.hpp; O270) ----
+// T6 alone: who has some, what each says and the sound of one, asked for in the background. With the game closed too,
+// of the game the dashboard was started for.
+[[nodiscard]] en::shell::Recordings& recordings(const Shell& s);
+// Each wake, once everybody who asks has asked. While somebody is spoken to, or there is danger, only what somebody
+// waits for is asked.
+void recordings_tick(const Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
+void recordings_stop(std::uint64_t now) noexcept;  // the dashboard ends
+// How long T6 may wait for its next step: 100 ms, and 10 while a file of the player's goes over in pieces.
+[[nodiscard]] unsigned long recordings_wait() noexcept;
 
 // ---- The store (store.cpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6) ----
 // T6 at its start: T9 started on <data>\saves (kept for the process, R14), and the account looked for (store_account).

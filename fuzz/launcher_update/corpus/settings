@@ -1,0 +1,15 @@
+schema = 3
+game = 'C:\games\invented\game.exe'
+appid_method = "file"
+remove_after = "exit"
+notices_seen = 2
+at_once = true
+look_for_updates = false
+looked_on = "2026-12-26"
+newest_seen = "0.1.0-prealpha.15"
+[[copies]]
+exe = 'C:\games\invented\game.exe'
+starter = 'C:\games\invented\other.exe'
+starter_args = ["-t", "invented \"words\"", ""]
+starter_name = "Another loader"
+starter_shows = "invented"

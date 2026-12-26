@@ -47,7 +47,7 @@ allegiance = "the Albinaurics, his own people"
 style = "Speak in broken whispers of two to six plain words. Beg rather than ask. Never jest, never argue, never tell a thing at length."
 cadence = "Halting and breathless, in short, frightened phrases that trail away."
 diction = "Simple, worn words of an old villager."
-deflection = "Begs not to be asked, and falls silent."
+deflection = "Says that he does not know, and begs not to be asked again."   # B124
 openers = ["Ah"]
 tics = []
 
@@ -64,6 +64,9 @@ news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 ground = []                         # he has not left his village: nothing of the country beyond it
+
+[[belongs.tie]]                     # the country his village lies in (B120)
+to = "lore.places.liurnia.lake_country#base"
 
 [[belongs.tie]]                     # his village, and its fate, as one who lived through it
 to = "lore.places.liurnia.albinauric_village"

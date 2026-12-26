@@ -12,15 +12,10 @@
 #include "en/dk/fault.hpp"
 #include "en/dk/install.hpp"
 #include "en/dk/paths.hpp"
-#include "en/dk/sound_bank.hpp"
+#include "en/dk/voice_banks.hpp"
 #include "en/proto/expected.hpp"
 
 namespace en::dk {
-
-struct VoicedRow {  // of the talk sheet
-  std::int32_t row = 0;
-  std::array<std::int32_t, 2> voices{};  // as the sheet has them: 0 and below for none
-};
 
 struct VoiceCountAsk {
   std::span<const VoicedRow> rows = {};  // the lowest row first, and each once

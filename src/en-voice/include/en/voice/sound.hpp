@@ -39,6 +39,9 @@ struct Sound {
 // 1; 0 for a silent sound.
 [[nodiscard]] double loudness(const Sound& sound) noexcept;
 
+// How loud each `frame_ms` of it is, from 0 to 1, the last one as short as it is.
+[[nodiscard]] std::vector<float> loudness_by(const Sound& sound, int frame_ms);
+
 // What brings a sound to `target` loudness: at most `most` (a whisper stays one) and never so much that its highest
 // sample leaves the range. 1 for a silent sound.
 [[nodiscard]] double gain_to(const Sound& sound, double target = 0.1, double most = 4.0) noexcept;

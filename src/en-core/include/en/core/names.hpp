@@ -66,6 +66,8 @@ class NpcNames {
   void step(const proto::WorldSnapshot& s, Mono now, std::vector<proto::GameCommand>& out);
   // The row's name; empty while it is unknown and where the game has none.
   [[nodiscard]] std::string_view of_row(std::uint32_t param) const noexcept;
+  // Whether that is so for good, for a row whose name was wanted: read, or given up. A row past kMaxRows never is.
+  [[nodiscard]] bool settled(std::uint32_t param) const noexcept;
   [[nodiscard]] std::string_view of_id(std::uint32_t name_id) const noexcept;
   // The row's name id; empty while unknown.
   [[nodiscard]] std::optional<std::uint32_t> name_id_of(std::uint32_t param) const noexcept;

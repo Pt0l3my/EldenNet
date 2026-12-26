@@ -1,0 +1,3 @@
+schema = 2
+[allow."card:godrick_soldier"]
+combat = false

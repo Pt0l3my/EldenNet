@@ -24,8 +24,9 @@
 // v0.4 (slice 1) reads the pacing tables into the core: `reactions.news.cooldown_s` is the news cue's cooldown (O30;
 // it replaces the 60 s constant), and the allowance resolver (npc_types.hpp) reads `allow`. The scheduler (slice 2)
 // reads `pacing`, the rest of `reactions` and `autonomy`; the pools (slice 9) read `pools`. Until then they are carried
-// and checked. Slice 4 reads `features.speak_up` and `range.talk_m` for a persona's own lines (own_lines.hpp): the
-// prepare ring is `talk_m` + 12 m, and an addressed line shows within `talk_m`.
+// and checked. Slice 4 reads `features.speak_up` and `range.talk_m` for a persona's own lines (own_lines.hpp):
+// a line towards the Tarnished is asked for and said within `talk_m`, and from within it they hear the Tarnished: the one
+// distance for all three (the owner, 2026-12-26).
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -77,11 +78,11 @@ struct WholeBounds {
 
 // `range` (metres): who may start a line at all (NPC §9.4): towards the Tarnished, overheard, and in a fight.
 struct Ranges {
-  float talk_m = 8.0f;
+  float talk_m = 25.0f;
   float hear_m = 20.0f;
   float fight_m = 40.0f;
 
-  static constexpr Bounds kTalk{3.0f, 16.0f};
+  static constexpr Bounds kTalk{3.0f, 30.0f};
   static constexpr Bounds kHear{8.0f, 30.0f};
   static constexpr Bounds kFight{10.0f, 40.0f};
 

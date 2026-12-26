@@ -2,7 +2,7 @@
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -16,6 +16,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -25,18 +26,18 @@ page home:
   Everything else goes on. Restarting the game tries it again.
   NEARBY
   The people you have met who are near you now.
-  NAME NOW
+  Name Now
   Oswin the Lamplighter Here
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
-  WHO WHAT
+  Who What
   Marsh guard Struck you
   Someone Turned on you
   Oswin the Lamplighter Badly hurt
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  PLAY TIME WHO WHAT
+  Play time Who What
   12 min Oswin the Lamplighter Spoke with you
   11 min Oswin the Lamplighter Fought beside you
   11 min You Won a great fight
@@ -62,9 +63,9 @@ page ai.models:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-  DETAILS
-  SERVICE KEY HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Service Key How it stands Models
+  Actions
   OpenRouter
   Set
   Change
@@ -74,7 +75,7 @@ page ai.models:
   Change
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.
   WHO DOES WHAT
   Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
   Dialogue
@@ -123,15 +124,15 @@ page ai.payloads:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   THIS SESSION
-  CALLS
+  Calls
   31
-  TOKENS IN
+  Tokens in
   21,480
-  TOKENS OUT
+  Tokens out
   1,322
-  FAILURES
+  Failures
   3
-  COST
+  Cost
   0.0187 for 19 calls
   In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.
   CALLS
@@ -155,8 +156,8 @@ page ai.payloads:
   First words
   Tokens
   ↓
-  DETAILS
-  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  Details
+  Call Speaker Model First words In all Tokens Ended Time
   reply DIALOGUE Ysolde talker-small waiting 1:05:05
   reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
   reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
@@ -187,6 +188,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -242,7 +244,7 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  Play time Who What Kind Who else knows
   11 min You Left a great fight Fights and deaths Oswin the Lamplighter
   11 min You Began a great fight Fights and deaths Oswin the Lamplighter
   11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
@@ -294,8 +296,8 @@ page history.memories:
   No keepsake yet.
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
-  WHAT GOES
-  ACTIONS
+  What goes
+  Actions
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
@@ -331,6 +333,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -390,6 +393,7 @@ page tools.workshop:
   Spoilers
   Workshop
   Record this session
+  On
   EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more.
   THE LAST PROMPT AND REPLY
   The newest call of a conversation or of the profile editor, as sent and as answered. Keys and your character's name are left out.
@@ -468,7 +472,7 @@ page tools.workshop:
   version 2, 1 id
   Region
   Not known
-  STAGE HOLDS WHEN BOSS SPOILER RANK
+  Stage Holds When Boss Spoiler Rank
   lamps_lit T boss('lantern') lantern 1 40
   harbour_dark F !world('lamps_lit') 0 10
   Reads
@@ -479,10 +483,10 @@ page tools.workshop:
   All
   yes
   no
-  ALIAS ID BLOCK WATCHED BIT EXISTS VERIFIED IN THE FILE VERIFIED HERE READS KIND NG+ SPOILER
+  Alias Id Block Watched Bit Exists Verified in the file Verified here Reads Kind NG+ Spoiler
   boss.lantern 4100 yes 1 yes yes yes T outcome unknown 1
   keeper.met 4700 keeper + 3 no 0 no no no U state reset 0
-  TRACK ACTIVE STEP
+  Track Active step
   harbour lit
   pier none
   WHAT EACH CHARACTER KNOWS
@@ -490,12 +494,12 @@ page tools.workshop:
   Character
   All
   lantern_keeper
-  CHARACTER STAGE ITEM CERTAINTY PATH OWN AFFAIRS BLOCK 5B
+  Character Stage Item Certainty Path Own affairs Block 5b
   lantern_keeper base w:lamps_lit fact near yes shown
   lantern_keeper base q:harbour.lit rumour word no offered
   UNKNOWN CHARACTERS
   Characters seen this session that EldenNet has no profile for, with a row of TOML for each.
-  NPCPARAM ROW ENTITY MODEL TYPE TEAM SNAPSHOTS FIRST SEEN LAST SEEN NEAREST
+  NpcParam row Entity Model Type Team Snapshots First seen Last seen Nearest
   12345600 0 2010 1 6 1180 0:01:01 0:20:03 6.5 m
   7700 1043300800 2010 1 6 40 0:01:01 0:19:50 21.0 m
   NpcParam 12345600
@@ -533,10 +537,10 @@ page tools.workshop:
   Off
   EVENT KINDS
   Every kind of event EldenNet knows, what builds it and its payload's fields, and the rules loaded.
-  KIND BUILT BY WAITS FOR PLACEHOLDERS PAYLOAD RULES
+  Kind Built by Waits for Placeholders Payload Rules
   Struck Struck subject, attacker, victim att (actor or null), vic (actor), hard (bool), unseen (bool), count (u32), frac_total (number), dmg_type (int) 1
   NpcSaid the Pipeline source: conversations and the call-out (v0.2 on) 0
-  RULE KIND CLASS SIGNAL DETECTOR RADIUS KEY KEPT (S) COOLDOWN (S) FILE
+  Rule Kind Class Signal Detector Radius Key Kept (s) Cooldown (s) File
   struck.player Struck K hp_frac drop_over_window combat struck:{subject} 8 0 combat.toml:12
   RELATED
   Developer
@@ -574,7 +578,7 @@ page content: present
 == a paired device
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -588,6 +592,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -597,18 +602,18 @@ page home:
   Everything else goes on. Restarting the game tries it again.
   NEARBY
   The people you have met who are near you now.
-  NAME NOW
+  Name Now
   Oswin the Lamplighter Here
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
-  WHO WHAT
+  Who What
   Marsh guard Struck you
   Someone Turned on you
   Oswin the Lamplighter Badly hurt
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  PLAY TIME WHO WHAT
+  Play time Who What
   12 min Oswin the Lamplighter Spoke with you
   11 min Oswin the Lamplighter Fought beside you
   11 min You Won a great fight
@@ -634,9 +639,9 @@ page ai.models:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-  DETAILS
-  SERVICE KEY HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Service Key How it stands Models
+  Actions
   OpenRouter
   Set
   Change
@@ -646,7 +651,7 @@ page ai.models:
   Change
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.
   WHO DOES WHAT
   Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
   Dialogue
@@ -695,15 +700,15 @@ page ai.payloads:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   THIS SESSION
-  CALLS
+  Calls
   31
-  TOKENS IN
+  Tokens in
   21,480
-  TOKENS OUT
+  Tokens out
   1,322
-  FAILURES
+  Failures
   3
-  COST
+  Cost
   0.0187 for 19 calls
   In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.
   CALLS
@@ -727,8 +732,8 @@ page ai.payloads:
   First words
   Tokens
   ↓
-  DETAILS
-  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  Details
+  Call Speaker Model First words In all Tokens Ended Time
   reply DIALOGUE Ysolde talker-small waiting 1:05:05
   reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
   reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
@@ -757,6 +762,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -812,7 +818,7 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  Play time Who What Kind Who else knows
   11 min You Left a great fight Fights and deaths Oswin the Lamplighter
   11 min You Began a great fight Fights and deaths Oswin the Lamplighter
   11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
@@ -864,8 +870,8 @@ page history.memories:
   No keepsake yet.
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
-  WHAT GOES
-  ACTIONS
+  What goes
+  Actions
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
@@ -901,6 +907,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme
@@ -990,7 +997,7 @@ page setup#ready: present
 == this PC's browser, debug.panel off
 rail: Home (icon home): home
 rail: AI (icon spark): ai.models, ai.payloads, ai.director
-rail: Voice (icon voice): voice.tts, voice.stt
+rail: Voice (icon voice): voice.tts, voice.samples, voice.stt
 rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: Map (icon map): map
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
@@ -1004,6 +1011,7 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
+  On
   Whether characters can talk with you now, what to do if they can't, and what is happening around you.
   HOW IT STANDS
   AI is paused for this session. No model is called until you turn Pause AI off.
@@ -1013,18 +1021,18 @@ page home:
   Everything else goes on. Restarting the game tries it again.
   NEARBY
   The people you have met who are near you now.
-  NAME NOW
+  Name Now
   Oswin the Lamplighter Here
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
-  WHO WHAT
+  Who What
   Marsh guard Struck you
   Someone Turned on you
   Oswin the Lamplighter Badly hurt
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  PLAY TIME WHO WHAT
+  Play time Who What
   12 min Oswin the Lamplighter Spoke with you
   11 min Oswin the Lamplighter Fought beside you
   11 min You Won a great fight
@@ -1050,9 +1058,9 @@ page ai.models:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   IN THE CLOUD
   EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
-  DETAILS
-  SERVICE KEY HOW IT STANDS MODELS
-  ACTIONS
+  Details
+  Service Key How it stands Models
+  Actions
   OpenRouter
   Set
   Change
@@ -1062,7 +1070,7 @@ page ai.models:
   Change
   Refused its key Look againUse for every jobRemove
   ANOTHER SERVICE
-  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them under Who does what, Advanced, on AI › Models and servers.
   WHO DOES WHAT
   Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
   Dialogue
@@ -1111,15 +1119,15 @@ page ai.payloads:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   THIS SESSION
-  CALLS
+  Calls
   31
-  TOKENS IN
+  Tokens in
   21,480
-  TOKENS OUT
+  Tokens out
   1,322
-  FAILURES
+  Failures
   3
-  COST
+  Cost
   0.0187 for 19 calls
   In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.
   CALLS
@@ -1143,8 +1151,8 @@ page ai.payloads:
   First words
   Tokens
   ↓
-  DETAILS
-  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  Details
+  Call Speaker Model First words In all Tokens Ended Time
   reply DIALOGUE Ysolde talker-small waiting 1:05:05
   reply DIALOGUE Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
   reply DIALOGUE Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
@@ -1173,6 +1181,7 @@ page ai.director:
   Pacing
   How often people speak of their own accord, and how far their lines carry.
 page voice.tts: present
+page voice.samples: present
 page voice.stt: present
 page characters.journey: present
 page characters.named:
@@ -1228,7 +1237,7 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  Play time Who What Kind Who else knows
   11 min You Left a great fight Fights and deaths Oswin the Lamplighter
   11 min You Began a great fight Fights and deaths Oswin the Lamplighter
   11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
@@ -1280,8 +1289,8 @@ page history.memories:
   No keepsake yet.
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
-  WHAT GOES
-  ACTIONS
+  What goes
+  Actions
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
@@ -1317,6 +1326,7 @@ page history.world:
 page encyclopedia:
   Encyclopedia
   Show the whole book
+  Off
   What is known of the land, its people, its powers and its past, as far as this journey has come.
   SUBJECTS
   Theme

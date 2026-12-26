@@ -60,7 +60,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set guard_set great_names speed foes_sheet)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set addressee_set pool_set
+    guard_set great_names speed foes_sheet stale_content)
   list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
   list(TRANSFORM _en_tools_files APPEND .cpp)
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
@@ -73,6 +74,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
     EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
+    EN_TOOLS_ADDRESSEE="${PROJECT_SOURCE_DIR}/tests/addressee"
     EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool" EN_TOOLS_GUARD="${PROJECT_SOURCE_DIR}/tests/guard"
     EN_TOOLS_GAL="${PROJECT_SOURCE_DIR}/gal")
   # One test a file, and the scripted conversations in four parts, so that they run side by side: together they are the
@@ -200,6 +202,11 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/knowledge_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR}
         --work ${CMAKE_CURRENT_BINARY_DIR}/knowledge_cli)
+    # The shipped content over every state that a talk of tests/scenarios/talk stands in, 275 of them, where the test
+    # above has the fourteen fixtures: a block that is too long at one stage shows nowhere else (Lore's e647). A minute.
+    add_test(NAME en_tools_content_states
+      COMMAND eldennet-engine lint --knowledge ${PROJECT_SOURCE_DIR}/content/eldenring
+        --states ${PROJECT_SOURCE_DIR}/tests/scenarios/talk/flagstates)
     # Each stage of a character's, early and late in a journey, read as the game reads it: a line that a step without a
     # number keeps shut there, though the fixture states show it nowhere (MEM §6.6; Lore's B59).
     add_test(NAME en_tools_stages_as_the_game

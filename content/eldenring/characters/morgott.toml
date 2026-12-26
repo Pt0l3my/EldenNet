@@ -81,6 +81,21 @@ news = "close"
 ground = ["leyndell"]
 kinds = ["noble"]
 
+[[belongs.tie]]                     # those who came against his city, and the Order he keeps (B120)
+to = "lore.figures.redmane.radahn#general"
+
+[[belongs.tie]]
+to = "lore.places.volcano_manor.house#judge"
+
+[[belongs.tie]]
+to = "lore.figures.golden_lineage.malenia#base"
+
+[[belongs.tie]]
+to = "lore.figures.golden_lineage.radagon#base"
+
+[[belongs.tie]]
+to = "lore.powers.fingers.two_fingers#base"
+
 # What the land tells of him is not told to him.
 [[belongs.tie]]
 to     = "lore.places.leyndell.capital#king"

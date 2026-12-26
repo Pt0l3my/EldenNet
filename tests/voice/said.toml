@@ -1,0 +1,213 @@
+# Replies for the ear (sheet B128): a sentence as it is written, and as the speech server should get it. The subtitle
+# keeps what is written, but for `gone`: a direction that was written as a sentence goes from both.
+# Every sentence here is our own, made up for the test. `why` names the rule on the sheet.
+
+# ---- One sentence at a time ----
+
+[[said]]
+why     = "dots at the start go"
+written = "...Yes, I heard you."
+said    = "Yes, I heard you."
+
+[[said]]
+why     = "dots at the start go, and those inside stay"
+written = "...The well... it went dry."
+said    = "The well... it went dry."
+
+[[said]]
+why     = "dots before another mark go"
+written = "Will you stay a while...?"
+said    = "Will you stay a while?"
+
+[[said]]
+why     = "dots after another mark go"
+written = "You are cold, are you not?..."
+said    = "You are cold, are you not?"
+
+[[said]]
+why     = "dots after another mark go, in the middle too"
+written = "Oh! ... what a climb that was."
+said    = "Oh! what a climb that was."
+
+[[said]]
+why     = "three dots are enough"
+written = "I waited.... nobody came."
+said    = "I waited... nobody came."
+
+[[said]]
+why     = "a space after dots"
+written = "So long...so dark."
+said    = "So long... so dark."
+
+[[said]]
+why     = "hm is written longer"
+written = "Hm. The bridge is out."
+said    = "Hmm. The bridge is out."
+
+[[said]]
+why     = "hm is written longer, in the middle too"
+written = "A cart, hm, and no horse."
+said    = "A cart, hmm, and no horse."
+
+[[said]]
+why     = "a growl without a vowel goes"
+written = "Grrr, off my ground!"
+said    = "Off my ground!"
+
+[[said]]
+why     = "a growl without a vowel goes, its dots with it"
+written = "Hrrgh... not yet."
+said    = "Not yet."
+
+[[said]]
+why     = "a click of the tongue goes as well"
+written = "Tch. Missed."
+said    = "Missed."
+
+[[said]]
+why     = "a growl in the middle takes one comma with it"
+written = "Stand back, hrr, or bleed."
+said    = "Stand back, or bleed."
+
+[[said]]
+why     = "nothing but a growl: shown, and not spoken"
+written = "Hnngh!"
+said    = ""
+
+[[said]]
+why     = "capitals are no letters to spell"
+written = "HA, what a day!"
+said    = "Ha, what a day!"
+
+[[said]]
+why     = "capitals are no letters to spell, in the middle too"
+written = "That is MY bridge."
+said    = "That is my bridge."
+
+[[said]]
+why     = "a long dash is a pause (as today)"
+written = "The gate—what is left of it—stands open."
+said    = "The gate, what is left of it, stands open."
+
+[[said]]
+why     = "a direction alone is no speech"
+written = "Growl."
+said    = ""
+gone    = true
+
+[[said]]
+why     = "a direction alone is no speech, with its adjective"
+written = "A long sigh."
+said    = ""
+gone    = true
+
+[[said]]
+why     = "a direction alone is no speech, as a verb"
+written = "Chuckles softly."
+said    = ""
+gone    = true
+
+# ---- What stays as it is ----
+
+[[said]]
+why     = "the word stands in a sentence"
+written = "A sigh is all he gave me."
+said    = "A sigh is all he gave me."
+
+[[said]]
+why     = "an order, and no direction"
+written = "Bow!"
+said    = "Bow!"
+
+[[said]]
+why     = "an order, and no direction"
+written = "Pause, and listen."
+said    = "Pause, and listen."
+
+[[said]]
+why     = "dots inside stay"
+written = "I... I had a brother once."
+said    = "I... I had a brother once."
+
+[[said]]
+why     = "dots at the end stay"
+written = "The rain has not stopped..."
+said    = "The rain has not stopped..."
+
+[[said]]
+why     = "no vowel, and yet a sound that is said"
+written = "Shh. They are asleep."
+said    = "Shh. They are asleep."
+
+[[said]]
+why     = "no vowel, and yet a sound that is said"
+written = "Hmph. A poor trade."
+said    = "Hmph. A poor trade."
+
+[[said]]
+why     = "laughter stays"
+written = "Haha! Again!"
+said    = "Haha! Again!"
+
+[[said]]
+why     = "an old form stays"
+written = "'Tis a long road down."
+said    = "'Tis a long road down."
+
+[[said]]
+why     = "a hyphen in a word stays"
+written = "Bye-bye, little one!"
+said    = "Bye-bye, little one!"
+
+[[said]]
+why     = "a stammer stays"
+written = "A-aye, I saw it."
+said    = "A-aye, I saw it."
+
+[[said]]
+why     = "a letter with an accent stays"
+written = "Kalé keeps a dry camp."
+said    = "Kalé keeps a dry camp."
+
+[[said]]
+why     = "a semicolon stays"
+written = "Two roads; one is safe."
+said    = "Two roads; one is safe."
+
+# ---- Which sentences go out together: one entry of `said` is one request ----
+
+[[together]]
+why     = "one or two words wait for the next sentence"
+written = ["No.", "The gate is shut."]
+said    = ["No. The gate is shut."]
+
+[[together]]
+why     = "and go on waiting while there are no more than two"
+written = ["No.", "Never.", "The gate stays shut."]
+said    = ["No. Never. The gate stays shut."]
+
+[[together]]
+why     = "the last one goes alone, when the one before it has gone out"
+written = ["The stair goes down a long way.", "Mind it."]
+said    = ["The stair goes down a long way.", "Mind it."]
+
+[[together]]
+why     = "nothing else to say"
+written = ["Yes."]
+said    = ["Yes."]
+
+[[together]]
+why     = "what is no speech holds nobody up"
+written = ["Growl.", "Leave this hall now."]
+said    = ["Leave this hall now."]
+
+[[together]]
+why     = "the sentences are mended first, then joined"
+written = ["...I...", "I was asleep, I think."]
+said    = ["I... I was asleep, I think."]
+
+[[together]]
+why     = "a line whose end is known goes out whole (in a fight, and one's own lines)"
+whole   = true
+written = ["Too slow, all of you!", "Again!"]
+said    = ["Too slow, all of you! Again!"]

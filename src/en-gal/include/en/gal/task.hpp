@@ -110,6 +110,7 @@ struct TaskStatus {
   std::atomic<std::uint64_t> flags_short{0};  // flag frames given up for want of budget, their readings standing
   std::atomic<std::uint64_t> odd_slots{0};    // ErBackend::odd_slots
   std::atomic<std::uint64_t> talk_asks{0};    // the talk's, taken up
+  std::array<std::atomic<std::uint64_t>, kJointLooks> joint_looks{};  // ErBackend::joint_looks
   Histogram task_us;   // every invocation, µs
   Histogram build_us;  // every snapshot build, µs
 };

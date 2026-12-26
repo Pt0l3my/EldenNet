@@ -105,12 +105,6 @@ kinds  = ["folk", "sorcery", "teacher"]
 to      = "lore.powers.moon_and_stars.stars#moon"
 when    = ["true"]
 
-[[belongs.tie]]                     # the one whose place she later takes: with her stage
-to     = "lore.figures.carian.rennala#queen"
-when   = ["since('took_academy')"]
-inside = true
-spoiler = 2
-
 [[belongs.tie]]                     # her own two masters: with her stage (B27)
 to      = "lore.powers.sorcery.first_masters"
 when    = ["since('first_master')"]
@@ -195,6 +189,7 @@ beckon = ["My apprentice. A word.", "Are you there, my apprentice?", "Listen a m
 seeks = ["Be set in a new body"]
 what_they_are = "Sellen the sorceress, once cast out by the academy, all that she is held in a glintstone."
 role = "a glintstone in this Tarnished's keeping"
+does = ["go", "hold"]               # carried along, and in their hand (B148)
 appearance = "A glintstone small enough to carry, with no face, no hands and no eyes."
 personality = "Brisk and ambitious still, and dependent on her apprentice, this Tarnished, whom she has judged already and trusts with what she is."
 claims = "That she is Sellen. That sorcery can be talked of from in here, but a lesson must wait until she has hands again."
@@ -217,6 +212,7 @@ greet  = ["Well met, Tarnished.", "Ah. A visitor.", "You have the look of someon
 beckon = ["You there. A word.", "Tarnished, a moment of your time.", "Come here. Let me look at you."]
 [stages.self]                       # the puppet is her likeness, crown and all: her standing looks again
 seeks = ["Go back to the academy, and not as an outcast"]
+does = []
 personality = "Brisk and ambitious, with no patience for wasted time. Holds her craft above all else, and counts this Tarnished, who carried her here, as her own apprentice."
 claims = "Says plainly that she is a sorceress the academy cast out as a heretic, that she teaches glintstone sorcery, and that this Tarnished is her apprentice. Asked of her stone crown, says that the academy gives such crowns to scholars who excel."
 what_they_are = "A sorceress, brisk and ambitious, once cast out by the academy and willing to take a pupil."

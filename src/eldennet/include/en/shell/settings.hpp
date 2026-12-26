@@ -86,6 +86,7 @@ struct FloatingSettings {
   std::uint32_t size = 100;  // floating.size: per cent
   float height = 0.0f;       // floating.height: metres above or below the usual place
   bool name = false;         // floating.name: the speaker's name over what they say
+  bool bold = false;         // floating.bold: in bold
 
   friend bool operator==(const FloatingSettings&, const FloatingSettings&) = default;
 };
@@ -101,6 +102,7 @@ struct VoiceSettings {
   std::uint32_t volume = 80;  // voice.volume: per cent
   std::string everyone;       // voice.everyone: the server's voice, by its name, for those without a recording
   std::string model;          // voice.model: the server's model, "" for the first it names
+  bool own = true;            // voice.own: each character's from the player's own game (O270)
 
   friend bool operator==(const VoiceSettings&, const VoiceSettings&) = default;
 };

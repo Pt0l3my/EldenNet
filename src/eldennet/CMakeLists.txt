@@ -7,9 +7,9 @@
 #   the recorder's lines, the safety checks' file names, the S0 runs' report (spikerun.hpp), Tools › Workshop's
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
 #   bug report must not hold (report.hpp), the archive of all logs (archive.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
-#   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp) and the game's own talk
-#   read for the engine (talk_read.hpp, talk_scripts.hpp). en-tools links it for the
-#   lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
+#   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp), the game's own talk
+#   read for the engine (talk_read.hpp, talk_scripts.hpp), and its people's recordings (recordings.hpp). en-tools links
+#   it for the lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
 #   (lodestar.hpp), so that the launcher lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
 #   around en-core and en-gal. With the tests or EN_PROBE on, the same DLL is also built with the probe option
@@ -34,8 +34,11 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/picture.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
@@ -45,7 +48,11 @@ target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_overlay en_proto PRIVATE en_third_party)
 
 if(EN_BUILD_TESTS)
+  en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/said_pairs.cpp INCLUDE en/core/core.hpp NAMESPACE en::shell::test
+    TYPE en::core::BuiltinFile FUNCTION said_pairs BASE ${PROJECT_SOURCE_DIR}
+    FILES ${PROJECT_SOURCE_DIR}/tests/voice/said.toml)
   add_executable(en_shell_tests
+    ${CMAKE_CURRENT_BINARY_DIR}/said_pairs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_settle.cpp
@@ -66,11 +73,16 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_player_files.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
-  # en_overlay for its settings' description, whose bounds are held to the core's.
-  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_doctest)
+  # en_overlay for its settings' description, whose bounds are held to the core's; en_voice for a reply's whole way to
+  # the speech server.
+  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_voice en_third_party en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
 
@@ -87,6 +99,15 @@ if(WIN32 AND EN_BUILD_TESTS)
   endif()
 endif()
 
+# The DLL's files (win/files.cpp) by themselves, on both Windows toolchains.
+if(WIN32 AND EN_BUILD_TESTS)
+  add_executable(en_files_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_files.cpp ${CMAKE_CURRENT_SOURCE_DIR}/win/files.cpp)
+  target_include_directories(en_files_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win)
+  target_link_libraries(en_files_tests PRIVATE en_doctest)
+  add_test(NAME en_files_tests COMMAND en_files_tests)
+endif()
+
 if(NOT MSVC)
   message(STATUS "eldennet: the DLL is built by an MSVC-like compiler only (NativeSys's structured exception "
     "handling); cmake/clang-cl-xwin.cmake builds it")
@@ -97,6 +118,7 @@ enable_language(RC)
 set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/exports.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/boot.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/platform.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/logger.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/block.cpp
@@ -106,6 +128,10 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/conversation.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/game_lines.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/recordings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/samples.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/own_voices.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/voice_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp

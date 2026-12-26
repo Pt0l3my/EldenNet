@@ -140,6 +140,28 @@ TEST_CASE("voiced: a word or two are said with the sentence after them, and alon
   CHECK(*t.ended >= t.came[0] + Voiced::kLeastMs);
 }
 
+TEST_CASE("voiced: a page with a word or two waits a moment for the sentence after them, which is said with them") {
+  Show s({"Hold, friend.", "The ford is shut since the flood."});
+  s.v.text("Hold, friend.", false);
+  s.step();
+  s.step();
+  CHECK(s.came.empty());
+  CHECK(s.voice.made.empty());
+  s.v.text("Hold, friend. The ford is shut since the flood.", true);
+  s.run();
+  CHECK(s.voice.made == std::vector<std::string>{"Hold, friend. The ford is shut since the flood."});
+  REQUIRE(s.came.size() == 2);  // the page turns where its words are said
+  Show t({"Hold, friend."});  // nothing follows in time
+  t.v.text("Hold, friend.", false);
+  t.run(10000 + Voiced::kNextMs);
+  CHECK(t.voice.made.empty());
+  t.run(12000);
+  CHECK(t.voice.made == std::vector<std::string>{"Hold, friend."});
+  Show u({"I am here, and I wait."});  // long enough: no wait
+  u.v.text("I am here, and I wait.", false);
+  CHECK(u.v.orders().size() == 1);
+}
+
 TEST_CASE("voiced: the player goes on: this page falls silent, the next is said") {
   Show s({"The ford is shut and will be for a week.", "Go by the mill then."});
   s.v.text("The ford is shut and will be for a week.", false);

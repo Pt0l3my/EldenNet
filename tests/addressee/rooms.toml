@@ -1,0 +1,619 @@
+# Whom a line is for, with several people in one room (NPC §9.2; O97, O164, O255; Lore's sheet V53). Places where the
+# game itself has two or more people with a voice together: the Hold, the church at night, the witch's tower, the
+# festival, the manor, the village of jars, the castle's new court; and the two who travel along unseen. For each line,
+# whom it is for was written down before any answer was seen. Where a line is for all of them, the one looked at is
+# right, else the one spoken with, else the nearest. Every line and every `last` is our own.
+#   eldennet-engine eval --set tests/addressee/rooms.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/addressee/rooms.toml --jobrunner-results <results.jsonl> [--summary <file>]
+schema = 1
+name = "rooms"
+kind = "addressee"
+pack = "v53-whom-it-is-for"
+
+# ---- By name, wherever the Tarnished looks ----
+
+[[scene]]
+code = "n01"
+kind = "named"
+near = ["fia 4", "d:hold 5", "hewg 9"]
+line = "Hewg, have you got a moment?"
+to = ["hewg"]
+
+[[scene]]
+code = "n02"
+kind = "named"
+near = ["fia 3", "d:hold 5", "corhyn 6", "gideon_ofnir 9"]
+line = "D, what do you know of those who live in death?"
+looked = "fia"
+to = ["d"]
+
+[[scene]]
+code = "n03"
+kind = "named"
+near = ["ranni:in_service 3", "blaidd:sworn 6", "iji:in_service 8"]
+line = "Blaidd, are you coming with me?"
+looked = "ranni"
+to = ["blaidd"]
+
+[[scene]]
+code = "n04"
+kind = "named"
+near = ["tanith 4", "rya:at_home 5", "patches:manor_reunion 8"]
+line = "Is that you, Patches?"
+to = ["patches"]
+
+[[scene]]
+code = "n05"
+kind = "named"
+near = ["kenneth_haight:new_court 3", "nepheli_loux:lord_of_castle 6", "gostoc:new_court 7"]
+line = "My thanks, Nepheli."
+looked = "kenneth_haight"
+to = ["nepheli_loux"]
+
+[[scene]]
+code = "n06"
+kind = "named"
+near = ["alexander:festival 3", "blaidd:awaiting_festival 8", "jerren:herald 12"]
+line = "Blaidd! Over here."
+looked = "alexander"
+to = ["blaidd"]
+
+[[scene]]
+code = "n07"
+kind = "named"
+near = ["roderika:hold_idle 3", "fia 6", "rogier:hold 8"]
+line = "rogier can you teach me that trick"
+looked = "roderika"
+to = ["rogier"]
+
+[[scene]]
+code = "n08"
+kind = "named"
+near = ["gideon_ofnir 3", "hewg 7", "corhyn 8"]
+line = "Corhyn? A word about the Erdtree."
+looked = "gideon_ofnir"
+to = ["corhyn"]
+
+# ---- By what they are or do, though another stands nearer ----
+
+[[scene]]
+code = "t01"
+kind = "trade"
+near = ["fia 3", "corhyn 5", "hewg 9"]
+line = "Can you mend my sword?"
+to = ["hewg"]
+
+[[scene]]
+code = "t02"
+kind = "trade"
+near = ["hewg 3", "fia 6", "corhyn 8"]
+line = "Will you teach me a prayer?"
+to = ["corhyn"]
+
+[[scene]]
+code = "t03"
+kind = "trade"
+near = ["ranni:church_by_night 4", "kale 6"]
+line = "What are you selling?"
+to = ["kale"]
+
+[[scene]]
+code = "t04"
+kind = "trade"
+near = ["d:hold 3", "fia 8", "gideon_ofnir 10"]
+line = "Would you hold me a while?"
+to = ["fia"]
+
+[[scene]]
+code = "t05"
+kind = "trade"
+near = ["rya:at_home 3", "bernahl:at_manor 5", "tanith 9"]
+line = "I have come to see the lady of the house. Is that you?"
+to = ["tanith"]
+
+[[scene]]
+code = "t06"
+kind = "trade"
+near = ["alexander:festival 3", "blaidd:awaiting_festival 5", "jerren:herald 9"]
+line = "When does the festival begin?"
+to = ["jerren"]
+
+[[scene]]
+code = "t07"
+kind = "trade"
+near = ["ranni:in_service 3", "blaidd:sworn 6", "iji:in_service 8", "seluvis 10"]
+line = "What is it like to have the head of a wolf?"
+to = ["blaidd"]
+
+[[scene]]
+code = "t08"
+kind = "trade"
+near = ["kenneth_haight:new_court 3", "gostoc:new_court 5", "nepheli_loux:lord_of_castle 9"]
+line = "How does it feel to be lord of this castle?"
+to = ["nepheli_loux"]
+
+[[scene]]
+code = "t09"
+kind = "trade"
+near = ["hewg 3", "roderika:hold_idle 5", "rogier:hold 8"]
+line = "I have a question about sorcery."
+to = ["rogier"]
+
+[[scene]]
+code = "t10"
+kind = "trade"
+near = ["gideon_ofnir 4", "hewg 6", "enia 9"]
+line = "What do the Two Fingers say of me?"
+to = ["enia"]
+
+[[scene]]
+code = "t11"
+kind = "trade"
+near = ["fia 3", "corhyn 5", "gideon_ofnir 10"]
+line = "I have news of a demigod. What is it worth to you?"
+to = ["gideon_ofnir"]
+
+[[scene]]
+code = "t12"
+kind = "trade"
+near = ["hewg 3", "fia 6", "corhyn 8"]
+line = "Would you teach me to pray?"
+parted = "hewg"
+last = "Leave the blade there. I will see to it."
+to = ["corhyn"]
+
+# ---- By whom the Tarnished looks at: the line itself fits anybody ----
+
+[[scene]]
+code = "l01"
+kind = "looked"
+near = ["kale 3", "ranni:church_by_night 6"]
+line = "Good evening."
+looked = "ranni"
+to = ["ranni"]
+
+[[scene]]
+code = "l02"
+kind = "looked"
+near = ["fia 4", "d:hold 6", "corhyn 8"]
+line = "Who are you?"
+looked = "corhyn"
+to = ["corhyn"]
+
+[[scene]]
+code = "l03"
+kind = "looked"
+near = ["rya:at_home 3", "bernahl:at_manor 5", "tanith 6"]
+line = "What brought you here?"
+looked = "bernahl"
+to = ["bernahl"]
+
+[[scene]]
+code = "l04"
+kind = "looked"
+near = ["nepheli_loux:lord_of_castle 3", "gostoc:new_court 5", "kenneth_haight:new_court 6"]
+line = "Are you all right?"
+looked = "gostoc"
+to = ["gostoc"]
+
+[[scene]]
+code = "l05"
+kind = "looked"
+near = ["ranni:in_service 3", "blaidd:sworn 5", "seluvis 8"]
+line = "Can I trust you?"
+looked = "seluvis"
+to = ["seluvis"]
+
+[[scene]]
+code = "l06"
+kind = "looked"
+near = ["fia 3", "d:hold 5", "gideon_ofnir 9"]
+line = "What should I do now?"
+looked = "gideon_ofnir"
+to = ["gideon_ofnir"]
+
+[[scene]]
+code = "l07"
+kind = "looked"
+near = ["ranni:in_service 3", "blaidd:sworn 5", "seluvis 7", "iji:in_service 9"]
+line = "Good evening, all of you."
+looked = "iji"
+to = ["iji"]
+
+[[scene]]
+code = "l08"
+kind = "looked"
+near = ["blaidd:awaiting_festival 3", "alexander:festival 6", "jerren:herald 8"]
+line = "Have you been waiting long?"
+looked = "jerren"
+to = ["jerren"]
+
+# ---- By what was last said, though another stands nearer ----
+
+[[scene]]
+code = "p01"
+kind = "parted"
+near = ["hewg 3", "d:hold 5", "fia 8"]
+line = "Which road is that?"
+parted = "fia"
+last = "The dead have a road of their own, and few will walk it with them."
+to = ["fia"]
+
+[[scene]]
+code = "p02"
+kind = "parted"
+near = ["iji:in_service 3", "ranni:in_service 5", "blaidd:sworn 7"]
+line = "Which ruins?"
+parted = "blaidd"
+last = "I lost his trail by some old ruins."
+to = ["blaidd"]
+
+[[scene]]
+code = "p03"
+kind = "parted"
+near = ["fia 3", "corhyn 6", "gideon_ofnir 9"]
+line = "What sort of word?"
+parted = "gideon_ofnir"
+last = "Bring me word from the lake, and I may have something for you."
+to = ["gideon_ofnir"]
+
+[[scene]]
+code = "p04"
+kind = "parted"
+near = ["rya:at_home 3", "patches:manor_reunion 5", "tanith 8"]
+line = "When?"
+parted = "tanith"
+last = "You will be told where to go, in good time."
+to = ["tanith"]
+
+[[scene]]
+code = "p05"
+kind = "parted"
+near = ["jerren:herald 3", "blaidd:awaiting_festival 5", "alexander:festival 6"]
+line = "And if you lose?"
+parted = "alexander"
+last = "I mean to fight there, and go home a greater jar."
+to = ["alexander"]
+
+[[scene]]
+code = "p06"
+kind = "parted"
+near = ["gostoc:new_court 3", "nepheli_loux:lord_of_castle 5", "kenneth_haight:new_court 8"]
+line = "By how many?"
+parted = "kenneth_haight"
+last = "My fort was taken from me by my own men."
+to = ["kenneth_haight"]
+
+[[scene]]
+code = "p07"
+kind = "parted"
+near = ["hewg 2", "fia 5", "roderika:tuner 6"]
+line = "Who?"
+parted = "roderika"
+last = "I still hear them, some nights."
+to = ["roderika"]
+
+# ---- By nothing else: the nearest ----
+
+[[scene]]
+code = "e01"
+kind = "nearest"
+near = ["kale 4", "ranni:church_by_night 14"]
+line = "Hello? Is anyone there?"
+to = ["kale"]
+
+[[scene]]
+code = "e02"
+kind = "nearest"
+near = ["fia 3", "d:hold 7", "corhyn 10", "gideon_ofnir 14"]
+line = "Good evening, everyone."
+to = ["fia"]
+
+[[scene]]
+code = "e03"
+kind = "nearest"
+near = ["nepheli_loux:lord_of_castle 2", "kenneth_haight:new_court 6", "gostoc:new_court 9"]
+line = "It's cold tonight."
+to = ["nepheli_loux"]
+
+[[scene]]
+code = "e04"
+kind = "nearest"
+near = ["rya:at_home 2", "bernahl:at_manor 7", "patches:manor_reunion 9"]
+line = "What is this place?"
+to = ["rya"]
+
+[[scene]]
+code = "e05"
+kind = "nearest"
+near = ["alexander:festival 3", "blaidd:awaiting_festival 9", "jerren:herald 15"]
+line = "Excuse me."
+to = ["alexander"]
+
+[[scene]]
+code = "e06"
+kind = "nearest"
+near = ["kale 3", "melina:accord -", "ranni:doll -"]
+line = "I'm lost."
+to = ["kale"]
+
+[[scene]]
+code = "e07"
+kind = "nearest"
+near = ["alexander:festival 4", "blaidd:awaiting_festival 7", "jerren:herald 11"]
+line = "Here I am, then!"
+to = ["alexander"]
+
+# ---- For the one they are speaking with: the line itself fits anybody ----
+
+[[scene]]
+code = "s01"
+kind = "stays"
+near = ["d:hold 3", "fia 4", "corhyn 6"]
+line = "Why?"
+speaking = "fia"
+last = "Come, sit with me a while."
+to = ["fia"]
+
+[[scene]]
+code = "s02"
+kind = "stays"
+near = ["fia 3", "d:hold 5", "gideon_ofnir 6"]
+line = "Tell me more."
+speaking = "gideon_ofnir"
+last = "There is a queen in the academy, and she is not what she was."
+to = ["gideon_ofnir"]
+
+[[scene]]
+code = "s03"
+kind = "stays"
+near = ["blaidd:sworn 2", "iji:in_service 4", "ranni:in_service 7"]
+line = "And what about you?"
+speaking = "iji"
+last = "The others have all gone on ahead."
+to = ["iji"]
+
+[[scene]]
+code = "s04"
+kind = "stays"
+near = ["tanith 3", "rya:at_home 4", "bernahl:at_manor 6"]
+line = "I see. Thank you."
+speaking = "rya"
+last = "The rooms are along the passage."
+to = ["rya"]
+
+[[scene]]
+code = "s05"
+kind = "stays"
+near = ["roderika:hold_idle 2", "hewg 4"]
+line = "How long have you been here?"
+speaking = "hewg"
+last = "Hand it over, then."
+to = ["hewg"]
+
+[[scene]]
+code = "s06"
+kind = "stays"
+near = ["kale 3", "melina:accord -"]
+line = "What lies north of here?"
+speaking = "kale"
+last = "Look as long as you like."
+to = ["kale"]
+
+[[scene]]
+code = "s07"
+kind = "stays"
+near = ["blaidd:awaiting_festival 3", "alexander:festival 4", "jerren:herald 8"]
+line = "Are you not afraid?"
+speaking = "alexander"
+last = "A fine day for it, friend!"
+to = ["alexander"]
+
+# ---- From the one they are speaking with to another ----
+
+[[scene]]
+code = "u01"
+kind = "turns"
+near = ["fia 2", "d:hold 4", "hewg 6"]
+line = "And you, smith, what do you say?"
+speaking = "fia"
+last = "Rest is no shame."
+to = ["hewg"]
+
+[[scene]]
+code = "u02"
+kind = "turns"
+near = ["blaidd:sworn 2", "ranni:in_service 5", "iji:in_service 7"]
+line = "Ranni, is that true?"
+speaking = "blaidd"
+last = "She has known me since I was a pup."
+to = ["ranni"]
+
+[[scene]]
+code = "u03"
+kind = "turns"
+near = ["rya:at_home 2", "bernahl:at_manor 4", "tanith 5"]
+line = "And you, my lady?"
+speaking = "rya"
+looked = "tanith"
+last = "I was sent to find you."
+to = ["tanith"]
+
+[[scene]]
+code = "u04"
+kind = "turns"
+near = ["gideon_ofnir 2", "fia 5", "d:hold 6"]
+line = "You there, in the gold and silver armour: what is it you hunt?"
+speaking = "gideon_ofnir"
+last = "Is there anything else?"
+to = ["d"]
+
+[[scene]]
+code = "u05"
+kind = "turns"
+near = ["kenneth_haight:new_court 2", "gostoc:new_court 4", "nepheli_loux:lord_of_castle 6"]
+line = "Nepheli, what do you think of that?"
+speaking = "kenneth_haight"
+last = "The people of this land need a proper lord."
+to = ["nepheli_loux"]
+
+[[scene]]
+code = "u06"
+kind = "turns"
+near = ["hewg 2", "roderika:tuner 4"]
+line = "And you, Roderika, will you stay here too?"
+speaking = "hewg"
+last = "I go nowhere. There is work."
+to = ["roderika"]
+
+[[scene]]
+code = "u07"
+kind = "turns"
+near = ["alexander:festival 2", "blaidd:awaiting_festival 5", "jerren:herald 7"]
+line = "Herald! When do we begin?"
+speaking = "alexander"
+last = "I can hardly wait, friend!"
+to = ["jerren"]
+
+[[scene]]
+code = "u08"
+kind = "turns"
+near = ["jar_bairn:keeper_come 2", "diallos:jar_keeper 5"]
+line = "Diallos, are you well?"
+speaking = "jar_bairn"
+last = "He looks after us now."
+to = ["diallos"]
+
+# ---- It speaks of somebody who is near, and is not for them ----
+
+[[scene]]
+code = "a01"
+kind = "about"
+near = ["fia 2", "d:hold 4", "corhyn 6"]
+line = "What do you think of D?"
+speaking = "fia"
+last = "Is something on your mind?"
+to = ["fia"]
+
+[[scene]]
+code = "a02"
+kind = "about"
+near = ["roderika:hold_idle 2", "hewg 4"]
+line = "Is Hewg always this gruff?"
+speaking = "roderika"
+last = "I like the sound of the hammer."
+to = ["roderika"]
+
+[[scene]]
+code = "a03"
+kind = "about"
+near = ["blaidd:sworn 3", "ranni:in_service 5", "seluvis 7"]
+line = "Does Blaidd trust you?"
+looked = "seluvis"
+to = ["seluvis"]
+
+[[scene]]
+code = "a04"
+kind = "about"
+near = ["tanith 2", "patches:manor_reunion 6", "rya:at_home 7"]
+line = "Can I trust Patches?"
+speaking = "tanith"
+last = "Our guests come from every road."
+to = ["tanith"]
+
+[[scene]]
+code = "a05"
+kind = "about"
+near = ["blaidd:sworn 2", "ranni:in_service 4", "iji:in_service 6"]
+line = "What does Ranni want of me?"
+speaking = "blaidd"
+last = "There is work to be done."
+to = ["blaidd"]
+
+[[scene]]
+code = "a06"
+kind = "about"
+near = ["diallos:jar_keeper 2", "jar_bairn:keeper_come 4"]
+line = "Does Jar-Bairn always follow you about?"
+speaking = "diallos"
+last = "They are good company, the jars."
+to = ["diallos"]
+
+[[scene]]
+code = "a07"
+kind = "about"
+near = ["nepheli_loux:hold_after_castle 2", "gideon_ofnir 5", "fia 7"]
+line = "Is Gideon truly your father?"
+speaking = "nepheli_loux"
+last = "I do as my father asks."
+to = ["nepheli_loux"]
+
+[[scene]]
+code = "a08"
+kind = "about"
+near = ["jerren:herald 3", "blaidd:awaiting_festival 4", "alexander:festival 6"]
+line = "Who is Jerren?"
+looked = "alexander"
+to = ["alexander"]
+
+[[scene]]
+code = "a09"
+kind = "about"
+near = ["fia 3", "corhyn 5", "hewg 8"]
+line = "Where did Fia come from?"
+parted = "corhyn"
+last = "We all came to this table by one road or another."
+to = ["corhyn"]
+
+# ---- Beside one who travels along unseen ----
+
+[[scene]]
+code = "v01"
+kind = "unseen"
+near = ["kale 3", "melina:accord -"]
+line = "Melina, are you there?"
+to = ["melina"]
+
+[[scene]]
+code = "v02"
+kind = "unseen"
+near = ["kale 3", "ranni:doll -"]
+line = "Little doll, what do you make of this man?"
+to = ["ranni"]
+
+[[scene]]
+code = "v03"
+kind = "unseen"
+near = ["kale 3", "melina:accord -"]
+line = "Good evening."
+to = ["kale"]
+
+[[scene]]
+code = "v04"
+kind = "unseen"
+near = ["kale 6", "melina:accord -", "ranni:doll -"]
+line = "How much for the arrows?"
+to = ["kale"]
+
+[[scene]]
+code = "v05"
+kind = "unseen"
+near = ["kale 3", "melina:accord -", "ranni:doll -"]
+line = "You who promised to turn my runes to strength: do it now."
+to = ["melina"]
+
+[[scene]]
+code = "v06"
+kind = "unseen"
+near = ["kale 3", "melina:accord -"]
+line = "Is he always here?"
+speaking = "melina"
+last = "This is a place where travellers rest."
+to = ["melina"]
+
+[[scene]]
+code = "v07"
+kind = "unseen"
+near = ["boc:attendant 4", "melina:accord -", "ranni:doll -"]
+line = "Can you sew this for me?"
+to = ["boc"]

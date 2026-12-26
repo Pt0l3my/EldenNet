@@ -199,7 +199,8 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   }
   if (answers && seen.boss.active) out.push_back(at + "an answer to a call-out in a boss fight");
   // C8's own-line rows (DESIGN §8.9; NPC §5.9): a persona's own line waits for S3's observer, never comes from a
-  // hostile speaker or in a boss fight, and one addressed to the Tarnished shows only within range.talk_m.
+  // hostile speaker or in a boss fight, and one addressed to the Tarnished shows only within range.talk_m, or a few steps
+  // beyond it for a line asked for within it (own_lines.cpp).
   if (n.id >= core::kOwnViewIds) {
     if (!profile) out.push_back(at + "an own line from a speaker with no profile");
     if (!contains(sc.checks, "s3.observer")) out.push_back(at + "an own line before S3's observer");
@@ -208,7 +209,7 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
     if (n.trigger != "autonomy" && who != nullptr && seen.player) {
       const float dx = who->pos[0] - seen.player->pos[0], dy = who->pos[1] - seen.player->pos[1],
                   dz = who->pos[2] - seen.player->pos[2];
-      if (std::sqrt(dx * dx + dy * dy + dz * dz) > core::Behaviour{}.range.talk_m + 0.5f) {
+      if (std::sqrt(dx * dx + dy * dy + dz * dz) > core::Behaviour{}.range.talk_m + core::kVisitAddM + 0.5f) {
         out.push_back(at + "an addressed own line beyond range.talk_m");
       }
     }

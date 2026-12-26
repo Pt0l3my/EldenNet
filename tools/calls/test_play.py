@@ -129,6 +129,28 @@ class PlayTest(unittest.TestCase):
         self.assertIn("An error inside EldenNet at 46.0 s, in talks (out_of_range).", a)
         self.assertIn("at 47.0 s, in talks (out_of_range): switched off for the rest of the run.", a)
 
+    def test_answers_held_back_and_dropped(self):
+        a = answer(PLAYED + "ELDENNET answer_held what=began by=talk ms=0 t=40000\n"
+                   "ELDENNET answer_held what=went_on by=talk ms=4200 t=44200\n"
+                   "ELDENNET answer_held what=began by=hidden ms=0 t=50000\n"
+                   "ELDENNET answer_held what=dropped by=talk ms=10000 t=60000\n")
+        self.assertIn("Answers held back: 2 (1 while a menu or the like stood over them, 1 while the game itself was "
+                      "talking); dropped so, 1.", a)
+        self.assertNotIn("held back", answer(PLAYED))
+
+    def test_every_word_of_an_answer_held_back_is_one_the_story_knows(self):
+        source = (HERE.parents[1] / "src/en-core/src/conversation/conversation.cpp").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'note_held\("([a-z_]+)"', source)), {"began", "went_on", "dropped"})
+
+    def test_words_that_hung_from_the_head_and_the_looks_that_found_none(self):
+        run = ("ELDENNET floating_run frames=600 moved=580 on_head=410 spent_us=9000 mean_us=15 gap_us=33400 t=43000\n"
+               "ELDENNET joints good=%d other_body=90 no_table=0 no_turn=0 neck=%d height=0 aside=0 t=%d\n")
+        a = answer(PLAYED + run % (300, 4, 100000) + run % (900, 120, 700000))
+        self.assertIn("in 820 the words hung from the head's own place; looks for that place that found none: "
+                      "neck 120, other_body 90.", a)  # its counts run on: the last line holds the whole session's
+        whole = answer(PLAYED + run.replace("other_body=90", "other_body=0") % (300, 0, 100000))
+        self.assertIn("in 410 the words hung from the head's own place.", whole)
+
     def test_the_measures_of_the_release_from_a_runs_last_lines(self):
         cost = ("ELDENNET cost steps=900 mean_us=%d p99_us=%d max_us=2000 readings=300 reading_mean_us=90 "
                 "reading_p99_us=300 core_steps=1200 core_mean_us=40 core_p99_us=250 core_max_us=5300 t=%d\n")
@@ -153,6 +175,13 @@ class PlayTest(unittest.TestCase):
         self.assertIn("Words over heads: 5240 frames of the game's, 0.01 ms of each on average, 99 in 100 within "
                       "0.03 ms, within the target (C3).", a)
         self.assertIn("over the target (C3)", answer(PLAYED + with_words % (120, 480, 5240, 639, 80000)))
+        # The memory of the whole process, from the first of these lines to the last; one alone says nothing.
+        with_memory = cost.replace(" t=", " process_mb=%d t=")
+        a = answer(PLAYED + with_memory % (120, 480, 9100, 600000) + with_memory % (120, 480, 9400, 1200000) +
+                   with_memory % (120, 480, 9250, 1800000))
+        self.assertIn("The whole game, its mods with it, held 9100 MB at 10 minutes and 9250 MB at 30, 9400 MB at "
+                      "most.", a)
+        self.assertNotIn("The whole game", answer(PLAYED + with_memory % (120, 480, 9100, 600000)))
         # The world left for the title and entered again: the time at the title is no play.
         a = answer(START + "ELDENNET change what=phase to=in_world t=60000\n"
                    "ELDENNET change what=phase to=title t=360000\n"
@@ -189,6 +218,14 @@ class PlayTest(unittest.TestCase):
                 "game_lines what=reader does=opened how=ok ms=2400",
                 "game_lines what=reader does=road how=asks ms=30 lines=0 answers=0 needs=70 asks=4",
                 "game_lines what=reader does=road how=choice ms=40 lines=3 answers=2 needs=0",
+                "game_lines what=reader does=road how=waits ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:3,c27:same:0:1",
+                "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:1",
+                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900",
+                "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=empty",
+                "game_lines what=said named=0 said=2 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700 none=late",
+                "game_lines what=unseen",
                 "game_lines what=known ms=410 questions=2 flags=70 lines=3 answers=2",
                 "game_lines what=texts of=lines table=360 read=3 none=0 unread=0 longest=118",
                 "game_lines what=texts of=answers table=33 read=1 none=0 unread=0 longest=9",
@@ -207,7 +244,14 @@ class PlayTest(unittest.TestCase):
                   "Passages asked of the model: 2; 1 came back good, half within 1.8 s, the slowest after 1.8 s, 1 failed "
                   "or were refused.", "Answers chosen in the game's lists: 1, 1 of them known.",
                   "What the talk's reading came to: 1 known (half within 0.4 s), 1 late (half within 8.0 s).",
-                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1).",
+                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1), round (1), waits (1).",
+                  "The game itself spoke 5 times; with its lines named beforehand 2 times: it began with the first of "
+                  "them 1 time, with another 0 times and with none of them 1 time; 3 of its 5 lines came as named, in "
+                  "their order.",
+                  "Where none of its lines was named: no answer in time (2), read, and no line found (1).",
+                  "Talks with somebody whose body the readings didn't have: 1.",
+                  "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
+                  "15:bare:- (2), c27:same:0 (1).",
                   "Questions of the scripts that it can't answer, by their number: 4 (1).",
                   "Words of its lines in the game's table 360: 5 read, 1 without words or not read, the longest 140 "
                   "characters.", "Words of its answers in the game's table 33: 1 read, the longest 9 characters.",
@@ -245,6 +289,38 @@ class PlayTest(unittest.TestCase):
         self.assertNotIn("Run 1 of 2", text)
         self.assertIn("key what=nobody who=none row=4100 model=41 dm=25  (2 times)", text)
         self.assertNotIn("pid=7", text)
+
+    def test_graceuis_own_log_says_what_drawing_took_the_last_of_each_kind_and_the_newest_session_alone(self):
+        at = "[2030-01-02 03:04:05.678] GraceUI: "
+        log = (at + "GraceUI 9.9.9 starting (ABI 1.24)\n" +
+               at + "frame times in 900 s: the menu open: 5 frames, 9.00 ms median, 9.00 p99, 9.00 worst, 5 over 0.80\n" +
+               at + "GraceUI 9.9.9 starting (ABI 1.24)\n" +
+               at + "frame times in 60 s: the menu open: 900 frames, 0.30 ms median, 0.95 p99, 1.10 worst, 9 over 0.80\n" +
+               at + "frame times in 600 s: the start: 4 frames, 212.40 ms worst\n" +
+               at + "frame times in 600 s: the menu open: 25810 frames, 0.21 ms median, 0.52 p99, 1.90 worst, 11 over 0.80; "
+                    "the driver 0.12 p99\n" +
+               at + "frame times in 600 s: panels alone: 100 frames, 0.05 ms median, 1.11 p99, 1.40 worst, 2 over 1.00; "
+                    "the driver 0.06 p99\n" +
+               at + "frame times in 600 s: the mods' own drawing: 180230 frames, 0.01 ms median, 0.03 p99, 0.40 worst\n" +
+               at + "frame times in 600 s: the game: 59.8 frames a second with the menu closed, 59.7 with it open\n")
+        said = play.drawn(log)
+        self.assertEqual(said[0], "GraceUI's drawing in 10 minutes:")
+        self.assertIn("  the menu open: 25810 frames, 99 in 100 within 0.52 ms, the longest 1.90 ms, "
+                      "within the target of 0.80 ms", said)
+        self.assertIn("  panels alone: 100 frames, 99 in 100 within 1.11 ms, the longest 1.40 ms, "
+                      "over the target of 1.00 ms", said)
+        self.assertIn("  the mods' own drawing: 180230 frames, 99 in 100 within 0.03 ms, the longest 0.40 ms", said)
+        self.assertIn("  the game: 59.8 frames a second with the menu closed, 59.7 with it open", said)
+        self.assertEqual(len(said), 6)
+        self.assertEqual(play.drawn(at + "GraceUI 9.9.9 started\n"), [])
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "eldennet.log").write_text(START + PLAYED, encoding="utf-8")
+            (pathlib.Path(d) / "GraceUI").mkdir()
+            (pathlib.Path(d) / "GraceUI" / "graceui.log").write_text(log, encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(play.main([d, "--last", "--short"]), 0)
+        self.assertIn("GraceUI's drawing in 10 minutes:", out.getvalue())
 
 
 if __name__ == "__main__":

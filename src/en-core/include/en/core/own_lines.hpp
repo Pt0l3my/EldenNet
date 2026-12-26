@@ -4,11 +4,11 @@
 // the bark scheduler (barks.hpp), whose pacer and gates it shares, and stepped with it. Pure; the core answers what it
 // needs through OwnHost (quest business, the persona's spoken keys, the prompt).
 //
-// - **Edges** (§5.9): an armed motive sends at most one request per edge: the Tarnished entering the prepare ring
-//   (`range.talk_m` + 12 m) from outside it, `CameNear{P}` (Augur, persona.toml) firing with no line ready, and, for
-//   `stage_talk` only, a new stage becoming active while the Tarnished is in the ring or P's `AutonomyTick`. A tick
-//   with no quest business is the `autonomy` motive's, which needs the Tarnished within `range.talk_m`. After an
-//   unshown discard, ring entry sends nothing more for that key until a line for it shows.
+// - **Edges** (§5.9): an armed motive sends at most one request per edge: P noticing the Tarnished (`range.talk_m`; from
+//   farther than kNearByM only while P is in the Tarnished's view), `CameNear{P}` (Augur, persona.toml) with no line
+//   ready, and, for `stage_talk` only, a new stage becoming active while P has noticed them or P's `AutonomyTick`. A
+//   tick with no quest business is the `autonomy` motive's. After an unshown discard, noticing sends nothing more for
+//   that key until a line for it shows.
 // - **Armed:** the gates (bark_world.hpp; for own lines `features.speak_up`, the motive's allowance, the persona's
 //   stage holds, not hostile, not in a fight), the key free in the pacer and not cooling by `spoke_pt` (the persona's
 //   spoken keys, which survive a reload), and for `stage_talk` the motive itself (speak.hpp's `beckons`).
@@ -20,10 +20,11 @@
 //   `beckon`), or silence for autonomy; a hit later ends the line at the previous sentence. One page, at most
 //   min(20, reply_words_max) words. The hard hits include the light check's (O224): a key of the persona's that the
 //   line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the request).
-// - **A prepared line** stays valid 30 s once ready while its motive holds and the Tarnished stays in the prepare ring;
-//   it shows when `CameNear` fires, or at once within `range.talk_m` once `CameNear` has fired and not re-armed (talk_m
-//   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown); while the game may
-//   be about to speak for the persona (approach.hpp), the line waits. Otherwise it is discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
+// - **A ready line** is said at once, from where P stands: whoever has noticed the Tarnished is heard from there (the
+//   owner, 2026-12-26). It stays good for 30 s while its motive holds and the Tarnished stays within `range.talk_m` + 4 m,
+//   and waits meanwhile for P to be in view again, or near by. The gates are checked again at display, and the gap
+//   (pacer.shown); while the game may be about to speak for the persona (approach.hpp), the line waits. Otherwise it is
+//   discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
 //   speaker gone. The reservation keeps its slot either way.
 // - **Display:** a line addressed to the Tarnished is one lower-third page with the speaker's name (PageId{0, view,
 //   0}), acknowledged by PageShown; an autonomy remark is a label and a feed line (BarkView), acknowledged by BarkShown.
@@ -93,7 +94,9 @@ inline constexpr proto::RequestId kOwnLineRequests = proto::RequestId{1} << 49; 
 inline constexpr std::uint32_t kOwnViewIds = 0x4000'0000u;  // own lines' view ids, apart from the barks'
 inline constexpr proto::SpeechId kOwnSpeechIds = proto::SpeechId{1} << 40;  // their voices', apart from the replies'
 inline constexpr Mono kAfterVoiceMs = 2000;  // an answer that waited for a voice may still come so long after it
-inline constexpr float kPrepareAddM = 12.0f;                // the prepare ring: range.talk_m + 12 m
+// Within this, whoever speaks up needn't be in the Tarnished's view; farther off they must be, so that no voice comes
+// from behind their back or from another room.
+inline constexpr float kNearByM = 8.0f;
 inline constexpr Mono kOwnReadyMs = 30000;                  // a prepared line's validity once ready
 // A speaker out of the snapshot this long is gone; for less, their line is kept: one was asked for twice in 4 s (the
 // owner's session of 2026-12-25).
@@ -248,6 +251,7 @@ class OwnLines {
     std::uint64_t epoch = 0;
     Mono sent_at = 0, ready_at = 0, published_at = 0, shown_at = 0;
     std::optional<Mono> away_at;  // since when its speaker is out of the snapshot
+    float dist_m = 0;             // from the Tarnished, as last seen
     std::string raw;
     std::string text;
     bool seed = false;
@@ -290,8 +294,8 @@ class OwnLines {
     std::size_t rank = 0;  // the speaker's place, nearest first
   };
   struct Track {
-    bool in_ring = false;
-    bool came = false;  // CameNear fired and has not re-armed
+    bool in_ring = false;  // has noticed the Tarnished, who hasn't gone since
+    bool came = false;     // CameNear fired, and no edge of it yet
   };
   // Two personas that came near each other (greet_npc's moment), until a request goes or 8 s pass.
   struct Arrival {

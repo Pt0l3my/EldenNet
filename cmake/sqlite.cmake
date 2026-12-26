@@ -2,7 +2,7 @@
 # SHA3-256 its download page publishes and by our own SHA-256 of the verified file, fetched at configure time into the
 # build tree and never into the repository. Only en-store links it (ARCH §2.3), through its C API.
 #
-# It is the one C target of the build: the amalgamation is compiled with its warnings off (third-party code, not held
+# The amalgamation is compiled with its warnings off (third-party code, not held
 # to our warnings), with the build's runtime (the static CRT in the Windows builds) and the options below, which
 # en_store_tests asserts one by one (MEM §8.5: FTS5, which the reserved `memories_fts` needs).
 enable_language(C)

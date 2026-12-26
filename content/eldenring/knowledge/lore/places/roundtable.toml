@@ -8,7 +8,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.roundtable.hold"
-audience = ["home:roundtable", "kind:guided", "heard"]
+audience = ["home:roundtable", "faction:roundtable", "kind:guided", "heard"]
 subjects = ["npc:gideon_ofnir", "npc:hewg", "npc:enia", "npc:corhyn", "npc:d", "npc:fia"]
 when    = ["true"]
 spoiler = 0

@@ -1,0 +1,29 @@
+# V54: the way on from the lake country, asked again of the three who live there, once the common line itself says what
+# lies past the castle (docs/lore/reviews/V54 on docs/lore). The talks are V52's.
+#   eldennet-engine eval --set tests/v54/v54.toml --jobpack <folder>
+schema = 1
+name = "v54"
+
+[[run]]
+pack = "v54-from-the-lake"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-lake-miriel.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v54-from-the-lake"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-lake-thops.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v54-from-the-lake"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-lake-rya.toml"
+arms = ["positive"]
+repeat = 6

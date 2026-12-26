@@ -80,7 +80,8 @@ class BarkLint {
 // The words of `text` (lint_words) joined by one space: what dedupe compares.
 [[nodiscard]] std::string normalised_line(std::string_view text);
 // Sentences as rule 6 counts them: one, and one more for each '.', '!', '?' or ellipsis followed by a space and a
-// capital.
+// capital. A cry of one word at the line's start or its end ("Ha!") is none of them, once a line: of 768 lines a model
+// wrote, 31 of the 36 refused for a third sentence were two short ones and such a cry (Lore, 2026-12-26).
 [[nodiscard]] std::size_t bark_sentences(std::string_view line);
 // Words as rule 6 counts them: runs of characters between spaces.
 [[nodiscard]] std::size_t bark_words(std::string_view line);

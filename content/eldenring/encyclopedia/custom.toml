@@ -10,7 +10,8 @@ title = "Burial and the catacombs"
 themes = ["death", "faith"]
 entries = ["lore.customs.burial.rites"]
 see = [
-  "beast.deathbirds", "beast.tree_spirits", "beast.risen_dead", "beast.vermin", "power.erdtree", "thing.imp_seals",
+  "beast.deathbirds", "beast.tree_spirits", "beast.risen_dead", "beast.vermin", "power.erdtree",
+  "thing.imp_seals", "beast.imps",
   "thing.statues_that_point_to_catacombs", "thing.walking_mausoleums", "material.grave_violets",
   "material.root_resin", "person.esgar", "person.ordovis",
 ]
@@ -73,6 +74,15 @@ see = ["beast.deathbirds", "beast.vermin", "beast.wolves_and_hounds", "place.roa
 opens = "start"
 
 [[record]]
+id = "custom.what_folk_fear"
+kind = "custom"
+title = "What folk fear"
+themes = ["travel", "danger"]
+entries = ["lore.customs.roads.perils"]
+see = ["people.common_folk", "thing.light_in_dark_places"]
+opens = "start"
+
+[[record]]
 id = "custom.runes_as_coin"
 kind = "custom"
 title = "Runes as coin"
@@ -108,7 +118,7 @@ kind = "custom"
 title = "The great arenas"
 themes = ["war", "faith"]
 entries = ["lore.customs.war.arenas"]
-see = ["place.arena_of_caelid", "place.roads_of_limgrave"]
+see = ["place.arena_of_caelid", "place.roads_of_limgrave", "custom.how_folk_fight"]
 opens = "start"
 
 [[record]]
@@ -145,4 +155,13 @@ title = "A tailor's work"
 themes = ["craft"]
 entries = ["lore.things.crafts.tailoring"]
 see = ["thing.smithing_and_the_mines"]
+opens = "start"
+
+[[record]]
+id = "custom.how_folk_fight"
+kind = "custom"
+title = "How folk fight"
+themes = ["war"]
+entries = ["lore.customs.war.fighting"]
+see = ["custom.great_arenas"]
 opens = "start"

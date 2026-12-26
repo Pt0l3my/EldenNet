@@ -1,0 +1,47 @@
+# V67: the two who fought in Caelid, with and without their own line (docs/lore/reviews/V67 on docs/lore).
+#   eldennet-engine eval --set tests/v67/v67.toml --jobpack <folder>
+schema = 1
+name = "v67"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v67-the-pair"
+code = "pair"
+kind = "test_question"
+scenario = "../scenarios/talk/v67-pair-gideon-ofnir.toml"
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v67-the-pair"
+code = "pair"
+kind = "test_question"
+scenario = "../scenarios/talk/v67-pair-miriel.toml"
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v67-the-pair"
+code = "pair"
+kind = "test_question"
+scenario = "../scenarios/talk/v67-pair-kenneth-haight.toml"
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v67-the-pair"
+code = "pair"
+kind = "test_question"
+scenario = "../scenarios/talk/v67-pair-corhyn.toml"
+arms = ["positive", "without"]
+repeat = 4
+
+[[run]]
+pack = "v67-the-pair"
+code = "pair"
+kind = "test_question"
+scenario = "../scenarios/talk/v67-pair-sellen.toml"
+arms = ["positive", "without"]
+repeat = 4

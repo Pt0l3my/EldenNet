@@ -142,8 +142,10 @@ void PoolPath::set_cards(std::span<const Card> cards) {
 }
 
 void PoolPath::saw(const Card& card, std::string_view variant) {
-  // A persona's stage that bars its combat keys (K278) is no variant of its card: nothing to read.
-  if (!attached_ || off_ || variant.empty() || (!persona_of(card).empty() && !variant_index(card, variant))) return;
+  // A persona's stage that bars its combat keys (K278) is no variant of its card, and one with its written lines alone
+  // has no others: nothing to read or make ready.
+  if (!attached_ || off_ || variant.empty()) return;
+  if (const auto i = variant_index(card, variant); i ? card.variants[*i].written : !persona_of(card).empty()) return;
   std::string what = variant_prefix(card.id, card.hash, variant);
   what.pop_back();  // "{card}@{hash}/{variant}"
   if (asked_.contains(what)) return;

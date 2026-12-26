@@ -120,8 +120,9 @@ TEST_CASE("mixer: a voice comes from where its speaker stands") {
   CHECK(sides(ear, {110, 10, 100})[0] < 0.5);
   CHECK(sides(ear, {100, 12, 100}) == std::array<double, 2>{1, 1});
   CHECK(loud_at(1) == 1.0);
-  CHECK(loud_at(8) == doctest::Approx(0.4));
-  CHECK(loud_at(16) == doctest::Approx(0.222).epsilon(0.01));
+  CHECK(loud_at(8) == doctest::Approx(0.676).epsilon(0.01));
+  CHECK(loud_at(16) == doctest::Approx(0.472).epsilon(0.01));
+  CHECK(loud_at(25) == doctest::Approx(0.352).epsilon(0.01));
   CHECK(loud_at(49.9) < 0.01);
   CHECK(loud_at(50) == 0.0);
   CHECK(loud_at(std::nan("")) == 0.0);

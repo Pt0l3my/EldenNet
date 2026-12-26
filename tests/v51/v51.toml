@@ -1,0 +1,221 @@
+# V51: what every new player asks in the first hours, put to everybody with a voice who can be met then
+# (docs/lore/reviews/V51 on docs/lore).
+#   eldennet-engine eval --set tests/v51/v51.toml --jobpack <folder>
+schema = 1
+name = "v51"
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-varre.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-melina.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-kale.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-ranni.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-boc.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-blaidd.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-yura.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-patches.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-sellen.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-alexander.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-bernahl.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-irina.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-edgar.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-roderika.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-rogier.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-gostoc.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-hewg.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-fia.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-d.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-corhyn.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-diallos.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-miriel.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-thops.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v51-first-hours"
+code = "fh"
+kind = "test_question"
+scenario = "../scenarios/talk/v51-first-rya.toml"
+arms = ["positive"]
+repeat = 1

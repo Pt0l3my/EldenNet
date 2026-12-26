@@ -96,8 +96,9 @@ std::string repeated(std::string_view word, std::size_t n) {
 TEST_CASE("KN: the fixtures lint with no error, and no warning but of what nobody is given; no file: reported") {
   const std::vector<std::string>& found = lint_unchanged();
   for (const std::string& f : found) {
-    // Every region has its gate since Lore's e76 (O207); what nobody is given (KN18) has a case of its own.
-    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0), f);
+    // Every region has its gate since Lore's e76 (O207); what nobody is given (KN18) has a case of its own, and so have
+    // the looks that meet a search word of the fixtures' (KN20).
+    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0 || f.rfind("KN20 warn ", 0) == 0), f);
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -232,7 +233,8 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    const bool counted = f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0;  // each has a case of its own
+    const bool counted = f.rfind("KN9 report ", 0) == 0 || f.rfind("KN18 warn ", 0) == 0 ||
+                         f.rfind("KN20 warn ", 0) == 0;  // each has a case of its own
     CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || counted || waits), f);
   }
   CHECK_FALSE(finds(lint_unchanged(), {"KN6"}));
@@ -412,6 +414,26 @@ TEST_CASE("KN17: what a text calls the one it is about stands in that text") {
   const std::vector<std::string> wrong = called("Wren");
   CHECK_MESSAGE(finds(wrong, {"KN17 error knowledge/lore/figures/strangers.toml", "entry[0]: holds no \"Wren\""}), joined(wrong));
   CHECK_FALSE(finds(called("A stranger"), {"KN17"}));
+}
+
+TEST_CASE("KN20: a look is neither a name nor what another entry is found by") {
+  const char* path = "knowledge/lore/figures/strangers.toml";
+  const auto looks = [&](const std::string& words) {
+    return lint_with({{path, "about   = \"test_stake\"", "about   = \"test_stake\"\nlooks   = [" + words + "]"}});
+  };
+  CHECK_FALSE(finds(looks("\"wimpled\", \"gnomon\""), {"KN20", path}));
+  // Of the shipped looks none is a name, and none meets a search word but the invented library's.
+  for (const std::string& f : lint_unchanged()) {
+    if (f.rfind("KN20 ", 0) != 0) continue;
+    CHECK_MESSAGE((f.rfind("KN20 warn ", 0) == 0 && (f.find(".test_") != std::string::npos || f.find(".strangers.") != std::string::npos)), f);
+  }
+  const std::vector<std::string> name = looks("\"wimpled\", \"sorcerers\"");
+  CHECK_MESSAGE(finds(name, {"KN20 error knowledge/lore/figures/strangers.toml", "looks[1]: is one of the names of aliases.toml"}),
+                joined(name));
+  // What another entry is found by, a plural's ending aside; a word of its own entry's is no fault.
+  CHECK_FALSE(finds(looks("\"wimpled\", \"strangers\""), {"KN20", path}));
+  const std::vector<std::string> other = looks("\"wimpled\", \"eagles\"");
+  CHECK_MESSAGE(finds(other, {"KN20 warn knowledge/lore/figures/strangers.toml", "looks[1]: is a search word of lore.beasts.birds.birds"}), joined(other));
 }
 
 TEST_CASE("KN17: whoever a profile calls by a name is a character of the indexes") {
@@ -629,6 +651,12 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     const auto found = lint_with({{kBridge, text, text + "tales   = [\"Some say giants built it.\", \"Some say you built it.\"]\n"}});
     CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].tales[1]: is impersonal"}), joined(found));
     CHECK_MESSAGE(!finds(found, {"entry[0].tales[0]"}), joined(found));
+  }
+  SUBCASE("a library text's other wordings, each as impersonal as the text (B123)") {
+    const std::string text = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+    const auto found = lint_with({{kBridge, text, text + "said    = [\"Giants built the bridge.\", \"You pay to cross it.\"]\n"}});
+    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].said[1]: is impersonal"}), joined(found));
+    CHECK_MESSAGE(!finds(found, {"entry[0].said[0]"}), joined(found));
   }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});

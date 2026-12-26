@@ -275,8 +275,8 @@ class Stage {
   std::uint64_t last_update_ = 0;
   floating::Style style_;
   std::vector<floating::Tall> tall_;
-  [[nodiscard]] float lift_of(proto::ChrHandle h) const noexcept {
-    return floating::lift(style_, floating::tall_of(tall_, h));
+  [[nodiscard]] floating::Hung hung_of(const proto::Head& h) const noexcept {
+    return floating::hung(h, style_, floating::tall_of(tall_, h.handle));
   }
   Counts counts_;
 };

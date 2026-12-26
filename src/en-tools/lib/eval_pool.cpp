@@ -39,6 +39,9 @@ const char* against_in_words(std::string_view against) {
   return against == "own" ? "to its own side" : against == "other" ? "against another foe" : "against the Tarnished";
 }
 
+constexpr std::array kShapes = {core::FightShape::Cry, core::FightShape::Short, core::FightShape::Threat,
+                                core::FightShape::Call, core::FightShape::Ask};
+
 // One batch as read, in the sheet's order: by its key, then by its code.
 struct Row {
   const X1Line* line = nullptr;
@@ -83,10 +86,12 @@ PoolScore::Model count(const std::vector<Row>& rows, const std::pair<std::string
   return m;
 }
 
-std::string counted(const PoolScore::Model& m, std::size_t expected) {
+std::string counted(const PoolScore::Model& m, std::size_t expected, bool one) {
   std::ostringstream p;
-  p << m.server << " / " << m.model << ": " << m.batches << " batches of " << expected << ", " << m.failed
-    << " failed, " << m.enough << " with enough lines at once; " << m.kept << " lines kept of " << m.lines;
+  p << m.server << " / " << m.model << ": " << m.batches << (one ? " calls of " : " batches of ") << expected << ", "
+    << m.failed << " failed, ";
+  if (!one) p << m.enough << " with enough lines at once; ";
+  p << m.kept << " lines kept of " << m.lines;
   return p.str();
 }
 
@@ -111,8 +116,8 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
                              ": not valid TOML: " + std::string(parsed.error().description())};
   }
   const toml::table& root = parsed.table();
-  static constexpr std::array<std::string_view, 7> kSetKeys = {"schema", "name",  "kind", "pack",
-                                                               "seed",   "seeds", "ask"};
+  static constexpr std::array<std::string_view, 8> kSetKeys = {"schema", "name",  "kind", "pack",
+                                                               "seed",   "seeds", "one",  "ask"};
   for (auto&& [k, v] : root) {
     if (std::find(kSetKeys.begin(), kSetKeys.end(), k.str()) == kSetKeys.end()) {
       return proto::Unexpected{at_line(v, "an unknown key")};
@@ -132,17 +137,23 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
   if (seeds < 1 || seeds > 10) return proto::Unexpected{std::string("seeds: 1 to 10")};
   set.seed = static_cast<int>(seed);
   set.seeds = static_cast<int>(seeds);
+  if (root.contains("one") && !root["one"].is_boolean()) return proto::Unexpected{std::string("one: true or false")};
+  set.one = root["one"].value_or(false);
   const toml::array* asks = root["ask"].as_array();
   if (asks == nullptr || asks->empty() || asks->size() > 200) return proto::Unexpected{std::string("ask: 1 to 200")};
   static constexpr std::array<std::string_view, 8> kKeys = {"who",     "card",    "variant", "stage",
                                                             "moments", "against", "recent",  "note"};
+  static constexpr std::array<std::string_view, 6> kOneKeys = {"shapes",   "state", "near",
+                                                               "just_now", "ring",  "may_name"};
   for (const toml::node& n : *asks) {
     const toml::table* t = n.as_table();
     if (t == nullptr) return proto::Unexpected{at_line(n, "ask: each a table")};
     for (auto&& [k, v] : *t) {
-      if (std::find(kKeys.begin(), kKeys.end(), k.str()) == kKeys.end()) {
+      if (std::find(kKeys.begin(), kKeys.end(), k.str()) != kKeys.end()) continue;
+      if (std::find(kOneKeys.begin(), kOneKeys.end(), k.str()) == kOneKeys.end()) {
         return proto::Unexpected{at_line(v, "ask: an unknown key")};
       }
+      if (!set.one) return proto::Unexpected{at_line(v, "ask: a key of a set with one = true")};
     }
     PoolAsk a;
     a.source_line = n.source().begin.line;
@@ -185,6 +196,39 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
     if (!list("recent", core::kPoolRecentLines, line, a.recent)) {
       return proto::Unexpected{at_line(n, "ask.recent: at most six lines, each once")};
     }
+    std::vector<std::string> shapes;
+    const auto shape = [](const std::string& v) {
+      return std::any_of(kShapes.begin(), kShapes.end(), [&](core::FightShape s) { return v == core::to_string(s); });
+    };
+    if (!list("shapes", kShapes.size(), shape, shapes)) {
+      return proto::Unexpected{at_line(n, "ask.shapes: cry, short, threat, call or ask, each once")};
+    }
+    if (shapes.empty()) shapes = {core::to_string(core::FightShape::Short)};
+    for (const std::string& s : shapes) {
+      const auto of = [&](core::FightShape x) { return s == core::to_string(x); };
+      a.shapes.push_back(*std::find_if(kShapes.begin(), kShapes.end(), of));
+    }
+    a.moment.state = (*t)["state"].value_or(std::string());
+    if (t->contains("state") && a.moment.state != "hurt" && a.moment.state != "badly hurt") {
+      return proto::Unexpected{at_line(n, "ask.state: hurt or badly hurt")};
+    }
+    const auto mates = (*t)["near"].value_or(std::int64_t{t->contains("near") ? -1 : 0});
+    if (mates < 0 || mates > 9) return proto::Unexpected{at_line(n, "ask.near: 0 to 9")};
+    a.moment.mates = static_cast<std::size_t>(mates);
+    a.moment.just_now = (*t)["just_now"].value_or(std::string());
+    if (t->contains("just_now") && (!line(a.moment.just_now) || mates == 0)) {
+      return proto::Unexpected{at_line(n, "ask.just_now: a line, with one of its own near to say it")};
+    }
+    if (!list("ring", core::kPoolRecentLines, line, a.moment.ring)) {
+      return proto::Unexpected{at_line(n, "ask.ring: at most six lines, each once")};
+    }
+    if (t->contains("may_name") && !(*t)["may_name"].is_boolean()) {
+      return proto::Unexpected{at_line(n, "ask.may_name: true or false")};
+    }
+    a.may_name = (*t)["may_name"].value_or(false);
+    if (mates == 0 && std::find(a.shapes.begin(), a.shapes.end(), core::FightShape::Call) != a.shapes.end()) {
+      return proto::Unexpected{at_line(n, "ask.shapes: a call only with one of its own near")};
+    }
     set.asks.push_back(std::move(a));
   }
   return set;
@@ -200,6 +244,7 @@ struct PoolAsks::Impl {
     core::PoolKey key;
     std::vector<std::string> recent;
     std::string note;
+    bool alone = false;  // one line, as the fight goes
   };
   std::vector<One> keys;
   std::vector<X1Item> items;
@@ -250,8 +295,15 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
         return proto::Unexpected{where + s.id + (s.persona != nullptr ? " has no such stage to fight at"
                                                                       : " has no such variant")};
       }
+      if (set.one && s.persona != nullptr) {
+        const auto& stages = s.persona->stages;
+        const auto st = std::find_if(stages.begin(), stages.end(), [&](const auto& x) { return x.id == s.variant; });
+        if (st != stages.end() && st->written) {
+          return proto::Unexpected{where + s.id + " says the written lines alone at that stage"};
+        }
+      }
       std::vector<core::PoolKey> keys = core::pool_keys(*s.card, s.variant, content.triggers, {}, s.persona);
-      if (s.persona == nullptr) {
+      if (s.persona == nullptr && !set.one) {
         for (core::PoolKey& k : core::calm_keys(*s.card, s.variant, content.triggers)) keys.push_back(std::move(k));
       }
       std::vector<std::string> moments = a.moments;
@@ -270,32 +322,59 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
             return proto::Unexpected{where + s.id + ": no lines are prepared for " + moment + " " +
                                      against_in_words(against)};
           }
-          core::PoolPromptInput in;
-          in.card = s.card;
-          in.variant = static_cast<std::uint8_t>(v - variants.begin());
-          in.persona = s.persona;
-          in.key = *k;
-          in.recent = a.recent;
-          const auto messages = core::pool_messages(content.pack.others, in);
-          if (!messages) return proto::Unexpected{where + messages.error()};
-          X1Item item;
-          item.id = set.name + "-" + s.id + (a.stage.empty() && s.persona != nullptr ? "" : "-" + s.variant) + "-" +
-                    moment + (against == "own" ? "-n" : against == "other" ? "-o" : "-t");
-          std::replace(item.id.begin(), item.id.end(), ':', '_');
-          item.pack = set.pack;
-          item.kind = "pool";
-          item.persona = s.id;
-          item.register_name = s.variant;
-          item.code = moment;
-          item.state = against;
-          item.turn = 1;
-          item.repeat = set.seeds;
-          item.seed = set.seed;
-          item.messages = llm::render_messages(*messages, llm::CacheMarks::None);
-          if (item.id.size() > JobpackCaps::kIdChars) return proto::Unexpected{where + "an item's id is too long"};
-          if (!ids.insert(item.id).second) return proto::Unexpected{where + "the same batch twice: " + item.id};
-          impl->items.push_back(std::move(item));
-          impl->keys.push_back({s.card, *k, a.recent, a.note});
+          const auto variant = static_cast<std::uint8_t>(v - variants.begin());
+          const auto add = [&](const proto::Expected<std::vector<proto::Message>, std::string>& messages,
+                               const char* shape) -> std::string {
+            if (!messages) return where + messages.error();
+            X1Item item;
+            item.id = set.name + "-" + s.id + (a.stage.empty() && s.persona != nullptr ? "" : "-" + s.variant) + "-" +
+                      moment + (against == "own" ? "-n" : against == "other" ? "-o" : "-t") +
+                      (shape != nullptr ? std::string("-") + shape : std::string());
+            std::replace(item.id.begin(), item.id.end(), ':', '_');
+            item.pack = set.pack;
+            item.kind = "pool";
+            item.persona = s.id;
+            item.register_name = s.variant;
+            item.code = shape != nullptr ? moment + ", " + shape : moment;
+            item.state = against;
+            item.turn = 1;
+            item.repeat = set.seeds;
+            item.seed = set.seed;
+            item.messages = llm::render_messages(*messages, llm::CacheMarks::None);
+            if (item.id.size() > JobpackCaps::kIdChars) return where + "an item's id is too long";
+            if (!ids.insert(item.id).second) {
+              return where + (shape != nullptr ? "the same call twice: " : "the same batch twice: ") + item.id;
+            }
+            impl->items.push_back(std::move(item));
+            impl->keys.push_back({s.card, *k, a.recent, a.note, shape != nullptr});
+            return {};
+          };
+          std::string problem;
+          if (set.one) {
+            // The program's choices for the moment (barks.cpp's ask), which the set makes here.
+            for (const core::FightShape shape : a.shapes) {
+              core::FightAsk ask;
+              ask.card = s.card;
+              ask.variant = variant;
+              ask.persona = s.persona;
+              ask.key = *k;
+              ask.shape = shape;
+              ask.may_name = a.may_name && against == "tarnished" && shape != core::FightShape::Call;
+              ask.moment = a.moment;
+              ask.said = a.recent;
+              problem = add(core::fight_messages(content.pack.others, ask), core::to_string(shape));
+              if (!problem.empty()) break;
+            }
+          } else {
+            core::PoolPromptInput in;
+            in.card = s.card;
+            in.variant = variant;
+            in.persona = s.persona;
+            in.key = *k;
+            in.recent = a.recent;
+            problem = add(core::pool_messages(content.pack.others, in), nullptr);
+          }
+          if (!problem.empty()) return proto::Unexpected{problem};
         }
       }
     }
@@ -305,16 +384,22 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
 
 PoolAsks::Read PoolAsks::read(std::size_t item, std::string_view reply) const {
   Read out;
-  const std::optional<std::vector<std::string>> lines = core::parse_pool_reply(reply);
+  const Impl::One& one = impl_->keys.at(item);
+  std::optional<std::vector<std::string>> lines;
+  if (!one.alone) {
+    lines = core::parse_pool_reply(reply);
+  } else if (out.needed = 1; !trimmed(reply).empty()) {
+    lines = {std::string(reply)};  // the whole answer is the line, as the game takes it
+  }
   if (!lines) return out;
   out.readable = true;
-  const Impl::One& one = impl_->keys.at(item);
   core::PoolChecks checks;
   checks.card = one.card;
   checks.words = &impl_->content->identity.cards().words;
   checks.lexicon = &impl_->content->speech.lint->lexicon();
   checks.sanitizer = &impl_->sanitizer;
   checks.key_lines = one.recent;
+  checks.alone = one.alone;
   core::PoolBatch batch = core::validate_pool_batch(one.key, *lines, checks);
   out.kept = batch.accepted.size();
   std::map<std::size_t, std::string> why;
@@ -350,11 +435,11 @@ PoolAsks::Written PoolAsks::written(std::size_t item) const {
 }
 
 proto::Expected<X1Jobpack, std::string> pool_jobpack(const PoolSet& set, const PoolAsks& asks) {
-  const llm::SlotBudget b = llm::default_budget(proto::kBarkPool);
+  const llm::SlotBudget b = llm::default_budget(set.one ? proto::kBarkFight : proto::kBarkPool);
   X1Sampling s;
   s.max_tokens = b.max_tokens;
   s.temperature = b.temperature;
-  s.response_format = llm::schema_format(core::pool_schema());
+  if (!set.one) s.response_format = llm::schema_format(core::pool_schema());
   std::set<std::string> who;
   std::vector<const X1Item*> list;
   for (const X1Item& i : asks.items()) {
@@ -364,7 +449,8 @@ proto::Expected<X1Jobpack, std::string> pool_jobpack(const PoolSet& set, const P
   char sampling[96];
   std::snprintf(sampling, sizeof sampling, "%d tokens, temperature %.1f, thinking off", s.max_tokens, s.temperature);
   const std::string d =
-      "EldenNet's prepared lines (" + set.name + "): " + std::to_string(list.size()) + " batches of shouts for " +
+      (set.one ? "EldenNet's lines as a fight goes (" : "EldenNet's prepared lines (") + set.name + "): " +
+      std::to_string(list.size()) + (set.one ? " calls for one line each, by " : " batches of shouts for ") +
       std::to_string(who.size()) + " fighters, " + std::to_string(set.seeds) + " replies each from seed " +
       std::to_string(set.seed) + ", " + std::to_string(list.size() * static_cast<std::size_t>(set.seeds)) +
       " runs on each server.\nEach item is one prompt made by EldenNet's core, so no item waits on another; each goes "
@@ -428,7 +514,7 @@ PoolSheet pool_sheet(const PoolSet& set, const PoolAsks& asks, const X1Import& i
   const auto models = models_of(import);
   printed << "pool " << set.name << ": " << import.lines.size() << " results read, " << import.refused.size()
           << " refused, " << models.size() << " models, " << number << " lines, " << unreadable
-          << " replies with no list\n";
+          << (set.one ? " replies with no word\n" : " replies with no list\n");
   json list = json::array();
   for (std::size_t i = 0; i < models.size(); ++i) {
     const PoolScore::Model m = count(rows, models[i]);
@@ -440,7 +526,7 @@ PoolSheet pool_sheet(const PoolSet& set, const PoolAsks& asks, const X1Import& i
                     {"enough", m.enough},
                     {"lines", m.lines},
                     {"kept", m.kept}});
-    printed << "  model " << i + 1 << ": " << counted(m, expected) << "\n";
+    printed << "  model " << i + 1 << ": " << counted(m, expected, set.one) << "\n";
   }
   json reasons = json::object();
   for (const auto& [w, n] : why) {
@@ -510,7 +596,7 @@ PoolScore score_pool_sheet(const PoolSet& set, const PoolAsks& asks, const X1Imp
         m.right += right.at(r.code + "-" + std::to_string(n + 1)) ? 1 : 0;
       }
     }
-    printed << "  " << counted(m, expected) << "; " << m.right << " of those right\n";
+    printed << "  " << counted(m, expected, set.one) << "; " << m.right << " of those right\n";
     out.models.push_back(std::move(m));
   }
   out.printed = printed.str();

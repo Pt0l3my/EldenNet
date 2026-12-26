@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -19,6 +20,8 @@
 #include "en/shell/report.hpp"
 #include "en/voice/recordings.hpp"
 #include "en/voice/voices.hpp"
+#include "own_voices.hpp"
+#include "samples.hpp"
 
 namespace eldennet {
 
@@ -48,6 +51,8 @@ struct VoiceRun {
   ev::ServerAddress address;
   std::unique_ptr<VoicesRead> read;
   ev::Given given;
+  std::vector<std::string> own_files;  // who has one of the player's recordings
+  bool samples_page = false;           // somebody looks at Voice samples
   std::vector<ev::Person> people;
   std::uint64_t content = 0;  // the load `people` are of
   bool changed = true;        // what the voices were last given is no longer so
@@ -75,20 +80,59 @@ void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
   v.content = s.content_view.revision;
   v.people.clear();
   const en::core::Directory& d = core.directory();
+  std::vector<ev::SamplePerson> known;
   for (std::size_t i = 0; i < d.size(); ++i) {
+    const en::core::PersonaRow* const row = d.pack().row(d.persona(i).id);
+    // The self-test's own person: nobody meets them in the game, but the tests' realm does.
+    if (row != nullptr && row->test_only && d.index().realm() != en::core::Realm::Eval) continue;
     v.people.push_back({d.persona(i).id, d.persona(i).display_name_fallback});
+    ev::SamplePerson p{d.persona(i).id, core.shown_name(i), {}, 0};
+    if (row != nullptr) {
+      p.talk_code = row->talk_code.value_or(0);
+      p.own = row->own;
+      for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
+      p.rows.insert(p.rows.end(), row->voice_rows.begin(), row->voice_rows.end());
+    }
+    known.push_back(std::move(p));
   }
+  samples_people(known);
   v.changed = true;
 }
 
+ev::Voices& voices_of(const Shell& s, VoiceRun& v) {
+  if (!v.voices) {
+    v.voices = std::make_unique<ev::Voices>(en::llm::make_default_transport_factory());
+    HANDLE wake = s.wake;
+    v.voices->set_notify([wake] { SetEvent(wake); });
+  }
+  return *v.voices;
+}
+
+// Who speaks from what: the files the player gave them on Voice samples and whose voice they chose for them, then the
+// recordings named after them, then those out of the player's game.
+void take_samples(VoiceRun& v) {
+  const std::span<const ev::Recording> files = v.read ? std::span<const ev::Recording>(v.read->files)
+                                                      : std::span<const ev::Recording>();
+  v.given = ev::give(files, v.people, samples_now());
+  v.own_files.clear();
+  for (const std::string& whose : v.given.whose) {
+    if (!whose.empty() && whose != ev::kEveryone) v.own_files.push_back(whose);
+  }
+  v.facts.own = v.given.samples.size();
+  own_voices().put_into(v.given.samples);
+}
+
+SamplesWanted samples_wanted(const VoiceRun& v) {
+  return {v.settings.own, v.settings.on && !v.address.base.empty(), v.samples_page};
+}
+
 void give(Shell& s, VoiceRun& v) {
-  v.given = v.read ? ev::give(v.read->files, v.people) : ev::Given{};
+  take_samples(v);
   ov::VoiceFacts& f = v.facts;
   f.on = v.settings.on;
   f.address = !v.address.base.empty()     ? ov::VoiceFacts::Address::Good
               : v.settings.server.empty() ? ov::VoiceFacts::Address::None
                                           : ov::VoiceFacts::Address::Elsewhere;
-  f.own = v.given.samples.size();
   f.everyone = v.given.everyone != nullptr || !v.settings.everyone.empty();
   f.names = v.read ? v.read->names.size() : 0;
   f.files.clear();
@@ -114,11 +158,7 @@ void give(Shell& s, VoiceRun& v) {
   v.took.clear();
   f.usual_ms = 0;
 
-  if (!v.voices && v.settings.on && !v.address.base.empty()) {
-    v.voices = std::make_unique<ev::Voices>(en::llm::make_default_transport_factory());
-    HANDLE wake = s.wake;
-    v.voices->set_notify([wake] { SetEvent(wake); });
-  }
+  if (v.settings.on && !v.address.base.empty()) (void)voices_of(s, v);
   if (!v.voices) return;
   ev::Cast cast;
   cast.on = v.settings.on;
@@ -129,6 +169,7 @@ void give(Shell& s, VoiceRun& v) {
   cast.everyone = v.given.everyone;
   cast.everyone_voice = v.settings.everyone;
   for (const ev::Person& p : v.people) cast.people.push_back(p.id);
+  cast.people.emplace_back(ev::kPlayerVoice);
   if (v.read) cast.names = v.read->names;
   v.voices->use(std::move(cast));
   v.tell = true;
@@ -136,6 +177,7 @@ void give(Shell& s, VoiceRun& v) {
           .flag("on", v.settings.on)
           .flag("server", !v.address.base.empty())
           .num("own", f.own)
+          .num("from_game", v.given.from_game)
           .flag("everyone", f.everyone)
           .num("files", f.files.size())
           .num("names", f.names));
@@ -144,7 +186,12 @@ void give(Shell& s, VoiceRun& v) {
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
     if (n.fault == ev::Fault::None) {
-      log(Line("voice_line").num("took_ms", n.took_ms).num("length_ms", n.length_ms).num("letters", n.letters));
+      log(Line("voice_line")
+              .num("took_ms", n.took_ms)
+              .num("length_ms", n.length_ms)
+              .num("letters", n.letters)
+              .word("of", ev::of_name(n.of))
+              .num("sample_ms", n.sample_ms));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
       std::vector<std::uint32_t> sorted = v.took;
@@ -157,7 +204,9 @@ void notes(VoiceRun& v) {
               .word("failed", ev::fault_name(n.fault))
               .num("status", static_cast<std::uint64_t>(std::max(n.status, 0)))
               .num("took_ms", n.took_ms)
-              .num("letters", n.letters),
+              .num("letters", n.letters)
+              .word("of", ev::of_name(n.of))
+              .num("sample_ms", n.sample_ms),
           LogLevel::Warn);
       v.facts.trouble = trouble_of(n.fault);
     }
@@ -178,6 +227,7 @@ void notes(VoiceRun& v) {
   v.facts.no_device = v.output == ev::OutputState::NoDevice || v.output == ev::OutputState::Off;
   const ev::Trial& t = v.voices->trial();
   v.facts.tried = static_cast<ov::VoiceFacts::Try>(t.at);
+  v.facts.tried_as = t.persona;
   v.facts.try_trouble = trouble_of(t.note.fault);
   v.facts.try_took_ms = t.note.took_ms;
   v.facts.try_length_ms = t.note.length_ms;
@@ -204,10 +254,38 @@ std::wstring voices_folder(const Shell& s) {
   return s.paths.data.empty() ? std::wstring() : s.paths.data + L"\\voices";
 }
 
-void read_voices(Shell& s) noexcept {
+namespace {
+
+// The folder's files with their sizes and times: the same again, and nothing of the player's has changed in it.
+std::wstring listing(const std::wstring& root) {
+  std::vector<std::wstring> all;
+  WIN32_FIND_DATAW found{};
+  if (HANDLE h = FindFirstFileW((root + L"\\*").c_str(), &found); h != INVALID_HANDLE_VALUE) {
+    do {
+      if ((found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) continue;
+      all.push_back(std::wstring(found.cFileName) + L"|" + std::to_wstring(found.nFileSizeHigh) + L"|" +
+                    std::to_wstring(found.nFileSizeLow) + L"|" + std::to_wstring(found.ftLastWriteTime.dwHighDateTime) +
+                    L"|" + std::to_wstring(found.ftLastWriteTime.dwLowDateTime));
+    } while (FindNextFileW(h, &found) != FALSE);
+    FindClose(h);
+  }
+  std::sort(all.begin(), all.end());
+  std::wstring out = L"/";  // never empty: an empty folder has been read too
+  for (const std::wstring& f : all) out += f + L"/";
+  return out;
+}
+
+}  // namespace
+
+void read_voices(Shell& s, std::wstring& last) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     const std::wstring root = voices_folder(s);
     if (root.empty()) return;
+    // The samples out of the player's game are written below this folder, which signals too: read again for that, the
+    // player's recordings would be given to the voices anew, and whoever speaks would stop.
+    std::wstring now = listing(root);
+    if (now == last) return;
+    last = std::move(now);
     auto read = std::make_unique<VoicesRead>();
     const std::uint64_t at = since_ms();
     std::vector<std::pair<std::wstring, std::uint64_t>> names;
@@ -253,13 +331,14 @@ bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept {
     en::shell::VoiceSettings now = v.settings;
     if (!en::shell::voice_edit(now, e)) return false;
     if (now == v.settings) return true;
-    const bool volume_alone = [&] {
+    const bool nobody_stops = [&] {
       en::shell::VoiceSettings same = v.settings;
       same.volume = now.volume;
+      same.own = now.own;  // the samples come or go in the next tick (samples.cpp)
       return same == now;
     }();
     v.settings = std::move(now);
-    if (volume_alone) {
+    if (nobody_stops) {
       if (v.voices) v.voices->volume(static_cast<double>(v.settings.volume) / 100.0);
       return true;
     }
@@ -285,7 +364,7 @@ void voice_core_gone(Shell& s) noexcept {
   });
 }
 
-const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* latest,
+const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core, const en::proto::WorldSnapshot* latest,
                                        std::uint64_t now) noexcept {
   return en::proto::ffi_guard(
       en::proto::Component::DllMain, static_cast<const en::proto::SpeechNow*>(nullptr),
@@ -296,7 +375,22 @@ const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core, con
           v.changed = true;
         }
         people_of(v, s, core);
-        if (std::exchange(v.changed, false)) give(s, v);
+        const bool own = own_tick(s);
+        const bool others = samples_tick(s, core, samples_wanted(v), now) || own;
+        if (std::exchange(v.changed, false)) {
+          give(s, v);
+        } else if (others) {
+          take_samples(v);
+          if (v.voices) v.voices->learn(v.given.samples);
+        }
+        std::optional<ev::Sound> sound = samples_heard();
+        if (!sound) sound = own_voices().take_heard();
+        if (sound) {
+          const bool first = !v.voices;
+          (void)voices_of(s, v);
+          if (first) give(s, v);
+          v.voices->play(std::move(*sound));
+        }
         if (!v.voices) return nullptr;
         if (latest != nullptr) place(*v.voices, *latest);
         const bool moved = v.voices->poll(now);
@@ -305,17 +399,15 @@ const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core, con
       });
 }
 
-void voice_try(Shell& s) noexcept {
+void voice_try(Shell& s, const ov::VoiceTry& what) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     VoiceRun& v = run_of(s);
     if (v.address.base.empty()) return;
     if (!v.voices) {  // with voices off: made for the try, and nobody else speaks through it
-      v.voices = std::make_unique<ev::Voices>(en::llm::make_default_transport_factory());
-      HANDLE wake = s.wake;
-      v.voices->set_notify([wake] { SetEvent(wake); });
+      (void)voices_of(s, v);
       give(s, v);
     }
-    v.voices->try_it(ov::kVoiceSays);
+    v.voices->try_it(what.say.empty() ? ov::kVoiceSays : std::string_view(what.say), what.as);
     notes(v);
   });
 }
@@ -339,6 +431,23 @@ std::string voice_own_host(Shell& s) noexcept {
     const VoiceRun& v = run_of(s);
     return v.address.base.empty() ? std::string() : en::shell::report_host(v.address.base);
   });
+}
+
+void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    run_of(s).samples_page = space.samples_shown();
+    samples_asked(space);
+    own_asked(s, space);
+    put_in_asked(s, space);
+  });
+}
+
+const en::overlay::SampleFacts* voice_samples(Shell& s) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, static_cast<const en::overlay::SampleFacts*>(nullptr),
+                              [&]() -> const en::overlay::SampleFacts* {
+                                const VoiceRun& v = run_of(s);
+                                return &samples_facts(samples_wanted(v), v.own_files);
+                              });
 }
 
 const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept {

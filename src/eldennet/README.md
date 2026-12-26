@@ -160,10 +160,12 @@ spikes.
 - **The game's own talk** (O267; `game_lines.cpp`, T6), while `debug.game_talk` is on and the Tarnished in the world:
   eldennet-devkit.exe runs beside the game and reads the talk scripts (en-shell's `talk_scripts.hpp`); the flags a script
   asks about and the words of its rows are read on T2 by two rings of the Shell's (`talk_asks`, `talk_tolds`), never in a
-  snapshot; `talk_read.hpp` has the order of it. The log tells the reader's steps (`game_lines what=reader does=… how=…`),
+  snapshot, as they stand while the talk is only offered; `talk_read.hpp` has the order of it. The log tells the reader's steps (`game_lines what=reader does=… how=…`),
   what it holds and has cost each minute (`reader_use`), whether the game's words can be read (`words state=…`), what
-  each reading came to (`known`, `unknown`, `late`) and which of the game's tables had its words, with the longest met
-  there (`texts of= table= …`), in counts alone; the core's own notes are `game_talk`.
+  each reading came to (`known`, `unknown why=…`, `late`), whether the game then said the lines that were named (`said
+  named=… first=… in_order=…`, or why none was, `none=…`: `talk_said.hpp`, the only proof of a reading) and which of
+  the game's tables had its words, with the longest met there (`texts of= table= …`), in counts alone; the core's own
+  notes are `game_talk`.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
@@ -344,9 +346,10 @@ EldenNet's side of en-proto's `watch.hpp`: T1's states and the time to its termi
 status above, the Marks the launcher stamps, and the launcher's requests. The **crash filter** is chained to the one
 it replaces and writes one record per process (a fault inside it, or a second at once, goes straight on): the code,
 the thread (game, init or other), whether it chained, and the faulting module's file name and offset (en-gal's
-`fault_site`: no folder); then it wakes the watcher and waits for it at most 2 s. It allocates nothing and calls
-nothing of the C runtime; after a stack overflow it skips the module look-up too, so it works in the few KB a thread
-has left then, and ends the process itself with the overflow's code instead of passing it on (under Wine, passing it
+`fault_site`: no folder), then the calls that led there, at most sixteen, each as a module and an offset (en-gal's
+`calls_before`, by the programs' own unwind tables, every step guarded; WHY§2020); then it wakes the watcher and waits
+for it at most 2 s. It allocates nothing and calls nothing of the C runtime; after a stack overflow it skips the module
+look-up and the calls too, so it works in the few KB a thread has left then, and ends the process itself with the overflow's code instead of passing it on (under Wine, passing it
 on hung the process for good, with any filter of a DLL's; WHY§196). Every other exception goes on to the filter before
 ours.
 
@@ -356,7 +359,7 @@ ours.
 schema = 2
 enabled = true                                  # false: Off, T1 ends at once
 features = { chat = true, self_awareness = true }   # and ARCH §11.5's seven others; v0.2 acts on these two
-range = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }
+range = { talk_m = 25.0, hear_m = 20.0, fight_m = 40.0 }
 debug = { panel = false, record_sessions = false, log_level = "info",   # panel: F11's view; log_level: error .. debug
           game_talk = "off" }                   # the game's own talk in the person's words (O267): "dry" makes and
                                                 # counts them for the log alone; "after" and "over" say them too
@@ -371,7 +374,7 @@ probe = { round = "read", settle_s = 10,
 
 Strict: a key no schema defines, a value of the wrong type or out of range refuses the whole file, and the defaults
 are used, with each problem's place in the log (never a value). `features` (ARCH §11.5's nine switches) and `range`
-(`talk_m` 3 to 16, `hear_m` 8 to 30, `fight_m` 10 to 40, a whole number or not; en-core's `behaviour.hpp`) are read
+(`talk_m` 3 to 30, `hear_m` 8 to 30, `fight_m` 10 to 40, a whole number or not; en-core's `behaviour.hpp`) are read
 since the first conversation's polish (WHY§476): T6 hands them to `Core::set_behaviour` as it makes the core (`behaviour
 from=settings ok=1`), and a pages' change of one of their keys at the next step, on the behaviour the core holds
 (`setting key=… effect=next_step`, then `behaviour from=pages ok=…`), written to settings.toml with the session's other

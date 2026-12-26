@@ -1,0 +1,28 @@
+# The replies of v55-shade-hewg.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I could not say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That room is not for me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Keep to the fire, then."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "People talk, and I listen."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "So they say."
+first_token_ms = 600
+chunk_ms = 40

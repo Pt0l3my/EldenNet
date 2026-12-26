@@ -252,6 +252,7 @@ IdKey Identity::key_of(const proto::Chr& c, const Sighting& seen) const noexcept
   k.entity = c.entity;
   k.model = c.model;
   k.kind = c.kind;
+  k.called = c.called;
   k.bar_holder = seen.bar_holder;
   k.bar = seen.bar_holder ? seen.bar_name_id : 0;
   const bool hostile_now = hostile(c.team);
@@ -356,7 +357,7 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
   }
   // The built-in rules, which no entry overrides.
   std::optional<NpcKind> live;
-  const bool summon_npc = c.kind == kChrTypeWhiteSummonNpc;
+  const bool summon_npc = proto::is_called(c);
   if (!persona_id.empty() && form == "summon") {  // (c) a profile's summon row
     r.combat_only = true;
     r.rule = Rule::Summon;

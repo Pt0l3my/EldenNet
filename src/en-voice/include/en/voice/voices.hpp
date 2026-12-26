@@ -37,23 +37,32 @@ struct Cast {
   std::vector<Said> names;  // how names are said
 };
 
-// What a sentence is for a voice: without quotation marks and asterisks, a dash as the pause it stands for. Empty when
-// nothing in it can be said ("...").
+// What a sentence is for a voice (said.cpp): without quotation marks and asterisks, a dash as the pause it stands for, dots
+// only where they are one; no growl without a vowel, and no word in capitals, for both would be spelled. The subtitle
+// keeps what was written. Empty when nothing in it can be said ("...", "Hnngh!").
 [[nodiscard]] std::string to_say(std::string_view text);
 
 // One sentence of the server's, for the log: numbers alone.
+// Whose voice a sentence was asked for in: a recording the player put there, one from their game, the one for everybody
+// without their own, a voice of the server's by its name, or whatever the server has.
+enum class Of : std::uint8_t { Any, File, Game, Everyone, Named };
+[[nodiscard]] std::string_view of_name(Of of) noexcept;
+
 struct SpeechNote {
   Fault fault = Fault::None;
   int status = 0;
   std::uint32_t took_ms = 0;
   std::uint32_t length_ms = 0;
   std::size_t letters = 0;
+  Of of = Of::Any;
+  std::uint32_t sample_ms = 0;  // how long the recording handed over is
 };
 
 // The player's own try of the server, from the settings' page.
 struct Trial {
   enum class At : std::uint8_t { None, Running, Done };
   At at = At::None;
+  std::string persona;                     // whose voice was asked for; empty: nobody's own
   SpeechNote note;                         // once Done
   OutputState output = OutputState::Idle;  // where its sound went
 };
@@ -74,6 +83,8 @@ class Voices {
   void set_notify(std::function<void()> notify) { speech_.set_notify(std::move(notify)); }
   // What was asked for goes; what sounds is stopped.
   void use(Cast cast);
+  // Whose sample is whose from here on, and nothing else of the cast: what sounds or is being made goes on as it was.
+  void learn(std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples);
   void volume(double volume) { mixer_->volume(volume); }
 
   void take(std::span<const proto::SpeechOrder> orders);
@@ -87,9 +98,11 @@ class Voices {
   // who then stays where they last stood; one with no body is heard from beside the listener.
   void place(const Ear& ear, const std::function<std::optional<std::array<float, 3>>(proto::ChrHandle)>& where);
 
-  // Says `text` once through the server, with a sample if there is one; its end is in trial().
-  void try_it(std::string_view text);
+  // Says `text` once through the server: as `persona` would, or with any sample there is; its end is in trial().
+  void try_it(std::string_view text, std::string_view persona = {});
   [[nodiscard]] const Trial& trial() const noexcept { return trial_; }
+  // Plays a sound as it is, beside the listener: a recording the player asked to hear. One before it stops.
+  void play(Sound sound);
 
   [[nodiscard]] std::vector<SpeechNote> notes();  // since the last call
   [[nodiscard]] bool resting() const noexcept { return rest_until_ != 0; }
@@ -101,7 +114,7 @@ class Voices {
     proto::SpeechState state;
     proto::SpeechId voice = 0;
     std::uint64_t job = 0;  // 0: not with the server
-    std::size_t letters = 0;
+    SpeechNote asked;  // its letters, and whose voice it was asked for in
     Sound sound;
     bool dropped = false;
   };
@@ -115,6 +128,7 @@ class Voices {
   [[nodiscard]] Speaker& speaker(proto::SpeechId voice);
   [[nodiscard]] Piece* piece(proto::SpeechId id);
   [[nodiscard]] Line line_of(const std::string& persona, std::string text) const;
+  [[nodiscard]] SpeechNote note_of(const Line& l) const;
   void silence(Speaker& s);
   void took(Made& made);
   void judge(Fault fault);
@@ -127,11 +141,12 @@ class Voices {
   std::vector<Piece> pieces_;
   std::vector<Speaker> speakers_;
   std::uint64_t channels_ = 0;
+  std::uint64_t played_ = 0;  // the channel of play()'s last
   proto::SpeechNow now_;
   std::vector<SpeechNote> notes_;
   Trial trial_;
   std::uint64_t trial_job_ = 0;
-  std::size_t trial_letters_ = 0;
+  SpeechNote trial_asked_;
   int failures_ = 0;
   std::uint64_t rest_until_ = 0;
   std::uint64_t ms_ = 0;

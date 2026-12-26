@@ -1,0 +1,23 @@
+# The replies of v79-named-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Those whom nobody wished to see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Westward, and sealed when last I heard."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Leave the chests be, I pray you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A kinsman of the grafted lord."
+first_token_ms = 600
+chunk_ms = 40

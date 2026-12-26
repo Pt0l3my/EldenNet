@@ -1,13 +1,16 @@
 #pragma once
 // Whose talk is which, and where its script lies: the talk's number out of a map's placement file, by the body, and the
 // script by that number out of the maps' binders of them. Used by one thread; what was found stays known.
+#include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
 #include <vector>
 
+#include "en/dk/bnd4.hpp"
 #include "en/dk/fault.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/paths.hpp"
@@ -26,11 +29,14 @@ class TalkScripts {
  public:
   // The script with this number, which stays until the next call. A script lies with some map or other, and which it is
   // only the binders tell: `near` is looked at first, then its area's first number, the larger squares over it and, below
-  // the open worlds, its area's other blocks, and then one number of a map after the other until the talk is found. So a
-  // talk that has no script takes a look at all 32,216 of them, once: call Install::keep_rows() before the first.
+  // the open worlds, its area's other blocks, and then one number of a map after the other until the talk is found, and
+  // after the maps' the numbers that no map has, where the talks lie that many maps share. So a talk that has no script
+  // takes a look at all 47,015 of them, once: call Install::keep_rows() before the first.
   // Faults: NotFound, when no binder has it and all could be read; else what kept one from being read; those of Talk::open.
   [[nodiscard]] proto::Expected<const Talk*, Fault> script(const GameFiles& files, std::uint32_t talk,
                                                            std::optional<MapId> near = std::nullopt);
+  // Every script there is, each once, for as long as `take` runs. How many of them, or whole binders, can't be read.
+  std::uint32_t each(const GameFiles& files, const std::function<void(std::uint32_t, const Talk&)>& take);
 
  private:
   struct Place {
@@ -42,19 +48,35 @@ class TalkScripts {
     std::vector<std::byte> binder;
     Talk script;
   };
+  // The map's binder, whose bytes are put in `bytes`: none for a map without one, or when it can't be read.
+  std::optional<Binder> open(const GameFiles& files, MapId map, std::vector<std::byte>& bytes);
   // Whether the map's binder has the talk; if so, it is the one kept.
   bool look(const GameFiles& files, MapId map, std::uint32_t talk);
   bool look_near(const GameFiles& files, MapId map, std::uint32_t talk);
   void keep(std::vector<std::byte> binder, std::size_t file, std::uint32_t talk);
 
-  std::vector<MapId> maps_;  // all, once they are needed
+  std::vector<MapId> maps_;  // all, and the numbers that no map has, once they are needed
   std::size_t next_ = 0;     // of `maps_`, the first that wasn't looked at in its turn
   std::set<std::uint32_t> looked_;  // those that were, out of their turn
   std::map<std::uint32_t, Place> places_;
   std::optional<Fault> refused_;  // the first binder's that couldn't be read
+  std::uint32_t unread_binders_ = 0;
   std::optional<One> one_;
   std::optional<Fault> unread_;  // why the script last asked for isn't kept
 };
+
+// Somebody who stands on a map and has a talk.
+struct TalkingBody {
+  std::uint32_t talk = 0;
+  std::int32_t row = 0;  // of the table of characters, as the map has it
+  friend auto operator<=>(const TalkingBody&, const TalkingBody&) = default;
+};
+struct TalkingBodies {
+  std::vector<TalkingBody> bodies;  // rising, each pair once, however many maps have it
+  std::uint32_t maps = 0, unread = 0;  // placement files that were read, and that could not be
+};
+// Of every map there is: call Install::keep_rows() first, for it looks up 32,216 paths.
+[[nodiscard]] TalkingBodies talking_bodies(const GameFiles& files);
 
 class Standing {
  public:

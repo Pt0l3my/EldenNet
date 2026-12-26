@@ -5,6 +5,7 @@
 #include <array>
 #include <charconv>
 #include <cstdio>
+#include <map>
 #include <span>
 #include <string>
 #include <utility>
@@ -104,6 +105,38 @@ std::string checked_words(const DevkitFacts& f) {
   return whole(f) ? "The devkit can read your copy of the game."
                   : "The devkit can read only a part of your copy of the game: see What it can read.";
 }
+
+// ---- EldenNet's own texts.
+
+json own_row(const DevkitOwnWords& o) {
+  constexpr std::string_view kLabel = "EldenNet's own texts";
+  if (!o.known) return row(kLabel, "wait", "Not compared yet.");
+  if (o.why != DevkitFault::None) return row(kLabel, "fail", fault_words(o.why));
+  if (o.lines == 0 && o.names == 0) {
+    return row(kLabel, "pass", "None of them has six words on end that a text of your game has too.");
+  }
+  const std::size_t all = std::size_t{o.lines} + o.names;
+  const std::string see = all <= o.places.size() ? " See Same words."
+                                                 : " Same words lists the first " + std::to_string(o.places.size()) +
+                                                       " of " + std::to_string(all) + ".";
+  if (o.lines == 0) {
+    return row(kLabel, "pass", "Nothing but " + (o.names == 1 ? "1 long name" : std::to_string(o.names) + " long names") +
+                                   " of the game's stands in them." + see);
+  }
+  return row(kLabel, "warn", (o.lines == 1 ? "1 place has" : std::to_string(o.lines) + " places have") +
+                                 " six words on end, or more, that a text of your game has too." + see);
+}
+
+std::string_view kind_words(DevkitOwnWords::Kind k) noexcept {
+  switch (k) {
+    case DevkitOwnWords::Kind::Part: return "Part of a text";
+    case DevkitOwnWords::Kind::Whole: return "A whole text";
+    case DevkitOwnWords::Kind::Name: return "A name";
+  }
+  return "";
+}
+
+json column(std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; }
 
 // ---- Game texts.
 
@@ -215,6 +248,113 @@ std::string size_words(const DevkitPictures::Image& image) {
   return std::to_string(image.width) + " by " + std::to_string(image.height) + " pixels";
 }
 
+// ---- Game models.
+
+bool has_shape(const DevkitModels::Piece& p) noexcept { return p.why == DevkitFault::None && p.triangles != 0; }
+
+// How a piece is drawn, or all of them.
+std::string_view drawn_words(std::span<const DevkitModels::Piece> pieces) {
+  const auto shapes = std::ranges::count_if(pieces, has_shape);
+  const auto coloured = std::ranges::count_if(pieces, [](const auto& p) { return has_shape(p) && p.coloured; });
+  if (shapes == 0) return "Not drawn";
+  if (coloured == 0) return "As grey clay";
+  return coloured == shapes ? "In its colours" : "Partly as grey clay";
+}
+
+std::string piece_words(const DevkitModels::Shown& s) {
+  if (!s.ask.piece) return "the whole model";
+  return "piece " + std::to_string(*s.ask.piece + 1) + " of " + std::to_string(s.pieces.size() + s.more);
+}
+
+std::string model_words(const DevkitModels& m) {
+  const DevkitModels::Shown& s = *m.shown;
+  const std::string number = std::to_string(s.ask.number);
+  if (s.why == DevkitFault::TooLarge) return "The model under number " + number + " is too large for the viewer.";
+  if (s.why != DevkitFault::None) {
+    return "Number " + number + " could not be read. " + std::string(fault_words(s.why));
+  }
+  if (!s.has) return "Your game has no character's model under number " + number + ".";
+  const std::string what = "Number " + number + ", " + piece_words(s);
+  const auto is_broken = [](const DevkitModels::Piece& p) { return p.why != DevkitFault::None; };
+  const auto broken = std::count_if(s.pieces.begin(), s.pieces.end(), is_broken);
+  if (devkit_model(m) == nullptr) {
+    DevkitFault why = DevkitFault::None;
+    if (s.ask.piece) {
+      if (*s.ask.piece < s.pieces.size()) why = s.pieces[*s.ask.piece].why;
+    } else if (broken != 0) {
+      why = std::find_if(s.pieces.begin(), s.pieces.end(), is_broken)->why;
+    }
+    return what + (why == DevkitFault::None ? ": there is no shape in it."
+                                            : ": it could not be read. " + std::string(fault_words(why)));
+  }
+  if (m.failed != 0) {
+    return what + ": " + (m.failed == 1 ? "a part" : std::to_string(m.failed) + " parts") +
+           " of the picture could not be drawn. " + std::string(fault_words(m.last));
+  }
+  if (!s.ask.piece && broken != 0) {
+    return what + ", without " + (broken == 1 ? "a piece" : std::to_string(broken) + " pieces") +
+           " that could not be read.";
+  }
+  return what + ".";
+}
+
+std::string models_words(const DevkitModels& m) {
+  if (!m.known) return "Reading the list of your game's models.";
+  if (m.why != DevkitFault::None) return "Your game's models could not be read. " + std::string(fault_words(m.why));
+  if (m.count == 0) return "The devkit found no character's model in your copy of the game.";
+  if (m.reading) return "Looking up number " + std::to_string(m.reading->number) + ".";
+  if (m.shown) return model_words(m);
+  return "Your game has " + std::to_string(m.count) +
+         (m.count == 1 ? " character with a model." : " characters with a model.") +
+         " Choose somebody under By name, type a number, or press Next to see the first.";
+}
+
+std::string metres(std::uint32_t millimetres) {
+  char text[32];
+  std::snprintf(text, sizeof text, "%.2f m", static_cast<double>(millimetres) / 1000.0);
+  return text;
+}
+
+std::string turned_words(std::uint32_t turn) {
+  if (turn == 0) return "As the file has it";
+  if (2 * turn == kDevkitTurns) return "Half round";
+  const bool right = 2 * turn < kDevkitTurns;
+  return std::to_string((right ? turn : kDevkitTurns - turn) * kDevkitDegrees) + " degrees to the " +
+         (right ? "right" : "left");
+}
+
+std::string seen_words(std::int32_t tilt) {
+  if (tilt == 0) return "The height of its middle";
+  const bool above = tilt > 0;
+  const std::int32_t steps = above ? tilt : -tilt;
+  if (steps == kDevkitTilts) return above ? "Straight above" : "Straight below";
+  return std::to_string(steps * static_cast<std::int32_t>(kDevkitDegrees)) + " degrees " + (above ? "above" : "below");
+}
+
+// The ways to turn a model, as the page lists them: each a button's row, and what it makes of a view.
+struct Way {
+  std::string_view id, words, by;
+};
+constexpr std::array<Way, 6> kWays = {{{"turn/left", "To the left", "15 degrees"},
+                                       {"turn/right", "To the right", "15 degrees"},
+                                       {"turn/half", "Half round", "180 degrees"},
+                                       {"turn/higher", "Seen from higher up", "15 degrees"},
+                                       {"turn/lower", "Seen from lower down", "15 degrees"},
+                                       {"turn/first", "Back to how it stood first", "As the file has it"}}};
+constexpr std::string_view kWhole = "piece/all", kPiece = "piece/", kPerson = "person/";
+
+// The view after one of them; none for a height there isn't.
+std::optional<DevkitModelAsk> turned(DevkitModelAsk ask, std::string_view way) noexcept {
+  if (way == "turn/left") ask.turn = (ask.turn + kDevkitTurns - 1) % kDevkitTurns;
+  if (way == "turn/right") ask.turn = (ask.turn + 1) % kDevkitTurns;
+  if (way == "turn/half") ask.turn = (ask.turn + kDevkitTurns / 2) % kDevkitTurns;
+  if (way == "turn/higher") ++ask.tilt;
+  if (way == "turn/lower") --ask.tilt;
+  if (way == "turn/first") ask.turn = 0, ask.tilt = 0;
+  if (ask.tilt > kDevkitTilts || ask.tilt < -kDevkitTilts) return std::nullopt;
+  return ask;
+}
+
 std::optional<std::int32_t> whole_number(std::string_view typed) noexcept {
   std::int32_t number = 0;
   const auto [end, error] = std::from_chars(typed.data(), typed.data() + typed.size(), number);
@@ -234,7 +374,7 @@ std::string_view word_in(const json& of, const char* key) {
 json devkit_body(const DevkitFacts& f, bool agreed) {
   std::string sentence = standing(f, agreed, "Check my game");
   json out{{"agreed", agreed}, {"sentence", sentence.empty() ? checked_words(f) : std::move(sentence)}};
-  json checks = json::array(), items = json::array();
+  json checks = json::array(), items = json::array(), rows = json::array();
   if (agreed && f.state == State::Open) {
     checks.push_back(row("The game's archives", word_of(f.usable == f.archives), count_of(f.usable, f.archives)));
     checks.push_back(row("The game's own unpacker", word_of(f.oodle == DevkitFault::None),
@@ -248,6 +388,16 @@ json devkit_body(const DevkitFacts& f, bool agreed) {
                            !f.checked                ? "Not read yet."
                            : p == DevkitFault::None ? "Read."
                                                      : fault_words(p)));
+    }
+    checks.push_back(own_row(f.own));
+    for (const DevkitOwnWords::Place& p : f.own.places) {
+      rows.push_back(json{{"id", std::to_string(rows.size())},
+                          {"file", p.file},
+                          {"line", std::to_string(p.line)},
+                          {"word", std::to_string(p.word)},
+                          {"words", std::to_string(p.words)},
+                          {"texts", std::to_string(p.texts)},
+                          {"kind", kind_words(p.kind)}});
     }
     if (f.version) {
       const auto& v = *f.version;
@@ -265,6 +415,10 @@ json devkit_body(const DevkitFacts& f, bool agreed) {
   }
   out["checks"] = std::move(checks);
   out["items"] = std::move(items);
+  out["columns"] = json::array({column("file", "EldenNet's file"), column("line", "Line"), column("word", "From word"),
+                                column("words", "Words on end"), column("texts", "In texts of the game"),
+                                column("kind", "They are")});
+  out["rows"] = std::move(rows);
   return out;
 }
 
@@ -293,7 +447,6 @@ json devkit_texts_body(const DevkitFacts& f, bool agreed) {
                           {"texts", std::to_string(t.texts)}});
     }
   }
-  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["columns"] = json::array({column("table", "Table"), column("kind", "Texts of"), column("numbers", "Numbers"),
                                 column("texts", "With a text")});
@@ -353,7 +506,6 @@ json devkit_pictures_body(const DevkitFacts& f, bool agreed) {
                           {"format", image.format}});
     }
   }
-  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["columns"] = json::array({column("picture", "Picture"), column("name", "Name in the game"), column("size", "Size"),
                                 column("format", "Format")});
@@ -361,7 +513,96 @@ json devkit_pictures_body(const DevkitFacts& f, bool agreed) {
   return out;
 }
 
+const DevkitModelAsk* devkit_model(const DevkitModels& m) noexcept {
+  if (!m.shown || m.shown->why != DevkitFault::None || !m.shown->has) return nullptr;
+  const DevkitModels::Shown& s = *m.shown;
+  if (s.ask.piece ? *s.ask.piece < s.pieces.size() && has_shape(s.pieces[*s.ask.piece]) : s.triangles != 0) return &s.ask;
+  return nullptr;
+}
+
+std::optional<std::int32_t> devkit_model_of(std::uint32_t row) noexcept {
+  constexpr std::uint32_t kNobodySeen = 1000;  // 10000000 and its like
+  const std::uint32_t model = row / 10'000;
+  if (row >= 100'000'000 || model == 0 || model == kNobodySeen) return std::nullopt;
+  return static_cast<std::int32_t>(model);
+}
+
+std::vector<std::int32_t> devkit_models_of(std::span<const DevkitBody> bodies) {
+  constexpr std::uint32_t kSharedBody = 100'000'000;  // from here on
+  std::vector<std::int32_t> out;
+  for (const DevkitBody& b : bodies) {
+    if (b.row >= kSharedBody) return {};
+    if (const auto model = devkit_model_of(b.row); model && b.first) out.push_back(*model);
+  }
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+  return out;
+}
+
+json devkit_models_body(const DevkitFacts& f, bool agreed, const CharacterFacts* people) {
+  std::string sentence = standing(f, agreed, "Open my game again");
+  json out{{"agreed", agreed}, {"sentence", sentence.empty() ? models_words(f.models) : std::move(sentence)}};
+  json items = json::array(), ways = json::array(), named = json::array(), pieces = json::array();
+  const auto& shown = f.models.shown;
+  std::string whose;  // of EldenNet's people, who has the model shown
+  if (agreed && f.state == State::Open && people != nullptr) {
+    std::map<std::int32_t, int> have;  // how many of them have it
+    for (const ProfileRow& r : people->rows) {
+      for (const std::int32_t n : r.models) ++have[n];
+    }
+    for (const ProfileRow& r : people->rows) {
+      for (const std::int32_t n : r.models) {
+        if (have[n] != 1) continue;
+        named.push_back(json{{"id", std::string(kPerson) + std::to_string(n) + "/" + r.key},
+                             {"name", r.name}, {"number", std::to_string(n)}});
+        if (shown && shown->ask.number == n) whose = r.name;
+      }
+    }
+  }
+  if (agreed && f.state == State::Open && shown &&
+      (shown->why == DevkitFault::None || shown->before || shown->after)) {  // the way on from one that can't be read
+    if (!whose.empty()) items.push_back(item("Whose it is", whose));
+    if (shown->has && shown->why == DevkitFault::None) {
+      items.push_back(item("Size of the whole", metres(shown->size[0]) + " across, " + metres(shown->size[1]) +
+                                                    " high, " + metres(shown->size[2]) + " from front to back"));
+      items.push_back(item("Triangles", std::to_string(shown->triangles)));
+      items.push_back(item("Pieces", std::to_string(shown->pieces.size() + shown->more)));
+    }
+    if (devkit_model(f.models) != nullptr) {
+      items.push_back(item("Turned", turned_words(shown->ask.turn)));
+      items.push_back(item("Seen from", seen_words(shown->ask.tilt)));
+      for (const Way& w : kWays) ways.push_back(json{{"id", w.id}, {"way", w.words}, {"by", w.by}});
+    }
+    const auto beside = [](const std::optional<std::int32_t>& n) { return n ? std::to_string(*n) : "None"; };
+    items.push_back(item("Number before", beside(shown->before)));
+    items.push_back(item("Number after", beside(shown->after)));
+    if (shown->more != 0) items.push_back(item("Not in the list", std::to_string(shown->more) + " more pieces"));
+    if (shown->pieces.size() > 1) {
+      pieces.push_back(json{{"id", kWhole}, {"piece", "The whole model"}, {"triangles", std::to_string(shown->triangles)},
+                            {"drawn", drawn_words(shown->pieces)}});
+    }
+    for (std::size_t i = 0; i < shown->pieces.size(); ++i) {
+      const DevkitModels::Piece& p = shown->pieces[i];
+      pieces.push_back(json{{"id", std::string(kPiece) + std::to_string(i)},
+                            {"piece", std::to_string(i + 1)},
+                            {"triangles", p.why == DevkitFault::None ? std::to_string(p.triangles) : "Could not be read"},
+                            {"drawn", drawn_words({&p, 1})}});
+    }
+  }
+  out["items"] = std::move(items);
+  out["ways"] = json{{"columns", json::array({column("way", "Turn it"), column("by", "By")})}, {"rows", std::move(ways)}};
+  out["people"] = json{{"columns", json::array({column("name", "Name"), column("number", "Number")})},
+                       {"rows", std::move(named)}};
+  out["pieces"] = json{{"columns", json::array({column("piece", "Piece"), column("triangles", "Triangles"),
+                                                     column("drawn", "Drawn")})},
+                       {"rows", std::move(pieces)}};
+  return out;
+}
+
 std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept {
+  if (sheet == DevkitSheet::Model) {
+    return f.state == State::Open && devkit_model(f.models) != nullptr ? f.models.views : 0;
+  }
   if (sheet == DevkitSheet::Picture) {
     return f.state == State::Open && devkit_picture(f.pictures) != nullptr ? f.pictures.turn : 0;
   }
@@ -381,7 +622,9 @@ std::optional<DevkitTile> devkit_tile(const json& frame) {
   if (found == kDevkitSheets.end() || word_in(frame, "kind") != "image") return std::nullopt;
   const auto sheet = static_cast<DevkitSheet>(found - kDevkitSheets.begin());
   const std::span<const std::uint32_t> places =
-      sheet == DevkitSheet::Picture ? std::span<const std::uint32_t>(kDevkitPicturePlaces) : kDevkitPlaces;
+      sheet == DevkitSheet::Picture || sheet == DevkitSheet::Model
+          ? std::span<const std::uint32_t>(kDevkitPicturePlaces)
+          : kDevkitPlaces;
   const auto level = below("level", places.size());
   if (!level) return std::nullopt;
   const auto column = below("x", places[*level]), row = below("y", places[*level]);
@@ -443,6 +686,61 @@ DevkitPictureAsked devkit_picture_ask(std::string_view command, const json& args
     return {std::nullopt, "not_now", before ? "Your game has no picture before it." : "Your game has no picture after it."};
   }
   return {DevkitPictureAsk{*next, 0}, {}, {}};
+}
+
+DevkitModelAsked devkit_model_ask(std::string_view command, const json& args, const DevkitModels& models,
+                                  const std::optional<DevkitModelAsk>& waiting) {
+  const auto& shown = models.shown;
+  // What the player will see next: another number keeps the side it is seen from.
+  const DevkitModelAsk from = waiting          ? *waiting
+                              : models.reading ? *models.reading
+                              : shown          ? shown->ask
+                                               : DevkitModelAsk{};
+  const auto number = [&](std::int32_t n) { return DevkitModelAsk{n, std::nullopt, from.turn, from.tilt}; };
+  if (command == kDevkitModel && args.is_object() && args.contains("id")) {
+    const std::string_view id = word_in(args, "id");
+    if (std::any_of(kWays.begin(), kWays.end(), [&](const Way& w) { return w.id == id; })) {
+      if (devkit_model(models) == nullptr) return {std::nullopt, "not_now", "There is no model to turn."};
+      const auto ask = turned(from, id);
+      if (!ask) {
+        return {std::nullopt, "not_now",
+                from.tilt > 0 ? "It is seen from straight above already." : "It is seen from straight below already."};
+      }
+      return {ask, {}, {}};
+    }
+    if (id.starts_with(kPerson)) {  // "person/2010/persona.blaidd"
+      const std::string_view rest = id.substr(kPerson.size());
+      const auto of = whole_number(rest.substr(0, rest.find('/')));
+      if (!of || *of < 0) return {std::nullopt, "invalid_value", "That name is not in the list any more."};
+      return {number(*of), {}, {}};
+    }
+    // A piece is of the model shown: not of one that is on its way.
+    const std::int32_t piece = id.starts_with(kPiece) ? whole_number(id.substr(kPiece.size())).value_or(-1) : -1;
+    const bool known = shown && shown->ask.number == from.number &&
+                       (id == kWhole || (piece >= 0 && static_cast<std::size_t>(piece) < shown->pieces.size()));
+    if (!known) return {std::nullopt, "invalid_value", "That piece is not in the list any more."};
+    DevkitModelAsk ask = from;
+    ask.piece = piece >= 0 ? std::optional(static_cast<std::uint32_t>(piece)) : std::nullopt;
+    return {ask, {}, {}};
+  }
+  if (command == kDevkitModel) {
+    const auto typed = whole_number(word_in(args, "number"));
+    if (!typed || *typed < 0) return {std::nullopt, "invalid_value", "Type a whole number, such as 1000."};
+    return {number(*typed), {}, {}};
+  }
+  const bool before = command == kDevkitModelBefore;
+  if (!shown) {
+    if (before || !models.first) return {std::nullopt, "not_now", "Type a number below first."};
+    return {number(*models.first), {}, {}};
+  }
+  const auto& next = before ? shown->before : shown->after;  // also beside one that could not be read
+  if (!next) {
+    if (shown->why != DevkitFault::None) {
+      return {std::nullopt, "not_now", "That number could not be read: type another."};
+    }
+    return {std::nullopt, "not_now", before ? "Your game has no model before it." : "Your game has no model after it."};
+  }
+  return {number(*next), {}, {}};
 }
 
 }  // namespace en::overlay

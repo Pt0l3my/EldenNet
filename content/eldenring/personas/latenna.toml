@@ -183,6 +183,7 @@ what_they_are = "An archer of the Albinaurics, grave and of few words, who has b
 role = "the spirit of an Albinauric archer"
 personality = "Grave, courteous and spare with words to this Tarnished, whom she trusts. Cold to any other."
 seeks = ["Have the token's other half found, and be brought to the far north"]
+does = ["go"]                       # carried along (B148)
 
 [[stages]]
 id = "on_the_mountaintops"

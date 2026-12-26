@@ -302,6 +302,9 @@ class Overlay {
   // The space.
   bool pages_ = false;
   std::array<char, GRACEUI_FRAME_FROM_PAGE_MAX> frame_{};  // poll writes a space's event's frame here
+  // The next event with `file` for one that comes with a file (D228). Only a command that has one needs it: the first
+  // poll says how large it is, and it is taken by the next at once.
+  [[nodiscard]] GraceUiStatus poll_file(GraceUiEvent& event, std::vector<std::uint8_t>& file) noexcept;
   std::vector<std::string> frames_;                         // what the space has to publish, each step
   // The conversation's surfaces.
   std::unique_ptr<Surfaces> surfaces_;

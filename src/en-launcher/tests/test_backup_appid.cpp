@@ -221,4 +221,140 @@ TEST_CASE("launcher.toml: defaults, a round trip, and problems named without quo
   for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
   CHECK(read_config("[!]\n").problems.front() == "launcher.toml cannot be read safely: the defaults are used");
   CHECK(read_config("game = \n").problems.size() == 1);
+  // Numbers past any range: the version of the file as if it weren't there, and a count that is none.
+  const ConfigRead vast = read_config("schema = 4e62\nappid_method = \"file\"\nnotices_seen = 4e62\n");
+  CHECK(vast.config.notices_seen == LauncherConfig{}.notices_seen);
+  CHECK(vast.problems.size() == 1);
+}
+
+TEST_CASE("launcher.toml: the copies the player knows of, each with what starts it, and the tick") {
+  LauncherConfig c;
+  c.at_once = true;
+  const auto clean = path_from_utf8("Library one/Game/fake_game.exe");
+  const auto other = path_from_utf8("Library \"two\"/Game/fake_game.exe");
+  c.keep(clean);
+  c.keep(other).starter =
+      Starter{path_from_utf8("Library two/start.cmd"), {"-c", "a \\ \"b\".toml"}, "a loader", "start.cmd"};
+  c.game = other;
+  REQUIRE(c.copies.size() == 2);
+  CHECK(&c.keep(clean) == &c.copies[0]);  // the same copy is kept once
+  CHECK(c.copies.size() == 2);
+  const ConfigRead back = read_config(config_text(c));
+  CHECK(back.problems.empty());
+  CHECK(back.config == c);
+  REQUIRE(back.config.copy(other) != nullptr);
+  CHECK(back.config.copy(other)->starter->args.size() == 2);
+  CHECK(back.config.copy(path_from_utf8("elsewhere/fake_game.exe")) == nullptr);
+
+  // A file of an earlier launcher: no copies, and the window shows.
+  const ConfigRead before = read_config("schema = 2\nnotices_seen = 1\n");
+  CHECK(before.problems.empty());
+  CHECK_FALSE(before.config.at_once);
+  CHECK(before.config.copies.empty());
+
+  // What can't be read is left out, named without quoting, and the rest stands.
+  const ConfigRead bad = read_config(
+      "schema = 3\nat_once = \"pigeon\"\n[[copies]]\nstarter = \"pigeon\"\n[[copies]]\nexe = \"one/fake_game.exe\"\n"
+      "starter = 3\n[[copies]]\nexe = \"one/fake_game.exe\"\n");
+  CHECK(bad.config.copies.size() == 1);
+  CHECK_FALSE(bad.config.copies.front().starter.has_value());
+  CHECK(bad.problems.size() == 2);
+  for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
+  CHECK(read_config("copies = 3\n").problems.size() == 1);
+
+  // A sign that no path of Windows holds, written by hand: kept as it is, so that two copies never become one, and the
+  // file the launcher writes can be read again.
+  const ConfigRead odd = read_config(
+      "[[copies]]\nexe = \"one\\t/fake_game.exe\"\n[[copies]]\nexe = \"one\\t\\t/fake_game.exe\"\nstarter = "
+      "\"a\\u007F.cmd\"\nstarter_args = [ \"a\\u0001b\" ]\n");
+  REQUIRE(odd.config.copies.size() == 2);
+  const ConfigRead again = read_config(config_text(odd.config));
+  CHECK(again.problems.empty());
+  CHECK(again.config == odd.config);
+}
+
+TEST_CASE("launcher.toml: the launcher's own look for a new version, its day and what it found") {
+  LauncherConfig c;
+  CHECK(c.look_daily);  // the owner, 2026-12-26: "allow the daily look with a tick to turn off"
+  CHECK(read_config("schema = 3\nnotices_seen = 1\n").config.look_daily);  // a file from before it
+  c.look_daily = false;
+  c.looked_on = "2026-12-26";
+  c.newest_seen = "0.1.0-prealpha.15";
+  const ConfigRead back = read_config(config_text(c));
+  CHECK(back.problems.empty());
+  CHECK(back.config == c);
+  const ConfigRead bad = read_config(
+      "schema = 3\nlook_for_updates = \"pigeon\"\nlooked_on = \"pigeon\"\nnewest_seen = \"pigeon\"\n");
+  CHECK_FALSE(bad.config.look_daily);  // something was said of it, and it wasn't yes
+  CHECK(bad.config.looked_on.empty());
+  CHECK(bad.config.newest_seen.empty());
+  CHECK(bad.problems.size() == 3);
+  for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
+  // A file that can't be read may have said no.
+  CHECK_FALSE(read_config("look_for_updates = false\nat_once = tru\n").config.look_daily);
+  CHECK_FALSE(read_config("[!]\n").config.look_daily);
+}
+
+TEST_CASE("launcher.toml: what couldn't be read is never written over as if it had been") {
+  const TempDir dir;
+  const std::filesystem::path file = dir.path() / "launcher.toml", old = dir.path() / "launcher.old.toml";
+  const ConfigRead none = read_config_file(file);  // the first start of all
+  CHECK(none.config == LauncherConfig{});
+  CHECK(none.problems.empty());
+  CHECK(may_write_config(file, none.config));
+  CHECK_FALSE(std::filesystem::exists(old));
+
+  // One wrong letter in a file with a copy of the game and a No in it: both are still there after the next save.
+  const std::string theirs =
+      "at_once = tru\nlook_for_updates = false\n[[copies]]\nexe = \"C:/Invented/fake_game.exe\"\n";
+  write_file(file, theirs);
+  const ConfigRead wrong = read_config_file(file);
+  CHECK(wrong.config.file == ConfigFile::Refused);
+  CHECK_FALSE(wrong.config.look_daily);
+  CHECK(wrong.problems.size() == 1);
+  CHECK(may_write_config(file, wrong.config));
+  CHECK(read_text(old, 4096) == theirs);
+  CHECK(read_text(file, 4096) == theirs);  // until the new one is written in its place
+
+  // Too long to be ours: refused, and kept beside it as well.
+  write_file(file, std::string(kConfigMost + 1, '#'));
+  const ConfigRead vast = read_config_file(file);
+  CHECK(vast.config.file == ConfigFile::Refused);
+  CHECK(vast.problems.size() == 1);
+  CHECK(may_write_config(file, vast.config));
+  CHECK(std::filesystem::file_size(old) == kConfigMost + 1);
+  CHECK_FALSE(std::filesystem::exists(dir.path() / "launcher.old.toml.part"));
+
+  // Read: it may be written, and nothing is laid beside it.
+  std::filesystem::remove(old);
+  write_file(file, config_text(LauncherConfig{}));
+  const ConfigRead good = read_config_file(file);
+  CHECK(good.config == LauncherConfig{});
+  CHECK(may_write_config(file, good.config));
+  CHECK_FALSE(std::filesystem::exists(old));
+
+  // There, and not to be opened (a folder of that name stands for a file that another program holds): nobody is asked
+  // for a new version, and nothing is written.
+  std::filesystem::remove(file);
+  std::filesystem::create_directory(file);
+  const ConfigRead shut = read_config_file(file);
+  CHECK(shut.config.file == ConfigFile::Shut);
+  CHECK_FALSE(shut.config.look_daily);
+  CHECK(shut.problems.size() == 1);
+  CHECK_FALSE(may_write_config(file, shut.config));
+  CHECK_FALSE(std::filesystem::exists(old));
+
+  // The player is told of both, and of nothing else.
+  CHECK(config_note(ConfigFile::Good).empty());
+  CHECK(config_note(ConfigFile::Refused).find("kept as launcher.old.toml") != std::string::npos);
+  CHECK(config_note(ConfigFile::Shut).find("isn't kept") != std::string::npos);
+}
+
+TEST_CASE("launcher.toml: a full list of copies lets the oldest go") {
+  LauncherConfig c;
+  for (std::size_t i = 0; i < kCopiesMost + 2; ++i) c.keep(path_from_utf8(std::to_string(i) + "/fake_game.exe"));
+  CHECK(c.copies.size() == kCopiesMost);
+  CHECK(c.copy(path_from_utf8("0/fake_game.exe")) == nullptr);
+  CHECK(c.copy(path_from_utf8(std::to_string(kCopiesMost + 1) + "/fake_game.exe")) != nullptr);
+  CHECK(read_config(config_text(c)).config == c);
 }

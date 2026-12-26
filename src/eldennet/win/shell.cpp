@@ -6,6 +6,9 @@
 #include <deque>
 
 #include "dll.hpp"
+
+#include <psapi.h>
+
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/record.hpp"
 
@@ -154,9 +157,11 @@ class Recorder {
 void log_note(const en::core::BarkNote& n) {
   std::string why = n.why.empty() ? std::string("none") : n.why;
   std::replace(why.begin(), why.end(), ':', '.');  // "gate:scripted" as a word
-  log(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
-          .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
-          .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+  Line l = std::move(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
+                         .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
+                         .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+  if (n.dist_m > 0) l.num("m", static_cast<std::uint64_t>(std::min(n.dist_m, 999.0f)));  // whole metres
+  log(l);
 }
 
 const char* change_word(const en::core::Change& c) {
@@ -246,12 +251,29 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
           .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
           .num("odd_slots", of(st.odd_slots)));
+  // How often the words over somebody's head hung from its own place, and what refused the other looks: a session that
+  // drew none has none.
+  std::uint64_t looks = 0;
+  Line joints("joints");
+  for (std::size_t i = 0; i < en::gal::kJointLooks; ++i) {
+    const std::uint64_t n = of(st.joint_looks[i]);
+    joints.num(en::gal::to_string(static_cast<en::gal::JointLook>(i)), n);
+    looks += n;
+  }
+  if (looks != 0) log(joints);
   return true;
+}
+
+// What the whole process holds, in MB; 0 where Windows doesn't say.
+std::uint64_t process_mb() noexcept {
+  PROCESS_MEMORY_COUNTERS memory{};
+  return K32GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof memory) ? memory.PagefileUsage >> 20 : 0;
 }
 
 // At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
 // figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
-// A real game's are known only from a player's log.
+// With them the memory of the whole process, the game's own and every mod's: hours of play show there whether it only
+// rises. A real game's are known only from a player's log.
 void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
   const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
   const en::proto::PerfView p = perf_view(s, core);
@@ -260,7 +282,7 @@ void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
           .num("reading_p99_us", p.reading.p99_us).num("core_steps", p.core.steps).num("core_mean_us", mean(p.core))
           .num("core_p99_us", p.core.p99_us).num("core_max_us", p.core.max_us).num("frames", p.frame.steps)
           .num("frame_mean_us", mean(p.frame)).num("frame_p99_us", p.frame.p99_us)
-          .num("frame_max_us", p.frame.max_us));
+          .num("frame_max_us", p.frame.max_us).num("process_mb", process_mb()));
   const en::proto::TraceSummary& t = ai_traces(s).summary;
   if (t.calls == 0) return;
   Line answers("answers");
@@ -504,12 +526,14 @@ DWORD core_loop(void* param) noexcept {
     };
     for (;;) {
       // One wake signal, and GraceUI's wait handle once connected (ABI 1.5, D212): its events (the talk key, the box's
-      // typing) wake T6 at once, so the box opens within NPC §5.1's 50 ms; 100 ms is the fallback either way.
+      // typing) wake T6 at once, so the box opens within NPC §5.1's 50 ms; 100 ms is the fallback either way, or less
+      // while a sound file of the player's goes to its reader.
+      const DWORD wait = recordings_wait();
       if (HANDLE grace = overlay_wake(s); grace != nullptr) {
         const HANDLE both[2] = {s.wake, grace};
-        WaitForMultipleObjects(2, both, FALSE, 100);
+        WaitForMultipleObjects(2, both, FALSE, wait);
       } else {
-        WaitForSingleObject(s.wake, 100);
+        WaitForSingleObject(s.wake, wait);
       }
       const std::uint64_t now = mono_ms();
       ended.reset();
@@ -731,6 +755,7 @@ DWORD core_loop(void* param) noexcept {
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }
+      recordings_tick(s, *core, now);  // for the voices and their page (recordings.cpp)
       overlay_served(s, now);  // the browser's view: its port and its tabs, once a second
       // The program ends the dashboard (offgame.hpp): GraceUI's server first, so that no command comes after it and its
       // port is free for the game's; the file read is closed, and once the store has nothing left and T11 has written

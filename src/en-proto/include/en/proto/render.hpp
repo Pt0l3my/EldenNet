@@ -12,11 +12,14 @@
 
 namespace en::proto {
 
-// A tracked character's label anchor: its position (the overlay adds label_height_m) and whether it is still there.
+// A tracked character's label anchor: its position, whether it is still there, and the joint of its head where the game's
+// own pose tells it (the common human body); elsewhere the overlay works with the body's height over its position.
 struct Head {
   ChrHandle handle;
   std::array<float, 3> pos{};
   bool present = false;
+  std::array<float, 3> joint{};
+  bool joint_known = false;
 
   friend constexpr bool operator==(const Head&, const Head&) = default;
 };

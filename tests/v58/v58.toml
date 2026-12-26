@@ -1,0 +1,118 @@
+# V58: what is left to ask of those who come when the Tarnished calls for help (docs/lore/reviews/V58 on docs/lore).
+# V31 asked each of the seventeen for a friend down or for their foe down, never both: here is the other one. Blaidd is
+# asked for all four at the festival, where he can be called and wasn't asked. Our own set.
+#   eldennet-engine eval --set tests/v58/v58.toml --jobpack <folder>
+schema = 1
+name   = "v58"
+kind   = "pool"
+pack   = "v58-the-other-moment"
+seed   = 20261228
+seeds  = 2
+
+[[ask]]
+who     = ["rogier"]
+stage   = "in_the_chapel"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["d"]
+stage   = "by_the_village"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["yura"]
+stage   = "by_the_lake"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["edgar"]
+stage   = "at_his_post"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["jerren"]
+stage   = "herald"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["bernahl"]
+stage   = "lord_fallen"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["shabriri"]
+stage   = "past_capital"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["alexander"]
+stage   = "festival"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["patches"]
+stage   = "lake"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["nepheli_loux"]
+stage   = "in_the_castle"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["sellen"]
+stage   = "in_the_cellar"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["millicent"]
+stage   = "on_plateau"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["boggart"]
+stage   = "prawn_seller"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["dung_eater"]
+stage   = "freed"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["blaidd"]
+stage   = "mistwood"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["devin"]
+stage   = "armed"
+moments = ["foe_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["melina"]
+stage   = "parted"
+moments = ["ally_fell"]
+against = ["other"]
+
+[[ask]]
+who     = ["blaidd"]
+stage   = "awaiting_festival"
+moments = ["engaged", "struck_hard", "ally_fell", "foe_fell"]
+against = ["other"]

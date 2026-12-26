@@ -1,0 +1,23 @@
+# The replies of v78-caves-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Foul water, I am told."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Under the eastern cliffs."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "People of crystal. They do not tire."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A troll who once served Caria."
+first_token_ms = 600
+chunk_ms = 40

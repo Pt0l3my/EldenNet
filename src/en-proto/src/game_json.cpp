@@ -293,7 +293,7 @@ void read(const json& j, const At& at, Chr& out) {
       "recv_dmg_type", out.recv_dmg_type)("throw_state", out.throw_state)("reels", out.reels)("dist_m", out.dist_m)(
       "bearing_deg", out.bearing_deg)("on_screen", out.on_screen)("statuses", out.statuses)("asleep", out.asleep)(
       "rests", out.rests)("noticed", out.noticed)("off", out.off)("followed", out.followed)(
-      "block", out.block)("pos", out.pos)
+      "called", out.called)("block", out.block)("pos", out.pos)
       .done();
 }
 
@@ -333,7 +333,9 @@ void read(const json& j, const At& at, WorldSnapshot& out) {
 
 void read(const json& j, const At& at, Head& out) {
   out = Head{};
-  Fields(j, at)("handle", out.handle)("pos", out.pos)("present", out.present).done();
+  Fields(j, at)("handle", out.handle)("pos", out.pos)("present", out.present)("joint", out.joint)(
+      "joint_known", out.joint_known)
+      .done();
 }
 
 void read(const json& j, const At& at, RenderFeed& out) {
@@ -680,6 +682,7 @@ void to_json(json& j, const Chr& v) {
   if (v.reels) j["reels"] = true;  // said only while it does
   if (v.off) j["off"] = *v.off;    // and only where it is told
   if (v.followed) j["followed"] = true;
+  if (v.called) j["called"] = true;
   if (v.rests) j["rests"] = *v.rests;
   if (v.noticed) j["noticed"] = *v.noticed;
 }
@@ -725,7 +728,11 @@ void to_json(json& j, const WorldSnapshot& v) {
 void from_json(const json& j, WorldSnapshot& v) { detail::read_root(j, "WorldSnapshot", v); }
 
 void to_json(json& j, const Head& v) {
-  j = {{"handle", json(v.handle)}, {"pos", numbers(v.pos)}, {"present", v.present}};
+  j = {{"handle", json(v.handle)},
+       {"pos", numbers(v.pos)},
+       {"present", v.present},
+       {"joint", numbers(v.joint)},
+       {"joint_known", v.joint_known}};
 }
 void from_json(const json& j, Head& v) { detail::read_root(j, "Head", v); }
 

@@ -34,3 +34,7 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 "runes.ge4" = true
 "runes.ge5" = true
 "runes.ge6" = true
+"prisoner.key_given" = true   # B127: how far the one in the locked room has come
+"prisoner.freed" = true
+"prisoner.asks_curses" = true
+"roderika.tuner" = true          # and she hears what sits around him

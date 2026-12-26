@@ -44,7 +44,8 @@ enum class Removed : std::uint8_t {
   Quotes,      // 5: quotation marks around a whole sentence or reply, and every double one of quoted speech
   Character,   // 6: a character outside the whitelist
   LongToken,   // 6: a token of more than 24 chars
-  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech
+  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech; 6: a
+               // sentence that is a direction alone ("Growl.")
   RecallLine,  // 1: a first line beginning "Recall:" (O181), to its line break; the whole stream when none comes
 };
 inline constexpr std::size_t kRemovedKinds = 13;
