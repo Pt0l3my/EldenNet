@@ -1946,6 +1946,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1928 | 2026-12-26 | Counted block by block, EldenNet's own memory does not grow in play | FACT, METHOD | `#tests` `#performance` `#graceui` |
 | 1929 | 2026-12-26 | The tests are built for Windows with every batch: four of them held on Linux alone | FACT, METHOD | `#tests` `#launcher` |
 | 1930 | 2026-12-26 | A model's number beside a name can tell a story's turn, though both are harmless alone | FACT, DECIDED | `#spoilers` `#devkit` `#pages` |
+| 1931 | 2026-12-26 | A test's display ends with its first program, and takes every window with it | FACT, METHOD | `#tests` `#launcher` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27585,6 +27586,19 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   leave somebody out who would do no harm, and neither has to know a story. A number typed by hand shows any model, with
   no name to it.
 - (FACT) So a page is held against the spoiler rules by what it puts side by side, not by each thing in it.
+
+### 1931. A test's display ends with its first program, and takes every window with it
+
+`2026-12-26` · FACT, METHOD · `#tests` `#launcher` · refs: O263, O274, S15.3.e
+
+- (FACT) Three of the launcher's cases failed on a busy PC with nothing wrong in EldenNet. xvfb-run takes its display
+  away as soon as the command it was given ends. Where that command is the launcher and the launcher is done, a mod
+  loader it started may still be at work: the loader dies of the lost display, and the game it holds suspended stays
+  so for ever. In three of five runs the case hung, and the same case alone passed.
+- (METHOD) So the harness now waits, inside the display, until Wine itself says that no program is left. The other two
+  pressed keys four seconds after a file was given, which a debug build beside other cases takes near five to check.
+- (METHOD) What only fails beside other work is run ten times on its own with and without the mend, before anybody
+  calls it the program's fault or the test's.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 

@@ -1546,7 +1546,7 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | Pause AI for the session | Home's header | Quick switches | 0.2 |
 | Hotkeys | Settings › Hotkeys (EldenNet's); GraceUI › Hotkeys (the menu key) | Conversation | 0.6 |
 | The menu's own options, the theme | GraceUI › Menu | Top bar (theme) | 0.6 |
-| The browser dashboard (always on, G4) | GraceUI › Browser view | Home › Status (the address), F11, the launcher's first screen | 0.2 / 0.6 |
+| The browser dashboard (always on, G4) | GraceUI › Browser view | **Open in browser** and the address, blurred until it is clicked, at the top of the menu in game (GraceUI's D492, from 0.2.181); the launcher's **Dashboard**, with the game closed | 0.2 / 0.6 |
 | Developer options, latency toasts, recordings | Settings › Developer | Logs, Traces | 0.2 |
 | Degradation ladder, read groups, capabilities, gate, unknown builds | System › Status › Health | Top bar lamp, Home › Status | 0.2 |
 | Checks waiting on spikes | System › Status › Checks | Row badges everywhere | 0.2 |
