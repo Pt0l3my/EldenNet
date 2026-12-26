@@ -39,15 +39,15 @@ checked against its SHA-256 when the build is configured.
 
 ## libogg and libvorbis
 
-- **libogg 1.3.5 and libvorbis 1.3.7** (proposal 0013 §21), by the Xiph.Org Foundation: the sources of their own releases
-  (`https://github.com/xiph/ogg` and `https://github.com/xiph/vorbis`), downloaded at configure time into the build tree
-  and checked by SHA-256: `libogg-1.3.5.tar.xz` `c4d91be36fc8e54deae7575241e03f4211eb102afb3fc0775fbbc1b740016705`,
+- **libogg 1.3.5 and libvorbis 1.3.7** (proposals 0013 §21 and 0022), by the Xiph.Org Foundation: the sources of their own
+  releases (`https://github.com/xiph/ogg` and `https://github.com/xiph/vorbis`), downloaded at configure time into the
+  build tree and checked by SHA-256: `libogg-1.3.5.tar.xz` `c4d91be36fc8e54deae7575241e03f4211eb102afb3fc0775fbbc1b740016705`,
   `libvorbis-1.3.7.tar.xz` `b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b` (`cmake/vorbis.cmake`).
-  Compiled unmodified as a C target of their own, their warnings off: of libogg its reader and writer of bits alone, of
-  libvorbis all but the encoder's set-up, which only the tests' programs link, to make recordings of their own.
-- Use: the devkit's decoder of the voices in the player's own game (`en_devkit_sound`, `devkit/vorbis`), for the
-  devkit's own process. `eldennet.dll`, the dashboard and DataPiler's library never link them: the configuration stops
-  otherwise.
+  Compiled unmodified as a C target of their own, their warnings off: libogg whole, of libvorbis all but the
+  encoder's set-up, which only the tests' programs link, to make recordings of their own.
+- Use: the devkit's decoder of the voices in the player's own game (`en_devkit_sound`, `devkit/vorbis`) and of the OGG
+  files that a player hands in for a voice (`en_devkit_voice_files`), for the devkit's own process. `eldennet.dll`, the
+  dashboard and DataPiler's library never link them: the configuration stops otherwise.
 - Licence: BSD with three clauses, each archive's `COPYING`, read on 2026-12-25, with no clause on AI use. A program that
   holds them comes with both texts.
 - How the game's sound engine packs a Vorbis recording is known from the descriptions in
