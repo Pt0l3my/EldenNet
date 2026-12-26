@@ -1485,6 +1485,7 @@ after a choice at once those of the branch taken. The trial of 20.6 does this no
   and never another one.
 
 **When to ask.** As the Tarnished comes near, and again when a flag that the run asked has changed: `asks` and the flags read say which these are. After a choice the lines are there already.
+*Later (2026-12-26):* and never with flags read after the talk began (20.14).
 
 ### 20.9 The count that 20.2 and 20.8 need (DataPiler's DP58)
 
@@ -1618,6 +1619,25 @@ The files can't say whether P1 works (20.9), so the first package with it only l
 - **Idle answers** for the nine questions that more than one script asks before the talk's key: 0, 19, 26, 27, 52, 60, 205, 228 and 229, all 0. LIKELY right, by the scripts' own shape for 19 and 27. Seven more are asked by one script each; there the run stops and names the question. An asker that knows better says so in `known`.
 - **Settled (K953, ESQ29):** it goes into the next package after prealpha.12, logging only, with `debug.game_talk` on. Engine Support writes the log's lines, as numbers alone, and never a flag's.
 - **What to look for in the log,** for each talk that the player opens: how far the run got (`why`), what it waited for, how many flags it needed, and, on Engine's side, whether the line that the game said next is the first one that the run had named, another of them or none. Only that last answer proves the run right.
+
+### 20.14 After an answer (2026-12-26, `test/talk-flags`)
+
+Read from the script to the page, over the seam between the reader and the game's side, before the owner's first try. Two things would have gone wrong after the player's first answer in a talk. No test had them, since no
+invented talk set a flag that it asks itself.
+
+| What was wrong | What would have come of it | Now |
+|---|---|---|
+| The reader handed back the lines from the talk's beginning, and whoever asks takes them for those behind the answer | The log's `said` would have counted a right run as a wrong one. A line that is said twice in a talk would have been looked for at its first place, and a talk of more than 32 lines would have ended there | The lines behind the last answer alone |
+| The game's side read the flags anew after each answer, while the run goes from the talk's beginning | A greeting sets that the two have met. So the second run would have been the talk of somebody who comes again: another road, LIKELY without that choice, and the rest of the talk left as the game made it | The flags as the talk began |
+
+- **A run that doesn't come to the choice that was answered says so:** `elsewhere`, and no line. The first log tells by this word whether a road was lost, and not only that nothing was named.
+- **A flag that changes before the talk.** While the game offers the talk, and so none runs, the flags are looked at every three seconds. Where one has changed the lines are asked for anew. Where what comes now can't be told, the lines
+  from before go.
+- **A list of answers that another takes the place of before anything is asked** was counted as a choice, so the player's first answer went to the second list. It isn't counted now.
+- **A line whose number is reckoned from the answer** was left out behind it, since the run without an answer had come to that line already, without its number. It stands behind the answer now. The fuzz target found it. LIKELY no script of
+  the game's does so: only two of 365 name a row that they reckon from something unknown (20.9).
+- **What stays open:** a flag that an event sets in the middle of a talk, in answer to it. The run doesn't know of it and waits there, so the lines from there on are the game's own.
+- **No line of the game's could have been hidden wrongly by either:** only a line that the game says and a version tells is ever hidden (0018 §3).
 
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
@@ -1785,6 +1805,7 @@ On the owner's PC, game 2.7.2.0. `test/expansion-voices` cb6687bb0.
 - **The beginning's letters aren't known, and needn't be.** The reader finds its hash in the player's own files, once in each process, from the numbers of the talk texts that have words (`VoiceBanks::learn`). Nothing of it stands in our code. LIKELY a tenth of a second.
 - **When it learns nothing:** from fewer than ten numbers; when fewer than half of them get a sound; or when another beginning does nearly as well. The last matters: where every line has a neighbour, a wrong beginning leads each line to its neighbour's sound, and gets as many. The game's lines have gaps enough (471 to 139).
 - **The speaker's key** is the number without its last six digits, here four digits long. Its bodies' talks begin otherwise (401 to 460), so it is the scripts that tie them to it (21.9). That part no count has seen: LIKELY.
+  *Later (2026-12-26):* prealpha.12 told 96 speakers in the owner's game, none of them unread, where `en-0116` had 60 without the expansion's names. So the reader found that name by itself there (FACT for the counts, LIKELY for the 36 being the expansion's).
 - **Whose line it is, by the scripts,** agrees with the talk sheet in 12,970 of 13,210 pairs of a talk and a voice, and leaves out 349. Of 7,238 voices with a recording 1,105 have no script that is known to say them.
 - **Seluvis has 155 lines and Pidia 25, D 126 and Devin 36, and none of these is the other's too.** Melina has 41 of her 60.
 - **Irina and Hyetta have the same 154 lines,** and Yura and Shabriri LIKELY too (137 and 135, all of Shabriri's another talk's as well). No file tells them apart, so they stay with both.

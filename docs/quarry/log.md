@@ -2767,3 +2767,20 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   only two could run; whoever has it runs the rest.
 - **A command is scarce.** GraceUI takes 24 sensitive ones from a space, and the closed game's pages have 23 now. The build refuses a twenty-fifth, but not the last free one.
 - **Known people are not in this viewer (LIKELY).** Many share one body and get their armour from other files. A picture of a person for a journey's step (S17.3.i) would need the armour put on first.
+
+### y1.163 A talk read again after an answer needs the flags it began with, and both sides of a seam have to say from where a list counts
+
+`2026-12-26` · FACT (read in feat/support 47be42fcf, shown by failing tests); LIKELY for how often the game's talks do so · `#devkit` `#dialogue` · refs: O267, 0018 §3, y1.126, y1.145, y1.156; 0013 §20.14; `test/talk-flags`
+
+- **The run through a talk's script begins at the talk's beginning, each time.** So it needs the flags of then. They were read anew after each answer, when the greeting had set that the two have met, and the run took the road of somebody who comes again.
+- **The reader told the lines from the beginning, and the core took them for those behind the answer.** The core's comment, its tests and the stand-in game's file all had the second. The reader's comment said only "in order".
+- **Why no test found it:** each side was tested against a stand-in of the other, made from what its own author believed. A stand-in has to do what the other side does. The new one runs a small script from its beginning, sets a flag as it greets, and fails with either fault.
+- **Two ways to say the same thing are worth a check against each other.** The run now tells itself where the last answer was asked for, and the older code reckoned that place from the run without an answer. The fuzz target held one against the other, and in a minute found a line that the older way had left out.
+- **"Nothing was named" has a second cause now:** `elsewhere`, a run that never came to the choice that the player answered.
+
+### y1.164 The reader found the expansion's names by itself in the owner's game
+
+`2026-12-26` · FACT for the counts (prealpha.12's log, K989); LIKELY for whose they are · `#devkit` `#voices` · refs: O270, y1.154, y1.158; 0013 §21.10
+
+- **96 speakers, none of them unread,** where the count without the expansion's names had 60 (`en-0116`). The log is from the owner's copy with other mods. LIKELY the 36 are the expansion's people, whose numbers have one digit more.
+- The number of recordings isn't known yet: some 1,590 lines more are to be expected.
