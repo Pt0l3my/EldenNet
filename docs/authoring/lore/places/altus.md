@@ -23,3 +23,7 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   little way off the road that runs north.
 
 - **Later (2026-12-22, sheet B35, asked by name):** `plateau#ways` names the Ruin-Strewn Precipice.
+
+- **Later (B140, 2026-12-26):** `guard`. [W] Leyndell's soldiers and knights stand on the Altus Plateau and in the
+  capital, in groups and in pairs; the knights wear gilded armour with a tree on the helm. Told as what anyone sees up
+  there.
