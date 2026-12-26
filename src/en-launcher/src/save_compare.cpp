@@ -121,6 +121,7 @@ bool SaveWatch::read(File& file) {
   last_ = std::move(bytes);
   file.fresh = false;
   saved_ = have_ = true;
+  saved_ms_ = file.since_ms;
   return true;
 }
 
@@ -143,10 +144,10 @@ void SaveWatch::poll(std::uint64_t now_ms) {
   }
 }
 
-SavesTold SaveWatch::end(bool first) {
+SavesTold SaveWatch::end(bool first, std::uint64_t now_ms) {
   if (!open_) return SavesTold::NotTold;
   open_ = false;
-  look(0, false);
+  look(now_ms, false);
   for (File& f : files_) {
     if (!f.fresh) continue;
     saved_ = true;
@@ -182,12 +183,28 @@ void StepSaves::now(std::size_t task, std::uint64_t now_ms) {
   if (asked(task) != gal::job::SaveLook::None) watch_.begin(now_ms);
 }
 
-std::string_view StepSaves::ends(std::size_t task) {
+void StepSaves::change(bool stands, std::uint64_t now_ms) noexcept {
+  if (stands == stands_) return;
+  stands_ = stands;
+  if (stands) {
+    stood_ = true;
+    rose_ms_ = now_ms;
+  } else {
+    fell_ms_ = now_ms;
+  }
+}
+
+bool StepSaves::stood(std::uint64_t save_ms) const noexcept {
+  return stood_ && rose_ms_ + kBeforeMs <= save_ms && (stands_ || save_ms + kAfterMs <= fell_ms_);
+}
+
+std::string_view StepSaves::ends(std::size_t task, std::uint64_t now_ms) {
   using gal::job::SaveLook;
   const SaveLook look = asked(task);
   if (look == SaveLook::None) return {};
-  const SavesTold told = watch_.end(look == SaveLook::First);
+  SavesTold told = watch_.end(look == SaveLook::First, now_ms);
   if (look == SaveLook::Again) steady_ = told == SavesTold::Same;
+  if (look == SaveLook::Changed && !stood(watch_.saved_ms())) told = SavesTold::NotTold;
   // A copy that is another with nothing changed tells nothing of a change.
   return said(!steady_ && (look == SaveLook::Changed || look == SaveLook::Back) ? SavesTold::NotTold : told);
 }

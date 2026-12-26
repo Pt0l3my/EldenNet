@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "en/launcher/save_compare.hpp"
+#include "en/proto/watch.hpp"
 
 namespace {
 
@@ -104,13 +105,13 @@ TEST_CASE("a step's save is the last one the game writes in it, and the first st
   };
   watch.begin(now);
   run(500);
-  CHECK(watch.end(true) == SavesTold::NotTold);  // the game saved nothing
+  CHECK(watch.end(true, now) == SavesTold::NotTold);  // the game saved nothing
   CHECK_FALSE(watch.saved());
 
   watch.begin(now);
   saves.write(a_save());
   run(1000);
-  CHECK(watch.end(true) == SavesTold::Same);
+  CHECK(watch.end(true, now) == SavesTold::Same);
   CHECK(watch.saved());
 
   Bytes other = a_save();
@@ -119,17 +120,17 @@ TEST_CASE("a step's save is the last one the game writes in it, and the first st
   saves.write(a_save(5));  // sealed anew, and saved once more before the step ends
   run(1000);
   saves.write(other);
-  CHECK(watch.end(false) == SavesTold::Same);
+  CHECK(watch.end(false, now) == SavesTold::Same);
 
   watch.begin(now);
   saves.write(a_save(5));
   run(1000);
-  CHECK(watch.end(false) == SavesTold::NotTheSame);
+  CHECK(watch.end(false, now) == SavesTold::NotTheSame);
 
   watch.begin(now);
   run(1000);
-  CHECK(watch.end(false) == SavesTold::NotTold);  // the save of the step before does not count
-  CHECK(watch.end(false) == SavesTold::NotTold);
+  CHECK(watch.end(false, now) == SavesTold::NotTold);  // the save of the step before does not count
+  CHECK(watch.end(false, now) == SavesTold::NotTold);
 }
 
 TEST_CASE("a job's steps say which saves count, the wait at the title being the list's first task") {
@@ -143,9 +144,10 @@ TEST_CASE("a job's steps say which saves count, the wait at the title being the 
   const auto step = [&](std::size_t task, const Bytes* save) {
     steps.now(task, now);
     steps.now(task, now);
+    for (int i = 0; i < 30; ++i) steps.change(task == 4, now += 50);
     if (save != nullptr) saves.write(*save);
     for (int i = 0; i < 20; ++i) steps.poll(now += 50);
-    return std::string(steps.ends(task));
+    return std::string(steps.ends(task, now));
   };
   const Bytes one = a_save(), other = a_save(5);
   CHECK(step(0, &other).empty());
@@ -171,9 +173,10 @@ TEST_CASE("a save that is another with nothing changed tells nothing of the chan
     const Bytes* const writes[] = {&one, again, &changed, &back};
     for (std::size_t i = 0; i < 4; ++i) {
       steps.now(i + 1, now);
+      for (int k = 0; k < 30; ++k) steps.change(looks[i] == SaveLook::Changed, now += 50);
       if (writes[i] != nullptr) saves.write(*writes[i]);
       for (int k = 0; k < 20; ++k) steps.poll(now += 50);
-      out += std::string(steps.ends(i + 1)) + ", ";
+      out += std::string(steps.ends(i + 1, now)) + ", ";
     }
     return out;
   };
@@ -181,6 +184,59 @@ TEST_CASE("a save that is another with nothing changed tells nothing of the chan
   CHECK(words(&one, other, one) == "the same, the same, not the same, the same, ");
   CHECK(words(&other, other, one) == "the same, not the same, not told, not told, ");
   CHECK(words(nullptr, one, one) == "the same, not told, not told, not told, ");
+}
+
+TEST_CASE("the word of a step with a change counts only where the change stood as the game saved") {
+  const Bytes one = a_save(), other = a_save(5);
+  // The game saves 5 s into the step. The change stands from `rose` to `fell`, in the step's milliseconds.
+  const auto word = [&](std::uint64_t rose, std::uint64_t fell, const Bytes& save, std::uint64_t lasts = 12000) {
+    Saves saves;
+    en::gal::job::JobFile job;
+    job.steps.resize(2);
+    job.steps[0].save = en::gal::job::SaveLook::First;
+    job.steps[1].save = en::gal::job::SaveLook::Changed;
+    StepSaves steps(saves.root, job);
+    std::uint64_t now = 0;
+    steps.now(1, now);
+    saves.write(one);
+    for (int k = 0; k < 20; ++k) steps.poll(now += 50);
+    CHECK(steps.ends(1, now) == "the same");
+    const std::uint64_t begun = now;
+    steps.now(2, now);
+    while (now - begun < lasts) {
+      now += 50;
+      if (now - begun == 5000) saves.write(save);
+      steps.change(now - begun >= rose && now - begun < fell, now);
+      steps.poll(now);
+    }
+    return std::string(steps.ends(2, now));
+  };
+  constexpr std::uint64_t kNever = 1'000'000;
+  CHECK(word(100, kNever, one) == "the same");
+  CHECK(word(100, kNever, other) == "not the same");
+  CHECK(word(100, 10000, one) == "the same");       // its time was over long after the save
+  CHECK(word(kNever, kNever, one) == "not told");   // it never took
+  CHECK(word(kNever, kNever, other) == "not told");
+  CHECK(word(100, 1200, one) == "not told");        // the End key a second into the step
+  CHECK(word(100, 4900, one) == "not told");
+  CHECK(word(100, 6000, one) == "not told");        // too close to say which came first
+  CHECK(word(4500, kNever, one) == "not told");
+  CHECK(word(5500, kNever, one) == "not told");     // after the save
+  CHECK(word(100, kNever, one, 5000) == "the same");  // the press comes right behind the save
+}
+
+TEST_CASE("a trial's change stands for as long as the looks go on saying so") {
+  namespace w = en::proto::watch;
+  CHECK_FALSE(w::change_stands(0, 5000));
+  CHECK(w::change_stands(w::change_stamp(5000), 5000));
+  CHECK(w::change_stands(w::change_stamp(5000), 5900));
+  CHECK(w::change_stands(w::change_stamp(5003), 5000));  // written since this program read its clock
+  CHECK_FALSE(w::change_stands(w::change_stamp(5000), 6100));
+  constexpr std::uint64_t kTurn = std::uint64_t{1} << 32;  // the low half begins anew after 49.7 days
+  CHECK(w::change_stamp(kTurn) == 1);
+  CHECK(w::change_stands(w::change_stamp(kTurn), kTurn + 20));
+  CHECK(w::change_stands(w::change_stamp(kTurn - 10), kTurn + 20));
+  CHECK_FALSE(w::change_stands(w::change_stamp(kTurn - 10), kTurn + 2000));
 }
 
 TEST_CASE("three words are all that is ever said of it") {

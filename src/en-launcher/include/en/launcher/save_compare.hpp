@@ -50,8 +50,9 @@ class SaveWatch {
   void poll(std::uint64_t now_ms);
   // The step ends. `first`: its save is kept, and the word is "the same" once there is one. NotTold where the game
   // wrote none in the step, or it could not be read, or there is no first.
-  [[nodiscard]] SavesTold end(bool first);
+  [[nodiscard]] SavesTold end(bool first, std::uint64_t now_ms);
   [[nodiscard]] bool saved() const noexcept { return saved_; }  // the game wrote one in the last step
+  [[nodiscard]] std::uint64_t saved_ms() const noexcept { return saved_ms_; }  // when the step's save was first seen
 
  private:
   struct File {
@@ -63,6 +64,7 @@ class SaveWatch {
   };
   void look(std::uint64_t now_ms, bool begins);
   bool read(File& file);
+  std::uint64_t saved_ms_ = 0;
 
   std::filesystem::path root_;
   std::vector<File> files_;
@@ -73,20 +75,32 @@ class SaveWatch {
 
 // The same by a job's steps, as the launcher's list has them: the wait at the title is its first task, so the job's
 // step n is task n + 1.
+//
+// A save that the game wrote while nothing was changed says nothing of a change, however alike it is: the tester's End
+// key puts the change back at once, its time may be over, or it never took. So the word of a step with a change counts
+// only where EldenNet said that the change stood in the game, from well before the step's save was seen until well after
+// it or to the step's end.
 class StepSaves {
  public:
+  static constexpr std::uint64_t kBeforeMs = 1000, kAfterMs = 2000;
+
   StepSaves(std::filesystem::path saves_root, const gal::job::JobFile& job);
 
   // Task `task` is the current one from now on (told again for the same one, it changes nothing).
   void now(std::size_t task, std::uint64_t now_ms);
+  // Whether EldenNet says that a change stands in the game (watch.hpp's change_stands), at each of the launcher's turns.
+  void change(bool stands, std::uint64_t now_ms) noexcept;
   void poll(std::uint64_t now_ms) { watch_.poll(now_ms); }
   // It ends: the word for the answers, or none where the step asks for no save.
-  [[nodiscard]] std::string_view ends(std::size_t task);
+  [[nodiscard]] std::string_view ends(std::size_t task, std::uint64_t now_ms);
 
  private:
   [[nodiscard]] gal::job::SaveLook asked(std::size_t task) const noexcept;
+  [[nodiscard]] bool stood(std::uint64_t save_ms) const noexcept;
 
   SaveWatch watch_;
+  bool stands_ = false, stood_ = false;       // the change now, and whether there has been one
+  std::uint64_t rose_ms_ = 0, fell_ms_ = 0;   // of the last one
   std::vector<gal::job::SaveLook> steps_;
   bool steady_ = true;  // the copy stayed the same between two saves with nothing changed, where the job asks that
   std::size_t task_ = SIZE_MAX;

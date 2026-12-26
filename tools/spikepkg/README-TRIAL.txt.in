@@ -109,7 +109,9 @@ The steps
      number is taken out, and your press puts it back, so do not take longer than a minute and a half there. The fourth
      is after it.
      The last lines on the console say what came out for each rest. If the second rest already says "not the same", the
-     save is another each time by itself, and the two after it say "not told".
+     save is another each time by itself, and the two after it say "not told". The third alone says "not told" when the
+     line was no longer changed as the game saved, because you pressed End or the minute and a half was over: then
+     run this job once more.
 
    3-talk.cmd (one talk, only after "the same" in the second job):
 

@@ -42,6 +42,7 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   bool row(std::uint32_t id, en::trial::RowPlace& out) noexcept override;
   bool last(en::trial::RowPlace& out) noexcept override;
   void tell(en::gal::lodestar::TrialsFound& out) const;
+  [[nodiscard]] bool row_stands() const noexcept;  // a number of a row is ours in the game now, by the file's own look
 
   const en::trial::Api& api_;
   std::vector<en::trial::Span> spans_;

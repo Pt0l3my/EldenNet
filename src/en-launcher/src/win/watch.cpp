@@ -229,7 +229,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   if (plan.job != nullptr && plan.compare_saves) saves.emplace(*plan.compare_saves, *plan.job);
   const auto task_done = [&](const TaskList::Change& c, const char* by, std::uint64_t at) {
     if (!c.changed) return;
-    const std::string_view save = saves ? saves->ends(c.task) : std::string_view{};
+    const std::string_view save = saves ? saves->ends(c.task, at) : std::string_view{};
     if (!save.empty()) say("task save=\"%s\"", std::string(save).c_str());
     const TaskRow row = tasks->rows(at)[c.task];
     if (row.answer == Answer::Wrong || row.answer == Answer::Skipped) {
@@ -744,6 +744,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       task_done(tasks->tick(now), "time", now);
       if (saves) {
         saves->now(tasks->current(), now);
+        saves->change(w::change_stands(b.probe_change.load(std::memory_order_acquire), now), now);
         saves->poll(now);
       }
       if (!panel_placed && panel.is_open()) {

@@ -108,6 +108,20 @@ inline constexpr std::uint32_t kGatherReportFailed = 1u << 31;
 // operator new is counted after that. The marks' bits end below it.
 inline constexpr std::uint32_t kGatherLeft = 1u << 30;
 static_assert(kGatherMarks * 2 <= 30);
+// Whether a trial's change stands in the game now (Block::probe_change): the DLL writes the low half of the shared
+// clock's milliseconds at each of its looks, about twenty a second, and 0 once the change is back. A look that is not
+// followed by another tells nothing any more: the file that writes puts its places back when it is not heard.
+inline constexpr std::int32_t kChangeFreshMs = 1000;
+[[nodiscard]] constexpr std::uint32_t change_stamp(std::uint64_t now_ms) noexcept {
+  const auto stamp = static_cast<std::uint32_t>(now_ms);
+  return stamp == 0 ? 1 : stamp;
+}
+[[nodiscard]] constexpr bool change_stands(std::uint32_t stamp, std::uint64_t now_ms) noexcept {
+  if (stamp == 0) return false;
+  // The other program's clock is read a little before or after this one's.
+  const auto since = static_cast<std::int32_t>(static_cast<std::uint32_t>(now_ms) - stamp);
+  return since <= kChangeFreshMs && since >= -kChangeFreshMs;
+}
 // The moments of the foes watch (plan 19) that ask for a picture of the game's window (the owner's O221, Engine's
 // K264): the round says which kind and when by its own clock; the launcher, outside the game, takes the picture or
 // counts why it did not. These numbers are the kinds; a file's name carries the label.
@@ -364,7 +378,9 @@ struct Block {
   std::atomic<std::uint64_t> shots_copy_us;
   std::atomic<std::uint64_t> shots_encode_us;
   std::atomic<std::uint32_t> shots_encode_most_us;
-  std::uint32_t reserved5;
+  // The DLL's, of a job of the trials alone (O268; version 5's spare word before, so 0 from any other): the time of the
+  // look (change_stamp) at which a row of the game's own list still stood changed; 0 as soon as none does.
+  std::atomic<std::uint32_t> probe_change;
   // Appended (version 6): the job of a job file's round (plan 24). The launcher's, written once before its request
   // and never after: which run of the job this is (0 the first, N the folder again-N), whether the start file carries
   // the owner's word for the sheet, a sum of the file's bytes (job_sum) that EldenNet compares with the copy it reads,
@@ -400,6 +416,7 @@ static_assert(offsetof(Block, shots_private) == 528);
 static_assert(offsetof(Block, shots_cost_ms) == 536);
 static_assert(offsetof(Block, shots_copy_us) == 560);
 static_assert(offsetof(Block, shots_encode_most_us) == 576);
+static_assert(offsetof(Block, probe_change) == 580);
 static_assert(offsetof(Block, probe_job_again) == 584);
 static_assert(offsetof(Block, probe_job_sum) == 592);
 static_assert(offsetof(Block, probe_job_id) == 600);

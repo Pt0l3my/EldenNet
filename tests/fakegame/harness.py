@@ -17751,8 +17751,9 @@ TRIAL_CASES = {
                     job_trial_save(["the same", "not the same", "not told", "not told"],
                                    "a save that is another every time tells nothing, and the second one says so.")),
     "save-end": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps", "--end-on-change", "60"], 3900,
-                 job_trial_save(["the same"] * 4, "and the End key, struck a second into the change, puts the number back "
-                                "before the rest: even a save that keeps the list is then the same.", stopped=True)),
+                 job_trial_save(["the same", "the same", "not told", "the same"],
+                                "and the End key, struck a second into the change, puts the number back before the rest: "
+                                "that save tells nothing of a change, and the launcher says so.", stopped=True)),
     "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
 }
 for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():

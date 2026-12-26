@@ -255,6 +255,9 @@ void probe_answer(en::proto::watch::ProbeRequest answer) noexcept;
 [[nodiscard]] en::proto::watch::Job probe_job() noexcept;
 // What the round gathered, task by task, for the launcher's panel (watch.hpp's kGather*); nothing with no block.
 void probe_gathered(std::uint32_t word) noexcept;
+// A job of the trials (O268): whether a row of the game's own list stands changed at this look (watch.hpp's
+// change_stamp), so that the launcher knows what a save it compares was written with. Nothing with no block.
+void probe_change(bool stands) noexcept;
 // The foes watch's moments (plan 19; O221, K264): the round says that a picture of the game's window is asked for
 // (watch.hpp's kMoment*, and the round's own time); the launcher, outside the game, takes it or counts why not.
 // Nothing with no block. And the launcher's counts of its pictures, for the round's report.

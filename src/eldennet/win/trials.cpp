@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <span>
 
+#include "dll.hpp"
 #include "en/shell/jobcheck.hpp"
 
 namespace eldennet {
@@ -101,6 +102,7 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   director_.look(seen);
   gt_ = nullptr;
   backend_ = nullptr;
+  block::probe_change(row_stands());
   tell(mine_);
   if (const std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock); lock.owns_lock()) shared_ = mine_;
 }
@@ -155,8 +157,19 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
   }
 }
 
+bool Trials::row_stands() const noexcept {
+  for (const auto& t : director_.told()) {
+    for (const std::int32_t id : t.ids) {
+      trial::Told p;
+      if (api_.told(id, &p) != 0 && p.place != trial::Place::Look && p.end == trial::End::Open && p.held > 0) return true;
+    }
+  }
+  return false;
+}
+
 void Trials::leave() noexcept {
   api_.close_all();
+  block::probe_change(false);
   const std::lock_guard<std::mutex> lock(mutex_);
   tell(shared_);
 }
