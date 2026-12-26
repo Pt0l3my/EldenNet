@@ -3065,3 +3065,16 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The mend (a trial, offered):** the whole copied list is looked at, up to 128 elements, and sorted by us; and whoever was on it up to 300 ms ago and isn't now is looked at once more, at the same address and by the same handle. They are told as before, unless they are switched off or out of reach. Four checks fail without it and pass with it. A body that has left for good is told for at most 300 ms longer, and only while its object still stands.
 - **The next log will tell:** the line `reads` has `kept_world`, how often somebody was told although the list had left them out, and a list out of order now counts in `soft_world`. Both at nothing through a long session would speak against this reading.
 - **What else went by one missed reading:** the time since somebody came within reach began anew. The hint, the voices and the called have a hold of their own.
+- *Later, 2026-12-26:* counted on the game's own tapes and tried with the talk key: y1.191.
+
+### y1.191 The list of who is near, caught wrong: counted, and what it does to the talk key
+
+`2026-12-26` · FACT for the counts and the cases, LIKELY for the owner's giant · `#reader` `#talk` `#tests` · refs: y1.190, K1155, Lodestar 55, `docs/ops/probes/2026-11-22-l5.md` ("The near list beside the game"), O255, `test/near-list`
+
+- **Lodestar counted it on ten tapes** (6,838 lists in 50,461 looks, one about every 200 ms, in the game's own order and with no end at 40 m). In 100 of the 6,707 lists with a neighbour on both sides somebody was missing who stands in both neighbours: 68 lists were empty, 10 held less than half, 22 missed somebody else. In 31 of the 6,838 somebody beyond 40 m stood before one within; a walk that ends there would have lost 147 bodies in them. Practically nobody was missing twice in a row, so 300 ms cover it.
+- **It takes a crowd:** each of the seven tapes with some 30 to 110 on the list shows it, none of the three with about ten.
+- **An empty list** is LIKELY the same thing, caught just after it was emptied; a tape doesn't tell it from a copy that failed.
+- **A slow reader is out:** in all 204 `reads` lines of `prealpha.16`'s log `throttled` and `soft_world` stand at nothing (K1155), and that version counted no list out of order beyond 40 m.
+- **What a player had of it:** the talk key pressed in such a look opened the chat box with nobody in it, and the line typed went to whoever a decision picked. Three ways tried with the reader and the core together: a far one first, the person not on the list yet, the list empty. With the mend the box opens on the person in all three; whoever has truly gone for a second is not kept.
+- **Tried in the stand-in game too** (`--near-list` of `fakegame`, `launcher-eldennet-near-list`): the list wrong six times in some 30 s. Without the mend a recording has nobody at hand in 17 of 243 looks; with it everybody is there in all 293.
+- **The log's own word was wrong for the commonest case:** the line `floating` has `seen`, whether the newest look had the speaker, and a look with nobody at all in it wasn't counted as the newest. Mended with a case; in `prealpha.17`'s logs `seen=0` can be relied on and `seen=1` can't.
