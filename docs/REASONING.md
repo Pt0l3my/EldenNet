@@ -2015,6 +2015,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2005 | 2026-12-26 | "Talk alone" keeps what a person has, and doesn't keep them from walking off | FACT | `#prompt` `#talk` |
 | 2006 | 2026-12-26 | What a standing line wants is said in answer to anything | FACT | `#prompt` `#persona` |
 | 2007 | 2026-12-26 | A word of size before a beast's name isn't the name of the big | FACT | `#library` `#talk` |
+| 2008 | 2026-12-26 | The words hang from the head's own joint, and the log says when they can't | FACT, METHOD | `#overlay` `#floating` |
 
 ## Entries
 
@@ -28399,3 +28400,27 @@ was about his work.
 
 "That giant crab" found the lines on trolls, because "a giant" is one of their search words. A search word that is also
 an everyday describing word needs a look at what comes after it.
+
+### 2008. The words hang from the head's own joint, and the log says when they can't
+
+`2026-12-26` · FACT, METHOD · `#overlay` `#floating` · refs: O257, WHY§1893, WHY§1999, S13.2.s, GraceUI D491, GraceUI D493
+
+- (FACT) For a person of the common human body the reader follows three pointers from the character to a table of joints
+  and takes the neck's and the head's place from it, in every frame somebody is watched. Nothing is believed that
+  isn't a neck and a head: a turn with three equal lengths at right angles, 95 to 115 mm between the two, the head
+  0.25 to 2.2 m over the feet and at most 1 m aside. Whoever fails gets the height by the table and the pose, as
+  before.
+- (DECIDED) A place that comes and goes would make the words jump: the last one is kept for half a second, and they
+  glide to it over 120 ms.
+- (FACT) A minute after the world begins, every ten minutes and at the title the log has one line of how the looks
+  ended: good, another body, no table, no turn, neck, height, aside. The game itself still has to show that it is
+  mostly good.
+- (METHOD) Counting how a check ends tests the test. "Nobody's table is there yet" had passed for the wrong reason: the
+  stand-in person was of another body, and the way to the table was never tried. A test that asks only whether nothing
+  came back can't tell one refusal from another.
+- (FACT) GraceUI's soft edge stands under the words over heads (D491), and two characters whose ink would touch get room
+  (D493): an exclamation mark after a letter that leans over it, for one.
+- (METHOD) A new look at the internet was read by a second pair of eyes the same hour, and three gaps were in it: an
+  answer after Launch was lost with the day already noted, a settings file that couldn't be read counted as a yes, and a
+  look that failed took back what an earlier one had found. All three are about the moment between asking and answering,
+  or about not knowing. Those are the places to look first.
