@@ -14,6 +14,7 @@
 // Should the game speak after all while a line of ours shows, ours goes (Barks::sweep, OwnLines::step). Pure.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <unordered_map>
 
 #include "en/core/bark_world.hpp"
@@ -22,8 +23,13 @@
 namespace en::core {
 
 // The game's own line comes as the Tarnished does: this long with nothing said near is taken for its silence. Timed in
-// the game: whoever waits for the Tarnished near began 2 s after they had come within 8 m.
+// the game: whoever waits for the Tarnished near began 2 s after they had come within 8 m (WHY 1745).
 inline constexpr Mono kGameFirstMs = 5000;
+// So the wait begins within kGameWaitM, and again within kGameNearM. Its silence farther off says nothing about that
+// line, so there nothing is waited for but the end of what the game is saying, and 5 s more: whoever is heard from
+// there (range.talk_m) greets the Tarnished from afar, at a run too (the owner, 2026-12-26).
+inline constexpr float kGameNearM = 8.0f;
+inline constexpr float kGameWaitM = 10.0f;
 // And whoever calls again and again was silent for 8 to 20 s between two calls, in the same rounds.
 inline constexpr Mono kGameAgainMs = 25000;
 inline constexpr float kVisitAddM = 4.0f;  // a visit begins within range.talk_m and ends beyond it by this (CameNear's)
@@ -40,9 +46,11 @@ class ApproachWatch {
  private:
   struct Visit {
     std::size_t stage = 0;
-    Mono quiet_since = 0;   // since when nothing of the game's own has been said near
+    // Since when nothing of the game's own has been said near, or the Tarnished has been near; none from afar.
+    std::optional<Mono> quiet_since;
     bool speaking = false;  // the game speaks for this one now
     bool spoken = false;    // and has, in this visit and at this stage
+    int near = 0;           // the Tarnished came within kGameWaitM (1) or kGameNearM (2), and hasn't gone since
   };
   struct Calls {
     int n = 0;              // lines or talks of the game's own for this one, each within kGameAgainMs of the last
