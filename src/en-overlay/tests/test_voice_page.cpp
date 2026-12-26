@@ -155,7 +155,10 @@ TEST_CASE("voice.try: only to a server that may be used, while calls may go out,
   v.on = false;  // the switch may be off
   f.voice = &v;
   CHECK(answer(s, f)["ok"] == true);
-  CHECK(s.take_voice_try() == std::optional<std::string>(""));  // as nobody
+  const auto taken = s.take_voice_try();
+  REQUIRE(taken.has_value());
+  CHECK(taken->as.empty());  // as nobody
+  CHECK(taken->say.empty());
   CHECK_FALSE(s.take_voice_try().has_value());
   v.tried = VoiceFacts::Try::Running;
   CHECK(answer(s, f)["error"] == "busy");

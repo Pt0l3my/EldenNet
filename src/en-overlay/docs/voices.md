@@ -28,6 +28,7 @@ somebody to see each recording with its words and its length, and the one in use
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
 - **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
+  **Say it** has it say what you write there.
 - **Back to EldenNet's choice** undoes yours.
 - For a few people the page says that EldenNet isn't sure all of the recordings are theirs. Listen, and choose another
   if the voice is wrong.
@@ -107,8 +108,10 @@ Old Tam = Old Tahm
 ```
 
 Only the voice is told: the words on screen stay as they are. Whole names alone are changed, whatever their capitals
-and accents. Try other spellings until your server says it right; a line that begins with `#` is a remark. A new line
-counts from the next answer on.
+and accents. A line that begins with `#` is a remark, and a new line counts from the next answer on.
+
+To find a spelling that your server says right, choose a character under Voice › Voice samples, write the spelling under
+**Or words of your own** and press **Say it**, until you like what you hear. Then write that one into the file.
 
 ## When words and voice don't come together
 

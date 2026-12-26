@@ -1212,7 +1212,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       if (space->space.take_setup_invite()) link->invite = true;
-      if (const auto as = space->space.take_voice_try()) voice_try(s, *as);
+      if (const auto what = space->space.take_voice_try()) voice_try(s, *what);
       voice_samples_asked(s, space->space);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");

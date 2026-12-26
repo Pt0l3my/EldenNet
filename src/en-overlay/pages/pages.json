@@ -3347,7 +3347,7 @@
           "Characters speak with the voices of your own game: Voice samples shows them all, and lets you choose. A recording of yours in the folder, under Recordings, goes before the game's.",
           "That is all: the next answer is heard from where its speaker stands. Turn Spoken voices off to have silence.",
           "When the server fails or is too slow, the words show as they do without it.",
-          "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right."
+          "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds. Say it, under Voice samples, lets you hear a spelling first."
         ]
       },
       "related": [
@@ -3550,6 +3550,19 @@
                 "field": "tried",
                 "empty": "Try it has your speech server say a sentence in this voice."
               }
+            },
+            {
+              "kind": "form",
+              "command": "voice.try",
+              "key": "id",
+              "fields": [
+                {
+                  "id": "words",
+                  "label": "Or words of your own",
+                  "max": 200
+                }
+              ],
+              "submit": "Say it"
             }
           ]
         },

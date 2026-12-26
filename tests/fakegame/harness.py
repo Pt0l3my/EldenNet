@@ -5342,6 +5342,44 @@ case("launcher-eldennet-graceui-talk-goes", LGAME + ["--dll", "{eldennetdll}", "
           "third; B brings it back in the same talk, and a second line sends it away again")
 
 
+# The game's own talk begins while a reply of ours stands on the screen (NPC §5.8): the reply waits until the other has
+# done and goes on, and the log says so in two lines, so a reply that stood still in play can be told from a slow one.
+def install_talk_held(paths):
+    install_talk(paths)
+    gal = os.path.join(paths["endir"], "gal")
+    shutil.copy2(source_path("gal", "ids.toml"), os.path.join(gal, "ids.toml"))  # what the statics' numbers mean
+    bind_talk_record(gal)
+    bind_offer(gal)
+    place_statics(paths, more=(("talk_world", 1016, "PhraseBook"),))
+
+
+HELD_TALK = "28,31"  # seconds of the world
+
+
+def check_talk_held(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    held = [(e.get("what"), e.get("by"), int(e.get("ms", "0"))) for e in r.events("ELDENNET", "answer_held")]
+    print("the answer held back: %s" % held)
+    need([h[:2] for h in held] == [("began", "talk"), ("went_on", "talk")] and 3000 <= held[-1][2] <= 9000,
+         "what the log says of the answer held back: %s" % held, failures)
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "1", "--talk-spans", HELD_TALK, "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_held), check=check_talk_held,
+     what="The game's own talk over a reply of ours: the reply waits, goes on when the other has done, and the log "
+          "tells both")
+
+
 # The spoken voices (O260): the same conversation with voices on, a recording of the partner's own in the voices folder,
 # and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, in order, with
 # the one recording handed over once under a name made of its sound; the reply's first page waits for its sentence, and
@@ -5914,6 +5952,9 @@ def install_voice_samples(paths):
     devkit_games(paths, bodies=(VOICED_ROW, 13), heard=voice.read_bytes())
 
 
+OWN_WORDS = "Brindlemere lies beyond the weir"
+
+
 def browse_voice_samples(paths, out):
     port = grace_port(paths, time.monotonic() + 120)
     if port is None:
@@ -5966,6 +6007,9 @@ def browse_voice_samples(paths, out):
                 break
             time.sleep(0.5)
         out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=20)
+        # The player's own words in the same voice: how a name sounds (names.txt).
+        out["own_words"] = view.command(E, "voice.try", {"id": who, "words": OWN_WORDS})
+        out["said"] = until(lambda: [str(x) for x in server.said], lambda all_: len(all_) >= 3)
         # The other one is silent all through, so that it makes no sample: the choice falls back by itself.
         out["use"] = view.command(E, "voice.use", {"id": rows["9.5 s"]})
         out["back"] = view.wait(E, "voice.people", timeout=30, want=lambda b: any(
@@ -6005,17 +6049,19 @@ def check_voice_samples(r):
          failures)
     need(d.get("before") == {} and "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
          "the try in their voice: %s, then %s" % (d.get("before"), (d.get("went") or {}).get("tried")), failures)
-    for step in ("server", "heard", "tried", "as_them", "use", "off"):
+    for step in ("server", "heard", "tried", "as_them", "own_words", "use", "off"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     need("ok" not in d.get("short", {"ok": 1}), "one of 2 seconds was taken: %s" % d.get("short"), failures)
-    need(len(server.said) == 2 and len(server.names) >= 1,
+    need([OWN_WORDS in x for x in d.get("said", [])] == [False, False, True], "said: %s" % d.get("said"), failures)
+    need(len(server.said) == 3 and len(server.names) >= 1,
          "spoken: %d, samples sent: %d" % (len(server.said), len(server.names)), failures)
     need(bool(d.get("back")), "a recording without a sound was kept as the choice", failures)
     need(d.get("gone") is not None and not any(n.endswith((".wav", ".txt")) for n in d.get("gone") or []),
          "the files after the switch: %s" % d.get("gone"), failures)
     # Numbers alone in the log: no word of the game's, nobody's name, and no file's.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + ["localhost"]:
+    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + [
+            "localhost", "Brindlemere"]:
         need(word not in text, "the log holds %s" % word, failures)
     told = [(e.get("what"), e.get("result")) for e in r.events("ELDENNET", "recordings")]
     print("the reader: %s" % told)
