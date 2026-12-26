@@ -30,7 +30,7 @@ We read "xml" as xwm, the sound inside a fuz file; the owner was told so.
 
 On a character's page, under the game's recordings, **Custom voice**:
 
-- **Add a voice file**: the drop zone and its button, in the browser on this PC. In the game's menu, a line that says so.
+- **Add a voice file**: the drop zone and its button, in the browser on this PC. In the game's menu, a line says so.
 - The files added so far, each with its length and what it says where that is known; **Hear**, **Use**, **Remove**.
 - **Which part**: where the file is longer than a server wants, EldenNet takes the best stretch, and the player can
   move it. The file itself is kept whole.
@@ -39,6 +39,14 @@ On a character's page, under the game's recordings, **Custom voice**:
 The files lie in `voices\custom\<character>\` in EldenNet's own folder, where a file may also be put by hand. Files in
 the old place keep working. A character of whom the game has no recording gets a page too, once they are known to speak
 at all: O217 and O249 stand, so nobody of whom the game has no voice starts to speak by this alone.
+
+*As built (2026-12-26), where it differs:*
+
+- *EldenNet never learns a file's name, as GraceUI doesn't pass it on: the files are "File 1", "File 2" and so on.*
+- *Up to six of a file's best stretches are found, best first, and **Another part** goes to the next: easier than
+  moving a mark along a sound that can't be seen. What a stretch says is kept with that stretch.*
+- *Of a long file the minute around its best stretches is kept, not the whole: as much as six stretches need.*
+- *A file put into the folder by hand goes where it always did, `voices\<character>.wav`, and still counts.*
 
 ## 4. What a file is turned into
 

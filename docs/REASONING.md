@@ -2028,6 +2028,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2018 | 2026-12-26 | A refusal in the talk holds by itself | FACT | `#prompt` `#talk` |
 | 2019 | 2026-12-26 | A line kept from somebody because it is their own makes the prompt deny it | FACT | `#knowledge` `#prompt` |
 | 2020 | 2026-12-26 | A crash's record tells the calls that led there, for the place alone says nothing of who asked | DECIDED | `#launcher` `#crash` `#privacy` |
+| 2021 | 2026-12-26 | A change of who has a voice runs the case where everybody speaks | METHOD | `#voices` `#tests` |
+| 2022 | 2026-12-26 | The player's own line is a page that nobody sees | FACT | `#voices` `#conversation` |
 
 ## Entries
 
@@ -28575,3 +28577,30 @@ still names the person or the place.
 - METHOD: the record is whole before the first step up, so a stack that can't be followed costs the calls alone. Each
   step is guarded, and each caller must lie higher up than the one it called, so that a torn stack ends the walk.
 - After a stack overflow none is followed: there is no room for it.
+
+### 2021. A change of who has a voice runs the case where everybody speaks
+
+`2026-12-26` · METHOD · `#voices` `#tests` · refs: O270, O277, S17.2.a, WHY§2012
+
+- FACT: the mend for the guide's samples (f14229de) left the self-test's own character out of those who have a voice.
+  The stand-in game's conversation partner is that character, so the case talk-aloud heard nothing. Engine Support and
+  GraceUI's session both found it, each in its own full run, within the hour; the line that did it was one.
+- The player's game was never touched by it: there nobody plays that character. The tests that ran before the commit
+  were those of the list of samples, which passed, as nobody in them speaks.
+- So a commit that changes who is given a voice, or from what, runs talk-aloud and the voice cases before it is pushed,
+  as WHY§1483 has it for a case that is written anew.
+- The rule in the code: the character stands among the voiced in the self-test's own realm alone.
+
+### 2022. The player's own line is a page that nobody sees
+
+`2026-12-26` · FACT · `#voices` `#conversation` · refs: O277, S17.2.b, WHY§1884
+
+- The answer's pages wait for their sentences' sound by one class (`Voiced`), which knows how long to wait for a sound
+  that is still being made (2 s), when it has ended, and to give up on one that fails. The player's line needs the same
+  three things. So it is one of those, with the whole line as its one page, and the answer's first page asks it.
+- The line is said from the moment it is sent, before it is settled who answers, so the decision call costs no silence.
+  It doesn't talk over the partner's last sentence, which it made the last: it waits for that one's end.
+- An answer that waits behind a long line isn't late: its 20 s start again when the line has ended. Found by a test with
+  a line of half a minute, where the answer had come in time and was thrown away.
+- The voice that is everybody's isn't the player's. Without that rule each player with one voice for all would have
+  heard themself speak at the next start, unasked.

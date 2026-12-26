@@ -5684,11 +5684,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     are mended.
     Later the same day (WHY§2012): the guide still had none, for her recordings went to somebody else by the number of
     the talk that says them. Mended for prealpha.15.
-- b Voice files of the player's own for each character, and a voice for the player [next]
+- b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
     XWM and FUZ; the player on the same list, whose typed line is said before its answer is heard. For the package after
     prealpha.15.
+    Later the same day (WHY§2022): the folder, the choice of the best stretch, the page and the player's spoken line are
+    written, with their tests. Left: reading the files in the reader's own program, and the drop zone, which waits for
+    GraceUI 0.2.184.
 
 ### S17.3 Later [idea]
 
