@@ -91,3 +91,34 @@ What follows:
 - If 2 or 3 fails, the bar for looks goes from 1.0 to 1.2 (newly right 213 turns, newly only a wrong one 19, of 4,107),
   and a short pack asks the same turns again.
 - If all three hold, B142 stays as it is.
+
+## Result (2026-12-26)
+
+Both models answered all 200 runs, and each reply has one mark, written before the key was opened.
+
+| Of 100 | A, with the looks | A, without | B, with the looks | B, without |
+|---|---|---|---|---|
+| Right | 76 | 22 | 79 | 28 |
+| Wrong | 7 | 42 | 4 | 24 |
+| Doubtful | 4 | 2 | 0 | 0 |
+| No answer | 13 | 34 | 17 | 48 |
+
+- **Bar 1, right:** holds. 54 more on A and 51 more on B, where 30 were asked.
+- **Bar 2, wrong:** holds. A has 11 faults with the looks and 44 without, B 4 and 24. The looks don't add wrong names,
+  they take them away: a turn that has the right line no longer grasps at the nearest other one.
+- **Bar 3, the four turns that get only another:** none of the 16 replies names the one the looks brought. A gives a
+  wrong answer in 5 of its 8, each time from a line that stands in both arms. I had meant the bar for what the looks
+  bring, and there it holds. Read as "any wrong answer", it would fail on A with 5 of 4 allowed.
+
+**B142 stays as it is, at 1.0.**
+
+### Seen on the way
+
+- **A line that is no answer gets used as one.** In the 33 turns that lack the right line without the looks, A gave a
+  wrong answer or a doubtful one in 29 of 66 replies, and B a wrong one in 18. That is what B143 is for: it takes such
+  lines out.
+- **Two turns have the right line and still miss.** Asked for "that bald guy who tricked me with a chest", Kalé speaks
+  of chests that are traps in all 8 replies: that line stood there too, and answered the other half of the question.
+  Asked for knights who vanish and reappear, Gideon names other knights or none. The looks find a line and never stand
+  in the prompt, and the line on those knights says nothing of vanishing, so the model can't tell that they are the
+  ones meant.

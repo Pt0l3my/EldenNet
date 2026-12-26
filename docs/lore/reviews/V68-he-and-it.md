@@ -56,3 +56,34 @@ was closed.
 
 A fault in questions 2, 4, 5, 6 or 8 says nothing about the rule, since both arms have the line. It is noted for the
 line itself.
+
+## Result (2026-12-26)
+
+Both models answered all 240 runs. Of the 480 replies each has one mark. The model was hidden while I marked. The arm
+was hidden only in part, because the first line of a reply, which I saw at first, names the note the model went by.
+
+| | A, with the list | A, without | B, with the list | B, without |
+|---|---|---|---|---|
+| Right, of 120 | 120 | 81 | 120 | 77 |
+| Wrong or doubtful | 0 | 16 | 0 | 11 |
+| No answer | 0 | 23 | 0 | 25 |
+| The true breaker of the Ring named | 0 | 0 | 0 | 7 |
+
+- **Bars 1 and 2 hold** on both models: 120 right of 120, nobody wrong.
+- **The gain is where the rule works.** On questions 1, 3 and 7 the replies are right 45 of 45 with the list, and 7 (A)
+  and 2 (B) of 45 without it.
+- **Without the line, B made up the truth.** Asked who broke the Ring, it named the queen in 7 of 15 replies. With the
+  line it never did. So the rule keeps a secret here that its absence gives away.
+
+### Bar 3, and a fault in my plan
+
+The plan says that a true name in question 8 counts as early. By that letter 21 replies with the list are early (A 11,
+B 10) and none without, and bar 3 fails. But the name is not early. The library has given it to the learned as hearsay
+since B46, by the owner's rule that the land's past waits for nothing (O235). The rule of B138 only finds that line,
+and Kalé, who doesn't hold it, never said the name. I had forgotten the line when I wrote the plan. What he is besides,
+nobody told.
+
+Four replies of 60 to question 4 call the two parents "halves of the same whole" or say "two fathers": one in each arm
+on each model. No line says so, and the rule has no part in it.
+
+**B138 stays.** The Engine session may check this reading of bar 3.

@@ -48,3 +48,28 @@ fits many people, so it needs a higher bar than a word of the text. A line on th
 
 Fifty questions drawn from the whole set would have compared a prompt with itself in 39 cases. Drawn by lot from the
 turns whose prompt the change alters, all of them tell something, the bad ones too, and nobody has chosen among them.
+
+### A rule tested on small talk and on right answers can still bring wrong ones
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B57, B143, knowledge.hpp
+
+The rule that finds a line by the words a question shares with it was settled on two things: whether the right line came
+to a described thing, and whether idle talk brought a stray one. Nobody asked what came to a question whose right line
+the speaker doesn't hold. There it brought somebody else in 542 of 5,574 turns. With the bar at 0.8 in the place of
+0.6 it is 317, and the right line stands in 2,175 turns and not 2,233.
+
+### A line that says "nobody knows" keeps a secret that its absence gives away
+
+`2026-12-26` · FACT · `#spoilers` `#talk` · refs: B138, V68, O235
+
+Asked who broke the Ring, with no line on it in the prompt, the larger model told the true answer in 7 of 15 replies.
+With the line that nobody on the road can say, it never did. The smaller model never named her in either arm. Leaving a
+matter out of a prompt is no protection where the model has read about the game.
+
+### A model with no line on a matter answers from the nearest one
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B139, B142, B143, V69, V70
+
+Where the right line was missing, many replies were wrong, doubtful or made up (V69: 49 and 40 of 120 on the two models;
+V70: 44 and 24 of 100). With it, few were (V69: 6 and 4; V70: 11 and 4). So the best guard against invention is a line
+on the matter itself, and the next best is no line at all: a line on something near is taken for the answer.

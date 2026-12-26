@@ -56,3 +56,30 @@ one by one. **If 4 fails,** the lines concerned get other wordings (`said`), and
 **What the lines are worth** is the difference in wrong and made-up replies between the arms. If the arm without them
 has no more than 4 more of both together on either model, the lines stay, since they do no harm, but no further ones
 of this kind are written.
+
+## Result (2026-12-26)
+
+Both models answered all 240 runs, and each reply has one mark, written before the key was opened.
+
+| Of 120 | A, with the lines | A, without | B, with the lines | B, without |
+|---|---|---|---|---|
+| Right | 114 | 16 | 116 | 19 |
+| Wrong | 5 | 9 | 1 | 6 |
+| Doubtful | 1 | 4 | 2 | 4 |
+| Made up | 0 | 36 | 1 | 30 |
+| No answer | 0 | 55 | 0 | 61 |
+| Six words on end of a line | 6 | 0 | 6 | 0 |
+
+- **Bar 1, wrong: fails on A, holds on B.** A has 6 faults of the 4 allowed, B has 3. All of A's five wrong replies say
+  flatly that nobody ever goes out of this land, and so does B's one. That was the old wording of the line behind
+  questions 5 and 6. The line was reworded before any reply was seen, so the mending that the plan asks for is done.
+  The new wording has not been asked yet, and goes into the next pack.
+- **Bar 2, early:** none.
+- **Bar 3, right:** holds, 114 and 116, where 84 were asked. The lowest is question 6 on A, with 6 of 10.
+- **Bar 4, in the line's own words:** holds, 6 of 36 allowed on each model.
+
+**What the lines are worth.** Without them 45 (A) and 36 (B) of 120 replies are wrong or made up, with them 5 and 2. The
+plan asked for a gap of more than 4. So more lines of this kind are worth writing. What was made up without them: some
+folk do still marry, the boards hold a dead man's head or are a mark of penance, hunger and rot make people thin.
+
+**B139 stays**, with the line on leaving in its new words.
