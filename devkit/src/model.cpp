@@ -1,7 +1,10 @@
 #include "en/dk/model.hpp"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <string_view>
+#include <utility>
 
 #include "en/dk/bnd4.hpp"
 #include "little.hpp"
@@ -20,7 +23,8 @@ constexpr std::string_view kMagic{"FLVER\0", 6};
 constexpr std::uint64_t kHeaderBytes = 0x80;
 
 // The bytes of one record of each table, in the order they stand in.
-constexpr std::uint64_t kDummy = 64, kMaterial = 32, kBone = 128, kMesh = 48, kSet = 32, kBuffer = 32, kLayout = 16;
+constexpr std::uint64_t kDummy = 64, kMaterial = 32, kBone = 128, kMesh = 48, kSet = 32, kBuffer = 32, kLayout = 16,
+                        kPicture = 32;
 constexpr std::uint64_t kMember = 20;
 
 // More than any mesh has any use for: past these a file only makes work.
@@ -32,13 +36,37 @@ constexpr std::uint32_t kFar = 0x0300'0000, kPackedNumbers = 0x4000'0000, kBlur 
 // A corner's layout: three numbers of 32 bits, or four; what they stand for.
 constexpr std::uint32_t kThree = 0x02, kFour = 0x03, kPosition = 0;
 
+// A spot in a picture: two numbers of 32 bits, or two or four of 16 bits with a sign, of which 2,048 are once across.
+constexpr std::uint32_t kSpot = 5, kTwoWide = 0x01;
+constexpr float kAcross = 2048;
+constexpr std::uint32_t kMostPictures = 64;  // of one material
+
+struct SpotForm {
+  std::uint32_t bytes = 0, spots = 0;  // no bytes for a form that isn't known
+  bool wide = false;
+};
+constexpr SpotForm spot_form(std::uint32_t type) noexcept {
+  switch (type) {
+    case kTwoWide: return {8, 1, true};
+    case kThree: return {12, 1, true};
+    case kFour: return {16, 2, true};
+    case 0x12:
+    case 0x15: return {4, 1, false};
+    case 0x16:
+    case 0x1a:
+    case 0x2e: return {8, 2, false};
+    default: return {};
+  }
+}
+
 Point point(Bytes b, std::uint64_t at) noexcept { return {f32(b, at), f32(b, at + 4), f32(b, at + 8)}; }
 
 struct Tables {
   std::uint64_t data_at = 0, data_bytes = 0;
-  std::uint64_t meshes_at = 0, sets_at = 0, buffers_at = 0, layouts_at = 0;
-  std::uint32_t meshes = 0, sets = 0, buffers = 0, layouts = 0;
+  std::uint64_t meshes_at = 0, sets_at = 0, buffers_at = 0, layouts_at = 0, materials_at = 0, pictures_at = 0;
+  std::uint32_t meshes = 0, sets = 0, buffers = 0, layouts = 0, materials = 0, pictures = 0;
   unsigned number_bits = 0;  // of a triangle's number, for a set that doesn't say
+  bool wide_names = false;   // of 16-bit letters; this reader knows no others
 };
 
 class Reader {
@@ -51,7 +79,92 @@ class Reader {
     return triangles(at, mesh);
   }
 
+  // After `read`: a mesh without spots is no fault.
+  void spots(std::uint32_t index, Model::Mesh& mesh) const {
+    const std::uint64_t at = t_.meshes_at + index * kMesh;
+    mesh.material = u32(b_, at + 4);
+    const auto first = list(at + 40, kMostBuffers);
+    if (!first) return;
+    for (std::uint64_t i = 0; i < u32(b_, at + 40); ++i) {
+      const std::uint32_t number = u32(b_, *first + i * 4);
+      if (number >= t_.buffers) return;
+      const std::uint64_t buffer = t_.buffers_at + number * kBuffer;
+      const std::uint32_t layout = u32(b_, buffer + 4);
+      const auto position = position_in(layout);
+      if (!position) return;
+      if (const auto found = spot_in(layout)) {
+        mesh.spots_each += found->each;
+        if (mesh.spot_form == 0) {
+          mesh.spot_form = found->type, mesh.spots_apart = !*position;
+          take(buffer, *found, mesh);
+        }
+      }
+    }
+  }
+
+  // An empty one when a name or a picture of it isn't there.
+  std::optional<Model::Material> material(std::uint32_t index) {
+    const std::uint64_t at = t_.materials_at + index * kMaterial;
+    const std::uint32_t file = u32(b_, at + 4), count = u32(b_, at + 8), first = u32(b_, at + 12);
+    if (!t_.wide_names || index >= limits_.max_materials || file >= b_.size() || count > kMostPictures ||
+        count > limits_.max_pictures - pictures_ ||
+        (count != 0 && (first > t_.pictures || count > t_.pictures - first))) {
+      return std::nullopt;
+    }
+    pictures_ += count;
+    Model::Material out{text(file), {}};
+    for (std::uint32_t i = 0; i < count; ++i) {
+      const std::uint64_t picture = t_.pictures_at + std::uint64_t{first + i} * kPicture;
+      const std::uint32_t path = u32(b_, picture), kind = u32(b_, picture + 4);
+      if (path >= b_.size() || kind >= b_.size()) return std::nullopt;
+      out.pictures.push_back({text(kind), text(path)});
+    }
+    return out;
+  }
+
  private:
+  struct SpotAt {
+    std::uint32_t type = 0, place = 0, each = 0;  // the first's, and how many a corner has in this buffer
+  };
+
+  // A name lies at 0 when there is none.
+  std::string text(std::uint32_t at) const { return at == 0 ? std::string() : little::wide_text(b_, at, limits_.max_name); }
+
+  // The first spot in a layout that position_in has read.
+  std::optional<SpotAt> spot_in(std::uint32_t layout) const {
+    const std::uint64_t at = t_.layouts_at + layout * kLayout;
+    std::optional<SpotAt> out;
+    std::uint32_t lowest = 0, all = 0;
+    for (std::uint64_t m = 0; m < u32(b_, at); ++m) {
+      const std::uint64_t member = u32(b_, at + 12) + m * kMember;
+      if (u32(b_, member + 12) != kSpot) continue;
+      const std::uint32_t type = u32(b_, member + 8), turn = u32(b_, member + 16);
+      all += std::max(1u, spot_form(type).spots);
+      if (!out || turn < lowest) out = SpotAt{type, u32(b_, member + 4), 0}, lowest = turn;
+    }
+    if (out) out->each = all;
+    return out;
+  }
+
+  void take(std::uint64_t buffer, const SpotAt& spot, Model::Mesh& mesh) const {
+    const SpotForm form = spot_form(spot.type);
+    const std::uint32_t each = u32(b_, buffer + 8), count = u32(b_, buffer + 12), begin = u32(b_, buffer + 28);
+    if (form.bytes == 0 || count != mesh.corners.size() || each < form.bytes || spot.place > each - form.bytes) return;
+    const auto place = data(begin, std::uint64_t{each} * count);
+    if (!place) return;
+    mesh.spots.reserve(count);
+    for (std::uint64_t c = 0; c < count; ++c) {
+      const std::uint64_t at = *place + c * each + spot.place;
+      const auto one = [&](std::uint64_t i) {
+        return form.wide ? f32(b_, at + i * 4)
+                         : static_cast<float>(static_cast<std::int16_t>(u16(b_, at + i * 2))) / kAcross;
+      };
+      const Spot s{one(0), one(1)};
+      if (!std::isfinite(s.across) || !std::isfinite(s.down)) return mesh.spots.clear();
+      mesh.spots.push_back(s);
+    }
+  }
+
   // The place in the file of `bytes` bytes of the data, or none when they are not all there.
   std::optional<std::uint64_t> data(std::uint64_t at, std::uint64_t bytes) const noexcept {
     if (at > t_.data_bytes || bytes > t_.data_bytes - at) return std::nullopt;
@@ -193,14 +306,14 @@ class Reader {
   Bytes b_;
   Tables t_;
   ModelLimits limits_;
-  std::uint32_t corners_ = 0, numbers_ = 0;
+  std::uint32_t corners_ = 0, numbers_ = 0, pictures_ = 0;
 };
 
 }  // namespace
 
 bool looks_like_model(Bytes file) noexcept { return little::begins(file, kMagic); }
 
-proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
+proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits, ModelParts parts) {
   if (b.size() < kHeaderBytes || !looks_like_model(b)) {
     return proto::Unexpected{Fault{FaultKind::Malformed, 0, b.size(), kHeaderBytes}};
   }
@@ -221,13 +334,14 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
     return proto::Unexpected{Fault{FaultKind::Malformed, 0x10, t.data_bytes, b.size()}};
   }
   t.number_bits = u8(b, 0x48);
+  t.wide_names = u8(b, 0x49) != 0;
   std::uint64_t at = kHeaderBytes;
   struct Table {
     std::uint64_t field, each;
     std::uint64_t* place;
     std::uint32_t* count;
   };
-  const Table tables[] = {{0x14, kDummy, nullptr, nullptr},           {0x18, kMaterial, nullptr, nullptr},
+  const Table tables[] = {{0x14, kDummy, nullptr, nullptr},           {0x18, kMaterial, &t.materials_at, &t.materials},
                           {0x1c, kBone, &joints_at, &joints},         {0x20, kMesh, &t.meshes_at, &t.meshes},
                           {0x50, kSet, &t.sets_at, &t.sets},          {0x24, kBuffer, &t.buffers_at, &t.buffers},
                           {0x54, kLayout, &t.layouts_at, &t.layouts}};
@@ -241,6 +355,11 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
     if (table.place != nullptr) *table.place = at;
     if (table.count != nullptr) *table.count = count;
     at += count * table.each;
+  }
+  if (parts == ModelParts::Colours) {
+    // A table that the shape has no use for: one that isn't there leaves the materials without pictures of their own.
+    const std::uint32_t pictures = u32(b, 0x58);
+    if (pictures <= limits.max_records && fits(b, at, pictures, kPicture)) t.pictures_at = at, t.pictures = pictures;
   }
   out.joints.resize(joints);
   for (std::uint32_t i = 0; i < joints; ++i) {
@@ -256,18 +375,26 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
       mesh = {};
       mesh.fault = fault;
     }
+    if (parts == ModelParts::Colours && !mesh.fault) reader.spots(i, mesh);
     const std::uint64_t record = t.meshes_at + i * kMesh;
     mesh.weighted = u8(b, record);
     mesh.joint = static_cast<std::int32_t>(u32(b, record + 16));
   }
+  if (parts == ModelParts::Shape) return out;
+  out.materials.resize(t.materials);
+  for (std::uint32_t i = 0; i < t.materials; ++i) {
+    auto material = reader.material(i);
+    if (material) out.materials[i] = std::move(*material);
+    else ++out.materials_broken;
+  }
   return out;
 }
 
-proto::Expected<Model, Fault> model_in(std::span<const std::byte> binder) {
+proto::Expected<Model, Fault> model_in(std::span<const std::byte> binder, ModelParts parts) {
   const auto opened = open_binder(binder);
   if (!opened) return proto::Unexpected{opened.error()};
   for (const Binder::File& f : opened->files()) {
-    if (looks_like_model(f.bytes)) return read_model(f.bytes);
+    if (looks_like_model(f.bytes)) return read_model(f.bytes, {}, parts);
   }
   return proto::Unexpected{Fault{FaultKind::NotFound, 0, opened->files().size(), 0}};
 }

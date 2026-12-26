@@ -922,4 +922,10 @@ std::int32_t en_dk_count_models(en_dk_game* game, std::uint32_t most, en_dk_take
                 : guarded([&] { return count_models_for(*game->install, game->oodle.get(), most, take, context); });
 }
 
+std::int32_t en_dk_count_colours(en_dk_game* game, std::uint32_t most, en_dk_take_tally take, void* context) {
+  const bool right = game != nullptr && most >= 1 && most <= EN_DK_CHARACTERS_MOST && take != nullptr;
+  return !right ? EN_DK_WRONG_CALL
+                : guarded([&] { return count_colours_for(*game->install, game->oodle.get(), most, take, context); });
+}
+
 }  // extern "C"
