@@ -192,6 +192,27 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       if ((ok = flag())) o.no_window = true;
     } else if (arg == "--search-root") {
       if ((ok = need())) o.search_root = std::string(v);
+    } else if (arg == "--file") {
+      if ((ok = need())) o.file = std::string(v);
+    } else if (arg == "--releases-port") {
+      if ((ok = need())) {
+        if (const auto n = number(v, 1, 65535))
+          o.releases_port = *n;
+        else
+          ok = proto::Unexpected{std::string("--releases-port is 1 to 65535")};
+      }
+    } else if (arg == "--update-to") {
+      if ((ok = need())) {
+        o.update_to = std::string(v);
+        set_action(Action::Update);
+      }
+    } else if (arg == "--after") {
+      if ((ok = need())) {
+        if (const auto n = number(v, 1, 0xFFFFFFFFu))
+          o.after_pid = *n;
+        else
+          ok = proto::Unexpected{std::string("--after is a process's number")};
+      }
     } else if (arg == "--no-dialogs") {
       if ((ok = flag())) o.no_dialogs = true;
     } else if (arg == "--yes") {
@@ -379,6 +400,10 @@ std::string usage_text() {
          "  --window             the window of a start without options, beside any of these (--search-root DIR: its\n"
          "                       \"Search this PC\" looks through that folder alone); --no-window: the copy it\n"
          "                       remembers, without it\n"
+         "  --file FILE          with --window: its Updates page, with this zip file taken (--releases-port N: that page\n"
+         "                       asks this PC's port N in GitHub's place)\n"
+         "  --update-to DIR --after PID   an unpacked new version puts itself in the place of the one in DIR, once that\n"
+         "                       process has ended; the Updates page starts it\n"
          "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR\n"
          "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 27 the errors E01 to E17\n";
 }

@@ -1,7 +1,8 @@
 # Privacy
 
 EldenNet keeps what it needs on this PC, writes nothing personal into its logs and reports, and sends nothing anywhere
-but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server.
+but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server, and
+one to GitHub when you look for a new version.
 
 ## What EldenNet keeps on this PC
 
@@ -30,6 +31,14 @@ beside the game.
 GraceUI keeps its own settings, such as the menu's size and your key bindings, in a `user` folder inside its folder in
 the game's folder. Where the game does not start without it, the launcher leaves a small file, `steam_appid.txt`, beside
 the game until its window shows.
+
+## Looking for a new version
+
+EldenNet never does this by itself. When you press **Look for a new version** on the launcher's Updates page, it asks
+GitHub once, encrypted, for the list of EldenNet's published versions. The request names EldenNet and nothing else: not
+your version, nothing of this PC, and no account. Like any service on the internet, GitHub sees the network address your
+connection comes from. **Open its page** opens GitHub in your own browser, as if you had typed the address. The zip file
+you then give the launcher is read on this PC alone.
 
 ## The logs
 

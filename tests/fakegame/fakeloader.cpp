@@ -9,8 +9,9 @@
 //                                 (a player at the keyboard, for the launcher's window: it starts the program, waits
 //                                 for its window, presses the keys in it, and ends with the program's own exit code.
 //                                 Keys: up down left right tab space enter escape, shut for the window's cross, new for
-//                                 a window that comes back after the first went, and a number for so many ms of
-//                                 patience, with commas between)
+//                                 a window that comes back after the first went, next for the window of another program
+//                                 that takes the first one's place, and a number for so many ms of patience, with
+//                                 commas between)
 //
 // Its one line of a start, in the file and on standard output, and one for each key pressed:
 //   FAKELOADER started ok=<0|1> error=<n> held_ms=<n> threads=<most seen> libraries=<0|1>
@@ -74,21 +75,40 @@ unsigned key_of(std::wstring_view word) {
   return word == L"escape" ? VK_ESCAPE : 0;
 }
 
+// The window of a program that takes this one's place, once this one's is gone: 30 s at most.
+HWND next_window(const std::wstring& cls, HWND old) {
+  for (int i = 0; i < 600; ++i) {
+    const HWND found = IsWindow(old) ? nullptr : FindWindowW(cls.c_str(), nullptr);
+    if (found != nullptr && IsWindowVisible(found)) return found;
+    Sleep(50);
+  }
+  return nullptr;
+}
+
 // The words of `keys` one after the other, each in the window as it stands then.
 void press(const std::wstring& keys, const std::wstring& cls, HANDLE program) {
   HWND window = window_of(cls, program, nullptr);
+  bool another = false;  // the keys go to a program of its own now, whose end isn't ours to wait for
   for (std::size_t at = 0; at < keys.size();) {
     const std::size_t end = std::min(keys.find(L',', at), keys.size());
     const std::wstring word = keys.substr(at, end - at);
     at = end + 1;
     if (const DWORD ms = static_cast<DWORD>(std::wcstoul(word.c_str(), nullptr, 10)); ms > 0) {
-      if (WaitForSingleObject(program, ms) == WAIT_OBJECT_0) return;
+      if (another) {
+        Sleep(ms);
+      } else if (WaitForSingleObject(program, ms) == WAIT_OBJECT_0) {
+        return;
+      }
       continue;
     }
     BOOL ok = FALSE;
     if (word == L"new") {
       window = window_of(cls, program, window);
       ok = window != nullptr;
+    } else if (word == L"next") {
+      window = next_window(cls, window);
+      ok = window != nullptr;
+      another = true;
     } else if (word == L"shut") {
       ok = PostMessageW(window, WM_CLOSE, 0, 0);
     } else if (const unsigned key = key_of(word); key != 0) {

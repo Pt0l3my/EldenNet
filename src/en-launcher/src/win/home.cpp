@@ -268,6 +268,18 @@ struct HomeWindow::Canvas {
             p.width);
         break;
       }
+      case Shape::Dashes: {
+        const float in = p.width / 2;
+        Com<ID2D1StrokeStyle> broken;
+        const float steps[] = {7 / p.width, 5 / p.width};
+        const auto how = D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_FLAT, D2D1_CAP_STYLE_FLAT, D2D1_CAP_STYLE_FLAT,
+                                                     D2D1_LINE_JOIN_ROUND, 10, D2D1_DASH_STYLE_CUSTOM, 0);
+        d2d->CreateStrokeStyle(how, steps, 2, broken.put());  // failing, the line is a whole one
+        target->DrawRoundedRectangle(
+            D2D1::RoundedRect(rect({b.x + in, b.y + in, b.w - p.width, b.h - p.width}), p.round, p.round), brush,
+            p.width, broken.get());
+        break;
+      }
       case Shape::Down:
       case Shape::Along: {
         const D2D1_GRADIENT_STOP stops[] = {{0, colour(p.ink)}, {1, colour(p.ink2)}};
@@ -401,6 +413,11 @@ bool HomeWindow::asked_for(Kind k) {
   return true;
 }
 
+std::optional<fs::path> HomeWindow::dropped() {
+  const std::lock_guard lock(mutex_);
+  return std::exchange(dropped_, std::nullopt);
+}
+
 void HomeWindow::forget() {
   const std::lock_guard lock(mutex_);
   asks_.clear();
@@ -476,6 +493,12 @@ void HomeWindow::run() {
   constexpr DWORD kCorners = 33;  // DWMWA_WINDOW_CORNER_PREFERENCE, Windows 11: an older one refuses it, harmlessly
   const DWORD round = 2;
   DwmSetWindowAttribute(hwnd, kCorners, &round, sizeof round);
+  // A file can be let go anywhere on it. Started as administrator it would take none from the desktop, which isn't:
+  // these two messages are let through.
+  constexpr UINT kCopyGlobalData = 0x0049;
+  ChangeWindowMessageFilterEx(hwnd, WM_DROPFILES, MSGFLT_ALLOW, nullptr);
+  ChangeWindowMessageFilterEx(hwnd, kCopyGlobalData, MSGFLT_ALLOW, nullptr);
+  DragAcceptFiles(hwnd, TRUE);
   hwnd_.store(hwnd);
   lay_out(true);
   ShowWindow(hwnd, SW_SHOWNORMAL);
@@ -659,6 +682,25 @@ LRESULT HomeWindow::on(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       told(c);
       return 0;
     }
+    case WM_DROPFILES: {
+      // SAFETY: the drop's own handle, as documented for this message; finished with below.
+      const HDROP drop = reinterpret_cast<HDROP>(wp);
+      std::wstring name(DragQueryFileW(drop, 0, nullptr, 0), L'\0');
+      const bool named = !name.empty() && DragQueryFileW(drop, 0, name.data(), static_cast<UINT>(name.size() + 1)) != 0;
+      DragFinish(drop);
+      std::optional<Control> c;
+      if (named) {
+        const std::lock_guard lock(mutex_);
+        Look& l = home_.look;
+        if (!l.starting && !l.searching && !l.updates.looking) {
+          l.updates.open = true;
+          dropped_ = fs::path(name);
+          c = Control{Kind::Dropped, 0};
+        }
+      }
+      told(c);
+      return 0;
+    }
     case WM_CLOSE: {
       bool busy = false;
       {
@@ -716,6 +758,20 @@ std::optional<fs::path> pick_starter(HWND owner, const fs::path& near_by) {
   o.nMaxFile = 1024;
   o.lpstrInitialDir = from.c_str();
   o.lpstrTitle = L"What you start this copy with";
+  o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
+  if (!GetOpenFileNameW(&o)) return std::nullopt;
+  return fs::path(file);
+}
+
+std::optional<fs::path> pick_zip(HWND owner) {
+  wchar_t file[1024] = {};
+  OPENFILENAMEW o{};
+  o.lStructSize = sizeof o;
+  o.hwndOwner = owner;
+  o.lpstrFilter = L"EldenNet's zip file\0*.zip\0";
+  o.lpstrFile = file;
+  o.nMaxFile = 1024;
+  o.lpstrTitle = L"The EldenNet you downloaded";
   o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
   if (!GetOpenFileNameW(&o)) return std::nullopt;
   return fs::path(file);

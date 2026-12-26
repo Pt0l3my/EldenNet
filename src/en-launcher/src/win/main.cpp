@@ -22,6 +22,7 @@
 #include "en/launcher/share_log.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
+#include "en/launcher/update.hpp"
 #include "home_window.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/report.hpp"
@@ -946,11 +947,8 @@ std::string put_eldennet(Ctx& c, const fs::path& exe) {
   return {};
 }
 
-// A copy with a newer EldenNet than this one: its own program takes over, and starts it.
-bool start_newer(const fs::path& exe, const Options& o) {
-  const fs::path program = exe.parent_path() / kProgramFile;
-  if (!is_ours(program)) return false;
-  std::vector<std::string> args{"--no-window"};
+// Another EldenNet.exe started, which goes on in this one's place; the system's error where it can't be.
+DWORD start_program(const fs::path& program, std::vector<std::string> args, const Options& o) {
   if (o.appdata) args.insert(args.end(), {"--appdata", *o.appdata});
   std::wstring line = L"\"" + program.wstring() + L"\" " + command_line(args);
   STARTUPINFOW si{};
@@ -958,11 +956,19 @@ bool start_newer(const fs::path& exe, const Options& o) {
   PROCESS_INFORMATION pi{};
   const BOOL ok = CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr,
                                  program.parent_path().c_str(), &si, &pi);
-  say("newer started=%d error=%lu", ok ? 1 : 0, ok ? 0ul : GetLastError());
-  if (!ok) return false;
+  if (!ok) return std::max<DWORD>(GetLastError(), 1);
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
-  return true;
+  return 0;
+}
+
+// A copy with a newer EldenNet than this one: its own program takes over, and starts it.
+bool start_newer(const fs::path& exe, const Options& o) {
+  const fs::path program = exe.parent_path() / kProgramFile;
+  if (!is_ours(program)) return false;
+  const DWORD error = start_program(program, {"--no-window"}, o);
+  say("newer started=%d error=%lu", error == 0 ? 1 : 0, error);
+  return error == 0;
 }
 
 // The window's list and its answers, kept in step: what the player chose in it stays chosen as the list is read again.
@@ -1000,6 +1006,7 @@ class Copies {
     return i;
   }
   [[nodiscard]] std::vector<CopyFacts>& all() { return copies_; }
+  [[nodiscard]] const std::vector<CopyFacts>& all() const { return copies_; }
 
   // The cards made anew, on the window's side of the lock, so that a choice made meanwhile isn't lost.
   void show(const std::function<void(home::Look&)>& more = {}) {
@@ -1129,6 +1136,167 @@ void do_act(const fs::path& top, HomeWindow& w, Copies& copies, std::size_t i) {
 
 int do_start(Ctx& c);
 
+// ---- The Updates page (O274; proposal 0021) ----
+
+class Updating {
+ public:
+  Updating(const Ctx& c, HomeWindow& w, fs::path home) : c_(c), w_(w), home_(std::move(home)) {}
+
+  // What the last update came to, told once, and what it left cleared away: its program may still be on its way out.
+  void after_one(Copies& copies) {
+    std::error_code ec;
+    if (!fs::exists(home_ / update::kUnpackFolder, ec)) return;
+    const auto told = update::told(home_);
+    bool gone = false;
+    for (int i = 0; i < 40 && !gone; ++i) {
+      gone = update::clear(home_);
+      if (!gone) Sleep(100);
+    }
+    say("update told=%s cleared=%d", !told ? "none" : told->good ? "good" : "bad", gone ? 1 : 0);
+    if (told) say_note(copies, told->text, told->good ? home::Tone::Good : home::Tone::Attention);
+  }
+
+  void look_now() {
+    w_.change([](home::Look& l) { l.updates.looking = true; });
+    const std::uint64_t t0 = mono_ms();
+    const Answer a = ask_releases(c_.o.releases_port);
+    list_ = a.status == 200 ? update::read_releases(a.body) : std::nullopt;
+    const update::Found f = update::text(list_, EN_LAUNCHER_VERSION);
+    const update::Release* const r = list_ ? update::newest(*list_) : nullptr;
+    say("releases status=%lu listed=%d newest=%s ms=%llu", a.status, list_ ? static_cast<int>(list_->size()) : -1,
+        r != nullptr ? r->version.c_str() : "none", static_cast<unsigned long long>(mono_ms() - t0));
+    page_ = f.page;
+    w_.change([&](home::Look& l) {
+      l.updates.looking = false;
+      l.updates.there = f.title;
+      l.updates.there_detail = f.detail;
+      l.updates.can_open = !page_.empty();
+      if (given_) show_given(l);  // whether that file is one of GitHub's can be said now
+    });
+  }
+
+  void open_page() const {
+    if (page_.empty()) return;
+    const auto r = reinterpret_cast<INT_PTR>(  // SAFETY: ShellExecuteW's answer is a number, as documented
+        ShellExecuteW(w_.window(), L"open", widen(page_).c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+    say("open what=release ok=%d", r > 32 ? 1 : 0);
+  }
+
+  void take(const fs::path& file) {
+    w_.change([](home::Look& l) {
+      l.updates.open = true;
+      l.updates.file.clear();
+      l.updates.go.clear();
+      l.starting = true;
+      l.doing = "Checking the file\u2026";
+      l.part = 0.4f;
+      l.can_cancel = false;
+    });
+    given_ = update::take_in(file, home_, EN_LAUNCHER_VERSION);
+    say("update file=%s fault=%s version=%s", update::to_string(given_->verdict), zip::to_string(given_->fault),
+        given_->version.empty() ? "none" : given_->version.c_str());
+    w_.change([&](home::Look& l) {
+      l.starting = false;
+      show_given(l);
+    });
+  }
+
+  // The new program started, which goes on once this one has ended. False: it stays, and the page says why.
+  bool put(const Copies& copies) {
+    if (!given_ || !update::usable(given_->verdict)) return false;
+    const auto stay = [&](const char* why, std::string text) {
+      say("update put=0 why=%s", why);
+      w_.change([&](home::Look& l) {
+        l.updates.file = std::move(text);
+        l.updates.file_tone = home::Tone::Attention;
+      });
+      return false;
+    };
+    std::error_code ec;
+    if (!fs::exists(home_ / kHomeName / kSumsFile, ec)) {
+      return stay("no_download", "This EldenNet.exe has no download around it to replace. Unpack the file into a folder "
+                                 "of its own, and start the EldenNet.exe in it.");
+    }
+    const auto processes = list_processes();
+    for (const CopyFacts& f : copies.all()) {
+      if (!running(processes, narrow(f.exe.filename().wstring()))) continue;
+      return stay("game_running", "Elden Ring is running. Close it first, then press the button again.");
+    }
+    for (const ProcessEntry& p : processes) {
+      if (p.pid == GetCurrentProcessId()) continue;
+      const auto file = file_of(p.pid);
+      if (!file || !fs::equivalent(*file, home_ / kProgramFile, ec)) continue;
+      return stay("still_running", "EldenNet is still busy with a game that has just ended, or another window of it is "
+                                   "open. Close it or wait a moment, then press the button again.");
+    }
+    end_dashboard();
+    const DWORD error = start_program(
+        given_->top / kProgramFile,
+        {"--update-to", path_to_utf8(home_), "--after", std::to_string(GetCurrentProcessId())}, c_.o);
+    if (error != 0) {
+      say("update put=0 why=not_started error=%lu", error);
+      return stay("not_started", "Windows didn't start the new version. Unpack the file into a folder of its own, and "
+                                 "start the EldenNet.exe in it.");
+    }
+    say("update put=1 to=%s", given_->version.c_str());
+    return true;
+  }
+
+  // The window closes with a file that was looked at and not put in place: it isn't kept.
+  void leave() const {
+    if (given_) (void)update::clear(home_);
+  }
+
+ private:
+  void show_given(home::Look& l) const {
+    const std::vector<update::Release>* const list = list_ ? &*list_ : nullptr;
+    l.updates.file = update::text(*given_, EN_LAUNCHER_VERSION, list);
+    l.updates.file_tone = update::usable(given_->verdict) ? home::Tone::Good : home::Tone::Attention;
+    l.updates.go = given_->verdict == update::Verdict::Newer  ? "Update"
+                   : given_->verdict == update::Verdict::Same ? "Repair"
+                                                              : "";
+  }
+
+  const Ctx& c_;
+  HomeWindow& w_;
+  fs::path home_;  // the folder this EldenNet.exe lies in
+  std::optional<std::vector<update::Release>> list_;
+  std::string page_;
+  std::optional<update::Given> given_;
+};
+
+// The new version, in the folder it was unpacked into: it waits for the old program to end, puts itself in its place, and
+// starts what stands there then, whose window says how it went.
+int do_update(const Ctx& c) {
+  const fs::path home = path_from_utf8(*c.o.update_to);
+  std::error_code ec;
+  if (!fs::equivalent(c.p.exe_dir, home / update::kUnpackFolder / kHomeName, ec) || !is_ours(home / kProgramFile)) {
+    say("update ok=0 why=place");
+    return kExitUsage;
+  }
+  bool ended = true;
+  if (c.o.after_pid != 0) {
+    const auto file = file_of(c.o.after_pid);
+    // Its number can have gone to another program by now, which is nothing to wait for.
+    if (file && fs::equivalent(*file, home / kProgramFile, ec)) {
+      const HANDLE h = OpenProcess(SYNCHRONIZE, FALSE, c.o.after_pid);
+      ended = h == nullptr || WaitForSingleObject(h, 30000) == WAIT_OBJECT_0;
+      if (h != nullptr) CloseHandle(h);
+    }
+  }
+  const update::Done d = update::put(c.p.exe_dir, home);
+  const std::string text = update::text(d);
+  say("update ok=%d ended=%d step=%s from=%s to=%s aside=%d at=%s graceui=%s", d.ok() ? 1 : 0, ended ? 1 : 0,
+      to_string(d.eldennet.step), d.eldennet.from.empty() ? "none" : d.eldennet.from.c_str(),
+      d.eldennet.to.empty() ? "none" : d.eldennet.to.c_str(), d.eldennet.aside.empty() ? 0 : 1,
+      *d.eldennet.failed_at ? d.eldennet.failed_at : "none", to_string(d.graceui.step));
+  const bool told = update::tell(home, {d.ok(), text});
+  const DWORD error = start_program(home / kProgramFile, {"--window"}, c.o);
+  say("update started=%d error=%lu", error == 0 ? 1 : 0, error);
+  if (error != 0 || !told) tell("EldenNet", text);
+  return d.ok() ? kExitDone : kExitCannot;
+}
+
 // The window: the copies, how the chosen one is started, Launch; and again after a start that came to nothing or a game
 // that broke off. The program ends when the player closes it, or with the game it started.
 int do_home(Ctx& c, std::string note) {
@@ -1136,9 +1304,12 @@ int do_home(Ctx& c, std::string note) {
   Copies copies(c, window);
   const Paths own = c.p;  // as this program was started: a start may take EldenNet's folder from the chosen copy
   copies.read(known_copies(c.o.steam, c.p, c.cfg, c.game));
+  Updating updates(c, window, own.exe_dir);
+  const auto carried = read_graceui_manifest(own.exe_dir / L"GraceUI" / L"graceui.toml");
   for (;;) {
     home::Look look;
     look.version = EN_LAUNCHER_VERSION;
+    if (carried) look.updates.grace = to_text(carried->version);
     look.steam = c.o.no_steam_check || steam_running(list_processes());
     look.at_once = c.cfg.at_once;
     look.note = note;
@@ -1153,6 +1324,8 @@ int do_home(Ctx& c, std::string note) {
     c.window = &window;
     set_owner(window.window());
     explain_last_crash(c.p);
+    updates.after_one(copies);
+    if (const auto file = std::exchange(c.o.file, std::nullopt)) updates.take(path_from_utf8(*file));
 
     bool again = false;
     while (!again) {
@@ -1171,6 +1344,7 @@ int do_home(Ctx& c, std::string note) {
             c.cfg.at_once = l.at_once;
             save_config(c.p, c.cfg);
           }
+          updates.leave();
           say("window closed=1 at=player");
           set_owner(nullptr);
           return kExitDone;
@@ -1181,6 +1355,19 @@ int do_home(Ctx& c, std::string note) {
           copies.take(l);
           if (asked->index < copies.all().size()) do_act(own.exe_dir, window, copies, asked->index);
           break;
+        case home::Kind::Copies: copies.show(); break;
+        case home::Kind::LookNow: updates.look_now(); break;
+        case home::Kind::OpenRelease: updates.open_page(); break;
+        case home::Kind::AddFile:
+          if (const auto file = pick_zip(window.window())) updates.take(*file);
+          break;
+        case home::Kind::Dropped:
+          if (const auto file = window.dropped()) updates.take(*file);
+          break;
+        case home::Kind::PutInPlace:
+          if (!updates.put(copies)) break;
+          set_owner(nullptr);
+          return kExitDone;
         case home::Kind::Search:
           if (!search_pc(c, window, copies)) return kExitDone;
           break;
@@ -1456,7 +1643,7 @@ int run_launcher() {
   }
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
-                                           "check_job", "check_steps"};
+                                           "check_job", "check_steps", "update"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -1489,6 +1676,9 @@ int run_launcher() {
       break;
     case Action::CheckSteps:
       code = do_check_steps(c);
+      break;
+    case Action::Update:
+      code = do_update(c);
       break;
     case Action::Help:
       break;

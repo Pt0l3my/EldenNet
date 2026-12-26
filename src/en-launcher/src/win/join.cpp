@@ -35,17 +35,6 @@ class Handle {
   HANDLE h_;
 };
 
-// The file a process runs, where Windows tells it: a process of an administrator's tells nobody else.
-std::optional<fs::path> file_of(DWORD pid) {
-  const Handle h(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid));
-  if (h.get() == nullptr) return std::nullopt;
-  std::wstring path(32768, L'\0');
-  DWORD n = static_cast<DWORD>(path.size());
-  if (!QueryFullProcessImageNameW(h.get(), 0, path.data(), &n)) return std::nullopt;
-  path.resize(n);
-  return fs::path(path);
-}
-
 // A job whose events come to a port. Whatever the player's file begins may leave it (a loader may ask for that), and
 // closing it ends nobody.
 struct Job {

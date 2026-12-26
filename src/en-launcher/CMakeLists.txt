@@ -17,6 +17,8 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/release_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui_install.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/eldennet_install.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/zip.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/update.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/vdf.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steam.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/installs.cpp
@@ -67,7 +69,7 @@ if(WIN32)
     ${_en_manifest_source})
   # The report's vocabulary, with which the launcher lints the read-only round's report after its session (--read), is
   # en-gal's offline part's (lodestar.hpp), which en_launcher_core brings.
-  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi)
+  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi winhttp)
   # The foes watch's pictures of the game's window (plan 19; the owner's O221, Engine's K264): compiled only into the
   # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
   # either launcher to it by its imports.

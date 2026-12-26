@@ -151,9 +151,9 @@ TEST_CASE("the window by the keyboard alone: Enter launches, the arrows choose, 
   CHECK(s.key(Key::Down) == Control{Kind::Copy, 1});
   CHECK(h.look.at == 1);
   CHECK_FALSE(s.key(Key::Down).has_value());
-  // Tab: the chosen copy, its way, Other, Search, Add, the tick, Launch, the four links, and round again.
-  const Kind order[] = {Kind::Choice,    Kind::Other, Kind::Search, Kind::Add,  Kind::AtOnce, Kind::Launch,
-                        Kind::Dashboard, Kind::Saves, Kind::Logs,   Kind::Help, Kind::Copy};
+  // Tab: the chosen copy, its way, Other, Search, Add, the tick, Launch, the five links, and round again.
+  const Kind order[] = {Kind::Choice,    Kind::Other, Kind::Search,  Kind::Add,  Kind::AtOnce, Kind::Launch,
+                        Kind::Dashboard, Kind::Saves, Kind::Logs, Kind::Updates, Kind::Help, Kind::Copy};
   for (const Kind k : order) {
     s.key(Key::Next);
     REQUIRE(h.focus().has_value());
@@ -211,6 +211,81 @@ TEST_CASE("the window during a start: nothing but Cancel, and that only while it
   s.now();
   CHECK_FALSE(s.has(Kind::Cancel));
   CHECK_FALSE(s.key(Key::Escape).has_value());
+}
+
+TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or added, and the way back") {
+  Home h = two();
+  h.look.updates.grace = "0.2.180";
+  Seen s{h};
+  CHECK_FALSE(s.has(Kind::AddFile));
+  CHECK(s.click(Kind::Updates) == Control{Kind::Updates, 0});
+  picture(h, "updates");
+  CHECK(s.says("EldenNet 0.1.0-prealpha.13"));
+  CHECK(s.says("It carries GraceUI 0.2.180."));
+  CHECK(s.says("Not looked yet"));
+  CHECK(s.says("Drop EldenNet's zip file here"));
+  for (const Kind k : {Kind::Copy, Kind::Launch, Kind::Search, Kind::AtOnce, Kind::PutInPlace, Kind::OpenRelease}) {
+    CHECK_FALSE(s.has(k));
+  }
+  CHECK_FALSE(s.click(Kind::Updates).has_value());  // it is open already
+  CHECK(s.click(Kind::LookNow) == Control{Kind::LookNow, 0});
+  CHECK(s.click(Kind::AddFile) == Control{Kind::AddFile, 0});
+
+  // While GitHub is asked only the links and the window's own buttons are left.
+  h.look.updates.looking = true;
+  s.now();
+  CHECK_FALSE(s.has(Kind::LookNow));
+  CHECK_FALSE(s.has(Kind::Copies));
+  CHECK_FALSE(s.key(Key::Escape).has_value());
+  h.look.updates.looking = false;
+  h.look.updates.there = "EldenNet 0.1.0-prealpha.14";
+  h.look.updates.there_detail = "Published on 27 December 2026. A test version.";
+  h.look.updates.can_open = true;
+  h.look.updates.file = std::string(
+      "EldenNet 0.1.0-prealpha.14, newer than yours. It isn't a file published on GitHub: use it only if you know who "
+      "gave it to you.");
+  h.look.updates.file_tone = Tone::Good;
+  h.look.updates.go = "Update";
+  s.now();
+  picture(h, "updates-file");
+  CHECK(s.click(Kind::OpenRelease) == Control{Kind::OpenRelease, 0});
+  CHECK(s.click(Kind::PutInPlace) == Control{Kind::PutInPlace, 0});
+
+  // Every text has its room, and every place lies in the window.
+  for (const Place& p : s.v.places) CHECK((p.box.x >= 0 && p.box.right() <= s.v.width && p.box.bottom() <= s.v.height));
+  for (const Paint& p : s.v.paints) {
+    if (p.shape != Shape::Text) continue;
+    CAPTURE(p.text);
+    CHECK(wide(p.face, p.text) <= p.box.w * static_cast<float>(p.lines) + 1);
+  }
+
+  // The keyboard: Tab begins at the file, Enter never launches from here, the arrows choose no copy behind the page.
+  CHECK_FALSE(s.key(Key::Enter).has_value());
+  CHECK_FALSE(s.key(Key::Down).has_value());
+  CHECK(h.look.at == 0);
+  CHECK_FALSE(s.key(Key::Next).has_value());
+  CHECK(h.focus() == Control{Kind::AddFile, 0});
+  s.key(Key::Next);
+  CHECK(h.focus() == Control{Kind::PutInPlace, 0});
+  CHECK(s.key(Key::Enter) == Control{Kind::PutInPlace, 0});
+
+  // The file is read, or put in place.
+  h.look.starting = true;
+  h.look.doing = "Checking the file\u2026";
+  h.look.part = 0.4f;
+  s.now();
+  picture(h, "updates-busy");
+  CHECK(s.says("Checking the file"));
+  for (const Kind k : {Kind::PutInPlace, Kind::AddFile, Kind::Cancel, Kind::LookNow}) CHECK_FALSE(s.has(k));
+  h.look.starting = false;
+
+  CHECK(s.now().key(Key::Escape) == Control{Kind::Copies, 0});
+  CHECK(s.has(Kind::Launch));
+  CHECK(s.key(Key::Escape) == Control{Kind::Close, 0});
+  // It doesn't open over a search or a start.
+  h.look.searching = true;
+  CHECK_FALSE(s.now().click(Kind::Updates).has_value());
+  CHECK_FALSE(h.look.updates.open);
 }
 
 TEST_CASE("the window with nothing found, while it searches, without Steam and with a copy that can't be started") {

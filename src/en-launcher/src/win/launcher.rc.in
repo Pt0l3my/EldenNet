@@ -25,7 +25,7 @@ BEGIN
       VALUE "LegalCopyright", "MIT licence"
       VALUE "OriginalFilename", "@EN_PROGRAM_FILE@"
       VALUE "ProductName", "EldenNet"
-      VALUE "ProductVersion", "@PROJECT_VERSION@"
+      VALUE "ProductVersion", "@EN_VERSION_LABEL@"
     END
   END
   BLOCK "VarFileInfo"

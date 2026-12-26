@@ -149,8 +149,9 @@ keeps.
 
 ## What never leaves this PC
 
-- EldenNet has no telemetry, usage statistics, crash uploads or update checks. Its only traffic is the requests above,
-  to the providers and the speech server you set up.
+- EldenNet has no telemetry, usage statistics or crash uploads. Its only traffic is the requests above, to the providers
+  and the speech server you set up, and one to GitHub each time you press **Look for a new version** in the launcher's
+  window: see [Privacy](doc:privacy#Looking for a new version).
 - Crash records, logs, recordings and save backups stay on this PC.
 - The menu in your browser loads nothing from outside this PC.
 

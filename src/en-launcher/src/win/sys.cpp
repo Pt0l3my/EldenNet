@@ -130,6 +130,18 @@ bool steam_running(const std::vector<ProcessEntry>& processes) {
   return pid && *pid != 0 && alive(*pid);
 }
 
+std::optional<fs::path> file_of(DWORD pid) {
+  const HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (h == nullptr) return std::nullopt;
+  std::wstring path(32768, L'\0');
+  DWORD n = static_cast<DWORD>(path.size());
+  const BOOL ok = QueryFullProcessImageNameW(h, 0, path.data(), &n);
+  CloseHandle(h);
+  if (!ok) return std::nullopt;
+  path.resize(n);
+  return fs::path(path);
+}
+
 std::vector<ProcessEntry> list_processes() {
   std::vector<ProcessEntry> out;
   HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);

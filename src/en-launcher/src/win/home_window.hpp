@@ -31,6 +31,7 @@ class HomeWindow {
   [[nodiscard]] std::optional<home::Control> next(DWORD wait_ms);
   // Whether that was asked for meanwhile (Cancel, Stop searching): taken out of the row, the others stay in it.
   [[nodiscard]] bool asked_for(home::Kind k);
+  [[nodiscard]] std::optional<fs::path> dropped();  // the file let go over the window (Kind::Dropped), once
   void forget();  // what was asked for while something else went on, such as a second click on Launch
 
  private:
@@ -42,10 +43,11 @@ class HomeWindow {
   LRESULT on(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp);
   void ask(const home::Control& c);
 
-  std::mutex mutex_;  // home_, fonts_ and asks_; the rest is the window's thread's own
+  std::mutex mutex_;  // home_, fonts_, asks_ and dropped_; the rest is the window's thread's own
   home::Home home_;
   fs::path fonts_;
   std::deque<home::Control> asks_;
+  std::optional<fs::path> dropped_;
   home::View view_;
   Canvas* canvas_ = nullptr;
   std::atomic<HWND> hwnd_{nullptr};
@@ -54,8 +56,17 @@ class HomeWindow {
   HANDLE ready_ = nullptr;
 };
 
-// "Add a folder…" and "Other…": the player's pick, or nothing.
+// "Add a folder…", "Other…" and "Add file…": the player's pick, or nothing.
 [[nodiscard]] std::optional<fs::path> pick_folder(HWND owner);
 [[nodiscard]] std::optional<fs::path> pick_starter(HWND owner, const fs::path& near_by);
+[[nodiscard]] std::optional<fs::path> pick_zip(HWND owner);
+
+// GitHub's list of EldenNet's releases (releases.cpp): one question, asked when the player presses the button, with
+// nothing in it but EldenNet's name. `test_port`: this PC's port in GitHub's place. Its text where it answered 200.
+struct Answer {
+  DWORD status = 0;  // 0: no answer came
+  std::string body;
+};
+[[nodiscard]] Answer ask_releases(std::uint32_t test_port);
 
 }  // namespace en::launcher::win

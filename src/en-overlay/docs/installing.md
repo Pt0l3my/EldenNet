@@ -142,10 +142,21 @@ Started so, System › Status › Compatibility reads "Started by another loader
 
 ## Updating EldenNet
 
-Close the game, delete the folder of the version before, unpack the new download, and run its `EldenNet.exe`. A copy
-with an older EldenNet says so on its card: press **Update** there, or **Update and launch**.
+1. Close the game, run `EldenNet.exe` and open **Updates**, among the words at the top of its window.
+2. Press **Look for a new version**. EldenNet asks GitHub, and says what is there. **Open its page** opens that
+   version's page in your browser, where you download its zip file.
+3. Drop the zip file on the window, or press **Add file…** and choose it. EldenNet unpacks it beside `EldenNet.exe`,
+   checks every file, and says whether it is newer than yours and whether it is the file published on GitHub.
+4. Press **Update**. EldenNet closes, puts the new version in its place and opens again.
+5. A copy of the game with an older EldenNet says so on its card: press **Update** there, or **Update and launch**.
+
+With the version you have, the button says **Repair**: it mends damaged files. An older version isn't put over a newer
+one: to go back to it, unpack it into a folder of its own.
 Your settings, keys, memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so
 they stay as they are.
+
+By hand it goes too: close the game, delete the folder of the version before, unpack the new download, and run its
+`EldenNet.exe`.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
 EldenNet then stays inactive until an update adds that build. The game itself runs as usual. Such an update may be new

@@ -18,6 +18,7 @@ import collections
 import datetime
 import glob
 import hashlib
+import http.server
 import importlib.util
 import json
 import lzma
@@ -37,6 +38,7 @@ import threading
 import tomllib
 import time
 import wave
+import zipfile
 import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
@@ -1707,6 +1709,166 @@ case("launcher-window-removes", PRESSER + ["500,tab,tab,enter,6000,enter,500,ent
      what="put there by the button and taken out by it again, which asks once more: both copies are as they were")
 
 
+def of_version(path, change):
+    """A program or library of the tests' build that says another version, by its resource's text alone."""
+    with open(path, "rb") as f:
+        data = f.read()
+    head = "ProductVersion\0".encode("utf-16-le")
+    at = data.index(head) + len(head)
+    while data[at:at + 2] == b"\0\0":
+        at += 2
+    end = data.index(b"\0\0\0", at) + 1
+    was = data[at:end].decode("utf-16-le")
+    now = change(was)
+    assert len(now) == len(was) and now != was, (was, now)
+    return data[:at] + now.encode("utf-16-le") + data[end:], now
+
+
+class FakeReleases:
+    """GitHub's list of releases stood in for on this PC, with what it was asked."""
+    def __init__(self, releases):
+        body, self.asked = json.dumps(releases).encode(), []
+        asked = self.asked
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                asked.append((self.path, dict(self.headers)))
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Set-Cookie", "who=somebody")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+RELEASE_RUNS = {}  # by the case's folder
+
+
+def as_downloaded_with(change, listed=True, menu=False):
+    """as_downloaded, with the zip of a download that says another version: {zip}. GitHub's list, on {text_releases_port},
+    names that version, and the zip's sum where it is `listed`."""
+    def prepare(paths):
+        as_downloaded(menu=menu)(paths)
+        other = os.path.join(paths["case"], "Other")
+        shutil.copytree(paths["top"], other)
+        for name in ("EldenNet.exe", os.path.join("EldenNet", "eldennet.dll")):
+            data, paths["other_version"] = of_version(os.path.join(other, name), change)
+            with open(os.path.join(other, name), "wb") as f:
+                f.write(data)
+        with open(os.path.join(other, "EldenNet", "SHA256SUMS"), "w", newline="\n") as f:
+            f.write("".join("%s  %s\n" % (d, n) for n, d in sorted(files_under(other).items())
+                            if not n.endswith("SHA256SUMS")))
+        paths["other"] = files_under(other)
+        zipped = os.path.join(paths["case"], "A download.zip")
+        with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as z:
+            for name in sorted(paths["other"]):
+                z.write(os.path.join(other, name), "EldenNet/" + name)
+        shutil.rmtree(other)
+        with open(zipped, "rb") as f:
+            digest = "sha256:" + (hashlib.sha256(f.read()).hexdigest() if listed else "0" * 64)
+        RELEASE_RUNS[paths["case"]] = FakeReleases([
+            {"tag_name": "v0.0.1", "published_at": "2026-01-02T03:04:05Z", "prerelease": True, "assets": []},
+            {"tag_name": "v" + paths["other_version"], "published_at": "2026-12-26T03:04:05Z", "prerelease": True,
+             "assets": [{"name": "EldenNet.zip", "digest": digest}]}])
+        paths["text_releases_port"] = str(RELEASE_RUNS[paths["case"]].port)
+        paths["zip"] = zipped
+        paths["before"] = files_under(paths["case"])
+    return prepare
+
+
+def newer_version(v):
+    return v[:2] + "9" + v[3:]
+
+
+def older_version(v):
+    return v[:2] + "0" + v[3:]
+
+
+def check_asked(times):
+    """What GitHub is asked, that often: the list, by EldenNet's name, and nothing that tells one PC from another."""
+    def check(r):
+        fake, failures = RELEASE_RUNS.pop(r.paths["case"]), []
+        fake.close()
+        need(len(fake.asked) == times, "asked %d times" % len(fake.asked), failures)
+        for path, headers in fake.asked:
+            need(path == "/repos/Pt0l3my/EldenNet/releases?per_page=30", "asked for %s" % path, failures)
+            need(headers.get("User-Agent") == "EldenNet", "as %s" % headers.get("User-Agent"), failures)
+            extra = set(headers) - {"Host", "User-Agent", "Accept", "X-GitHub-Api-Version", "Connection", "Pragma",
+                                    "Cache-Control"}
+            need(not extra, "sent beside: %s" % sorted(extra), failures)
+        return failures
+    return check
+
+
+def check_download_is(which):
+    """The folder EldenNet.exe lies in after it: the other download's files, or its own as before; nothing beside them."""
+    def check(r):
+        now, top = files_under(r.paths["top"]), os.path.relpath(r.paths["top"], r.paths["case"]).replace(os.sep, "/")
+        want = r.paths["other"] if which == "other" else {
+            n[len(top) + 1:]: d for n, d in r.paths["before"].items() if n.startswith(top + "/")}
+        failures = []
+        need(now == want, "the download's folder: %s" % sorted(set(now.items()) ^ set(want.items()))[:6], failures)
+        return failures
+    return check
+
+
+def check_handed_over(r):
+    """The new version's own part, from the log on disk, for it writes to no console: it waited for the old one's end, put
+    itself in its place and started what stands there, whose window told of it and cleared the unpacked folder away."""
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "launcher.log"), encoding="utf-8") as f:
+        log = f.read()
+    failures, at = [], 0
+    for want in ("LAUNCHER update put=1 to=" + r.paths["other_version"], "action=update",
+                 "LAUNCHER finish exit=0", "LAUNCHER update ok=1 ended=1 step=updated", "LAUNCHER update started=1", "action=start",
+                 "LAUNCHER window ok=1", "LAUNCHER update told=good cleared=1", "LAUNCHER window closed=1 at=player"):
+        found = log.find(want, at)
+        need(found >= 0, "launcher.log has no \"%s\" there" % want, failures)
+        at = max(at, found)
+    return failures
+
+
+def all_of(*checks):
+    return lambda r: [f for c in checks for f in c(r)]
+
+
+def updating(needs=()):
+    return dict(program="{loader}", needs=LOADER_NEEDS + needs, toolchains=("clang-cl",), timeout=180, env=EN_ENV)
+
+
+UPDATEARGS = ["--steam", "{steam}", "--releases-port", "{text_releases_port}"]
+case("launcher-window-updates", PRESSER + ["500," + "tab," * 12 + "enter,500,tab,tab,tab,enter,4000,escape,500,escape"] +
+     HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "releases", {"status": 200, "listed": 2}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "update"),)), check_asked(1), check_download_is("own")),
+     what="the Updates page by the keys alone: GitHub is asked once, when the button is pressed, and is told nothing but "
+          "EldenNet's name; Escape goes back to the copies, and then closes", **updating())
+case("launcher-window-update", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
+     ["--file", "{zip}"], prepare=as_downloaded_with(newer_version, menu=True),
+     check=all_of(window_case(lines=(
+         ("LAUNCHER", "update", {"file": "newer"}), ("LAUNCHER", "update", {"put": 1}))),
+         check_handed_over, check_asked(0), check_download_is("other")),
+     what="a newer download's zip: it is checked and unpacked, Update hands over to it, it takes the old one's place once "
+          "that has ended, and its window opens; the copies of the game are as they were, and nobody asked GitHub",
+     **updating(("graceui", "dashboard")))
+case("launcher-window-update-older", PRESSER + ["4000,escape,500,escape"] + HOMEARGS + UPDATEARGS + ["--file", "{zip}"],
+     prepare=as_downloaded_with(older_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"file": "older"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "releases"),)), check_asked(0), check_download_is("own")),
+     what="an older download's zip: the page says so, and nothing of it stays", **updating())
+
+
 def menu_ended_first(r):
     """The menu in the browser runs from the copy's own folder: it was told to end, and had ended, before EldenNet was
     taken out. (Windows moves no folder that a program runs in. Wine does, so the order is what there is to see.)"""
@@ -1716,7 +1878,7 @@ def menu_ended_first(r):
     return [] if seen == ["started", "gone", "removed"] else ["the menu and the removal: %s" % seen]
 
 
-case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,6000," + "tab," * 5 +
+case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,6000," + "tab," * 6 +
      "enter,500,enter,5000,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
      needs=LOADER_NEEDS + ("graceui", "dashboard"), toolchains=("clang-cl",), timeout=120,
      env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"),
@@ -16272,7 +16434,9 @@ def cmd_run(args, rerun=False):
     paths.update(dict(kv.split("=", 1) for kv in args.set))
     if os.path.exists(paths["status"]):
         os.remove(paths["status"])
-    as_windows = lambda m: windows_path(paths[m.group(1)], args.native)
+    # A `{text_...}` name stands for a value of the case's own (no path): it is put in as it is.
+    as_windows = lambda m: paths[m.group(1)] if m.group(1).startswith("text_") else windows_path(paths[m.group(1)],
+                                                                                                 args.native)
     if not c.name.startswith(("launcher-", "gal-")):  # those cases make their paths first
         argv = [re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)], c.program)]
         argv += [re.sub(r"\{(\w+)\}", as_windows, a) for a in c.args]
@@ -16306,9 +16470,7 @@ def cmd_run(args, rerun=False):
             return 1
         argv = [re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)], c.program)]
         argv += [re.sub(r"\{(\w+)\}", as_windows, a) for a in c.args]
-    # A `{text_...}` name stands for a value of the case's own (no path): it is put in as it is.
-    env.update({k: re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)] if m.group(1).startswith("text_") else
-                          as_windows(m), v) for k, v in c.env.items()})
+    env.update({k: re.sub(r"\{(\w+)\}", as_windows, v) for k, v in c.env.items()})
     if c.name.startswith("probe-exe"):
         args.set_paths = paths
         start = time.monotonic()

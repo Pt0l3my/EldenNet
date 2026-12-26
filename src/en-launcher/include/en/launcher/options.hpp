@@ -14,7 +14,7 @@
 
 namespace en::launcher {
 
-enum class Action : std::uint8_t { Start, BackupOnly, Cleanup, Diagnostics, Watch, Help, CheckJob, CheckSteps };
+enum class Action : std::uint8_t { Start, BackupOnly, Cleanup, Diagnostics, Watch, Help, CheckJob, CheckSteps, Update };
 // When the DLL is loaded: into the suspended process (the default, ARCH §4.6), once the game's window shows, or a
 // while after (`title`: `title_wait_s` after the window, about when the title screen shows; a late load, ARCH §3.3).
 enum class InjectAt : std::uint8_t { Suspended, Window, Title };
@@ -28,6 +28,14 @@ struct Options {
   bool window = false;
   bool no_window = false;
   std::optional<std::string> search_root;  // --search-root DIR: "Search this PC" looks through this folder alone
+  // --file FILE: the window opens on its Updates page with that file taken, as if it had been dropped there.
+  std::optional<std::string> file;
+  // --releases-port N: the Updates page asks this PC's port N in place of GitHub, for the tests.
+  std::uint32_t releases_port = 0;
+  // --update-to DIR --after PID: an unpacked new version puts itself in the place of the one in DIR (update.hpp), once
+  // that process has ended. Only the launcher starts this one, from its own folder.
+  std::optional<std::string> update_to;
+  std::uint32_t after_pid = 0;
   std::optional<std::string> game;  // --game: the executable, or a folder holding it
   std::optional<std::string> dll;   // --dll
   bool no_backup = false;           // --no-backup
