@@ -1728,7 +1728,7 @@ def of_version(data, change):
 
 class FakeReleases:
     """GitHub's list of releases stood in for on this PC, with what it was asked. `slow`: it takes the question and
-    answers nothing for longer than the launcher waits."""
+    answers nothing for longer than the launcher waits, or answers after that many seconds."""
     def __init__(self, releases, slow=False):
         body, self.asked = json.dumps(releases).encode(), []
         asked = self.asked
@@ -1736,9 +1736,10 @@ class FakeReleases:
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
                 asked.append((self.path, dict(self.headers)))
-                if slow:
+                if slow is True:
                     time.sleep(30)
                     return
+                time.sleep(slow)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(body)))
@@ -1881,6 +1882,14 @@ case("launcher-window-updates-offline", PRESSER + ["500," + "tab," * 12 + "enter
 DAILY = "look_for_updates = true\n"
 
 
+def check_unanswered_before(event):
+    """Nothing is said of GitHub's answer before that line."""
+    def check(r):
+        at = [next((i for i, l in enumerate(r.lines) if l.startswith(e)), None) for e in (event, "LAUNCHER releases")]
+        return [] if at[0] is not None and (at[1] is None or at[1] > at[0]) else ["%s, and GitHub's answer: %s" % (event, at)]
+    return check
+
+
 def check_looked(kept=None, daily=True, newest=True):
     """What launcher.toml holds after a look: its day, the version it found, and the tick; `kept`: this day still."""
     def check(r):
@@ -1917,11 +1926,18 @@ case("launcher-window-looks-beside", PRESSER + ["500,tab,tab,enter,5000,up,enter
      check=all_of(window_case(put=(1,), lines=(("LAUNCHER", "eldennet", {"step": "installed"}),
                                                ("LAUNCHER", "launch", {"by": "window", "has": "same"}),
                                                ("LAUNCHER", "started", {"ok": 1, "inject": 1}),
-                                               ("LAUNCHER", "end", {"kind": "clean"})),
-                                # Had anything waited for GitHub, its answer (none) would stand before the start.
-                                none=(("LAUNCHER", "releases"),)), check_asked(1)),
+                                               ("LAUNCHER", "end", {"kind": "clean"}))),
+                  # Had anything waited for GitHub, its answer (none) would stand before the start.
+                  check_unanswered_before("LAUNCHER started"), check_asked(1), check_looked(newest=False)),
      what="GitHub takes the launcher's question and doesn't answer: a copy is installed and the game started meanwhile",
      **updating())
+case("launcher-window-looks-late", PRESSER + ["500,tab,tab,enter,5000,up,enter"] + HOMEARGS + UPDATEARGS +
+     game(frames=600), prepare=as_downloaded_with(newer_version, slow=8, config=DAILY),
+     check=all_of(window_case(put=(1,), lines=(("LAUNCHER", "end", {"kind": "clean"}),)),
+                  check_order("LAUNCHER started", "LAUNCHER end", "LAUNCHER releases by=day status=200 listed=2"),
+                  check_asked(1), check_looked()),
+     what="GitHub's answer comes while the game runs, for the player pressed Launch at once: the version it names is kept for "
+          "the next window", **updating())
 case("launcher-window-update", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
      ["--file", "{zip}"], prepare=as_downloaded_with(newer_version, menu=True),
      check=all_of(window_case(lines=(

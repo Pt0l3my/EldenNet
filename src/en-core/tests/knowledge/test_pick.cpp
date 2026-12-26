@@ -913,9 +913,11 @@ UnitsWorld folk_world(const std::string& figures, const std::string& things = {}
 }
 
 // The lines of the tests' own people and things that a turn holds, by the last part of their ids, in order.
-std::string folk_asked(const UnitsWorld& w, std::vector<std::string> player, const std::string& region = {}) {
+std::string folk_asked(const UnitsWorld& w, std::vector<std::string> player, const std::string& region = {},
+                       std::size_t lines = kKnowledgeLinesDefault) {
   Moment m;
   m.region = region;
+  m.lines = lines;
   m.player = std::move(player);
   return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
     FlagState fs = read;
@@ -1019,6 +1021,30 @@ TEST_CASE("B142: in a turn full of what the talk named, three looks take the las
   CHECK(folk_asked(w, {"Who was that wimpled man with a quern, near the zinc?"}) == all);
   const std::string sure = folk_asked(w, {"Who was that wimpled man with a gnomon and a quern, near the zinc?"});
   CHECK(sure == all.substr(0, all.rfind(' ')) + " wat");
+}
+
+TEST_CASE("B142: where the speaker's standing lines take the whole turn, looks bring nobody") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAliasesPath) f.text = "schema = 1\ndescribed = 3\n";
+      if (f.path != "knowledge/npcs/test_stake.toml") continue;
+      f.text += "\n[[segment]]\nid = \"folk\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\n"
+                "link = [\"lore.figures.test_folk.wat\"]\n";
+      for (const char* id : {"one", "two", "three", "four"}) {
+        f.text += "\n[[segment]]\nid = \"stands_" + std::string(id) +
+                  "\"\nmode = \"always\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\ntopics = []\n"
+                  "text = \"I hold post " + id + ".\"\n";
+      }
+    }
+    files.push_back({"knowledge/lore/figures/test_folk.toml",
+                     "schema = 1\n" + folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice."),
+                     ContentOrigin::Shipped});
+  });
+  // The setting's least: four lines, and the speaker has four that always stand.
+  const std::vector<std::string> asks = {"Who was that wimpled man with a gnomon and a quern?"};
+  CHECK(folk_asked(w, asks) == "wat");
+  CHECK(folk_asked(w, asks, {}, 5) == "wat");
+  CHECK(folk_asked(w, asks, {}, 4).empty());
 }
 
 TEST_CASE("B142: the shipped library knows its people by their looks") {

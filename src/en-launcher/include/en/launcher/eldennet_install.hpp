@@ -60,8 +60,8 @@ struct HomeInstall {
   std::string from;            // the version replaced or kept, where it was told
   std::string to;              // the carried one's
   std::string aside;           // files that were not EldenNet's are left in this folder, beside it
-  // With Failed: "in_use" (its EldenNet.exe runs: nothing was touched), "copy", "check", "rename", "program" (the folder
-  // is the new one, EldenNet.exe the old). Never a path.
+  // With Failed: "in_use" (its EldenNet.exe runs, or can't be written for another reason: nothing was touched), "copy",
+  // "check", "rename", "program" (the folder is the new one, EldenNet.exe the old). Never a path.
   const char* failed_at = "";
 };
 
@@ -79,7 +79,8 @@ using VersionOf = std::function<std::optional<std::string>(const std::filesystem
 [[nodiscard]] bool left_part_way(const std::filesystem::path& top);
 bool recover_eldennet(const std::filesystem::path& top);
 // EldenNet.exe isn't the one that the list in the folder beside it names: that folder is of another version, as after an
-// update stopped before its last step, or a zip unpacked over the old folder while the program ran.
+// update stopped before its last step, or a zip unpacked over the old folder while the program ran. False without one:
+// the player has given it another name, and which version that is nobody asks.
 [[nodiscard]] bool of_two_versions(const std::filesystem::path& top);
 
 // The sentence the player reads: after a change, and where nothing could be put there. Empty for the others.
