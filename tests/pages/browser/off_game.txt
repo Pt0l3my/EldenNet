@@ -1590,6 +1590,14 @@ page tools.models:
   Next
   This page shows all that your game holds, characters you haven't met yet among them.
   Number 50, the whole model.
+  Turn it By
+  Actions
+  To the left 15 degrees Turn
+  To the right 15 degrees Turn
+  Half round 180 degrees Turn
+  Seen from higher up 15 degrees Turn
+  Seen from lower down 15 degrees Turn
+  Back to how it stood first As the file has it Turn
   Size of the whole
   1.20 m across, 2.05 m high, 0.80 m from front to back
   Triangles
@@ -1606,15 +1614,6 @@ page tools.models:
   60
   Number
   Show
-  ANOTHER SIDE
-  Turn it By
-  Actions
-  To the left 15 degrees Turn
-  To the right 15 degrees Turn
-  Half round 180 degrees Turn
-  Seen from higher up 15 degrees Turn
-  Seen from lower down 15 degrees Turn
-  Back to how it stood first As the file has it Turn
   ITS PIECES
   Piece Triangles
   Actions

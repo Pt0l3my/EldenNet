@@ -504,7 +504,7 @@ help.steps = [
   "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
   "Type a character's number and press Show. If your game has no model under it, the page says so. Previous and Next go to the nearest number that has one.",
   "The model is drawn as plain clay, without its colours, standing the way its file has it. Zoom in with the wheel, and drag to move over it.",
-  "Turn it under Another side, and show one piece alone under Its pieces: a file can hold pieces that the game never shows together.",
+  "Turn it with the buttons under the picture, and show one piece alone under Its pieces: a file can hold pieces that the game never shows together.",
   "This page shows the models and never exports them.",
 ]
 
@@ -528,6 +528,7 @@ description = "This page shows all that your game holds, characters you haven't 
 blocks = [
   { kind = "component", component = "computed_sentence", topic = "devkit.models" },
   { kind = "component", component = "map", topic = "devkit.model", props = { map = "devkit.model" } },
+  { kind = "component", component = "table", topic = "devkit.models", props = { field = "ways", empty = "The ways to turn the model shown appear here." }, row_actions = [{ id = "turn", label = "Turn", command = "devkit.model", key = "id", tone = "secondary" }] },
   { kind = "component", component = "key_value_list", topic = "devkit.models", props = { empty = "Its size and the numbers beside it appear here." } },
   { kind = "form", command = "devkit.model", fields = [{ id = "number", label = "Number", max = 10 }], submit = "Show" },
 ]
@@ -535,11 +536,6 @@ actions = [
   { id = "before", label = "Previous", command = "devkit.model.before", tone = "secondary" },
   { id = "after", label = "Next", command = "devkit.model.after", tone = "secondary" },
 ]
-
-[[page.sections]]
-id = "ways"
-title = "Another side"
-blocks = [{ kind = "component", component = "table", topic = "devkit.models", props = { field = "ways", empty = "The ways to turn the model shown appear here." }, row_actions = [{ id = "turn", label = "Turn", command = "devkit.model", key = "id", tone = "secondary" }] }]
 
 [[page.sections]]
 id = "pieces"
