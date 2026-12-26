@@ -70,6 +70,17 @@ std::optional<ErBackend::LinePlace> ErBackend::line_place(const GameThread& gt, 
   return out;
 }
 
+std::uint32_t ErBackend::line_now(const GameThread& gt) {
+  if (inert_) return 0;
+  reader_.begin_tick();
+  book_.begin_tick();
+  const bool was = quiet_;
+  quiet_ = true;
+  const std::uint32_t line = talk_record(gt).line.value_or(0);
+  quiet_ = was;
+  return line == 0xFFFF'FFFFu ? 0 : line;
+}
+
 std::uint32_t ErBackend::last_line() const noexcept {
   return talk_ && talk_->sheet.block != 0 && !talk_->sheet.ids.empty() ? talk_->sheet.ids.back() : 0;
 }

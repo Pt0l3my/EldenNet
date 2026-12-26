@@ -3,10 +3,12 @@
 // be read; a table that fails its proof, and what goes on without it; the flags of several groups; and the channel.
 #include <doctest.h>
 
+#include <initializer_list>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "en/gal/lodestar_trial.hpp"
 #include "fake_world.hpp"
 #include "rig_gal.hpp"
 
@@ -296,4 +298,55 @@ TEST_CASE("the places of a line's numbers: none where the layout names only the 
   Running none;
   none.start();
   CHECK(none.task.backend().lines_ready(t.gt) == ErBackend::LinesReady::Off);
+}
+
+// A job's proof of the same (lodestar_words.cpp): in a round that never takes a snapshot, so that no group has passed
+// a test of its own.
+struct Proving {
+  explicit Proving(const WorldOptions& o = Talking::options(), bool talk = true) : r(o) {
+    if (talk) put_talk(r.w);
+    r.start();
+    r.w.world();
+  }
+  lodestar::WordsFound after(std::initializer_list<std::uint32_t> lines, int looks = 40) {
+    AllocWatch::news = 0;
+    for (const std::uint32_t line : lines) {
+      for (int i = 0; i < looks; ++i) words.look(gt, r.task.backend(), line);
+    }
+    CHECK(AllocWatch::news.load() == 0);
+    return words.found();
+  }
+  Running r;
+  proto::GameThread gt = proto::GameThread::issue();
+  lodestar::WordsProof words;
+};
+
+TEST_CASE("talk's words in a job: proved with no snapshot, and each line heard is looked up once, in counts alone") {
+  Proving p;
+  const auto before = p.after({0, 0xFFFF'FFFFu});
+  CHECK_FALSE(p.r.task.backend().book().phase_b(Group::Text));
+  CHECK(before.state == static_cast<std::uint32_t>(Seen::State::Ready));
+  CHECK(before.ready_looks != 0);
+  CHECK(before.lines == 0);
+  CHECK((before.sheet_miss | before.text_miss | before.table) == 0);
+  // The six rows, one of them twice, and a number that the sheet hasn't.
+  const auto f = p.after({200, 0, 201, 202, 200, 203, 204, 205, 199});
+  CHECK(f.lines == 7);
+  CHECK(f.lines_more == 0);
+  CHECK(f.read == 3);
+  CHECK(f.no_text == 2);   // the row without a text's number, and no row
+  CHECK(f.wordless == 2);  // a number that no table has, and an entry that is empty
+  CHECK(f.unread == 0);
+  CHECK(f.units_most == 42);
+  CHECK(f.tables == std::vector<std::uint32_t>{8, 2, 9, 1});
+  CHECK(f.looks == 2 * 40 + 9 * 40);
+  for (const Group g : {Group::Text, Group::Params}) CHECK(p.r.task.backend().book().breaker_total(g) == 0);
+}
+
+TEST_CASE("talk's words in a job: a layout without them says so, and the lines are counted all the same") {
+  Proving p(WorldOptions{}, false);
+  const auto f = p.after({0, 200});
+  CHECK(f.state == static_cast<std::uint32_t>(Seen::State::Off));
+  CHECK(f.lines == 1);
+  CHECK((f.read | f.no_text | f.wordless | f.unread) == 0);
 }

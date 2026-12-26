@@ -2,6 +2,7 @@
 #include <doctest.h>
 
 #include <map>
+#include <vector>
 
 #include "en/trial/director.hpp"
 
@@ -186,6 +187,46 @@ TEST_CASE("a talk is learned as it is, then its first two rows wait for the key,
   p.run(500, 777);  // another talk than the one learned
   CHECK(p.hands.open_now.empty());
   CHECK(p.d.told()[2].why == Why::Strayed);
+}
+
+TEST_CASE("how long each line of a talk stands, by its press and its place in the talk learned, and by no number") {
+  Play p({{What::Learn, 2, 0, kUntilNext}, {What::Voice, 3, 0, kUntilNext}, {What::Look, 4, 0, 10'000}});
+  using Stood = Director::Stood;
+  const auto run = [&](std::uint32_t ms, std::uint32_t line = 0) {
+    for (std::uint32_t i = 0; i < ms; i += 10) {
+      p.seen.now_us += 10'000;
+      p.seen.since_mark_ms += 10;
+      p.seen.line = line;
+      p.d.heard(p.seen.marks, line, p.seen.now_us);
+      if (i % 200 == 0) p.d.look(p.seen);
+    }
+  };
+  p.press();
+  run(1000, 90);  // before the talk is to be learned: not told
+  run(500);
+  p.press();
+  run(300);
+  run(1500, 100);
+  run(2500, 101);
+  run(1000);
+  p.press();
+  run(100);
+  run(600, 100);
+  run(50);
+  run(700, 101);
+  run(400, 555);
+  run(1000);
+  p.press();
+  run(500, 100);
+  const std::vector<Stood> want = {{2, 1, 1, 0, 1500},  {2, 2, 2, 1500, 2500}, {3, 1, 1, 0, 600},
+                                   {3, 2, 2, 650, 700}, {3, 3, 0, 1350, 400}};
+  CHECK(std::vector<Stood>(p.d.stood().begin(), p.d.stood().end()) == want);
+  // As many as there is room for, and no more.
+  Play q({{What::Learn, 1, 0, kUntilNext}});
+  q.press();
+  for (std::uint32_t i = 0; i < 400; ++i) q.d.heard(1, 10 + i, 1000 * i);
+  CHECK(q.d.stood().size() == Director::kStood);
+  CHECK(q.d.stood().back().nth == Director::kStood);
 }
 
 TEST_CASE("without a talk learned nothing is changed, and a refusal is told by its number") {

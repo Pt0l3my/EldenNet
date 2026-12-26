@@ -795,13 +795,15 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       trials.sheet = 2;
       trials.spans = {0, 1, 1, 1, 0, 0, 1, 0, 0, 15'040};
       trials.places = {0, 1, 3, 10'001, 9'400, 9'990, 12, 9'978, 40};
+      trials.lines = {2, 1, 1, 0, 2'480, 2, 2, 2, 2'500, 3'110};
       with.trials = trials;
       const auto tried = lodestar::write_report(with);
       REQUIRE(tried.has_value());
       for (const std::string_view word :
            {"\"trials\"", "\"trial_looks\": 1200", "\"trial_stopped\": true", "\"trial_sheet\": 2",
             "\"trial_spans\": [0, 1, 1, 1, 0, 0, 1, 0, 0, 15040]",
-            "\"trial_places\": [0, 1, 3, 10001, 9400, 9990, 12, 9978, 40]"}) {
+            "\"trial_places\": [0, 1, 3, 10001, 9400, 9990, 12, 9978, 40]",
+            "\"trial_lines\": [2, 1, 1, 0, 2480, 2, 2, 2, 2500, 3110]"}) {
         CAPTURE(word);
         CHECK(tried->find(word) != std::string::npos);
       }
@@ -826,6 +828,28 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
         CHECK(moving->find(word) != std::string::npos);
       }
       with.points.reset();
+      // The talk's words as EldenNet's own reader proved them (package 65): counts alone.
+      lodestar::WordsFound words;
+      words.looks = 800;
+      words.ready_looks = 12;
+      words.state = 2;
+      words.lines = 9;
+      words.read = 7;
+      words.no_text = 1;
+      words.wordless = 1;
+      words.units_most = 88;
+      words.tables = {360, 7};
+      with.words = words;
+      const auto told = lodestar::write_report(with);
+      REQUIRE(told.has_value());
+      for (const std::string_view word :
+           {"\"talk_words\"", "\"words_looks\": 800", "\"words_ready_looks\": 12", "\"words_state\": 2", "\"words_lines\": 9",
+            "\"words_read\": 7", "\"words_no_text\": 1", "\"words_wordless\": 1", "\"words_unread\": 0",
+            "\"words_units_most\": 88", "\"words_tables\": [360, 7]"}) {
+        CAPTURE(word);
+        CHECK(told->find(word) != std::string::npos);
+      }
+      with.words.reset();
     }
 
     // Every row filled, every number at its longest.

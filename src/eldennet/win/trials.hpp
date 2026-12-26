@@ -28,6 +28,9 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   void look(const en::proto::GameThread& gt, en::gal::ErBackend& backend,
             const en::gal::ErBackend::WorldAlone& alone, const Look& look) noexcept;
 
+  // The same thread, at each of its steps: the line spoken now, where a step of the job listens to a talk.
+  void hear(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint32_t marks, std::uint64_t now_us) noexcept;
+
   // T1: once the reader's thread is parked, and for the report.
   void leave() noexcept;
   [[nodiscard]] en::gal::lodestar::TrialsFound found() const;

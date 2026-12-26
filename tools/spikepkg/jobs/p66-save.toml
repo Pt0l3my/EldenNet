@@ -2,7 +2,8 @@
 # launcher reads the game's save file after each rest, on the owner's PC, and compares its sealed copy of the sheets:
 # "the same", "not the same" or "not told", and nothing else of it. The row changed in between is the list's last, a line
 # that nobody near the grace speaks; its text's number goes to none and back (docs/ops/spikes/2026-12-25-first-writes.md,
-# section 6). If the second save already differs from the first, the question is not answered this way.
+# section 6). If the second save already differs from the first, the question is not answered this way, and the two after
+# it are "not told". The play time, the place and all else that changes by itself lie outside the sealed copy.
 # It comes before p66-talk: a change that a save kept would be no temporary one.
 schema = 1
 id = "p66-save"
@@ -30,14 +31,14 @@ detail = "The saves have to lie a little apart."
 
 [[step]]
 do = "Second rest, nothing is changed"
-detail = "The same again: does the save stay the same when nobody changes anything? Rest, close the menu, stand, count to ten, press Pause. AFTER THE NEXT WAIT COMES THE CHANGE: the last line in the game's list, one that nobody here speaks, loses the number of its text until your press."
+detail = "The same again: does the save stay the same when nobody changes anything? Rest, close the menu, stand, count to ten, press Pause."
 button = "I rested again, and stand"
 save = "again"
 
 [[step]]
 wait = 15
 title = "Stand still"
-detail = "Still nothing is changed."
+detail = "Still nothing is changed. WHEN THIS TIME IS OVER THE CHANGE BEGINS: the last line in the game's list, one that nobody here speaks, loses the number of its text until your next press."
 mark = true
 
 [[step]]

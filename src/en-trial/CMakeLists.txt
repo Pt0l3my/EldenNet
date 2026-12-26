@@ -27,9 +27,9 @@ if(WIN32 AND EN_TRIAL)
   add_library(eldennet-trial SHARED ${CMAKE_CURRENT_SOURCE_DIR}/win/dll.cpp)
   en_dll_module(eldennet-trial)
   target_compile_definitions(eldennet-trial PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
-  target_link_libraries(eldennet-trial PRIVATE en_trial)
+  target_link_libraries(eldennet-trial PRIVATE en_trial en_proto)  # en-proto for ffi_guard alone (R3); it brings its headers
   set_target_properties(eldennet-trial PROPERTIES PREFIX "")
-  en_link_rule(eldennet-trial ALLOW en_trial en_trial_abi)
+  en_link_rule(eldennet-trial ALLOW en_trial en_trial_abi en_proto en_third_party)
 endif()
 
 if(EN_BUILD_TESTS)

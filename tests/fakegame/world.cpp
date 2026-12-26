@@ -1102,6 +1102,8 @@ std::vector<ClassSample> class_samples() {
   return unique;
 }
 
+bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
+
 }  // namespace fakegame
 
 // --- The program's own tasks ------------------------------------------------------------------------------------------------

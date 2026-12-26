@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <span>
 #include <string>
 #include <vector>
@@ -21,6 +22,10 @@
 #include "en/gal/health.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/sys.hpp"
+
+namespace en::gal {
+class ErBackend;
+}
 
 namespace en::gal::lodestar {
 
@@ -1572,6 +1577,26 @@ class TablesSeek {
  private:
   struct Impl;
   std::unique_ptr<Impl> impl_;
+};
+
+// The proof of the talk's words by EldenNet's own reader (a job's `talk_words`; Engine's K934): the sheet of the talk's
+// lines and the tables of their texts by the layout's [talk_words], and then every line spoken meanwhile looked up
+// once. The words and the numbers stay in memory; WordsFound holds counts.
+class WordsProof {
+ public:
+  WordsProof();
+  // The reader's thread, a frame of the world read a moment ago and not before the first press (until then the game may
+  // still be filling its tables). `line`: the talk record's, 0 or all ones while none is spoken.
+  void look(const proto::GameThread& gt, ErBackend& backend, std::uint32_t line);
+  [[nodiscard]] WordsFound found() const;  // any thread
+
+ private:
+  static constexpr std::size_t kLines = 256, kTables = 8;
+  std::vector<std::uint32_t> lines_;
+  std::size_t at_ = 0;  // the lines asked for so far
+  bool asked_ = false, ready_ = false;
+  mutable std::mutex mutex_;  // the reader's thread only ever tries it
+  WordsFound mine_, shared_;
 };
 
 }  // namespace en::gal::lodestar

@@ -57,7 +57,8 @@ std::optional<SealedPart> find_sealed(std::span<const std::byte> save) noexcept 
 SavesTold compare_sealed(std::span<const std::byte> before, std::span<const std::byte> after) noexcept {
   const auto a = find_sealed(before), b = find_sealed(after);
   if (!a || !b) return SavesTold::NotTold;
-  if (*a != *b) return SavesTold::NotTheSame;
+  if (a->at != b->at) return SavesTold::NotTold;  // the file is laid out in another way: nothing to hold against
+  if (a->size != b->size) return SavesTold::NotTheSame;
   // The copy ends somewhere in the block after the stretch: that much more is compared, up to where zeros fill it.
   const std::size_t end = std::min({a->at + a->size + kSealedBlock, before.size(), after.size()});
   std::size_t zeros = 0;
@@ -110,6 +111,7 @@ bool SaveWatch::read(File& file) {
   std::ifstream in(file.path, std::ios::binary);
   if (!in || file.size == 0 || file.size > kSaveMost) return false;
   std::vector<std::byte> bytes(static_cast<std::size_t>(file.size));
+  // SAFETY: a byte vector read into as characters, its own length.
   in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
   if (static_cast<std::size_t>(in.gcount()) != bytes.size()) return false;
   std::error_code no;
@@ -164,7 +166,10 @@ SavesTold SaveWatch::end(bool first) {
 
 StepSaves::StepSaves(std::filesystem::path saves_root, const gal::job::JobFile& job) : watch_(std::move(saves_root)) {
   steps_.reserve(job.steps.size());
-  for (const gal::job::Step& step : job.steps) steps_.push_back(step.save);
+  for (const gal::job::Step& step : job.steps) {
+    steps_.push_back(step.save);
+    if (step.save == gal::job::SaveLook::Again) steady_ = false;  // until that step has said so
+  }
 }
 
 gal::job::SaveLook StepSaves::asked(std::size_t task) const noexcept {
@@ -178,8 +183,13 @@ void StepSaves::now(std::size_t task, std::uint64_t now_ms) {
 }
 
 std::string_view StepSaves::ends(std::size_t task) {
-  const gal::job::SaveLook look = asked(task);
-  return look == gal::job::SaveLook::None ? std::string_view{} : said(watch_.end(look == gal::job::SaveLook::First));
+  using gal::job::SaveLook;
+  const SaveLook look = asked(task);
+  if (look == SaveLook::None) return {};
+  const SavesTold told = watch_.end(look == SaveLook::First);
+  if (look == SaveLook::Again) steady_ = told == SavesTold::Same;
+  // A copy that is another with nothing changed tells nothing of a change.
+  return said(!steady_ && (look == SaveLook::Changed || look == SaveLook::Back) ? SavesTold::NotTold : told);
 }
 
 }  // namespace en::launcher

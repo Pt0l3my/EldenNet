@@ -1,0 +1,60 @@
+# Package 65's third job: the order on somebody who kneels, once with an animation (O261; see p65-miriel). By his script
+# (Quarry's list) Boc says a line after the first answer of his list, is turned, and only then moves. Reading alone.
+# Places: the players' wiki, read 2026-12-26: he kneels at one of four graces, by the furthest one rested at.
+schema = 1
+id = "p65-boc"
+what = "Boc at a grace: does his body turn"
+
+[seek]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "speech_a.offer_kind", "menus.subtitle_talk",
+          "menus.screen_state", "menus.open_kinds", "animation.number"]
+talk_words = true
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at the grace where Boc kneels"
+detail = "ABOUT 4 MINUTES, no fight. WHO: a character who gave Boc his sewing needle. WHERE: he kneels beside ONE of these graces, the furthest you have rested at: Lake-Facing Cliffs or East Raya Lucaria Gate (Liurnia), Altus Highway Junction (Altus Plateau), East Capital Rampart (Leyndell). Rest there once. When you see him, press Pause."
+button = "I see Boc"
+expect = ["looks"]
+
+[[step]]
+do = "Stand right behind Boc, without talking"
+detail = "WHO: Boc, the small demi-human tailor. Go round to his BACK, one step away, NO TALK KEY, his whole body in view, and press Pause."
+button = "I am behind Boc"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Boc, still"
+
+[[step]]
+do = "Talk to Boc from behind, and stand still"
+detail = "Press the talk key and keep your feet still. If he has something new to say, let him finish. When his list opens, choose the FIRST entry; if it opens the work on your clothes, change nothing and go back. Watch: does his whole body turn to you? Close the list. When you can move, press Pause."
+button = "Boc has finished"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still: does he turn back?"
+
+[[step]]
+do = "Talk to Boc from his side"
+detail = "Go to his SIDE, one step away, and do the same once more: talk key, first entry, back, and close the list. When you can move, press Pause."
+button = "I talked from his side"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still beside Boc"

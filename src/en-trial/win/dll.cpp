@@ -8,31 +8,40 @@
 #include <cstddef>
 #include <new>
 
+#include "en/proto/ffi_guard.hpp"
 #include "en/trial/trial.hpp"
 
 namespace {
 
 using namespace en::trial;
+using en::proto::Component;
+using en::proto::ffi_guard;
+
+// SAFETY: an address as a number and back, for the system's own calls alone (VirtualQuery, ReadProcessMemory and
+// WriteProcessMemory), which check it themselves: nothing here reads or writes through the pointer.
+const void* place(std::uint64_t address) noexcept {
+  return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
+}
+void* own_place(std::uint64_t address) noexcept { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
+std::uint64_t number(const void* at) noexcept {
+  return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(at));
+}
 
 class Process final : public Memory {
  public:
   bool plain(std::uint64_t address, std::uint32_t size) noexcept override {
     MEMORY_BASIC_INFORMATION m{};
-    const auto at = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address));
-    if (VirtualQuery(at, &m, sizeof m) == 0 || m.State != MEM_COMMIT || m.Type != MEM_PRIVATE ||
+    if (VirtualQuery(place(address), &m, sizeof m) == 0 || m.State != MEM_COMMIT || m.Type != MEM_PRIVATE ||
         m.Protect != PAGE_READWRITE) {
       return false;
     }
-    const auto from = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(m.BaseAddress));
+    const auto from = number(m.BaseAddress);
     return address >= from && address + size <= from + m.RegionSize;
   }
   bool read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept override {
     std::uint64_t v = 0;
     SIZE_T n = 0;
-    if (size > sizeof v || ReadProcessMemory(GetCurrentProcess(),
-                                             reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)), &v,
-                                             size, &n) == 0 ||
-        n != size) {
+    if (size > sizeof v || ReadProcessMemory(GetCurrentProcess(), place(address), &v, size, &n) == 0 || n != size) {
       return false;
     }
     value = v;
@@ -40,9 +49,7 @@ class Process final : public Memory {
   }
   bool write(std::uint64_t address, std::uint32_t size, std::uint64_t value) noexcept override {
     SIZE_T n = 0;
-    return size <= sizeof value &&
-           WriteProcessMemory(GetCurrentProcess(), reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)),
-                              &value, size, &n) != 0 &&
+    return size <= sizeof value && WriteProcessMemory(GetCurrentProcess(), own_place(address), &value, size, &n) != 0 &&
            n == size;
   }
 };
@@ -72,7 +79,7 @@ class Held {
 };
 
 // While a look is open about a thousand times a second, else forty times: the rows' and the key's step.
-DWORD WINAPI keep(void*) noexcept {
+void keep_rows() {
   // The key counts while it is down, and when it was struck and let go since the look before (the low bit; what it holds
   // from before this file was loaded is taken off here).
   (void)GetAsyncKeyState(VK_END);
@@ -94,6 +101,10 @@ DWORD WINAPI keep(void*) noexcept {
       WaitForSingleObject(g_state->wake, fast ? 1 : 25);
     }
   }
+}
+DWORD WINAPI keep(void*) noexcept {
+  ffi_guard(Component::DllMain, [] { keep_rows(); });
+  return 0;
 }
 
 std::int32_t api_open(const Ask* ask) noexcept {
@@ -165,7 +176,9 @@ extern "C" __declspec(dllexport) const en::trial::Api* EldenNetTrial_Open(std::u
   return api;
 }
 
-BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
-  if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(self);
+BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) noexcept {
+  ffi_guard(Component::DllMain, [&] {
+    if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(self);
+  });
   return TRUE;
 }

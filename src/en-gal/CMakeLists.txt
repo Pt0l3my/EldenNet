@@ -73,6 +73,7 @@ set(EN_GAL_GAME_SOURCES
   src/lodestar_layout.cpp
   src/lodestar_small.cpp
   src/lodestar_points.cpp
+  src/lodestar_words.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
   src/lodestar_seek.cpp

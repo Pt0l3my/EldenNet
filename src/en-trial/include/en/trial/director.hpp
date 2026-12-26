@@ -94,13 +94,25 @@ class Director {
     std::vector<std::int32_t> ids;             // the places' numbers, for the file's own counts
   };
 
+  // A line spoken in a span of the talk's: by the press before it, which it is of the lines since that press (from 1),
+  // its place in the talk learned (from 1; 0 for another line), when it began after the first one there, and how long
+  // it stood.
+  struct Stood {
+    std::uint32_t mark = 0, nth = 0, place = 0, from_ms = 0, ms = 0;
+    friend constexpr bool operator==(const Stood&, const Stood&) = default;
+  };
+  static constexpr std::size_t kStood = 128;
+
   Director(Hands& hands, Rows& rows, std::span<const Span> spans);
   // One look of the reader's.
   void look(const Seen& seen) noexcept;
+  // The line spoken now, 0 for none, asked for far more often than a look comes: how long each one stands.
+  void heard(std::uint32_t marks, std::uint32_t line, std::uint64_t now_us) noexcept;
   // The round leaves: everything goes back.
   void leave() noexcept;
 
   [[nodiscard]] std::span<const SpanTold> told() const noexcept { return told_; }
+  [[nodiscard]] std::span<const Stood> stood() const noexcept { return stood_; }
 
  private:
   struct Open {
@@ -131,6 +143,10 @@ class Director {
   std::uint32_t line_ = 0;           // the line of the last look that had one
   std::uint64_t line_us_ = 0;
   std::uint32_t next_ = 0;           // the first row of the talk not yet asked for
+  std::vector<Stood> stood_;
+  std::uint32_t heard_ = 0;          // the line that stands now, the last of `stood_` while there is room
+  std::uint32_t heard_mark_ = 0;
+  std::uint64_t heard_us_ = 0, first_us_ = 0;
 };
 
 }  // namespace en::trial

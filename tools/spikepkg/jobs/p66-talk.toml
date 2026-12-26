@@ -2,7 +2,8 @@
 # lines gone, then put back. The program learns the talk's rows while it plays once as it is (in memory: no number of a
 # line goes anywhere), then puts the number of the text, of the voice, or of both, of those rows to none before they are
 # spoken, and back behind them (docs/ops/spikes/2026-12-25-first-writes.md, section 6). Other lines than the learned ones
-# stay as they are, and the report says so.
+# stay as they are, and the report says so. It also says how long each line stood in each of the five hearings, counted
+# 1, 2, 3 (Engine's K952): whether a line without a voice holds its time.
 # It is run only when p66-save has said that a save does not keep the list.
 schema = 1
 id = "p66-talk"
@@ -19,13 +20,13 @@ expect = ["looks"]
 
 [[step]]
 do = "Hear Varre out, until he repeats himself"
-detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Talk to him, answer as you like, and talk again until he says the SAME few words each time. Nothing is changed yet. When he only repeats himself and is silent, press Pause."
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Talk to him, answer as you like, and talk again until he says the SAME few words each time. You may skip his lines with the talk key: with a new character he has much to say. Nothing is changed yet. When he only repeats himself and is silent, press Pause."
 button = "He only repeats himself"
 expect = ["line"]
 
 [[step]]
 do = "Hear the repeated words once more, as they are"
-detail = "Talk to him once and let him finish: the program notes which lines these are. Stay by him. When he is silent, press Pause. AFTER THE PRESS THE FIRST CHANGE: the same words without their SUBTITLE."
+detail = "Talk to him once, skip nothing, and let him finish: the program notes which lines these are, and how long each one lasts. Stay by him. When he is silent, press Pause. AFTER THE PRESS THE FIRST CHANGE: the same words without their SUBTITLE."
 button = "He has finished"
 expect = ["line"]
 trial = "learn"
@@ -38,18 +39,19 @@ trial = "text"
 
 [[step]]
 do = "CHANGE: the same words without the voice"
-detail = "Talk to him and let it run to its end. Does the text show, and for as long as before? Do you hear anything? When it is over, press Pause. End puts everything back at once. AFTER THE PRESS THE THIRD CHANGE: without both."
+detail = "Talk to him, skip nothing, and let it run to its end. Does the text show, and for as long as before? Do you hear anything? Do his hands move as before? When it is over, press Pause. End puts everything back at once. AFTER THE PRESS THE THIRD CHANGE: without both."
 button = "It is over"
 trial = "voice"
 
 [[step]]
 do = "CHANGE: the same words without both"
-detail = "Talk to him. Nothing may show and nothing sound: does the talk still last a while, or does it end at once? Count to fifteen, then press Pause. The press puts everything back."
+detail = "Talk to him and skip nothing. No text may show and no voice sound. Does the talk still last a while, or does it end at once? Do his hands move as before? Does the game let you go on at once? Count to fifteen, then press Pause. The press puts everything back."
 button = "It is over"
 trial = "both"
 
 [[step]]
 do = "Hear the words once more, as they are"
-detail = "Nothing is changed any more. Talk to him: do you hear him and see the text as at first? When he is silent, press Pause."
+detail = "Nothing is changed any more. Talk to him and skip nothing: do you hear him and see the text as at first? When he is silent, press Pause."
 button = "He has finished"
 expect = ["line"]
+trial = "learn"

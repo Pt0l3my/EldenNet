@@ -2,6 +2,7 @@
 // numbers and words, and one long sealed stretch that begins and ends inside a block.
 #include <doctest.h>
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -67,6 +68,10 @@ TEST_CASE("the same while only the characters' parts differ, not the same once o
     CHECK(compare_sealed(before, other) == SavesTold::NotTheSame);
   }
   CHECK(compare_sealed(before, a_save(5)) == SavesTold::NotTheSame);  // sealed anew
+  // The copy lies in another place: the file is laid out in another way, and nothing is said of the copy.
+  Bytes moved = before;
+  std::rotate(moved.begin(), moved.end() - static_cast<std::ptrdiff_t>(kSealedBlock), moved.end());
+  CHECK(compare_sealed(before, moved) == SavesTold::NotTold);
 }
 
 // A folder of saves as the game has it, with a clock of the test's for the files' times.
@@ -149,6 +154,33 @@ TEST_CASE("a job's steps say which saves count, the wait at the title being the 
   CHECK(step(3, &other).empty());
   CHECK(step(4, &one) == "the same");
   CHECK(step(5, &one).empty());
+}
+
+TEST_CASE("a save that is another with nothing changed tells nothing of the change after it") {
+  using en::gal::job::SaveLook;
+  const Bytes one = a_save(), other = a_save(5);
+  const auto words = [&](const Bytes* again, const Bytes& changed, const Bytes& back) {
+    Saves saves;
+    en::gal::job::JobFile job;
+    job.steps.resize(4);
+    const SaveLook looks[] = {SaveLook::First, SaveLook::Again, SaveLook::Changed, SaveLook::Back};
+    for (std::size_t i = 0; i < 4; ++i) job.steps[i].save = looks[i];
+    StepSaves steps(saves.root, job);
+    std::uint64_t now = 0;
+    std::string out;
+    const Bytes* const writes[] = {&one, again, &changed, &back};
+    for (std::size_t i = 0; i < 4; ++i) {
+      steps.now(i + 1, now);
+      if (writes[i] != nullptr) saves.write(*writes[i]);
+      for (int k = 0; k < 20; ++k) steps.poll(now += 50);
+      out += std::string(steps.ends(i + 1)) + ", ";
+    }
+    return out;
+  };
+  CHECK(words(&one, one, one) == "the same, the same, the same, the same, ");
+  CHECK(words(&one, other, one) == "the same, the same, not the same, the same, ");
+  CHECK(words(&other, other, one) == "the same, not the same, not told, not told, ");
+  CHECK(words(nullptr, one, one) == "the same, not told, not told, not told, ");
 }
 
 TEST_CASE("three words are all that is ever said of it") {

@@ -42,6 +42,7 @@ Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job)
   for (auto* found : {&mine_, &shared_}) {
     found->spans.reserve(spans_.size() * en::gal::lodestar::TrialsFound::kSpanColumns);
     found->places.reserve(std::size_t{trial::Ledger::kTold} * en::gal::lodestar::TrialsFound::kPlaceColumns);
+    found->lines.reserve(trial::Director::kStood * en::gal::lodestar::TrialsFound::kLineColumns);
   }
 }
 
@@ -104,6 +105,11 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   if (const std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock); lock.owns_lock()) shared_ = mine_;
 }
 
+void Trials::hear(const en::proto::GameThread& gt, ErBackend& backend, std::uint32_t marks, std::uint64_t now_us) noexcept {
+  if (sheet_ != 2) return;  // no step with a talk, or its rows are not proved yet
+  director_.heard(marks, backend.line_now(gt), now_us);
+}
+
 bool Trials::row(std::uint32_t id, trial::RowPlace& out) noexcept {
   if (backend_ == nullptr || gt_ == nullptr) return false;
   const auto line = backend_->line_place(*gt_, id);
@@ -125,6 +131,10 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
   out.sheet = sheet_;
   out.spans.clear();
   out.places.clear();
+  out.lines.clear();
+  for (const trial::Director::Stood& s : director_.stood()) {
+    for (const std::uint32_t n : {s.mark, s.nth, s.place, s.from_ms, s.ms}) out.lines.push_back(n);
+  }
   const auto told = director_.told();
   for (std::uint32_t i = 0; i < told.size(); ++i) {
     const auto& t = told[i];

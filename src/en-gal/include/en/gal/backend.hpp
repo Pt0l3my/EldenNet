@@ -495,6 +495,10 @@ class ErBackend final : public proto::GameBackend {
     return std::span<const proto::TalkTold>(talk_tolds_).first(talk_told_n_);
   }
   void talk_taken() noexcept { talk_told_n_ = 0; }
+  // The same step for a round's own look, outside a snapshot (lodestar_trial.hpp's WordsProof): the caller has seen a
+  // world that stands, for no group's tests say so here. With a tick's budget of its own; one place to call it, never
+  // beside snapshots.
+  void talk_look(const proto::GameThread& gt);
   // Whether the talk's words can be read (any thread may ask), and what failed: the sheet's ParamMiss, or a table's
   // TextMiss with its number.
   struct TalkWordsSeen {
@@ -536,6 +540,9 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] LinesReady lines_ready(const proto::GameThread& gt);
   [[nodiscard]] std::optional<LinePlace> line_place(const proto::GameThread& gt, std::uint32_t id);
   [[nodiscard]] std::uint32_t last_line() const noexcept;  // the sheet's last, once it is proved
+  // The line the talk record names now, and nothing else of it: three small copies, for a look at every frame. 0: none,
+  // or not read.
+  [[nodiscard]] std::uint32_t line_now(const proto::GameThread& gt);
   [[nodiscard]] ParamMiss param_miss() const noexcept {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
@@ -947,6 +954,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set
   std::array<proto::TalkTold, kTalkTick> talk_tolds_{};
   std::size_t talk_told_n_ = 0;
+  bool talk_alone_ = false;       // talk_look's: no snapshot, and so no group's tests to wait for
   bool quiet_ = false;            // the talk's own step runs: a fault is no group's
   bool quiet_hurt_ = false;       // and one there was
   std::atomic<std::uint32_t> talk_seen_{0};  // TalkWordsSeen, packed

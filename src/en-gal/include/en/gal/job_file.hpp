@@ -151,6 +151,9 @@ struct JobFile {
   // [seek] points: the points that move with the player's body and with those nearest, and the ways to them
   // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
   bool points = false;
+  // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
+  // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
+  bool talk_words = false;
   std::vector<Watch> watches;
   std::vector<Step> steps;
   std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty

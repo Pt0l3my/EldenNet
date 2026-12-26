@@ -30,7 +30,7 @@ expect = ["looks"]
 
 [[step]]
 do = "Stand at Varre's SIDE, without talking"
-detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Stand at his side, one step from his shoulder, so that the game offers the talk. NO TALK KEY. See his head. AFTER THE PRESS THE FIRST CHANGE: for ten seconds the program asks the game to turn his head to you. Press Pause. Not there? Quit, and tell me."
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Stand at his side, one step from his shoulder, so that the game offers the talk. NO TALK KEY. See his head, and press Pause. Not there? Quit, and tell me. AFTER THE PRESS THE FIRST CHANGE: for ten seconds the program asks the game to turn his head to you."
 button = "I see Varre's head"
 expect = ["looks"]
 
@@ -49,7 +49,7 @@ mark = true
 
 [[step]]
 do = "Go to Varre's other side, without talking"
-detail = "One step from his other shoulder, so that the game offers the talk again. AFTER THE PRESS THE SAME CHANGE once more, for ten seconds. This time WALK slowly past his front to the side you came from, no more than two steps from him. Press Pause, then walk."
+detail = "One step from his other shoulder, so that the game offers the talk again. Press Pause, then WALK slowly past his front to the side you came from, no more than two steps from him. AFTER THE PRESS THE SAME CHANGE once more, for ten seconds."
 button = "I am at his other side"
 expect = ["looks"]
 

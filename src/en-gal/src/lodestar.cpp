@@ -1207,7 +1207,11 @@ constexpr auto kKeys = std::to_array<Key>({
     U("point_refused"), U("points_kept"), U("points_held"), U("points_more"), U("point_changes"), U("point_bytes"),
     U("point_breaks"), U("point_turns_cut"), B("point_full"), AU("point_walks"),
     // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
-    O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"),
+    O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"), AU("trial_lines"),
+    // And the talk's words as EldenNet's own reader proved and found them (lodestar.hpp's WordsFound): counts alone.
+    O("talk_words"), U("words_looks"), U("words_ready_looks"), U("words_state"), U("words_sheet_miss"), U("words_text_miss"),
+    U("words_table"), U("words_lines"), U("words_lines_more"), U("words_read"), U("words_no_text"), U("words_wordless"),
+    U("words_unread"), U("words_units_most"), AU("words_tables"),
     // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
     // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
     // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
@@ -2992,6 +2996,26 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("trial_sheet", f.sheet);
     numbers(w, "trial_spans", f.spans);
     numbers(w, "trial_places", f.places);
+    numbers(w, "trial_lines", f.lines);
+    w.end_object();
+  }
+  if (found.words) {
+    const WordsFound& f = *found.words;
+    w.begin_object("talk_words");
+    w.number("words_looks", f.looks);
+    w.number("words_ready_looks", f.ready_looks);
+    w.number("words_state", f.state);
+    w.number("words_sheet_miss", f.sheet_miss);
+    w.number("words_text_miss", f.text_miss);
+    w.number("words_table", f.table);
+    w.number("words_lines", f.lines);
+    w.number("words_lines_more", f.lines_more);
+    w.number("words_read", f.read);
+    w.number("words_no_text", f.no_text);
+    w.number("words_wordless", f.wordless);
+    w.number("words_unread", f.unread);
+    w.number("words_units_most", f.units_most);
+    numbers(w, "words_tables", f.tables);
     w.end_object();
   }
   if (found.layout) {

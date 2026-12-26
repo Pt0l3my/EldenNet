@@ -15,6 +15,8 @@ What it changes
   2. ONE LINE'S NUMBER (2-save.cmd). In the game's list of spoken lines, the last line, one that nobody near you speaks,
      loses the number of its text for up to a minute and a half. Then the number is put back. The program compares your
      save files before, during and after, and says "the same", "not the same" or "not told", and nothing more.
+     "The same" means: the game's own lists, which it keeps sealed in each save, are byte for byte what they were at the
+     first rest. Your play time, your place and all else that changes by itself lie elsewhere and are not compared.
   3. ONE TALK (3-talk.cmd). Words of Varre's that you have heard already and that he repeats: once without the
      subtitle, once without the voice, once without both, and then as they were.
 
@@ -26,6 +28,9 @@ What it changes
   loading screen or when you go to another window. The step then counts as not gathered, and nothing is wrong.
   THE KEY THAT STOPS IT: End, above the arrow keys. It puts everything back at once, and nothing is changed again until
   the game has been started anew.
+  YOUR SAVES ARE COPIED FIRST: before each of the three jobs the launcher copies them to
+  %APPDATA%\EldenNet\save-backups, and it does not start the game without that copy. How to put one back is under "If
+  the game crashes or freezes".
   THE WORST we expect is that the game crashes. Nothing of the changes is meant to be in a save. The second job tests
   just that, for the list of lines, before the third job uses it on a talk.
 
@@ -100,14 +105,17 @@ The steps
      The first two rests change nothing: they show whether the save stays the same by itself. For the THIRD one line's
      number is taken out, and your press puts it back, so do not take longer than a minute and a half there. The fourth
      is after it.
-     The last lines on the console say what came out for each rest.
+     The last lines on the console say what came out for each rest. If the second rest already says "not the same", the
+     save is another each time by itself, and the two after it say "not told".
 
    3-talk.cmd (one talk, only after "the same" in the second job):
 
-     WHERE: the same grace. Game sound on, subtitles on. Talk to Varre until he says the same few words each time.
-     Then hear these words five times: as they are, WITHOUT THE SUBTITLE, WITHOUT THE VOICE, WITHOUT BOTH, and as
-     they are again. After each, press when he is silent. Tell me for each: did you see text, did you hear him, and did
-     the talk last about as long as before?
+     WHERE: the same grace. Game sound on, subtitles on. Talk to Varre until he says the same few words each time. You
+     may skip his lines with the talk key until then.
+     Then hear these words five times, and skip nothing: as they are, WITHOUT THE SUBTITLE, WITHOUT THE VOICE, WITHOUT
+     BOTH, and as they are again. After each, press when he is silent. Tell me for each: did you see text, did you hear
+     him, did his hands move as before, and did the talk last about as long? If a choice opens at the end of these
+     words: did it show as before?
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -173,7 +181,7 @@ What it reads and writes
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
   which of its main objects; your character and those near you, five times a second; 209 of the game's event flags; and
   the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
-  of a line, and no word of one, goes into any file.
+  of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
   THE SAVE FILES are read by the launcher, on your PC, in the second job alone, and never written. No byte of them, no
   size and no sum goes into a file: the one thing kept is the word.
   A TAPE (lodestar-tape.bin, first job): how the numbers of the four characters nearest to you change from look to look.

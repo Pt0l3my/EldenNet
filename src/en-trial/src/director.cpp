@@ -32,6 +32,29 @@ Director::Director(Hands& hands, Rows& rows, std::span<const Span> spans)
   }
   talk_.reserve(kMostLines);
   open_.reserve(Ledger::kPlaces);
+  stood_.reserve(kStood);
+}
+
+void Director::heard(std::uint32_t marks, std::uint32_t line, std::uint64_t now_us) noexcept {
+  if (heard_ != 0) {
+    Stood& s = stood_.back();
+    s.ms = static_cast<std::uint32_t>((now_us - heard_us_) / 1000);
+    // (The talk being learned has the line at the next look, a moment after it began.)
+    const auto known = std::find(talk_.begin(), talk_.end(), heard_);
+    if (known != talk_.end()) s.place = static_cast<std::uint32_t>(known - talk_.begin()) + 1;
+  }
+  if (line == heard_) return;
+  heard_ = 0;
+  const bool talk = std::any_of(spans_.begin(), spans_.end(), [&](const Span& s) {
+    return s.mark == marks && s.what != What::Look && s.what != What::Row;
+  });
+  if (line == 0 || !talk || stood_.size() == kStood) return;
+  const bool first = heard_mark_ != marks || stood_.empty();
+  if (first) first_us_ = now_us;
+  stood_.push_back({marks, first ? 1 : stood_.back().nth + 1, 0, static_cast<std::uint32_t>((now_us - first_us_) / 1000), 0});
+  heard_ = line;
+  heard_mark_ = marks;
+  heard_us_ = now_us;
 }
 
 void Director::begin(std::size_t i, const Seen& seen) noexcept {

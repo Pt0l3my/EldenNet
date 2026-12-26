@@ -136,6 +136,25 @@ TEST_CASE("job file: package 64's two jobs look for the points that move with a 
   CHECK(refusal(alone).find("seek.points: needs a [[watch]]") != std::string::npos);
 }
 
+TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kBothWords);
+    REQUIRE(job);
+    const bool turns = name.starts_with("p65-");
+    CHECK(job->talk_words == turns);
+    if (!turns) continue;
+    ++seen;
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->watches ==
+          std::vector<Watch>{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, true}, {Object::TalkRecord, 0, 0x800}});
+    CHECK(job->marks() == (name == "p65-miriel" ? 6 : 4));
+    check_limits(*job, false);
+  }
+  CHECK(seen == 3);
+}
+
 TEST_CASE("job file: package 51's three jobs: which field each step waits for, and what needs the owner's word") {
   // Each step with a mark that asks for a field's change, by the field's own label: a field added to a file's list moves
   // the numbers its steps name.
@@ -323,6 +342,7 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
+      {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
@@ -414,7 +434,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   };
   CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
   CHECK(of("p66-save") == std::vector{Trial::Row});
-  CHECK(of("p66-talk") == std::vector{Trial::Learn, Trial::Text, Trial::Voice, Trial::Both});
+  CHECK(of("p66-talk") == std::vector{Trial::Learn, Trial::Text, Trial::Voice, Trial::Both, Trial::Learn});
 }
 
 TEST_CASE("job file: event flags of its own, by ranges") {

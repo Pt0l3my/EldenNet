@@ -88,6 +88,7 @@ class StepSaves {
 
   SaveWatch watch_;
   std::vector<gal::job::SaveLook> steps_;
+  bool steady_ = true;  // the copy stayed the same between two saves with nothing changed, where the job asks that
   std::size_t task_ = SIZE_MAX;
 };
 

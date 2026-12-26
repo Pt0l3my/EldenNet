@@ -177,7 +177,9 @@ struct Options {
   // start or is as it was again, and in how many words. save_rests: at each of these seconds the game writes its save
   // to save_file: some plain bytes that change every time, a copy sealed as noise, and zeros. The noise is the same
   // each time; with save_keeps it is the sheet's as it stands then, and with save_drifts it is new in every save.
+  // end_on_change: the End key is struck so many frames after the sheet was first changed.
   bool line_sheet = false, save_keeps = false, save_drifts = false;
+  std::uint64_t end_on_change = 0;
   std::vector<std::uint32_t> save_rests;
   std::wstring save_file;
   // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
@@ -497,6 +499,7 @@ void status_open(const std::wstring& file);
 void status(const char* fmt, ...);
 void status_raw(const char* text, std::size_t size);  // a line already formatted, newline included
 void status_flush();
+bool sheet_changed();  // --line-sheet: the lines' sheet differs from what it was made as, at the frame before
 
 // --- The task hub ---------------------------------------------------------------------------------------------------------
 inline constexpr std::uint32_t kBaseGroups = 10;

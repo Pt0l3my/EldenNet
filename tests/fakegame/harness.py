@@ -15837,6 +15837,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p62-turn": [1] * 10, "p62-hold": [1] * 7,
                 "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8,
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
+                "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7}
 
 
@@ -16451,15 +16452,16 @@ def job_hands(result, d, foes, pictured, folder):
     return failures
 
 
-def job_spoken(stands, spans):
-    """While someone speaks the talk's record names a character near and a line stands, in the spans told and in no other;
-    and the offer to talk, which the fake game takes away for a talk's length, was read."""
+def job_spoken(stands, spans, line=True):
+    """While someone speaks the talk's record names a character near and a line stands, in the spans told and in no other
+    (`line`: where the job asks for the line's number); and the offer to talk, which the fake game takes away for a talk's
+    length, was read."""
     failures = []
     who = [s for s in stands.get("talk_record.speaker", []) if s[5] == 3 and s[6] in (4, 5)]
     lines = [s for s in stands.get("talk_record.line", []) if s[5] == 3 and s[7] not in (0, 0xFFFFFFFF)]
     need(sorted({s[1] for s in who}) == spans and all(s[6] == 4 for s in who), "whom the speaker's field names: %s" %
          stands.get("talk_record.speaker"), failures)
-    need(sorted({s[1] for s in lines}) == spans, "the lines: %s" % stands.get("talk_record.line"), failures)
+    need(sorted({s[1] for s in lines}) == (spans if line else []), "the lines: %s" % stands.get("talk_record.line"), failures)
     need({s[7] for s in stands.get("speech_a.offer_kind", []) if s[5] == 3} >= {3, 0xFFFFFFFF}, "the offer: %s" %
          stands.get("speech_a.offer_kind"), failures)
     return failures, who
@@ -16641,13 +16643,40 @@ def job_people(result, d, foes, pictured, folder):
     return failures + job_talk_flags(foes, stands, pictured, asked, [f for f in asked if f // 1000 in (0, 3)], 3746, 3)
 
 
+# The list of lines, where --line-sheet has the fake game keep its numbers; the tables of texts are its own (world.cpp).
+LINE_SHEET = '''
+[talk_words]
+lines = [20]
+answers = [12]
+status = "confirmed"
+[talk_words.sheet]
+slot = 7
+rows = 700
+row_size = 0x10
+type_mark = 0x4CE684F2
+status = "confirmed"
+[talk_words.sheet.fields]
+text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "lead" }
+text_f = { off = 0x0, ty = "i32", status = "lead" }
+voice_f = { off = 0xC, ty = "i32", status = "lead" }
+'''
+
+
+def read_lines_gal(gal):
+    """The foes watch's gal/ with the list of lines beside it."""
+    read_foes_gal(gal)
+    with open(os.path.join(gal, "layouts", "fakegame.toml"), "a") as f:
+        f.write(LINE_SHEET)
+
+
 def job_behind(name, spoken, speakers, presses):
     def judged(result, d, foes, pictured, folder):
         text = PACKAGE.read_job(name)[0].decode()
         failures, stands = job_fields(d, text)
-        more, who = job_spoken(stands, spoken)
+        more, who = job_spoken(stands, spoken, "talk_record.line" in tomllib.loads(text)["seek"]["fields"])
         need(len({s[7] for s in who}) == speakers, "the speakers: %s" % who, failures)
-        asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
+        asked = [f for first, last in tomllib.loads(text)["seek"].get("flags", []) for f in range(first, last + 1)]
         own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
         need(own == asked, "the job's flags: %s" % own, failures)
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
@@ -16655,6 +16684,25 @@ def job_behind(name, spoken, speakers, presses):
 
     judged.__doc__ = """People spoken to (packages 62 and 63): the talk's record names each of %d with a line in the steps
     that ask for a talk, and nobody in the others.""" % speakers
+    return judged
+
+
+def job_turned(name, spoken, presses):
+    behind = job_behind(name, spoken, 1, presses)
+
+    def judged(result, d, foes, pictured, folder):
+        failures = behind(result, d, foes, pictured, folder)
+        words = d.get("talk_words") or {}
+        need(words.get("words_state") == 2 and words.get("words_ready_looks", 0) > 0, "the proofs: %s" % words, failures)
+        lines = words.get("words_lines", 0)
+        need(lines > 0 and words.get("words_read") == lines and words.get("words_tables") == [20, lines] and
+             not any(words.get("words_" + k) for k in ("lines_more", "no_text", "wordless", "unread", "sheet_miss", "text_miss")),
+             "the lines' words: %s" % words, failures)
+        return failures
+
+    judged.__doc__ = """One person spoken to (package 65): the talk's record names them with a line in the steps that ask for a
+    talk, and nobody in the others; and EldenNet's own reader proves the list of lines and their texts, and finds the
+    words of every line spoken, in counts alone."""
     return judged
 
 
@@ -16740,7 +16788,14 @@ def job_points(name, presses, sits):
     return judged
 
 
+# (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one.)
 JOB_CASES = {
+    "p65-miriel": ("5", ["--talk-spans", "14,17,24,27,34,37", "--talk-lines", "--talk-who", "0,0,0", "--voice", "--prompt"],
+                   4300, job_turned("p65-miriel", [2, 3, 5], 6)),
+    "p65-rennala": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,
+                    job_turned("p65-rennala", [2, 3], 4)),
+    "p65-boc": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,
+                job_turned("p65-boc", [2, 3], 4)),
     "p64-head": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "14,24"],
                  5700, job_points("p64-head", 8, True)),
     "p64-hold": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901"],
@@ -16835,7 +16890,8 @@ for number, job in enumerate(READ_JOBS, 1):
          start_file_line(job, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
          program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
-         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_job_file(job)),
+         prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else read_foes_gal,
+                                  then=with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (
              number, job, " ".join(more.__doc__.split())))
@@ -17513,33 +17569,8 @@ def trial_args(text, *more, frames=2700, word=True):
             game(*JOB_GAME, *more, "--close-window-at", str(frames), frames=frames + 120))
 
 
-# The list of lines, where --line-sheet has the fake game keep its numbers; the tables of texts are its own (world.cpp).
-LINE_SHEET = '''
-[talk_words]
-lines = [20]
-answers = [12]
-status = "confirmed"
-[talk_words.sheet]
-slot = 7
-rows = 700
-row_size = 0x10
-type_mark = 0x4CE684F2
-status = "confirmed"
-[talk_words.sheet.fields]
-text = { off = 0x4, ty = "i32" }
-voice = { off = 0x8, ty = "i32", status = "lead" }
-text_f = { off = 0x0, ty = "i32", status = "lead" }
-voice_f = { off = 0xC, ty = "i32", status = "lead" }
-'''
 # One of the invented accounts (with_saves): the save there is written over by the fake game (--save-file).
 TRIAL_SAVES = ("EldenRing", "76500000000000042", "ER0000.sl2")
-
-
-def read_lines_gal(gal):
-    """The foes watch's gal/ with the list of lines beside it."""
-    read_foes_gal(gal)
-    with open(os.path.join(gal, "layouts", "fakegame.toml"), "a") as f:
-        f.write(LINE_SHEET)
 
 
 def install_trial(text, writer=True, job=None):
@@ -17685,12 +17716,19 @@ def talk_of(starts):
 
 def job_trial_talk(result, d, foes, pictured, folder):
     """The same two lines five times: as they are, without their texts, without their voices, without both, and as they
-    are again; by the game's own word at each line. Two rows at a time are open, and none is at the end."""
+    are again; by the game's own word at each line. Two rows at a time are open, and none is at the end. The report has
+    how long each line stood, and no number of one."""
     failures = []
     told, spans, places = trial_report(result, failures, d)
     need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
     need([(s["what"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
-         [(2, 1, 0, 0, 2, 2), (3, 1, 0, 4, 2, 2), (4, 1, 0, 4, 2, 2), (5, 1, 0, 8, 2, 2)], "the steps: %s" % spans, failures)
+         [(2, 1, 0, 0, 2, 2), (3, 1, 0, 4, 2, 2), (4, 1, 0, 4, 2, 2), (5, 1, 0, 8, 2, 2), (2, 1, 0, 0, 2, 2)],
+         "the steps: %s" % spans, failures)
+    # How long each line stood, by the press before the step: a second each, one right behind the other.
+    rows = rows_by(told.get("trial_lines", []), 5)
+    need([r[:3] for r in rows] == [[m, n, n] for m in (2, 3, 4, 5, 6) for n in (1, 2)] and
+         all(abs(r[4] - 1000) <= 120 and abs(r[3] - (r[1] - 1) * 1000) <= 120 for r in rows), "how long the lines stood: %s" %
+         rows, failures)
     said = [(e["text"], e["voice"]) for e in result.events("FAKEGAME", "spoken")]
     need(said == [("1", "1")] * 6 + [("0", "1")] * 2 + [("1", "0")] * 2 + [("0", "0")] * 2 + [("1", "1")] * 2,
          "the lines as the game had them: %s" % said, failures)
@@ -17710,9 +17748,9 @@ TRIAL_CASES = {
                    job_trial_save(["the same", "the same", "not the same", "the same"],
                                   "a save that keeps the list is another while the line is changed.")),
     "save-drifts": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-drifts"], 3900,
-                    job_trial_save(["the same"] + ["not the same"] * 3,
+                    job_trial_save(["the same", "not the same", "not told", "not told"],
                                    "a save that is another every time tells nothing, and the second one says so.")),
-    "save-end": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps", "--press-keys", "2231:end"], 3900,
+    "save-end": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps", "--end-on-change", "60"], 3900,
                  job_trial_save(["the same"] * 4, "and the End key, struck a second into the change, puts the number back "
                                 "before the rest: even a save that keeps the list is then the same.", stopped=True)),
     "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
