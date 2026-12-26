@@ -6514,16 +6514,21 @@ case("launcher-eldennet-graceui-voice-files", LGAME + ["--dll", "{eldennetdll}",
 
 
 # The player's own lines aloud (O277): the same conversation as talk-aloud, with a voice of the player's own from an
-# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said.
+# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said. The
+# partner has one too, beside the recording under their name: it is the custom voice that is heard, and that alone.
 def install_aloud_both(paths):
     install_aloud(paths)
-    you = os.path.join(paths["appdata"], "EldenNet", "voices", "custom", "you")
-    os.makedirs(you)
-    with open(os.path.join(you, "2.wav"), "wb") as f:
-        f.write(own_voice_file())
-    with open(os.path.join(os.path.dirname(you), "files.json"), "w") as f:
-        json.dump({"schema": 1, "people": {"you": {"next": 3, "use": 2, "files": [
-            {"number": 2, "length_ms": 11600, "part": 0, "parts": [{"from_ms": 4600, "to_ms": 11600}]}]}}}, f)
+    root = os.path.join(paths["appdata"], "EldenNet", "voices", "custom")
+    people = {}
+    for who, number, sound, length, part in (("you", 2, own_voice_file(), 11600, (4600, 11600)),
+                                             ("lantern_keeper", 1, fake_voices.tone(6, rate=24000), 6000, (0, 6000))):
+        os.makedirs(os.path.join(root, who))
+        with open(os.path.join(root, who, "%d.wav" % number), "wb") as f:
+            f.write(sound)
+        people[who] = {"next": number + 1, "use": number, "files": [
+            {"number": number, "length_ms": length, "part": 0, "parts": [{"from_ms": part[0], "to_ms": part[1]}]}]}
+    with open(os.path.join(root, "files.json"), "w") as f:
+        json.dump({"schema": 1, "people": people}, f)
 
 
 def check_talk_aloud_both(r):
@@ -6537,12 +6542,13 @@ def check_talk_aloud_both(r):
     need(len(server.names) == 2 and len(set(server.names)) == 2, "the samples: %s" % server.names, failures)
     made = r.events("ELDENNET", "voice_line")
     need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
+    need({e.get("of") for e in made} == {"file"}, "whose samples: %s" % [e.get("of") for e in made], failures)
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     if made and shown:
         ready, length = int(made[0]["t"]), int(made[0].get("length_ms", 0))
         print("the player's line ready at %d, %d ms long; the reply's pages at %s" % (ready, length, shown))
         need(shown[0] - ready >= length - 50, "the reply's first page didn't wait for the player's line", failures)
-    failures += any_line(r, "ELDENNET", "own_voices", people=1, files=1, on=1)
+    failures += any_line(r, "ELDENNET", "own_voices", people=2, files=2, on=2)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("localhost", ":%d" % server.port, "2.wav", TALK_TYPED):
         need(words not in text, "the log holds %s" % words, failures)
@@ -6557,7 +6563,8 @@ case("launcher-eldennet-graceui-talk-aloud-both", LGAME + ["--dll", "{eldennetdl
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_aloud_both), check=check_talk_aloud_both,
      what="The player's own lines aloud (O277): with a voice of the player's own from an earlier session their line is "
-          "said first, in it, and the reply's first page waits until it is said")
+          "said first, in it, and the reply's first page waits until it is said; and a character with a custom voice "
+          "speaks from that alone, whatever else is there for them")
 
 
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
