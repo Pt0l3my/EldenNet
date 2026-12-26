@@ -85,7 +85,7 @@ foe_fell    = ["It is finished. Let it lie still.", "Justly ended.", "Rest, and 
 status_self = ["Some corruption has entered me. I endure.", "A foulness is upon me.", "My body falters. My duty does not."]
 status_warn = ["You are afflicted, traveller. Tend to it.", "There is foulness in you. Cleanse it.", "Step back and see to yourself."]
 answer      = ["I hear you, traveller.", "Indeed.", "I am with you."]
-lexicon     = ["Golden Order", "Erdtree"]   # names his fight lines may use (Lore's sheets V84 and V85)
+lexicon     = ["Golden Order"]              # a name his fight lines may use (Lore's sheets V84 and V85)
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
