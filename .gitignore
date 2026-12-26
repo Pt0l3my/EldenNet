@@ -31,6 +31,8 @@ secrets/
 *.db-wal
 *.db-shm
 logs/
+# Not the headers of the library that packs them.
+!/src/en-logs/include/en/logs/
 *.log
 traces/
 
