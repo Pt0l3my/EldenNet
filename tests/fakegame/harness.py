@@ -1052,6 +1052,26 @@ case("launcher-check-steps", LBASE + ["--check-steps", "{stepsfile}"], program="
      what="a list of steps read and told: " + " ".join(check_steps_file.__doc__.split()))
 
 
+def calls_of(result, program="fakegame.exe"):
+    """The calls that led to a crash, in its record and in the launcher's log alike: some are kept, one at least is the
+    game program's own, and each has a place in a module or none at all."""
+    recs = crash_records(result)
+    failures = []
+    if len(recs) != 1 or recs[0].get("crash") is None:
+        return ["no one record of a crash to read its calls from"]
+    calls = recs[0]["crash"].get("calls")
+    if not isinstance(calls, list):
+        return ["the record's crash has no calls: %s" % recs[0]["crash"]]
+    said = result.events("LAUNCHER", "crash_call")
+    need(1 <= len(calls) <= 16 and len(said) == len(calls), "calls: %d kept, %d in the log" % (len(calls), len(said)),
+         failures)
+    need(any(c["module"].lower() == program and c["offset"] > 0 for c in calls), "none of the game's own: %s" % calls,
+         failures)
+    need(all(sorted(c) == ["module", "offset"] and (c["offset"] > 0) == (c["module"] != "") for c in calls),
+         "a call that is not whole: %s" % calls, failures)
+    return failures
+
+
 def check_crash(thread, filter_ran=True):
     def check(result):
         failures = want(result, "LAUNCHER", "end", kind="crash", exit_code="0xC0000005",
@@ -1059,6 +1079,8 @@ def check_crash(thread, filter_ran=True):
         failures += want(result, "LAUNCHER", "record", kept=1, kind="crash")
         if filter_ran:
             failures += want(result, "LAUNCHER", "crash", code="0xC0000005", thread=thread)
+            # galtest's own filter, in miniature, follows no stack: the launcher keeps what there is.
+            need(not result.events("LAUNCHER", "crash_call"), "calls from a filter that keeps none", failures)
         else:
             need(not result.events("LAUNCHER", "crash"), "the crash filter ran, though the game replaced it", failures)
         recs = crash_records(result)
@@ -2216,13 +2238,13 @@ case("launcher-eldennet-crash", LGAME + ["--dll", "{eldennetdll}"] + game("--cra
      prepare=install_eldennet(),
      check=lambda r: (want(r, "LAUNCHER", "end", kind="crash", exit_code="0xC0000005", crash_filter=1, at_crash=1) +
                       want(r, "LAUNCHER", "crash", code="0xC0000005", thread="game") +
-                      want(r, "LAUNCHER", "record", kept=1, kind="crash") +
+                      want(r, "LAUNCHER", "record", kept=1, kind="crash") + calls_of(r) +
                       [f for rec in crash_records(r) for f in record_is_clean(rec)] +
                       (["the record: %s" % crash_records(r)]
                        if len(crash_records(r)) != 1 or "eldennet.dll" not in crash_records(r)[0]["modules"] or
                        crash_records(r)[0]["status"]["init"] != "ready" else [])),
      what="the game crashes on its game thread: eldennet.dll's own filter writes the record into the block and waits "
-          "for the watcher, which keeps a scrubbed record")
+          "for the watcher, which keeps a scrubbed record, with the calls that led there")
 case("launcher-eldennet-overflow", LGAME + ["--dll", "{eldennetdll}"] +
      game("--crash", "stack-overflow", "--crash-at", "400", frames=720),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
@@ -2230,6 +2252,7 @@ case("launcher-eldennet-overflow", LGAME + ["--dll", "{eldennetdll}"] +
      check=lambda r: (want(r, "LAUNCHER", "end", kind="crash", exit_code="0xC00000FD", crash_filter=1, at_crash=1) +
                       want(r, "LAUNCHER", "crash", code="0xC00000FD", thread="game") +
                       want(r, "LAUNCHER", "record", kept=1, kind="crash") +
+                      (["calls followed with no stack left"] if r.events("LAUNCHER", "crash_call") else []) +
                       [f for rec in crash_records(r) for f in record_is_clean(rec)]),
      what="a stack overflow on the game thread: the DLL's filter, in the little stack left, still writes the record "
           "(no module look-up) and waits for the watcher")
@@ -2241,7 +2264,7 @@ case("launcher-eldennet-watch", GAL[1:] + ["--frames", "720", "--load", "ready:{
                       want(r, "LAUNCHER", "watch", ok=1, block_created=1) +
                       want(r, "LAUNCHER", "crash", code="0xC0000005", thread="game") +
                       want(r, "LAUNCHER", "end", kind="crash", crash_filter=1) +
-                      want(r, "LAUNCHER", "record", kept=1)),
+                      want(r, "LAUNCHER", "record", kept=1) + calls_of(r)),
      what="loaded by another loader (the fake game's own --load): eldennet.dll starts the watcher beside it "
           "(--watch <pid>), which makes the block, sees the crash through the DLL's filter and keeps its record")
 case("launcher-eldennet-later", GAL[1:] + ["--frames", "900", "--load", "world:{eldennetdll}"],

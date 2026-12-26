@@ -346,9 +346,10 @@ EldenNet's side of en-proto's `watch.hpp`: T1's states and the time to its termi
 status above, the Marks the launcher stamps, and the launcher's requests. The **crash filter** is chained to the one
 it replaces and writes one record per process (a fault inside it, or a second at once, goes straight on): the code,
 the thread (game, init or other), whether it chained, and the faulting module's file name and offset (en-gal's
-`fault_site`: no folder); then it wakes the watcher and waits for it at most 2 s. It allocates nothing and calls
-nothing of the C runtime; after a stack overflow it skips the module look-up too, so it works in the few KB a thread
-has left then, and ends the process itself with the overflow's code instead of passing it on (under Wine, passing it
+`fault_site`: no folder), then the calls that led there, at most sixteen, each as a module and an offset (en-gal's
+`calls_before`, by the programs' own unwind tables, every step guarded; WHY§2020); then it wakes the watcher and waits
+for it at most 2 s. It allocates nothing and calls nothing of the C runtime; after a stack overflow it skips the module
+look-up and the calls too, so it works in the few KB a thread has left then, and ends the process itself with the overflow's code instead of passing it on (under Wine, passing it
 on hung the process for good, with any filter of a DLL's; WHY§196). Every other exception goes on to the filter before
 ours.
 

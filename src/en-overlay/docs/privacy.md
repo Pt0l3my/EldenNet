@@ -67,10 +67,10 @@ the name of a friend, or a street.
 
 ## Crash records
 
-When the game ends badly, the launcher keeps a record: the kind of end, its codes, EldenNet's last status, the names of
-the program files loaded into the game, how long the session lasted and the marks a tester made. A record holds no
-memory dump, no path, no user or account name and no text of yours or the game's. It never leaves this PC, and the
-launcher explains the newest one at its next start.
+When the game ends badly, the launcher keeps a record: the kind of end, its codes, the places in the programs that led
+to it (a program's name and a number), EldenNet's last status, the names of the program files loaded into the game, how
+long the session lasted and the marks a tester made. A record holds no memory dump, no path, no user or account name and
+no text of yours or the game's. It never leaves this PC, and the launcher explains the newest one at its next start.
 
 ## Recordings
 

@@ -76,6 +76,10 @@ std::optional<CrashInfo> copy_crash(const w::Block& b) {
   c.chained = b.crash.chained != 0;
   c.offset = b.crash.offset;
   c.module = safe_module_name(w::module_name(b.crash));
+  const std::size_t calls = std::min<std::size_t>(b.crash_calls.load(std::memory_order_acquire), w::kCrashCalls);
+  for (std::size_t i = 0; i < calls; ++i) {
+    c.calls.push_back({safe_module_name(w::module_name(b.crash_call[i])), b.crash_call[i].offset});
+  }
   return c;
 }
 
@@ -133,6 +137,11 @@ nlohmann::json to_json(const SessionRecord& r) {
     j["crash"] = nlohmann::json{
         {"code", r.crash->code},       {"code_hex", hex32(r.crash->code)}, {"thread", w::to_string(r.crash->thread)},
         {"chained", r.crash->chained}, {"module", r.crash->module},        {"offset", r.crash->offset}};
+    auto calls = nlohmann::json::array();
+    for (const CrashInfo::Call& c : r.crash->calls) {
+      calls.push_back(nlohmann::json{{"module", c.module}, {"offset", c.offset}});
+    }
+    j["crash"]["calls"] = std::move(calls);
   } else {
     j["crash"] = nullptr;
   }

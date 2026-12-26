@@ -29,8 +29,9 @@ namespace en::proto::watch {
 inline constexpr std::uint32_t kMagic = 0x42574E45u;  // "ENWB"
 // 2: probe_plan appended; 3: probe_gathered (both 2026-11-24); 4: the round's moments for a picture and the
 // launcher's counts of them (2026-12-19); 5: the round's looks and their bits, and the launcher's pictures kept
-// back and their cost (2026-12-20). 6: a job file's job (2026-12-21); 7: the game's dashboard (2026-12-23).
-inline constexpr std::uint32_t kVersion = 7;
+// back and their cost (2026-12-20). 6: a job file's job (2026-12-21); 7: the game's dashboard (2026-12-23);
+// 8: the calls that led to a crash (2026-12-26).
+inline constexpr std::uint32_t kVersion = 8;
 // The read round's plans (Block::probe_plan): which tasks the launcher's panel lists, and so what the tester's marks
 // mean to the round. 0: the rounds up to the seventeenth (two characters; a stand, a walk, a hit, a heal). 1: the
 // character survey (one character; a stand, a look around, a kill). 2: the sheet (one character; a stand, a ride
@@ -187,6 +188,7 @@ inline constexpr std::uint32_t kShotsFailed = 2;   // the copy gave no picture a
 inline constexpr std::size_t kBlockSize = 4096;      // one page: what the creator maps
 inline constexpr std::size_t kModuleNameBytes = 64;  // a module's file name, ASCII, NUL-padded
 inline constexpr std::size_t kMarkRing = 32;         // the newest marks the block keeps
+inline constexpr std::size_t kCrashCalls = 16;        // the calls kept of those that led to a crash, the last first
 inline constexpr std::uint32_t kCrashWaitMs = 2000;  // the crash filter waits at most this long for the watcher
 
 // The objects' names, each followed by the game's process id in decimal.
@@ -322,6 +324,13 @@ struct Crash {
   std::array<char, kModuleNameBytes> module;  // that module's file name, no folder: ASCII, '?' for anything else
 };
 
+// One of the calls that led to a crash: where it returns to, in which module (as Crash's place). No other word of the
+// stack is kept: an offset in a program tells nothing of the player.
+struct CrashCall {
+  std::uint64_t offset;  // 0 with no name: outside every module
+  std::array<char, kModuleNameBytes> module;
+};
+
 // The Marks (O90): mark n (from 1) is at mono_ms[(n - 1) % kMarkRing]; `count` is written after it, by the one writer
 // `source` names (MarkSource).
 struct Marks {
@@ -395,6 +404,11 @@ struct Block {
   // opens the browser here while the game runs.
   std::atomic<std::uint32_t> dash_port;
   std::atomic<std::uint32_t> dash_tabs;
+  // Appended (version 8): the calls that led to the crash, written after the record itself, so that the record stands
+  // even where the stack can't be followed; `crash_calls` counts those that are whole.
+  std::atomic<std::uint32_t> crash_calls;
+  std::uint32_t crash_calls_spare;
+  std::array<CrashCall, kCrashCalls> crash_call;
 };
 
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free && std::atomic<std::uint64_t>::is_always_lock_free,
@@ -422,7 +436,9 @@ static_assert(offsetof(Block, probe_job_sum) == 592);
 static_assert(offsetof(Block, probe_job_id) == 600);
 static_assert(offsetof(Block, probe_job_sha256) == 632);
 static_assert(offsetof(Block, dash_port) == 664);
-static_assert(sizeof(Block) == 672);
+static_assert(offsetof(Block, crash_calls) == 672);
+static_assert(offsetof(Block, crash_call) == 680);
+static_assert(sizeof(Block) == 1832);
 static_assert(sizeof(Block) <= kBlockSize);
 
 // The creator's part, on memory it has just mapped (zero-filled): every field zero, then the header, magic last.
@@ -453,6 +469,9 @@ void set_job(Block& b, const Job& job) noexcept;
 // else '?', cut at kModuleNameBytes - 1. Allocation-free, for a crash filter.
 void set_module_name(Crash& c, const wchar_t* name, std::size_t length) noexcept;
 [[nodiscard]] std::string_view module_name(const Crash& c) noexcept;
+// The next of the calls that led to it; a full list takes no more. Allocation-free too.
+void add_crash_call(Block& b, const wchar_t* name, std::size_t length, std::uint64_t offset) noexcept;
+[[nodiscard]] std::string_view module_name(const CrashCall& c) noexcept;
 
 // Mono milliseconds from a performance counter and its frequency, without overflow: the snapshots' clock.
 [[nodiscard]] constexpr std::uint64_t mono_ms(std::uint64_t counter, std::uint64_t frequency) noexcept {
