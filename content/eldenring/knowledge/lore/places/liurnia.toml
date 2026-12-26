@@ -414,3 +414,79 @@ content = "base"
 drafted = "assisted"
 review  = "B123-which-way-from-here"
 text    = "Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of Raya Lucaria, whose queen holds a Great Rune."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.liurnia.caves"
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of liurnia", "caves in liurnia", "mines of liurnia", "mines in liurnia"]
+src     = ["lore-note:places.liurnia.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "stillwater"
+  topics  = ["stillwater cave", "stillwater"]
+  lexicon = ["Stillwater", "Cave", "Liurnia", "Stormveil"]
+  text    = "Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it is poison, and a knight eaten by the scarlet rot holds the far end."
+
+  [[entry.part]]
+  id      = "lakeside"
+  topics  = ["lakeside crystal cave", "lakeside cave"]
+  lexicon = ["Lakeside", "Crystal", "Cave", "Liurnia"]
+  text    = "The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight who fights like a hound bars the far end."
+
+  [[entry.part]]
+  id      = "academy_cave"
+  topics  = ["academy crystal cave"]
+  lexicon = ["Academy", "Crystal", "Cave"]
+  text    = "The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work there, and warriors made of crystal stand guard."
+
+  [[entry.part]]
+  id      = "academy_mine"
+  topics  = ["raya lucaria crystal tunnel"]
+  lexicon = ["Raya", "Lucaria", "Crystal", "Tunnel", "Liurnia"]
+  text    = "The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone there, and a warrior made of crystal guards the deepest part."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.liurnia.tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of liurnia", "tombs in liurnia", "catacombs of liurnia", "catacombs in liurnia"]
+src     = ["lore-note:places.liurnia.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "roads_end"
+  topics  = ["road's end catacombs"]
+  lexicon = ["Road", "End", "Catacombs", "Liurnia"]
+  text    = "The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep about in them, and a snail in the last hall calls up shades to fight for it."
+
+  [[entry.part]]
+  id      = "black_knife"
+  topics  = ["black knife catacombs"]
+  lexicon = ["Black", "Knife", "Catacombs", "Liurnia", "Erdtree"]
+  text    = "The Black Knife Catacombs are in the north-east of Liurnia, past the lesser Erdtree there. A headless knight stands before the doors, and skeletons walk inside."
+
+  [[entry.part]]
+  id      = "cliffbottom"
+  topics  = ["cliffbottom catacombs", "cliffbottom"]
+  lexicon = ["Cliffbottom", "Catacombs", "Liurnia"]
+  text    = "The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there, and a great stone cat guards the last hall."
+
+  [[entry.part]]
+  id      = "cuckoo_gaol"
+  topics  = ["cuckoo's evergaol"]
+  lexicon = ["Cuckoo", "Evergaol", "Liurnia", "Erdtree", "Caria"]
+  text    = "Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a troll who was a knight of Caria."
+
+  [[entry.part]]
+  id      = "malefactor"
+  topics  = ["malefactor's evergaol", "malefactor"]
+  lexicon = ["Malefactor", "Evergaol", "Liurnia"]
+  text    = "The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held in it who stole forbidden fire."

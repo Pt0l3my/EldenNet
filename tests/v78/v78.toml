@@ -1,0 +1,54 @@
+# V78: two things in one pack (docs/lore/reviews/V78 on docs/lore). Rennala's births, her academy and her husband once
+# more, with two lines worded anew; and caves, mines and tombs asked of by their names, which had no line before B154.
+#   eldennet-engine eval --set tests/v78/v78.toml --jobpack <folder>
+schema = 1
+name = "v78"
+
+[[run]]
+pack = "v78-caves-and-rennala"
+code = "room"
+kind = "test_question"
+scenario = "../scenarios/talk/v76-rennala.toml"
+arms = ["positive"]
+repeat = 10
+turns = [2, 4]
+
+[[run]]
+pack = "v78-caves-and-rennala"
+code = "husband"
+kind = "test_question"
+scenario = "../scenarios/talk/v76-husband.toml"
+arms = ["positive"]
+repeat = 10
+
+[[run]]
+pack = "v78-caves-and-rennala"
+code = "caves"
+kind = "test_question"
+scenario = "../scenarios/talk/v78-caves-kale.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v78-caves-and-rennala"
+code = "caves"
+kind = "test_question"
+scenario = "../scenarios/talk/v78-caves-thops.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v78-caves-and-rennala"
+code = "caves"
+kind = "test_question"
+scenario = "../scenarios/talk/v78-caves-gowry.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v78-caves-and-rennala"
+code = "caves"
+kind = "test_question"
+scenario = "../scenarios/talk/v78-caves-corhyn.toml"
+arms = ["positive"]
+repeat = 3

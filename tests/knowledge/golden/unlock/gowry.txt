@@ -342,6 +342,29 @@ known topic fact s0 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 known topic fact s0 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
+known topic fact s0 text lore.places.caelid.caves#abandoned
+    The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over to it is a
+    fallen tree. The scarlet rot has filled it.
+known topic fact s0 text lore.places.caelid.caves#gaol_cave
+    The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of
+    his wits is at the back of it.
+known topic fact s0 text lore.places.caelid.caves#crystal_tunnel
+    The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners work there beside creatures of the rot, and a
+    beast that came down with a star lies at the bottom.
+known topic fact s0 text lore.places.caelid.caves#caelem
+    The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that
+    spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
+known topic fact s0 text lore.places.caelid.caves#forsaken
+    The Forsaken Ruins lie under the cliffs in the west of Caelid. Great crows have settled in them.
+known topic fact s0 text lore.places.caelid.tombs#caelid_tomb
+    The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their doors.
+    Skeletons walk there among poison flowers.
+known topic fact s0 text lore.places.caelid.tombs#lesser_tree
+    The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone cats guard the
+    last hall.
+known topic fact s0 text lore.places.caelid.tombs#war_dead
+    The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in there,
+    Radahn's soldiers against Malenia's.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -739,6 +762,44 @@ known topic rumour s0 text lore.places.altus.shaded_castle#lords
 known topic rumour s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
+known topic rumour s0 text lore.places.altus.caves#sages
+    Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are
+    no walls at all.
+known topic rumour s0 text lore.places.altus.caves#grotto
+    The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and
+    one who hunts Omen for a living keeps with them.
+known topic rumour s0 text lore.places.altus.caves#altus_tunnel
+    The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two
+    warriors made of crystal guard the end.
+known topic rumour s0 text lore.places.altus.caves#old_tunnel
+    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest chamber.
+known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
+    The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not
+    really there.
+known topic rumour s0 text lore.places.altus.caves#perfumers
+    The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for
+    a living guards the place.
+known topic rumour s0 text lore.places.altus.caves#writheblood
+    The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there,
+    and a killer who works blood sorcery keeps to the cellar.
+known topic rumour s0 text lore.places.altus.tombs#unsightly
+    The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are
+    kept there out of sight, and a perfumer stays to look after them.
+known topic rumour s0 text lore.places.altus.tombs#wyndham_tomb
+    The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
+    great stone cat guards the last hall.
+known topic rumour s0 text lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
+    passages, and two knights who served Godfrey guard the tomb.
+known topic rumour s0 text lore.places.altus.tombs#side_tomb
+    The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from one part of
+    the tomb to another.
+known topic rumour s0 text lore.places.altus.tombs#sainted
+    The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
+    only be hurt where light falls on it.
+known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
+    The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
+    own family is held in it, who grafted as he did.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
@@ -750,6 +811,12 @@ known topic rumour s0 text lore.places.dragonbarrow.heights#tower
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 known topic rumour s0 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
+known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
+    Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
+    beastmen with blades live at the back.
+known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+    The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
+    held in its ring.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -760,6 +827,15 @@ known topic rumour s0 text lore.places.gelmir.mountain#fire
 known topic rumour s0 text lore.places.gelmir.mountain#camps
     The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
     the first of them.
+known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+    Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
+    their own.
+known topic rumour s0 text lore.places.gelmir.caves#seethewater
+    Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal shuts it.
+    Poison fills it, and creatures of the rot live there.
+known topic rumour s0 text lore.places.gelmir.caves#grave
+    The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
+    through it.
 known topic rumour s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic rumour s0 text lore.places.haligtree.tale#maker
@@ -834,6 +910,30 @@ known topic rumour s0 text lore.places.limgrave.waypoint_ruins
     The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
 known topic rumour s0 text lore.places.limgrave.south_gaol
     The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
+known topic rumour s0 text lore.places.limgrave.caves#groveside
+    Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
+    back of it.
+known topic rumour s0 text lore.places.limgrave.caves#mine
+    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and
+    a troll holds the deepest chamber.
+known topic rumour s0 text lore.places.limgrave.caves#highroad
+    Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
+    stone guards the last chamber.
+known topic rumour s0 text lore.places.limgrave.tombs#stormfoot
+    The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls, and a stone
+    pillar breathes fire down the passage.
+known topic rumour s0 text lore.places.limgrave.tombs#murkwater
+    The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden of the
+    graves waits in the last hall.
+known topic rumour s0 text lore.places.limgrave.tombs#deathtouched
+    The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and
+    bow, and get up again unless struck down twice.
+known topic rumour s0 text lore.places.limgrave.tombs#fringefolk
+    The Fringefolk Hero's Grave lies beside the graveyard where many a Tarnished first comes into Limgrave. An imp's
+    seal shuts its door, and a great chariot rolls up and down its passages.
+known topic rumour s0 text lore.places.limgrave.tombs#stormhill_gaol
+    The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
+    who served Godfrey, the first Elden Lord.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
@@ -874,6 +974,18 @@ known topic rumour s0 text lore.places.mountaintops.snows#garrison
     it.
 known topic rumour s0 text lore.places.mountaintops.snows#stargazers
     The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges.
+known topic rumour s0 text lore.places.mountaintops.caves#spiritcaller
+    The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal. Snails in it
+    call up shades to fight for them.
+known topic rumour s0 text lore.places.mountaintops.caves#giants_tomb
+    The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch. Something foul
+    that grew from the Erdtree's roots lies in the last hall.
+known topic rumour s0 text lore.places.mountaintops.caves#conquering_grave
+    The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's
+    seal bars part of it, and a warrior of Zamor guards the tomb.
+known topic rumour s0 text lore.places.mountaintops.caves#contender
+    The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it
+    who once came close to being Elden Lord.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -1284,6 +1396,15 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#yelough_anix
     The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their
     eyes keep to them.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#forlorn
+    The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
+    live in it, and one of them carries a great holy sword.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
+    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners work there beside lords with
+    skin like stone, and something that came from between the stars is at the bottom.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
+    The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
+    walks there, eaten with rot.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
@@ -1379,6 +1500,15 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#yelough_anix
     The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their
     eyes keep to them.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#forlorn
+    The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal. Misbegotten
+    live in it, and one of them carries a great holy sword.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#anix_tunnel
+    The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners work there beside lords with
+    skin like stone, and something that came from between the stars is at the bottom.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
+    The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
+    walks there, eaten with rot.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
