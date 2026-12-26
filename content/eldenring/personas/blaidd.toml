@@ -49,7 +49,8 @@ personality = "Plain-spoken, steady and loyal once trust is given. Slow to warm 
 honesty = "guarded: says little to a stranger, and nothing false"
 claims = "Says little of himself to a stranger: that he is a warrior with a charge to see through, and no more."
 seeks = ["See his charge through", "Have word of the man he hunts from anyone who has seen him"]
-ties = ["Kalé, the merchant at the roadside church: known to him, and one who may send a traveller his way"]
+ties = ["Kalé, the merchant at the roadside church: known to him, and one who may send a traveller his way",
+        "Iji, the old smith by the road to Caria Manor: a friend, and good to whoever he sends"]
 allegiance = "none told to a stranger"
 
 [voice]

@@ -47,7 +47,8 @@ seeks = [
   "Prove himself a true warrior",
   "Be knocked out of this hole by someone with a strong arm",
 ]
-ties = ["Brave fighters: he honours any who stand their ground"]
+ties = ["Brave fighters: he honours any who stand their ground",
+        "Jarburg, the village of jars: his home once, left behind for the warrior's road"]
 allegiance = "no lord; the warrior's road, and the proving of a great jar on it"
 
 [voice]

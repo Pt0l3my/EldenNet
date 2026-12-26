@@ -65,11 +65,13 @@ spoiler = 1
 lexicon = []
 text = "Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh, forgetting nothing."
 
-[[knows_when]]                      # the one child she still speaks of; she knows nothing of what stood there after her
+# The girl she still speaks to, and her boys, whom she would not deny (B151). She knows nothing of what stood there after
+# her.
+[[knows_when]]
 when = "boss('rennala')"
 spoiler = 2
-lexicon = ["Ranni"]
-text = "You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now."
+lexicon = ["Ranni", "Radahn", "Rykard"]
+text = "You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep."
 
 [seed]
 greet_player = ["Come, child. Sit by me.", "Ah, little one. Art thou weary?", "Softly, now. They are sleeping."]

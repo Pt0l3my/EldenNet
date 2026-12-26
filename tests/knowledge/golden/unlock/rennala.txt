@@ -208,7 +208,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -221,7 +221,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -237,7 +237,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -251,7 +251,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -266,7 +266,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -279,7 +279,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -292,7 +292,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -311,7 +311,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -324,7 +324,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.
@@ -345,7 +345,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
     forgetting nothing.
 + known always fact s2 text bio_knows_when_2
-    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
+    You have a girl, Ranni, and two boys, Radahn and Rykard, little to you yet. They ought to be asleep.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

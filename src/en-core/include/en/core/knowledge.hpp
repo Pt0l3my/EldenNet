@@ -460,6 +460,7 @@ struct TurnAsked {
 inline constexpr std::size_t kAskedMax = 2;
 inline constexpr std::size_t kToldMax = 4;  // of `told`
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
+inline constexpr std::size_t kBioLinesMax = 6;    // KN21: `knows` and `knows_when` of a character together (B149)
 inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
 inline constexpr std::size_t kAskedLinesMax = 4;   // of what a character says of themselves when asked (Lore's B106)
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
