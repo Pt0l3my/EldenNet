@@ -23,6 +23,7 @@ review  = "B10-the-queens-house"
   [[entry.part]]
   id      = "general"
   topics  = ["radahn", "rules caelid", "rule caelid", "lord of caelid", "ruler of caelid", "in charge of caelid"]
+  looks   = ["giant", "huge", "enormous", "red", "mane", "hair", "armour", "tiny", "small", "skinny", "riding", "greatswords", "purple", "arrows"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "Radahn is the general who is said to hold the stars still."
@@ -76,6 +77,7 @@ subjects = ["region:caelid"]
 when    = ["true"]
 spoiler = 0
 topics  = ["o'neil", "oneil", "commander o'neil", "commander in the swamp"]
+looks   = ["commander", "old", "rotten", "helmet", "halberd", "spear", "banner", "flag", "red", "wind", "leg"]
 see     = ["lore.history.shattering.caelid_battle"]
 src     = ["lore-note:figures.redmane.oneil"]
 lexicon = ["O'Neil", "Caelid", "Aeonia"]

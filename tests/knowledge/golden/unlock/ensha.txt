@@ -16,6 +16,8 @@ known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#likeness
+    In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot.
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
@@ -32,6 +34,15 @@ known topic fact s0 text lore.customs.roads.night_roads#riders
     Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
 known topic fact s0 text lore.customs.roads.night_roads#cellars
     Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.roads.perils
+    Folk are afraid of the roads after dark, of soldiers who know no friend, and of what stirs among the graves.
+known topic fact s0 text lore.customs.roads.perils#robbers
+    There are robbers about. Some were soldiers once, and they like to wait in the dark for one who walks alone.
+known topic fact s0 text lore.customs.roads.perils#caves
+    Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
+known topic fact s0 text lore.customs.roads.perils#mist
+    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
+    until one of the two is dead.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -92,10 +103,18 @@ known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
+known topic fact s0 text lore.peoples.commoners.folk#weddings
+    The weddings people still tell of are those of queens and lords, from before the war.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.nobles.wandering#gates
+    The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
+    for themselves.
+known topic fact s0 text lore.peoples.soldiery.up_again
+    Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has
+    not worked as it should since the Ring broke.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -181,6 +200,9 @@ known topic fact s0 text lore.things.flasks.tears#seeds
 known topic fact s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+known topic fact s0 text lore.things.wayside.stakes
+    Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake
+    beside it, and not at a grace far off.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -201,6 +223,15 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
     Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
+known topic rumour s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic rumour s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic rumour s0 text lore.peoples.commoners.folk#looks
+    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
+known topic rumour s0 text lore.peoples.commoners.folk#boards
+    Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
+    on to show their faith.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
     Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
     the capital. Caelid lies east.

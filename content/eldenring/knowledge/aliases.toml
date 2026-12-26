@@ -447,6 +447,14 @@ says  = ["I come back", "dying the end", "afraid of dying", "afraid to die", "fe
 topic = "death"
 
 [[alias]]
+says  = ["my horse", "your horse", "ghost horse", "spirit horse", "horse of mine", "call the horse", "call a horse", "horse come"]
+topic = "steed"
+
+[[alias]]
+says  = ["learn prayers", "learn a prayer", "healing prayers", "learn healing"]
+topic = "learn incantations"
+
+[[alias]]
 says  = ["religion", "creed"]
 topic = "the faith"
 
@@ -486,7 +494,7 @@ says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the
 topic = "old tale"
 
 [[alias]]
-says  = ["happened to this land", "happened to the land", "happened to this world"]
+says  = ["happened to this land", "happened to the land", "happened to this world", "war that broke", "war that ruined"]
 topic = "shattering"
 
 [[alias]]
@@ -736,7 +744,7 @@ says  = ["teach me spells", "me some spells", "more spells", "new spells", "to c
 topic = "sorcery"
 
 [[alias]]
-says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword"]
+says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour", "fix my sword", "mend a sword", "mend a blade", "repair a sword"]
 topic = "mend my sword"
 
 [[alias]]
@@ -772,7 +780,7 @@ says  = ["fog door", "fog gate", "door of fog", "door of mist"]
 topic = "mist door"
 
 [[alias]]
-says  = ["the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
+says  = ["back to the roots", "to the roots", "the bodies", "the corpses", "bury them", "bury the dead", "bury their dead", "dead bodies"]
 topic = "burial"
 
 [[alias]]

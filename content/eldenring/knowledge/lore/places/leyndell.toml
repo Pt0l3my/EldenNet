@@ -11,6 +11,7 @@ subjects = ["boss:morgott", "w:capital_king_fallen", "w:capital_ashen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["leyndell", "royal capital", "the capital", "golden city", "city of gold", "great city", "city by the tree", "city under the tree"]
+near    = ["city", "streets"]
 see     = ["lore.places.altus.plateau", "lore.powers.ring_and_runes.ring", "lore.powers.erdtree.tree"]
 src     = ["lore-note:places.leyndell.capital"]
 lexicon = ["Leyndell", "Altus", "Plateau"]
@@ -22,6 +23,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "dragon"
   topics  = ["stone dragon", "dead dragon", "gransax", "dragon lying dead", "dragon in the capital", "dragon on the roof"]
+  near    = ["dragon"]
   text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."
 
   # B18: the unseen king; his name comes with the news of his fall, which opens it alone. What he was is level 3 and
@@ -29,6 +31,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "king"
   topics  = ["king of leyndell", "king of the capital", "unseen king", "who rules leyndell"]
+  near    = ["king", "throne"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "Leyndell has long been kept by a king no one sees, who held it through the Shattering."
@@ -43,6 +46,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   id      = "walls"
   audience = ["home:leyndell", "home:altus~rumour", "kind:soldier~rumour", "kind:noble~rumour", "kind:learned~rumour"]
   topics  = ["siege of the capital", "inner wall", "wall held"]
+  near    = ["walls"]
   text    = "The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time."
 
   # B18: the one the city feared. It names no deed, as ER04 has it.
@@ -65,6 +69,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   id      = "below"
   audience = ["home:leyndell", "kind:learned~rumour"]
   topics  = ["sewers", "under the capital", "beneath leyndell", "shunning-grounds", "shunning grounds"]
+  near    = ["horned", "horns"]
   lexicon = ["Subterranean", "Shunning-Grounds"]
   text    = "Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them."
 
@@ -73,5 +78,6 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   id      = "towers"
   audience = ["home:leyndell", "home:altus~rumour", "kind:folk~rumour", "kind:guide~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["divine tower", "divine towers", "tower of altus"]
+  near    = ["tower"]
   lexicon = ["Divine", "Towers"]
   text    = "Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east."

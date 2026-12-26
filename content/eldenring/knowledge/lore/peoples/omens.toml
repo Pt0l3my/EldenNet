@@ -11,6 +11,7 @@ subjects = ["region:leyndell"]
 when    = ["true"]
 spoiler = 0
 topics  = ["omen", "horned child", "born with horns", "people with horns", "people with the horns", "folk with horns", "have horns"]
+looks   = ["huge", "big", "fat", "hairy", "rags", "club", "shackles", "grey", "brute", "breath"]
 see     = ["lore.powers.golden_order.order"]
 src     = ["lore-note:peoples.omens.horned"]
 content = "base"
@@ -21,7 +22,8 @@ text    = "Children born with horns are called omens. The horns are cut away soo
   [[entry.part]]
   id      = "hunters"
   audience = ["kind:learned~rumour", "home:leyndell"]
-  topics  = ["omen hunter", "omenkiller", "masked hunter"]
+  topics  = ["omen hunter", "omenkiller", "masked hunter", "cleaver", "horned mask", "grinning mask"]
+  looks   = ["huge", "brute", "big", "mask", "masked", "grinning", "smiling", "smile", "cleavers", "blades", "choppers", "butcher", "fire", "flames", "chopping"]
   text    = "Hunters in grim masks make a trade of killing omens."
 
   # B19: what was done with omens born to the royal house; told as past. Level 2: who they were is level 3 and is not

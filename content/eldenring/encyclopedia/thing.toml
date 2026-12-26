@@ -77,7 +77,7 @@ kind = "thing"
 title = "Imp seals"
 themes = ["travel"]
 entries = ["lore.things.keys_and_tokens.imp_seals"]
-see = ["custom.burial_and_the_catacombs", "thing.trapped_chests"]
+see = ["custom.burial_and_the_catacombs", "thing.trapped_chests", "beast.imps"]
 opens = "start"
 
 [[record]]
@@ -104,7 +104,7 @@ kind = "thing"
 title = "The statues that point to catacombs"
 themes = ["travel", "death"]
 entries = ["lore.things.wayside.pointing_statues"]
-see = ["custom.burial_and_the_catacombs"]
+see = ["custom.burial_and_the_catacombs", "thing.stakes"]
 opens = "start"
 
 [[record]]
@@ -231,4 +231,22 @@ title = "Things to throw"
 themes = ["war", "craft"]
 entries = ["lore.things.crafts.thrown"]
 see = ["thing.greases"]
+opens = "start"
+
+[[record]]
+id = "thing.light_in_dark_places"
+kind = "thing"
+title = "Light in dark places"
+themes = ["travel"]
+entries = ["lore.things.wayside.lights"]
+see = ["custom.what_folk_fear"]
+opens = "start"
+
+[[record]]
+id = "thing.stakes"
+kind = "thing"
+title = "Stakes of Marika"
+themes = ["travel", "grace"]
+entries = ["lore.things.wayside.stakes"]
+see = ["thing.statues_that_point_to_catacombs"]
 opens = "start"

@@ -1,0 +1,57 @@
+# The library: customs / roads (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
+# research note docs/authoring/lore/customs/roads.md and never from the game's text. Everything here is spoiler 0. The
+# lie of the roads themselves is each region's (places). Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.roads.night_roads"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["by night", "after dark", "at night"]
+see     = ["lore.places.limgrave.roads", "lore.beasts.vermin.vermin"]
+src     = ["lore-note:customs.roads.night_roads"]
+content = "base"
+drafted = "assisted"
+review  = "B8-ways-and-works"
+text    = "Few travel the roads by night: worse things are abroad then than by day."
+
+  [[entry.part]]
+  id      = "riders"
+  topics  = ["black rider", "night rider", "black knight", "horseman", "night's cavalry", "riders in the night", "rider in black", "horseman in black", "dark rider", "dark horseman"]
+  text    = "Riders in black armour hold certain roads and bridges after dark, and are gone by morning."
+
+  # B55: who led them, as the game tells it, without a name.
+  [[entry.part]]
+  id      = "captain"
+  audience = ["kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+  topics  = ["who leads the riders", "riders serve", "black riders", "night's cavalry"]
+  text    = "The black riders of the night once had an omen for their captain, and were the death of many a great warrior."
+
+  [[entry.part]]
+  id      = "cellars"
+  topics  = ["cellar", "ruins", "rubble"]
+  text    = "Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied."
+
+# B139: what folk fear, who robs them, and what lives in caves. An entry of its own, so that "at night" doesn't bring it.
+[[entry]]
+id      = "lore.customs.roads.perils"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["people afraid", "folk afraid", "here afraid", "afraid of here", "so scared", "scares people", "scares folk", "frightened of", "fear on the road", "people fear", "folk fear", "have nightmares"]
+src     = ["lore-note:customs.roads.perils"]
+content = "base"
+drafted = "assisted"
+review  = "B139-how-people-live"
+text    = "Folk are afraid of the roads after dark, of soldiers who know no friend, and of what stirs among the graves."
+
+  [[entry.part]]
+  id      = "robbers"
+  topics  = ["bandit", "robber", "highwayman", "highwaymen", "be robbed", "rob me", "outlaw", "thieves", "cutthroat"]
+  text    = "There are robbers about. Some were soldiers once, and they like to wait in the dark for one who walks alone."
+
+  [[entry.part]]
+  id      = "caves"
+  topics  = ["the cave", "a cave", "in caves", "into caves", "cavern", "these caves", "lives in caves"]
+  text    = "Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger."

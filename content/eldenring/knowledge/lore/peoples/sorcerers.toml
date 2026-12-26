@@ -21,6 +21,7 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   [[entry.part]]
   id      = "crowns"
   topics  = ["stone crown", "stone head", "stone mask"]
+  looks   = ["big", "stone", "head", "face", "mask", "robe", "blue", "magic", "shooting", "spells", "round"]
   text    = "Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong to."
 
   # Tells of the lake country's war. It waited for one Great Rune until B46 (O235).
@@ -33,13 +34,15 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   [[entry.part]]
   id      = "jointed_guards"
   audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria"]
-  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet", "puppet"]
+  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet", "puppet", "walking dolls", "dolls that fight", "wooden soldier", "wooden men", "wooden doll"]
+  looks   = ["wooden", "carved", "doll", "arms", "bow", "archers", "arrows", "creaking", "clattering", "joints", "strings", "mannequin", "jerky", "twitching"]
   text    = "The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes at anything."
 
   # B49: the academy's soldiers by the name the land gives them.
   [[entry.part]]
   id      = "cuckoos"
   topics  = ["cuckoo", "academy's soldier", "academy's knights"]
+  looks   = ["knight", "blue", "shield", "magic", "shiny", "cape", "armour"]
   lexicon = ["Cuckoos", "Liurnia"]
   text    = "The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia."
 
@@ -48,6 +51,7 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   id      = "battlemages"
   audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria", "kind:warrior~rumour"]
   topics  = ["battlemage", "battle mage", "sorcerer at war"]
+  looks   = ["fat", "big", "stone", "head", "hammer", "magic", "robe", "heavy", "rock", "purple"]
   text    = "When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting: one goes off like a cannon, another falls like a great hammer."
 
 # B49: what they serve is left out.
@@ -56,7 +60,8 @@ id      = "lore.peoples.sorcerers.crystal_folk"
 audience = ["kind:sorcery", "kind:learned~rumour", "kind:crafter~rumour", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["crystalian", "crystal folk", "crystal people", "people of crystal", "made of crystal"]
+topics  = ["crystalian", "crystal folk", "crystal people", "people of crystal", "made of crystal", "crystal men", "glass men", "people of glass", "men of crystal"]
+looks   = ["glass", "glassy", "glittering", "shining", "crystal", "gem", "people", "statues", "men", "spear", "caves"]
 src     = ["lore-note:peoples.sorcerers.crystal_folk"]
 lexicon = ["Crystalians"]
 content = "base"
@@ -71,6 +76,7 @@ audience = ["kind:sorcery", "kind:learned", "kind:traveller", "home:liurnia", "h
 when    = ["true"]
 spoiler = 0
 topics  = ["stone faces", "ball of faces", "ball of heads", "mass of faces", "mass of heads", "floating heads", "heads grown together"]
+looks   = ["floating", "rolling", "giant", "ball", "sphere", "heads", "faces", "stone", "magic", "shooting", "blue", "screaming"]
 see     = ["lore.peoples.sorcerers.academy_folk"]
 src     = ["lore-note:peoples.sorcerers.joined"]
 content = "base"

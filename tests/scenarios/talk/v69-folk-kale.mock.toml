@@ -1,0 +1,63 @@
+# The replies of v69-folk-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That was a gladder custom than most."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A long while back, by my reckoning."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The years have been hard on them."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You see a good many of those."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have only just arrived."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have never looked for one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It has happened to better men."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing that I care to visit."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Kindness is rare in high places."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Would you not be, in their shoes?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Once there was smoke from every chimney."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Quiet company suits me better."
+first_token_ms = 600
+chunk_ms = 40

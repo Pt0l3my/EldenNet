@@ -131,6 +131,12 @@ struct KnPart {
   std::string called;
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
+  // An entry's part only, in `places`: its `near` (windows.h defines `near` as nothing), the words that find it only
+  // while the two stand in its land ("castle"; Lore's B140). Added to its parent's.
+  std::vector<std::string> at_hand;
+  // A library text only: single words for what one sees or hears of the one it tells of ("mask", "robes"; Lore's B142).
+  // No search words and never in a prompt: they answer only a question that describes and doesn't name.
+  std::vector<std::string> looks;
 };
 
 struct LoreEntry {
@@ -156,6 +162,7 @@ struct LoreEntry {
   std::size_t line = 0;
   std::string at;                 // "entry[i]", its key in its file
   bool shipped = true;            // from the shipped content, not from the player's own overrides
+  std::vector<std::string> at_hand;  // `places` only: its `near`, for its text and its parts (KnPart::at_hand)
 
   [[nodiscard]] const KnPart* part(std::string_view id) const noexcept;
 };

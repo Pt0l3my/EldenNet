@@ -131,6 +131,15 @@ see = ["beast.risen_dead", "power.spirit_ashes", "thing.spirit_springs", "beast.
 opens = "start"
 
 [[record]]
+id = "beast.imps"
+kind = "beast"
+title = "Imps"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.imps"]
+see = ["custom.burial_and_the_catacombs", "thing.imp_seals"]
+opens = "start"
+
+[[record]]
 id = "beast.risen_dead"
 kind = "beast"
 title = "The risen dead"

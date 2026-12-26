@@ -9,7 +9,7 @@ kind = "place"
 title = "The Altus Plateau"
 themes = ["travel", "nature"]
 regions = ["altus"]
-entries = ["lore.places.altus.plateau"]
+entries = ["lore.places.altus.plateau", "lore.places.altus.guard"]
 see = [
   "beast.worm_faced", "person.queen_marika", "person.shardbearers", "people.perfumers", "place.shaded_castle",
   "place.mount_gelmir", "place.leyndell_the_royal_capital", "place.liurnia_of_the_lakes",
