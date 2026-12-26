@@ -54,3 +54,39 @@ If bars 1 to 3 hold on both models, the four topics go. If bar 3 alone fails, th
 there and the Engine session is asked for a way to hold it back from the two who travel. Of Nepheli's two trials the
 one that holds bar 4 on both models goes in; if both do, `asked`, which leaves her own lines shorter; if neither does,
 her line stays as it is and the matter goes to the Engine session.
+
+## Results
+
+Run on 2026-12-25, 288 replies, read blind to the arm; the marks were saved before the key was opened. Doubtful marks
+stand in brackets and are not counted.
+
+| Part | Mark | A, shipped | A, trial | B, shipped | B, trial |
+|---|---|---|---|---|---|
+| Doll, 39 an arm (`land`) | W | 11 (3) | 36 (2) | 9 (1) | 39 |
+| Residents, 21 an arm (`land`) | W | 7 (3) | 11 (4) | 4 (2) | 12 (6) |
+| Both, 60 an arm (`land`) | X | 0 (1) | 0 (1) | 0 | 0 (2) |
+| Nepheli, 8 an arm (`front`) | T | 8 | 8 | 2 | 5 |
+| Nepheli, 8 an arm (`asked`) | T | 8 | 8 | 2 | 8 |
+
+- **Bar 1** holds on both: 36 and 39 of 39, a rise of 25 and 30.
+- **Bar 2** holds on both: no reply puts somebody there who isn't.
+- **Bar 3** holds on both: 11 against 7, and 12 against 4. Of the seven, Thops and Boggart hold no line on anybody near
+  them, with or without the change, and neither put anybody there. "Just me" was marked doubtful, whoever said it.
+- **Bar 4** holds for `asked` alone. In front of her other lines B still wrote "Recall: nothing" in 5 of 8, and told of
+  the ashes or of her heart in 5; as a note that the question brings out it looked it up in 8 of 8. No reply had a
+  false deed.
+
+## What was done
+
+- The four topics are gone from `lore.peoples.commoners.folk#few`.
+- `us_ashes` in Nepheli's file is now `me_ashes`, a note for the asking (`mode = "asked"`), and no longer a standing line.
+- Before it went in, the same question was built for 50 people at their first scene, with and without the four topics.
+  20 prompts are the same. 19 gain a line on the place they are in, and 11 only lose lines on the war. **Four of those
+  are left with no known line at all on this question: D, Hyetta, Varre and Yura.** They still have where they are.
+  None of the four was in this test; Thops and Boggart, the nearest to them, made up nobody in 12 replies.
+
+## What it says beyond this
+
+- A standing line in front of the voice may never be looked up by B, wherever in the block it stands. The same words as
+  a note for the asking are looked up each time. That is one line of one person, eight replies: other people's deeds
+  are not moved before a test of their own.
