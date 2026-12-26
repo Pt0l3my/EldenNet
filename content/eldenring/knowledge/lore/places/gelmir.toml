@@ -70,3 +70,33 @@ content = "base"
 drafted = "assisted"
 review  = "B28-landmarks"
 text    = "Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved in."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.gelmir.caves"
+audience = ["home:gelmir", "home:volcano_manor~rumour", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of mount gelmir", "caves in mount gelmir", "tombs of mount gelmir", "tombs in mount gelmir"]
+src     = ["lore-note:places.gelmir.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "volcano_cave"
+  topics  = ["volcano cave"]
+  lexicon = ["Volcano", "Cave", "Mount", "Gelmir"]
+  text    = "Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of their own."
+
+  [[entry.part]]
+  id      = "seethewater"
+  topics  = ["seethewater cave", "seethewater"]
+  lexicon = ["Seethewater", "Cave", "Mount", "Gelmir"]
+  text    = "Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal shuts it. Poison fills it, and creatures of the rot live there."
+
+  [[entry.part]]
+  id      = "grave"
+  topics  = ["gelmir hero's grave"]
+  lexicon = ["Gelmir", "Hero", "Grave", "Mount"]
+  text    = "The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll through it."

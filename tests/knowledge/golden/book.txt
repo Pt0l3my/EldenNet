@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 323 records, 10 locked texts open
-@ after_mohg: 334 records, 51 locked texts open
-@ after_morgott: 326 records, 35 locked texts open
-@ after_radahn: 323 records, 20 locked texts open
-@ after_rykard: 325 records, 21 locked texts open
-@ ashen: 343 records, 90 locked texts open
-@ capital_reached: 325 records, 18 locked texts open
-@ erdtree_burned: 339 records, 61 locked texts open
-@ festival: 323 records, 20 locked texts open
-@ fresh: 323 records, 0 locked texts open
-@ lake_no_rune: 323 records, 0 locked texts open
-@ late_on: 333 records, 78 locked texts open
-@ midway: 325 records, 37 locked texts open
-@ two_runes: 323 records, 13 locked texts open
-= 729 texts open from the start, 129 locked
+@ after_godrick: 331 records, 10 locked texts open
+@ after_mohg: 342 records, 51 locked texts open
+@ after_morgott: 334 records, 35 locked texts open
+@ after_radahn: 331 records, 20 locked texts open
+@ after_rykard: 333 records, 21 locked texts open
+@ ashen: 351 records, 93 locked texts open
+@ capital_reached: 333 records, 18 locked texts open
+@ erdtree_burned: 347 records, 64 locked texts open
+@ festival: 331 records, 20 locked texts open
+@ fresh: 331 records, 0 locked texts open
+@ lake_no_rune: 331 records, 0 locked texts open
+@ late_on: 341 records, 78 locked texts open
+@ midway: 333 records, 37 locked texts open
+@ two_runes: 331 records, 13 locked texts open
+= 783 texts open from the start, 132 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -147,6 +147,9 @@ lore.places.liurnia.academy_ways#key_where~1 event: ashen
 lore.places.mountaintops.hidden_field event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#town event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#yelough_anix event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#forlorn event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#anix_tunnel event: ashen, erdtree_burned
+lore.places.mountaintops.hidden_field#snow_tomb event: ashen, erdtree_burned
 lore.places.roundtable.hold#burning event: ashen, erdtree_burned, late_on
 lore.places.underground.blood_palace event: after_mohg, ashen, erdtree_burned, late_on
 place.palace_of_blood#dung event: after_mohg, ashen, erdtree_burned, late_on

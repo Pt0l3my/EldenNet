@@ -70,11 +70,22 @@ TEST_CASE("samples page: everyone with a recording, those the player chose for f
                                          "Bellwether | 31 recordings | Not among those who talk with you",
                                          "Somebody unnamed (71) | 1 recording | Not among those who talk with you"});
   CHECK(samples_people_body(SampleFacts{})["rows"].empty());
-  // Before the list has been read, nobody is said to have none.
-  SampleFacts unread = samples_world();
-  unread.reader = SampleFacts::Reader::Reading;
-  const json listed = samples_people_body(unread);
-  for (const json& r : listed["rows"]) CHECK(r["name"] != "Mute Miller");
+  // Before the list has been read, or where it can't be, nobody is said to have none; they stand there all the same, for
+  // a file of the player's own needs no recording of the game's.
+  for (const auto reader : {SampleFacts::Reader::Waiting, SampleFacts::Reader::Reading, SampleFacts::Reader::None}) {
+    SampleFacts unread = samples_world();
+    unread.reader = reader;
+    const json listed = samples_people_body(unread);
+    const auto miller = std::find_if(listed["rows"].begin(), listed["rows"].end(),
+                                     [](const json& r) { return r["name"] == "Mute Miller"; });
+    REQUIRE(miller != listed["rows"].end());
+    CHECK((*miller)["count"] == "Not read yet");
+    CHECK((*miller)["group"] == "Recordings not read yet");
+    unread.open = "mute_miller";
+    CHECK(samples_person_body(unread, "mute_miller")["sentence"] ==
+          "Your game's recordings haven't been read yet. A file of your own gives them a voice without them.");
+    CHECK(file_refusal(unread, "mute_miller").empty());
+  }
 }
 
 TEST_CASE("samples page: one person's recordings with their words and length, the one in use marked") {
