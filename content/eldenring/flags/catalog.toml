@@ -357,13 +357,13 @@ note = "The crumbling city reached: by elimination only, SPECULATION."
 
 [[flag]]
 alias = "reached.altus"
-id = 0                                 # unresolved: no lead yet
+id = 3063                              # read in the script (en-0118); LIKELY until play shows it
 kind = "outcome"
 ng = "unknown"
 src = ["ER07 §2.2"]
 verified = false
 spoiler = 2
-note = "The plateau reached: no lead yet; unresolved, always Unknown."
+note = "The plateau reached: one of four ways the festival is set going, and the meaning LIKELY (docs/quarry en-0118)."
 
 [[flag]]
 alias = "story.festival_preparing"
