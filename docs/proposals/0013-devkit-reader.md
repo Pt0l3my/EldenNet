@@ -1819,6 +1819,8 @@ A number counts only where the banks have a voice of its name, and a body only w
 
 - **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together, each recording with the bodies whose script says it since version 6 (21.9). **No digit more parts them** (en-0116, below): Pidia's talks begin 3071 and Devin's 3192, but none of their lines does. What parts these two pairs is whose script says a line. Nothing parts the other two: Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
 - **Melina** has no body on a map, and her talk's number is 1000. Since version 6 that talk is among those of her key, by the lines that its script says (21.9).
+  *Later (2026-12-26):* it wasn't, up to prealpha.13, so she had none there. Her talk is in the one file of talks that belongs to no map (found with DataPiler, 17), and the reader's `TalkScripts` went through the maps' files alone. The count of 21.10 had been given that file by DataPiler, which is why it told her 41 lines.
+  Engine found it in the owner's log and mended it (`every_talks_file`, K1030): that file is now read beside the maps', with a talk in such a file in both tests.
 - **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
 
 **What settles it: a count on the owner's PC** (DataPiler's DP62, asked on 2026-12-25; job en-0116). `en_dk_count_speakers` tells, as counts alone, how many of the talk sheet's voices the texts find, how many of each character's lines begin as their talks do, and how long each part takes. After it
@@ -1872,6 +1874,8 @@ On the owner's PC, game 2.7.2.0. `test/expansion-voices` cb6687bb0.
 - **When it learns nothing:** from fewer than ten numbers; when fewer than half of them get a sound; or when another beginning does nearly as well. The last matters: where every line has a neighbour, a wrong beginning leads each line to its neighbour's sound, and gets as many. The game's lines have gaps enough (471 to 139).
 - **The speaker's key** is the number without its last six digits, here four digits long. Its bodies' talks begin otherwise (401 to 460), so it is the scripts that tie them to it (21.9). That part no count has seen: LIKELY.
   *Later (2026-12-26):* prealpha.12 told 96 speakers in the owner's game, none of them unread, where `en-0116` had 60 without the expansion's names. So the reader found that name by itself there (FACT for the counts, LIKELY for the 36 being the expansion's).
+  *Later (2026-12-26, K1030):* its log line `samples_found` had 100 speakers and 9,405 recordings, for it counts a key twice where two of ours share it: 96 and the four pairs of 21.7. Those pairs' lines are some 630 (21.10), so LIKELY some 8,770 are different ones: `en-0116`'s 7,126 and some 1,650 of the expansion, where
+  its 17 banks have 1,651 that can be read (en-0111). 45 of ours had a voice where the talk sheet gives 46: LIKELY Melina is the one that lacks (21.7).
 - **Whose line it is, by the scripts,** agrees with the talk sheet in 12,970 of 13,210 pairs of a talk and a voice, and leaves out 349. Of 7,238 voices with a recording 1,105 have no script that is known to say them.
 - **Seluvis has 155 lines and Pidia 25, D 126 and Devin 36, and none of these is the other's too.** Melina has 41 of her 60.
 - **Irina and Hyetta have the same 154 lines,** and Yura and Shabriri LIKELY too (137 and 135, all of Shabriri's another talk's as well). No file tells them apart, so they stay with both.
@@ -1927,7 +1931,8 @@ owner opens a page that they open anyway, and no package is made for it.
 - **When.** Once a visit, after the self-test is answered, for the player waits for that one. The reader answers one question after another. For an invented game of the real one's size (130,000 texts, 20 MB) it takes 0.4 s and 145 MB; the player's own unpacker comes on top.
   The dashboard waits for a minute.
 - **What is told** (`words`, the messages' version 10): how many files, words and texts were compared, and each place where six words of ours on end, or more, stand in a text of the game too: our file, the line, the word it begins at, how many on end, and in how many of the game's
-  texts. A place is part of a text, all of one, or all of one that reads as a name; names stand last, for long names have to be alike. A hundred places at most, and the counts are of all.
+  texts. A place is part of a text, all of one, or all of one that reads as a name; names stand last, for long names have to be alike. A hundred places at most, and the counts are of all. The row and the log's line
+  (`beyond=`) say how many there were beyond those (K1030).
 - **What is never told:** a word of either text, and which text of the game it was. The message has no field for them, so neither the page nor the log can have them. The launcher's case looks for the words in both.
 - **Where it shows.** Tools › Devkit has a row more, "EldenNet's own texts", and a section "Same words" with the list. The log has a line `own_words` with the counts and one `same_words` for each place, so a pack of logs from an ordinary visit brings what is to be rewritten.
   A place found doesn't make the self-test fail: it says something about EldenNet, not about the player's game.

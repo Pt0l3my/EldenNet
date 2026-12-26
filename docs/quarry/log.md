@@ -2870,3 +2870,19 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - An invented game of the real one's size takes 0.4 s (130,000 texts, 20 MB, 246,000 words of ours) and 145 MB of the reader's 1 GiB.
 - **A check that needs a run of its own waits; one that sits on a page that is opened anyway doesn't.** Worth asking of each command of the devkit that the owner would have to run.
 - The seeds of the messages' fuzz target carried an old version number since version 9, so three of them were refused at their first field. They are written by a script now that checks what it replaces.
+
+### y1.172 A count that was given its files by another hand proved nothing about the way the reader itself finds them: Melina's voice
+
+`2026-12-26` · FACT (Engine's finding in the owner's log of prealpha.13, K1030), METHOD · `#devkit` `#voices` `#method` · refs: 0013 §17.7, §21.7, §21.10; `devkit/src/talk_scripts.cpp`; `en-0090`, `en-0117`
+
+- `en-0117` told 41 lines of Melina's by her script, talk 1000, so she was taken for settled. In EldenNet she had no voice. Her talk stands in the one file of talks that belongs to no map. DataPiler gives the count its files by number and had been taught that one (its S129); the dashboard's reader makes
+  its own list, from the maps alone, and nobody had taught it.
+- That file had been found on 2026-12-24, two days before the count, and the invented game had no such file, so no test could fail. Engine has mended the reader and given the invented game one.
+- **Where a count and the thing that is to be built on it find their files by two different ways, the count says nothing about the second.** Either the two share the list, or the invented game holds each kind of file that the real one was found to have.
+
+### y1.173 96 speakers and 9,405 recordings: the log counts what two of ours share twice
+
+`2026-12-26` · FACT for the counts and for the 96, LIKELY for the split · `#devkit` `#voices` · refs: K1030; `en-0111`, `en-0116`, `en-0117`; 0013 §21.10
+
+- `samples_found speakers=100 recordings=9405` and `recordings what=who people=96` are the same people: four keys are shared by two of ours each (Seluvis and Pidia, Irina and Hyetta, Yura and Shabriri, D and Devin), and the first line adds up what each of ours has. `unsure=8` is those eight.
+- Their lines are some 630, so LIKELY some 8,770 recordings are different ones: 7,126 of the game itself and some 1,650 of the expansion, where 1,590 had been expected and 1,651 can be read at most.
