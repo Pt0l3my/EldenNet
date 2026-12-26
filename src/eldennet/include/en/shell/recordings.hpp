@@ -53,6 +53,7 @@ struct Saying {
   std::uint32_t millis = 0;
   bool sure = false;  // that the words are this recording's, as the line has only one
   std::string words;  // the English table's, UTF-8; none where it has no text
+  std::vector<std::int32_t> rows = {};  // the bodies whose talk says it, rising; none where no script is known to
   friend bool operator==(const Saying&, const Saying&) = default;
 };
 struct Sayings {

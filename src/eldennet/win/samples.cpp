@@ -181,8 +181,11 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
     } else if (const auto* says = std::get_if<en::shell::Sayings>(&h.what)) {
       std::vector<ev::GameLine> lines;
       for (const en::shell::Saying& x : says->all) {
-        lines.push_back(
-            {{static_cast<std::uint32_t>(x.recording.voice), x.recording.which}, x.millis, x.sure, x.words});
+        lines.push_back({{static_cast<std::uint32_t>(x.recording.voice), x.recording.which},
+                         x.millis,
+                         x.sure,
+                         x.words,
+                         {x.rows.begin(), x.rows.end()}});
       }
       b.told_lines(says->key, std::move(lines));
     } else if (const auto* sound = std::get_if<en::shell::Sound>(&h.what)) {

@@ -204,7 +204,7 @@ bool Recordings::take(msg::Answer& answer, std::uint64_t now_ms) {
              sayings_.key = key;
              const std::size_t had = sayings_.all.size();
              for (auto& s : found->sayings) {
-               sayings_.all.push_back({{s.voice, s.which}, s.millis, s.sure, std::move(s.words)});
+               sayings_.all.push_back({{s.voice, s.which}, s.millis, s.sure, std::move(s.words), std::move(s.rows)});
              }
              const std::size_t has = sayings_.all.size();
              if (has > found->total) return false;

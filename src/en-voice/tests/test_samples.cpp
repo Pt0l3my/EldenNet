@@ -220,14 +220,21 @@ TEST_CASE("samples: of two under one number each keeps the lines that their own 
   SUBCASE("all told apart") {
     b.told_lines(50,
                  std::vector<GameLine>{said_by(line(1, 8'000), {5200}), said_by(line(2, 5'000), {5101}),
-                                       said_by(line(3, 6'000), {5100, 5200}), said_by(line(4, 7'000), {5200, 9000})});
+                                       said_by(line(3, 6'000), {5100}), said_by(line(4, 7'000), {5200, 9000})});
     CHECK_FALSE(b.entry("elder")->unsure);
     CHECK_FALSE(b.entry("younger")->unsure);
     CHECK(b.entry("elder")->recordings == 2);
-    CHECK(b.entry("younger")->recordings == 3);
+    CHECK(b.entry("younger")->recordings == 2);
     CHECK(b.entry("elder")->use->recording == GameRecording{3, 0});
     CHECK(b.entry("younger")->use->recording == GameRecording{1, 0});
     CHECK_FALSE(b.choose("elder", {1, 0}));  // the other's
+  }
+  SUBCASE("a talk that is both's: they keep it, and EldenNet isn't sure") {
+    b.told_lines(50, std::vector<GameLine>{said_by(line(1, 8'000), {5101, 5200}), said_by(line(2, 5'000), {5200})});
+    CHECK(b.entry("elder")->unsure);
+    CHECK(b.entry("younger")->unsure);
+    CHECK(b.entry("elder")->recordings == 1);
+    CHECK(b.entry("elder")->use->recording == GameRecording{1, 0});
   }
   SUBCASE("one that no talk of theirs says is nobody's for sure, and picked last") {
     b.told_lines(

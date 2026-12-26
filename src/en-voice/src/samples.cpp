@@ -391,7 +391,7 @@ void SampleBook::told_lines(std::uint32_t key, std::optional<std::vector<GameLin
 }
 
 // Two of ours under one number: a line said by the other's talk alone is the other's. One that no talk of either is
-// known to say stays with both, and EldenNet isn't sure of it.
+// known to say stays with both, as one does whose talk is both's, and EldenNet isn't sure of it.
 void SampleBook::part(Entry& e, std::vector<GameLine>& lines) const {
   const auto of = [&](const SamplePerson& p, const GameLine& l) {
     return std::any_of(p.rows.begin(), p.rows.end(),
@@ -399,13 +399,14 @@ void SampleBook::part(Entry& e, std::vector<GameLine>& lines) const {
   };
   const auto me = std::find_if(people_.begin(), people_.end(), [&](const SamplePerson& p) { return p.id == e.id; });
   if (me == people_.end()) return;
-  std::erase_if(lines, [&](const GameLine& l) {
-    return !of(*me, l) && std::any_of(people_.begin(), people_.end(), [&](const SamplePerson& p) { return of(p, l); });
-  });
+  const auto others = [&](const GameLine& l) {
+    return std::any_of(people_.begin(), people_.end(), [&](const SamplePerson& p) { return p.id != e.id && of(p, l); });
+  };
+  std::erase_if(lines, [&](const GameLine& l) { return !of(*me, l) && others(l); });
   e.unsure = false;
   for (GameLine& l : lines) {
     l.theirs = of(*me, l);
-    e.unsure = e.unsure || !l.theirs;
+    e.unsure = e.unsure || !l.theirs || others(l);
   }
   e.recordings = static_cast<std::uint32_t>(lines.size());
 }
