@@ -46,6 +46,7 @@ struct Options {
   std::optional<std::string> read_job;
   std::string read_job_sha256;              // --read-job-sha256 HEX: 64 lower-case digits
   bool allow_sheet = false;                 // --allow-sheet
+  bool allow_write = false;                 // --allow-write (O268)
   std::optional<std::string> check_job;     // --check-job FILE: read a job file, say what it holds, and exit
   // --steps FILE: a package's list of steps for its tester (answers.hpp), beside a plain start; the panel shows it.
   std::optional<std::string> steps;

@@ -370,7 +370,7 @@ struct Block {
   // the owner's word for the sheet, a sum of the file's bytes (job_sum) that EldenNet compares with the copy it reads,
   // so that both have read the same file, the job's id (NUL-padded) and the file's SHA-256 for the report.
   std::atomic<std::uint32_t> probe_job_again;
-  std::atomic<std::uint32_t> probe_job_sheet;
+  std::atomic<std::uint32_t> probe_job_sheet;  // the owner's words: bit 0 the sheet, bit 1 the trials that write
   std::atomic<std::uint64_t> probe_job_sum;
   std::array<char, 32> probe_job_id;
   std::array<std::uint8_t, 32> probe_job_sha256;
@@ -424,9 +424,10 @@ void initialise(Block& b, std::uint32_t game_pid) noexcept;
 struct Job {
   std::string_view id;
   std::uint32_t again = 0;
-  bool sheet = false;
+  bool sheet = false;  // the owner's word for the character's sheet
   std::uint64_t sum = 0;
   std::array<std::uint8_t, 32> sha256{};
+  bool write = false;  // the owner's word for the trials that write (O268)
 };
 void set_job(Block& b, const Job& job) noexcept;
 [[nodiscard]] Job job_of(const Block& b) noexcept;  // `id` lies in the block

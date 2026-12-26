@@ -17,7 +17,7 @@ JobCopy take_job(const std::optional<std::string>& text, const w::Job& told) {
     out.why = "file";
   } else if (w::job_sum(*text) != told.sum) {
     out.why = "sum";
-  } else if (auto read = job::read_job(*text, job::ReadOptions{told.sheet}); !read) {
+  } else if (auto read = job::read_job(*text, job::ReadOptions{told.sheet, told.write}); !read) {
     out.why = "refused";
     out.problems = read.error().size();
   } else if (read->id != told.id) {
@@ -39,6 +39,23 @@ std::array<std::uint32_t, kJobSpans> job_late_ms(const job::JobFile& file) {
       ms += file.steps[j].seconds * 1000;
     }
     out[mark++] = ms;
+  }
+  return out;
+}
+
+std::vector<JobTrial> job_trials(const job::JobFile& file) {
+  std::vector<JobTrial> out;
+  std::uint32_t mark = 0, after_ms = 0;
+  for (const job::Step& step : file.steps) {
+    const std::uint32_t ms = step.wait ? step.seconds * 1000 : 0;
+    if (step.trial != job::Trial::None && mark != 0) {
+      out.push_back({step.trial, mark, after_ms, step.wait ? after_ms + ms : kUntilPress});
+    }
+    after_ms += ms;
+    if (step.mark) {
+      ++mark;
+      after_ms = 0;
+    }
   }
   return out;
 }

@@ -67,6 +67,23 @@ TEST_CASE("job check: the round takes only the file the launcher named, by the s
   CHECK(take_job(sheet, word).job.has_value());
 }
 
+TEST_CASE("job check: a trial's step runs from the end of the one before it to its own end (O268)") {
+  const std::string trial = "trial = \"look\"\n", row = "trial = \"row\"\nsave = \"changed\"\n";
+  const std::string text = "schema = 1\nid = \"t\"\nwhat = \"a test\"\n" + press("") + "save = \"first\"\n" + wait(15) +
+                           wait(10) + trial + wait(5) + press("") + press("") + row;
+  w::Job told;
+  told.id = "t";
+  told.sum = w::job_sum(text);
+  CHECK(std::string_view(take_job(text, told).why) == "refused");  // without the word in the block
+  told.write = true;
+  const JobCopy copy = take_job(text, told);
+  REQUIRE(copy.job.has_value());
+  const std::vector<JobTrial> t = job_trials(*copy.job);
+  REQUIRE(t.size() == 2);
+  CHECK(t[0] == JobTrial{job::Trial::Look, 1, 15'000, 25'000});
+  CHECK(t[1] == JobTrial{job::Trial::Row, 2, 0, kUntilPress});
+}
+
 TEST_CASE("job check: a question stays open for the waits after its step, and two seconds") {
   const auto late = job_late_ms(file(wait(20) + press("") + wait(15) + wait(5) + press("") + press("") +
                                      wait(30, true) + wait(4)));

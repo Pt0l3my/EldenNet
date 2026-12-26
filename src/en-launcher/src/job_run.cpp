@@ -144,14 +144,15 @@ std::optional<std::string> run_text(const fs::path& folder, std::string_view nam
 
 }  // namespace
 
-proto::Expected<CheckedJob, std::string> check_job(std::string_view text, std::string_view want, bool allow_sheet) {
+proto::Expected<CheckedJob, std::string> check_job(std::string_view text, std::string_view want,
+                                                   const gal::job::ReadOptions& words) {
   CheckedJob out;
   out.sha256_bytes = sha256_of(text);
   out.sha256 = hex(out.sha256_bytes);
   if (!want.empty() && want != out.sha256) {
     return Unexpected{std::string("the job file is not the one this package was made with")};
   }
-  auto job = gal::job::read_job(text, gal::job::ReadOptions{allow_sheet});
+  auto job = gal::job::read_job(text, words);
   if (!job) {
     std::string all;
     for (const gal::SchemaError& e : job.error()) all += (all.empty() ? "" : "\n") + gal::describe(e);

@@ -256,6 +256,9 @@ TEST_CASE("options: a job file goes with --read and the hash its package names i
   CHECK(parse_error({"--read", "--read-plan", "24"}) ==
         "--read-plan 24 is a job file's: give the file with --read-job");
   CHECK(parse_error({"--read", "--allow-sheet"}) == "--allow-sheet goes with --read-job or --check-job");
+  CHECK_FALSE(o.allow_write);
+  CHECK(parse_ok({"--read", "--read-job=a.toml", "--read-job-sha256=" + hash, "--allow-write"}).allow_write);
+  CHECK(parse_error({"--read", "--allow-write"}) == "--allow-write goes with --read-job or --check-job");
   const Options check = parse_ok({"--check-job", "a.toml", "--allow-sheet"});
   CHECK(check.action == Action::CheckJob);
   CHECK(*check.check_job == "a.toml");

@@ -38,6 +38,16 @@ struct JobCopy {
 // By the mark that ends a span (0 for the first mark): how long after it the span's questions stay open.
 [[nodiscard]] std::array<std::uint32_t, kJobSpans> job_late_ms(const gal::job::JobFile& job);
 
+// The steps of a trial (O268), each by the press before it and the milliseconds after that press in which it runs: a
+// wait for its time, a step of the tester's until their next press (`to_ms` kUntilPress).
+inline constexpr std::uint32_t kUntilPress = 0xFFFFFFFF;
+struct JobTrial {
+  gal::job::Trial trial = gal::job::Trial::None;
+  std::uint32_t mark = 0, from_ms = 0, to_ms = kUntilPress;
+  friend constexpr bool operator==(const JobTrial&, const JobTrial&) = default;
+};
+[[nodiscard]] std::vector<JobTrial> job_trials(const gal::job::JobFile& job);
+
 // Which spans met a talk's line, a foe's bar, a blow that someone near lived through, and an item fewer in the job's list
 // of goods, as the reader's thread sees its frames. A sign that is there in a span's first frame came with it from the
 // span before: it counts for both.

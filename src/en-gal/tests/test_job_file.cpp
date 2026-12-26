@@ -209,6 +209,46 @@ TEST_CASE("job file: the sheet and the save data need the owner's word") {
   }
 }
 
+TEST_CASE("job file: the trials' steps need a word of their own, and each its kind of step (O268)") {
+  constexpr ReadOptions kWrite{false, true};
+  const auto job = [](std::string_view steps) {
+    return std::string(kSmall).substr(0, kSmall.find("[[step]]")) +
+           "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"Here\"\nsave = \"first\"\n" + std::string(steps);
+  };
+  const auto press = [](std::string_view more) {
+    return "[[step]]\ndo = \"Do\"\ndetail = \"x\"\nbutton = \"Done\"\n" + std::string(more);
+  };
+  const std::string all = job("[[step]]\nwait = 10\ntitle = \"Look\"\ntrial = \"look\"\n" + press("save = \"again\"\n") +
+                              press("trial = \"row\"\nsave = \"changed\"\n") + press("save = \"back\"\n") +
+                              press("trial = \"learn\"\n") + press("trial = \"text\"\n") + press("trial = \"both\"\n"));
+  const auto r = read_job(all, kWrite);
+  CHECK_MESSAGE(r, refusal(all, kWrite));
+  REQUIRE(r);
+  CHECK(r->writes());
+  CHECK(r->steps[1].trial == Trial::Look);
+  CHECK(r->steps[3].trial == Trial::Row);
+  CHECK(r->steps[3].save == SaveLook::Changed);
+  CHECK(refusal(all, kWord).find("trial: needs the owner's word: the start file does not carry --allow-write") !=
+        std::string::npos);
+  CHECK_FALSE(read_job(kSmall)->writes());
+  const auto says = [&](const std::string& text, std::string_view what) {
+    const std::string said = refusal(text, kWrite);
+    CAPTURE(said);
+    CHECK(said.find(what) != std::string::npos);
+    CHECK(said.find(" | ") == std::string::npos);  // that one problem alone
+  };
+  says(job("[[step]]\nwait = 11\ntitle = \"Look\"\ntrial = \"look\"\n"), "look is only for a wait of at most 10 seconds");
+  says(job(press("trial = \"look\"\n")), "look is only for a wait of at most 10 seconds");
+  says(job("[[step]]\nwait = 9\ntitle = \"Learn\"\ntrial = \"learn\"\n"), "is only for a step of the tester's, but for look");
+  says(job(press("trial = \"voice\"\n")), "needs an earlier step that learns the talk");
+  says(job(press("trial = \"row\"\n")), "row and the save \"changed\" go together");
+  says(job(press("save = \"changed\"\n")), "row and the save \"changed\" go together");
+  says(job(press("save = \"first\"\n")), "has a first one already");
+  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice or both");
+  says(with("button = \"Here\"\n", "button = \"Here\"\nsave = \"back\"\n"), "needs an earlier step with the first one");
+  says(with("button = \"Here\"\n", "button = \"Here\"\ntrial = \"learn\"\n"), "is only for a step after the first press");
+}
+
 TEST_CASE("job file: each rule has a file that breaks it, refused with its line and the rule") {
   struct Broken {
     const char *from, *to, *problem;

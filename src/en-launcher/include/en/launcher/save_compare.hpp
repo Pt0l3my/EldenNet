@@ -10,9 +10,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <optional>
 #include <span>
 #include <string_view>
+#include <vector>
 
 namespace en::launcher {
 
@@ -31,5 +33,40 @@ enum class SavesTold : std::uint8_t { Same, NotTheSame, NotTold };
 [[nodiscard]] SavesTold compare_sealed(std::span<const std::byte> before, std::span<const std::byte> after) noexcept;
 // "the same", "not the same", "not told": all that a report, a log or the console ever says of it.
 [[nodiscard]] std::string_view said(SavesTold told) noexcept;
+
+// The saves of a trial's steps, as the launcher watches them while the game runs. A step that asks for one begins with
+// the save files as they stand; the last of them that the game writes before the step ends is the step's save. It is
+// read as soon as its size and time have stood still for a moment, into memory alone, and only ever read. The first
+// step's is kept to compare with; of the others only the word is.
+class SaveWatch {
+ public:
+  static constexpr std::uint64_t kEveryMs = 200, kStillMs = 400;
+
+  explicit SaveWatch(std::filesystem::path saves_root) : root_(std::move(saves_root)) {}
+
+  void begin(std::uint64_t now_ms);
+  void poll(std::uint64_t now_ms);
+  // The step ends. `first`: its save is kept, and the word is "the same" once there is one. NotTold where the game
+  // wrote none in the step, or it could not be read, or there is no first.
+  [[nodiscard]] SavesTold end(bool first);
+  [[nodiscard]] bool saved() const noexcept { return saved_; }  // the game wrote one in the last step
+
+ private:
+  struct File {
+    std::filesystem::path path;
+    std::filesystem::file_time_type time{};
+    std::uintmax_t size = 0;
+    std::uint64_t since_ms = 0;
+    bool fresh = false;  // written in this step and not read yet
+  };
+  void look(std::uint64_t now_ms, bool begins);
+  bool read(File& file);
+
+  std::filesystem::path root_;
+  std::vector<File> files_;
+  std::vector<std::byte> first_, last_;
+  std::uint64_t next_ms_ = 0;
+  bool open_ = false, saved_ = false, have_ = false;
+};
 
 }  // namespace en::launcher

@@ -51,6 +51,12 @@ TEST_CASE("watch block: a job file's job is appended, and comes out as it went i
   CHECK(back.id == "place-2");
   CHECK(back.again == 3);
   CHECK(back.sheet);
+  CHECK_FALSE(back.write);
+  job.sheet = false;
+  job.write = true;  // the two words are told apart
+  set_job(*b, job);
+  CHECK_FALSE(job_of(*b).sheet);
+  CHECK(job_of(*b).write);
   CHECK(back.sum == job.sum);
   CHECK(back.sha256 == job.sha256);
   set_job(*b, Job{std::string_view("0123456789012345678901234567890123456789"), 0, false, 0, {}});

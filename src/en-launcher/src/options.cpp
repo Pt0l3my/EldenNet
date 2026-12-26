@@ -144,6 +144,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       }
     } else if (arg == "--allow-sheet") {
       if ((ok = flag())) o.allow_sheet = true;
+    } else if (arg == "--allow-write") {
+      if ((ok = flag())) o.allow_write = true;
     } else if (arg == "--check-job") {
       if ((ok = need())) {
         o.check_job = v;
@@ -316,6 +318,9 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   if (o.allow_sheet && !o.read_job && !o.check_job) {
     return proto::Unexpected{std::string("--allow-sheet goes with --read-job or --check-job")};
   }
+  if (o.allow_write && !o.read_job && !o.check_job) {
+    return proto::Unexpected{std::string("--allow-write goes with --read-job or --check-job")};
+  }
   if (o.read_pace_ms != 0 && o.read_pace_s == 0) {
     return proto::Unexpected{std::string("--read-pace-ms goes with --read-pace-s")};
   }
@@ -356,7 +361,8 @@ std::string usage_text() {
          "                       12 the narrow tape, 13 the speaker's tape, 14 the lines, 15 the body,\n"
          "                       16 the reader, 17 the events, 18 the families, 19 the foes)\n"
          "  --read-job FILE      with --read: a focused job from its file, by the hash its package gives\n"
-         "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet\n"
+         "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet,\n"
+         "                       --allow-write where it is one of the trials that change something in the game\n"
          "  --check-job FILE     read a job file, say what it asks for or why it is refused, and exit\n"
          "  --steps FILE         beside a plain start: a package's list of steps for its tester, on the same panel;\n"
          "                       each start's answers go to steps\\<id>-<n>; a list left with steps to do goes on at\n"

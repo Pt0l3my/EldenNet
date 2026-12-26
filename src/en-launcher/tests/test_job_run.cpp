@@ -43,7 +43,7 @@ std::string get(const fs::path& p) {
 }
 
 CheckedJob checked(std::string_view text) {
-  auto c = check_job(text, "", true);
+  auto c = check_job(text, "", {true});
   REQUIRE(c.has_value());
   return std::move(*c);
 }
@@ -53,16 +53,16 @@ CheckedJob checked(std::string_view text) {
 TEST_CASE("job run: the file is the one the package names, or it is refused") {
   const CheckedJob c = checked(kP50Place);
   CHECK(c.sha256.size() == 64);
-  CHECK(check_job(kP50Place, c.sha256, false).has_value());
+  CHECK(check_job(kP50Place, c.sha256, {}).has_value());
   const std::string other = std::string(kP50Place) + "#\n";
-  REQUIRE_FALSE(check_job(other, c.sha256, false).has_value());
-  CHECK(check_job(other, c.sha256, false).error() == "the job file is not the one this package was made with");
+  REQUIRE_FALSE(check_job(other, c.sha256, {}).has_value());
+  CHECK(check_job(other, c.sha256, {}).error() == "the job file is not the one this package was made with");
   // The hash first, then the reader's own words, a line each.
-  const auto bad = check_job("schema = 2\nid = \"A\"\n", "", false);
+  const auto bad = check_job("schema = 2\nid = \"A\"\n", "", {});
   REQUIRE_FALSE(bad.has_value());
   CHECK(bad.error().find("job file: schema: must be between 1 and 1\njob file: id: ") == 0);
-  CHECK_FALSE(check_job(kP50Settings, "", false).has_value());
-  CHECK(check_job(kP50Settings, "", true).has_value());
+  CHECK_FALSE(check_job(kP50Settings, "", {}).has_value());
+  CHECK(check_job(kP50Settings, "", {true}).has_value());
   CHECK(job_line(c).find("job ok=1 id=p50-place steps=16 marks=11 waits=7 wait_s=175 watches=5 small=3 tables=0 "
                          "names=0 ranges=0 sheets=0 items=0 fields=0 expects=10 sheet=0 sha256=") == 0);
 }

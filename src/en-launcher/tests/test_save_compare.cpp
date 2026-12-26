@@ -2,7 +2,11 @@
 // numbers and words, and one long sealed stretch that begins and ends inside a block.
 #include <doctest.h>
 
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <random>
+#include <string>
 #include <vector>
 
 #include "en/launcher/save_compare.hpp"
@@ -63,6 +67,64 @@ TEST_CASE("the same while only the characters' parts differ, not the same once o
     CHECK(compare_sealed(before, other) == SavesTold::NotTheSame);
   }
   CHECK(compare_sealed(before, a_save(5)) == SavesTold::NotTheSame);  // sealed anew
+}
+
+// A folder of saves as the game has it, with a clock of the test's for the files' times.
+struct Saves {
+  std::filesystem::path root =
+      std::filesystem::temp_directory_path() / ("en-saves-" + std::to_string(std::random_device{}()));
+  std::filesystem::path file = root / std::string(17, '1') / "ER0000.sl2";
+  int written = 0;
+  Saves() { std::filesystem::create_directories(file.parent_path()); }
+  ~Saves() {
+    std::error_code ec;
+    std::filesystem::remove_all(root, ec);
+  }
+  Saves(const Saves&) = delete;
+  Saves& operator=(const Saves&) = delete;
+  void write(const Bytes& save) {
+    std::ofstream(file, std::ios::binary).write(reinterpret_cast<const char*>(save.data()),
+                                                static_cast<std::streamsize>(save.size()));
+    std::filesystem::last_write_time(file, std::filesystem::file_time_type{} + std::chrono::hours(++written));
+  }
+};
+
+TEST_CASE("a step's save is the last one the game writes in it, and the first step's is what the others are held to") {
+  Saves saves;
+  saves.write(a_save(3));  // before the round: never compared
+  SaveWatch watch(saves.root);
+  std::uint64_t now = 1000;
+  const auto run = [&](std::uint64_t ms) {
+    for (std::uint64_t i = 0; i < ms; i += 50) watch.poll(now += 50);
+  };
+  watch.begin(now);
+  run(500);
+  CHECK(watch.end(true) == SavesTold::NotTold);  // the game saved nothing
+  CHECK_FALSE(watch.saved());
+
+  watch.begin(now);
+  saves.write(a_save());
+  run(1000);
+  CHECK(watch.end(true) == SavesTold::Same);
+  CHECK(watch.saved());
+
+  Bytes other = a_save();
+  other[100] ^= std::byte{1};
+  watch.begin(now);
+  saves.write(a_save(5));  // sealed anew, and saved once more before the step ends
+  run(1000);
+  saves.write(other);
+  CHECK(watch.end(false) == SavesTold::Same);
+
+  watch.begin(now);
+  saves.write(a_save(5));
+  run(1000);
+  CHECK(watch.end(false) == SavesTold::NotTheSame);
+
+  watch.begin(now);
+  run(1000);
+  CHECK(watch.end(false) == SavesTold::NotTold);  // the save of the step before does not count
+  CHECK(watch.end(false) == SavesTold::NotTold);
 }
 
 TEST_CASE("three words are all that is ever said of it") {

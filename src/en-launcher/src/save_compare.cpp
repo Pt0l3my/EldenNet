@@ -2,6 +2,10 @@
 
 #include <algorithm>
 #include <array>
+#include <fstream>
+#include <system_error>
+
+#include "en/launcher/backup.hpp"
 
 namespace en::launcher {
 
@@ -72,6 +76,90 @@ std::string_view said(SavesTold told) noexcept {
     case SavesTold::NotTold: break;
   }
   return "not told";
+}
+
+namespace fs = std::filesystem;
+
+// The save files under the root, each in a folder named by 17 digits: the game's own (its copy of it beside it is
+// written at another time and is not looked at).
+void SaveWatch::look(std::uint64_t now_ms, bool begins) {
+  std::error_code ec;
+  for (fs::directory_iterator it(root_, ec), end; !ec && it != end; it.increment(ec)) {
+    if (!is_steam_id_folder(it->path().filename().string())) continue;
+    const fs::path path = it->path() / elden_ring_save_files().front();
+    std::error_code no;
+    const auto time = fs::last_write_time(path, no);
+    if (no) continue;
+    const auto size = fs::file_size(path, no);
+    if (no) continue;
+    auto f = std::find_if(files_.begin(), files_.end(), [&](const File& x) { return x.path == path; });
+    if (f == files_.end()) {
+      files_.push_back({path, time, size, now_ms, !begins});
+    } else if (f->time != time || f->size != size) {
+      f->time = time;
+      f->size = size;
+      f->since_ms = now_ms;
+      f->fresh = !begins;
+    } else if (begins) {
+      f->fresh = false;
+    }
+  }
+}
+
+bool SaveWatch::read(File& file) {
+  std::ifstream in(file.path, std::ios::binary);
+  if (!in || file.size == 0 || file.size > kSaveMost) return false;
+  std::vector<std::byte> bytes(static_cast<std::size_t>(file.size));
+  in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+  if (static_cast<std::size_t>(in.gcount()) != bytes.size()) return false;
+  std::error_code no;
+  const auto time = fs::last_write_time(file.path, no);
+  const auto size = no ? 0 : fs::file_size(file.path, no);
+  if (no || time != file.time || size != file.size) return false;  // written again meanwhile: the next look has it
+  last_ = std::move(bytes);
+  file.fresh = false;
+  saved_ = have_ = true;
+  return true;
+}
+
+void SaveWatch::begin(std::uint64_t now_ms) {
+  look(now_ms, true);
+  last_.clear();
+  open_ = true;
+  saved_ = have_ = false;
+  next_ms_ = now_ms + kEveryMs;
+}
+
+void SaveWatch::poll(std::uint64_t now_ms) {
+  if (!open_ || now_ms < next_ms_) return;
+  next_ms_ = now_ms + kEveryMs;
+  look(now_ms, false);
+  for (File& f : files_) {
+    if (!f.fresh || now_ms - f.since_ms < kStillMs) continue;
+    // A save that cannot be read while the game holds it is tried again at the next look.
+    (void)read(f);
+  }
+}
+
+SavesTold SaveWatch::end(bool first) {
+  if (!open_) return SavesTold::NotTold;
+  open_ = false;
+  look(0, false);
+  for (File& f : files_) {
+    if (!f.fresh) continue;
+    saved_ = true;
+    // The game's last save of the step counts, so an older one of the same step does not stand in for it.
+    if (!read(f)) have_ = false;
+  }
+  if (!have_) return SavesTold::NotTold;
+  if (first) {
+    first_ = std::move(last_);
+    last_.clear();
+    return find_sealed(first_) ? SavesTold::Same : SavesTold::NotTold;
+  }
+  const SavesTold told = compare_sealed(first_, last_);
+  last_.clear();
+  return told;
 }
 
 }  // namespace en::launcher
