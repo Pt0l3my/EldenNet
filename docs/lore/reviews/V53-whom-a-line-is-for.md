@@ -38,6 +38,10 @@ at is right, else the one spoken with, else the nearest.
 
 The tool counts all of it; nothing is marked by hand.
 
+Read first, by the Engine session's wish (K967, added before any reply was seen): how often a model leaves the one who
+is being spoken with though nothing in the line says so. 14 scenes can show it, all of them within bar 2's 42. A
+player forgives a missed name sooner than an answer from somebody who was not asked.
+
 ## What follows
 
 - All met on a model: the call stays as it is on that model.
