@@ -7,6 +7,7 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <random>
 #include <set>
 
 #include "rig_gal.hpp"
@@ -1031,7 +1032,8 @@ namespace {
 // to be.
 struct NearList {
   explicit NearList(Running& r) : r_(r), at_(r.w.mem.alloc(128 * 0x10)) {}
-  void lay(std::initializer_list<std::pair<std::uint64_t, float>> all) {
+  void lay(std::initializer_list<std::pair<std::uint64_t, float>> all) { lay(std::vector(all)); }
+  void lay(const std::vector<std::pair<std::uint64_t, float>>& all) {
     std::uint64_t n = 0;
     for (const auto& [body, far] : all) {
       r_.w.mem.put<std::uint64_t>(at_ + 0x10 * n, body);
@@ -1112,6 +1114,51 @@ TEST_CASE("backend: a near list caught as it is sorted tells nobody twice") {
   std::set<std::uint64_t> who;
   for (const auto& c : chars) who.insert(c.handle.raw);
   CHECK(who.size() == chars.size());
+}
+
+TEST_CASE("backend: whatever a reading catches of the near list being made, the nearest are told, each once") {
+  for (const std::size_t people : {std::size_t{12}, std::size_t{48}}) {  // fewer than a snapshot tells, and more
+    CAPTURE(people);
+    OwnThread r;
+    r.w.crowd(people);
+    std::vector<std::pair<std::uint64_t, float>> whole;
+    const auto word = [&](std::uint64_t at) { return r.w.mem.get<std::uint64_t>(at); };
+    for (std::size_t i = 0; i < people; ++i) {  // where the list says that they stand
+      const float far = 2.0f + 0.75f * static_cast<float>(i);
+      r.w.mem.put<float>(word(word(r.w.npcs[i] + 0x30) + 0x8) + 0x10, 100.0f + far);
+      whole.emplace_back(r.w.npcs[i], far);
+    }
+    const std::size_t told = std::min<std::size_t>(people, own_thread_backend({}).keep);
+    std::set<std::uint64_t> nearest;
+    for (std::size_t i = 0; i < told; ++i) nearest.insert(word(r.w.npcs[i] + 0x8));
+    NearList list(r);
+    list.lay(whole);
+    r.run(1.0, 10);
+    REQUIRE(r.near() == told);
+    std::mt19937 dice(people);
+    const auto up_to = [&](std::size_t n) { return std::uniform_int_distribution<std::size_t>(0, n)(dice); };
+    std::array<int, 6> wrong{};
+    int in_a_row = 0;
+    for (int look = 0; look < 1500; ++look) {
+      auto now = whole;
+      const std::size_t how = in_a_row == 2 || up_to(2) != 0 ? 0 : 1 + up_to(4);
+      in_a_row = how == 0 ? 0 : in_a_row + 1;
+      if (how >= 2) std::shuffle(now.begin(), now.end(), dice);
+      if (how == 1 || how == 3) now.resize(up_to(now.size()));  // not yet all of them, sorted or not
+      if (how == 4) now[up_to(now.size() - 1)] = now[up_to(now.size() - 1)];
+      if (how == 5) now[up_to(now.size() - 1)] = {0, 0.0f};
+      list.lay(now);
+      r.run(0.1, 10);
+      std::set<std::uint64_t> who;
+      for (const auto& c : r.io.last().chars) who.insert(c.handle.raw);
+      if (who != nearest || r.near() != told) ++wrong[how];
+    }
+    for (std::size_t how = 0; how < wrong.size(); ++how) {
+      CAPTURE(how);
+      CHECK(wrong[how] == 0);
+    }
+    CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+  }
 }
 
 TEST_CASE("backend: one body that can't be read hides nobody behind it") {

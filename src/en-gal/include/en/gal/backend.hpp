@@ -675,6 +675,10 @@ class ErBackend final : public proto::GameBackend {
   enum class Follow : std::uint8_t { kAnyone, kCalled, kWasCalled, kMissed };
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
               Follow how = Follow::kAnyone);
+  // Of those near a reading tells no more than so many.
+  [[nodiscard]] std::uint32_t most_near() const noexcept { return throttled_ ? opts_.throttled_keep : opts_.keep; }
+  // How near one missed must stand to be told: anywhere while there is room, else nearer than the farthest of those near.
+  [[nodiscard]] float room_within(const proto::WorldSnapshot& out) const noexcept;
   void read_followed(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // Those called to a fight stand in the slots of the place it is fought in, and the near list may leave them out. The
   // place is the one that the handle of the great foe's bar names: looked through eight slots a snapshot, while the
@@ -901,6 +905,7 @@ class ErBackend final : public proto::GameBackend {
   struct Seen {
     std::uint64_t handle = 0;
     std::uint64_t address = 0;
+    float dist_m = 0;
   };
   std::array<Seen, proto::kMaxSnapshotChars + 1 + 4 + kSummonedMost + kCalledMost> seen_{};  // (and those followed)
   // Those near as the list last had them, and when: one it leaves out for a moment is looked at there (keep_missed).
@@ -908,7 +913,7 @@ class ErBackend final : public proto::GameBackend {
     Seen who;
     std::uint64_t at_ms = 0;
   };
-  std::array<Kept, proto::kMaxSnapshotChars> kept_{};
+  std::array<Kept, proto::kMaxSnapshotChars * 2> kept_{};  // those the list has, and those missed
   std::size_t kept_n_ = 0;
   std::uint64_t near_kept_ = 0;
   Called called_, asked_;  // the snapshot's, and a job's look's
