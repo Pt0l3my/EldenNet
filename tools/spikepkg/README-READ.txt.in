@@ -1,9 +1,14 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-RUN THIS ONE FIRST, when it suits you: it is short, has no fight, and changes nothing for a character. Package 63
-(Radahn's festival) stays as it is and can wait. Delete the folders of packages before 63.
-You start it from its own folder, unpacked anywhere but in the game's folder, and send back the folder of step 5.
+PREALPHA.12 COMES FIRST. This package is next after it: it is short, has no fight, and changes nothing for a character.
+Package 63 (Radahn's festival) stays as it is and can wait. Delete the folders of packages before 63.
+
+THE TWO DO NOT MIX. You play EldenNet itself with EldenNet.exe in the game's folder. This package has A FOLDER OF ITS
+OWN and is started there, with 1-head.cmd. Unzip it anywhere else, on the desktop for example, never into the game's
+folder and never over the folder EldenNet in it. It changes no file there, so prealpha.12 stays as you unpacked it, and
+you do not have to unpack it again afterwards. (While the game starts, a small file, steam_appid.txt, stands beside it
+for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
 TWO JOBS, AND THE SECOND CAN WAIT. Each starts the game, asks a few things of you, and ends when you quit the game.
 EldenNet only reads.
@@ -31,7 +36,7 @@ The jobs
 Before you start
 ----------------
 
-  - Close the game, and start Steam.
+  - Close the game, and EldenNet if it is open. Start Steam.
   - Unzip this package into a folder of its own, not the game's folder and not an older package's.
   - Turn on Do not disturb in Windows (the bell at the right end of the taskbar), turn notifications off in any
     program that shows its own, and close any overlay or small always-on-top window. The launcher takes pictures of
