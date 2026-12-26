@@ -79,15 +79,22 @@ bool write_text(const fs::path& file, const std::string& text) {
 }
 
 LauncherConfig load_config(const Paths& p) {
-  const auto text = read_text(p.config / "launcher.toml", 64u << 10);
-  if (!text) return {};
-  ConfigRead r = read_config(*text);
+  ConfigRead r = read_config_file(p.config / "launcher.toml");
+  for (int i = 0; i < 5 && r.config.file == ConfigFile::Shut; ++i) {  // an editor or a scanner that has it for a moment
+    Sleep(50);
+    r = read_config_file(p.config / "launcher.toml");
+  }
   for (const auto& problem : r.problems) say("config problem=\"%s\"", problem.c_str());
   return r.config;
 }
 
-bool save_config(const Paths& p, const LauncherConfig& c) {
-  return write_text(p.config / "launcher.toml", config_text(c));
+bool save_config(const Paths& p, LauncherConfig& c) {
+  const fs::path file = p.config / "launcher.toml";
+  const ConfigFile was = c.file;
+  const bool kept = may_write_config(file, c) && write_text(file, config_text(c));
+  if (kept) c.file = ConfigFile::Good;
+  if (was != ConfigFile::Good) say("config refused=%d kept=%d", was == ConfigFile::Refused ? 1 : 0, kept ? 1 : 0);
+  return kept;
 }
 
 std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
