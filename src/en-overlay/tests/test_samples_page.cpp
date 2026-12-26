@@ -65,7 +65,8 @@ TEST_CASE("samples page: everyone with a recording, those the player chose for f
   // Before the list has been read, nobody is said to have none.
   SampleFacts unread = samples_world();
   unread.reader = SampleFacts::Reader::Reading;
-  for (const json& r : samples_people_body(unread)["rows"]) CHECK(r["name"] != "Mute Miller");
+  const json listed = samples_people_body(unread);
+  for (const json& r : listed["rows"]) CHECK(r["name"] != "Mute Miller");
 }
 
 TEST_CASE("samples page: one person's recordings with their words and length, the one in use marked") {

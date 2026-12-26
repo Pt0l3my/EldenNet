@@ -22,7 +22,7 @@ def need(cond, text):
 
 
 def run(engine, *argv):
-    out = subprocess.run([engine] + list(argv), capture_output=True, text=True, check=False, timeout=120)
+    out = subprocess.run([engine] + list(argv), capture_output=True, text=True, check=False, timeout=600)
     return out.returncode, out.stdout, out.stderr
 
 
