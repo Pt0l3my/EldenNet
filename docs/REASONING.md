@@ -1959,6 +1959,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1952 | 2026-12-26 | A page that keeps its place by a thing in sight jumps when a log inside it drops its oldest lines | FACT, METHOD | `#jobrunner` `#pages` |
 | 1953 | 2026-12-26 | A list of test programs written by hand leaves the newest one out | METHOD | `#tests` `#voice` |
 | 1954 | 2026-12-26 | What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud | FACT, DECIDED | `#voice` `#speech` |
+| 1955 | 2026-12-26 | A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on | FACT (two fights), DECIDED | `#reader` `#augur` `#lodestar` |
+| 1956 | 2026-12-26 | How a mod loader's start can be joined: not before the game's own first thread has run | FACT, LIKELY, METHOD | `#launcher` `#testing` |
+| 1957 | 2026-12-26 | Error 740: Windows starts a program only as administrator, and how the launcher gets round it | FACT, LIKELY | `#launcher` `#testing` |
+| 1958 | 2026-12-26 | EldenNet beside an upscaler, an injector and three overlays: the menu held, and the steps panel was gone | FACT, METHOD | `#launcher` `#graceui` `#testing` |
 
 ## Entries
 
@@ -27694,3 +27698,86 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
   the one place that knows both the core and the voices.
 - Left to an ear: whether a comma sounds better than dots inside a sentence.
+
+### 1955. A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on
+
+`2026-12-26` · FACT (two fights), DECIDED · `#reader` `#augur` `#lodestar` · refs: O48, O220, S10.1.m, WHY§1773,
+WHY§1491
+
+- FACT, from Lodestar's round 53 (its messages 383 and 384): six helpers were called to a great fight in the open, and
+  the reader's search for the called, which asks for type 19, would have met none of them. Their type stayed the one of
+  any person throughout. What changed was the team: the white phantoms' from the call to the fall, their own or the
+  foe's. A helper of the round before, called to a fight in a place of its own, did have type 19 while he was there.
+- LIKELY, for both ways at once: called is type 19, or a type that is not "sent home", with that team and the mark of
+  who is switched on. Before his call a helper may have the team already, but is switched off. On 21 tapes it was true
+  of nobody else.
+- DECIDED: the second way is asked only while a great foe's bar is up, and never of the set of the spirits. A snapshot's
+  character carries the reader's word for it (`Chr::called`), and whatever asked for the type asks for either.
+- The search used to end for good after two passes that met nobody new, as if everybody were called at the start. In
+  this fight people were called one after another, some twice. So a new pass begins every four seconds while the bar is
+  up, and one who has fallen keeps his handle in the list: called again, he is there at the next look.
+- When the foe falls the team goes from everybody, while the helpers stand there for some forty seconds more. Whoever
+  was called at that moment stays so for up to a minute, or until the game switches him off or sends him home.
+- The rule waits for the table: `switched_on` was a lead, for the mark of one who had been called hadn't been seen. Until
+  its row says confirmed a snapshot tells the called by the type alone, as before.
+- METHOD: the log says now when somebody is called and when they have gone (`called here= who= row= type= near=`). A
+  round that only reads for research has the engine asleep, so what play does shows in a play package's log alone.
+
+### 1956. How a mod loader's start can be joined: not before the game's own first thread has run
+
+`2026-12-26` · FACT, LIKELY, METHOD · `#launcher` `#testing` · refs: O271, WHY§1951, O71, O269
+
+- FACT, read in the public source of ModEngine2's launcher (MIT; read for its facts, nothing copied): it takes `-t
+  er`, `-p <the game's program>` and `-c <configuration>`; without `-p` it takes the game beside itself, else the one
+  Steam has. It makes the game's process with its own library written into the new process, gives it Steam's number
+  and the configuration's path in the environment, starts it and ends at once. The game runs on with no parent.
+- So whoever wants to be in that game too must learn of the process when it is made. A Windows job object tells its
+  owner of each process begun in it, those begun by the ones begun, too; looking through the list of processes ten
+  times a second would be later and could take another copy's game for this one.
+- LIKELY, and the reason for the plan in proposal 0020 §4: a loader of this kind makes the process suspended and
+  writes its library into it before its first instruction. A thread of ours begun in that moment would make Windows
+  set the process up before the loader is done, and the loader's library would be left out. So the sign to wait for is
+  that the process has its libraries, which needs its first thread to have run.
+- FACT: `eldennet.dll` started by another loader makes no steps panel and takes no pictures: `--watch` only watches.
+  The owner's test beside the upscaler therefore has no panel until the launcher's window is built, and was told so.
+- METHOD: a start that EldenNet doesn't make itself is still a start of the player's: what the launcher gives in its
+  own (checks, copies of the saves, the panel, the watch) is held against the other way each time one of them is
+  added.
+
+### 1957. Error 740: Windows starts a program only as administrator, and how the launcher gets round it
+
+`2026-12-26` · FACT, LIKELY · `#launcher` `#testing` · refs: O271, O269
+
+- FACT: prealpha.12's start in the owner's copy with other mods ended with Windows' error 740 from CreateProcessW; with
+  EldenNet itself started as administrator the same copy ran. 740 is about the program being started: `eldennet.dll`,
+  the launcher and the clean copy need no such rights, and the clean copy never answered so.
+- LIKELY: "Run this program as an administrator" is ticked on that copy's `eldenring.exe`. Nobody has looked yet; a
+  program can also ask for it by itself.
+- LIKELY, from one public project's report of its own trial: with `__COMPAT_LAYER=RunAsInvoker` set in the caller's own
+  environment the same call succeeds with the tick still there. Another project's notes say that it doesn't help against
+  the tick. The two can't both hold for every Windows, so the launcher doesn't rely on it: it tries (its own environment
+  and the one it hands over), and where Windows still refuses it offers to take the player's tick off (this Windows
+  user's own only), and last to start as administrator.
+- Not seen on Windows: Wine has no such tick, so the tests hold the words of the environment and of the tick alone. The
+  launcher's log says it (`started ok= error= as_invoker=`, `admin_tick removed=`).
+
+### 1958. EldenNet beside an upscaler, an injector and three overlays: the menu held, and the steps panel was gone
+
+`2026-12-26` · FACT, METHOD · `#launcher` `#graceui` `#testing` · refs: O272, O265, WHY§1951
+
+- FACT, from the owner's logs (prealpha.12, GraceUI 0.2.176, started by EldenNet's launcher): beside ERSS 6.4.1 with frame
+  generation, ReShade, Steam's overlay and a frame counter, in HDR, EldenNet's pages were registered, the menu was drawn on
+  6,219 of 6,222 frames in the first minute, a character was loaded and the reader's groups all said ok. No fight, no
+  talk and no subtitle was tried.
+- FACT: the owner lost sight of the steps panel when F5 opened the menu, and stopped the test there. The launcher's log
+  says nothing of it.
+- The cause isn't known. The panel asks to be on top each time its text changes, and its clock changes the text every
+  second; so "nobody raised it again" is wrong. What is left: the game had the whole screen to itself, or another window
+  stands above it for good. From the next build the log tells each change of it (`panel there= on_top= over=
+  full_screen= window_mode=`).
+- METHOD: that wrong cause was told to the owner before the code was read to its end, and had to be taken back. A cause
+  goes to the owner only once the line that would make it so has been found.
+- For the Beta the steps belong in the game's own picture, drawn through GraceUI, where nothing can lie over them.
+- "Try it" failed in the same session: the speech server answered with an error twice, about three seconds each. In
+  that build "Try it" takes the first character's sample by name, so it was LIKELY the first recording from the game that
+  this server was sent; a server that wasn't up gives the same answer. The proxy's own log decides, or the next try.

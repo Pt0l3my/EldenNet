@@ -26,6 +26,7 @@ Written 2026-12-24 (S15.1.b). When a row is tried by hand, its state here change
 | Late, at the title | The same, a little later | `launcher-eldennet-late` | Passes |
 | Very late, the player already in the world | Ready; the world read as it is; the gate opens after its hold | `launcher-eldennet-later` | Passes |
 | By another loader, with no launcher | EldenNet starts its own watcher, and a crash is still recorded | `launcher-eldennet-watch` | Passes |
+| By another loader, from EldenNet's folder in `Game`, with GraceUI beside it | GraceUI is found by its place; the watcher copies the saves as a start does (from prealpha.13) | `launcher-eldennet-graceui-loader`; by hand with ModEngine2's `external_dlls` | Passes; by hand not tried |
 | Twice, by the launcher and by another loader | One works, the other idles and writes nothing | `launcher-eldennet-twice` | Passes |
 
 A player's own me3 profile that lists `eldennet.dll` is the third row or the fourth, by the moment its loader comes.
@@ -70,11 +71,11 @@ line: it worked, or what was seen. Do the menu's part twice, closed and open, an
 | # | Do | Should happen | State |
 |---|---|---|---|
 | 1 | Steam's overlay: with the menu open press Shift+Tab, look, close it | The menu lets go of the mouse and keys, and takes them again after | The overlay loaded beside ours gave no trouble (WHY§549); Shift+Tab not tried |
-| 2 | HDR on in the game's own options, on an HDR screen: the title, the menu, a line of talk | Colours as without; the menu's back is opaque; text easy on the eyes | Not tried |
+| 2 | HDR on in the game's own options, on an HDR screen: the title, the menu, a line of talk | Colours as without; the menu's back is opaque; text easy on the eyes. GraceUI's page Menu, section Screen, has **HDR**: Off where it looks faded or washed out, On where it glares | GraceUI alone: its menu, in HDR10, by the owner on 2026-12-26 (GraceUI 0.2.176); EldenNet's chat box and subtitles not yet |
 | 3 | Chat overlays, the Xbox Game Bar, the graphics driver's app: open each over the menu | The key press goes to one of them, never both | Not tried |
-| 4 | Frame generation, by a mod or by the driver | The menu stays; it never flickers or goes black | Not tried |
+| 4 | Frame generation, by a mod or by the driver | The menu stays; it never flickers or goes black | GraceUI alone, beside ERSS 6.3.0 with frame generation: on every frame but the first few, F5 opened the menu, no crash (the owner, 2026-12-26; GraceUI's D485). EldenNet beside ERSS 6.4.1 the same day: the menu on every frame but three for a minute, no crash; the launcher's steps panel was gone once F5 had been pressed (WHY§1958). The rest waits for the Beta (O272) |
 | 5 | Switch **the home network** on in the dashboard's settings | Windows asks once. It never asked before that | Not tried |
-| 6 | A post-process injector or a frame counter beside EldenNet | Both draw; the menu's keys reach the menu alone | Not tried |
+| 6 | A post-process injector or a frame counter beside EldenNet | Both draw; the menu's keys reach the menu alone | GraceUI alone, beside ReShade 6.8.0 and a frame counter: both drew (the owner, 2026-12-26). EldenNet's menu beside them the same day too; the rest waits for the Beta (O272) |
 | 7 | A mod that changes the game's params (Reforged, Convergence, a randomizer) | The self-tests pass, or EldenNet names the part it left out; nobody is called by a wrong name | Not tried |
 | 8 | Windows 10 | As on Windows 11 | Not tried |
 | 9 | Proton, on a Steam Deck or desktop Linux; the menu by the pad, the Steam keyboard in a box; the dashboard in desktop mode | As on Windows, with the pad's own labels | Not tried; the cases run under Wine, which is its base, and that is no proof |

@@ -5454,10 +5454,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the program `EldenNet.exe`, no Steam number file beside the game, and packages that are unpacked straight into
     `Game`. The player's own files, logs included, stay in `%APPDATA%\EldenNet`, so that removing the game loses no
     memory (the owner, the same evening); with that the move of the old files and the locking of the keys are dropped.
-    Later (2026-12-26): 0.1.0-prealpha.12 is the first package of this form. Left: the old way, by which the launcher
-    puts GraceUI into the game's folder, is taken out once nobody starts an older package any more.
+    Later (2026-12-26): 0.1.0-prealpha.12 is the first package of this form. The old way, by which the launcher puts
+    GraceUI into the game's folder, was to be taken out; it stays, for S15.3.d uses it.
     Later the same day (engine @HEAD@, WHY§1926): where the game sends the launcher's start away, Steam's own start of it
     is looked for over eight seconds before the file's way is tried.
+- d The launcher's window: every copy of the game on the PC, one to pick, Launch [active]
+  - refs: O271, O272, O269, O71, ARCH§4, WHY§1951, WHY§1957
+  - gives: a player with a clean copy and a modded one picks either; a copy with a mod loader of the player's own is
+    started through it, and EldenNet joins the game that comes up, with its checks, crash watcher and steps panel; a copy
+    without EldenNet gets it at Launch (the owner, 2026-12-26; proposal 0020).
+    Later (2026-12-26): the first step is built (the copies and the start files are found), and a copy that Windows
+    starts only as administrator starts with ordinary rights (O271's note; WHY§1957), not seen on Windows yet. Joining a
+    loader's start is tried on the stand-in game, and in a real modded copy with the Beta (O272).
 
 ## S16 v1.0 [planned]
 

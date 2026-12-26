@@ -112,3 +112,6 @@ would mean a loss of EldenNet's database"; "let's have it in ...\AppData\Roaming
 - **To remove EldenNet:** delete the three in `Game`; for everything, `%APPDATA%\EldenNet` as well.
 - **As planned:** the launcher's place and its E15, no Steam number file beside the game (item 4), GraceUI straight from
   the package (item 5), Windows' libraries from Windows' folder, and the order of work's steps 1 to 3 and 5.
+
+*Later (2026-12-26, O271; proposal [0020](0020-the-launchers-window.md)):* the launcher gets a window, may start another
+copy than the one it lies in, and puts EldenNet there. Step 5 is dropped: what puts GraceUI in place serves both.
