@@ -2921,3 +2921,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - Whether the game has one is what `approach` in the characters' files was to say, and no stage is recorded.
 - **The reader can already be asked, with no change:** the question `lines` with the talk's key answered as not pressed (`known = {56: 0}`; a test has it so) gives what the script says to somebody who only stands near. Lines there: the game speaks first, so ours waits, at any distance. None, and the run waits at the key: ours need not wait at all, near by either.
 - It hangs on the same proof as O267's first step: that the run gets to the game's lines with the flags of a real game. The files couldn't show that (0013 §20.9), and the first log of a talk will. Until then the wait stays as y1.175 has it.
+
+### y1.177 The launcher's daily look lost its answer for whoever pressed Launch at once, and asked where the tick couldn't be read
+
+`2026-12-26` · FACT (a case in the stand-in game fails without the mend and passes with it) · `#launcher` `#tests` · refs: O274, WHY§1999, wip/b30 0c66dcc1, `test/daily-look` 490a8e73; cases `launcher-window-looks-late`, `launcher-window-looks-beside`
+
+- **The answer was dropped.** The day is noted before GitHub is asked, and the answer was taken only while the window waited for the player. Whoever pressed Launch before it came lost it, and nobody asked again that day. A player who always starts the game quickly, on a slow line or behind a proxy that Windows has to look for, would never have been told of a new version. It is now taken once the game has ended and kept for the next window.
+- **A file that can't be read counted as a yes.** With one letter wrong in `launcher.toml` the defaults are used, and the default is to look. So GitHub was asked though the player may have turned that off, and the day's note wrote the defaults over the file, with the copies' starters gone. Now nobody is asked then, and opening the window leaves such a file alone.
+- **A look that failed took away the mark** of a newer version that an earlier look had found. An answer that didn't come changes nothing now.
+- The whole suites at 591fd83c (prealpha.14's launcher): clang-cl 215 of 217, GCC 129 of 129, MinGW 99 of 100. What failed: one old case of the overlay's in both Windows builds (the count of typefaces), and the loader's case with its known race, which passed on wip/b30.
