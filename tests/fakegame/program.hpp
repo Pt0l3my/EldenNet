@@ -31,6 +31,9 @@ struct Options {
   std::uint32_t fps = 60;      // 0: as fast as it goes
   bool window = true;
   bool needs_appid_file = false;  // ends at once, unless steam_appid.txt lies beside it: Steam's check sends it away
+  std::uint32_t steam_after_ms = 0;  // ... and the game's own start comes so much later, as when Steam starts it
+  std::uint32_t as_steam_ms = 0;     // this copy waits so long, then starts one named start_protected_game.exe
+  std::uint32_t stay_ms = 0;         // this copy does nothing but stay so long
   std::uint32_t boot_delay_ms = 0;     // before the window
   std::uint32_t statics_delay_ms = 0;  // between the window and the statics
   bool field_mirror = false;           // a second word of the data holds the FieldPlot's address (a copy of one address)

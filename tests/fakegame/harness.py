@@ -706,6 +706,18 @@ def check_needs_file(result):
     return failures + no_appid_file(result)
 
 
+def check_steam_starts_it(result):
+    failures = want(result, "LAUNCHER", "steam_started", guarded=1)
+    need(len(result.events("LAUNCHER", "started")) == 1, "the launcher's starts: %d" % len(
+        result.events("LAUNCHER", "started")), failures)
+    after = [e.get("after_s") for e in result.events("LAUNCHER", "steam_started")]
+    need(after and 3 <= int(after[0]) <= 8, "seen after: %s s" % after, failures)
+    cfg = os.path.join(result.paths["appdata"], "EldenNet", "config", "launcher.toml")
+    need(os.path.exists(cfg) and 'appid_method = "file"' in open(cfg).read(), "launcher.toml doesn't keep the way",
+         failures)
+    return failures + no_appid_file(result)
+
+
 # The launcher on the fake game, with no DLL (both builds).
 case("launcher-vanilla", LGAME + ["--vanilla-offline", "--appid-method", "file"] + game(), program="{launcher}",
      needs=LNEEDS, prepare=with_old_crash, check=check_vanilla, timeout=120, env=LEFTOVER_SPIKE_DIR,
@@ -724,6 +736,11 @@ case("launcher-needs-file", LGAME + ["--vanilla-offline"] + game("--needs-appid-
      needs=LNEEDS, timeout=180, again=[LGAME + ["--vanilla-offline"] + game("--needs-appid-file")], check=check_needs_file,
      what="a game that ends at once without steam_appid.txt: the launcher starts it again with the file, removes it once "
           "the window shows, and keeps to that way at the next start")
+case("launcher-steam-starts-it",
+     LGAME + ["--vanilla-offline"] + game("--needs-appid-file", "--steam-after-ms", "4000"), program="{launcher}",
+     needs=LNEEDS, timeout=120, exit=14, settle=True, check=check_steam_starts_it,
+     what="a game that ends at once without steam_appid.txt, and Steam's own start of it seconds later: the launcher "
+          "sees that one and says so, instead of starting a second game beside it")
 case("launcher-foreign-appid", LGAME + ["--vanilla-offline", "--appid-method", "file"] + game(), program="{launcher}",
      needs=LNEEDS, prepare=with_foreign_appid, timeout=120,
      check=lambda r: want(r, "LAUNCHER", "appid", step="foreign") + want(r, "LAUNCHER", "end", kind="clean") +

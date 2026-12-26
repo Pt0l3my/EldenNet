@@ -592,6 +592,21 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
 
 // ---- The actions ----
 
+// The game as Steam starts it by itself, after it sent this launcher's own start away: that takes some seconds, so it
+// is looked for once in each, and the launcher's second start doesn't run into it.
+std::optional<ErrorCode> steam_started(const std::string& game_exe) {
+  constexpr int kLooks = 8;
+  for (int second = 1; second <= kLooks; ++second) {
+    Sleep(1000);
+    const auto now = list_processes();
+    const bool guarded = running(now, "start_protected_game.exe");
+    if (!guarded && !running(now, game_exe)) continue;
+    say("steam_started guarded=%d after_s=%d", guarded ? 1 : 0, second);
+    return guarded ? ErrorCode::E04 : ErrorCode::E03;
+  }
+  return std::nullopt;
+}
+
 int do_start(Ctx& c) {
   if (c.o.read_job) {
     c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
@@ -761,10 +776,7 @@ int do_start(Ctx& c) {
       say("appid method=env held=0 run_ms=%llu", static_cast<unsigned long long>(r.result.run_ms));
       c.cfg.appid_method = AppidMethod::File;
       save_config(c.p, c.cfg);
-      Sleep(2000);
-      const auto now = list_processes();
-      if (running(now, "start_protected_game.exe")) return fail(ErrorCode::E04);
-      if (running(now, narrow(exe->filename().wstring()))) return fail(ErrorCode::E03);
+      if (const std::optional<ErrorCode> e = steam_started(narrow(exe->filename().wstring()))) return fail(*e);
       r = run_once(c, run, runs, *exe, g.build, inject_dll, AppidMethod::File, remove_after);
     }
     if (r.start_vanilla && c.o.spike == w::Spike::None) {
