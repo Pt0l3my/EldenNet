@@ -51,13 +51,22 @@ tells from the player's own texts and banks who has a voice, which recordings ar
 line is where two people's voices begin alike. `voice_sound` decodes one recording, in memory alone: 16 bits, one channel,
 at most 60 seconds, written to no file and no log. The sound engine leaves the code books and some bits out of its
 recordings, so the decoder first writes the plain Vorbis stream's heads and packets (`vorbis_set_up`), and libvorbis does
-the rest. It has decoded invented recordings alone so far: the tests make them with libvorbis's own encoder and compare
-every sample. The program `eldennet-devkit.exe` answers with them in three questions: who there is, what one of them says,
+the rest. The tests make their recordings with libvorbis's own encoder and compare every sample. Of the game's own, 45 of
+EldenNet's people had a sample in the first log from a player's PC (WHY§1989). The program `eldennet-devkit.exe` answers with them in three questions: who there is, what one of them says,
 and the sound of one recording. Which recording is used is for whoever asks.
 
-The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
-packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
-Where their packs lie is a lead, which the same count bears out or not.
+The dashboard's viewers (Tools, in Developer mode, with the game closed) show pictures of three kinds. All are made in
+memory, go to the page that asked for them and stand in no file.
+
+- **The map** (`map_tiles`, `map_area`; 0013 §13): the game's own tiles of a map sheet, cut to the map.
+- **An icon by its number** (`icons`, `texture`, `pixels`; 0013 §18): the pack in high quality, or the one in low where
+  there is no other. `image_forms` had counted before which formats the packs hold (DataPiler DP55).
+- **A character's model** (`model`, `model_view`; 0013 §19): drawn by our own code, on the processor, from 24 sides and 13
+  heights, whole or a piece alone. `model_colours` finds what each piece wears: `material` reads which picture a material
+  names, `picture_packs` in which pack it lies. A piece whose colours aren't found is grey.
+
+EldenNet's own texts can be held against the game's (`own_words`; 0013 §23): six words on end that a text of the game has
+too are told by their place in our file and by how many of the game's texts have them, never by which text or by its words.
 
 These counts tell what later work needs to know before it can begin (`en_devkit_counts`). None hands over the number of a
 line, a text, a script, a recording or a character.
