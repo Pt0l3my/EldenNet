@@ -4036,6 +4036,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2029): one person's subtitle can go by the row alone, with the voice heard and the lines'
     lengths kept. Their voice can't be left out, for a line lasts as long as its voice; a number that no recording has
     is tried next, once the owner has said yes to it.
+    The sheet of the game's lines is confirmed the same day for the layout: 20 lines met, 20 read by EldenNet's own
+    reader, and the two numbers of a line shown by what the game did without them. Nobody has read a list's answer yet.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
