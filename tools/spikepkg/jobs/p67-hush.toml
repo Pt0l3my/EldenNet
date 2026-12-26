@@ -32,19 +32,19 @@ trial = "learn"
 
 [[step]]
 do = "CHANGE 1: no sound behind his voice"
-detail = "Talk to him and skip nothing. Do you hear him? Does the text show, and does each line stay as long as before, or do they rush past? Do his hands move? When it is over, press Pause. Nothing happens at all? Wait ten seconds, then press Pause. End puts everything back at once."
+detail = "Talk to him. Do you hear him? Is there text, and does each line stay as long as before, or do they rush past? Do his hands move? When it is over, press Pause. STUCK, a line that will not end for ten seconds? Pass it on with the talk key, press Pause, and write STUCK in the note (Scroll Lock). Still stuck? Press End, which puts everything back, and quit the game."
 button = "It is over"
 trial = "hush"
 
 [[step]]
 do = "CHANGE 2: the same, done in another way"
-detail = "His voice leads to another sound that does not exist. Talk to him and skip nothing. The same questions: voice, text, how long each line stays, his hands. When it is over, press Pause. End puts everything back at once. AFTER THE PRESS THE THIRD CHANGE: no sound, and no subtitle."
+detail = "Another sound that does not exist. Talk to him. The same questions: voice, text, how long each line stays, his hands. When it is over, press Pause. STUCK for ten seconds? The talk key, then Pause, and STUCK in the note. Still stuck? End, and quit the game. AFTER THE PRESS THE THIRD CHANGE: no sound, and no subtitle."
 button = "It is over"
 trial = "hush_far"
 
 [[step]]
 do = "CHANGE 3: no sound and no subtitle"
-detail = "Talk to him and skip nothing. No text may show and no voice sound. Does the talk still last its time? Do his hands move? Can you walk and act again only when it is over? Then press Pause. The press puts everything back."
+detail = "Talk to him. No text may show and no voice sound. Does the talk still last its time? Do his hands move? Can you walk again only when it is over? Then press Pause: that puts everything back. STUCK for longer than the words took before? The talk key, then Pause, and STUCK in the note. Still stuck? End, and quit the game."
 button = "It is over"
 trial = "hush_both"
 
