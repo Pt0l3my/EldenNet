@@ -42,7 +42,7 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
     The sculptor of a great statue of Radagon in the capital is said to have seen something Radagon meant to hide. What
     it was, no one tells.
 known topic rumour s0 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
+    When the Golden Order made war on the lake country, long ago, one of its champions was Radagon, a man with red hair.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#strongest
@@ -152,6 +152,8 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.

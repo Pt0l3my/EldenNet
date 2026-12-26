@@ -1,0 +1,64 @@
+# V62: whose child is whose among the great families, with the lines of sheet B130 (as shipped) and as it was before them
+# (arm "before"), of people who may know and of two who do not (docs/lore/reviews/V62 on docs/lore).
+#   eldennet-engine eval --set tests/v62/v62.toml --jobpack <folder>
+schema = 1
+name = "v62"
+
+[arm.before]
+overrides = "arms/before"
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-gideon-ofnir.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-miriel.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-kenneth-haight.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-corhyn.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-sellen.toml"
+arms = ["positive", "before"]
+repeat = 2
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-boc.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v62-whose-child-is-whose"
+code = "kin"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-roderika.toml"
+arms = ["positive"]
+repeat = 2

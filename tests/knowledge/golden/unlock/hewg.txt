@@ -26,8 +26,8 @@ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 known topic rumour s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
+    Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her
+    to be Marika's second husband.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
@@ -518,7 +518,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
+    The Erdtree burns. Where it was gold it smoulders red, and there is no country from which it can't be seen.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on

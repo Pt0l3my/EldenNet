@@ -45,7 +45,7 @@ review  = "A1-the-late-state-audit"
   [[entry.part]]
   id      = "children"
   audience = ["home:liurnia", "home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour", "tie:lore.figures.carian.rennala"]
-  topics  = ["rennala's children", "rennala's son", "radahn's mother", "radahn's parents"]
+  topics  = ["rennala's children", "rennala's son", "rennala's sons", "rennala have children", "radahn's mother", "radahn's father", "radahn's parents", "radahn's brother", "radahn's family", "radagon's children", "radagon's son"]
   lexicon = ["Rennala", "Radahn"]
   text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."
 

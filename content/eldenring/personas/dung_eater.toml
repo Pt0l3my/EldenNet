@@ -62,13 +62,13 @@ beside = "Fights beside another without regard for them. Says little, thanks nob
 greet  = ["Go away.", "You are nothing to me.", "Be gone from my door."]
 # no beckoning line: he calls no one to him at this stage
 # The combat keys (NPC §9.11): Lore's sheet B88.
-engaged     = ["Come and be nothing.", "Another one. Very well.", "Not worth the blade."]
+engaged     = ["Come and be nothing.", "You, then. Very well.", "Not worth the blade."]
 struck_hard = ["It changes nothing.", "Is that all there is?", "I felt it. No more."]
 low_hp      = ["I do not end here.", "Blood. Only blood.", "This flesh is nothing."]
-ally_fell   = ["Weak.", "Leave it where it lies.", "Nothing is lost."]
-foe_fell    = ["Now lie there.", "Worthless.", "So it ends. As it should."]
-status_self = ["Filth in the blood. Let it stay.", "This? This is little.", "Rot or venom. All one to me."]
-status_warn = ["It has you already.", "You sicken. See to it, or don't.", "It eats at you."]
+ally_fell   = ["Weak.", "I will not mourn.", "Nothing is lost."]
+foe_fell    = ["It is done.", "Worthless.", "So it ends. As it should."]
+status_self = ["Let it burn. It is nothing.", "This? This is little.", "Rot or venom. All one to me."]
+status_warn = ["You falter. I see it.", "You sicken. See to it, or don't.", "Look to yourself."]
 answer      = ["Be silent.", "I heard.", "Speak less."]
 
 [awareness]

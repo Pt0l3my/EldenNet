@@ -62,8 +62,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
+    When Godfrey had been sent away, the Golden Order's red-haired champion, Radagon, left his wife Rennala to be
+    Marika's second husband.
 known topic fact s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
@@ -177,7 +177,7 @@ known topic fact s0 text lore.powers.sorcery.glintstone#beginning
     Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
     behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
+    Whoever would learn a sorcery or an incantation goes to somebody who teaches it, and pays in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
@@ -239,6 +239,8 @@ known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

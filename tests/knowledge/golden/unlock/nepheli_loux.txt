@@ -1262,7 +1262,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on
