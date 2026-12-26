@@ -81,9 +81,11 @@ void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
   const en::core::Directory& d = core.directory();
   std::vector<ev::SamplePerson> known;
   for (std::size_t i = 0; i < d.size(); ++i) {
+    const en::core::PersonaRow* const row = d.pack().row(d.persona(i).id);
+    if (row != nullptr && row->test_only) continue;  // the self-test's own; nobody meets them in the game
     v.people.push_back({d.persona(i).id, d.persona(i).display_name_fallback});
     ev::SamplePerson p{d.persona(i).id, core.shown_name(i), {}, 0};
-    if (const en::core::PersonaRow* row = d.pack().row(p.id)) {
+    if (row != nullptr) {
       p.talk_code = row->talk_code.value_or(0);
       p.own = row->own;
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);

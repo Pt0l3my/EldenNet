@@ -1,36 +1,52 @@
-# What to test in 0.1.0-prealpha.15, drawn in the game's own picture (O265). Only what is new since prealpha.14: the
-# launcher's own daily look (O274), the menu's button for the browser (GraceUI D492), the list under another window
-# (the blinking of prealpha.14), words that hang from the head's own joint (S13.2.s), the softer edge and letters that
-# keep apart (GraceUI D491, D493), a deed no talk can do (Lore's B148) and somebody known by their looks (B142). In a
-# copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes more
-# than two minutes. ASCII alone.
+# What to test in 0.1.0-prealpha.15, drawn in the game's own picture (O265). First what the owner found wrong in
+# prealpha.14: the old window of this list (WHY 2014), the menu's scrolling (GraceUI), Melina's voice (WHY 2012) and
+# somebody from afar whom the chat box didn't offer (WHY 2013). Then what is new: words that hang from the head's own
+# joint (S13.2.s), the softer edge and letters that keep apart (GraceUI D491, D493), a deed no talk can do (Lore's
+# B148) and somebody known by their looks (B142). In a copy of the game without other mods alone (O272). Every step
+# says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
 schema = 1
 id = "prealpha-15"
-what = "words over heads, and a few small things"
+what = "your findings mended, and words over heads"
 
 [[step]]
-title = "The launcher looks for updates"
-where = "The launcher's window, before you pressed Launch: UPDATES at the top. If you didn't look there, skip this step and do it after the game."
-do = "Look at the foot of that page: is the tick \"Look for a new version by itself, once a day\" there, and is it on? Leave it as you like it."
-should = "It is there and on. Nothing else shows yet, for no version is on GitHub."
-button = "The tick is there"
-minutes = 1
-
-[[step]]
-title = "The menu's button for the browser"
+title = "One list, and it stays one"
 where = "Anywhere in the game, or on the title screen."
-do = "Press F5, then the button Open in browser at the top of the menu."
-should = "Your browser opens and shows the same pages as the menu, without asking for anything."
-button = "The browser opened"
+do = "Press F5, then the button Open in browser at the top of the menu. Your browser comes to the front. Go back to the game, and do that three times: another window, then the game."
+should = "The browser shows the menu's pages. This list is here each time you come back, and the old one, on its own at the right, never comes over it."
+button = "One list, always"
 minutes = 1
 
 [[step]]
-title = "This list, under another window"
-where = "The same place, with the browser window still open."
-do = "Close the menu. Put the browser window over a part of the game, but not over this list, and watch the list for ten seconds. Then go back to the game."
-should = "The list stays still. In prealpha.14 it could go out for a moment, every few seconds."
-button = "It stayed"
+title = "Scrolling in the menu"
+where = "The same place. The menu is open: Voice, then Voice samples."
+do = "Turn the wheel over the list of people, down to its end and up again. Then take the scroll bar at its right with the mouse and pull it."
+should = "The list follows the wheel and the bar, also now that you have been in other windows."
+button = "Both work"
 minutes = 1
+
+[[step]]
+title = "Melina's voice samples"
+where = "The same page."
+do = "Choose Melina and press Hear at two or three of hers. Then choose Tanith, and hear one or two."
+should = "Melina has recordings now, and it is her voice. Tanith's are all Tanith's: in prealpha.14 Melina's were probably among them."
+button = "Each has her own"
+minutes = 2
+
+[[step]]
+title = "The chat box finds Kale from afar"
+where = "Limgrave, the grace The First Step. The ruined church where Merchant Kale sits is straight ahead, a short walk."
+do = "Stop as soon as you see Kale by his fire, about twenty steps off, and look at him. Press B, type: Kale, what do you sell today? Then press Enter, and stay there."
+should = "The box names Kale, and not Ranni or anybody who travels with you. He answers from where he sits."
+button = "He answered"
+minutes = 2
+
+[[step]]
+title = "Ask Melina something"
+where = "The grace Church of Elleh, a few steps from Kale, with a character who has taken Melina's accord. Stand beside the grace."
+do = "Look away from Kale. Press B, type: Melina, what do you think of this land? Then press Enter."
+should = "She answers in her own voice from the game."
+button = "It was her voice"
+minutes = 2
 
 [[step]]
 title = "Words over somebody who stands"
