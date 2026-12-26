@@ -6,7 +6,8 @@
 # walk half round, and by what moves as the person speaks; the neck's is the row it turns about, at a length that never
 # changes. A picture at each press shows where the head is. Each step asks whether the points of somebody near who can
 # speak were followed, so that a walk that failed is told while the tester still plays.
-# Places: the players' wiki, read 2026-12-26; the merchant was met there in rounds 48, 52, 54 and 55.
+# Places: the players' wiki, read 2026-12-26, and for the smith's grace Lore's primer (Engine's K1140); the merchant was
+# met there in rounds 48, 52, 54 and 55.
 schema = 1
 id = "p68-heads"
 what = "where Iji's head is, and Kale's"
@@ -45,7 +46,7 @@ detail = "No talk and no step. The program looks for his head now."
 
 [[step]]
 do = "Walk slowly half round Iji, and back"
-detail = "From his front walk slowly to his LEFT side, back past his front, then to his RIGHT side, and back to his front. Stay as near as the game offers to talk, or a step more. No running. When you stand before him again, his head in view, press Pause."
+detail = "From his front walk slowly to his LEFT side, back past his front, then to his RIGHT side, and back to his front. About 30 seconds for the whole walk. Stay as near as the game offers to talk, or a step more. When you stand before him again, his head in view, press Pause."
 button = "I walked round Iji and back"
 expect = ["looks", "points:talker"]
 
@@ -72,7 +73,7 @@ detail = "No talk and no step. The program looks for his head now."
 
 [[step]]
 do = "Walk slowly half round Kale, and back"
-detail = "From his front walk slowly to one side of him, back past his front, then to the other side, and back to his front. Keep about one step away. When you stand before him again, his head in view, press Pause."
+detail = "From his front walk slowly to one side of him, back past his front, then to the other side, and back to his front. About 30 seconds for the whole walk. Keep about one step away. When you stand before him again, his head in view, press Pause."
 button = "I walked round Kale and back"
 expect = ["looks", "points:talker"]
 
