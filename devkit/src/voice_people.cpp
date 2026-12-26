@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <set>
 #include <utility>
 
 namespace en::dk {
@@ -61,14 +63,54 @@ const VoicePeople::Person* VoicePeople::find(std::uint32_t key) const noexcept {
   return at == people_.end() || at->key != key ? nullptr : &*at;
 }
 
-void VoicePeople::stand(std::span<const TalkingBody> bodies) {
-  for (const TalkingBody& b : bodies) {
-    const Person* const known = find(b.talk / kVoicesOfOne);
-    if (known == nullptr) continue;
-    Person& p = people_[static_cast<std::size_t>(known - people_.data())];
-    add_once(p.talks, b.talk);
-    if (b.row > 0) add_once(p.rows, b.row);
+void VoicePeople::stand(std::span<const TalkingBody> bodies, const TalksOfVoices& talks) {
+  std::map<std::uint32_t, std::map<std::uint32_t, std::uint32_t>> says;  // by the talk: how many voices of which key
+  for (const auto& [voice, of] : talks) {
+    if (voice <= 0) continue;
+    for (const std::uint32_t talk : of) ++says[talk][static_cast<std::uint32_t>(voice) / kVoicesOfOne];
   }
+  const auto whose = [&](std::uint32_t talk) -> Person* {
+    const Person* known = find(talk / kVoicesOfOne);
+    if (const auto at = says.find(talk); known == nullptr && at != says.end()) {
+      const auto fewer = [](const auto& a, const auto& b) { return a.second < b.second; };
+      known = find(std::max_element(at->second.begin(), at->second.end(), fewer)->first);
+    }
+    return known == nullptr ? nullptr : &people_[static_cast<std::size_t>(known - people_.data())];
+  };
+  std::map<std::uint32_t, std::set<std::int32_t>> rows;  // by the talk
+  for (const TalkingBody& b : bodies) {
+    std::set<std::int32_t>& its = rows[b.talk];
+    if (b.row > 0) its.insert(b.row);
+    Person* const p = whose(b.talk);
+    if (p == nullptr) continue;
+    add_once(p->talks, b.talk);
+    if (b.row > 0) add_once(p->rows, b.row);
+  }
+  for (const auto& [talk, keys] : says) {
+    if (rows.contains(talk)) continue;
+    if (Person* const p = whose(talk); p != nullptr) add_once(p->talks, talk);
+  }
+  rows_.clear();
+  for (const auto& [voice, of] : talks) {
+    std::set<std::int32_t> all;
+    for (const std::uint32_t talk : of) {
+      if (const auto at = rows.find(talk); at != rows.end()) all.insert(at->second.begin(), at->second.end());
+    }
+    if (!all.empty()) rows_.emplace_back(voice, std::vector(all.begin(), all.end()));
+  }
+}
+
+std::vector<std::int32_t> VoicePeople::rows_saying(std::int32_t voice) const {
+  const auto at = std::lower_bound(rows_.begin(), rows_.end(), voice, [](const auto& r, std::int32_t v) { return r.first < v; });
+  return at == rows_.end() || at->first != voice ? std::vector<std::int32_t>() : at->second;
+}
+
+std::vector<std::int32_t> VoicePeople::voices() const {
+  std::vector<std::int32_t> out;
+  for (const Saying& s : sayings_) {
+    if (out.empty() || out.back() != s.voice) out.push_back(s.voice);
+  }
+  return out;
 }
 
 }  // namespace en::dk

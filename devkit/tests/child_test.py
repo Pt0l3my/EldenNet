@@ -242,6 +242,32 @@ def games(work, oodle):
     return *out, first, lib.pixels_of(COLOURS, WIDE), lib.pixels_of([0] * 4096, WIDE)
 
 
+def shared_voices(work):
+    """A game with voices alone, whose numbers are ten times their rows': two people whose talks begin alike and who say two
+    lines each, one of them with two bodies, and a talk that no body has, which says the fifth line."""
+    h, lib = helpers("cli_test"), helpers("library_test")
+    rng = random.Random(17)
+    key = h.pair(rng)
+    script = lambda row: lib.talk_script([([], [lib.says(row)])])
+    files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])),
+                                                     ("B.fmg", h.text_table(["fen", *[""] * 39, "marrow"], 712_000_000))]),
+             "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
+                 ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
+                             ((77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010))]),
+             "/script/talk/m12_09_00_00.talkesdbnd.dcx": h.binder(
+                 [("x\\t%09d.esd" % talk, script(row)) for talk, row in
+                  ((1_000, 71_200_004), (712_000_010, 71_200_000), (712_100_010, 71_200_002))]),
+             "/enus/vc123.bnk": lib.sound_bank([(712_000_000 + n, 123_456) for n in range(0, 50, 10)]),
+             "/enus/wem/12/123456.wem": silence(4)}
+    folder = os.path.join(work, "shared voices")
+    os.makedirs(folder)
+    bhd, bdt = h.archive(rng, files, key)
+    for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", h.executable(h.der(key[0])))):
+        with open(os.path.join(folder, "agame" + end), "wb") as f:
+            f.write(data)
+    return os.path.join(folder, "agame.exe")
+
+
 def cut(pixels, columns):
     """The tile with only its first `columns` columns left of the map."""
     out = bytearray(pixels)
@@ -268,6 +294,7 @@ def main():
     here = os.path.join(a.work, "here")
     os.makedirs(here)
     whole, faulty, first, plain, dark = games(os.path.abspath(a.work), a.oodle)
+    voiced = shared_voices(os.path.abspath(a.work))
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
     soon = a.soon or (5 if a.wine else 1)  # seconds to end in
@@ -277,7 +304,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 5}, path_of(exe))
+        return message({"t": "open", "v": 6}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -315,7 +342,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 5, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 6, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -443,7 +470,7 @@ def main():
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
                 ({"t": "says", "id": id_, "total": total, "language": "engus",
-                  "sayings": [[712_000_000 + n, 0, millis, True, len(SPOKEN[n - 1].encode())] for n, millis in said]},
+                  "sayings": [[712_000_000 + n, 0, millis, True, len(SPOKEN[n - 1].encode()), 0] for n, millis in said]},
                  b"".join(SPOKEN[n - 1].encode() for n, _ in said)))
 
     def sound(id_, voice_, from_, seconds, whole_):
@@ -459,6 +486,15 @@ def main():
              sound(47, 712_000_002, 456_000, 0, 9.5), sound(48, 712_000_003, 0, 0, 0), sound(49, 712_000_005, 0, 0, 0)]
     talk("everybody's voices", start + b"".join(q for q, _ in heard) + questions[1],
          [ready, *(w for _, w in heard), answers[1]], 0)
+    # Whose line it is, where two people's voices begin alike: by the scripts, also for whoever asks for the lines first.
+    whose, spoken = [[40, 41], [40, 41], [50], [50], []], ["fen", "", "", "", "marrow"]
+    said = ({"t": "says", "id": 50, "total": 5, "language": "engus",
+             "sayings": [[712_000_000 + 10 * i, 0, 4_000, True, len(spoken[i]), len(rows_)] for i, rows_ in enumerate(whose)]},
+            b"".join(struct.pack("<%di" % len(rows_), *rows_) + spoken[i].encode() for i, rows_ in enumerate(whose)))
+    all_ = struct.pack("<IIII", 712, 5, 5, 3 | 3 << 16) + struct.pack("<iiiIII", 40, 41, 50, 1_000, 712_000_010, 712_100_010)
+    talk("shared voices", opening(voiced) + message({"t": "says", "id": 50, "key": 712, "from": 0, "count": 100}) +
+         message({"t": "speakers", "id": 51}),
+         [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_)], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
     not_oodle = "ok" if a.oodle else "no_oodle"
@@ -487,8 +523,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 5})),
-            ("not a full path", message({"t": "open", "v": 5}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 6})),
+            ("not a full path", message({"t": "open", "v": 6}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

@@ -110,7 +110,7 @@ class Reader {
     std::optional<std::map<std::uint32_t, std::vector<std::int64_t>>> named;  // of the sheet, by every talk there is
     std::optional<VoiceBanks> banks;
     std::optional<VoicePeople> people;
-    std::optional<std::uint32_t> unread_maps;  // once it was told whose bodies they are
+    std::uint32_t unread = 0;           // maps, and talks or binders of them, met on the way to `named` and `people`
   };
   std::unique_ptr<Talks> talks_ = std::make_unique<Talks>();
 };

@@ -395,7 +395,8 @@ bool is_language(std::string_view word) noexcept {
   return word.size() == 5 && std::all_of(word.begin(), word.end(), [](char c) { return c >= 'a' && c <= 'z'; });
 }
 
-// Each saying in the head, with how many bytes of the body are its words, one after the other.
+// Each saying in the head, with how many bytes of the body are its words and how many rows it has: of each saying the rows
+// stand in the body first, and then the words.
 SaysFound says_of(Fields& f, std::string_view body, std::optional<Broken>& wrong) {
   SaysFound a;
   a.id = f.number("id", 1);
@@ -405,7 +406,7 @@ SaysFound says_of(Fields& f, std::string_view body, std::optional<Broken>& wrong
   std::size_t at = 0;
   if (const json* const sayings = f.up_to(f.next("sayings"), kMostSayings); sayings != nullptr) {
     for (const json& one : *sayings) {
-      if (!one.is_array() || one.size() != 5 || !one[3].is_boolean()) {
+      if (!one.is_array() || one.size() != 6 || !one[3].is_boolean()) {
         f.wrong(Broken::Fields);
         break;
       }
@@ -418,6 +419,10 @@ SaysFound says_of(Fields& f, std::string_view body, std::optional<Broken>& wrong
       if (!a.sayings.empty()) {
         const SaysFound::Saying& last = a.sayings.back();
         if (std::pair(s.voice, s.which) <= std::pair(last.voice, last.which)) f.wrong(Broken::Range);
+      }
+      if (!read_rising(body, at, f.whole(&one[5], 0, static_cast<std::uint32_t>(kMostBodies)), s.rows)) {
+        wrong = Broken::Body;
+        break;
       }
       if (bytes > body.size() - at) {
         wrong = Broken::BodyLength;
@@ -845,7 +850,8 @@ std::string bytes_of(const Answer& answer) {
           json sayings = json::array();
           std::string words;
           for (const auto& s : a.sayings) {
-            sayings.push_back(json::array({s.voice, s.which, s.millis, s.sure, s.words.size()}));
+            sayings.push_back(json::array({s.voice, s.which, s.millis, s.sure, s.words.size(), s.rows.size()}));
+            for (const std::int32_t row : s.rows) add_number(words, row);
             words += s.words;
           }
           return with_lengths({{"t", "says"}, {"id", a.id}, {"total", a.total}, {"language", a.language},

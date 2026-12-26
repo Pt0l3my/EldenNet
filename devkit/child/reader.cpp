@@ -448,7 +448,7 @@ const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
     game_.install.keep_rows();
     const TalkNow leads = talk_leads();
     talks_->named.emplace();
-    talks_->scripts.each(files(), [&](std::uint32_t talk, const Talk& script) {
+    talks_->unread += talks_->scripts.each(files(), [&](std::uint32_t talk, const Talk& script) {
       talks_->named->emplace(talk, named_rows(script, leads).rows);
     });
   }
@@ -513,6 +513,10 @@ Reader::Read<VoicePeople*> Reader::people() {
     }
     auto found = VoicePeople::open(game_.install, **known, std::move(numbers));
     if (!found) return no(found.error());
+    const std::vector<std::int32_t> voices = found->voices();
+    const TalkingBodies all = talking_bodies(files());
+    found->stand(all.bodies, talks_of_voices(named(), [&](std::int64_t row) { return numbered_line(row, voices); }));
+    talks_->unread += all.unread;
     talks_->people.emplace(std::move(*found));
   }
   return &*talks_->people;
@@ -522,13 +526,8 @@ messages::Answer Reader::reply(const messages::Speakers& question) {
   static_assert(kVoicesOfOne == kTalksOfOne);
   const auto found = people();
   if (!found) return messages::Fault{question.id, found.error()};
-  if (!talks_->unread_maps) {
-    const TalkingBodies all = talking_bodies(files());
-    (*found)->stand(all.bodies);
-    talks_->unread_maps = all.unread;
-  }
   messages::SpeakersFound out;
-  out.id = question.id, out.unread = *talks_->unread_maps;
+  out.id = question.id, out.unread = talks_->unread;
   for (const VoiceBanks::Bank& b : talks_->banks->banks()) out.unread += b.why.has_value();
   const auto some = [&out](const auto& all) {
     out.more = out.more || all.size() > messages::kMostBodies;
@@ -564,9 +563,12 @@ messages::Answer Reader::reply(const messages::Says& question) {
         if (words.empty() && t.number == table) words = t.table.text(s.voice).value_or("");
       }
     }
-    if (bytes + words.size() > messages::kMostAnswered) break;
-    bytes += words.size();
-    out.sayings.push_back({s.voice, s.which, s.millis, s.sure, std::move(words)});
+    std::vector<std::int32_t> rows = (*found)->rows_saying(s.voice);
+    if (rows.size() > messages::kMostBodies) rows.clear();  // some of them would leave somebody out
+    const std::size_t more = words.size() + rows.size() * 4;
+    if (bytes + more > messages::kMostAnswered) break;
+    bytes += more;
+    out.sayings.push_back({s.voice, s.which, s.millis, s.sure, std::move(words), std::move(rows)});
   }
   return out;
 }
