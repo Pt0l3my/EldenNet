@@ -323,6 +323,12 @@ It tells only of people on your screen and of those you have met, so an empty ta
 - With Easy Anti-Cheat running, only the banner shows.
 - The log says what happened: look in `eldennet.log` for the line that starts `ELDENNET connect`.
 
+## When the menu or the words look faded, or glare
+
+On an HDR screen, GraceUI draws by what the game and the screen tell it. Where that goes wrong, open **GraceUI › Menu**
+and set **HDR** by hand: Off if the menu, the chat box and the words look faded or washed out, On if they glare.
+**HDR paper white**, on the same page, is how bright white is drawn: lower it if the menu is too bright in a dark room.
+
 ## Your settings file
 
 `%APPDATA%\EldenNet\config\settings.toml` holds your settings. EldenNet writes the changes you make on its pages there,
