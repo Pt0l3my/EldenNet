@@ -94,6 +94,19 @@ float Home::wants() const {
   return kHeadBottom + list + kFoot;
 }
 
+// A folder's path within `room`: its beginning and as much of its end as fits, for copies differ at the end.
+static std::string short_path(const std::string& path, float room, const Drawer& d) {
+  if (d.wide(Face::Path, path) <= room) return path;
+  const std::size_t root = path.find_first_of("\\/");
+  if (root == std::string::npos) return path;
+  for (std::size_t at = path.find_first_of("\\/", root + 1); at != std::string::npos;
+       at = path.find_first_of("\\/", at + 1)) {
+    std::string shorter = path.substr(0, root + 1) + "\u2026" + path.substr(at);
+    if (d.wide(Face::Path, shorter) <= room) return shorter;
+  }
+  return path;
+}
+
 View Home::view(float height, const Measure& measure) const {
   View v;
   v.width = kWidth;
@@ -190,7 +203,7 @@ View Home::view(float height, const Measure& measure) const {
     const float left = b.x + 55;
     const float room = b.right() - 20 - state_w - 16 - left;
     d.text({left, b.y + 15, room, 28}, Face::Name, kHi, c.name);
-    d.text({left, b.y + 43, room, 20}, Face::Path, kMute, c.path);
+    d.text({left, b.y + 43, room, 20}, Face::Path, kMute, short_path(c.path, room, d));
     d.text({b.right() - 20 - state_w, b.y + 17, state_w, 20}, Face::Small, of(c.tone), c.state, Align::Right);
     d.text({b.right() - 20 - state_w, b.y + 37, state_w, 20}, Face::Small, kFaint, c.detail, Align::Right);
     if (here(Kind::Copy, i) && !busy) focus_ring(d, b, 6);

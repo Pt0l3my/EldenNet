@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -148,7 +149,10 @@ struct Found {
 // E01, and the player's pick, which launcher.toml then remembers.
 [[nodiscard]] std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const GameSpec& game);
 // The GraceUI that EldenNet carries put into the game's folder where it may be (graceui_install.hpp), and told.
-void put_graceui(const fs::path& carried, const fs::path& into);
+void put_graceui(const fs::path& carried, const fs::path& into, bool tells = true);
+// The copies of the game known without a search: Steam's, the one EldenNet lies in, and those launcher.toml keeps.
+[[nodiscard]] std::vector<Copy> known_copies(const std::optional<std::string>& steam, const Paths& p,
+                                             const LauncherConfig& cfg, const GameSpec& game);
 // The game's executable name, for the list of processes.
 [[nodiscard]] std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
                                         const GameSpec& game);
@@ -169,6 +173,7 @@ std::size_t close_windows(DWORD pid);
 // The game's TCP connections to anywhere but this PC (s0c): a count, no address kept.
 [[nodiscard]] std::optional<std::uint32_t> remote_connections(DWORD pid);
 [[nodiscard]] std::vector<std::string> files_in(const fs::path& dir);
+[[nodiscard]] std::vector<fs::path> fixed_drives();  // the PC's own drives, for the search
 
 // ---- Processes (inject.cpp) ----
 
@@ -210,7 +215,8 @@ struct Joined {
   bool by_job = false;  // the job told of it, before the look through the running processes did
   std::uint64_t found_ms = 0;
 };
-[[nodiscard]] Joined join_game(const Starter& starter, const fs::path& exe);
+// `stop`, asked every turn: the player no longer wants it.
+[[nodiscard]] Joined join_game(const Starter& starter, const fs::path& exe, const std::function<bool()>& stop = {});
 // Until the process has its first libraries, which its own first thread brings: false when it ended or none came.
 [[nodiscard]] bool wait_for_libraries(HANDLE process, DWORD pid, DWORD at_most_ms);
 
@@ -228,6 +234,8 @@ struct Injected {
 void end_dashboard();
 // Starts it after a session whose game had a browser tab on its dashboard (dash_after).
 void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development);
+// Starts it because the player asked for it, in the launcher's window. False: it isn't there or didn't start.
+bool open_dashboard(const Paths& p, const Options& o);
 // What a running game's watch block says of its dashboard, read and never written; nothing without a block.
 struct GameDashboard {
   std::uint32_t port = 0;  // 0 while it is not served
@@ -397,6 +405,7 @@ struct WatchPlan {
   std::optional<RemoveAfter> remove_appid;  // Window: remove our appid file once the window shows
   std::optional<AppidRecord> appid;
   std::uint32_t appid_value = 0;
+  std::function<void()> on_window;  // called once, as the game's window shows: the launcher's own goes
 };
 
 struct WatchResult {
@@ -420,6 +429,7 @@ void close_game(HANDLE process, DWORD pid, DWORD grace_ms);
 // ---- Dialogs (dialogs.cpp) ----
 
 void set_dialogs(bool enabled, bool answer_yes);
+void set_owner(HWND owner);  // the window that the dialogs belong to; null: none
 // An error with an action (E01, E05, E07, E10): true when the player chose the action.
 [[nodiscard]] bool ask(ErrorCode e, const std::string& text, std::uint32_t code = 0);
 void tell_error(ErrorCode e, const std::string& text);

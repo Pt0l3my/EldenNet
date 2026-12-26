@@ -116,6 +116,24 @@ TEST_CASE("the window: every place lies in it, the listed ones in the list, and 
   }
 }
 
+TEST_CASE("a copy's folder too long for its card keeps its beginning and its end, where two copies differ") {
+  Home h = two();
+  const std::string deep =
+      "Library\\a folder of the player's own\\and one below it with a long name\\common\\Two\\Game";
+  h.look.cards[1].path = deep;
+  std::string shown;
+  for (const Paint& p : h.view(h.wants(), wide).paints) {
+    if (p.shape == Shape::Text && p.face == Face::Path) shown = p.text;
+  }
+  CHECK(shown.starts_with("Library\\\u2026\\"));
+  CHECK(shown.ends_with("\\common\\Two\\Game"));
+  h.look.cards[1].path = "onlyonenamewithoutanyseparatorthatislongerthantheroomforit" + std::string(60, 'x');
+  for (const Paint& p : h.view(h.wants(), wide).paints) {
+    if (p.shape == Shape::Text && p.face == Face::Path) shown = p.text;
+  }
+  CHECK(shown == h.look.cards[1].path);  // cut at its end by the drawing
+}
+
 TEST_CASE("the window by the keyboard alone: Enter launches, the arrows choose, Tab goes round, Escape closes") {
   Home h = two();
   Seen s{h};

@@ -875,6 +875,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       window_seen = true;
       window_last = now;
       say("window after_ms=%llu", static_cast<unsigned long long>(now - t0));
+      if (plan.on_window) plan.on_window();
       take_modules(false);
     } else if (window_seen && main_window(pid) != nullptr) {
       window_last = now;

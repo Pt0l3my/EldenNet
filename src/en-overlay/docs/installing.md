@@ -5,7 +5,7 @@ GraceUI, the menu and on-screen layer it draws through.
 
 ## What is in the download
 
-One program and two folders, which all go into the game's own folder:
+One program and two folders, which EldenNet puts into the game's own folder itself:
 
 - `EldenNet.exe`: the launcher, which starts the game offline and loads EldenNet into it.
 - The `EldenNet` folder: everything else of EldenNet's.
@@ -21,15 +21,20 @@ In the `EldenNet` folder:
 
 ## Installing
 
-1. Open the game's folder, the one that holds `eldenring.exe`, called `<game folder>` here. In Steam, right-click the
-   game, choose Manage, then Browse local files, and open its `Game` folder.
-2. Unpack the download into it, so that `EldenNet.exe` and the folders `EldenNet` and `GraceUI` lie beside
-   `eldenring.exe`.
-3. That is all. EldenNet keeps your settings, keys, memories, logs and save backups in `%APPDATA%\EldenNet`, which it
-   makes itself the first time it runs. They stay there when you update EldenNet or remove the game.
+1. Unpack the whole download into a folder of your own, such as one in Downloads. `EldenNet.exe` and the folders
+   `EldenNet` and `GraceUI` stay beside each other.
+2. Start Steam, then run `EldenNet.exe`. Its window lists the copies of the game in your Steam libraries.
+3. Choose the copy you want to play, and press **Launch**. EldenNet puts itself into that copy's folder, called
+   `<game folder>` here, copies your saves, and starts the game.
 
-If the launcher says that it isn't in the game's folder, it names the right one. Windows' own **Extract all** often
-makes a folder named like the download: move what is in it one level up.
+From then on `EldenNet.exe` also lies in `<game folder>`, beside `eldenring.exe`: start it from there or from your own
+folder, as you like. Once the game has run with it, you can delete your own folder.
+
+You can also unpack the download into `<game folder>` by hand. In Steam, right-click the game, choose Manage, then
+Browse local files, and open its `Game` folder.
+
+EldenNet keeps your settings, keys, memories, logs and save backups in `%APPDATA%\EldenNet`, which it makes itself the
+first time it runs. They stay there when you update EldenNet or remove the game.
 
 ### Coming from an earlier version
 
@@ -38,10 +43,23 @@ folder, and EldenNet finds them again by itself, so you can delete it.
 
 ## Starting the game
 
-Run `EldenNet.exe`. Steam must be running, and the game must not be. The launcher has no window of its own: it
-asks its questions and reports problems in small dialogs. In order, it:
+Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window shows:
 
-1. checks that it lies in the game's folder;
+- **Your copies of the game**, each with its folder, its version and whether EldenNet knows that version. The one you
+  started last is chosen. **Search this PC** looks for more on this PC's drives, and only when you press it. **Add a
+  folder…** takes one the search didn't reach.
+- **Start it with**: EldenNet alone, or a mod loader you already use:
+  [With a mod loader you already use](doc:installing#With a mod loader you already use).
+- **Dashboard**, **Saves**, **Logs** and **Help** open the menu in your browser, the folders of your save copies and of
+  EldenNet's logs, and the note that came with the download.
+- **Next time, start this copy at once**: tick it to skip the window. Hold **Shift** as you run `EldenNet.exe` to see it
+  again.
+- **Launch**, or the **Enter** key. The window goes when the game shows its own, and comes back should the game break
+  off.
+
+What it knows of your copies stays on this PC, in `launcher.toml`. After **Launch**, it:
+
+1. puts EldenNet into that copy, where it isn't yet or is an older one;
 2. shows its notices the first time (tick **Don't show again** once you have read them);
 3. checks that it knows the game's build, and asks before it goes on if it does not;
 4. checks that Steam runs, that Easy Anti-Cheat and the game do not, and that `eldennet.dll` is EldenNet's;
@@ -49,6 +67,8 @@ asks its questions and reports problems in small dialogs. In order, it:
 6. backs up your saves, keeping the newest 10 copies;
 7. starts the game offline without Easy Anti-Cheat, and loads EldenNet into it;
 8. stays in the background as the crash watcher until the game ends.
+
+Neither the game nor EldenNet needs to run as administrator.
 
 > **Note.** Windows may stop the first start with "Windows protected your PC". It says so of any program that carries
 > no bought certificate, and EldenNet has none. Go on only with a download from EldenNet's own page on GitHub: choose
@@ -86,27 +106,35 @@ and start only once you have agreed to their safe use.
 
 ## With a mod loader you already use
 
-EldenNet needs no loader, but you may load `eldennet.dll` from one you already use. Then:
+EldenNet needs no loader. If you play with one, EldenNet can start it for you and join the game it begins:
 
-- start the game offline without Easy Anti-Cheat yourself: with anti-cheat running, EldenNet stays inactive;
-- unpack the whole download into `<game folder>` as above, and have your loader load `EldenNet\eldennet.dll` from there:
-  EldenNet starts `EldenNet.exe` as its crash watcher, and reads the `gal` folder beside itself;
-- EldenNet backs up your saves as the game starts, as its own start does.
+1. In EldenNet's window, choose the copy you play with your loader.
+2. Under **Start it with**, choose the loader. EldenNet finds the start files of ModEngine2 in that copy's folder and
+   beside it. For any other, press **Other…** and pick the file you start it with today.
+3. Press **Launch**. EldenNet copies your saves, runs that file as you would, and joins the game once it is there. It
+   changes nothing of your loader's or your mods'.
 
-ModEngine2 loads what its configuration file lists under `external_dlls`. Add the file there, in single quotes, after
-what is there already, and start the game as you do today:
+The start file must leave Easy Anti-Cheat off, as those of mod loaders do. If no game comes, or another copy than the
+one you chose, EldenNet says so: [E17](doc:troubleshooting#E17: your mod loader did not bring the game you chose).
+
+Your loader can also load EldenNet by itself, whichever way you start it. Unpack the download into `<game folder>`, the
+folder of the copy that the loader starts, and have it load `EldenNet\eldennet.dll` from there. ModEngine2 loads what
+its configuration file lists under `external_dlls`: add the file in single quotes, after what is there already:
 
 ```
 external_dlls = ['<what you have there>', '<game folder>\EldenNet\eldennet.dll']
 ```
 
-If you play a copy of the game that such a loader starts, `<game folder>` is that copy's, not Steam's.
+EldenNet then starts `EldenNet.exe` as its crash watcher, and backs up your saves as the game starts. With anti-cheat
+running, it stays inactive.
 
-System › Status › Compatibility then reads "Started by another loader; EldenNet started its crash watch itself".
+Started so, System › Status › Compatibility reads "Started by another loader; EldenNet started its crash watch itself".
 
 ## Updating EldenNet
 
-Close the game, then unpack the new download into `<game folder>`, replacing the files there. Your settings, keys,
+Close the game, unpack the new download into a folder of your own, and run its `EldenNet.exe`: with **Launch** it takes
+the older one's place in the copy you choose. You can also unpack it into `<game folder>` yourself, replacing the files
+there. Your settings, keys,
 memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so they stay as they are.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and

@@ -5,9 +5,16 @@
 //
 //   fakeloader --exe <the game> [--hold <ms>] [--report <file>] [-- <the game's arguments, as they stand>]
 //   fakeloader --idle <ms>        (does nothing for a while: a program of any name that merely runs)
+//   fakeloader --run <program> --window <class> --press <keys> [-- <the program's arguments, as they stand>]
+//                                 (a player at the keyboard, for the launcher's window: it starts the program, waits
+//                                 for its window, presses the keys in it, and ends with the program's own exit code.
+//                                 Keys: up down left right tab space enter escape, shut for the window's cross, new for
+//                                 a window that comes back after the first went, and a number for so many ms of
+//                                 patience, with commas between)
 //
-// Its one line, in the file and on standard output:
+// Its one line of a start, in the file and on standard output, and one for each key pressed:
 //   FAKELOADER started ok=<0|1> error=<n> held_ms=<n> threads=<most seen> libraries=<0|1>
+//   FAKELOADER pressed key=<word> ok=<0|1>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -46,6 +53,75 @@ bool has_libraries(DWORD pid) {
   return found;
 }
 
+// The window of that class, once the program shows one: another than `not_this`, for half a minute at most.
+HWND window_of(const std::wstring& cls, HANDLE program, HWND not_this) {
+  for (int i = 0; i < 600; ++i) {
+    const HWND found = FindWindowW(cls.c_str(), nullptr);
+    if (found != nullptr && found != not_this && IsWindowVisible(found)) return found;
+    if (WaitForSingleObject(program, 50) == WAIT_OBJECT_0) return nullptr;
+  }
+  return nullptr;
+}
+
+unsigned key_of(std::wstring_view word) {
+  if (word == L"up") return VK_UP;
+  if (word == L"down") return VK_DOWN;
+  if (word == L"left") return VK_LEFT;
+  if (word == L"right") return VK_RIGHT;
+  if (word == L"tab") return VK_TAB;
+  if (word == L"space") return VK_SPACE;
+  if (word == L"enter") return VK_RETURN;
+  return word == L"escape" ? VK_ESCAPE : 0;
+}
+
+// The words of `keys` one after the other, each in the window as it stands then.
+void press(const std::wstring& keys, const std::wstring& cls, HANDLE program) {
+  HWND window = window_of(cls, program, nullptr);
+  for (std::size_t at = 0; at < keys.size();) {
+    const std::size_t end = std::min(keys.find(L',', at), keys.size());
+    const std::wstring word = keys.substr(at, end - at);
+    at = end + 1;
+    if (const DWORD ms = static_cast<DWORD>(std::wcstoul(word.c_str(), nullptr, 10)); ms > 0) {
+      if (WaitForSingleObject(program, ms) == WAIT_OBJECT_0) return;
+      continue;
+    }
+    BOOL ok = FALSE;
+    if (word == L"new") {
+      window = window_of(cls, program, window);
+      ok = window != nullptr;
+    } else if (word == L"shut") {
+      ok = PostMessageW(window, WM_CLOSE, 0, 0);
+    } else if (const unsigned key = key_of(word); key != 0) {
+      ok = PostMessageW(window, WM_KEYDOWN, key, 1) && PostMessageW(window, WM_KEYUP, key, 0xC0000001);
+    }
+    std::printf("FAKELOADER pressed key=%ls ok=%d\n", word.c_str(), ok ? 1 : 0);
+    std::fflush(stdout);
+    Sleep(150);
+  }
+}
+
+// Runs the program with the arguments after " -- ", which go on as they stand.
+int run(const std::wstring& program, const std::wstring& cls, const std::wstring& keys) {
+  std::wstring line = L"\"" + program + L"\"";
+  const std::wstring all = GetCommandLineW();
+  if (const auto at = all.find(L" -- "); at != std::wstring::npos) line += all.substr(at + 3);
+  STARTUPINFOW si{};
+  si.cb = sizeof si;
+  si.dwFlags = STARTF_USESTDHANDLES;
+  si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+  si.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+  si.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+  PROCESS_INFORMATION pi{};
+  if (!CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &si, &pi)) return 3;
+  press(keys, cls, pi.hProcess);
+  WaitForSingleObject(pi.hProcess, INFINITE);
+  DWORD code = 3;
+  GetExitCodeProcess(pi.hProcess, &code);
+  CloseHandle(pi.hThread);
+  CloseHandle(pi.hProcess);
+  return static_cast<int>(code);
+}
+
 }  // namespace
 
 int main() {
@@ -54,6 +130,9 @@ int main() {
   if (args == nullptr) return 2;
   std::wstring exe;
   std::wstring report;
+  std::wstring program;
+  std::wstring window;
+  std::wstring keys;
   DWORD hold = 0;
   DWORD idle = 0;
   for (int i = 1; i + 1 < count; i += 2) {
@@ -61,6 +140,9 @@ int main() {
     if (key == L"--") break;
     if (key == L"--exe") exe = args[i + 1];
     if (key == L"--report") report = args[i + 1];
+    if (key == L"--run") program = args[i + 1];
+    if (key == L"--window") window = args[i + 1];
+    if (key == L"--press") keys = args[i + 1];
     if (key == L"--hold") hold = static_cast<DWORD>(std::wcstoul(args[i + 1], nullptr, 10));
     if (key == L"--idle") idle = static_cast<DWORD>(std::wcstoul(args[i + 1], nullptr, 10));
   }
@@ -69,6 +151,7 @@ int main() {
     Sleep(idle);
     return 0;
   }
+  if (!program.empty()) return run(program, window, keys);
   if (exe.empty()) return 2;
 
   std::wstring line = L"\"" + exe + L"\"";
@@ -99,9 +182,12 @@ int main() {
                 ok ? 1 : 0, error, hold, threads, libraries ? 1 : 0);
   std::fputs(text, stdout);
   if (!report.empty()) {
-    if (FILE* f = _wfopen(report.c_str(), L"wb"); f != nullptr) {
-      std::fputs(text, f);
-      std::fclose(f);
+    const HANDLE f =
+        CreateFileW(report.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f != INVALID_HANDLE_VALUE) {
+      DWORD written = 0;
+      WriteFile(f, text, static_cast<DWORD>(std::string_view(text).size()), &written, nullptr);
+      CloseHandle(f);
     }
   }
   return ok ? 0 : 1;

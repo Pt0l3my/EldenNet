@@ -36,6 +36,7 @@ std::string_view to_string(JoinEnd e) noexcept {
       return "not_started";
     case JoinEnd::NotReady:
       return "not_ready";
+    case JoinEnd::Stopped: return "stopped";
     case JoinEnd::Closed:
       return "closed";
   }

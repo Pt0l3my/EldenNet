@@ -414,7 +414,8 @@ EldenNet will stay inactive." The download holds none of your settings and memor
 
 ### E15: not in the game's folder
 
-EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installing](doc:installing#Installing).
+You ran `EldenNet.exe` with options, and it is not beside `eldenring.exe`. Run it without any: its window lets you
+choose the copy, and puts EldenNet there. Or name the game with `--game`. See [Installing](doc:installing#Installing).
 
 ### E16: this copy of the game starts only as administrator
 
@@ -436,8 +437,8 @@ the file once without EldenNet to see whether it works. A game that did come up 
 
 ### EldenNet.exe
 
-The launcher. Run it from a command prompt in the game's folder, or add an option to a shortcut's target. `--help`
-lists every option.
+The launcher. Without an option, it shows its window. Run it with one from a command prompt in the game's folder, or
+add it to a shortcut's target. `--help` lists every option.
 
 ```
 EldenNet [options] [-- game arguments]

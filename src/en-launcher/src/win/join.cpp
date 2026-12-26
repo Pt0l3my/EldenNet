@@ -72,15 +72,16 @@ struct Job {
     return info.ActiveProcesses > 0;
   }
 
-  // The next process begun in it, or 0 after `ms`.
-  [[nodiscard]] DWORD next(DWORD ms) const {
+  // The next event within `ms`, and the process begun where it tells of one (else 0). False: none came.
+  [[nodiscard]] bool next(DWORD ms, DWORD& begun) const {
     DWORD what = 0;
     ULONG_PTR key = 0;
     LPOVERLAPPED about = nullptr;
-    if (!GetQueuedCompletionStatus(port.get(), &what, &key, &about, ms)) return 0;
-    if (what != JOB_OBJECT_MSG_NEW_PROCESS) return 0;
+    begun = 0;
+    if (!GetQueuedCompletionStatus(port.get(), &what, &key, &about, ms)) return false;
     // SAFETY: a job's events carry the process's number in the place of the pointer; it is never followed.
-    return static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(about));
+    if (what == JOB_OBJECT_MSG_NEW_PROCESS) begun = static_cast<DWORD>(reinterpret_cast<ULONG_PTR>(about));
+    return true;
   }
 };
 
@@ -92,7 +93,7 @@ std::wstring interpreter() {
 
 }  // namespace
 
-Joined join_game(const Starter& starter, const fs::path& exe) {
+Joined join_game(const Starter& starter, const fs::path& exe, const std::function<bool()>& stop) {
   Joined out;
   const Job job;
   const std::uint64_t t0 = mono_ms();
@@ -126,7 +127,12 @@ Joined join_game(const Starter& starter, const fs::path& exe) {
   std::optional<JoinEnd> end;
   std::uint64_t listed = 0;
   while (!end) {
-    if (const DWORD pid = job.next(20); pid != 0) {
+    // Every event that waits, before the look through the list, which would find the same process again.
+    bool more = true;
+    for (DWORD wait = 20; more && !end; wait = 0) {
+      DWORD pid = 0;
+      more = job.next(wait, pid);
+      if (pid == 0) continue;
       if (const auto file = file_of(pid)) {
         end = look.saw({pid, narrow(file->filename().wstring()), file});
         out.by_job = end.has_value();
@@ -140,6 +146,7 @@ Joined join_game(const Starter& starter, const fs::path& exe) {
         end = look.saw({p.pid, p.name, file_of(p.pid)});
       }
     }
+    if (!end && stop && stop()) end = JoinEnd::Stopped;
     if (!end) end = look.at(now, in_job ? job.runs() : WaitForSingleObject(first.get(), 0) == WAIT_TIMEOUT);
   }
   out.end = *end;

@@ -18,6 +18,7 @@ enum class JoinEnd : std::uint8_t {
   NotStarted,  // Windows would not start the file
   NotReady,    // the game came up and ended, or never got as far as its libraries
   Closed,      // the game came up, and Windows doesn't let EldenNet near it
+  Stopped,     // the player pressed Cancel: whatever the file began goes on without EldenNet
 };
 [[nodiscard]] std::string_view to_string(JoinEnd e) noexcept;  // the log's word
 

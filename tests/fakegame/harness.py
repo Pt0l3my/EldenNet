@@ -1508,7 +1508,7 @@ def check_joined(interpreter):
     def check(r):
         failures = check_lines(("LAUNCHER", "starter", {"ok": 1, "interpreter": interpreter, "job": 1}),
                                ("LAUNCHER", "appid", {"method": "starter"}),
-                               ("LAUNCHER", "joined", {"end": "game", "by_job": 1}),
+                               ("LAUNCHER", "joined", {"end": "game"}),  # by its job, or by the look through the list
                                ("LAUNCHER", "joined", {"ready": 1}),
                                ("LAUNCHER", "started", {"ok": 1, "mode": "joined", "inject": 1}),
                                ("ELDENNET", "safety", {"watched": 1, "watcher_started": 0}),
@@ -1552,6 +1552,161 @@ case("launcher-loader-anti-cheat", IGAME, program="{installed}", needs=LOADER_NE
 case("launcher-loader-no-game", IGAME, program="{installed}", needs=LOADER_NEEDS, toolchains=("clang-cl",), exit=27,
      timeout=180, env=EN_ENV, prepare=with_starter("cmd", exe=None), check=check_not_joined("no_game"),
      what="a start file that begins no game: E17 three quarters of a minute after it ended")
+
+
+# --- The launcher's window (O271; proposal 0020 §6): EldenNet.exe in the folder it was unpacked into, a Steam library with
+# two copies of the game, and a player at the keyboard (the stand-in loader's --run), who starts one of them.
+PRESSER = ["--run", "{installed}", "--window", "EldenNetHome", "--press"]
+HOMEARGS = ["--"] + IGAME + ["--window"]
+COPIES = ("Invented Install", "Invented Install Two")
+
+
+def as_downloaded(config="", copies=COPIES):
+    """A case's prepare: the package's form in a folder of its own, away from the game, with the list of its files; the
+    `copies` in a Steam library; `config` in launcher.toml, where a copy's program stands as {copy1} or {copy2}."""
+    def prepare(paths):
+        with_steam(paths)
+        common = os.path.join(paths["case"], "Library Two", "steamapps", "common")
+        for name in COPIES:
+            folder = os.path.join(common, name, "Game")
+            if name not in copies:
+                shutil.rmtree(os.path.join(common, name), ignore_errors=True)
+                continue
+            os.makedirs(folder, exist_ok=True)
+            shutil.copy2(paths["game"], os.path.join(folder, "eldenring.exe"))
+        top = os.path.join(paths["case"], "Downloads", "EldenNet unpacked")
+        ours = os.path.join(top, "EldenNet")
+        os.makedirs(ours)
+        shutil.copy2(paths["launcher"], os.path.join(top, "EldenNet.exe"))
+        shutil.copy2(paths["eldennet"], os.path.join(ours, "eldennet.dll"))
+        shutil.copytree(paths["galdir"], os.path.join(ours, "gal"))
+        with open(os.path.join(paths["case"], "gal-leads.toml")) as f, \
+                open(os.path.join(ours, "gal", "leads.toml"), "w") as g:
+            g.write(f.read())
+        with open(os.path.join(ours, "SHA256SUMS"), "w", newline="\n") as f:
+            f.write("".join("%s  %s\n" % (d, n) for n, d in sorted(files_under(top).items())
+                            if not n.endswith("SHA256SUMS")))
+        with_saves(paths)
+        paths["games"] = [os.path.join(common, name, "Game") for name in COPIES]
+        os.makedirs(os.path.join(paths["appdata"], "EldenNet", "config"), exist_ok=True)
+        for n, folder in enumerate(paths["games"], 1):
+            config_n = json.dumps(windows_path(os.path.join(folder, "eldenring.exe"), os.name == "nt"))
+            paths["config"] = paths.get("config", config).replace("{copy%d}" % n, config_n)
+        loader = os.path.join(paths["games"][0], "launchmod_eldenring.bat")
+        if "{waits}" in paths["config"]:
+            # A mod loader's start file beside the first copy, which only waits.
+            shutil.copy2(paths["loader"], os.path.join(paths["games"][0], "waits.exe"))
+            with open(loader, "w", newline="\r\n") as f:
+                f.write("@echo off\n.\\waits.exe --idle 15000\n")
+            paths["config"] = paths["config"].replace("{waits}", json.dumps(windows_path(loader, os.name == "nt")))
+        with open(os.path.join(paths["appdata"], "EldenNet", "config", "launcher.toml"), "w") as f:
+            f.write("schema = 3\nnotices_seen = 1\n" + paths["config"])
+        paths.update(installed=os.path.join(top, "EldenNet.exe"), top=top, before=files_under(paths["case"]))
+    return prepare
+
+
+def eldennet_in(r, n):
+    """Whether copy `n` (from 1) holds EldenNet as the download has it, every file of it."""
+    want_files = {k: d for k, d in files_under(r.paths["top"]).items()}
+    have = files_under(r.paths["games"][n - 1])
+    return all(have.get(k) == d for k, d in want_files.items())
+
+
+def window_case(exit=0, lines=(), none=(), put=(), left=(1, 2)):
+    """What a case of the window shows: these lines, none of those events; EldenNet put into the copies `put`, and those
+    of `left` that aren't among them as they were."""
+    def check(r):
+        failures = []
+        need(all(e.get("ok") == "1" for e in r.events("FAKELOADER", "pressed")), "a key found no window", failures)
+        failures += any_line(r, "LAUNCHER", "window", ok=1)
+        for source, event, kv in lines:
+            failures += any_line_kv(r, source, event, kv)
+        for source, event in none:
+            need(not r.events(source, event), "%s %s was there" % (source, event), failures)
+        after = files_under(r.paths["case"])
+        for n in left:
+            if n in put:
+                need(eldennet_in(r, n), "EldenNet isn't whole in copy %d" % n, failures)
+                continue
+            folder = os.path.relpath(r.paths["games"][n - 1], r.paths["case"]).replace(os.sep, "/") + "/"
+            was = {k: d for k, d in r.paths["before"].items() if k.startswith(folder)}
+            now = {k: d for k, d in after.items() if k.startswith(folder)}
+            need(was == now, "copy %d changed: %s" % (n, sorted(set(was) ^ set(now))[:6]), failures)
+        return failures + no_appid_file(r)
+    return check
+
+
+def remembered(n, at_once, starter=False):
+    """launcher.toml after the window: the copy, the tick, and what it is started with."""
+    def check(r):
+        failures = []
+        with open(os.path.join(r.paths["appdata"], "EldenNet", "config", "launcher.toml"), encoding="utf-8") as f:
+            text = f.read()
+        held = tomllib.loads(text)
+        exe = r.as_win(os.path.join(r.paths["games"][n - 1], "eldenring.exe"))
+        same = lambda a: a is not None and a.replace("/", "\\").lower() == exe.replace("/", "\\").lower()
+        need(same(held.get("game")), "the copy isn't the remembered one: %s" % held.get("game"), failures)
+        need(bool(held.get("at_once", False)) == at_once, "at_once: %s" % held.get("at_once"), failures)
+        mine = [c for c in held.get("copies", []) if same(c.get("exe"))]
+        need(len(mine) == 1 and ("starter" in mine[0]) == starter, "its way to start: %s" % mine, failures)
+        return failures
+    return check
+
+
+def both(*checks):
+    return lambda r: [f for c in checks for f in c(r)]
+
+
+case("launcher-window-starts-copy", PRESSER + ["500,down,enter"] + HOMEARGS +
+     ["--steam", "{steam}"] + game(frames=600), program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=240,
+     env=EN_ENV, prepare=as_downloaded(),
+     check=both(window_case(put=(2,), lines=(
+         ("LAUNCHER", "copies", {"found": 2, "ready": 0}), ("LAUNCHER", "launch", {"by": "window", "has": "none"}),
+         ("LAUNCHER", "eldennet", {"step": "installed"}), ("LAUNCHER", "window", {"closed": 1, "at": "game"}),
+         ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("ELDENNET", "init", {"state": "ready"}),
+         ("LAUNCHER", "end", {"kind": "clean"}))), remembered(2, False)),
+     what="EldenNet.exe in the folder it was unpacked into: its window lists the two copies in Steam's library, the "
+          "player picks the second with the keys alone and starts it, EldenNet is put there and the game runs with it, "
+          "the window goes with the game's own, and the first copy is as it was")
+case("launcher-window-closed", PRESSER + ["500,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
+     needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
+     check=window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),), none=(("LAUNCHER", "started"),)),
+     what="the window closed with Escape: nothing is started, and neither copy is touched")
+case("launcher-window-no-copy", PRESSER + ["500,enter,500,shut"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
+     needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(copies=()),
+     check=window_case(left=(), lines=(("LAUNCHER", "copies", {"found": 0}),), none=(("LAUNCHER", "started"),)),
+     what="no copy of the game to be found: the window says so, Enter starts nothing, and its cross ends it")
+case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,enter"] + HOMEARGS + ["--steam", "{case}/none",
+     "--search-root", "{case}"] + game(frames=600), program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",),
+     timeout=240, env=EN_ENV, prepare=as_downloaded(),
+     check=window_case(put=(2,), lines=(
+         ("LAUNCHER", "copies", {"found": 0}), ("LAUNCHER", "search", {"whole": 1, "stopped": 0, "found": 2}),
+         ("LAUNCHER", "launch", {"by": "window"}), ("LAUNCHER", "started", {"ok": 1}))),
+     what="no copy where Steam says: \"Search this PC\" finds the two, and the second starts")
+case("launcher-window-cancel", PRESSER + ["500,enter,6000,escape,1500,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
+     prepare=as_downloaded("game = {copy1}\n[[copies]]\nexe = {copy1}\nstarter = {waits}\n"),
+     check=window_case(put=(1,), left=(1, 2), lines=(
+         ("LAUNCHER", "launch", {"starter": 1}), ("LAUNCHER", "joined", {"end": "stopped"}),
+         ("LAUNCHER", "home", {"code": -1, "open": 1}), ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+         none=(("LAUNCHER", "started"),)),
+     what="a mod loader's start file that brings no game yet: Escape stops the waiting, the window is as before, and a "
+          "second Escape closes it")
+case("launcher-window-crash", PRESSER + ["500,enter,new,1500,escape"] + HOMEARGS + ["--steam", "{steam}"] +
+     game("--crash", "av-read", "--crash-at", "400", frames=1200), program="{loader}", needs=LOADER_NEEDS,
+     toolchains=("clang-cl",), timeout=240, env=EN_ENV, prepare=as_downloaded(),
+     check=window_case(put=(1,), lines=(
+         ("LAUNCHER", "end", {"kind": "crash"}), ("LAUNCHER", "home", {"open": 0, "crashed": 1}),
+         ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+     what="the game breaks off: the window comes back and says so, and the player closes it")
+case("launcher-window-at-once", ["--no-window"] + IGAME + ["--steam", "{steam}"] + game(frames=600), program="{installed}",
+     needs=EN_NEEDS, toolchains=("clang-cl",), timeout=240, env=EN_ENV,
+     prepare=as_downloaded("game = {copy2}\nat_once = true\n"),
+     check=lambda r: (any_line(r, "LAUNCHER", "home", at_once=1) + any_line(r, "LAUNCHER", "eldennet", step="installed") +
+                      any_line(r, "LAUNCHER", "started", ok=1, inject=1) + any_line(r, "ELDENNET", "init", state="ready") +
+                      ([] if not r.events("LAUNCHER", "window") or all("ok" not in e for e in r.events("LAUNCHER", "window"))
+                       else ["a window was shown"]) + ([] if eldennet_in(r, 2) else ["EldenNet isn't in the copy"])),
+     what="a copy the player ticked \"start this copy at once\" for: no window, the same start")
 
 
 def chr_sets_confirmed(gal):

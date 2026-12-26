@@ -76,6 +76,7 @@ std::string join_problem(JoinEnd end, std::string_view file, std::uint32_t code)
   const std::string name = "\"" + std::string(file) + "\"";
   switch (end) {
     case JoinEnd::Game:
+    case JoinEnd::Stopped:  // the player's own wish
       break;
     case JoinEnd::OtherCopy:
       return name + " started another copy of the game than the one you chose. That copy plays on without EldenNet.";

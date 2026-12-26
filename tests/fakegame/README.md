@@ -11,6 +11,8 @@ offset, enum value and number is invented here, shaped only by what the design d
 `fakeloader.exe` (`fakeloader.cpp`) stands in for a mod loader of a player's own: it makes the fake game's process
 suspended, holds it for a while, notes whether anybody else touched it meanwhile, lets it run and ends. The launcher
 joins such a start in the `launcher-loader-*` cases (O271).
+With `--run` it is a player at the keyboard instead: it starts the launcher, presses the keys a case names in the
+launcher's window and ends with its exit code (the `launcher-window-*` cases).
 
 ## What each part stands in for
 

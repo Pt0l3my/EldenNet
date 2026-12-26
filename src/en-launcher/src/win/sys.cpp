@@ -105,6 +105,17 @@ bool start_again_as_admin(const std::vector<std::string>& args) {
   return ShellExecuteExW(&x) != FALSE;
 }
 
+std::vector<fs::path> fixed_drives() {
+  std::vector<fs::path> out;
+  const DWORD all = GetLogicalDrives();
+  for (wchar_t letter = L'A'; letter <= L'Z'; ++letter) {
+    if ((all >> (letter - L'A') & 1u) == 0) continue;
+    const wchar_t root[] = {letter, L':', L'\\', L'\0'};
+    if (GetDriveTypeW(root) == DRIVE_FIXED) out.emplace_back(root);
+  }
+  return out;
+}
+
 std::optional<fs::path> steam_folder() {
   if (auto p = reg_string(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath")) return fs::path(*p);
   if (auto p = reg_string(HKEY_LOCAL_MACHINE, L"SOFTWARE\\WOW6432Node\\Valve\\Steam", L"InstallPath")) {
