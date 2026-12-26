@@ -2987,3 +2987,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Whether a silent recording exists isn't known:** no count decoded one. And LIKELY it would have to lie in a bank that is loaded beside the speaker, so the way above comes first.
 - **Both voices of a row have to be changed:** 10,301 rows have a second one, for the other voice of the player.
 - **Whose rows:** the next passage up to the choice, which the reader tells already (0013 §20.8), is a handful of rows. No list by person is needed.
+
+### y1.184 "Couldn't be read" was taken for "is gone", and the player's own file was deleted for it
+
+`2026-12-26` · FACT for the cases, METHOD for the rest · `#voices` `#tests` · refs: O277, proposal 0022, 0013 §24.5, K1091, K1096, `test/own-voices-read` 52a554056 and 5e527e456
+
+- **What was found by reading Engine's half, each shown by a small case first.** A file that gave no sound was put off the list, and everything that goes off the list was deleted. So a virus scanner with the file open for a second, or a sound that ended a few thousandths of a second before its stretch did, cost the player their file. And a list that was torn, held or of a later form was read as "no files": the next one that was added got number 1 again, over the one that lay there.
+- **The rule that came of it:** "it isn't there" and "I can't tell" are two answers, and only the first may change what is kept. Nothing but the player's own doing deletes. The same holds wherever EldenNet keeps something of the player's; the settings do so already (`read_config`).
+- **Two counts of one limit must be made the same way.** The minute was counted in whole milliseconds where it was written and in samples where it was read, so 1 to 23 samples too many passed the first and failed the second. 6,000 random sounds never met it: a limit's own edge has to be tried by hand.
+- **A test without GraceUI.** The start, the list and the reading of the files in use need no page. A case of two starts in the stand-in game does it: a folder that stands at a file's name is, for Windows, a file that can't be opened, and lasts as long as the test wants.
+- **Not seen:** real Windows, and what the page says of it.

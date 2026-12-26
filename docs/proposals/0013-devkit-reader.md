@@ -1985,6 +1985,7 @@ A file is told by what it holds, never by its name. At most 32 MiB, and of what 
 
 - It is a stranger's file, so it is read where the game's recordings are: in the program of its own that has given up the right to write, with a limit on its memory (§13.2). `eldennet.dll` and the dashboard can't link the decoders: the configuration stops otherwise.
 - No name of a file is in a message or in the log, and the reader itself logs nothing.
+- **The message itself is held to it** (`messages.cpp`): of a sound that was read, a rate under 8,000 or no channel or more than 8 is refused, and so is more than ten minutes of sound. Whoever asks can trust the numbers without looking at them again.
 - A fuzz target over all of it (`dk_voice_file`), and every cut and many a changed byte in the tests.
 
 ### 24.4 XWM: what is known and what isn't
@@ -1992,3 +1993,11 @@ A file is told by what it holds, never by its name. At most 32 MiB, and of what 
 - **FACT here, under Wine with GStreamer's decoder behind the same interface:** sound that we packed ourselves goes the whole way, as XWM and as FUZ, and comes out as the tone it was made of.
 - **An XWM leaves out ten bytes that the decoder has to be told.** Those of Microsoft's own encoder are, LIKELY, always the same, with 0x1F as the options, and the reader puts them in. Our own packer uses other options, so this can't be proved here. A real XWM or FUZ on a player's PC is the test.
 - **A Windows without the decoder** (LIKELY the N editions without their media pack): "unsupported", and the page can say so. The program loads COM only for such a file.
+
+### 24.5 What EldenNet keeps of it (`test/own-voices-read` 52a554056; the DLL's side is Engine's)
+
+The reader forgets a file when its process ends. What is kept stands in EldenNet's own folder on that PC, `voices\custom`: a folder for each person, the files by number, and `files.json` beside them. The player may have no other copy of what they gave us, so:
+
+- **Only the player's own removal takes a file from the disk.** One that is there and can't be read stays on the list and says so; one that isn't there goes off the list.
+- **A list that can't be read is never written over.** One that is held is asked for again. One that is broken, or a later EldenNet's, is moved aside to `files.old.json` first. A number that lies in a person's folder, listed or not, is given to no other file.
+- **What couldn't be written is tried again** while the game runs, with longer pauses each time.
