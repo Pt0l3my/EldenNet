@@ -15591,7 +15591,10 @@ def launch(args, argv, env, timeout, kill_after=None, settle=False, cwd=None, du
         cmd = argv
     else:
         stop_wineserver(args, env)  # whatever an earlier run left: each run starts with a server of its own
-        cmd = [args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", args.wine] + argv
+        # xvfb-run takes its display away once its command ends, and a program with a window or a console dies of it:
+        # where some are to end by themselves, the server is waited for in there (a mod loader died so, its game held).
+        waits = ["sh", "-c", '"$@"; code=$?; "$0" -w; exit $code', wineserver(args)] if settle else []
+        cmd = [args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24"] + waits + [args.wine] + argv
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
                             start_new_session=not args.native)
     beside = None
