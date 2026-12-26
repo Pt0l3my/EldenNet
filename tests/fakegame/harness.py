@@ -5949,6 +5949,29 @@ def browse_voice_files(paths, out):
             if not any(n.startswith(who + "/") for n in out["left"]):
                 break
             time.sleep(0.2)
+        # The other way: a sound file put into their folder by hand is taken while their page is open, and set aside.
+        words = lambda b: ((b.get("folder") or {}).get("rows") or [{}])[0].get("words", "")
+        out["folder_before"] = words(out["gone"])
+        theirs = os.path.join(folder, who)
+        os.makedirs(theirs, exist_ok=True)
+        for name, data in (("An invented line.wav", good), ("notes.txt", b"Invented words.")):
+            with open(os.path.join(theirs, name), "wb") as f:
+                f.write(data)
+        out["put_in"] = view.wait(E, person, lambda b: words(b).startswith("From the folder"), timeout=40)
+        out["put_words"] = words(out["put_in"])
+        for _ in range(50):
+            out["put_kept"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
+            if "taken/An invented line.wav" in out["put_kept"]:
+                break
+            time.sleep(0.2)
+        with open(os.path.join(theirs, "taken", "An invented line.wav"), "rb") as f:
+            out["put_same"] = f.read() == good
+        with open(os.path.join(theirs, "no sound.mp3"), "wb") as f:
+            f.write(b"Invented words, and no sound at all. " * 40)
+        out["put_bad"] = words(view.wait(E, person, lambda b: words(b).startswith("From the folder") and
+                                         words(b) != out["put_words"], timeout=40))
+        time.sleep(5)  # two more looks: it is left alone
+        out["put_left"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
         out["who"] = who
     except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
         out["error"] = repr(e)
@@ -5986,14 +6009,27 @@ def check_voice_files(r):
          "another part was asked for", failures)
     need(len(server.said) == 1 and len(server.names) == 1, "spoken: %d, samples sent: %d" %
          (len(server.said), len(server.names)), failures)
+    # Put into their folder by hand: taken, the original set aside and not another byte in it; what is no sound file is
+    # left where it is, and said once; what isn't a sound file by its name is none of ours.
+    print("the folder: %r; %r; %s; %r; %s" % tuple(d.get(k) for k in ("folder_before", "put_words", "put_kept", "put_bad",
+                                                                      "put_left")))
+    need("are taken while this page is open" in (d.get("folder_before") or ""), "the folder's words before", failures)
+    put = re.fullmatch(r"From the folder: File (\d+) is their voice from now on\.", d.get("put_words") or "")
+    need(put, "the folder's words", failures)
+    now = sorted(["notes.txt", "taken/An invented line.wav"] + (["%s.wav" % put.group(1)] if put else []))
+    need(sorted(d.get("put_kept") or []) == now and d.get("put_same") is True, "what stands in the folder", failures)
+    need("no sound file" in (d.get("put_bad") or ""), "the folder's words for no sound", failures)
+    need(sorted(d.get("put_left") or []) == sorted(now + ["no sound.mp3"]), "what is left there", failures)
+    took = [(e.get("taken"), e.get("again")) for e in r.events("ELDENNET", "own_voice_put_in")]
+    need(took == [("1", "0"), ("0", "0")], "the folder's lines in the log: %s" % took, failures)
     # Numbers and our own ids alone in the log: nothing of a file's words, no path, no address.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in ("Invented", "invented", "localhost", "1.wav", ":%d" % server.port):
+    for word in ("Invented", "invented", "no sound", "localhost", "1.wav", ":%d" % server.port):
         need(word not in text, "the log holds %s" % word, failures)
     read = [(e.get("kind"), e.get("result")) for e in r.events("ELDENNET", "recordings") if e.get("what") == "file"]
     wrote = [(e.get("wrote"), e.get("gone"), e.get("failed")) for e in r.events("ELDENNET", "own_voices_kept")]
     print("the reader: %s; written: %s" % (read, wrote))
-    need(len(read) == 4 and [k for k, _ in read].count("wav") == 3, "what the reader read: %s" % read, failures)
+    need(len(read) == 6 and [k for k, _ in read].count("wav") == 4, "what the reader read: %s" % read, failures)
     need(wrote and all(w[2] == "0" for w in wrote), "what was written: %s" % wrote, failures)
     return failures + en_log_is_clean(r)
 

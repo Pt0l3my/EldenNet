@@ -220,6 +220,7 @@ DWORD WINAPI watcher_main(void* param) noexcept {
 
       write_samples(s);
       work_own(s);
+      work_put(s);
       if (w && w->voices_settle.take(now)) {
         if (!w->samples_read) read_samples(s), read_own(s);
         w->samples_read = true;

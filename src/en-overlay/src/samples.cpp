@@ -255,7 +255,9 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
                                                column("words", "What it says")})},
                       {"rows", std::move(files)}};
     // Their folder, for the player to fill by hand: the way in the game's own menu, which takes no file.
+    const std::string full = file_refusal(f, id);
     const std::string words = !f.from_folder.empty() ? "From the folder: " + f.from_folder
+                              : !full.empty()        ? full
                               : you ? "Sound files you put into your folder are taken while this page is open."
                                     : "Sound files you put into their folder are taken while this page is open.";
     b["folder"] = json{{"columns", json::array({column("words", "Or by hand")})},
@@ -319,6 +321,7 @@ std::string file_refusal(const SampleFacts& f, std::string_view person) {
   if (p->files >= kFilesMost) return "20 files are the most one character can have. Remove one first.";
   return {};
 }
+
 std::string file_end_words(const FileEnded& how, bool you) {
   const std::string file = "File " + std::to_string(how.number), voice = you ? "your voice" : "their voice";
   switch (how.end) {

@@ -438,6 +438,7 @@ void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept {
     run_of(s).samples_page = space.samples_shown();
     samples_asked(space);
     own_asked(s, space);
+    put_in_asked(s, space);
   });
 }
 

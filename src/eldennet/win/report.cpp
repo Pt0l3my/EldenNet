@@ -3,6 +3,7 @@
 // the file the player saves in game, which T11 writes (logger.cpp). T6's alone. The names are compared here and go
 // nowhere: no log line, page or file holds one, nor says that one was found.
 #include "dll.hpp"
+#include "own_voices.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/report.hpp"
 

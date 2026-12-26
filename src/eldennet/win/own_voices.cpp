@@ -71,6 +71,7 @@ struct OwnRun {
   // The file being added, one at a time as the page has it: with the reader, then with T10, then written.
   struct Adding {
     std::string person;
+    bool put = false;  // out of their folder: no page waits for it
     std::uint64_t since = 0;
     std::uint32_t ref = 0;      // the reader's, until it has answered
     std::uint32_t millis = 0;
@@ -81,6 +82,7 @@ struct OwnRun {
     std::optional<ov::FileEnd> end;
   };
   std::optional<Adding> adding;
+  std::optional<ov::FileEnded> put_end;  // of one that came out of a folder
 };
 OwnRun* g_own = nullptr;
 
@@ -266,19 +268,39 @@ ev::Sound sound_of(const PlayerFile& f) {
   return out;
 }
 
+// One at a time. One that came before, of a page that is gone or out of a folder, gives way.
+void begin(Shell& s, ov::AddedFile f, bool put) {
+  OwnRun& r = run();
+  en::shell::Recordings& reader = recordings(s);
+  if (r.adding) {
+    if (r.adding->ref != 0) reader.drop(r.adding->ref);
+    if (r.adding->put) r.put_end = ov::FileEnded{ov::FileEnd::Stopped};
+  }
+  r.adding.emplace();
+  r.adding->person = std::move(f.person);
+  r.adding->put = put;
+  r.adding->since = since_ms();
+  r.adding->ref = reader.file(std::string(f.bytes.begin(), f.bytes.end()));
+  std::ranges::fill(f.bytes, std::uint8_t{0});
+}
+
 }  // namespace
+
+bool own_free() { return run().read && !run().adding && !run().put_end; }
+
+void own_put(Shell& s, ov::AddedFile file) { begin(s, std::move(file), true); }
+
+std::optional<ov::FileEnded> own_put_ended() { return std::exchange(run().put_end, std::nullopt); }
+
+std::wstring own_files_folder(std::string_view person) {
+  const std::wstring id = wide_id(person);
+  return id.empty() ? id : L"custom\\" + id;
+}
 
 void own_asked(Shell& s, ov::Space& space) {
   OwnRun& r = run();
   en::shell::Recordings& reader = recordings(s);
-  if (std::optional<ov::AddedFile> f = space.take_voice_file()) {
-    if (r.adding && r.adding->ref != 0) reader.drop(r.adding->ref);  // of pages that are gone: nobody waits for it
-    r.adding.emplace();
-    r.adding->person = std::move(f->person);
-    r.adding->since = since_ms();
-    r.adding->ref = reader.file(std::string(f->bytes.begin(), f->bytes.end()));
-    std::ranges::fill(f->bytes, std::uint8_t{0});
-  }
+  if (std::optional<ov::AddedFile> f = space.take_voice_file()) begin(s, std::move(*f), false);
   if (!r.adding) return;
   OwnRun::Adding& a = *r.adding;
   std::optional<en::shell::Recordings::Heard> heard;
@@ -304,7 +326,12 @@ void own_asked(Shell& s, ov::Space& space) {
     }
   }
   if (!a.end) return;
-  space.voice_file_ended({*a.end, a.number, a.kept_ms, a.millis > a.kept_ms + 1000, a.longer});
+  const ov::FileEnded how{*a.end, a.number, a.kept_ms, a.millis > a.kept_ms + 1000, a.longer};
+  if (a.put) {
+    r.put_end = how;
+  } else {
+    space.voice_file_ended(how);
+  }
   r.adding.reset();
 }
 

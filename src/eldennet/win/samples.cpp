@@ -303,7 +303,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
   using Reader = ov::SampleFacts::Reader;
   const ev::OwnVoices& own = own_voices();
   const std::uint64_t mark =
-      (b.change() + own.change()) * 8 + (wanted.own ? 1 : 0) + (wanted.server ? 2 : 0) + own_files.size() * 1024;
+      (b.change() + own.change() + put_in_change()) * 8 + (wanted.own ? 1 : 0) + (wanted.server ? 2 : 0) + own_files.size() * 1024;
   if (mark == r.shown) return f;
   r.shown = mark;
   f.reader = b.who() == Who::NotAsked ? Reader::Waiting
@@ -352,6 +352,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     f.people.push_back(std::move(p));
   }
   f.open = b.opened();
+  f.from_folder = put_in_words(f.open);
   f.lines.clear();
   f.files.clear();
   if (const ev::OwnVoices::Person* const o = own.person(f.open)) {
