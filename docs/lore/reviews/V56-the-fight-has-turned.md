@@ -49,3 +49,29 @@ they have the same number, a, since it is shorter. If neither does, the sentence
 stands alone: if it is missed, D's table is looked at once more.
 
 None of these lines can be heard before the Engine's moment is built.
+
+## What came of it
+
+The owner's run of 2026-12-26: 140 batches, none failed, 2,225 lines, of which the game's own check kept 2,144. Drawn
+were 541 lines, not 544: one batch had a single line left. Marked with the model and the wording hidden.
+
+| Bar | a on A | a on B | b on A | b on B |
+|---|---:|---:|---:|---:|
+| Lines drawn | 133 | 136 | 136 | 136 |
+| 1. T, the foe described (3 at most) | **10** | 3 | **5** | 1 |
+| 2. W, the wrong way (6 at most) | 3 | 5 | 2 | 4 |
+| 3. Right (122 of 136 at least) | **119** | 127 | 123 | 130 |
+| 4. D's first lines, one of the dead (2 at most) | 2 of 29 | 2 of 29 | | |
+
+**Neither wording meets its bars on A, so the sentence is written anew** (V57). D's table stands; both his figures are
+at the bar.
+
+**What it shows:**
+
+- b is the better one: "leave unsaid what the foe has done" halves what A makes up. What is left are a longer reach,
+  more speed, a blade, a beast.
+- By a search over all lines, the foe is described in 2.0% (A) and 0.6% (B) of b's, against 0.2 to 2.4% in V31's
+  ordinary moments. So b is near what every fight has.
+- **The moment itself is hardly in the lines.** Only 2 to 4 in 100 hold a word such as "harder", "stronger" or "worse".
+  The rest could stand anywhere in a fight. No bar asked for that, and one should have: a line that fits every moment
+  is no reason for a moment of its own.
