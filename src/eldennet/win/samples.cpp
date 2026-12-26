@@ -150,7 +150,8 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
   SampleRun& r = run();
   ev::SampleBook& b = r.book;
   if (std::unique_ptr<SamplesRead> read{s.samples_next.exchange(nullptr, std::memory_order_acq_rel)}; read && !r.read) {
-    b.read_kept(read->kept, s.build_key);
+    // Another version of EldenNet may find more in the same game: its list is read anew, and the choices stay.
+    b.read_kept(read->kept, s.build_key + "/" + std::string(kVersionLabel));
     for (const ev::SampleBook::File& f : read->files) b.read_sample(f.id, f.wav, f.words);
     r.read = true;
   }
@@ -174,7 +175,7 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
     } else if (const auto* who = std::get_if<en::shell::Speakers>(&h.what)) {
       std::vector<ev::GameSpeaker> all;
       for (const en::shell::Speaker& p : who->all) {
-        all.push_back({p.key, {p.rows.begin(), p.rows.end()}, p.recordings, p.fitting});
+        all.push_back({p.key, {p.rows.begin(), p.rows.end()}, p.recordings, p.fitting, {p.talks.begin(), p.talks.end()}});
       }
       b.told_who(std::move(all));
     } else if (const auto* says = std::get_if<en::shell::Sayings>(&h.what)) {

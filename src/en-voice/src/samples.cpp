@@ -79,6 +79,7 @@ std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
 const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without) {
   const GameLine* best = nullptr;
   const auto before = [](const GameLine& a, const GameLine& b) {
+    if (a.theirs != b.theirs) return a.theirs;
     if (a.sure != b.sure) return a.sure;
     if (far_from_best(a.millis) != far_from_best(b.millis)) return far_from_best(a.millis) < far_from_best(b.millis);
     return a.recording < b.recording;
@@ -131,6 +132,10 @@ void SampleBook::rebuild() {
   entries_.clear();
   std::vector<int> taken(speakers_.size(), 0);  // by how many of ours
   const auto speaks = [&](const SamplePerson& p, const GameSpeaker& s) {
+    if (s.rows.empty()) {
+      return p.talk_code != 0 &&
+             std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
+    }
     return std::any_of(p.rows.begin(), p.rows.end(),
                        [&](std::uint32_t r) { return std::find(s.rows.begin(), s.rows.end(), r) != s.rows.end(); });
   };
@@ -168,7 +173,7 @@ void SampleBook::rebuild() {
     e.ours = true;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
       if (!speaks(p, speakers_[i])) continue;
-      e.unsure = e.unsure || taken[i] > 1;
+      e.unsure = e.shared = e.shared || taken[i] > 1;
       add(e, speakers_[i]);
     }
     finish(e);
@@ -232,12 +237,16 @@ void SampleBook::read_kept(std::string_view file, std::string_view game) {
       const auto key = v.is_object() ? number(v, "key") : std::nullopt;
       const auto recordings = v.is_object() ? number(v, "recordings") : std::nullopt;
       if (!key || !recordings) continue;
-      GameSpeaker s{*key, {}, *recordings, number(v, "fitting").value_or(0)};
-      if (const auto rows = v.find("rows"); rows != v.end() && rows->is_array()) {
-        for (const json& r : *rows) {
-          if (const auto n = number(r)) s.rows.push_back(*n);
+      GameSpeaker s{*key, {}, *recordings, number(v, "fitting").value_or(0), {}};
+      const auto numbers = [&](const char* what, std::vector<std::uint32_t>& into) {
+        const auto list = v.find(what);
+        if (list == v.end() || !list->is_array()) return;
+        for (const json& r : *list) {
+          if (const auto n = number(r)) into.push_back(*n);
         }
-      }
+      };
+      numbers("rows", s.rows);
+      numbers("talks", s.talks);
       all.push_back(std::move(s));
     }
     if (!all.empty()) {
@@ -264,7 +273,8 @@ std::optional<std::string> SampleBook::take_kept() {
     if (!v.empty()) j["people"][id] = std::move(v);
   }
   for (const GameSpeaker& s : speakers_) {
-    j["speakers"].push_back({{"key", s.key}, {"rows", s.rows}, {"recordings", s.recordings}, {"fitting", s.fitting}});
+    j["speakers"].push_back(
+        {{"key", s.key}, {"rows", s.rows}, {"talks", s.talks}, {"recordings", s.recordings}, {"fitting", s.fitting}});
   }
   return j.dump(1, ' ', false, json::error_handler_t::replace);
 }
@@ -380,6 +390,26 @@ void SampleBook::told_lines(std::uint32_t key, std::optional<std::vector<GameLin
   lines_here(key, lines ? std::move(*lines) : std::vector<GameLine>{}, false);
 }
 
+// Two of ours under one number: a line said by the other's talk alone is the other's. One that no talk of either is
+// known to say stays with both, and EldenNet isn't sure of it.
+void SampleBook::part(Entry& e, std::vector<GameLine>& lines) const {
+  const auto of = [&](const SamplePerson& p, const GameLine& l) {
+    return std::any_of(p.rows.begin(), p.rows.end(),
+                       [&](std::uint32_t r) { return std::find(l.rows.begin(), l.rows.end(), r) != l.rows.end(); });
+  };
+  const auto me = std::find_if(people_.begin(), people_.end(), [&](const SamplePerson& p) { return p.id == e.id; });
+  if (me == people_.end()) return;
+  std::erase_if(lines, [&](const GameLine& l) {
+    return !of(*me, l) && std::any_of(people_.begin(), people_.end(), [&](const SamplePerson& p) { return of(p, l); });
+  });
+  e.unsure = false;
+  for (GameLine& l : lines) {
+    l.theirs = of(*me, l);
+    e.unsure = e.unsure || !l.theirs;
+  }
+  e.recordings = static_cast<std::uint32_t>(lines.size());
+}
+
 void SampleBook::lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed) {
   for (Entry& e : entries_) {
     if (std::find(e.keys.begin(), e.keys.end(), key) == e.keys.end()) continue;
@@ -393,6 +423,7 @@ void SampleBook::lines_here(std::uint32_t key, const std::vector<GameLine>& thei
       h.all.erase(std::unique(h.all.begin(), h.all.end(),
                               [](const GameLine& a, const GameLine& b) { return a.recording == b.recording; }),
                   h.all.end());
+      if (e.shared) part(e, h.all);
       h.whole = true;
       if (!e.ours) continue;
       if (h.failed && (e.use || pick_line(h.all, poor_[e.id]) == nullptr)) {

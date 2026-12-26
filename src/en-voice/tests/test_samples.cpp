@@ -207,6 +207,56 @@ TEST_CASE("samples: two of ours under one number each have its lines, and EldenN
   CHECK(b.entry("elder")->use->recording == GameRecording{2, 0});
 }
 
+TEST_CASE("samples: of two under one number each keeps the lines that their own talk says") {
+  SampleBook b;
+  b.people({{"elder", "The Elder", {5100, 5101}}, {"younger", "The Younger", {5200}}});
+  REQUIRE(b.next(true, false, {}));
+  b.told_who(std::vector<GameSpeaker>{{50, {5100, 5200}, 5, 4}});
+  REQUIRE(b.next(true, false, {}) == Ask{What::Lines, 50, {}, false});
+  const auto said_by = [](GameLine l, std::vector<std::uint32_t> rows) {
+    l.rows = std::move(rows);
+    return l;
+  };
+  SUBCASE("all told apart") {
+    b.told_lines(50,
+                 std::vector<GameLine>{said_by(line(1, 8'000), {5200}), said_by(line(2, 5'000), {5101}),
+                                       said_by(line(3, 6'000), {5100, 5200}), said_by(line(4, 7'000), {5200, 9000})});
+    CHECK_FALSE(b.entry("elder")->unsure);
+    CHECK_FALSE(b.entry("younger")->unsure);
+    CHECK(b.entry("elder")->recordings == 2);
+    CHECK(b.entry("younger")->recordings == 3);
+    CHECK(b.entry("elder")->use->recording == GameRecording{3, 0});
+    CHECK(b.entry("younger")->use->recording == GameRecording{1, 0});
+    CHECK_FALSE(b.choose("elder", {1, 0}));  // the other's
+  }
+  SUBCASE("one that no talk of theirs says is nobody's for sure, and picked last") {
+    b.told_lines(
+        50, std::vector<GameLine>{line(1, 8'000), said_by(line(2, 4'000), {5100}), said_by(line(3, 8'000), {9000})});
+    CHECK(b.entry("elder")->unsure);
+    CHECK(b.entry("elder")->recordings == 3);
+    CHECK(b.entry("elder")->use->recording == GameRecording{2, 0});
+    CHECK(b.entry("younger")->recordings == 2);
+    CHECK(b.entry("younger")->use->recording == GameRecording{1, 0});
+  }
+}
+
+TEST_CASE("samples: a speaker without a body on any map is found by their talk's code, and nobody else is") {
+  SampleBook b;
+  b.people({{"guide", "The Guide", {5100}, 77}, {"twin", "Her Twin", {5200}, 78}, {"mute", "The Mute", {}, 0}});
+  REQUIRE(b.next(true, false, {}));
+  b.told_who(std::vector<GameSpeaker>{{70, {}, 9, 4, {770}}, {71, {5300}, 3, 1, {781}}, {72, {}, 1, 1, {}}});
+  REQUIRE(b.entry("guide") != nullptr);
+  CHECK(b.entry("guide")->keys == std::vector<std::uint32_t>{70});
+  CHECK(b.entry("guide")->recordings == 9);
+  CHECK_FALSE(b.entry("guide")->unsure);
+  CHECK(b.entry("twin")->keys.empty());  // the code is hers, and the body that speaks is another's
+  CHECK(b.entry("mute")->keys.empty());
+  SampleBook next;  // kept and read back with the rest
+  next.read_kept(b.take_kept().value(), "");
+  next.people({{"guide", "The Guide", {5100}, 77}});
+  CHECK(next.entry("guide")->keys == std::vector<std::uint32_t>{70});
+}
+
 TEST_CASE("samples: the one spoken with first, their lines, then the sound; the sample is a file of its own") {
   SampleBook b = known();
   const std::vector<std::string> near = {"stranger", "miller"};

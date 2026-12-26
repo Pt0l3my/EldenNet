@@ -38,6 +38,8 @@ struct GameLine {
   std::uint32_t millis = 0;
   bool sure = false;  // the words are surely this recording's: a sample's words must be
   std::string words;
+  std::vector<std::uint32_t> rows = {};  // whose talk says it, by their bodies; none: the scripts don't tell
+  bool theirs = true;                    // false: it may be another's who speaks under the same number
   bool operator==(const GameLine&) const = default;
 };
 // One who speaks in the game, by the number their lines share, and the bodies that say them.
@@ -45,7 +47,8 @@ struct GameSpeaker {
   std::uint32_t key = 0;
   std::vector<std::uint32_t> rows;
   std::uint32_t recordings = 0;
-  std::uint32_t fitting = 0;  // of 3 to 10 seconds
+  std::uint32_t fitting = 0;              // of 3 to 10 seconds
+  std::vector<std::uint32_t> talks = {};  // their talks' numbers
   bool operator==(const GameSpeaker&) const = default;
 };
 
@@ -54,15 +57,19 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 [[nodiscard]] constexpr bool may_be_picked(std::uint32_t millis) noexcept {
   return millis > kPickOverMs && millis < kPickUnderMs;
 }
-// Of a person's lines: one whose words are surely its own before one whose aren't, the nearest to 8 seconds, and the
-// first of two alike, so that it is the same each time. Those of `without` are left out.
+// Of a person's lines: one that is surely theirs before one that may be another's, one whose words are surely its own
+// before one whose aren't, the nearest to 8 seconds, and the first of two alike, so that it is the same each time. Those
+// of `without` are left out.
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
-// Those EldenNet speaks for: the persona's id, the name they are shown by, and their bodies' rows.
+// Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talks' code: a
+// talk's number is ten times that and a digit. The code finds only a speaker who has no body on any map: with a body
+// the rows say whose the voice is, for two of ours may share a code.
 struct SamplePerson {
   std::string id;
   std::string name;
   std::vector<std::uint32_t> rows;
+  std::uint32_t talk_code = 0;  // 0: none known
 };
 
 class SampleBook {
@@ -86,7 +93,8 @@ class SampleBook {
     std::string id;    // a persona's, or "speaker-<key>" of somebody EldenNet doesn't speak for
     std::string name;  // empty: nobody has told it yet
     bool ours = false;
-    bool unsure = false;  // their lines share a number with another's of ours: some may not be theirs
+    bool shared = false;  // another of ours speaks under a number of theirs
+    bool unsure = false;  // ... and nothing says of some of the lines whose they are
     std::vector<std::uint32_t> keys;
     std::vector<std::uint32_t> rows;
     std::uint32_t recordings = 0;
@@ -185,6 +193,7 @@ class SampleBook {
   void rebuild();
   void settle(Entry& e, const Held& h);
   void lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed);
+  void part(Entry& e, std::vector<GameLine>& lines) const;
   void use(Entry& e, const GameLine& line, bool player);
   [[nodiscard]] std::optional<Ask> lines_for(const Entry& e, bool soon) const;
   [[nodiscard]] std::optional<Ask> sample_for(const Entry& e, bool soon) const;
