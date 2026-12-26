@@ -502,6 +502,7 @@ struct Figure {
   std::uint8_t spare[0x1D8];
   Stance* stance;             // 0x1D8
 };
+inline constexpr std::size_t kFigureInGame = 0x3B0;  // of a body: --joints writes the figure's address there too
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
   AnimPart* anim;             // 0x08: none but with --near-life

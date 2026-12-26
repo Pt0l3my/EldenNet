@@ -65,6 +65,7 @@ on the zip before it leaves.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -221,6 +222,18 @@ def launcher_checks(name, data, label):
         with open(os.path.join(REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             if f.read().strip() not in data:
                 fail("%s does not embed launcher.manifest as it stands" % name)
+
+
+def says_who(name, data):
+    """A program that goes to a player says whose it is, and its checksum is filled in (the release's own rule: WHY
+    2015, an antivirus stopped the one file that said nothing of itself)."""
+    spec = importlib.util.spec_from_file_location("release_build", os.path.join(REPO, "tools", "release", "build.py"))
+    release = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(release)
+    try:
+        release.check_says_who(name, data)
+    except release.Refused as e:
+        fail(str(e))
 
 
 def gal_files():
@@ -719,6 +732,7 @@ def read(a, trial=False):
             fail("eldennet-launcher.exe has no --allow-write")
         if name != TRIAL:  # (which carries no label: the DLL that loads it holds it to its version of the calls)
             launcher_checks(name, data, label)
+        says_who(name, data)
         files.append((name, data))
     files += read_job_files(label, jobs, trial)
     files += gal_files()

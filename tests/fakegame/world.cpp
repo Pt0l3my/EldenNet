@@ -620,7 +620,8 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.model = options().joints.empty() ? 0x1100 + 0x10 * (index % 5) : 0;  // --joints: the common human body
   a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
-  if (index == 3 && !options().near_rig.empty()) a.a.npc_param_id = 523'990'000;  // --near-rig: of a kind that can speak
+  // --near-rig: the third of a kind that can speak; with --joints too of none, and only the offered talk tells it.
+  if (index == 3 && !options().near_rig.empty() && options().joints.empty()) a.a.npc_param_id = 523'990'000;
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
@@ -690,6 +691,10 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
     actor.a.figure->stance->joints = static_cast<FG::StanceJoint*>(
         static_cast<void*>(make<std::array<FG::StanceJoint, FG::kStanceJoints>>()));
   }
+  // The same figure once more where the game's own body has it, for a walk that enters by that pointer alone (package
+  // 68's job): past a small body's end, in the page of its own that every body here has (alloc_block).
+  static_assert(sizeof(FG::PlayerActor) <= 0x1000 && FG::kFigureInGame + sizeof(void*) <= 0x1000);
+  std::memcpy(static_cast<std::byte*>(static_cast<void*>(&actor)) + FG::kFigureInGame, &actor.a.figure, sizeof(void*));
   const float* pos = actor.a.parts->motion->pos;
   const float head = sits ? 0.65f : 1.48f, c = std::cos(turn), s = std::sin(turn);
   for (std::uint32_t k = 0; k < FG::kStanceJoints; ++k) {
@@ -1144,10 +1149,12 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     w.clock_s += frame->dt * static_cast<float>(fakegame::options().clock_rate);  // a game minute a second, unless asked
     const float before = w.world_s;
     w.world_s += frame->dt;
-    // --pass-time: time is let pass twice, five hours and then three. --flag-set: one flag is set, once.
+    // --pass-time: time is let pass twice, five hours and then three, late enough that a watch begun late on a busy
+    // machine has seen the clock rise a few times before (at 14 s a Debug run took the first jump for the clock's own
+    // pace, 2026-12-26). --flag-set: one flag is set, once.
     if (fakegame::options().pass_time) {
-      if (before < 14.0f && w.world_s >= 14.0f) w.clock_s += 5.0f * 3600.0f;
-      if (before < 26.0f && w.world_s >= 26.0f) w.clock_s += 3.0f * 3600.0f;
+      if (before < 22.0f && w.world_s >= 22.0f) w.clock_s += 5.0f * 3600.0f;
+      if (before < 34.0f && w.world_s >= 34.0f) w.clock_s += 3.0f * 3600.0f;
     }
     if (fakegame::options().flag_set && before < 30.0f && w.world_s >= 30.0f) fakegame::set_late_flag();
     // --foe-flag ID,S[,E]: the flag is set at the world's second S and, where given, cleared at E.

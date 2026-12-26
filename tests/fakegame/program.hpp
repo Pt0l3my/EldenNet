@@ -220,7 +220,7 @@ struct Options {
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names
-  bool pass_time = false;              // the clock jumps twice in the world: five hours 14 s in, three hours 26 s in
+  bool pass_time = false;              // the clock jumps twice in the world: five hours 22 s in, three hours 34 s in
   bool flag_set = false;               // a flag of the store's second block is set 30 s into the world
   // The foes watch (the thirty-sixth round). bar_span: triples (from, to, character): the gauge board's first bar
   // names that character near (0 the first) from the world's second `from` to its second `to`, and no one outside

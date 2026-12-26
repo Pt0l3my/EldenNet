@@ -18575,7 +18575,9 @@ def job_heads(name, presses):
 # (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
 # half a second late, and the fifth falls at 33.7 to 34.3 s of the game: no talk begins there.)
 JOB_CASES = {
-    "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--joints", "900,901",
+    # (--near-rig as well: everybody stands still, and nobody who moves is walked.)
+    "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
+                        "--joints", "900,901",
                         "--prompt", "--prompt-spans", "16,900"], 4700, job_heads("p68-heads", 7)),
     "p67-voice": ("5", ["--talk-spans", "21,23,46,48", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 6600,
                   job_behind("p67-voice", [2, 5], 1, 10)),
