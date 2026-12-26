@@ -116,6 +116,65 @@ struct Spoken {
   }
 };
 
+// Whom a word that points may mean (Lore's B138): "he" and "she" a person, "it" none, "they" a person or what is many.
+enum class Points { Nobody, He, She, It, They };
+
+Points points_at(std::string_view word) {
+  if (word == "he" || word == "him" || word == "his") return Points::He;
+  if (word == "she" || word == "her" || word == "hers") return Points::She;
+  if (word == "it" || word == "its") return Points::It;
+  if (word == "they" || word == "them" || word == "their" || word == "theirs") return Points::They;
+  return Points::Nobody;
+}
+
+std::size_t first_pointing(std::span<const std::string> words) {
+  std::size_t k = 0;
+  while (k < words.size() && points_at(words[k]) == Points::Nobody) ++k;
+  return k;
+}
+
+// A name in a line, by its place there, and what it may name: both where no page of the book says.
+struct NameAt {
+  std::size_t from;
+  std::size_t to;
+  bool person;
+  bool thing;
+  bool many;  // a people, a kind of beast, or a name spoken in the plural
+
+  [[nodiscard]] bool fits(Points p) const {
+    switch (p) {
+      case Points::Nobody: return false;
+      case Points::It: return thing;
+      case Points::They: return person || many;
+      default: return person;
+    }
+  }
+};
+
+// The newest line with a name in the place of the word at `at`.
+struct NamedLine {
+  std::vector<std::string> words;
+  std::size_t from;  // where the name stands
+  std::size_t to;
+
+  NamedLine(std::span<const std::string> line, std::size_t at, std::span<const std::string> name)
+      : words(line.begin(), line.begin() + static_cast<std::ptrdiff_t>(at)), from(at), to(at + name.size()) {
+    words.insert(words.end(), name.begin(), name.end());
+    words.insert(words.end(), line.begin() + static_cast<std::ptrdiff_t>(at) + 1, line.end());
+  }
+  // Whether it holds a phrase across the name's edge: the name and something of the line itself. What stands within
+  // the name alone was said before, and counts as that.
+  [[nodiscard]] bool holds_across(std::span<const std::string> term) const {
+    if (term.empty()) return false;
+    const std::size_t first = from + 1 > term.size() ? from + 1 - term.size() : 0;
+    for (std::size_t k = first; k < to && k + term.size() <= words.size(); ++k) {
+      if (k >= from && k + term.size() <= to) continue;
+      if (same_phrase(term, std::span(words).subspan(k, term.size()))) return true;
+    }
+    return false;
+  }
+};
+
 // The words of a question that say what it asks: those of four letters and more, without the ones any question has.
 std::vector<std::string> asking_words(std::span<const std::string> words) {
   static constexpr std::array<std::string_view, 61> kAny = {
@@ -437,6 +496,90 @@ const T* under(const std::vector<std::pair<std::string, T>>& list, std::string_v
   return at != list.end() && at->first == key ? &at->second : nullptr;
 }
 
+// The lines before the newest, as their words: the Tarnished's, oldest first, then the speaker's last.
+std::vector<std::span<const std::string>> older_words(std::span<const Spoken> older) {
+  std::vector<std::span<const std::string>> out;
+  for (const Spoken& s : older) out.emplace_back(s.words);
+  return out;
+}
+
+// What the talk may name: the book's pages by their titles' words, and the words of aliases.toml's `names`.
+struct Names {
+  std::span<const std::vector<std::string>> titles;  // by page
+  std::span<const KnowledgeFiles::BookRecord> records;
+  const NameSpelling& spelling;
+};
+
+// The one name that the newest line points at, its article with it; empty where it points at nothing, or where two
+// could be meant: a guess would put lines on somebody else before the speaker.
+std::vector<std::string> pointed_at(std::span<const std::string> newest,
+                                    std::span<const std::span<const std::string>> older, const Names& names) {
+  const std::size_t at = first_pointing(newest);
+  if (at == newest.size() || older.empty()) return {};
+  const Points to = points_at(newest[at]);
+  using Words = std::vector<std::string>;
+  const auto plural = [](const std::string& w) {
+    return w.size() > 2 && w.back() == 's' && w[w.size() - 2] != 's';
+  };
+  // The names of a line that `to` fits, each once.
+  const auto names_in = [&](std::span<const std::string> words) {
+    std::vector<NameAt> all;
+    const auto add = [&](NameAt n) {
+      for (NameAt& have : all) {
+        if (n.to <= have.from || n.from >= have.to) continue;
+        if (n.to - n.from > have.to - have.from) have = n;  // the longer of two that overlap
+        return;
+      }
+      all.push_back(n);
+    };
+    for (std::size_t r = 0; r < names.titles.size(); ++r) {
+      const Words& title = names.titles[r];
+      if (title.empty() || std::find(title.begin(), title.end(), "and") != title.end()) continue;  // a page of two
+      for (std::size_t k = 0; k + title.size() <= words.size(); ++k) {
+        if (!same_phrase(title, words.subspan(k, title.size()))) continue;
+        const std::string& kind = names.records[r].kind;
+        const bool person = kind == "person";
+        add(NameAt{k, k + title.size(), person, !person,
+                   kind == "people" || kind == "beast" || plural(words[k + title.size() - 1])});
+      }
+    }
+    for (std::size_t k = 0; k < words.size(); ++k) {
+      if (!names.spelling.is_name(words[k])) continue;
+      bool person = false, thing = false;
+      for (std::size_t r = 0; r < names.titles.size() && !person; ++r) {
+        if (!phrase_in(words.subspan(k, 1), names.titles[r])) continue;
+        (names.records[r].kind == "person" ? person : thing) = true;
+      }
+      add(NameAt{k, k + 1, person || !thing, !person, plural(words[k])});
+    }
+    std::vector<Words> out;
+    for (const NameAt& n : all) {
+      if (!n.fits(to)) continue;
+      const auto name = words.subspan(n.from, n.to - n.from);
+      if (std::any_of(out.begin(), out.end(), [&](const Words& have) { return phrase_in(name, have); })) continue;
+      const bool the = n.from > 0 && words[n.from - 1] == "the";
+      const auto with = words.subspan(n.from - (the ? 1 : 0), name.size() + (the ? 1 : 0));
+      out.emplace_back(with.begin(), with.end());
+    }
+    return out;
+  };
+  const auto only = [](std::vector<Words> them) { return them.size() == 1 ? std::move(them.front()) : Words(); };
+  // What the line itself names before it points, then what the Tarnished's line before names, is what is meant.
+  if (std::vector<Words> own = names_in(newest.first(at)); !own.empty()) return only(std::move(own));
+  const std::size_t lines = older.size() - 1;
+  const std::span<const std::string> last = lines > 0 ? older[lines - 1] : std::span<const std::string>();
+  if (std::vector<Words> named = names_in(last); !named.empty()) return only(std::move(named));
+  // That line named nobody. Did it point with another word ("Who is his mother?", then "Where is she?"), it is someone
+  // the speaker has named since; else the talk goes on about whom the line before it named, and failing that, about
+  // whom the speaker named.
+  const std::vector<Words> first = lines > 1 ? names_in(older[0]) : std::vector<Words>();
+  const std::size_t pointed = first_pointing(last);
+  if (!first.empty() && (pointed == last.size() || points_at(last[pointed]) == to)) return only(first);
+  std::vector<Words> since = names_in(older.back());
+  std::erase_if(since, [&](const Words& n) { return lines > 1 && phrase_in(n, older[0]); });
+  return only(std::move(since));
+}
+
 }  // namespace
 
 std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
@@ -490,6 +633,28 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     return it->second;
   };
+  // "Who is his mother?" (Lore's B138): no line alone holds a search word that pairs a name with a matter ("radahn's
+  // mother") once the talk says "he" for the name. So the newest line is read once more, with the name it points at in
+  // the place of the word that points, and a phrase that reaches over the name counts as if the line had named it.
+  // The bare name counts as it did: said before.
+  // Without the list of such words (`back`) the pick is as it was.
+  if (const std::vector<std::string> name =
+          back_.empty() ? std::vector<std::string>()
+                        : pointed_at(newest.words, older_words(older), Names{book_names_, files_.records, spelling_});
+      !name.empty()) {
+    for (const OpenUnit& u : open) {
+      if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
+      for (const std::string& t : u.topics) term_of(t);
+    }
+    const Points to = points_at(newest.words[first_pointing(newest.words)]);
+    for (std::size_t at = 0; at < newest.words.size(); ++at) {
+      if (points_at(newest.words[at]) != to) continue;
+      const NamedLine line(newest.words, at, name);
+      for (auto& [topic, term] : terms) {
+        if (term.words.size() > 1 && line.holds_across(term.words)) term.score = kPickNewest;
+      }
+    }
+  }
   // What the talk gives a set of topics: each distinct term once.
   const auto said = [&](std::span<const std::string> topics) {
     int s = 0;

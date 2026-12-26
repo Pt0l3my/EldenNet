@@ -63,6 +63,7 @@ struct Moment {
   std::vector<std::string> since;
   std::string cued;
   std::size_t lines = kKnowledgeLinesDefault;
+  std::string reply;  // the speaker's own last line
 };
 
 SituationEvent event(std::string kind, std::string subject, std::string object = {}) {
@@ -100,6 +101,7 @@ auto with_talk(const UnitsWorld& w, const Moment& m, const std::string& state, U
   TurnTalk talk;
   talk.situation = &now;
   talk.player = m.player;
+  talk.npc_last = m.reply;
   talk.shown_last = m.shown;
   talk.since = m.since;
   talk.cued = m.cued;
@@ -673,4 +675,58 @@ TEST_CASE("B79: a question that points back keeps the lines of the turn before")
   CHECK(asked(w, {"What of the watch, do they mean harm?"}, {kStranger}) == watch);
   // It opens nothing: a line that is closed by now does not come back.
   CHECK(asked(w, {"Do they mean harm?"}, {"lore.things.none"}) == kPost);
+}
+
+TEST_CASE("B138: a question that points back finds the search words that pair its name with a matter") {
+  const auto page = [](const std::string& kind, const std::string& id, const std::string& title) {
+    return "[[record]]\nid = \"" + kind + "." + id + "\"\nkind = \"" + kind + "\"\ntitle = \"" + title +
+           "\"\nthemes = [\"travel\"]\nopens = \"start\"\n[[record.note]]\nid = \"base\"\ntext = \"" + title +
+           " is known here.\"\n";
+  };
+  const auto world = [&](const std::string& back) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      after(files, "knowledge/lore/figures/strangers.toml", "topics  = [\"stranger\", ",
+            "\"wat's mother\", \"who broke the causeway\", ");
+      after(files, kBridgeFile, "  id     = \"watch\"\n  topics = [", "\"nan's mother\", \"where is nan\", ");
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + back;
+      }
+      files.push_back({std::string(kBookThemesFile), "schema = 1\nthemes = [\"travel\"]\n", ContentOrigin::Shipped});
+      files.push_back({std::string(kBookDir) + "person.toml",
+                       "schema = 1\n" + page("person", "wat", "Wat") + page("person", "nan", "Nan"),
+                       ContentOrigin::Shipped});
+      files.push_back({std::string(kBookDir) + "place.toml",
+                       "schema = 1\n" + page("place", "causeway", "The causeway"), ContentOrigin::Shipped});
+    });
+  };
+  const UnitsWorld w = world("back = [\"he\", \"his\", \"her\", \"she\", \"it\"]\n");
+  const auto gives = [](const UnitsWorld& of, std::vector<std::string> player, const std::string& reply = {}) {
+    Moment m;
+    m.player = std::move(player);
+    m.reply = reply;
+    const std::string all = pick(of, m);
+    const bool wat = all.find(kStranger + "=4") != std::string::npos, nan = all.find(kWatch + "=4") != std::string::npos;
+    return std::string(wat ? "wat" : "") + (nan ? "nan" : "");
+  };
+  CHECK(gives(w, {"Who is Wat's mother?"}) == "wat");  // by name, as ever
+  CHECK(gives(w, {"Who is Wat?", "Who is his mother?"}) == "wat");
+  CHECK(gives(w, {"What is the causeway?", "Who broke it?"}) == "wat");
+  // The bare name brings no more than it did, and without the list of such words nothing is read again.
+  CHECK(gives(w, {"Who is Wat?", "Is he old?"}).empty());
+  CHECK(gives(world(""), {"Who is Wat?", "Who is his mother?"}).empty());
+  // "it" is no person, and "he" no place.
+  CHECK(gives(w, {"Who is Wat?", "Who is its mother?"}).empty());
+  CHECK(gives(w, {"Is Wat on the causeway?", "Who is his mother?"}) == "wat");
+  CHECK(gives(w, {"Is Wat on the causeway?", "Who broke it?"}) == "wat");
+  // Two that it could be: no guess, whoever has named them.
+  CHECK(gives(w, {"Did Wat fight Nan?", "Who is his mother?"}).empty());
+  CHECK(gives(w, {"Who rules here?", "Who is his mother?"}, "Wat and Nan do.").empty());
+  // What the line names itself before it points goes first; then the line before; then what the speaker has named.
+  CHECK(gives(w, {"Who is Wat?", "What of Nan, who is her mother?"}) == "nan");
+  CHECK(gives(w, {"Who is Wat?", "Who is his mother?"}, "Nan's man.") == "wat");
+  CHECK(gives(w, {"Who rules here?", "Who is his mother?"}, "Wat does.") == "wat");
+  // Over a line that points itself: the same word goes on about the same one, another is someone named since.
+  CHECK(gives(w, {"Who is Wat?", "Where is he?", "Who is his mother?"}, "He went with Nan.") == "wat");
+  CHECK(gives(w, {"Who is Wat?", "Who is his mother?", "Where is she?"}, "Nan is.") == "nan");
+  CHECK(gives(w, {"Who is Wat?", "Who is his mother?", "Where is she?"}, "I never learned that.").empty());
 }
