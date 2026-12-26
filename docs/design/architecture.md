@@ -608,7 +608,7 @@ found the game.
 ---
 ## 4. The EldenNet launcher
 
-`eldennet-launcher.exe` is our own small Win32 program (en-launcher, §2.3). It has no main window: notices and errors use `TaskDialogIndirect`. It follows the documented community pattern: start `eldenring.exe` directly so EAC never runs, then inject a DLL into the suspended process (ER02 §2.1, §3.2). No code is taken from any launcher.
+`eldennet-launcher.exe` is our own small Win32 program (en-launcher, §2.3). It had no main window until O271: notices and errors use `TaskDialogIndirect`, and since 2026-12-26 a start without options shows the window of §4.15. It follows the documented community pattern: start `eldenring.exe` directly so EAC never runs, then inject a DLL into the suspended process (ER02 §2.1, §3.2). No code is taken from any launcher.
 
 ### 4.1 Command line
 
@@ -741,6 +741,10 @@ folder with a fresh copy of the download. Launch anyway? EldenNet will stay inac
 or damaged; it was told as E05, a build to wait for. Its exit code is 24. *Later (2026-12-25, O269):* E15, where the
 program or its `EldenNet` folder doesn't lie in the game's folder; it says what to copy where. Its exit code is 25. In a
 package the launcher's program is `EldenNet.exe`, beside the game's own; `eldennet-launcher.exe` is its name in a build.
+*Later (2026-12-26, O271):* E15 stands only for a start with options, since the window puts EldenNet into the copy
+itself. E16, where Windows starts that copy only as administrator and the tick can't be passed over (WHY§1957): it offers
+to turn the tick off where it is this player's own, or one start as administrator; exit code 26. E17, where the player's
+mod loader brought no game, another copy, or one with anti-cheat; exit code 27.
 
 ### 4.8 First-screen notices
 
@@ -960,6 +964,26 @@ it to the game as `ELDENNET_SPIKE_DIR` in the environment block it always gives 
 leftover `ELDENNET_SPIKE_DIR`, in any letter case, left out of every other start). With `s0e` and `s4` EldenNet stops at Register and makes no call into the game
 (§3.2); `s0e_alone` loads no eldennet.dll at all; `--probe` goes with none of them. The words join schema 1 of the
 recording and the reports (§7.5).
+
+### 4.15 The window (O271; as built 2026-12-26)
+
+A start without options shows a window: the copies of the game, how the chosen one is started, and Launch (proposal
+[0020](../proposals/0020-the-launchers-window.md)). With `--game` or any other option of a start, and for `--read`,
+`--spike` and `--watch`, the launcher does what it did before. `--window` shows it whatever else is given,
+`--no-window` never does, and `--search-root DIR` lets "Search this PC" look through one folder (the tests').
+
+| Part | How |
+|---|---|
+| What it shows | `home::Home` and `home::View` (`home.hpp`), portable: the copies' cards, the controls with their places, the focus, and a list of paints. Tested on Linux, where the same paints are written out as SVG |
+| How it is drawn | `win/home.cpp`: a thread of its own, per-monitor scaling for that thread alone, Direct2D and DirectWrite, the fonts of the package's `GraceUI\fonts`, else Windows' own. No new dependency, no web view |
+| The work | The main thread waits for the next control pressed, and does it: a start is `do_start` as ever, with the copy's own folder and start file. While it runs the window names each step, and Cancel stops it until the game is there |
+| The copies | The one `EldenNet.exe` lies in, every Steam library's, and those added by hand or found by "Search this PC" (fixed drives, four folders deep, on a press alone). Kept in `launcher.toml` (schema 3), never in a log |
+| EldenNet put into a copy | At Launch, where the copy has none or an older one: each file is checked against `SHA256SUMS`, the older folder is set aside until the new one stands, and a folder that isn't EldenNet's is left alone |
+| A copy started through a mod loader | §4 of the proposal: the player's own start file runs in its own folder, in a job object whose new processes the launcher hears of, with a look through the process list five times a second beside it. The first process that is this copy's `eldenring.exe` is joined once its first libraries are there, and goes on as a start of our own: watch block, `eldennet.dll`, steps panel, crash watcher. E17 otherwise |
+| Next time, start this copy at once | `at_once` in `launcher.toml`; Shift held at the start brings the window back |
+| Its end | It goes as the game's window shows. `EldenNet.exe` stays as the crash watcher, and shows the window again should the game break off |
+
+A window that can't be made is no reason not to play: the launcher then starts the game as it did before.
 
 ## 5. The offline and multiplayer gate
 

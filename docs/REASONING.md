@@ -1960,6 +1960,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1956 | 2026-12-26 | How a mod loader's start can be joined: not before the game's own first thread has run | FACT, LIKELY, METHOD | `#launcher` `#testing` |
 | 1957 | 2026-12-26 | Error 740: Windows starts a program only as administrator, and how the launcher gets round it | FACT, LIKELY | `#launcher` `#testing` |
 | 1958 | 2026-12-26 | EldenNet beside an upscaler, an injector and three overlays: the menu held, and the steps panel was gone | FACT, METHOD | `#launcher` `#graceui` `#testing` |
+| 1959 | 2026-12-26 | A matter left out of a prompt can come back through the speaker's name | METHOD | `#fightlines` `#prompts` |
+| 1960 | 2026-12-26 | A voice field that names what somebody says at a moment is said at nearly every such moment | METHOD | `#fightlines` `#voice` |
+| 1961 | 2026-12-26 | The game's switch may read off for a moment of somebody who stands there | DECIDED | `#presence` `#augur` |
+| 1962 | 2026-12-26 | A word that a record writes and its vocabulary lacks takes the whole line with it | METHOD | `#recordings` `#tests` |
+| 1963 | 2026-12-26 | A check asks for what was promised, not for the way it came | METHOD | `#launcher` `#tests` |
 
 ## Entries
 
@@ -27715,3 +27720,46 @@ WHY§1491
 - "Try it" failed in the same session: the speech server answered with an error twice, about three seconds each. In
   that build "Try it" takes the first character's sample by name, so it was LIKELY the first recording from the game that
   this server was sent; a server that wasn't up gives the same answer. The proxy's own log decides, or the next try.
+
+### 1959. A matter left out of a prompt can come back through the speaker's name
+
+`2026-12-26` · METHOD · `#fightlines` `#prompts` · refs: V59, O208
+
+- Lore's finding: a matter left out of a prompt to keep it out of the replies can come back through the speaker's name.
+  Test the prompt without the matter as strictly as the one with it.
+
+### 1960. A voice field that names what somebody says at a moment is said at nearly every such moment
+
+`2026-12-26` · METHOD · `#fightlines` `#voice` · refs: V60, B101
+
+- Lore's finding: so it was in 56 of 64 lines. A plan that mends a wrong word needs a bar on the word that takes its
+  place.
+
+### 1961. The game's switch may read off for a moment of somebody who stands there
+
+`2026-12-26` · DECIDED · `#presence` `#augur` · refs: O261, ER03, ARCH§6
+
+- FACT (Lodestar, rounds up to 53): a body whose switch reads off is not there; one just come into the list can read off
+  for up to three looks, about half a second.
+- So nothing is to end by it at once: whoever the reader has told as there stays so in the core until the switch has
+  read off for a second (`There::kOffHoldMs`), counted from the last look that read it on. Somebody just come is
+  believed at once, for nothing hangs on them yet. A test holds both, and fails without the change.
+
+### 1962. A word that a record writes and its vocabulary lacks takes the whole line with it
+
+`2026-12-26` · METHOD · `#recordings` `#tests` · refs: WHY§1955, ARCH§8
+
+- The recorder's writer refuses a line with a word outside its closed list, by design. `called`, new for a helper in an
+  open fight, was written and read back but not on the list: every snapshot of such a fight would have been missing from
+  a recording, the very ones it was made for. Its own test found it, hours later, for the change had been handed on with
+  the note "tests not run yet".
+- So a new field of a recorded line is run through `en_shell_tests` before its commit, however small the change.
+
+### 1963. A check asks for what was promised, not for the way it came
+
+`2026-12-26` · METHOD · `#launcher` `#tests` · refs: O271, ARCH§4.15
+
+- The launcher finds the game a mod loader starts in two ways at once: Windows tells it of each process the loader
+  makes, and it looks through the process list besides. The cases demanded that the first had found it. Under load the
+  second was there sooner now and then, and two cases were red with the joining in order.
+- Now the first is always asked before the second, and the cases ask only that the game was joined, and before its window.
