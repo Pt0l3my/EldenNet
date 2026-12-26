@@ -192,7 +192,7 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
   t.reading.want(want, whose, now);
   t.said.want(want, now);
   if (snapshot != nullptr && want) {
-    const en::proto::UiState& ui = snapshot->ui;
+    const auto& ui = snapshot->ui;
     t.said.line(ui.talk_speaker == want->body ? ui.talk_line.value_or(0) : 0, now);
   }
   if (on && !std::exchange(t.warmed, true)) {
