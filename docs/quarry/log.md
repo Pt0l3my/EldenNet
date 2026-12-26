@@ -2481,6 +2481,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   reckoned. 1051369359 comes at the end of the festival's opening film, for which 3618 stands; 1052389200 and 1052389250 come with the load before the fight.
   - 1252382190 + the helper says "called": it stands while he fights and some 40 s after his fall, until the sign is back. 1252382180 + the helper isn't "fallen": for two it stood for the six seconds between the sign and the arrival,
     for `patches` as he went home. 1252382895 came six seconds before `jerren`'s 1252382890; nothing I have read asks it. `en-0118` asks for all of them, with the next run that is needed anyway.
+- *Later (2026-12-26):* answered by `en-0118`, y1.167.
 
 ### y1.134 The two marks of a great fight as data: on for 43 of the 72, turned for 27
 
@@ -2794,3 +2795,40 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   every piece and says at which step it stops, so one run finds the wrong one.
 - **The path in a material's file is the makers' own** and leads to no file of the player's. What can be used of it is whose the picture is (a character's, the bodies', an asset's) and the last part, its name in a pack.
 - **The Windows library's `std::map` may throw when it is moved,** and our `Expected` takes nothing that may. GCC's doesn't, so only clang-cl refused it. A count with maps in it is handed over by its place.
+
+### y1.166 The way from a model's piece to its colours holds: 2,774 of 2,835 pieces get there
+
+`2026-12-26` · FACT for the files of game 2.7.2.0; LIKELY for the cut-out and the layers · `#devkit` `#models` `#datapiler` · refs: S7.12.k, DP64, y1.165; `en-0119`; 0013 §19.8
+
+- **All four steps were right at the first run:** a piece's material, the material's file by its bare name, its first picture of colours, and the pack by the picture's bare name. 61 pieces stop, 46 of them because their material has no such picture or leaves it open, and 15, of one
+  character, because no pack has theirs.
+- **Three packs are enough for nearly all:** the character's own, another character's, and the one that bodies share. Nothing lay beside the model, and nothing in low quality alone.
+- **Cheap:** 29 ms for a character on the owner's PC with its packs and every picture unpacked, 71 MiB for the largest.
+- **418 of 1,255 pictures have clear parts,** 145 more than half clear.
+
+### y1.167 The helpers at Radahn's fight: what their marks say, and what lets each be called
+
+`2026-12-26` · FACT for the scripts of game 2.7.2.0; LIKELY for the meanings · `#devkit` `#quests` `#combat` · refs: y1.133, Lodestar's 45 to 47; `en-0118`
+
+- **1252382180 + the helper: on his way, in or out.** One event, 1252382200, sets it while his sign isn't up, the fight isn't won and he may be called. After the win 1252382520 and 1252382600 set it for whoever was called. That is what Lodestar saw: six seconds before
+  an arrival, and as `patches` went home. It never says "fallen": no script sets a mark for that.
+- **1252382190 + the helper: he is called.** 1252382280 sets it with his sign, the fight not won; the two events after the win set it with the other. So for "who fights beside the Tarnished" the sign's flag and the fight's mark (1052382805) say all, and neither of these two is needed.
+- **`lionel` is the helper 6,** by the scripts and no longer by the pattern alone. The signs, 0 to 9, on which each can be called:
+
+  | Helper | Signs | May be called when |
+  |---|---|---|
+  | 0 `jerren` | 0, 1, 2, 3, 5, 6 | 1252382890 stands |
+  | 1 `blaidd` | 1, 2, 3, 5, 7, 9 | 1051369359, set by the shared event 3619, which asks more than eight flags: not told |
+  | 2 `alexander` | 0, 2, 8 | 1051369259, set by the shared event 3679 with 9410, 3660, and 3665 or 3666 |
+  | 3 Tragoth | 2, 4, 5, 6, 7, 9 | 1052389200, set by an event that asks no flag |
+  | 4 Okina | 1, 4, 5, 6, 8 | always |
+  | 5 Therolina | 1, 2, 3, 5, 6 | always |
+  | 6 `lionel` | 0, 1, 4, 6, 7, 9 | always |
+  | 7 `patches` | 2, 5, 6, 9 | 1052389250, set with 31009206 while 3681 and 3683 are clear |
+
+  So `patches` comes only for a player who has 31009206, by its number a mark of the cave `m31_00`, and with whom he isn't at odds.
+- **1252382890 and 1252382895** are set by one event, 1252382820, while the fight isn't won. No script that I asked about reads 895.
+- **1051362739 needs 9410, 9412 clear, and `blaidd` at any place from 3605 to 3610.** So he is at the castle for whoever prepared the festival, wherever the player last saw him.
+- **3618 isn't the festival's film.** Six events set it, four of them on maps far from the castle, and nearly all have to do with `blaidd`: the wood (from 3605), the castle (from 3605 to 3610), `ranni`'s rise. LIKELY it says that his business moves on now, and the film is only where Lodestar met it.
+- **What opens the festival after `jerren`'s word (1051362702):** in the shared event 3040 any one of 9410, 3063, 1034499224 (`iji` told) and 1044369223 (`sellen` told), with 9411, 9412 and 9413 clear.
+  **So 3063 LIKELY is `reached.altus`,** no longer SPECULATION (y1.96, y1.98): five marks of one form stand for lands reached, and players' guides, a lead only, say that the festival also begins once the player has reached the Altus Plateau. Lodestar would see it come on at the plateau's first grace.

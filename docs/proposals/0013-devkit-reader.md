@@ -1383,6 +1383,15 @@ nothing is mirrored: the sword stays in its right hand.
 kind of pack they lie, in what form the corners' places are, and the formats and sizes. Counts alone: no number of a character, no name, no path and nothing of a picture. Most pieces of a lead that fails stop at the same step, so one run says which
 step is wrong. Characters' pictures are BC7, BC1 and BC4 but for 25 of 2,928 (`en-0088`), and the reader unpacks the first two.
 
+*Answered (2026-12-26, `en-0119`, game 2.7.2.0, 7.5 s):* **the way holds.** Of 2,835 pieces of 200 characters 2,774 get to their colours, 13.9 of 14.1 million triangles.
+
+- *Where the 61 others stop:* 17 have a material without colours, 29 one that leaves its picture open, and 15 pieces of one character name a picture that no pack has. No material is missing, and nothing was broken or in a form that can't be unpacked.
+- *Where the pictures lie:* 2,095 pieces in the character's own pack, 305 in another character's, 369 in the one that bodies share, 5 in an asset's; none beside the model and none in low quality alone. No piece of clothing's pack was needed.
+- *The corners' spots* are there for every piece, always in whole numbers, 2,048 for once across, one to six for a corner: the first is taken. 43 pieces reach over more than eight pictures, so the picture has to begin again beyond its edge.
+- *The pictures:* 1,109 in BC1 and 146 in BC7, up to 4,096 by 4,096, all but a few with every smaller copy. One character's packs take 71 MiB at most, unpacked, and a character took 29 ms, packs, pictures and all.
+- *Clear parts:* 418 of the 1,255 pictures have some, 145 more than half. So hair and cloth are cut out by them (LIKELY; the owner's first look will tell).
+- *More than one picture of colours* stands in the materials of most pieces, 2,275 of them with three or more (LIKELY layers, for dirt, blood and the like). The first is drawn.
+
 **The drawing after it.**
 
 - The clay's light stays and lies over the colours, or a dark coat would show no shape. No shine, no roughness, no bumps, no glow: a picture to know somebody by, not the game's own.
