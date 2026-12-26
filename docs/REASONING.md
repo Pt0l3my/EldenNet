@@ -1966,6 +1966,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1962 | 2026-12-26 | A word that a record writes and its vocabulary lacks takes the whole line with it | METHOD | `#recordings` `#tests` |
 | 1963 | 2026-12-26 | A check asks for what was promised, not for the way it came | METHOD | `#launcher` `#tests` |
 | 1964 | 2026-12-26 | A mod is told by its file's name, and "none of your other mods" was not true | LIKELY | `#launcher` `#compat` |
+| 1965 | 2026-12-26 | What Wine lets pass: a folder that a running program holds | METHOD | `#launcher` `#test` |
 
 ## Entries
 
@@ -27781,3 +27782,17 @@ WHY§1491
 - ModEngine3 lies wherever the player put it, so a copy of the game shows nothing of it unless a profile lies near. For
   Steam's own copy Windows' record of a program for such files counts too; for a copy found elsewhere it would be a
   guess, so it doesn't.
+
+### 1965. What Wine lets pass: a folder that a running program holds
+
+`2026-12-26` · METHOD · `#launcher` `#test` · refs: O271, O232, ARCH§4, proposal 0020
+
+- Engine Support read the launcher's window and found what no case of ours could show: the menu's program in the
+  browser runs from the game copy's own EldenNet folder and stays after a session, so on Windows that folder can't be
+  renamed, and the next update would have told the player to close programs they don't know of. LIKELY, by the reading
+  of the code and Windows' rules; Wine renames the folder all the same.
+- Mended: that program is told to end before every exchange and removal, and a refused rename is tried again for two
+  seconds.
+- For cases: where Wine is kinder than Windows, the case asks for the order of the log's lines (told to end, ended, then
+  taken out), not for the rename having worked. The same goes for deleting a program that runs, and for a file opened
+  by a guard against malware.
