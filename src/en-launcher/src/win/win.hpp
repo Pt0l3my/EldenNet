@@ -77,6 +77,8 @@ struct ShotTaken {
 };
 // The game's window is the one in front and not minimised: the only time a picture is taken.
 [[nodiscard]] bool window_in_front(HWND game);
+// The program whose window is in front; 0 where Windows names none at the moment.
+[[nodiscard]] DWORD process_in_front();
 // Whether another window lies over the inside of the game's (shot_cover, on every top-level window above the game's
 // in the system's order). `left_out`: the launcher's own panel, where the system agreed to leave it out of copies
 // of the screen; null where it did not. A game's window that cannot be found in that order counts as covered.

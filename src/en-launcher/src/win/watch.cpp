@@ -871,11 +871,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       if (st::Share* const sh = plan.steps_share) {
         // The same words in the game's own picture, over GraceUI's menu too, while the game is in front; the panel's
         // window rests while the picture has them, and stands as ever where it hasn't.
-        DWORD front = 0;
-        if (const HWND w = GetForegroundWindow(); w != nullptr) {
-          GetWindowThreadProcessId(w, &front);
-          in_front = front == pid || front == GetCurrentProcessId();
-        }
+#if defined(EN_LAUNCHER_SHOTS)
+        if (const DWORD front = process_in_front(); front != 0) in_front = front == pid || front == GetCurrentProcessId();
+#endif
         std::string text;
         if (panel.is_open() && in_front) {
           std::string line;
