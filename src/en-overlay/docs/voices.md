@@ -27,6 +27,7 @@ words and its length, and the one in use.
 
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one. **Use** has the character speak with it from the next answer on.
+- **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
 - **Back to EldenNet's choice** undoes yours.
 - For a few people the page says that EldenNet isn't sure all of the recordings are theirs. Listen, and choose another
   if the voice is wrong.

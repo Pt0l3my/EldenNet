@@ -209,6 +209,32 @@ TEST_CASE("voices: a recording is heard as it is, without a server, and the next
   CHECK(s.voices.trial().at == Trial::At::None);
 }
 
+TEST_CASE("voices: a try as a character is made from their sample, and as nobody from the first there is") {
+  Stage s;
+  Cast c = s.cast();
+  c.on = false;  // the page tries with the switch off too
+  c.samples["miller"] = make_sample(write_wav(tone(5)), "Another's words.");
+  s.voices.use(c);
+  const auto said_with = [&](std::string_view as) {
+    s.voices.try_it("This is a try.", as);
+    CHECK(s.voices.trial().persona == as);
+    for (int i = 0; i < 800 && s.voices.trial().at == Trial::At::Running; ++i) {
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+      s.voices.poll(s.ms());
+    }
+    CHECK(s.voices.trial().note.fault == Fault::None);
+    CHECK(s.voices.trial().persona == as);
+    const std::lock_guard lock(s.server.mutex);
+    return s.server.asked.empty() ? json() : s.server.asked.back();
+  };
+  const json wren = said_with("wren"), miller = said_with("miller"), nobody = said_with("");
+  CHECK(wren["input"] == "This is a try.");
+  CHECK(wren.dump() != miller.dump());
+  CHECK(miller.dump().find("Another's words.") != std::string::npos);
+  CHECK(wren.dump().find("The words of it.") != std::string::npos);
+  CHECK(nobody == miller);
+}
+
 TEST_CASE("voices: the player's own try says one sentence and tells how it went") {
   Stage s;
   s.voices.try_it("This is a try.");

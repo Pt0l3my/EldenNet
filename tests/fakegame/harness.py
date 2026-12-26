@@ -5037,6 +5037,14 @@ def browse_voice_samples(paths, out):
                 break
             time.sleep(0.5)
         until(lambda: list(server.said), bool)
+        # And one as the character, from the recording in use: their own page says how it went, which the first didn't.
+        out["before"] = view.wait(E, person, lambda b: "tried" in b, timeout=5)["tried"]
+        for _ in range(40):  # one at a time
+            out["as_them"] = view.command(E, "voice.try", {"id": who})
+            if out["as_them"].get("ok"):
+                break
+            time.sleep(0.5)
+        out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=20)
         # The other one is silent all through, so that it makes no sample: the choice falls back by itself.
         out["use"] = view.command(E, "voice.use", {"id": rows["9.5 s"]})
         out["back"] = view.wait(E, "voice.people", timeout=30, want=lambda b: any(
@@ -5073,10 +5081,12 @@ def check_voice_samples(r):
     channels, rate, seconds = d.get("sample") or (0, 0, 0)
     need(channels == 1 and 16000 <= rate <= 48000 and 3 <= seconds <= 7.1, "the sample: %s" % (d.get("sample"),),
          failures)
-    for step in ("server", "heard", "tried", "use", "off"):
+    need(d.get("before") == {} and "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
+         "the try in their voice: %s, then %s" % (d.get("before"), (d.get("went") or {}).get("tried")), failures)
+    for step in ("server", "heard", "tried", "as_them", "use", "off"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     need("ok" not in d.get("short", {"ok": 1}), "one of 2 seconds was taken: %s" % d.get("short"), failures)
-    need(len(server.said) == 1 and len(server.names) >= 1,
+    need(len(server.said) == 2 and len(server.names) >= 1,
          "spoken: %d, samples sent: %d" % (len(server.said), len(server.names)), failures)
     need(bool(d.get("back")), "a recording without a sound was kept as the choice", failures)
     need(d.get("gone") is not None and not any(n.endswith((".wav", ".txt")) for n in d.get("gone") or []),

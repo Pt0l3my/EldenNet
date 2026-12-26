@@ -7518,7 +7518,8 @@
         }
       ]
     },
-    "sentence": "Their answers are made with the voice of the recording in use."
+    "sentence": "Their answers are made with the voice of the recording in use.",
+    "tried": {}
   },
   "wizard": {
     "checks": [

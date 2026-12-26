@@ -1,6 +1,8 @@
 // Voice › Voice samples (samples.hpp): the list, one person's recordings, and the four commands.
 #include <doctest.h>
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -65,7 +67,8 @@ TEST_CASE("samples page: everyone with a recording, those the player chose for f
   // Before the list has been read, nobody is said to have none.
   SampleFacts unread = samples_world();
   unread.reader = SampleFacts::Reader::Reading;
-  for (const json& r : samples_people_body(unread)["rows"]) CHECK(r["name"] != "Mute Miller");
+  const json listed = samples_people_body(unread);
+  for (const json& r : listed["rows"]) CHECK(r["name"] != "Mute Miller");
 }
 
 TEST_CASE("samples page: one person's recordings with their words and length, the one in use marked") {
@@ -216,4 +219,56 @@ TEST_CASE("samples page: Text-to-speech says how the game's recordings stand") {
   CHECK(samples_words(f).rfind("Off: ", 0) == 0);
   f = SampleFacts{};
   CHECK(samples_words(f) == "Your game's recordings wait for a speech server.");
+}
+
+TEST_CASE("samples page: Try it has a sentence said in one character's voice, and its page alone says how it went") {
+  Space s;
+  REQUIRE(s.valid());
+  SampleFacts f = samples_world();
+  VoiceFacts v;
+  v.on = true;
+  v.address = VoiceFacts::Address::Good;
+  const auto now = [&] {
+    SpaceFacts all = facts(f);
+    all.voice = &v;
+    return all;
+  };
+  const json mine{{"id", "lantern_keeper"}};
+  CHECK(press(s, now(), "voice.try", mine)["ok"] == true);
+  CHECK(s.take_voice_try() == std::optional<std::string>("lantern_keeper"));
+  CHECK_FALSE(s.take_voice_try().has_value());
+
+  const auto refused = [&](const json& args) {
+    const json r = press(s, now(), "voice.try", args);
+    CHECK_FALSE(r.contains("ok"));
+    return r.value("detail", std::string());
+  };
+  CHECK(refused({{"id", "speaker-70"}}) == "EldenNet doesn't speak for them.");
+  CHECK(refused({{"id", "nobody"}}) == "EldenNet doesn't speak for them.");
+  CHECK(refused({{"id", "mute_miller"}}) == "They have no recording to speak from yet.");
+  (void)refused({{"id", 7}});
+  (void)refused({{"id", ""}});
+  const auto keeper = std::find_if(f.people.begin(), f.people.end(), [](const auto& p) { return p.id == "lantern_keeper"; });
+  REQUIRE(keeper != f.people.end());
+  keeper->ready = false;
+  CHECK(refused(mine) == "It is still being taken out of your game.");
+  f.on = false;
+  CHECK(refused(mine) == "Voices from your game are off, under Text-to-speech.");
+  keeper->own_file = true;  // then neither matters
+  CHECK(press(s, now(), "voice.try", mine)["ok"] == true);
+  CHECK(s.take_voice_try().has_value());
+
+  f = samples_world();
+  const auto tried = [&](const char* person) { return s.body(std::string("voice.person/") + person, now())["tried"]; };
+  CHECK(tried("lantern_keeper").empty());
+  v.tried = VoiceFacts::Try::Running;
+  v.tried_as = "lantern_keeper";
+  CHECK(tried("lantern_keeper")["sentence"] == "Your server is making the sentence.");
+  CHECK(voice_body(v)["tried"].empty());  // Text-to-speech's own try is another
+  v.tried = VoiceFacts::Try::Done;
+  v.try_took_ms = 1600;
+  v.try_length_ms = 3100;
+  CHECK(tried("lantern_keeper")["sentence"] == "Made in 1.6 s, 3.1 s long: you should hear it now.");
+  v.tried_as = "ferry_warden";
+  CHECK(tried("lantern_keeper").empty());
 }

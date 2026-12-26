@@ -212,6 +212,7 @@ void notes(VoiceRun& v) {
   v.facts.no_device = v.output == ev::OutputState::NoDevice || v.output == ev::OutputState::Off;
   const ev::Trial& t = v.voices->trial();
   v.facts.tried = static_cast<ov::VoiceFacts::Try>(t.at);
+  v.facts.tried_as = t.persona;
   v.facts.try_trouble = trouble_of(t.note.fault);
   v.facts.try_took_ms = t.note.took_ms;
   v.facts.try_length_ms = t.note.length_ms;
@@ -380,7 +381,7 @@ const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core, const en:
       });
 }
 
-void voice_try(Shell& s) noexcept {
+void voice_try(Shell& s, std::string_view as) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     VoiceRun& v = run_of(s);
     if (v.address.base.empty()) return;
@@ -388,7 +389,7 @@ void voice_try(Shell& s) noexcept {
       (void)voices_of(s, v);
       give(s, v);
     }
-    v.voices->try_it(ov::kVoiceSays);
+    v.voices->try_it(ov::kVoiceSays, as);
     notes(v);
   });
 }

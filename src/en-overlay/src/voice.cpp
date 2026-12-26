@@ -123,6 +123,10 @@ std::string voice_trouble_words(VoiceTrouble trouble) {
   return {};
 }
 
+std::string voice_tried(const VoiceFacts& f, std::string_view person) {
+  return f.tried_as == person ? tried_words(f) : std::string();
+}
+
 json voice_body(const VoiceFacts& f, std::string_view game, bool waits) {
   json rows = json::array();
   for (const VoiceFile& v : f.files) {
@@ -135,7 +139,7 @@ json voice_body(const VoiceFacts& f, std::string_view game, bool waits) {
                                json{{"id", "state"}, {"label", "State"}}})},
       {"rows", std::move(rows)}};
   json tried = json::object();
-  if (std::string s = tried_words(f); !s.empty()) tried["sentence"] = std::move(s);
+  if (std::string s = voice_tried(f, {}); !s.empty()) tried["sentence"] = std::move(s);
   json names = json::object();
   if (f.names != 0) {
     names["sentence"] = std::to_string(f.names) + (f.names == 1 ? " name is" : " names are") +

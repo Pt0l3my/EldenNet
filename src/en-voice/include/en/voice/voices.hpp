@@ -54,6 +54,7 @@ struct SpeechNote {
 struct Trial {
   enum class At : std::uint8_t { None, Running, Done };
   At at = At::None;
+  std::string persona;                     // whose voice was asked for; empty: nobody's own
   SpeechNote note;                         // once Done
   OutputState output = OutputState::Idle;  // where its sound went
 };
@@ -89,8 +90,8 @@ class Voices {
   // who then stays where they last stood; one with no body is heard from beside the listener.
   void place(const Ear& ear, const std::function<std::optional<std::array<float, 3>>(proto::ChrHandle)>& where);
 
-  // Says `text` once through the server, with a sample if there is one; its end is in trial().
-  void try_it(std::string_view text);
+  // Says `text` once through the server: as `persona` would, or with any sample there is; its end is in trial().
+  void try_it(std::string_view text, std::string_view persona = {});
   [[nodiscard]] const Trial& trial() const noexcept { return trial_; }
   // Plays a sound as it is, beside the listener: a recording the player asked to hear. One before it stops.
   void play(Sound sound);

@@ -5,7 +5,8 @@
 //
 // - `voice.people` is the list; `voice.person/<id>` one person's recordings, published while it is watched and for them
 //   alone. Its words are the game's: a private topic (PV4), in no log and no report.
-// - voice.hear plays one on this PC; voice.use has a character speak from it; voice.back is EldenNet's choice again;
+// - voice.hear plays one on this PC; voice.use has a character speak from it, and voice.try with their id has the
+//   player's server say a sentence as they would; voice.back is EldenNet's choice again;
 //   voice.again reads the list anew.
 //
 // Every word a player reads here is a draft for the owner's review.
@@ -20,7 +21,7 @@
 namespace en::overlay {
 
 inline constexpr std::string_view kVoicePeople = "voice.people";  // members columns, rows
-inline constexpr std::string_view kVoicePerson = "voice.person";  // a family: members sentence, now, samples
+inline constexpr std::string_view kVoicePerson = "voice.person";  // a family: members sentence, now, tried, samples
 inline constexpr std::string_view kSampleHear = "voice.hear";    // {id: a recording's}; sensitive: it sounds on this PC
 inline constexpr std::string_view kSampleUse = "voice.use";      // {id: a recording's}
 inline constexpr std::string_view kSampleBack = "voice.back";    // {id: a person's}
@@ -78,7 +79,9 @@ struct SampleRequest {
 
 [[nodiscard]] nlohmann::json samples_people_body(const SampleFacts& f);
 // {} for nobody, and until their lines have come.
-[[nodiscard]] nlohmann::json samples_person_body(const SampleFacts& f, std::string_view id);
+[[nodiscard]] nlohmann::json samples_person_body(const SampleFacts& f, std::string_view id, std::string tried = {});
+// Why a sentence can't be tried in this character's voice yet; empty where it can.
+[[nodiscard]] std::string sample_try_refusal(const SampleFacts& f, std::string_view person);
 // How the game's recordings stand, for Text-to-speech.
 [[nodiscard]] std::string samples_words(const SampleFacts& f);
 // Why a request can't be done, in the player's words; empty: it can.

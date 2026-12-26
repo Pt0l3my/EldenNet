@@ -3451,6 +3451,7 @@ help.purpose = "See and hear what your game holds of each character's voice, and
 help.steps = [
   "Choose a character: the recording in use stands first, and all of theirs below it, with the words and the length.",
   "Hear plays one, on the PC the game runs on. Use makes it the one their answers are made from, from the next one on.",
+  "Try it, beside the one in use, has your speech server say a sentence with it: so will they sound.",
   "EldenNet chooses one longer than 3 seconds and shorter than 10 by itself. Back to EldenNet's choice undoes yours.",
   "A file of your own in the recordings' folder, under Text-to-speech, goes before all of these.",
 ]
@@ -3476,7 +3477,13 @@ kind = "component"
 component = "table"
 topic = "voice.person"
 props = { field = "now", empty = "None is in use." }
-row_actions = [{ id = "back", label = "Back to EldenNet's choice", command = "voice.back", key = "id", tone = "secondary" }]
+row_actions = [{ id = "try", label = "Try it", command = "voice.try", key = "id", tone = "primary" }, { id = "back", label = "Back to EldenNet's choice", command = "voice.back", key = "id", tone = "secondary" }]
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "voice.person"
+props = { field = "tried", empty = "Try it has your speech server say a sentence in this voice." }
 
 [[page.sections]]
 id = "samples"

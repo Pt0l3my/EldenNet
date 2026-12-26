@@ -564,7 +564,8 @@ class Space {
   void folder_opened(bool ok);
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
-  [[nodiscard]] bool take_voice_try() { return std::exchange(voice_try_, false); }  // T6: voice.try, for the DLL to make
+  // T6: voice.try, for the DLL to make: as whom the sentence is said (empty: as nobody).
+  [[nodiscard]] std::optional<std::string> take_voice_try() { return std::exchange(voice_try_, std::nullopt); }
   // Voice samples': what the player asked for, and whose recordings are shown now ("": nobody's, or the list alone).
   [[nodiscard]] std::vector<SampleRequest> take_sample_requests() { return std::exchange(sample_requests_, {}); }
   [[nodiscard]] std::string_view sample_person() const;
@@ -719,9 +720,10 @@ class Space {
   std::optional<Folder> folder_;                                           // the folder to open, until taken
   Folder opening_which_ = Folder::Logs;                                    // the one on its way
   std::optional<std::pair<std::uint64_t, nlohmann::json>> opening_;        // its reply, its id
-  bool voice_try_ = false;                                                 // one sentence to try, until taken
+  std::optional<std::string> voice_try_;                                   // one sentence to try, until taken
   std::vector<SampleRequest> sample_requests_;                             // Voice samples', until taken
-  std::map<std::string, std::uint64_t> samples_sent_;  // each watched voice.person's SampleFacts::change last published
+  // Each watched voice.person as last published: SampleFacts::change, and how their try stood.
+  std::map<std::string, std::pair<std::uint64_t, std::string>> samples_sent_;
   std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
   std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as opening_

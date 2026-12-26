@@ -84,7 +84,7 @@ void Voices::use(Cast cast) {
     p.sound = {};
   }
   if (trial_.at == Trial::At::Running) {
-    trial_ = {Trial::At::Done, {Fault::Stopped, 0, 0, 0, trial_letters_}, OutputState::Idle};
+    trial_ = {Trial::At::Done, std::move(trial_.persona), {Fault::Stopped, 0, 0, 0, trial_letters_}, OutputState::Idle};
     trial_job_ = 0;
   }
   failures_ = 0;
@@ -293,13 +293,14 @@ void Voices::place(const Ear& ear, const std::function<std::optional<std::array<
   }
 }
 
-void Voices::try_it(std::string_view text) {
+void Voices::try_it(std::string_view text, std::string_view persona) {
   if (trial_.at == Trial::At::Running) return;
   std::string say = as_said(to_say(text), cast_.names);
   trial_ = {};
+  trial_.persona = persona;
   trial_letters_ = say.size();
-  Line l = line_of({}, std::move(say));
-  if (!l.sample && l.voice.empty() && !cast_.samples.empty()) l.sample = cast_.samples.begin()->second;
+  Line l = line_of(std::string(persona), std::move(say));
+  if (persona.empty() && !l.sample && l.voice.empty() && !cast_.samples.empty()) l.sample = cast_.samples.begin()->second;
   trial_job_ = cast_.server.base.empty() ? 0 : speech_.ask(std::move(l));
   trial_.at = trial_job_ == 0 ? Trial::At::Done : Trial::At::Running;
   if (trial_job_ == 0) trial_.note = {Fault::Address, 0, 0, 0, trial_letters_};
