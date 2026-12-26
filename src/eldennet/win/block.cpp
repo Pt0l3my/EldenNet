@@ -5,8 +5,9 @@
 // path), since an early filter is replaced by the game's own C runtime as it starts (WHY§172); chained to the filter
 // before it; guarded (one record per process, a second fault inside it passes straight on); allocation-free and within
 // a few KB of stack (after a stack overflow the C runtime cannot even format: nothing of it is called, and the module
-// look-up is skipped); it writes the record into the block, then the calls that led there (WHY 2020), wakes the watcher and waits for it at most 2 s. A stack
-// overflow alone is not passed on: the process ends in the filter with its code (WHY§196).
+// look-up is skipped); it writes the record into the block, then the calls that led there (WHY 2020), wakes the watcher
+// and waits for it at most 2 s. A stack overflow alone is not passed on: the process ends in the filter with its code
+// (WHY§196).
 #include <array>
 
 #include "dll.hpp"
