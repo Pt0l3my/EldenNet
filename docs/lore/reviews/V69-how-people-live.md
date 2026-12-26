@@ -83,3 +83,5 @@ plan asked for a gap of more than 4. So more lines of this kind are worth writin
 folk do still marry, the boards hold a dead man's head or are a mark of penance, hunger and rot make people thin.
 
 **B139 stays**, with the line on leaving in its new words.
+
+*Later, 2026-12-26:* the line on leaving failed in its new words too, and is out (V71).

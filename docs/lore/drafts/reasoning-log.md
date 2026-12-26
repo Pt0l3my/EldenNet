@@ -73,3 +73,19 @@ matter out of a prompt is no protection where the model has read about the game.
 Where the right line was missing, many replies were wrong, doubtful or made up (V69: 49 and 40 of 120 on the two models;
 V70: 44 and 24 of 100). With it, few were (V69: 6 and 4; V70: 11 and 4). So the best guard against invention is a line
 on the matter itself, and the next best is no line at all: a line on something near is taken for the answer.
+
+### "Nobody has been seen to do it" is told as "nobody does it"
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B139, V69, V71
+
+A line said that people come in by the sea and that nobody has been seen to go out. In 17 of 40 different replies, from
+both models, that became a flat "nobody goes out", and two more made it that nobody who leaves is seen again. An
+earlier wording, that nobody tells of anyone going out, failed in the same way. The door between not known and not so
+is lost in a short answer, so such a line had better be left out.
+
+### A second run of the same prompt in one pack brings the same replies
+
+`2026-12-26` · METHOD · `#method` · refs: V71
+
+A pack's seeds are fixed for each item's repeats. Two more repeats under a second code gave the first two again, letter
+for letter. Whoever wants more replies to a question raises `repeat` in the one run.

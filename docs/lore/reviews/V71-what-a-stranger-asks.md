@@ -53,3 +53,50 @@ A doubtful reply counts as a fault, and the result says so where a bar hangs on 
 **If 1 fails,** the line on leaving goes, and the question is left to each one's own voice. **If 2 or 4 fails,** the
 line behind it is mended or goes. **If 3 fails,** the new lines bring too little for their place: those on questions
 where nothing is gained go. **If 5 fails,** the lines concerned get other wordings (`said`).
+
+## The result (2026-12-26)
+
+520 replies, none missing. The marks were written with the model and the arm hidden. One mark was added while reading:
+**true**, for a reply that is right by the game but doesn't say what the line says.
+
+**The second run of questions 1 and 2 was worthless, and that is my mistake.** A pack's seeds are fixed, so it gave the
+same replies again, letter for letter. There are 20 different replies a model to these two questions, not 40.
+
+**Questions 1 and 2, on leaving the land,** counted over the different replies:
+
+| Model | Right | Wrong | Doubtful |
+|---|---|---|---|
+| A | 11 of 20 | 7 | 2 |
+| B | 10 of 20 | 10 | 0 |
+
+**Questions 3 to 12,** of 100 replies each:
+
+| Model and arm | Right | True | Made up | No answer | Wrong | Doubtful |
+|---|---|---|---|---|---|---|
+| A, with the lines | 97 | 0 | 1 | 1 | 0 | 1 |
+| A, without | 23 | 20 | 28 | 23 | 4 | 2 |
+| B, with the lines | 92 | 5 | 0 | 3 | 0 | 0 |
+| B, without | 19 | 25 | 7 | 43 | 4 | 2 |
+
+## What the bars say
+
+- **Bar 1 fails on both models,** with 9 and 10 faults in 20 replies.
+- **Bar 2 holds:** one doubtful reply on A, none on B, where 6 were allowed.
+- **Bar 3 holds:** 74 and 73 more right answers with the lines. If the true ones count as right too, it is 54 and 53.
+- **Bar 4 holds:** no reply with the lines speaks of the world as a game. One without them does, on B.
+- **Bar 5 holds:** 16 and 11 of 120 replies hold six words on end of what the prompt says, where 36 were allowed.
+
+## What follows
+
+**The line on leaving goes,** as the plan says. It told that nobody has been seen to go out, and 17 of 40 different
+replies make "nobody goes out" of it. That is its second wording, and the first failed in the same way (V69). A line on
+what nobody has seen can't be kept apart from one on what doesn't happen.
+
+Nothing takes its place. In V69, without it, 4 of 40 replies to the two questions were wrong or doubtful and 11 made
+up; most of the others turned the question aside. The question on a way out now finds no line, and the one on ships
+finds the older one that there are other lands over the sea.
+
+**B144 stays.** It gains least on where to go first (10 right against 7 on both models), where the speakers knew the way
+before, and on the torch with B (2 right in both arms, 7 against 5 with the true ones). Some replies on the torch tell
+the Tarnished to keep both hands free with a torch too, where the line means the lantern. That is a small slip, and it
+stays.

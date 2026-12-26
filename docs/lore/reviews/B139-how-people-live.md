@@ -56,3 +56,6 @@ The Engine read all eight (K1017). Seven stand. `#leaving` first said that nobod
 is an old tale of just that: the first Tarnished, sent away with their lord long before the war. It now speaks of the
 time since the war alone. V69 went out before this and asks with the first wording (questions 5 and 6). A reply that
 takes it as "never" is noted there for the old wording and says nothing against the new one.
+
+*Later, 2026-12-26:* `#leaving` is out again. 17 of 40 replies made "nobody goes out" of "nobody has been seen to go
+out", in its second wording too (V69, V71). The other lines stand.

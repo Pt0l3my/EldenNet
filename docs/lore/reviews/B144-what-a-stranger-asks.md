@@ -64,3 +64,5 @@ At first two of the lines stood as parts of larger entries, on the Shattering an
 every question on those: 46 turns lost a line found by a word. In entries of their own they come only when asked for.
 
 The library has 282 entries, the encyclopedia 343 pages, and the lints find nothing new. 129 of 129 tests pass.
+
+*Later, 2026-12-26:* tested in V71. All eleven lines stay.
