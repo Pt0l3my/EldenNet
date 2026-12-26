@@ -61,6 +61,153 @@ void sign(surfaces::Painter& p, const Mark& m, float s) {
   }
 }
 
+// What is drawn, gathered first: the ground comes before it, and its height is known only then.
+struct Sheet {
+  std::vector<Line> lines;
+  std::vector<Mark> marks;
+  float y = 0.0f;
+
+  void add(const Face& face, float px, std::string_view text, float x, float width, std::size_t most,
+           std::uint32_t colour) {
+    for (std::u32string& l : surfaces::wrap(face, px, surfaces::decode(text), width, most)) {
+      lines.push_back({&face, px, x, y, std::move(l), colour});
+      y += lh(px);
+    }
+  }
+  // One line that ends at `right`, at `top`; answers its width.
+  float ending(const Face& face, float px, std::string_view text, float right, float top, std::uint32_t colour) {
+    std::u32string t = surfaces::decode(text);
+    const float w = surfaces::measure(face, px, t);
+    if (!t.empty()) lines.push_back({&face, px, right - w, top, std::move(t), colour});
+    return w;
+  }
+  void draw(surfaces::Painter& p, float at, float s) const {
+    for (const Mark& m : marks) sign(p, {m.sign, m.cx, at + m.cy}, s);
+    for (const Line& l : lines) p.text(*l.face, l.px, std::round(l.x), std::round(at + l.y), l.text, l.colour);
+  }
+};
+
+const Row* under_way(const proto::steps::View& v) noexcept {
+  const auto it = std::find_if(v.rows.begin(), v.rows.end(), [](const Row& r) { return r.sign == Sign::Now; });
+  return it != v.rows.end() ? &*it : nullptr;
+}
+
+// The keys from the first, as many as `width` holds, on one line; `from` moves past them (one at least).
+std::string keys_line(const Face& face, float px, const std::vector<std::string>& keys, std::size_t& from,
+                      float width) {
+  std::string line;
+  for (; from < keys.size(); ++from) {
+    const std::string longer = line.empty() ? keys[from] : line + "     " + keys[from];
+    if (!line.empty() && surfaces::measure(face, px, surfaces::decode(longer)) > width) break;
+    line = longer;
+  }
+  return line;
+}
+
+// Beside the game: the list, at the panel's top right.
+surfaces::BoxRect paint_list(surfaces::Painter& p, const surfaces::Faces& f, const surfaces::Display& d,
+                             const GraceUiPanelDesc& panel, const proto::steps::View& v) {
+  const float s = d.content_scale;
+  const float w = std::floor(std::min(kWidthPx * s, kWidthShare * d.width));
+  const float left = panel.width - std::round(kEdgePx * s) - w;
+  const float pad = std::round(kPadPx * s);
+  const float gap = std::round(6.0f * s);
+  const float indent = std::round(24.0f * s);
+  const float x = left + pad;
+  const float wide = w - 2 * pad;
+  const float right = left + w - pad;
+  const float timer_w = std::round(86.0f * s);
+  Sheet sheet;
+  sheet.y = pad;
+  sheet.add(f.names(), kHeadingPx * s, v.heading, x, wide, 1, surfaces::kNameGold);
+  sheet.y += gap;
+  float band_top = 0.0f;
+  float band_bottom = 0.0f;
+  const Span shown = rows_shown(v);
+  if (shown.from != 0) {
+    sheet.add(f.ui, kNotePx * s, std::to_string(shown.from) + " before", x + indent, wide - indent, 1,
+              surfaces::kMuted);
+    sheet.y += gap;
+  }
+  for (std::size_t i = shown.from; i < shown.to; ++i) {
+    const Row& r = v.rows[i];
+    const bool on = r.sign == Sign::Now;
+    const float top = sheet.y;
+    if (on) band_top = top - gap / 2;
+    sheet.marks.push_back({r.sign, x + std::round(7.0f * s), top + lh(kTitlePx * s) / 2.0f});
+    sheet.add(on ? f.names() : f.ui, kTitlePx * s, r.title, x + indent, wide - indent - timer_w, kTitleLines,
+              row_colour(r.sign));
+    if (sheet.y == top) sheet.y += lh(kTitlePx * s);  // a row without a title
+    (void)sheet.ending(f.ui, kTitlePx * s, r.timer, right, top, on ? surfaces::kNameGold : row_colour(r.sign));
+    if (on) {
+      for (const std::string& w : v.words) {
+        sheet.add(f.ui, kWordsPx * s, w, x + indent, wide - indent, kWordsLines, surfaces::kTextInk);
+      }
+      band_bottom = sheet.y + gap / 2;
+    }
+    sheet.y += gap;
+  }
+  if (shown.to != v.rows.size()) {
+    sheet.add(f.ui, kNotePx * s, "and " + std::to_string(v.rows.size() - shown.to) + " more", x + indent,
+              wide - indent, 1, surfaces::kMuted);
+  }
+  sheet.y += gap;
+  for (std::size_t from = 0; from < v.keys.size();) {
+    sheet.add(f.names(), kNotePx * s, keys_line(f.names(), kNotePx * s, v.keys, from, wide), x, wide, kTitleLines,
+              surfaces::kNameGold);
+  }
+  sheet.add(f.ui, kNotePx * s, v.foot, x, wide, kNoteLines, surfaces::kTextInk);
+  sheet.add(f.ui, kNotePx * s, v.note, x, wide, kNoteLines, surfaces::kMuted);
+  const float height = std::min(std::ceil(sheet.y + pad), panel.height - std::round(kEdgePx * s));
+  const float radius = std::round(surfaces::kCardRadius * s);
+  p.round_rect(left, 0, left + w, height, radius, kGround);
+  p.round_edge(left, 0, left + w, height, radius, std::max(1.0f, std::round(s)), surfaces::kBoxRule);
+  p.clip(left, 0, left + w, height);  // a list taller than the screen ends at its foot
+  if (band_bottom > band_top) p.rect(left + 1.0f, band_top, left + w - 1.0f, band_bottom, kNowGround);
+  sheet.draw(p, 0.0f, s);
+  p.clip_all();
+  return {left, 0, w, height};
+}
+
+// Over the menu: the step under way on the menu's foot. Its first line has the step's name, its time and as many of the
+// keys as there is room for; the words follow whole.
+surfaces::BoxRect paint_strip(surfaces::Painter& p, const surfaces::Faces& f, const surfaces::Display& d,
+                              const GraceUiPanelDesc& panel, const proto::steps::View& v) {
+  const float s = d.content_scale;
+  const float w = std::floor(std::clamp(d.width - kHintsPx * s, std::min(320.0f * s, d.width), kFootShare * d.width));
+  const float left = panel.width - std::round(kFootEdgePx * s) - w;
+  const float pad = std::round(8.0f * s);
+  const float px = kStripPx * s;
+  const float right = left + w - pad;
+  const float gap = std::round(18.0f * s);
+  const Row* const now = under_way(v);
+  Sheet sheet;
+  sheet.y = std::round(4.0f * s);
+  const float top = sheet.y;
+  float free = right;  // where the first line's right part begins
+  if (now != nullptr && !now->timer.empty()) {
+    free -= sheet.ending(f.ui, px, now->timer, right, top, surfaces::kNameGold) + gap;
+  }
+  const std::string title = now != nullptr && !now->title.empty() ? v.heading + ": " + now->title : v.heading;
+  const float title_w = surfaces::measure(f.names(), px, surfaces::decode(title));
+  std::string keys;
+  for (const std::string& key : v.keys) {
+    const std::string longer = keys.empty() ? key : keys + "     " + key;
+    if (left + pad + title_w + gap + surfaces::measure(f.ui, px, surfaces::decode(longer)) > free) break;
+    keys = longer;
+  }
+  if (!keys.empty()) free -= sheet.ending(f.ui, px, keys, free, top, surfaces::kNameGold) + gap;
+  sheet.add(f.names(), px, title, left + pad, free - left - pad, 1, surfaces::kTextInk);
+  sheet.y = std::max(sheet.y, top + lh(px));
+  sheet.add(f.ui, px, v.brief, left + pad, w - 2 * pad, kStripLines, surfaces::kTextInk);
+  const float height = std::max(std::ceil(sheet.y + std::round(4.0f * s)), std::round(kFootPx * s));
+  const float at = panel.height - height;
+  p.rect(left, at, left + w, panel.height, kStripGround);
+  p.rect(left, at, left + w, at + std::max(1.0f, std::round(s)), surfaces::kBoxRule);
+  sheet.draw(p, at, s);
+  return {left, at, w, height};
+}
+
 }  // namespace
 
 Span rows_shown(const proto::steps::View& v) noexcept {
@@ -84,95 +231,17 @@ GraceUiPanelDesc steps_panel(const surfaces::Display& d) noexcept {
   p.size = sizeof p;
   p.layer = GRACEUI_LAYER_MODAL;  // over the menu, which a step may ask for; under the notices
   p.anchor = GRACEUI_ANCHOR_TOP_RIGHT;
-  p.x = std::round(kEdgePx * s);
   p.y = std::round(kTopPx * s);
-  p.width = std::max(1.0f, std::floor(std::min(kWidthPx * s, kWidthShare * d.width)));
-  p.height = std::max(1.0f, std::floor(d.height - p.y - std::round(kEdgePx * s)));
+  p.width = std::floor(std::min(d.width, std::max(kFootShare * d.width + std::round(kFootEdgePx * s),
+                                                  std::round((kWidthPx + kEdgePx) * s))));
+  p.height = std::max(1.0f, std::floor(d.height) - p.y);
   return p;
 }
 
 surfaces::BoxRect paint_steps(surfaces::Painter& p, const surfaces::Faces& f, const surfaces::Display& d,
                               const proto::steps::View& v, bool menu) {
-  const float s = d.content_scale;
   const GraceUiPanelDesc panel = steps_panel(d);
-  const float w = panel.width;
-  const float pad = std::round(kPadPx * s);
-  const float gap = std::round(6.0f * s);
-  const float indent = std::round(24.0f * s);
-  std::vector<Line> lines;
-  std::vector<Mark> marks;
-  float y = pad;
-  const auto one = [&](const Face& face, float px, std::string_view text, float x, float width, std::size_t most,
-                       std::uint32_t colour) {
-    for (std::u32string& l : surfaces::wrap(face, px, surfaces::decode(text), width, most)) {
-      lines.push_back({&face, px, x, y, std::move(l), colour});
-      y += lh(px);
-    }
-  };
-  // A timer stands at the right end of a line that begins at `top`.
-  const auto timer = [&](const std::string& text, float px, float top, std::uint32_t colour) {
-    if (text.empty()) return;
-    const std::u32string t = surfaces::decode(text);
-    lines.push_back({&f.ui, px, w - pad - surfaces::measure(f.ui, px, t), top, t, colour});
-  };
-  const float timer_w = std::round(86.0f * s);
-  const auto now = std::find_if(v.rows.begin(), v.rows.end(), [](const Row& r) { return r.sign == Sign::Now; });
-  float band_top = 0.0f;
-  float band_bottom = 0.0f;
-  one(f.names(), kHeadingPx * s, v.heading, pad, w - 2 * pad - (menu ? timer_w : 0.0f), 1, surfaces::kNameGold);
-  if (menu) {
-    if (now != v.rows.end()) {
-      timer(now->timer, kTitlePx * s, pad, surfaces::kNameGold);
-      one(f.names(), kTitlePx * s, now->title, pad, w - 2 * pad, kTitleLines, surfaces::kTextInk);
-    }
-    y += gap / 2;
-    one(f.ui, kWordsPx * s, v.words, pad, w - 2 * pad, kWordsLines, surfaces::kTextInk);
-  } else {
-    y += gap;
-    const Span shown = rows_shown(v);
-    if (shown.from != 0) {
-      one(f.ui, kNotePx * s, std::to_string(shown.from) + " before", pad + indent, w - 2 * pad - indent, 1,
-          surfaces::kMuted);
-      y += gap;
-    }
-    for (std::size_t i = shown.from; i < shown.to; ++i) {
-      const Row& r = v.rows[i];
-      const bool on = r.sign == Sign::Now;
-      const float top = y;
-      if (on) band_top = top - gap / 2;
-      marks.push_back({r.sign, pad + std::round(7.0f * s), top + lh(kTitlePx * s) / 2.0f});
-      one(on ? f.names() : f.ui, kTitlePx * s, r.title, pad + indent, w - 2 * pad - indent - timer_w, kTitleLines,
-          row_colour(r.sign));
-      if (y == top) y += lh(kTitlePx * s);  // a row without a title
-      timer(r.timer, kTitlePx * s, top, on ? surfaces::kNameGold : row_colour(r.sign));
-      if (on) {
-        one(f.ui, kWordsPx * s, v.words, pad + indent, w - 2 * pad - indent, kWordsLines, surfaces::kTextInk);
-        band_bottom = y + gap / 2;
-      }
-      y += gap;
-    }
-    if (shown.to != v.rows.size()) {
-      one(f.ui, kNotePx * s, "and " + std::to_string(v.rows.size() - shown.to) + " more", pad + indent,
-          w - 2 * pad - indent, 1, surfaces::kMuted);
-    }
-  }
-  y += gap;
-  one(f.names(), kNotePx * s, v.keys, pad, w - 2 * pad, kNoteLines, surfaces::kNameGold);
-  if (!menu) {
-    one(f.ui, kNotePx * s, v.foot, pad, w - 2 * pad, kNoteLines, surfaces::kTextInk);
-    one(f.ui, kNotePx * s, v.note, pad, w - 2 * pad, kNoteLines, surfaces::kMuted);
-  }
-  const float height = std::min(std::ceil(y + pad), panel.height);
-  const float at = menu ? panel.height - height : 0.0f;
-  const float radius = std::round(surfaces::kCardRadius * s);
-  p.round_rect(0, at, w, at + height, radius, kGround);
-  p.round_edge(0, at, w, at + height, radius, std::max(1.0f, std::round(s)), surfaces::kBoxRule);
-  p.clip(0, at, w, at + height);  // a list taller than the screen ends at its foot
-  if (band_bottom > band_top) p.rect(1.0f, at + band_top, w - 1.0f, at + band_bottom, kNowGround);
-  for (const Mark& m : marks) sign(p, {m.sign, m.cx, at + m.cy}, s);
-  for (const Line& l : lines) p.text(*l.face, l.px, std::round(l.x), std::round(at + l.y), l.text, l.colour);
-  p.clip_all();
-  return {0, at, w, height};
+  return menu ? paint_strip(p, f, d, panel, v) : paint_list(p, f, d, panel, v);
 }
 
 Teller::Teller(proto::steps::Share& share, std::uint64_t white) noexcept : share_(share) {

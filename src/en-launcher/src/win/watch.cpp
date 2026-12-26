@@ -16,6 +16,7 @@
 namespace en::launcher::win {
 
 namespace w = proto::watch;
+namespace st = proto::steps;
 
 namespace {
 
@@ -55,6 +56,35 @@ constexpr int kNoteHotkey = 0x454F;  // and the note box's
 constexpr int kPictureHotkey = 0x4552;  // and the tester's own picture's
 #endif
 constexpr int kWrongHotkey = 0x4550, kSkipHotkey = 0x4551;  // "it went wrong" and "skip" (answers.hpp)
+
+#if defined(EN_LAUNCHER_SHOTS)
+// The list out of the game's own picture for as long as a picture of the game is taken, as the panel's window is left
+// out of it: EldenNet draws nothing in its place once asked, and counts each frame without it. Three such frames have
+// taken the last one with it off the screen; where none come, a sixth of a second is enough.
+class ListAway {
+ public:
+  explicit ListAway(proto::steps::Share* share) : share_(share) {
+    if (share_ == nullptr || !proto::steps::in_picture(*share_, mono_ms())) {
+      share_ = nullptr;
+      return;
+    }
+    const std::uint32_t before = share_->gone.load(std::memory_order_acquire);
+    share_->away.store(1, std::memory_order_release);
+    for (const std::uint64_t at = mono_ms();
+         share_->gone.load(std::memory_order_acquire) - before < 3 && mono_ms() - at < 160;) {
+      Sleep(4);
+    }
+  }
+  ~ListAway() {
+    if (share_ != nullptr) share_->away.store(0, std::memory_order_release);
+  }
+  ListAway(const ListAway&) = delete;
+  ListAway& operator=(const ListAway&) = delete;
+
+ private:
+  proto::steps::Share* share_;
+};
+#endif
 
 std::wstring object_name(std::wstring_view prefix, DWORD pid) { return std::wstring(prefix) + std::to_wstring(pid); }
 
@@ -111,6 +141,26 @@ WatchBlock::~WatchBlock() {
   }
 }
 
+std::optional<StepsShare> StepsShare::make(DWORD pid) {
+  StepsShare s;
+  s.mapping_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
+                                  static_cast<DWORD>(st::kShareSize), object_name(st::kSharePrefix, pid).c_str());
+  if (s.mapping_ == nullptr || GetLastError() == ERROR_ALREADY_EXISTS) return std::nullopt;
+  void* view = MapViewOfFile(s.mapping_, FILE_MAP_ALL_ACCESS, 0, 0, st::kShareSize);
+  if (view == nullptr) return std::nullopt;
+  s.share_ = ::new (view) st::Share();  // constructed in the zeroed pages, as the block is
+  st::prepare(*s.share_, pid);
+  return std::optional<StepsShare>(std::move(s));
+}
+
+StepsShare::StepsShare(StepsShare&& o) noexcept
+    : mapping_(std::exchange(o.mapping_, nullptr)), share_(std::exchange(o.share_, nullptr)) {}
+
+StepsShare::~StepsShare() {
+  if (share_ != nullptr) UnmapViewOfFile(share_);
+  if (mapping_ != nullptr) CloseHandle(mapping_);
+}
+
 void WatchBlock::ack_crash() const {
   block_->crash.state.store(static_cast<std::uint32_t>(w::CrashState::Taken), std::memory_order_release);
   SetEvent(ack_);
@@ -135,6 +185,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   if (plan.console || listed) {
     hotkey = RegisterHotKey(nullptr, kMarkHotkey, MOD_NOREPEAT, VK_PAUSE) != 0;
     say("mark hotkey=pause registered=%d", hotkey ? 1 : 0);
+    // A list's Pause stays the launcher's: GraceUI's hotkeys rest while its menu is open, and a step may ask for that
+    // menu (WHY§1984). EldenNet then asks GraceUI for none; said before the ring is, which it would ask for one by.
+    const auto keep_pause = [&] {
+      if (plan.steps_share != nullptr) plan.steps_share->pause_held.store(hotkey ? 1 : 0, std::memory_order_release);
+    };
+    keep_pause();
     if (hotkey || plan.read) {
       w::launcher_holds(b.marks);
       ring = true;
@@ -146,6 +202,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         say("mark hotkey=pause released=1 source=%s", w::to_string(w::mark_source(b.marks)));
       }
     }
+    keep_pause();
   }
   std::uint32_t marks_seen = b.marks.count.load(std::memory_order_acquire);
   const auto own_mark = [&](std::uint64_t at) {
@@ -206,6 +263,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     left_seen = left;
     say(left ? "round left" : "round stirred");
   };
+  std::string share_said;         // the list's words as last written for the game's picture
+  bool in_front = true;           // the game's window is, or one of the launcher's own (the note box)
+  std::optional<bool> in_game;    // the picture has the list: as last told
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
     TaskRow row = tasks->rows(at)[tasks->current()];
@@ -388,6 +448,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (verdict == ShotVerdict::Private) kept_back_say(s, stale || (look.bits & w::kLookBlind) != 0);
     if (verdict != ShotVerdict::Take) return verdict;
     const OutOfPictures out(s.panel_out);
+    const ListAway away(plan.steps_share);
     const ShotCover cover = window_cover(game, out.window());
     const fs::path file = s.dir / widen(shot_name(ms, kind));
     if (cover == ShotCover::Covered) {
@@ -441,6 +502,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       } else if (now >= s.test_at) {
         s.test_at = now + 3000;
         const OutOfPictures out(s.panel_out);
+        const ListAway away(plan.steps_share);
         const ShotCover cover = window_cover(game, out.window());
         if (cover == ShotCover::Covered) {
           waits = ShotVerdict::Covered;
@@ -806,7 +868,36 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       const bool key_works = hotkey || (listed && w::mark_source(b.marks) == w::MarkSource::EldenNet);
       panel.show(rows, panel_footer.empty() ? gathered_line : panel_footer, key_works, note, asks,
                  more_buttons(more, rows));
-      if (panel.is_open() && now - stands_at >= 1000) {
+      if (st::Share* const sh = plan.steps_share) {
+        // The same words in the game's own picture, over GraceUI's menu too, while the game is in front; the panel's
+        // window rests while the picture has them, and stands as ever where it hasn't.
+        DWORD front = 0;
+        if (const HWND w = GetForegroundWindow(); w != nullptr) {
+          GetWindowThreadProcessId(w, &front);
+          in_front = front == pid || front == GetCurrentProcessId();
+        }
+        std::string text;
+        if (panel.is_open() && in_front) {
+          std::string line;
+#if defined(EN_LAUNCHER_SHOTS)
+          if (notes) line = note_line(notes->book, notes->key, false);
+          if (!line.empty() && tasks->current() == plan.steps_start.before.size()) line += list_note_text();
+#endif
+          text = st::to_text(steps_view(rows, panel_footer, hotkey, more, std::move(line)));
+        }
+        if (text != share_said) {
+          st::put(*sh, text);
+          share_said = text;
+        }
+        sh->beat_ms.store(now, std::memory_order_relaxed);
+        const bool has = !text.empty() && st::in_picture(*sh, now);
+        panel.rest(has);
+        if (panel.is_open() && in_game != has) {
+          in_game = has;
+          say("panel in_game=%d", has ? 1 : 0);
+        }
+      }
+      if (panel.is_open() && !panel.resting() && now - stands_at >= 1000) {
         stands_at = now;
         const TaskPanel::Stands stands = panel.stands(pid);
         if (!stands.there || !stands.on_top || stands.over != '-') panel.raise();

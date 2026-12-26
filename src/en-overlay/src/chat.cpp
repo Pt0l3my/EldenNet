@@ -183,11 +183,11 @@ surfaces::EditView Editor::view() const noexcept {
 Surfaces::Surfaces(const graceui::Api& api, GraceUiConsumer me) : api_(api), me_(me) {}
 
 Surfaces::~Surfaces() {
-  if (!follower_) return;
-  // GraceUI lets go of the callback, and only then of what it draws from; where it doesn't answer so, that stays.
+  // GraceUI lets go of a callback, and only then of what it draws from; where it doesn't answer so, that stays.
   GraceUiPresentHook none{};
   none.size = sizeof none;
-  if (api_.table()->set_on_present(me_, over_.id, &none) != GRACEUI_OK) (void)follower_.release();
+  if (follower_ && api_.table()->set_on_present(me_, over_.id, &none) != GRACEUI_OK) (void)follower_.release();
+  if (teller_ && api_.table()->set_on_present(me_, steps_.id, &none) != GRACEUI_OK) (void)teller_.release();
 }
 
 std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsumer me, const Fonts& fonts,
@@ -1712,6 +1712,64 @@ bool Surfaces::over_panel() {
   follower_ = std::move(follower);
   over_ = std::move(made);
   return true;
+}
+
+void Surfaces::show_steps(proto::steps::Share& share, std::uint64_t now, std::uint64_t mono) {
+  namespace st = proto::steps;
+  if (const std::optional<std::string> text = st::take(share, steps_turn_)) {
+    steps_view_ = st::from_text(*text);
+    steps_due_ = true;
+  }
+  const GraceUiApi1* t = api_.table();
+  if (steps_refused_ || !bounds_cap_ || !api_.has_cap(GRACEUI_CAP_ON_PRESENT) ||
+      !GRACEUI_API1_COVERS(t, set_on_present) || !display_.known()) {
+    return;
+  }
+  if (steps_view_.empty() || mono > share.beat_ms.load(std::memory_order_relaxed) + st::kQuietMs) {
+    if (steps_.shown) steps_due_ = true;  // back again, it is drawn anew
+    hide(steps_);
+    return;
+  }
+  if (!faces()) return;
+  const GraceUiPanelDesc want = steps::steps_panel(display_);
+  if (steps_.id == 0) {
+    Panel made;
+    made.desc = want;
+    if (api_.create_panel(me_, made.desc, made.id) != GRACEUI_OK) {
+      ++counts_.refused;
+      steps_refused_ = true;
+      return;
+    }
+    auto teller = std::make_unique<steps::Teller>(share, white_);
+    GraceUiPresentHook hook{};
+    hook.size = sizeof hook;
+    hook.vertex_capacity = 3;
+    hook.index_capacity = 3;
+    hook.command_capacity = 1;
+    hook.callback = &steps::Teller::on_present;
+    hook.user = teller.get();
+    if (t->set_on_present(me_, made.id, &hook) != GRACEUI_OK) {
+      ++counts_.refused;
+      steps_refused_ = true;
+      return;
+    }
+    teller_ = std::move(teller);
+    steps_ = std::move(made);
+    steps_due_ = true;
+  } else if (want.width != steps_.desc.width || want.height != steps_.desc.height || want.y != steps_.desc.y) {
+    if (!resize(steps_, want)) return;
+    steps_due_ = true;
+  }
+  const bool menu = teller_->menu();
+  const std::uint32_t glyphs = faces_.ui.generation;
+  if (menu != steps_menu_ || glyphs != steps_glyphs_) steps_due_ = true;
+  if (!steps_due_ || !due(steps_, now)) return;
+  steps_.painter.reset(steps_.desc.width, steps_.desc.height, white_, 0.5f, 0.5f);
+  (void)steps::paint_steps(steps_.painter, faces_, display_, steps_view_, menu);
+  if (!submit(steps_, now, false)) return;
+  steps_menu_ = menu;
+  steps_glyphs_ = glyphs;
+  steps_due_ = false;
 }
 
 bool Surfaces::over_works(std::uint64_t now) {

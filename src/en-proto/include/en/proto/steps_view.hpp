@@ -37,8 +37,9 @@ struct Row {
 struct View {
   std::string heading;    // "EldenNet: step 4 of 13"
   std::vector<Row> rows;  // the whole list; none: nothing to show
-  std::string words;      // what the step under way asks for
-  std::string keys;       // which key says what
+  std::vector<std::string> words;  // what the step under way asks for, a paragraph each
+  std::string brief;      // the same without what the tester has found by now, for the strip over the menu
+  std::vector<std::string> keys;  // which key says what, the confirming one first: "As it should be: Pause"
   std::string foot;       // a line for the run as a whole; may be empty
   std::string note;       // the line about notes; may be empty
 
@@ -63,7 +64,8 @@ struct Share {
   std::atomic<std::uint32_t> gone;    // EldenNet's: the frames without the list since `away` was asked
   std::atomic<std::uint64_t> beat_ms;   // the launcher's last turn, in mono milliseconds (QPC)
   std::atomic<std::uint64_t> drawn_ms;  // EldenNet's: the last frame with the list in it, on the same clock
-  std::array<std::atomic<std::uint32_t>, 4> spare;
+  std::atomic<std::uint32_t> pause_held;  // the launcher's: it holds the Pause key, and keeps it while the list runs
+  std::array<std::atomic<std::uint32_t>, 3> spare;
   std::array<std::atomic<std::uint32_t>, kTextMax / 4> words;
 };
 static_assert(offsetof(Share, words) == kHeadSize && sizeof(Share) == kShareSize);

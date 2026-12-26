@@ -115,8 +115,9 @@ std::string NoteBook::text() const {
   return out;
 }
 
-std::string note_line(const NoteBook& book, bool key_works) {
-  const std::string how = key_works ? "press Scroll Lock, or click here" : "click here";
+std::string note_line(const NoteBook& book, bool key_works, bool click) {
+  if (!key_works && !click) return {};
+  const std::string how = !click ? "press Scroll Lock" : key_works ? "press Scroll Lock, or click here" : "click here";
   if (const std::size_t step = book.asking()) {
     return "Step " + std::to_string(step) + " was not gathered. What was on the screen, and what did you do? When it is "
            "safe, " + how + " to answer.";

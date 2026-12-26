@@ -24,8 +24,9 @@ void part(std::string& out, char letter, std::string_view text) {
 std::string to_text(const View& v) {
   std::string out;
   part(out, 'H', v.heading);
-  part(out, 'W', v.words);
-  part(out, 'K', v.keys);
+  for (const std::string& w : v.words) part(out, 'W', w);
+  part(out, 'B', v.brief);
+  for (const std::string& key : v.keys) part(out, 'K', key);
   part(out, 'F', v.foot);
   part(out, 'N', v.note);
   for (const Row& r : v.rows) {
@@ -54,8 +55,9 @@ View from_text(std::string_view text) {
     const std::string_view rest = line.substr(1);
     switch (line.front()) {
       case 'H': v.heading = rest; break;
-      case 'W': v.words = rest; break;
-      case 'K': v.keys = rest; break;
+      case 'W': v.words.emplace_back(rest); break;
+      case 'B': v.brief = rest; break;
+      case 'K': v.keys.emplace_back(rest); break;
       case 'F': v.foot = rest; break;
       case 'N': v.note = rest; break;
       case 'R': {

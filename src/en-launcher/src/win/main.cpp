@@ -484,6 +484,10 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
       mode, inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
   auto wb = WatchBlock::open(pid);
   if (!wb) say("watch_block ok=0 error=%lu", GetLastError());
+  // The way of a package's steps into the game's own picture: made before EldenNet is loaded, which looks for it once.
+  const bool shares_steps = wb && ours && c.steps && !c.steps->file.steps.empty();
+  const std::optional<StepsShare> steps_share = shares_steps ? StepsShare::make(pid) : std::nullopt;
+  if (shares_steps && !steps_share) say("steps share=0 error=%lu", GetLastError());
   if (wb && inject_dll) {
     // What EldenNet reads at its start, before anything is loaded: the spike, and the read-only round (--read), which
     // it answers.
@@ -605,6 +609,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
     ListFolder folder = make_steps_folder(c);
     plan.steps_pace_s = c.o.steps_pace_s;
     plan.steps_start = std::move(folder.start);
+    if (steps_share) plan.steps_share = &steps_share->share();
     if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
 #if defined(EN_LAUNCHER_SHOTS)
     if (folder.path) {

@@ -72,7 +72,43 @@ struct OverlayLink {
   // The browser view as last looked at (overlay_served): once a second, a change logged.
   std::uint64_t served_ms = 0;
   en::overlay::Overlay::Served served;
+  bool steps_shown = false;  // a package's test steps are in the picture, as last logged
 };
+
+namespace {
+
+#if EN_PROBE
+// The section in which the launcher keeps a package's test steps for the game's picture (en-proto's steps_view.hpp), or
+// null: this start runs none. Looked for once, from T1 as it connects: the launcher makes it before we are loaded. The
+// view stays open for the life of the process, as the watch block's does.
+en::proto::steps::Share* steps_share() noexcept {
+  namespace st = en::proto::steps;
+  static constinit std::atomic<st::Share*> g_share{nullptr};
+  static constinit std::atomic<bool> g_looked{false};
+  if (g_looked.load(std::memory_order_acquire)) return g_share.load(std::memory_order_acquire);
+  const DWORD pid = GetCurrentProcessId();
+  const std::wstring name = std::wstring(st::kSharePrefix) + std::to_wstring(pid);
+  if (HANDLE mapping = OpenFileMappingW(FILE_MAP_ALL_ACCESS, FALSE, name.c_str()); mapping != nullptr) {
+    if (void* view = MapViewOfFile(mapping, FILE_MAP_ALL_ACCESS, 0, 0, st::kShareSize); view != nullptr) {
+      auto* s = static_cast<st::Share*>(view);
+      if (st::valid(*s) && s->game_pid == pid) g_share.store(s, std::memory_order_release);
+    }
+  }
+  g_looked.store(true, std::memory_order_release);
+  return g_share.load(std::memory_order_acquire);
+}
+
+// A list runs and the Pause key is the launcher's: it stays so, since GraceUI's hotkeys rest while its menu is open and a
+// step may ask for that menu (WHY§1984).
+bool steps_hold_pause() noexcept {
+  const en::proto::steps::Share* s = steps_share();
+  return s != nullptr && s->pause_held.load(std::memory_order_acquire) != 0;
+}
+#else
+constexpr bool steps_hold_pause() noexcept { return false; }
+#endif
+
+}  // namespace
 
 // journey.pictures' bounds in settings.toml are the rules' own (pictures.hpp).
 static_assert(en::shell::kJourneyPictures.lo == en::overlay::Pictures::kMinLimit &&
@@ -897,7 +933,8 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     options.view = s.settings.debug_panel && !off_game;
     // The Mark's hotkey: in a development session (debug.panel), or when the launcher's console holds Pause, which
     // then hands the Marks over to it (later launchers' consoles are taken up on T6).
-    options.mark = (s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher) && !off_game;
+    options.mark = (s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher) && !off_game &&
+                   !steps_hold_pause();
     // EldenNet's space for both views; on the banner path (ConnectB, a refused gate or anti-cheat) for the game's view
     // alone, so that the browser never gets it there (PAGES §4.4, GraceUI §7.2 item 1).
     options.space_views = off_game      ? GRACEUI_VIEW_BROWSER
@@ -1068,7 +1105,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     // The Mark: GraceUI's hotkey on Pause, once a console holds Pause (or debug.panel asked for it at connect), and,
     // bound, the ring asked for until it is EldenNet's. Unbound (D164), the launcher is never asked: its Pause stays
     // the Mark, and the session's Marks are its own.
-    if (!o.mark_registered() && !link->mark_tried && block::mark_source() == w::MarkSource::Launcher) {
+    if (!o.mark_registered() && !link->mark_tried && block::mark_source() == w::MarkSource::Launcher &&
+        !steps_hold_pause()) {
       link->mark_tried = true;
       const GraceUiStatus st = o.register_mark();
       log(Line("mark_hotkey").num("status", st).flag("bound", st == GRACEUI_OK),
@@ -1320,6 +1358,15 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
     const en::overlay::barks::Camera camera{feed, feed != nullptr ? feed->qpc_us / 1000 : 0, camera_up};
     out = o.show(model, now, camera);
     for (const en::proto::UiEvent& e : out) log_ui(e);
+#if EN_PROBE
+    if (en::proto::steps::Share* const steps = steps_share(); steps != nullptr && o.surfaces() != nullptr) {
+      o.surfaces()->show_steps(*steps, now, mono_ms());
+      if (o.surfaces()->steps_shown() != link->steps_shown) {
+        link->steps_shown = o.surfaces()->steps_shown();
+        log(Line("steps").flag("shown", link->steps_shown));
+      }
+    }
+#endif
     // The own-initiative lines: each one's first frame with what it had there (a label, a chevron or its feed line
     // alone), and each one dropped unshown, by its id and reason; never its text.
     if (en::overlay::Surfaces* sf = o.surfaces()) {

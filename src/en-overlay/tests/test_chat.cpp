@@ -21,6 +21,7 @@
 
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/surfaces.hpp"
+#include "en/proto/steps_view.hpp"
 #include "fake_grace.hpp"
 
 using namespace en::overlay;
@@ -1181,6 +1182,86 @@ TEST_CASE("chat: Floating Text: a page over its speaker's head, drawn in every f
   for (const auto& [id, p] : s.g.panels) foot = foot || (p.shown && p.hook.callback == nullptr);
   CHECK(foot);
   CHECK(s.g.refused_lists == 0);
+}
+
+TEST_CASE("chat: a package's test steps in the picture: over the menu too, out of a picture taken, gone with the launcher") {
+  namespace st = proto::steps;
+  Session s;
+  st::Share share;
+  st::prepare(share, 77);
+  st::View v;
+  v.heading = "EldenNet: step 1 of 2";
+  v.rows = {{"Open the menu", "0:10", st::Sign::Now}, {"Close it", "", st::Sign::Later}};
+  v.words = {"Press F5."};
+  v.brief = "Press F5.";
+  v.keys = {"As expected: Pause"};
+  std::uint64_t mono = 50'000;
+  const auto turn = [&] {
+    s.now += 100;
+    mono += 100;
+    share.beat_ms.store(mono);
+    s.o->surfaces()->show_steps(share, s.now, mono);
+    s.g.frame(mono * 1000);
+  };
+  // No list: no panel is made for one.
+  turn();
+  CHECK(s.o->surfaces()->steps_panel() == 0);
+  st::put(share, st::to_text(v));
+  turn();
+  const std::uint64_t id = s.o->surfaces()->steps_panel();
+  REQUIRE(id != 0);
+  CHECK(s.o->surfaces()->steps_shown());
+  const fake::Panel& p = s.g.panels.at(id);
+  CHECK(p.desc.layer == GRACEUI_LAYER_MODAL);  // over the menu
+  CHECK(p.shown);
+  CHECK(st::in_picture(share, mono));  // the frame said so, and the launcher's window may rest
+  // The same words cost nothing more; other words are drawn once.
+  const std::uint64_t lists = p.lists;
+  turn();
+  turn();
+  CHECK(p.lists == lists);
+  v.rows[0].timer = "0:11";
+  st::put(share, st::to_text(v));
+  turn();
+  CHECK(p.lists == lists + 1);
+  // A picture of the game is taken: every frame is drawn without the list, and counted.
+  const std::uint32_t gone = share.gone.load();
+  share.away.store(1);
+  turn();
+  turn();
+  CHECK(share.gone.load() == gone + 2);
+  share.away.store(0);
+  turn();
+  CHECK(share.gone.load() == gone + 2);
+  // The launcher is gone: its last beat grows old, and the list goes with it; a new word brings it back.
+  s.now += 6000;
+  mono += 6000;
+  s.o->surfaces()->show_steps(share, s.now, mono);
+  CHECK_FALSE(s.o->surfaces()->steps_shown());
+  CHECK_FALSE(p.shown);
+  turn();
+  CHECK(s.o->surfaces()->steps_shown());
+  // The list is over.
+  st::put(share, "");
+  turn();
+  CHECK_FALSE(p.shown);
+  CHECK(s.g.refused_lists == 0);
+}
+
+TEST_CASE("chat: without GraceUI's frame callback the test steps stay in the launcher's window") {
+  namespace st = proto::steps;
+  Session s(Session::Extra{{}, true, "on-present"});
+  st::Share share;
+  st::prepare(share, 77);
+  st::View v;
+  v.heading = "EldenNet: step 1 of 1";
+  v.rows = {{"Open the menu", "", st::Sign::Now}};
+  st::put(share, st::to_text(v));
+  share.beat_ms.store(1000);
+  s.now += 100;
+  s.o->surfaces()->show_steps(share, s.now, 1000);
+  CHECK(s.o->surfaces()->steps_panel() == 0);
+  CHECK_FALSE(st::in_picture(share, 1000));
 }
 
 TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callback or frames, and is acknowledged") {

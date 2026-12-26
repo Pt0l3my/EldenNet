@@ -19,8 +19,9 @@ st::View sample() {
             {"The menu", "0:42", st::Sign::Now},
             {"Another", "", st::Sign::Later},
             {"The end", "", st::Sign::Later}};
-  v.words = "Press F5. Then look.";
-  v.keys = "Pause: as it should be";
+  v.words = {"Where: anywhere", "Press F5. Then look."};
+  v.brief = "Press F5. Then look.";
+  v.keys = {"As it should be: Pause", "Went wrong: F10"};
   v.note = "To write a note: press Scroll Lock.";
   return v;
 }
@@ -42,10 +43,10 @@ TEST_CASE("steps view: the words there and back") {
   CHECK(st::from_text(st::to_text(signs)) == signs);
   // A line break or a tab inside a part is a space: it can't begin another part.
   st::View broken = v;
-  broken.words = "one\nRnow\ttwo";
+  broken.words = {"one\nRnow\ttwo"};
   broken.rows[1].title = "a\tb\nc";
   const st::View back = st::from_text(st::to_text(broken));
-  CHECK(back.words == "one Rnow two");
+  CHECK(back.words == std::vector<std::string>{"one Rnow two"});
   CHECK(back.rows.size() == 4);
   CHECK(back.rows[1].title == "a b c");
 }

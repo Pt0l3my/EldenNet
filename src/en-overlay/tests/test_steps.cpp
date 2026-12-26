@@ -59,8 +59,9 @@ st::View list_of(std::size_t n, std::size_t now) {
     v.rows.push_back({"Step " + std::to_string(i + 1), i <= now ? "0:07" : "",
                       i < now ? st::Sign::Done : i == now ? st::Sign::Now : st::Sign::Later});
   }
-  v.words = "Press F5, open the page and leave the menu open for one minute. Then close it and look at the game again.";
-  v.keys = "Pause: as it should be. F10: went wrong. F8: skip. F9: picture.";
+  v.brief = "Press F5, open the page and leave the menu open for one minute. Then close it and look at the game again.";
+  v.words = {"Where: anywhere outside", v.brief, "About 2 minutes."};
+  v.keys = {"As it should be: Pause", "Went wrong: F10", "Skip: F8", "Picture: F9"};
   v.note = "To write a note: press Scroll Lock.";
   return v;
 }
@@ -113,20 +114,41 @@ TEST_CASE("steps in the picture: the card beside the game, and over the menu") {
   const auto [game, game_glyphs] = paint(list_of(13, 4), false);
   const auto [menu, menu_glyphs] = paint(list_of(13, 4), true);
   CHECK(game.top == 0.0f);
-  CHECK(menu.top + menu.height == desc.height);  // at the bottom right
-  CHECK(menu.height < game.height);
+  CHECK(game.left + game.width == desc.width - kEdgePx);  // at the top right
+  CHECK(menu.top + menu.height == desc.height);           // on the menu's foot, clear of its key hints
+  CHECK(kHd.width - desc.width + menu.left >= 902.0f);
+  CHECK(menu.height <= 60.0f);
+  CHECK(menu.height >= kFootPx);
   CHECK(menu_glyphs < game_glyphs);  // the step alone
+  // With a larger menu its hints are longer, and the strip is narrower; it stays on the screen on a small one too.
+  for (const surfaces::Display& d : {surfaces::Display{1920, 1080, 1.2f, 1.0f}, surfaces::Display{1280, 800, 0.74f, 1.0f},
+                                     surfaces::Display{1024, 768, 0.71f, 1.0f}, surfaces::Display{640, 480, 0.44f, 1.0f},
+                                     surfaces::Display{3440, 1440, 1.33f, 1.0f}}) {
+    const GraceUiPanelDesc at = steps_panel(d);
+    surfaces::Painter p;
+    p.reset(at.width, at.height, 0x7E01, 0.5f, 0.5f);
+    const surfaces::BoxRect strip = paint_steps(p, face.faces(), d, list_of(9, 3), true);
+    CAPTURE(d.width);
+    CHECK(d.width - at.width + strip.left >= 900.0f * d.content_scale);
+    CHECK(strip.left >= 0.0f);
+    CHECK(strip.top >= 0.0f);
+    p.reset(at.width, at.height, 0x7E01, 0.5f, 0.5f);
+    CHECK(paint_steps(p, face.faces(), d, list_of(9, 3), false).left >= 0.0f);
+  }
   // The longest list the file allows, its texts at their limits, still ends on the screen.
   st::View far = list_of(40, 20);
   for (st::Row& r : far.rows) r.title = std::string(27, 'w') + " " + std::string(28, 'w');
-  far.words.clear();
-  for (int i = 0; i < 160; ++i) far.words += "word is ";
+  far.words.assign(1, std::string());
+  for (int i = 0; i < 160; ++i) far.words[0] += "word is ";
+  far.brief = far.words[0];
   const auto [tall, glyphs] = paint(far, false);
   CHECK(tall.top + tall.height <= desc.height);
   CHECK(glyphs > 500);
+  CHECK(paint(far, true).first.height <= 100.0f);  // and over the menu it stays a strip
   // No step under way, and nothing but a heading: a card all the same.
   st::View done = list_of(3, 9);
   done.words.clear();
+  done.brief.clear();
   CHECK(paint(done, false).first.height > 0.0f);
   CHECK(paint(done, true).first.height > 0.0f);
 }

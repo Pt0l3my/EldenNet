@@ -29,6 +29,7 @@
 #include "en/launcher/steam.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/launcher/texts.hpp"
+#include "en/proto/steps_view.hpp"
 #include "en/proto/watch.hpp"
 
 namespace en::launcher::win {
@@ -268,6 +269,23 @@ class WatchBlock {
   bool created_ = false;
 };
 
+// The section in which a package's steps go into the game's own picture (en-proto's steps_view.hpp; WHY§1984): made
+// before EldenNet is put into the game, where this start runs a list, and gone with the launcher.
+class StepsShare {
+ public:
+  static std::optional<StepsShare> make(DWORD pid);
+  StepsShare(StepsShare&& o) noexcept;
+  StepsShare& operator=(StepsShare&&) = delete;
+  StepsShare(const StepsShare&) = delete;
+  ~StepsShare();
+  [[nodiscard]] proto::steps::Share& share() const { return *share_; }
+
+ private:
+  StepsShare() = default;
+  HANDLE mapping_ = nullptr;
+  proto::steps::Share* share_ = nullptr;
+};
+
 // The tester's panel (panel.cpp): a window of the launcher's own that lists a round's tasks, on top of the game's
 // window, never taking the keyboard: every step's title with its tick, and the text of the one under way alone. A
 // click on its button posts kPanelConfirm to the thread that made it, a click on its line about notes kPanelNote, and
@@ -305,6 +323,10 @@ class TaskPanel {
   };
   [[nodiscard]] Stands stands(DWORD game_pid) const noexcept;
   void raise() noexcept;  // on top again, whatever its text does
+  // Out of sight while the game's own picture has the list (and back at once where it has it no more); it goes on
+  // taking what it is to show.
+  void rest(bool on) noexcept;
+  [[nodiscard]] bool resting() const noexcept { return resting_; }
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -317,6 +339,7 @@ class TaskPanel {
   int layout(HDC measure, HDC draw);
 
   HWND hwnd_ = nullptr;
+  bool resting_ = false;
   HFONT title_font_ = nullptr;
   HFONT text_font_ = nullptr;
   int dpi_ = 96;
@@ -384,6 +407,7 @@ struct WatchPlan {
   const gal::job::StepsFile* steps = nullptr;
   std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
   ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
+  proto::steps::Share* steps_share = nullptr;  // the way of its words into the game's picture; none: the panel alone
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;

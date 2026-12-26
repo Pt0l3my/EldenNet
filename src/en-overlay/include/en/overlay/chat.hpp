@@ -43,6 +43,7 @@
 
 #include "en/overlay/barks.hpp"
 #include "en/overlay/floating.hpp"
+#include "en/overlay/steps.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/ui.hpp"
 #include "graceui_sys.hpp"
@@ -248,6 +249,11 @@ class Surfaces {
   }
   [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
   [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
+  // A package's test steps in the picture (steps.hpp), after each show: read from the launcher's section, drawn when
+  // they, the menu or the display changed, and gone when the list is, or the launcher. `mono`: the section's clock.
+  void show_steps(proto::steps::Share& share, std::uint64_t now, std::uint64_t mono);
+  [[nodiscard]] bool steps_shown() const noexcept { return steps_.shown; }
+  [[nodiscard]] std::uint64_t steps_panel() const noexcept { return steps_.id; }  // for the tests: 0 before its first
 
  private:
   Surfaces(const graceui::Api& api, GraceUiConsumer me);
@@ -362,6 +368,15 @@ class Surfaces {
   std::uint64_t over_wait_ = 0;            // the first sheet not yet drawn, and when it was given
   std::uint64_t over_since_ = 0;
   std::uint64_t page_seq_ = 0;  // the first sheet with the page up, until a frame has shown it
+  // The test steps: GraceUI may call the teller for as long as it may the follower.
+  Panel steps_;
+  std::unique_ptr<steps::Teller> teller_;
+  bool steps_refused_ = false;  // GraceUI took no panel or no callback for them: the launcher's window stays
+  std::uint32_t steps_turn_ = 0;
+  proto::steps::View steps_view_;
+  bool steps_due_ = false;
+  bool steps_menu_ = false;
+  std::uint32_t steps_glyphs_ = 0;  // the faces' generation its last list was laid out with
   std::optional<proto::PageId> page_seen_;
   proto::PageKind page_seen_kind_ = proto::PageKind::Speech;
   Panel page_;
