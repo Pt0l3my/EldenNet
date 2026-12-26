@@ -431,6 +431,7 @@ text    ink.mute     1140,2414  599x25   clip1 glyphs 58 "Whether EldenNet is he
 segment gold         1823,2400   14x0    w2 clip1 v
 segment gold         1832,2395    5x5    w2 clip1 v
 segment gold         1832,2400    5x5    r1 w2 clip1 ^
+fill    edge         1912,  61    4x382  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -448,4 +449,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 289  435x44   r5 w3 clip1
-# 330 items, 13336 vertices, 38628 indices, 4 commands; check_draw_list: passes
+# 331 items, 13356 vertices, 38712 indices, 4 commands; check_draw_list: passes

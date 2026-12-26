@@ -340,21 +340,16 @@ text    ink.body     1814,1389   26x25   clip1 glyphs 3 "300"
 fill    ground.well  1520,1399  240x5    r2 clip1
 fill    gold         1520,1399   35x5    r2 clip1
 circle  gold.hi      1546,1392   18x18   clip1
-fill    ground.2      340,1466 1540x163  r5 clip1
-stroke  rule          340,1466 1540x163  r5 w1 clip1
+fill    ground.2      340,1466 1540x138  r5 clip1
+stroke  rule          340,1466 1540x138  r5 w1 clip1
 text    gold          365,1486   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1516  730x1    clip1
-text    ink.hi        380,1526  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1063,1540   14x0    w2 clip1 v
-segment gold         1072,1535    5x5    w2 clip1 v
-segment gold         1072,1540    5x5    r1 w2 clip1 ^
-line    rule         1125,1516  730x1    clip1
-text    ink.hi       1140,1526   66x28   clip1 glyphs 7 "Journey"
-text    ink.mute     1140,1554  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
-text    ink.mute     1140,1579  177x25   clip1 glyphs 18 "along your play time."
+line    rule          365,1516 1490x1    clip1
+text    ink.hi        380,1526   66x28   clip1 glyphs 7 "Journey"
+text    ink.mute      380,1554  869x25   clip1 glyphs 84 "The people you have met on this journey and what happened with them, each a chain along your play time."
 segment gold         1823,1540   14x0    w2 clip1 v
 segment gold         1832,1535    5x5    w2 clip1 v
 segment gold         1832,1540    5x5    r1 w2 clip1 ^
+fill    edge         1912,  61    4x594  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -369,4 +364,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 329 items, 10432 vertices, 35640 indices, 4 commands; check_draw_list: passes
+# 330 items, 10452 vertices, 35724 indices, 4 commands; check_draw_list: passes
