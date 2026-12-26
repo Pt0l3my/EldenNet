@@ -2065,6 +2065,10 @@ One whom the record names and the snapshot doesn't list stands far off, and keep
 player asked for, the offer's return is awaited as below. Another build starts at the first column until its own record
 says so.
 
+*2026-12-26, as built (engine 03c1ca984):* the log tells of an answer that is held back: `answer_held what= by= ms=`, with
+`what` began, went_on or dropped, `by` talk (the game's own) or hidden (a menu or the like stands over the overlay), and
+how long it has been held. So an answer that came late can be told from one that a model took long over.
+
 *2026-12-19, as built (WHY§1340, WHY§1350):* before S3, native talk also counts the game's talk record naming a speaker
 (`ui.talk_speaker`), as Augur's world reads it. Where the build reads the game's offer, the 3 s free of native talk start
 only when the offer has gone and come back after the talk (the NPC's own menu follows the record's rest, and the offer
