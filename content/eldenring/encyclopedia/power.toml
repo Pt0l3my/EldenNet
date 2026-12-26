@@ -159,7 +159,7 @@ id = "power.grace"
 kind = "power"
 title = "Grace"
 themes = ["grace", "travel"]
-entries = ["lore.powers.grace.guidance", "lore.powers.grace.road"]
+entries = ["lore.powers.grace.guidance", "lore.powers.grace.road", "lore.places.liurnia.rays"]
 see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
 opens = "part"
 

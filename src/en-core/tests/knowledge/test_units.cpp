@@ -387,6 +387,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
                         : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
+                        : in(".rays") ? "B123-which-way-from-here"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
@@ -540,7 +541,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
                    "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
                    "lore.places.liurnia.three_sisters",
-                   "lore.places.liurnia.frenzy_tower", "lore.places.liurnia.ruins",
+                   "lore.places.liurnia.frenzy_tower", "lore.places.liurnia.ruins", "lore.places.liurnia.rays",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field", "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",

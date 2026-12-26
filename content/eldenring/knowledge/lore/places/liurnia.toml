@@ -377,3 +377,17 @@ text    = "Old ruins stand in the shallows and along the shores of Liurnia's lak
   id      = "lookout"
   topics  = ["lookout tower", "highway lookout tower", "watchtower"]
   text    = "A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes at whoever comes near."
+
+# B123: where to go, asked in the lake country, which lies north of the castle that a newcomer is sent to first.
+[[entry]]
+id      = "lore.places.liurnia.rays"
+audience = ["all"]
+when    = ["region('liurnia') && !flag('boss.rennala')"]
+spoiler = 1
+topics  = ["where should i go", "where do i go", "where to go", "what should i do", "what do i do now", "what are we meant to do", "which way"]
+src     = ["lore-note:powers.grace.guidance"]
+lexicon = ["Stormveil", "Castle", "Academy", "Raya", "Lucaria"]
+content = "base"
+drafted = "assisted"
+review  = "B123-which-way-from-here"
+text    = "Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya Lucaria, whose queen holds a Great Rune."
