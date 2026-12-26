@@ -731,6 +731,7 @@ DWORD core_loop(void* param) noexcept {
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }
+      recordings_tick(s, *core, now);  // for the voices and their page (recordings.cpp)
       overlay_served(s, now);  // the browser's view: its port and its tabs, once a second
       // The program ends the dashboard (offgame.hpp): GraceUI's server first, so that no command comes after it and its
       // port is free for the game's; the file read is closed, and once the store has nothing left and T11 has written

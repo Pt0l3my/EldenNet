@@ -4785,6 +4785,40 @@ case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}",
           "ended with its reason, and the talk untouched")
 
 
+# The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
+# game, which the probe build is told of, and answers who has some, what the first of them says and how the first of it
+# sounds. The log has how many and how long, and neither whose nor a word.
+def install_people_recordings(paths):
+    install_talk_reader(paths)
+    devkit_games(paths)
+
+
+def check_people_recordings(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    told = r.events("ELDENNET", "recordings")
+    print("the recordings: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in told))
+    need([(e.get("what"), e.get("result")) for e in told] ==
+         [("started", "ok"), ("opened", "ok"), ("who", "ok"), ("says", "ok"), ("sound", "ok")],
+         "what was asked of the reader: %s" % told, failures)
+    by = {e.get("what"): e for e in told}
+    need(int(by.get("who", {}).get("people", "0")) > 0 and int(by.get("says", {}).get("recordings", "0")) > 0 and
+         int(by.get("sound", {}).get("length_ms", "0")) > 1000, "how many and how long: %s" % by, failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need(not any(w in text for w in r.paths["devkit_words"] if w != "folder"), "the log holds a word of the game's", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-recordings", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--d3d12", "--calm", frames=1500),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_people_recordings), check=check_people_recordings,
+     what="The recordings of the game's people (O270): asked for in the background beside the game, one question at a "
+          "time, and told in the log by numbers alone")
+
+
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
 # own rule wherever the player goes, once a flag of the fake game's (4321010, which stands from the start) puts it at the
 # stage its rule names. The flag's alias is a test's own: its evidence is a `ci:` record, read in the tests' realm alone.
