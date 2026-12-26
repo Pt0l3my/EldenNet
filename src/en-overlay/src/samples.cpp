@@ -42,6 +42,8 @@ int rank_of(const SampleFacts::Person& p) {
 }
 constexpr const char* kGroups[] = {"Yourself", "Your own file", "Chosen by you", "Chosen by EldenNet",
                                    "No recording in your game", "Not among those who talk with you"};
+// Of whom nothing is known yet: a file can be given to them all the same.
+constexpr const char* kUnread = "Recordings not read yet";
 
 // Whether somebody speaks with a voice of their own now, so that another may have it.
 bool voiced(const SampleFacts::Person& p) {
@@ -114,10 +116,9 @@ std::optional<SampleRequest> read_sample_id(std::string_view id) {
 json samples_people_body(const SampleFacts& f) {
   std::vector<const SampleFacts::Person*> all;
   for (const SampleFacts::Person& p : f.people) {
-    if (p.id == kVoiceYou || p.recordings != 0 || p.own_file || p.files != 0 ||
-        (p.ours && f.reader == SampleFacts::Reader::Here))
-      all.push_back(&p);
+    if (p.id == kVoiceYou || p.recordings != 0 || p.ours) all.push_back(&p);
   }
+  const bool here = f.reader == SampleFacts::Reader::Here;
   std::stable_sort(all.begin(), all.end(), [](const auto* a, const auto* b) {
     if (rank_of(*a) != rank_of(*b)) return rank_of(*a) < rank_of(*b);
     if (a->name.empty() != b->name.empty()) return b->name.empty();
@@ -126,7 +127,8 @@ json samples_people_body(const SampleFacts& f) {
   json rows = json::array();
   for (const SampleFacts::Person* p : all) {
     using Choice = SampleFacts::Choice;
-    std::string count = p->id == kVoiceYou ? std::string() : counted(p->recordings);
+    const bool unread = !here && p->recordings == 0;
+    std::string count = p->id == kVoiceYou || unread ? std::string() : counted(p->recordings);
     if (p->files != 0) {
       count += (count.empty() ? "" : " · ") + std::to_string(p->files) +
                (p->files == 1 ? " file of yours" : " files of yours");
@@ -134,11 +136,12 @@ json samples_people_body(const SampleFacts& f) {
     if (p->choice == Choice::Other) {
       count += (count.empty() ? "" : " · ") + std::string("The voice of ") + name_of(f, p->other);
     } else if (p->ours && !p->own_file && p->choice != Choice::None) {
-      count += " · " + seconds(p->use_ms) + " in use";
+      count += (count.empty() ? "" : " · ") + seconds(p->use_ms) + " in use";
     }
-    if (count.empty()) count = "No voice chosen";
-    rows.push_back(
-        json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)}, {"group", kGroups[rank_of(*p)]}});
+    if (count.empty()) count = p->id == kVoiceYou ? "No voice chosen" : "Not read yet";
+    const int rank = rank_of(*p);
+    rows.push_back(json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)},
+                        {"group", rank == 4 && unread ? kUnread : kGroups[rank]}});
   }
   return json{{"columns", json::array({column("name", "Name"), column("count", "Recordings")})},
               {"rows", std::move(rows)}};
@@ -218,7 +221,9 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
   } else if (p->own_file) {
     s = "Your own file in the recordings' folder goes before these. Take it out there to have one of them.";
   } else if (p->recordings == 0) {
-    s = "Your game holds no recording of theirs. A file of your own gives them a voice.";
+    s = f.reader == SampleFacts::Reader::Here
+            ? "Your game holds no recording of theirs. A file of your own gives them a voice."
+            : "Your game's recordings haven't been read yet. A file of your own gives them a voice without them.";
   } else if (!f.on) {
     s = "Voices from your game are off, under Text-to-speech: nobody speaks from these.";
   } else if (now.empty()) {
