@@ -109,7 +109,10 @@ std::vector<std::string> pointed_things(std::span<const std::string> words, cons
     if (w == "that" || w == "this" || w == "those" || w == "these") {
       const bool asks = at > 0 && (words[at - 1] == "is" || words[at - 1] == "are");
       std::size_t begin = at + 1;  // "is that a castle?" points as "that castle" does
-      if (asks && begin < words.size() && (words[begin] == "a" || words[begin] == "an" || words[begin] == "the")) ++begin;
+      if (asks && begin < words.size()) {
+        const std::string& next = words[begin];
+        if (next == "a" || next == "an" || next == "the") ++begin;
+      }
       std::size_t end = begin;
       while (end < words.size() && end - begin < kLong && !joins(words[end])) ++end;
       const bool there = end == begin || (end == begin + 1 && words[begin] == "over");
