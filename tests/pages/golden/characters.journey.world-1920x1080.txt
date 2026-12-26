@@ -341,6 +341,7 @@ text    ink.mute     1392,1397  219x25   clip1 glyphs 23 "words over people's he
 segment gold         1821,1358   14x0    w2 clip1 v
 segment gold         1830,1353    5x5    w2 clip1 v
 segment gold         1830,1358    5x5    r1 w2 clip1 ^
+fill    edge         1912,  61    4x647  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -351,4 +352,4 @@ stroke  edge          575,1044   42x28   r3 w1
 text    ink.body      583,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     624,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 263 1496x654  r5 w3 clip1
-# 296 items, 10344 vertices, 37992 indices, 6 commands; check_draw_list: passes
+# 297 items, 10364 vertices, 38076 indices, 6 commands; check_draw_list: passes

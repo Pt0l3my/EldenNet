@@ -261,6 +261,16 @@ TEST_CASE("launcher.toml: the copies the player knows of, each with what starts 
   CHECK(bad.problems.size() == 2);
   for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
   CHECK(read_config("copies = 3\n").problems.size() == 1);
+
+  // A sign that no path of Windows holds, written by hand: kept as it is, so that two copies never become one, and the
+  // file the launcher writes can be read again.
+  const ConfigRead odd = read_config(
+      "[[copies]]\nexe = \"one\\t/fake_game.exe\"\n[[copies]]\nexe = \"one\\t\\t/fake_game.exe\"\nstarter = "
+      "\"a\\u007F.cmd\"\nstarter_args = [ \"a\\u0001b\" ]\n");
+  REQUIRE(odd.config.copies.size() == 2);
+  const ConfigRead again = read_config(config_text(odd.config));
+  CHECK(again.problems.empty());
+  CHECK(again.config == odd.config);
 }
 
 TEST_CASE("launcher.toml: the launcher's own look for a new version, its day and what it found") {

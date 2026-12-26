@@ -508,7 +508,7 @@ void read_allow(Reader& r, const toml::table& t, Settings& s) {
       }
       set.keys[static_cast<std::size_t>(*a)] = *b;
     }
-    s.behaviour.allow[key] = std::move(set);
+    if (!set.empty()) s.behaviour.allow[key] = std::move(set);  // a table that says nothing is as good as none
   }
 }
 
