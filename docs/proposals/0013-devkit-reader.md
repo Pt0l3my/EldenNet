@@ -1701,6 +1701,9 @@ digits may stand in the name, and looks for a different ending likewise.
 `count_speakers` tells the counts of it (DP63, open until the owner's yes; job `en-0117`): how many digits the numbers without a voice have, in which archive the recordings lie that no number leads to, how a row's number stands to its voice's, and for each way how many agree and how many the second best has. Neither
 a letter nor a number of a sound is told. The way that is found is built into the reader after that, not before.
 
+The same count says whether the scripts alone tell whose a line is, for the reader has no talk sheet: a script names a row, that row and those that follow it without a gap up to the next named one are its talk's, and the voice is ten times the row's number. It counts how many recordings get no talk, one or several, how often the sheet
+agrees, and for each of our people how many are theirs and begin as their talks do, Melina's among them.
+
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
 `leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
