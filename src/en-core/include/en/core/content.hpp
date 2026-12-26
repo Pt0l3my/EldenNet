@@ -300,6 +300,9 @@ struct PersonaStage {
   // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
   // line prepared for it.
   bool fights = true;
+  // True where the persona says only its written lines in a fight (`fights = "written"`, at the stage or for the whole
+  // persona): no line is made ready for it there and no model asked, for one whose own words no model has kept to.
+  bool written = false;
   std::optional<StageSelf> self;  // `[stages.self]`, as this stage sets it; read through Persona's `_at` readers
   std::size_t line = 0;
 
