@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "en/dk/bnd4.hpp"
+#include "en/dk/colour_count.hpp"
 #include "en/dk/model_count.hpp"
 #include "en/dk/speaker_count.hpp"
 #include "en/dk/talk.hpp"
@@ -447,6 +448,62 @@ std::int32_t count_models_for(const Install& game, Unpacker* oodle, std::uint32_
   }
   give({EN_DK_TALLY_PIECES, {}, {c.pieces, c.most_pieces, c.broken, c.weighted, c.hanging, c.other}});
   give({EN_DK_TALLY_JOINTS, {}, {c.on_joint, c.on_none, c.on_missing, c.moved, c.joints, c.most_joints}});
+  return give.done();
+}
+
+std::int32_t count_colours_for(const Install& game, Unpacker* oodle, std::uint32_t most, en_dk_take_tally take,
+                               void* context) {
+  Limits limits;
+  limits.max_stored = limits.max_unpacked = 512ull << 20;
+  const auto read = count_colours(GameFiles(game, oodle, limits), most);
+  if (!read) return number_of(read.error().kind);
+  const ColourCount& c = **read;
+  const auto numbered = [](auto e) { return static_cast<std::int32_t>(e); };
+
+  Giver give{take, context};
+  for (std::size_t i = 0; i < c.binders.size(); ++i) {
+    const auto& b = c.binders[i];
+    give({EN_DK_TALLY_BINDERS, {numbered(i), why(b.fault)}, {b.files, told(b.bytes / 1024)}});
+  }
+  give({EN_DK_TALLY_MATERIALS, {}, {c.files, c.files_unread, c.names_again, c.files_plain, c.files_layered}});
+  give({EN_DK_TALLY_PICTURES, {}, {c.pictures, c.with_path, c.by_kind, c.by_name, c.by_both}});
+  give({EN_DK_TALLY_WEARERS, {}, {c.there, c.taken, c.unread, c.without, c.pieces, c.broken}});
+  give({EN_DK_TALLY_WORN, {},
+        {c.materials, c.materials_broken, c.own_pictures, c.own_paths, c.signs_differ, told(c.most_bytes / 1024)}});
+  for (std::int32_t of = 0; of < 2; ++of) {
+    const auto& faults = of == 0 ? c.file_why : c.why;
+    for (std::size_t i = 0; i < faults.size(); ++i) {
+      if (faults[i] != 0) give({EN_DK_TALLY_REFUSED, {of, number_of(static_cast<FaultKind>(i))}, {faults[i]}});
+    }
+  }
+  for (const auto& [form, share] : c.spots) {
+    const auto& [type, apart, each] = form;
+    give({EN_DK_TALLY_SPOTS, {named(type), apart ? 1 : 0, named(each)}, {share.pieces, told(share.triangles)}});
+  }
+  for (std::size_t i = 0; i < c.reach.size(); ++i) {
+    if (c.reach[i] + c.span[i] != 0) give({EN_DK_TALLY_REACH, {numbered(i)}, {c.reach[i], c.span[i]}});
+  }
+  for (std::size_t i = 0; i < c.ends.size(); ++i) {
+    const auto& e = c.ends[i];
+    if (e.pieces != 0) give({EN_DK_TALLY_ENDS, {numbered(i)}, {e.pieces, told(e.triangles), e.characters}});
+  }
+  for (std::size_t i = 0; i < c.layers.size(); ++i) {
+    const Share& s = c.layers[i];
+    if (s.pieces != 0) give({EN_DK_TALLY_LAYERS, {numbered(i)}, {s.pieces, told(s.triangles)}});
+  }
+  for (const auto& [where, share] : c.homes) {
+    give({EN_DK_TALLY_HOMES, {numbered(where.first), numbered(where.second)}, {share.pieces, told(share.triangles)}});
+  }
+  for (const auto& [form, pictures] : c.forms) {
+    const auto& [format, width, height, levels] = form;
+    give({EN_DK_TALLY_COLOURS, {numbered(format), named(width), named(height), named(levels)}, {pictures}});
+  }
+  for (const auto& [format, steps] : c.clear) {
+    for (std::size_t i = 0; i < steps.size(); ++i) {
+      if (steps[i] != 0) give({EN_DK_TALLY_CLEAR, {numbered(format), numbered(i)}, {steps[i]}});
+    }
+  }
+  give({EN_DK_TALLY_TIMES, {}, {c.took_materials, c.took_models}});
   return give.done();
 }
 

@@ -35,10 +35,11 @@ constexpr Limits limits() noexcept {
   return out;
 }
 
-// A pack of textures or a character's model may be larger, though not as large as the whole process may be.
+// A pack of textures, a character's model or the list of all materials (74 MiB in 2.7.2.0) may be larger, though not as
+// large as the whole process may be.
 constexpr Limits large_limits() noexcept {
-  Limits out = limits();
-  out.max_unpacked = std::uint64_t{256} << 20;
+  Limits out;
+  out.max_stored = out.max_unpacked = std::uint64_t{256} << 20;
   return out;
 }
 
@@ -120,7 +121,8 @@ bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) 
 }  // namespace
 
 proto::Expected<Reader, Outcome> Reader::open(const std::filesystem::path& executable) {
-  auto game = open_player_game(executable, limits());
+  // An archive keeps the bound for what it stores from here on; each reading has its own for what comes out unpacked.
+  auto game = open_player_game(executable, large_limits());
   if (!game) return no(game.error());
   return Reader(std::move(*game));
 }
@@ -260,19 +262,36 @@ Reader::Read<const std::vector<std::uint16_t>*> Reader::characters() {
   return &*characters_;
 }
 
+// What the models' colours are found by: a hundred MiB, and read for the first model alone.
+const Materials* Reader::materials() {
+  if (!materials_known_) {
+    auto read = Materials::open({game_.install, game_.oodle.get(), large_limits()});
+    if (read) materials_.emplace(std::move(*read));
+    materials_known_ = true;
+  }
+  return materials_ ? &*materials_ : nullptr;
+}
+
 // The character's model, which has to be there. One is kept, as a pack is.
 Reader::Read<Reader::OneModel*> Reader::model(std::uint32_t number) {
-  if (model_ && model_->number == number) return &*model_;
+  if (model_ && model_->number == number) return model_.get();
   model_.reset();
   const auto list = characters();
   if (!list) return Unexpected{list.error()};
   if (number > 9'999 || !std::binary_search((*list)->begin(), (*list)->end(), number)) return Unexpected{Outcome::NotFound};
-  const auto binder = GameFiles{game_.install, game_.oodle.get(), large_limits()}.read(
-      character_model_path(static_cast<std::uint16_t>(number)));
+  const GameFiles large{game_.install, game_.oodle.get(), large_limits()};
+  const auto character = static_cast<std::uint16_t>(number);
+  const auto binder = large.read(character_model_path(character));
   if (!binder) return no(binder.error());
-  auto read = model_in(*binder);
+  auto read = model_in(*binder, ModelParts::Colours);
   if (!read) return no(read.error());
-  return &model_.emplace(OneModel{number, std::move(*read), {}, std::nullopt});
+  auto one = std::make_unique<OneModel>();
+  one->number = number;
+  one->normals = model_normals(*read);
+  one->colours = ModelColours(large, materials(), character, *binder, *read);
+  one->model = std::move(*read);
+  model_ = std::move(one);
+  return model_.get();
 }
 
 // How a map's placement file reads, or the first of its own pieces that has a model.
@@ -301,6 +320,7 @@ messages::Answer Reader::reply(const messages::Check& question) {
   const auto part = [&out](Part p) -> Outcome& { return out.parts[static_cast<std::size_t>(p)]; };
   // Read anew: what is kept from before says nothing of how the files are now.
   drawn_.reset(), texts_.reset(), icons_.reset(), pack_.reset(), characters_.reset(), model_.reset();
+  materials_.reset(), materials_known_ = false;
   part(Part::Masks) = outcome(whole_tiles());
   const auto tiles = MapTiles::open(files());
   part(Part::Tiles) = tiles ? Outcome::Ok : word(tiles.error().kind);
@@ -476,7 +496,9 @@ messages::Answer Reader::reply(const messages::Model& question) {
     out.size = {millimetres(box->low.x, box->high.x), millimetres(box->low.y, box->high.y),
                 millimetres(box->low.z, box->high.z)};
   }
-  for (const dk::Model::Mesh& mesh : (*read)->model.meshes) {  // the reader's limits keep both counts within 32 bits
+  const dk::Model& found = (*read)->model;
+  for (std::size_t i = 0; i < found.meshes.size(); ++i) {  // the reader's limits keep both counts within 32 bits
+    const dk::Model::Mesh& mesh = found.meshes[i];
     const auto triangles = static_cast<std::uint32_t>(mesh.triangles.size() / 3);
     out.triangles += triangles;
     if (out.pieces.size() == messages::kMostPieces) {
@@ -484,7 +506,7 @@ messages::Answer Reader::reply(const messages::Model& question) {
       continue;
     }
     out.pieces.push_back({mesh.fault ? word(mesh.fault->kind) : Outcome::Ok,
-                          static_cast<std::uint32_t>(mesh.corners.size()), triangles});
+                          static_cast<std::uint32_t>(mesh.corners.size()), triangles, (*read)->colours.of(i) != nullptr});
   }
   return out;
 }
@@ -496,7 +518,8 @@ messages::Answer Reader::reply(const messages::View& question) {
   if (question.piece && *question.piece >= one.model.meshes.size()) return messages::Fault{question.id, Outcome::NotFound};
   if (!one.picture || question.piece != one.from.piece || question.turn != one.from.turn || question.tilt != one.from.tilt) {
     one.picture.reset();  // its room first
-    one.picture.emplace(one.model, question.piece, ModelEye{question.turn, question.tilt});
+    one.picture.emplace(one.model, question.piece, ModelEye{question.turn, question.tilt},
+                        ModelLook{&one.normals, &one.colours});
     one.from = question;
   }
   const auto tile = one.picture->tile(messages::view_tiles(question.level), question.column, question.row,

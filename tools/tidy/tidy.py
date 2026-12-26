@@ -10,7 +10,7 @@
 DIR is a tree configured with clang and -DCMAKE_EXPORT_COMPILE_COMMANDS=ON; it need not be built. The clang-cl tree
 (cmake/clang-cl-xwin.cmake) holds every source of what we ship, the Windows-only ones too; a Linux tree (clang++) adds
 the Linux sides. The check does not see a throw inside the C++ library's own binary, such as std::string's length_error.
-Exit: 0 nothing found, 1 something, 2 usage.
+Exit: 0 nothing found, 1 something, 2 usage, or a tree of another checkout or of older sources.
 """
 import argparse
 import concurrent.futures
@@ -88,8 +88,20 @@ def main():
         print("tidy: no clang-tidy here, or no compile_commands.json in the tree")
         return 2
     names = sources(a.build)
+    if not names:
+        print("tidy: the tree holds no source of this checkout: it was configured for another one")
+        return 2
+    gone = [n for n in names if not os.path.isfile(os.path.join(ROOT, n))]
+    if gone:
+        print("tidy: the tree is older than the sources (%s is gone): configure it again with cmake, or new sources "
+              "are left out" % gone[0])
+        return 2
     if a.since:
-        names = touched(names, changed(a.since))
+        change = changed(a.since)
+        for n in sorted(change - set(names)):
+            if n.endswith(".cpp") and "/tests/" not in n and os.path.isfile(os.path.join(ROOT, n)):
+                print("tidy: %s isn't in this tree, so it is not looked at" % n)
+        names = touched(names, change)
     if a.places:
         names = [n for n in names if any(x in n for x in a.places)]
     found = set()

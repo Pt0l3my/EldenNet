@@ -3375,7 +3375,7 @@
         "steps": [
           "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
           "Type a character's number and press Show. If your game has no model under it, the page says so. Previous and Next go to the nearest number that has one.",
-          "The model is drawn as plain clay, without its colours, standing the way its file has it. Zoom in with the wheel, and drag to move over it.",
+          "The model is drawn in the game's own colours, standing the way its file has it. A piece whose colours the devkit doesn't find is grey, like clay. Zoom in with the wheel, and drag to move over it.",
           "Turn it with the buttons under the picture, and show one piece alone under Its pieces: a file can hold pieces that the game never shows together.",
           "This page shows the models and never exports them."
         ]

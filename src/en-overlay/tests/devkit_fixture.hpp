@@ -47,7 +47,7 @@ inline DevkitFacts devkit_fixture() {
   model.after = 60;
   model.size = {1'204, 2'050, 800};
   model.triangles = 1'500;
-  model.pieces = {{DevkitFault::None, 700, 1'200}, {DevkitFault::None, 160, 300}};
+  model.pieces = {{DevkitFault::None, 700, 1'200, true}, {DevkitFault::None, 160, 300}};
   f.models.shown = std::move(model);
   return f;
 }

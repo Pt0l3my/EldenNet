@@ -94,7 +94,7 @@ msg::ModelFound model(std::uint32_t id) {
   m.after = 60;
   m.size = {1'204, 2'050, 800};
   m.triangles = 1'500;
-  m.pieces = {{msg::Outcome::Ok, 700, 1'200}, {msg::Outcome::Malformed, 0, 0}, {msg::Outcome::Ok, 160, 300}};
+  m.pieces = {{msg::Outcome::Ok, 700, 1'200, true}, {msg::Outcome::Malformed, 0, 0}, {msg::Outcome::Ok, 160, 300}};
   m.more = 2;
   return m;
 }
@@ -907,6 +907,8 @@ TEST_CASE("devkit: Game models asks how many there are once, then for one number
   CHECK(m.shown->pieces[0].corners == 700);
   CHECK(m.shown->pieces[1].why == DevkitFault::Malformed);
   CHECK(m.shown->pieces[2].triangles == 300);
+  CHECK(m.shown->pieces[0].coloured);
+  CHECK_FALSE(m.shown->pieces[2].coloured);
   CHECK(m.views == 1);
   CHECK(en::overlay::devkit_model(m) != nullptr);
 

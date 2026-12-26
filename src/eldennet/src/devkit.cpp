@@ -492,7 +492,7 @@ bool Devkit::take_model(const msg::Answer& answer) {
     shown.size = found->size;
     shown.triangles = found->triangles;
     shown.more = found->more;
-    for (const auto& p : found->pieces) shown.pieces.push_back({fault_of(p.why), p.corners, p.triangles});
+    for (const auto& p : found->pieces) shown.pieces.push_back({fault_of(p.why), p.corners, p.triangles, p.coloured});
   }
   models.shown = std::move(shown);
   models.views = ++views_;

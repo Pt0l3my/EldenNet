@@ -5,7 +5,7 @@
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
  *   caller names and what it asks before, what it asks before it switches a character that the caller names on or off,
  *   the flags of a talk that the caller names, how many images of one kind have which form, or counts over the talk
- *   scripts, the voices' recordings and the characters' models. It never hands over a file, takes no path within the
+ *   scripts, the voices' recordings, the characters' models and their colours. It never hands over a file, takes no path within the
  *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
  *   keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 20u
+#define EN_DK_ABI 21u
 
 #ifdef __cplusplus
 extern "C" {
@@ -579,7 +579,7 @@ enum {
   EN_DK_TALLY_STANDS = 58,  /* of: how a row's number stands to its first voice's: 0 the same, 1 a tenth, 2 all its digits but
                                the last, 3 but the last of each, 4 the same three to begin with, 5 none of these; n: rows
                                whose voice has an event, others */
-  EN_DK_TALLY_NAMED = 59    /* of: 1, a set, what was taken off the events' hashes (en/dk/voice_name_count.hpp); n: numbers without an event, how many
+  EN_DK_TALLY_NAMED = 59,   /* of: 1, a set, what was taken off the events' hashes (en/dk/voice_name_count.hpp); n: numbers without an event, how many
                                agree upon one beginning, upon the next, which of our guesses that is, 0 for none
                                of: 2, a set, a letter behind "Play_"; n: numbers tried, how many have an event with one and the
                                same ending, with the next, the ending's length
@@ -587,6 +587,36 @@ enum {
                                "Play_v", how many chance would have, beginnings with far more, the numbers of these
                                of: 4, how many digits; n: the last again, and of these, how many share all but the last digit
                                with a number that has no event, but the last two, but the last three, and the last six */
+
+  /* en_dk_count_colours: whether the pieces of the characters' models get to a picture with their colours, and what it is
+   * (en/dk/colour_count.hpp). Pieces are counted with their triangles. */
+  EN_DK_TALLY_BINDERS = 70,   /* of: which of the materials' binders, its EN_DK_ number; n: files, KiB */
+  EN_DK_TALLY_MATERIALS = 71, /* n: files, unread, with a name that another has too, without a picture of colours, with more
+                                 than one by its kind */
+  EN_DK_TALLY_PICTURES = 72,  /* n: pictures that these files name, with a path, of colours by their kind, by their name, by
+                                 both */
+  EN_DK_TALLY_WEARERS = 73,   /* n: characters with a model's binder, opened, of them unread, without a model, pieces, broken */
+  EN_DK_TALLY_WORN = 74,      /* n: materials in the models, broken, pictures that the models name themselves, with a path;
+                                 pieces whose material has one picture by its kind and another by its name; KiB of the most
+                                 packs that one model needed */
+  EN_DK_TALLY_REFUSED = 75,   /* of: 0 a material's file, 1 a character's, then the EN_DK_ number; n: how many */
+  EN_DK_TALLY_SPOTS = 76,     /* of: the form a corner's spot is stored in, 0 for none, 1 when it lies apart from the
+                                 position, how many a corner has; n: pieces, triangles */
+  EN_DK_TALLY_REACH = 77,     /* of: 0 up to half a picture, 1 to one, 2 to two, 3 to four, 4 to eight, 5 more; n: pieces
+                                 whose spots go so far from nought, and pieces whose spots span so much */
+  EN_DK_TALLY_ENDS = 78,      /* of: how far a piece gets: 0 to its colours, 1 it has no material, 2 no such file, 3 the file
+                                 is broken, 4 no picture of colours, 5 one without a path, 6 no pack has it, 7 a pack is
+                                 broken, 8 the picture can't be unpacked, 9 no spots; n: pieces, triangles, characters */
+  EN_DK_TALLY_LAYERS = 79,    /* of: how many pictures of colours by their kind its material has, 3 for more; n: pieces,
+                                 triangles */
+  EN_DK_TALLY_HOMES = 80,     /* of: whose picture it is by its path: 0 a character's, 1 the bodies', 2 an asset's, 3 a map's,
+                                 4 not told; and where it lies: 0 nowhere, 1 beside the model, 2 the own pack in high
+                                 quality, 3 in low, 4 another character's, 5 in low, 6 the bodies', 7 an asset's, 8 one
+                                 piece of clothing's; n: pieces, triangles */
+  EN_DK_TALLY_COLOURS = 81,   /* of: EN_DK_ format, width, height, levels; n: pictures of colours */
+  EN_DK_TALLY_CLEAR = 82,     /* of: format; how much of it is more than half clear: 0 nothing, 1 up to a tenth, 2 up to half,
+                                 3 more, 4 it can't be unpacked; n: pictures */
+  EN_DK_TALLY_TIMES = 83      /* n: milliseconds for the materials, for the characters */
 };
 
 /* A row of the talk sheet with its two voices, 0 or less for none. */
@@ -878,6 +908,10 @@ EN_DK_API int32_t en_dk_count_speakers(en_dk_game* game, const en_dk_count_ask* 
 /* Counts over the models of `most` characters, 1 to EN_DK_CHARACTERS_MOST, spread evenly over all that there are: pieces,
  * corners, triangles, joints and faults. EN_DK_NOT_FOUND when there is none. */
 EN_DK_API int32_t en_dk_count_models(en_dk_game* game, uint32_t most, en_dk_take_tally take, void* context);
+
+/* Counts whether the pieces of the same characters' models get to a picture with their colours, by the material that each
+ * names, and in which forms those pictures are. EN_DK_NOT_FOUND when there is no model. */
+EN_DK_API int32_t en_dk_count_colours(en_dk_game* game, uint32_t most, en_dk_take_tally take, void* context);
 
 #ifdef __cplusplus
 }
