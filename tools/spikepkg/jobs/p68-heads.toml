@@ -1,0 +1,87 @@
+# Package 68: where the head of two other bodies is (Engine's K1135; the owner's word on the war counsellor, that the
+# words over him stand over the middle of his back). Round 55 found the bones of the common body behind one pointer of a
+# character, +0x3B0; of these two, model 4604 (a troll who sits) and model 100 (the first merchant), nothing is known.
+# Reading alone, of the kind that p64-head-v2 did: the search enters that one pointer and goes four steps deep, and with
+# it places up to 4 m aside and 8 m above the feet are kept. The head's row is told by what turns after the player as they
+# walk half round, and by what moves as the person speaks; the neck's is the row it turns about, at a length that never
+# changes. A picture at each press shows where the head is. Each step asks whether the points of somebody near who can
+# speak were followed, so that a walk that failed is told while the tester still plays.
+# Places: the players' wiki, read 2026-12-26; the merchant was met there in rounds 48, 52, 54 and 55.
+schema = 1
+id = "p68-heads"
+what = "where Iji's head is, and Kale's"
+
+[seek]
+points = true
+points_from = 0x3B0
+fields = ["talk_record.speaker", "talk_record.line", "speech_a.offer_kind", "menus.screen_state", "menus.open_kinds",
+          "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 13
+
+[[step]]
+do = "Travel to the grace Road to the Manor"
+detail = "ABOUT 6 MINUTES, no fight. BRING: a character for whom Smithing Master Iji still sits at his place. WHERE: the grace Road to the Manor, in the north-west of Liurnia of the Lakes, on the road from the Kingsrealm Ruins north to Caria Manor. When you can move, press Pause."
+button = "I am at Road to the Manor"
+expect = ["looks", "points:player"]
+
+[[step]]
+do = "Stand in front of Iji, without talking"
+detail = "WHO: Iji, the troll smith who SITS by the road, near the grace, with a great helmet on his head. Go on foot to where the game offers to talk, but do NOT talk yet. Turn the camera up so that his whole head is in view, and press Pause. Not there? Press Pause for each of his rows and tell me."
+button = "I stand before Iji"
+expect = ["looks"]
+
+[[step]]
+wait = 45
+title = "Stay before Iji, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Iji, and back"
+detail = "From his front walk slowly to his LEFT side, back past his front, then to his RIGHT side, and back to his front. Stay as near as the game offers to talk, or a step more. No running. When you stand before him again, his head in view, press Pause."
+button = "I walked round Iji and back"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Iji once, and close his menu"
+detail = "Press the talk key and let him speak. If a list opens, buy and strengthen nothing: leave it with Back. When he is silent and no list is open, press Pause."
+button = "Iji has spoken"
+expect = ["looks", "points:talker"]
+
+[[step]]
+wait = 10
+title = "Stay before Iji, still"
+
+[[step]]
+do = "Travel to the Church of Elleh, to Kale"
+detail = "WHO: Merchant Kale, who sits by his fire with his donkey beside him. WHERE: in the ruined church by the grace Church of Elleh, Limgrave. Travel by the MAP. Go to where the game offers to talk, but do NOT talk yet. His head in view, press Pause. Not there? Press Pause for each of his rows and tell me."
+button = "I stand before Kale"
+expect = ["looks"]
+
+[[step]]
+wait = 45
+title = "Stay before Kale, still"
+detail = "No talk and no step. The program looks for his head now."
+
+[[step]]
+do = "Walk slowly half round Kale, and back"
+detail = "From his front walk slowly to one side of him, back past his front, then to the other side, and back to his front. Keep about one step away. When you stand before him again, his head in view, press Pause."
+button = "I walked round Kale and back"
+expect = ["looks", "points:talker"]
+
+[[step]]
+do = "Talk to Kale once, and close his menu"
+detail = "Press the talk key and let him speak. Buy nothing: leave his list with Back. When he is silent and no list is open, press Pause."
+button = "Kale has spoken"
+expect = ["looks", "points:talker"]
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

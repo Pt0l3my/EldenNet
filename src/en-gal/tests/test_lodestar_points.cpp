@@ -374,6 +374,39 @@ TEST_CASE("the points of a body: a great one's head lies beyond a person's bound
   }
 }
 
+TEST_CASE("the points of a body: on a known road the joints are kept before places alone, where there is no room for all") {
+  Game g;
+  const std::array<float, 3> feet = g.feet(g.w.player);
+  constexpr std::uint32_t kFull = 15, kSize = 0x4000;
+  std::array<std::uint64_t, kFull> full{};  // before the joints in memory, and as many steps away
+  for (std::uint64_t& at : full) {
+    at = g.w.mem.alloc(kSize);
+    for (std::uint32_t w = 0; w + 12 <= kSize; w += 12) {
+      g.w.mem.put<float>(at + w, feet[0] + 0.3f);
+      g.w.mem.put<float>(at + w + 4, feet[1] + 1.1f);
+      g.w.mem.put<float>(at + w + 8, feet[2] - 0.2f);
+    }
+  }
+  const Rig mine(g.w, g.w.player, feet);
+  for (std::uint32_t k = 0; k < kFull; ++k) g.w.mem.put<std::uint64_t>(mine.rig + 0x48 + 8 * k, full[k]);
+  const auto kept = [&](std::uint32_t only) {
+    g.o.only_word = only;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    CHECK(seek.found().points == Seek::kMaxPoints);
+    CHECK(seek.found().points_more > 0);
+    std::uint32_t n = 0;
+    for (std::uint32_t k = 0; k <= Rig::kHead; ++k) {
+      n += File::at(file.subjects[0], Seek::kTurnAfter, 48 * k, {Rig::kAt, Rig::kJoints}) != nullptr ? 1 : 0;
+    }
+    return n;
+  };
+  CHECK(kept(Rig::kAt) == Rig::kHead + 1);
+  CHECK(kept(Seek::kNotRead) < Rig::kHead + 1);
+}
+
 TEST_CASE("the points of a body: one of a low kind with whom the game offers a talk is one who can speak") {
   Game g;
   const Rig mine(g.w, g.w.player, g.feet(g.w.player));

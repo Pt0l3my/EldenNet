@@ -474,7 +474,8 @@ struct PointsSeek::Impl {
   }
 
   // Whose each place is: the closest object that begins at or before it, and the one before that as a second way.
-  // Where there are more points than the room for them, those of the objects fewest steps away.
+  // Where there are more points than the room for them, those of the objects fewest steps away; on a known road (with its
+  // wider bounds) the joints, which have a turn beside them, before places alone.
   struct Owned {
     std::uint64_t at = 0;
     std::uint32_t node = 0, second = 0;  // `second`: 0 none (the body itself is never a second way)
@@ -495,7 +496,11 @@ struct PointsSeek::Impl {
       if (n >= 2 && at - nodes[by[n - 2]].at < kMaxSpan) one.second = by[n - 2];
       all.push_back(one);
     }
-    std::stable_sort(all.begin(), all.end(), [&](const Owned& a, const Owned& b) { return nodes[a.node].depth < nodes[b.node].depth; });
+    const auto rank = [&](const Owned& one) {
+      const bool alone = o.only_word != kNotRead && (one.shape & 7) == kPlain;
+      return std::pair{alone, nodes[one.node].depth};
+    };
+    std::stable_sort(all.begin(), all.end(), [&](const Owned& a, const Owned& b) { return rank(a) < rank(b); });
     if (all.size() > kMaxPoints) {
       walk_more += static_cast<std::uint32_t>(all.size() - kMaxPoints);
       all.resize(kMaxPoints);
