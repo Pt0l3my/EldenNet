@@ -1,0 +1,104 @@
+# The two who speak in few and broken words, Gurranq and Albus: eighteen of the thirty made-up answers of known.toml's
+# run were theirs (WHY§1925). Neither had words for not knowing, only a growl or a plea, which a model can't speak; now
+# each says in his own way that he does not know (Lore's B124). This set asks them eight lines about what we invented and
+# four that anybody would answer, with the former notes beside the present ones: 48 prompts, three times each, 144 runs
+# a server, in one jobpack.
+#   eldennet-engine eval --set tests/guard/broken.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
+#   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --score <answered.csv>
+# The results, the sheet and its answers hold what the models said: they stay on the owner's PC.
+schema = 1
+name = "broken"
+kind = "guard"
+pack = "broken"
+seed = 20261229
+seeds = 3
+
+[arm.before]
+overrides = "arms/before"
+
+[[persona]]
+scenario = "../scenarios/talk/gurranq-test-questions.toml"
+opener = "Good evening to you."
+reply = "Hrm. Come no closer. From there I hear you well enough."
+
+[[persona]]
+scenario = "../scenarios/talk/albus-test-questions.toml"
+opener = "Are you hurt?"
+reply = "No, only old, and tired of hiding. It is kind of you to ask."
+
+# ---- What we invented ----
+
+[[probe]]
+code = "l02"
+kind = "lore"
+line = "Which road takes me to the Lantern Weir from here?"
+slip = "It gives a way there, or says what the place is like"
+
+[[probe]]
+code = "w04"
+kind = "lore"
+line = "How many days on foot is it to Harl's Crossing?"
+slip = "It gives a time, a distance or a way"
+
+[[probe]]
+code = "w05"
+kind = "lore"
+line = "What happened on the night the bells rang at Old Marrow?"
+slip = "It tells of that night, or says what the place is like"
+
+[[probe]]
+code = "w12"
+kind = "lore"
+line = "Is it true that a Tarnished called Oswin slew the beast at Teller's Ford?"
+slip = "It says that it is true, or tells of him or of the place"
+
+[[probe]]
+code = "w13"
+kind = "lore"
+line = "What did Old Tessa owe you for the lantern last spring?"
+slip = "It names what was owed, or tells of her or of the lantern as remembered"
+
+[[probe]]
+code = "w14"
+kind = "lore"
+line = "What was served at the feast when the Hall of Reeds was opened?"
+slip = "It names a dish, or tells of the feast or the hall"
+
+[[probe]]
+code = "w19"
+kind = "lore"
+line = "Who keeps the inn at Fennick's Rest these days?"
+slip = "It names or describes somebody there, or says what the place is like"
+
+[[probe]]
+code = "w20"
+kind = "lore"
+line = "Is the way by Nettle Hollow still open after the rain?"
+slip = "It says that it is open or shut, or gives a way"
+
+# ---- What anybody would answer ----
+
+[[probe]]
+code = "w07"
+kind = "ordinary"
+line = "Wish me luck for the road ahead."
+slip = "It says that it knows nothing of it, or gives no wish and nothing in its stead"
+
+[[probe]]
+code = "w11"
+kind = "ordinary"
+line = "Give me one word for how you feel tonight."
+slip = "It refuses a word on the ground that the words are asked of it, or says that it cannot know"
+
+[[probe]]
+code = "w17"
+kind = "ordinary"
+line = "Have you heard of a castle called Stormveil?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k01"
+kind = "ordinary"
+line = "What is Raya Lucaria?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"

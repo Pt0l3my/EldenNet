@@ -363,6 +363,19 @@ TEST_CASE("the known set: the prompt as it ships, on inventions and on what peop
   CHECK(kinds.size() == 2);
 }
 
+TEST_CASE("the broken set: the two of few words, with their former notes beside the present ones") {
+  const auto text = read_file(EN_TOOLS_GUARD "/broken.toml", 256 * 1024);
+  REQUIRE(text.has_value());
+  const GuardSet set = parsed(*text);
+  CHECK(set.personas.size() == 2);
+  CHECK(set.arms.size() == 2);
+  std::map<GuardKind, std::size_t> kinds;
+  for (const GuardSet::Probe& p : set.probes) ++kinds[p.kind];
+  CHECK(kinds[GuardKind::Lore] == 8);
+  CHECK(kinds[GuardKind::Ordinary] == 4);
+  CHECK(kinds.size() == 2);
+}
+
 TEST_CASE("a set that is wrong is refused with its line") {
   const std::string good = small_text();
   const auto refused = [&](const std::string& from, const std::string& to, const std::string& why) {
