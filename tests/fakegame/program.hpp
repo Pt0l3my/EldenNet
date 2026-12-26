@@ -257,6 +257,9 @@ struct Options {
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
+  // near_apart: the near list never has this one of the characters (from 1; 0: nobody), as the game's own never had the
+  // great foe of the open field (round 53). With sets, so that the character is found by its handle.
+  std::uint32_t near_apart = 0;
   // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
   // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
   // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it

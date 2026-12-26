@@ -16707,14 +16707,15 @@ def job_turned(name, spoken, presses):
 
 
 def job_festival(result, d, foes, pictured, folder):
-    """A great foe of the open field with two called to the fight (package 63): both stand near before the call, loaded
-    and not switched on; called, they are off the near list and found by their handles; the foe is found by its own after
-    its fall and after its bar has gone; and two are spoken to at the end."""
+    """A great foe of the open field with two called to the fight (package 63): the foe is never on the near list (round
+    53), its bar answers the steps that ask for one all the same, and it is found by its handle, after its fall and after
+    its bar has gone too; the two stand near before the call, loaded and not switched on; called, they are off the near
+    list and found by their handles; and two are spoken to at the end."""
     text = PACKAGE.read_job("p63-radahn")[0].decode()
     failures, stands = job_fields(d, text)
     more, by = job_bodies(d, 1)
     states = [(r["near"], r["dead"], r["health"]) for r in by[1]]
-    need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(1, 0, 2)] and states[-1:] == [(0, 1, 0)] and
+    need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(0, 0, 2)] and states[-1:] == [(0, 1, 0)] and
          by[1][-1]["looks"] > 60, "the foe, whose bar goes three seconds after its fall: %s" % by[1], failures)
     called = [r for r in by[4] if r["type"] == 19]
     need(len({r["who"] for r in called}) == 2 and {(r["near"], r["dead"]) for r in called} == {(0, 0)} and
@@ -16805,8 +16806,8 @@ JOB_CASES = {
     # (The fake game has two who speak: the first of them stands for Jerren as well.)
     "p63-castle": ("5", ["--talk-spans", "21,23,26,28,36,38", "--talk-lines", "--talk-who", "0,1,0", "--voice", "--prompt"],
                    5100, job_behind("p63-castle", [2, 3, 5], 2, 6)),
-    # (The first near is the great foe; the sixth and the eighth are called in the fifteenth second.)
-    "p63-radahn": ("5", ["--sets", "2", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
+    # (The first is the great foe, whom the near list never has; the sixth and the eighth are called in the fifteenth second.)
+    "p63-radahn": ("5", ["--sets", "2", "--near-apart", "1", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
                          "--summons-apart", "--near-off", "1,6,0,1,8,0,14,6,1,14,8,1", "--talk-spans", "46,48,51,53",
                          "--talk-lines", "--talk-who", "1,2", "--voice"], 6000, job_festival),
     "p62-turn": ("5", ["--talk-spans", "16,18,21,23,36,38,41,43,56,58,61,63", "--talk-lines", "--talk-who", "0,0,1,1,0,0",

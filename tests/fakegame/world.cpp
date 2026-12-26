@@ -641,7 +641,8 @@ void rebuild_near() {
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
       const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
-      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()));
+      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()) ||
+                                                    index + 1 == options().near_apart);
       if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }

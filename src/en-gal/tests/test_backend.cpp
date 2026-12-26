@@ -2629,6 +2629,7 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->children == 2);
   CHECK(look->children_more == 0);
   CHECK(look->self_hits == 2);
+  CHECK(look->bars == 1);
   CHECK(look->more == 0);
   REQUIRE(look->hit_n == 4);
   // The text rule ran over the hits' words: one run of text and one name went, and nothing of an account.
@@ -2715,6 +2716,7 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->hit_n == 0);
   CHECK(look->self_hits == 0);
   CHECK(look->children == 2);
+  CHECK(look->bars == 1);  // and the bar is up all the same, whoever holds it
   // Where the sheet gives no name, the text rule cannot run: the hits are told, and none keeps a word.
   const std::uint64_t save_at = w.instance("save_data"), sheet_at = w.mem.get<std::uint64_t>(save_at + 0x20);
   w.mem.put<std::uint64_t>(save_at + 0x20, 0);
@@ -2737,6 +2739,7 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->asked);
   CHECK_FALSE(look->read);
   CHECK(look->hit_n == 0);
+  CHECK(look->bars == 0);
   REQUIRE(look->watched_n == 2);
   CHECK(look->watched[0].nearby);  // the characters asked about are still told
 }

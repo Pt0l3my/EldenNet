@@ -963,20 +963,10 @@ class Body final : public en::gal::TaskBody {
             }
           }
           {
-            const std::uint32_t to = job_bars_to_.load(std::memory_order_acquire);
-            const std::uint32_t from = job_bars_from_.load(std::memory_order_relaxed);
-            const auto& h = foes_watch_.happened();
-            const auto is_bar = [&](std::uint16_t row) {
-              const auto& place = foes_local_->places[row];
-              return place.behind < 0 && place.at >= from && place.at < to;
-            };
-            const bool bar = std::any_of(h.opened.begin(), h.opened.begin() + h.opened_n, is_bar) ||
-                             std::any_of(h.named.begin(), h.named.begin() + h.named_n,
-                                         [&](const auto& one) { return is_bar(one.place); });
             // The record's line number reads nothing, or all ones, while no line is spoken.
             const std::uint32_t line = alone.talk.line.value_or(0);
-            job_signs_.look(world_marks_.load(std::memory_order_acquire), foes_ms, line != 0 && line != 0xFFFF'FFFFu, bar,
-                            foes_watch_.struck());
+            job_signs_.look(world_marks_.load(std::memory_order_acquire), foes_ms, line != 0 && line != 0xFFFF'FFFFu,
+                            foes_look_->bars != 0, foes_watch_.struck());
           }
           const std::uint32_t kind =
               foes_moments_.look(foes_watch_.happened(), foes_self_, scene, menus, foes_ms, *foes_local_);

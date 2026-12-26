@@ -458,6 +458,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
     else if (n == L"--summons-apart") o.summons_apart = true;
+    else if (n == L"--near-apart") ok = p.number(o.near_apart);
     else if (n == L"--sets") ok = p.number(o.sets) && o.sets >= 1 && o.sets <= 2;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
@@ -788,7 +789,7 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
-      "  --one-block  --near-ring  --ring-from M  --block-at-frame F",
+      "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
