@@ -271,14 +271,14 @@ line    rule          365, 692 1490x1    clip1
 segment ink.mute      370, 713    4x4    w2 clip1 v
 segment ink.mute      374, 713    4x4    r1 w2 clip1 ^
 text    ink.hi        390, 701   94x28   clip1 glyphs 10 "OpenRouter"
-fill    rot.fill     1774, 697   81x35   r3 clip1
-text    ink.hi       1789, 702   51x25   clip1 glyphs 6 "Remove"
-stroke  edge         1586, 697  173x35   r3 w1 clip1
-text    ink.hi       1601, 702  143x25   clip1 glyphs 14 "Use for every job"
-stroke  edge         1457, 697  114x35   r3 w1 clip1
-text    ink.hi       1472, 702   84x25   clip1 glyphs 9 "Look again"
-stroke  edge         1386, 697   55x35   r3 w1 clip1
-text    ink.hi       1401, 702   25x25   clip1 glyphs 3 "Set"
+fill    rot.fill     1774, 697   81x35   r3 a128 clip1
+text    ink.hi       1789, 702   51x25   a128 clip1 glyphs 6 "Remove"
+stroke  edge         1586, 697  173x35   r3 w1 a128 clip1
+text    ink.hi       1601, 702  143x25   a128 clip1 glyphs 14 "Use for every job"
+stroke  edge         1457, 697  114x35   r3 w1 a128 clip1
+text    ink.hi       1472, 702   84x25   a128 clip1 glyphs 9 "Look again"
+stroke  edge         1386, 697   55x35   r3 w1 a128 clip1
+text    ink.hi       1401, 702   25x25   a128 clip1 glyphs 3 "Set"
 text    ink.body      862, 702   59x25   clip1 glyphs 7 "Missing"
 text    ember         952, 702  143x25   clip1 glyphs 14 "Waits for its key"
 fill    ground.2      340, 772 1540x120  r5 clip1
@@ -326,8 +326,8 @@ stroke  rule          340,1377 1540x201  r5 w1 clip1
 text    gold          365,1406   58x20   clip1 glyphs 5 "Try it"
 segment ink.mute     1843,1414    4x4    w2 clip1 ^
 segment ink.mute     1847,1414    4x4    r1 w2 clip1 v
-fill    gold         1680,1399  140x35   r3 clip1
-text    on.gold      1695,1404  110x25   clip1 glyphs 11 "Try every job"
+fill    gold         1680,1399  140x35   r3 a128 clip1
+text    on.gold      1695,1404  110x25   a128 clip1 glyphs 11 "Try every job"
 text    ink.mute      365,1440  937x25   clip1 glyphs 91 "Sends one short question for each job, and says how quickly its answer comes. It works at the title screen too."
 text    ink.mute      365,1480  118x25   clip1 glyphs 12 "Not tried yet."
 text    ink.mute      365,1528  405x25   clip1 glyphs 40 "Press Try every job: it takes about ten seconds."
@@ -336,8 +336,8 @@ stroke  rule          340,1598 1540x138  r5 w1 clip1
 text    gold          365,1627  115x20   clip1 glyphs 11 "Combat lines"
 segment ink.mute     1843,1635    4x4    w2 clip1 v
 segment ink.mute     1847,1635    4x4    r1 w2 clip1 ^
-stroke  edge         1663,1620  157x35   r3 w1 clip1
-text    ink.hi       1678,1625  127x25   clip1 glyphs 13 "Write lines now"
+stroke  edge         1663,1620  157x35   r3 w1 a128 clip1
+text    ink.hi       1678,1625  127x25   a128 clip1 glyphs 13 "Write lines now"
 text    ink.mute      365,1661 1426x25   clip1 glyphs 134 "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those "
 text    ink.mute      365,1686  616x25   clip1 glyphs 59 "written. A moment is one thing a fighter reacts to, such as a heavy blow."
 fill    ground.2      340,1756 1540x95   r5 clip1

@@ -15,7 +15,9 @@ value that changes, such as the game's build, it is written ‹build› here.
    file: your browser saves it with your downloads, and in game the folder it is in opens. No key is in it, but
    everything that was said is, so give it only to somebody you trust with that. **Open the logs folder** opens the
    folder alone.
-4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
+4. With the game closed, run `EldenNet.exe` and choose **Logs**. **Pack all logs** there makes the same file and opens
+   the folder it is in. It takes GraceUI's log from the copy of the game you started last.
+5. Without either, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
    `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
    `replies.log` hold what was asked of a model and what it answered
    ([Privacy](doc:privacy#What you type, and what characters say) says more).

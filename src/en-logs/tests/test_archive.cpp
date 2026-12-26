@@ -3,10 +3,10 @@
 #include <random>
 
 #include <doctest.h>
-#include "en/shell/archive.hpp"
+#include "en/logs/archive.hpp"
 #include "lzma_check.hpp"
 
-using namespace en::shell;
+using namespace en::logs;
 
 namespace {
 

@@ -19,7 +19,7 @@
 #include <string>
 #include <vector>
 
-namespace en::shell {
+namespace en::logs {
 
 // One LZMA stream (lc 3, lp 0, pb 0; no end marker), its bytes handed to `out` as they come.
 class LzmaEncoder {
@@ -72,4 +72,4 @@ struct Weighed {
 };
 [[nodiscard]] std::vector<bool> newest_within(std::span<const Weighed> files, std::uint64_t most, std::size_t count);
 
-}  // namespace en::shell
+}  // namespace en::logs

@@ -12,7 +12,7 @@
 #include <ole2.h>
 #include <shellapi.h>
 #include <shlguid.h>
-#include <shobjidl.h>
+#include <shlobj.h>
 #include <windowsx.h>
 
 #include <algorithm>
@@ -510,7 +510,7 @@ bool HomeWindow::take(const fs::path& file) {
   {
     const std::lock_guard lock(mutex_);
     if (!home_.takes_file()) return false;
-    home_.look.updates.open = true;
+    home_.look.page = Page::Updates;
     dropped_ = file;
   }
   lay_out(false);
@@ -956,6 +956,17 @@ std::optional<fs::path> pick_zip(HWND owner) {
   o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
   if (!GetOpenFileNameW(&o)) return std::nullopt;
   return fs::path(file);
+}
+
+bool show_in_folder(const fs::path& file) {
+  const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+  bool shown = false;
+  if (const PIDLIST_ABSOLUTE id = ILCreateFromPathW(file.c_str()); id != nullptr) {
+    shown = SUCCEEDED(SHOpenFolderAndSelectItems(id, 0, nullptr, 0));
+    ILFree(id);
+  }
+  if (SUCCEEDED(com)) CoUninitialize();
+  return shown;
 }
 
 }  // namespace en::launcher::win

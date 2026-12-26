@@ -28,6 +28,7 @@
 #include "en/core/core.hpp"
 #include "en/llm/edit.hpp"
 #include "en/llm/secret.hpp"
+#include "en/logs/pack.hpp"
 #include "en/overlay/pictures.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/voice.hpp"
@@ -174,17 +175,7 @@ std::optional<bool> take_folder_opened() noexcept;
 // which gets it with the answer, or beside the logs, whose folder it then opens. `grace` is the folder of GraceUI's own
 // logs, or empty. False while one is under way.
 struct Shell;
-struct LogsPacked {
-  bool ok = false;
-  std::string file;          // the archive's name
-  std::size_t files = 0;     // in it
-  std::size_t unread = 0;    // there, and not to be opened
-  std::size_t pictures = 0;  // of the files, a test's pictures (O265)
-  std::size_t left = 0;      // and those there was no room for
-  std::uint64_t bytes = 0;   // the archive's
-  std::uint64_t unpacked = 0;
-  std::vector<std::uint8_t> data;  // the archive itself, for the browser; empty when it stands in the folder
-};
+using LogsPacked = en::logs::Packed;
 bool start_logs_pack(const Shell& s, std::wstring grace, bool browser) noexcept;
 bool take_logs_packed(LogsPacked& out) noexcept;
 // T11, with the calls' files at a forget: the archive that stands in `logs`, and one being made comes to nothing.
