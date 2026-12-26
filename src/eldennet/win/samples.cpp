@@ -303,7 +303,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
   using Reader = ov::SampleFacts::Reader;
   const ev::OwnVoices& own = own_voices();
   const std::uint64_t mark =
-      (b.change() + own.change()) * 8 + (wanted.own ? 1 : 0) + (wanted.server ? 2 : 0) + own_files.size() * 1024;
+      (b.change() + own.change() + put_in_change()) * 8 + (wanted.own ? 1 : 0) + (wanted.server ? 2 : 0) + own_files.size() * 1024;
   if (mark == r.shown) return f;
   r.shown = mark;
   f.reader = b.who() == Who::NotAsked ? Reader::Waiting
@@ -323,6 +323,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
       p.choice = ov::SampleFacts::Choice::File;
       p.use_ms = at.to_ms - at.from_ms;
       p.ready = o->sample != nullptr;
+      p.unread = x->unread;
     } else if (!o->like.empty()) {
       p.choice = ov::SampleFacts::Choice::Other;
       p.other = o->like;
@@ -352,13 +353,14 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     f.people.push_back(std::move(p));
   }
   f.open = b.opened();
+  f.from_folder = put_in_words(f.open);
   f.lines.clear();
   f.files.clear();
   if (const ev::OwnVoices::Person* const o = own.person(f.open)) {
     for (const ev::OwnVoices::File& x : o->files) {
       const ev::OwnVoices::Part& q = x.parts[x.part];
       f.files.push_back({x.number, x.length_ms, q.at.from_ms, q.at.to_ms, x.part,
-                         static_cast<std::uint32_t>(x.parts.size()), q.words, x.number == o->use});
+                         static_cast<std::uint32_t>(x.parts.size()), q.words, x.number == o->use, x.unread});
     }
   }
   const std::vector<ev::GameLine>* lines = f.open.empty() ? nullptr : b.lines(f.open);

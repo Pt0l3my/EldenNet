@@ -166,8 +166,8 @@ bool post_report_write(ReportWrite write) noexcept;
 // T6: the one T11 made; false when none waits.
 bool take_report_written(ReportWritten& out) noexcept;
 // T6: a folder of EldenNet's, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
-// into the game); false while one waits. And how it went, once: nothing while it is on its way.
-bool post_folder(en::overlay::Folder which) noexcept;
+// into the game); false while one waits. And how it went, once: nothing while it is on its way. `below`: a folder in it.
+bool post_folder(en::overlay::Folder which, std::wstring below = {});
 std::optional<bool> take_folder_opened() noexcept;
 // T6: every log in one .7z (logpack.cpp; O258), packed on a thread of its own: into memory for the browser (`browser`),
 // which gets it with the answer, or beside the logs, whose folder it then opens. `grace` is the folder of GraceUI's own
@@ -310,6 +310,8 @@ struct SamplesRead;  // samples.cpp: the samples out of the player's game, as T1
 struct SamplesOut;   // samples.cpp: those to keep
 struct OwnRead;      // own_voices.cpp: the player's own voice files, as T10 read or judged them
 struct OwnWork;      // own_voices.cpp: what T10 is to write, to read and to judge
+struct PutRead;      // voice_folder.cpp: what stands in a character's folder, or what is in a file there
+struct PutWork;
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 inline constexpr std::size_t kTalkAsks = 16;
@@ -365,6 +367,8 @@ struct Shell {
   std::atomic<SamplesOut*> samples_out{nullptr};    // and what goes there, T6 to T10: the next waits until it is taken
   std::atomic<OwnRead*> own_next{nullptr};          // the same of its `custom` folder (O277)
   std::atomic<OwnWork*> own_work{nullptr};
+  std::atomic<PutRead*> put_next{nullptr};          // and of what the player puts into a folder there by hand
+  std::atomic<PutWork*> put_work{nullptr};
   // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
   // takes what the player changed in them by hand.
   std::atomic<ConfigAgain*> config_next{nullptr};
@@ -429,6 +433,7 @@ void read_samples(Shell& s) noexcept;   // T10, once: the samples kept out of th
 void write_samples(Shell& s) noexcept;  // T10: the new ones
 void read_own(Shell& s) noexcept;       // T10, once: the list of the player's own voice files (own_voices.cpp)
 void work_own(Shell& s) noexcept;       // T10: writes, reads and judges them
+void work_put(Shell& s) noexcept;       // T10: what the player puts into a character's folder by hand (voice_folder.cpp)
 // T6: one of the `voice.*` settings changed; false when it is refused.
 bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
 // T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.

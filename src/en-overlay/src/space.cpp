@@ -2627,7 +2627,22 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         notes_.back().result = "busy";
         return answer(id, "busy", "The folder is still being opened.");
       }
-      folder_ = opening_which_ = name == kLogsOpen ? Folder::Logs : Folder::Voices;
+      FolderAsk ask{name == kLogsOpen ? Folder::Logs : Folder::Voices, {}};
+      if (const auto as = args.is_object() ? args.find("id") : args.end();
+          ask.which == Folder::Voices && args.is_object() && as != args.end()) {
+        if (!as->is_string() || as->get_ref<const std::string&>().empty()) {
+          notes_.back().result = "invalid_value";
+          return answer(id, "invalid_value", "");
+        }
+        ask.person = as->get<std::string>();
+        // Whom the page lists alone: so an id is always one of ours, and never a path.
+        if (facts.samples == nullptr || !sample_ours(*facts.samples, ask.person)) {
+          notes_.back().result = "not_now";
+          return answer(id, "not_now",
+                        facts.samples == nullptr ? "EldenNet is still starting." : "EldenNet doesn't speak for them.");
+        }
+      }
+      folder_ = opening_which_ = std::move(ask);
       opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
@@ -3389,15 +3404,18 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
 
 void Space::folder_opened(bool ok) {
   if (!opening_) return;
-  const bool logs = opening_which_ == Folder::Logs;
+  const bool logs = opening_which_.which == Folder::Logs;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", opening_->second}};
   if (ok) {
     r["ok"] = true;
     r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
-                       : "Opened on this PC. A recording put there is heard from the next answer on.";
+                  : opening_which_.person.empty()
+                      ? "Opened on this PC. A recording put there is heard from the next answer on."
+                      : "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open.";
   } else {
     r["error"] = "internal";
-    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + ".";
+    const std::string whose = opening_which_.person.empty() ? "" : "\\custom\\" + opening_which_.person;
+    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + whose + ".";
   }
   answers_.emplace_back(opening_->first, text_of(r));
   opening_.reset();

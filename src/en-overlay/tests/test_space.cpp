@@ -680,7 +680,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
   // Back, Hear and Use.
-  CHECK(row_actions == 16);
+  CHECK(row_actions == 17);
   CHECK(forms == 4);
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -2958,7 +2958,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   CHECK(notes[0].topic == "logs.open");
   CHECK(notes[0].result == "ok");
   CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
-  CHECK(s.take_folder() == Folder::Logs);
+  CHECK(s.take_folder().value_or(FolderAsk{Folder::Voices, {}}).which == Folder::Logs);
   CHECK_FALSE(s.take_folder());
   CHECK(s.take_answers().empty());
   s.folder_opened(true);
@@ -2971,7 +2971,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   CHECK(s.take_answers().empty());
   // One that did not open says where the folder is.
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
-  CHECK(s.take_folder() == Folder::Logs);
+  CHECK(s.take_folder().value_or(FolderAsk{Folder::Voices, {}}).which == Folder::Logs);
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);

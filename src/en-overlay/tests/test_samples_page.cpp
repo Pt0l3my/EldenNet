@@ -214,6 +214,41 @@ TEST_CASE("samples page: a person's recordings are published while they are look
   CHECK(s.sample_person().empty());
 }
 
+TEST_CASE("samples page: a character's own folder is opened by its button, and what came of a file in it is told") {
+  Space s;
+  SampleFacts f = samples_world();
+  f.open = "lantern_keeper";
+  const auto row = [&] { return samples_person_body(f, f.open)["folder"]["rows"][0]; };
+  CHECK(row()["id"] == "lantern_keeper");
+  CHECK(row()["words"] == "Sound files you put into their folder are taken while this page is open.");
+  f.from_folder = file_end_words({FileEnd::InUse, 3, 8'000}, false);
+  CHECK(row()["words"] == "From the folder: File 3 is their voice from now on.");
+  f.from_folder.clear();
+  CHECK(press(s, facts(f), "voice.folder", {{"id", "speaker-70"}})["detail"] == "EldenNet doesn't speak for them.");
+  CHECK(press(s, facts(f), "voice.folder", {{"id", "..\\\\logs"}})["detail"] == "EldenNet doesn't speak for them.");
+  CHECK(press(s, facts(f), "voice.folder", {{"id", 7}})["error"] == "invalid_value");
+  CHECK_FALSE(s.take_folder());
+  json c{{"v", 1}, {"t", "cmd"}, {"space", kSpaceId}, {"id", 5}, {"name", "voice.folder"},
+         {"args", {{"id", "lantern_keeper"}}}};
+  CHECK(s.command(c.dump(), facts(f), 9).empty());
+  const std::optional<FolderAsk> ask = s.take_folder();
+  REQUIRE(ask);
+  CHECK(ask->which == Folder::Voices);
+  CHECK(ask->person == "lantern_keeper");
+  s.folder_opened(true);
+  auto told = s.take_answers();
+  REQUIRE(told.size() == 1);
+  CHECK(json::parse(told[0].second)["detail"] ==
+        "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open.");
+  c["args"]["id"] = "mute_miller";
+  CHECK(s.command(c.dump(), facts(f), 10).empty());
+  s.folder_opened(false);
+  told = s.take_answers();
+  REQUIRE(told.size() == 1);
+  CHECK(json::parse(told[0].second)["detail"] ==
+        "The folder didn't open. It is %APPDATA%\\EldenNet\\voices\\custom\\mute_miller.");
+}
+
 TEST_CASE("samples page: Text-to-speech says how the game's recordings stand") {
   SampleFacts f = samples_world();
   CHECK(samples_words(f) ==
@@ -334,7 +369,7 @@ TEST_CASE("samples page: the player stands first, and somebody's own files are t
 
 TEST_CASE("samples page: somebody's own files, the part in use of the one in use, and what it says") {
   SampleFacts f = files_world();
-  const json b = samples_person_body(f, "lantern_keeper");
+  json b = samples_person_body(f, "lantern_keeper");
   CHECK(b["sentence"] == "Their answers are made with the voice of your file in use.");
   CHECK(rows_of(b["now"], {"id", "words", "length", "by"}) ==
         std::vector<std::string>{"lantern_keeper | File 2: Come in out of the rain. | 7.9 s | You"});
@@ -347,6 +382,17 @@ TEST_CASE("samples page: somebody's own files, the part in use of the one in use
   CHECK_FALSE(b.contains("others"));
   f.people[2].ready = false;
   CHECK(samples_person_body(f, "lantern_keeper")["sentence"] == "Your file is being read.");
+  // One that is there and can't be read says so, until Use has tried it again; at twenty, no more are taken.
+  const auto keeper = std::ranges::find(f.people, "lantern_keeper", &SampleFacts::Person::id);
+  f.files[1].unread = keeper->unread = true, keeper->ready = false;
+  b = samples_person_body(f, f.open);
+  CHECK(b["sentence"] == "The file you chose can't be read just now. Press Use on it to try again, or choose another.");
+  CHECK(b["files"]["rows"][1]["mark"] == "Can't be read");
+  CHECK_FALSE(b["files"]["rows"][0].contains("mark"));
+  CHECK(sample_try_refusal(f, f.open) == "Your file can't be read just now. Press Use on it to try again.");
+  keeper->files = 20;
+  CHECK(samples_person_body(f, f.open)["folder"]["rows"][0]["words"] ==
+        "20 files are the most one character can have. Remove one first.");
   // Nobody EldenNet doesn't speak for can be given one.
   f.open = "speaker-70", f.files.clear();
   CHECK_FALSE(samples_person_body(f, "speaker-70").contains("files"));

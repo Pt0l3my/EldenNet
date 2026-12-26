@@ -7501,6 +7501,20 @@
         }
       ]
     },
+    "folder": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Or by hand"
+        }
+      ],
+      "rows": [
+        {
+          "id": "lantern_keeper",
+          "words": "Sound files you put into their folder are taken while this page is open."
+        }
+      ]
+    },
     "id": "lantern_keeper",
     "now": {
       "columns": [

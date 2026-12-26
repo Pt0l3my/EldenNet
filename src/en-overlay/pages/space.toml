@@ -3522,6 +3522,13 @@ several = true
 submit = "Add file"
 accept = ".wav, .mp3, .xwm, .fuz"
 
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "voice.person"
+props = { field = "folder", empty = "No folder yet." }
+row_actions = [{ id = "folder", label = "Open the folder", command = "voice.folder", key = "id", tone = "secondary" }]
+
 # Of the file in use: which few seconds of it a voice is made from, and what is said there.
 [[page.sections]]
 id = "part"

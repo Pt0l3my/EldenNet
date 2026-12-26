@@ -417,9 +417,14 @@ inline constexpr std::string_view kReportTopic = "report";
 inline constexpr std::string_view kReportSave = "report.save";
 // The two buttons that open a folder in the PC's Explorer (from this PC alone): System › Logs' for the log files, and
 // Voice › Text-to-speech's for the player's recordings (voice.hpp's kVoiceFolder), made if it isn't there. The DLL does
-// it (take_folder) and says how it went (folder_opened).
+// it (take_folder) and says how it went (folder_opened). With a character's id, from Voice samples: the folder of the
+// files that the player gave them (O277).
 inline constexpr std::string_view kLogsOpen = "logs.open";
 enum class Folder : std::uint8_t { Logs, Voices };
+struct FolderAsk {
+  Folder which = Folder::Logs;
+  std::string person;  // with Voices: whose; empty for the folder of them all
+};
 // And its button before that one (O258): every log in one .7z, which the DLL packs on a thread of its own
 // (take_logs_pack). For a page in the browser of this PC it is handed over with the answer, and the browser saves it as
 // any download: nothing of it is written here. For the menu in the game, which can save nothing, it stands in the logs'
@@ -562,7 +567,7 @@ class Space {
   [[nodiscard]] std::optional<ReportSave> take_report_save() { return std::exchange(report_save_, std::nullopt); }
   void report_saved(std::string_view file);
   // The folder the player asks to see, for the DLL to open; and its answer. One at a time, whichever it is.
-  [[nodiscard]] std::optional<Folder> take_folder() { return std::exchange(folder_, std::nullopt); }
+  [[nodiscard]] std::optional<FolderAsk> take_folder() { return std::exchange(folder_, std::nullopt); }
   void folder_opened(bool ok);
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
@@ -727,8 +732,8 @@ class Space {
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
   std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
-  std::optional<Folder> folder_;                                           // the folder to open, until taken
-  Folder opening_which_ = Folder::Logs;                                    // the one on its way
+  std::optional<FolderAsk> folder_;                                           // the folder to open, until taken
+  FolderAsk opening_which_;                                               // the one on its way
   std::optional<std::pair<std::uint64_t, nlohmann::json>> opening_;        // its reply, its id
   std::optional<std::string> voice_try_;                                   // one sentence to try, until taken
   std::vector<SampleRequest> sample_requests_;                             // Voice samples', until taken

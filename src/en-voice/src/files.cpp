@@ -98,12 +98,18 @@ std::shared_ptr<const Sample> sample_of_stretch(const Sound& sound, Stretch part
 
 std::optional<VoiceFile> kept_voice(Sound sound) {
   if (sound.rate <= 0 || sound.samples.empty()) return std::nullopt;
+  // A stretch ends with a frame, and the sound may end within it: one of three seconds by its frames can be a little
+  // less by its samples, and gives no voice.
+  const auto useful = [&sound](std::vector<Stretch> of) {
+    std::erase_if(of, [&](const Stretch& s) { return sample_of_stretch(sound, s, {}) == nullptr; });
+    return of;
+  };
   std::vector<Stretch> parts = best_stretches(sound);
   if (parts.empty()) return std::nullopt;
   const auto rate = static_cast<std::uint64_t>(sound.rate);
   const auto most = static_cast<std::uint32_t>(kVoiceKeptS * 1000.0);
   const auto whole = static_cast<std::uint32_t>(sound.samples.size() * 1000 / rate);
-  if (whole > most) {
+  if (sound.samples.size() > most * rate / 1000) {  // by samples, as read_wav counts: it has to be read again
     Stretch best = parts.front();
     const std::uint32_t middle = (best.from_ms + best.to_ms) / 2;
     const std::uint32_t from = std::min(middle > most / 2 ? middle - most / 2 : 0, whole - most);
@@ -114,6 +120,8 @@ std::optional<VoiceFile> kept_voice(Sound sound) {
     parts = best_stretches(sound);  // of what is kept, whose quiet may be told a little otherwise
     if (parts.empty()) parts.push_back(best);
   }
+  parts = useful(std::move(parts));
+  if (parts.empty()) return std::nullopt;
   return VoiceFile{std::move(sound), std::move(parts)};
 }
 

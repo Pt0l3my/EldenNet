@@ -61,6 +61,7 @@ struct SampleFacts {
     std::string other = {};  // with Choice::Other: whose voice
     std::uint32_t files = 0;
     bool unsure = false;    // some of the recordings may be another's
+    bool unread = false;    // the player's file in use couldn't be read
   };
   struct Line {
     std::uint32_t voice = 0, which = 0;
@@ -82,8 +83,10 @@ struct SampleFacts {
     std::uint32_t part = 0, parts = 1;         // which one of how many,
     std::string words;                         // and what it says, where the player wrote it
     bool in_use = false;
+    bool unread = false;                       // it is there and couldn't be read; Use tries once more
   };
   std::vector<File> files;  // of `open`
+  std::string from_folder;  // of `open`: what came of the last file put into their folder, in words; empty for none
   bool hearing = false;  // one is being taken out of the game
   std::uint64_t change = 0;
 };
@@ -117,6 +120,8 @@ struct FileEnded {
 };
 // In words that may follow the file's own name and a colon, as the page shows them where several were added.
 [[nodiscard]] std::string file_end_words(const FileEnded& how, bool you);
+// Whether they are somebody EldenNet speaks for, or the player.
+[[nodiscard]] bool sample_ours(const SampleFacts& f, std::string_view person);
 // Why no file can be added for `person` now; empty when one can.
 [[nodiscard]] std::string file_refusal(const SampleFacts& f, std::string_view person);
 

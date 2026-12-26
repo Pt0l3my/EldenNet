@@ -121,6 +121,7 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/samples.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/own_voices.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/voice_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp

@@ -34,6 +34,9 @@ class OwnVoices {
     std::uint32_t length_ms = 0;
     std::vector<Part> parts;  // one at least
     std::uint32_t part = 0;   // the one a voice is made from
+    // It is there, and no voice came of it: it couldn't be read, or its stretch gives none. It isn't asked for again
+    // until the player does something with it. Not kept in the list: the next start tries it anew.
+    bool unread = false;
     bool operator==(const File&) const = default;
   };
   struct Person {
@@ -44,7 +47,12 @@ class OwnVoices {
     std::shared_ptr<const Sample> sample;  // of the file in use, once it has been read
   };
 
+  // Whether a list is one that read_kept() takes. Any other must not be written over: it may be all there is of what
+  // the player has told of their files.
+  [[nodiscard]] static bool is_list(std::string_view json);
   void read_kept(std::string_view json);
+  // A file that lies in somebody's folder, listed or not: its number is given to no other. After read_kept().
+  void lies(std::string_view id, std::uint32_t number);
   [[nodiscard]] std::optional<std::string> take_kept();  // whenever it has changed since the last call
 
   // The player's doings; false, or nothing, where there is nobody or nothing of the kind. A file that is added is in
@@ -59,7 +67,8 @@ class OwnVoices {
   bool hear(std::string_view id, std::uint32_t number);  // its stretch, once: the sound comes from take_heard()
   [[nodiscard]] std::optional<Sound> take_heard() { return std::exchange(heard_, std::nullopt); }
 
-  // A file whose sound is wanted from the disk, and what was read there; nothing: it is gone, and off the list.
+  // A file whose sound is wanted from the disk, and what was read there. Nothing: it is there and can't be read now,
+  // and stays theirs. gone(): it isn't there any more, and is off the list. Only remove() takes a file from the disk.
   struct Want {
     std::string id;
     std::uint32_t number = 0;
@@ -67,6 +76,7 @@ class OwnVoices {
   };
   [[nodiscard]] std::optional<Want> want() const;
   void told(const Want& of, std::optional<Sound> sound);
+  void gone(const Want& of);
 
   struct Out {
     std::string id;
@@ -90,6 +100,7 @@ class OwnVoices {
   [[nodiscard]] Person* find(std::string_view id) noexcept;
   [[nodiscard]] File* find(std::string_view id, std::uint32_t number) noexcept;
   void changed(bool voice);
+  void drop(Person& p, const Want& of);
   void make(Person& p, std::string_view id);
 
   std::map<std::string, Person, std::less<>> people_;
