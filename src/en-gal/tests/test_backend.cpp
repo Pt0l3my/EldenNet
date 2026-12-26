@@ -1425,7 +1425,9 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   wo.joints = true;
   BackendOptions leads;
   leads.joint_leads = true;
-  Running r(wo, {}, leads);
+  DiscoveryOptions dev;
+  dev.mode = LayoutMode::Dev;
+  Running r(wo, {}, leads, dev);
   r.start();
   r.w.world();
   r.run(0.5, 60);
@@ -1484,7 +1486,7 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
     CHECK(r.task.backend().book().breaker_total(Group::World) == 0);  // nobody's fault: only the height of words
   }
   SUBCASE("without the leave to use leads, a lead tells nothing") {
-    Running plain(wo);
+    Running plain(wo, {}, {}, dev);
     plain.start();
     plain.w.world();
     plain.run(0.5, 60);
