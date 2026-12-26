@@ -114,6 +114,8 @@ void recordings_tick(const Shell& s, const en::core::Core& core, std::uint64_t n
   });
 }
 
+unsigned long recordings_wait() noexcept { return g_asking != nullptr && g_asking->recordings.quick() ? 10 : 100; }
+
 void recordings_stop(std::uint64_t now) noexcept {
   if (g_asking == nullptr) return;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {

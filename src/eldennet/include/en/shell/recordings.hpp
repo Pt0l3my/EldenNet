@@ -122,6 +122,8 @@ class Recordings {
 
   [[nodiscard]] bool runs() const noexcept { return reader_.runs(); }  // the game's
   [[nodiscard]] bool idle() const noexcept { return !now_ && waiting_.empty() && files_.idle(); }
+  // A file of the player's goes to and fro in pieces: a step within some milliseconds is worth it.
+  [[nodiscard]] bool quick() const noexcept { return files_.quick(); }
 
  private:
   struct Ask {

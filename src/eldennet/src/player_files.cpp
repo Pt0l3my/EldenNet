@@ -41,6 +41,7 @@ void PlayerFiles::done(decltype(Told::what) what, std::uint64_t now_ms, std::opt
   t.ref = waiting_.front().ref;
   t.what = std::move(what);
   t.ms = begun_ ? now_ms - since_ms_ : 0;
+  served_ = served_ || begun_;
   t.exit = exit;
   t.dropped = dropped_;
   told_.push_back(std::move(t));
@@ -50,6 +51,8 @@ void PlayerFiles::done(decltype(Told::what) what, std::uint64_t now_ms, std::opt
 }
 
 void PlayerFiles::stopped(const Said& said, std::uint64_t now_ms) {
+  // It went while it had no file, after it had answered for one: what waits came since, and gets a process of its own.
+  if (!begun_ && served_) return;
   if (!waiting_.empty()) done(said.why, now_ms, said.exit);
 }
 
@@ -64,6 +67,7 @@ void PlayerFiles::step(std::uint64_t now_ms) {
   read(now_ms);
   if (!reader_.runs()) {
     if (waiting_.empty()) return;
+    served_ = false;
     if (const Said said = reader_.start(now_ms); said.what == Said::What::Ended) stopped(said, now_ms);
     return;
   }

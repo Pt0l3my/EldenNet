@@ -649,6 +649,8 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 // waits for is asked.
 void recordings_tick(const Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
 void recordings_stop(std::uint64_t now) noexcept;  // the dashboard ends
+// How long T6 may wait for its next step: 100 ms, and 10 while a file of the player's goes over in pieces.
+[[nodiscard]] unsigned long recordings_wait() noexcept;
 
 // ---- The store (store.cpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6) ----
 // T6 at its start: T9 started on <data>\saves (kept for the process, R14), and the account looked for (store_account).
