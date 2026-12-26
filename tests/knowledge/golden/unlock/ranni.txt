@@ -437,6 +437,7 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s0 text lore.places.volcano_manor.house#kin
 + self - - s2 text service
     You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis
     the preceptor.
@@ -463,6 +464,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s2 text lore.figures.carian.rennala#three
     Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
++ known topic fact s2 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 + known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s0 text lore.history.shattering.sieges

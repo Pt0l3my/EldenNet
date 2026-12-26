@@ -1048,6 +1048,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 - known topic rumour s0 text lore.places.caelid.rot_country#beasts
 - known topic rumour s0 text lore.places.caelid.rot_country#fire
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 text lore.places.volcano_manor.house#kin
 - known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
@@ -1070,6 +1071,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
++ known topic fact s2 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 + known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
@@ -1307,6 +1310,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
+- known topic rumour s0 text lore.places.volcano_manor.house#kin
 - known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 + self - - s2 text festival
     The way you seek stays shut until the general in the east is brought down, so you have come to his castle to see it
@@ -1331,6 +1335,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s2 text lore.figures.carian.rennala#three
     Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
++ known topic fact s2 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.
