@@ -1123,6 +1123,32 @@ TEST_CASE("barks: a fighter's call says that the Tarnished struck first where it
   CHECK(told(true, true) == "Struck first: <>");
 }
 
+TEST_CASE("barks: a fighter who asks nothing once struck first has a short line there, and asks elsewhere") {
+  const auto questions = [](bool asks, bool struck_first) {
+    Skirmish f;
+    Card c = f.soldier();
+    c.asks_when_struck = asks;
+    f.who(Camp::A).card = &c;
+    f.who(Camp::A).hostile = !struck_first;
+    f.who(Camp::A).hp = 1.0f;
+    f.run_to(3000);
+    f.who(Camp::A).hostile = true;
+    f.who(Camp::A).hp = 0.6f;
+    std::size_t n = 0;
+    for (std::size_t blows = 1; blows <= 40; ++blows) {
+      f.blow(Camp::A);
+      REQUIRE(f.asked.size() == blows);
+      n += f.prompt(proto::Role::User).find("one short question") != std::string::npos ? 1 : 0;
+      f.reply("\"That one bit deep, number " + std::to_string(blows) + ".\"");
+      f.run_to(f.now + 60000);
+    }
+    return n;
+  };
+  CHECK(questions(true, true) > 0);
+  CHECK(questions(false, true) == 0);
+  CHECK(questions(false, false) > 0);
+}
+
 TEST_CASE("barks: no line in a second and a half, a failure or a refused line: one of the fighter's written lines") {
   const auto ends = [](auto how) {
     Skirmish f;

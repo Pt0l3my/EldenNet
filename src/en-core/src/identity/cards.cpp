@@ -831,6 +831,7 @@ std::optional<Card> persona_bark_card(const Persona& p) {
     for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
     c.seed.emplace(std::string(key), std::move(three));
   }
+  c.asks_when_struck = seed.value("asks_when_struck", true);
   if (const auto more = seed.find("lexicon"); more != seed.end() && more->is_array()) {
     for (const nlohmann::json& name : *more) {
       if (name.is_string()) c.lexicon.push_back(name.get<std::string>());

@@ -491,6 +491,9 @@ bool Barks::ask(const Pending& p, const PaceRequest& r, const BarkActor& sp, con
   // The program's choices for this moment, which its event fixes: the same in a replay.
   LineRng rng = line_rng(p.event, ~sp.handle.raw, w.journey, root_);
   a.shape = fight_shape(*p.trigger->reaction, a.moment.mates, rng);
+  if (a.shape == FightShape::Ask && a.struck_first != StruckFirst::When::No && !card->asks_when_struck) {
+    a.shape = FightShape::Short;
+  }
   a.may_name = !p.vs_other && a.shape != FightShape::Call && rng.below(4) == 0;
   std::erase_if(said_, [&](const auto& s) { return w.now.mono - s.second > kFightSaidMs; });
   std::vector<std::string> said;

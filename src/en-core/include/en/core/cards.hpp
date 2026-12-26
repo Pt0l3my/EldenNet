@@ -102,6 +102,7 @@ struct Card {
   Register reg = Register::Colloquial;
   std::uint8_t bark_words_max = 10;
   std::vector<std::string> lexicon;  // the only proper nouns its lines may hold
+  bool asks_when_struck = true;      // false: no question from it once the Tarnished struck first (a short line)
   bool ambient = true;
   bool replies = true;
   std::string what_they_are;

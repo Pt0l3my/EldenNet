@@ -166,6 +166,12 @@ TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or non
   auto peaceful = load_content(shipped_with({over(std::string(kPath), blaidd_with("lexicon = [\"Ranni\"]\n"))}));
   REQUIRE_FALSE(peaceful.has_value());
   CHECK(has_problem(peaceful.error(), "seed.lexicon: only a persona who fights"));
+  // Nor does one who never fights say that it asks nothing once struck first; and it is a yes or a no.
+  const auto silent = std::string(kCombat) + "asks_when_struck = false\n";
+  CHECK(load_content(shipped_with({over(std::string(kPath), blaidd_with(silent))})).has_value());
+  peaceful = load_content(shipped_with({over(std::string(kPath), blaidd_with("asks_when_struck = false\n"))}));
+  REQUIRE_FALSE(peaceful.has_value());
+  CHECK(has_problem(peaceful.error(), "seed.asks_when_struck: only a persona who fights"));
 }
 
 TEST_CASE("pool persona: its card: its stages as variants, its own name, its seeds, no ambient lines, its hash") {
@@ -214,6 +220,9 @@ TEST_CASE("pool persona: its card: its stages as variants, its own name, its see
   Persona calls = p;
   calls.record["seed"]["lexicon"] = nlohmann::json::array({"Weir Mother", "Long Tide"});
   CHECK(persona_bark_card(calls)->lexicon == std::vector<std::string>{"Blaidd", "Weir Mother", "Long Tide"});
+  CHECK(persona_bark_card(calls)->asks_when_struck);
+  calls.record["seed"]["asks_when_struck"] = false;
+  CHECK_FALSE(persona_bark_card(calls)->asks_when_struck);
 }
 
 TEST_CASE("pool persona: its key prints and parses back; a character's key still does not") {
