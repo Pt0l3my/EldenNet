@@ -1,7 +1,8 @@
-# libogg 1.3.5 and libvorbis 1.3.7 (Engine's K887; proposal 0013 §21): the Xiph.Org Foundation's, BSD with three clauses,
-# from their projects' own releases, each pinned by the SHA-256 of its archive, fetched at configure time into the build
-# tree and never into the repository. They decode the voices' recordings in the player's own game, in the devkit's own
-# process: en_devkit_sound alone links them, and nothing of the game's process or the dashboard's does.
+# libogg 1.3.5 and libvorbis 1.3.7 (Engine's K887 and K1123; proposals 0013 §21 and 0022): the Xiph.Org Foundation's, BSD
+# with three clauses, from their projects' own releases, each pinned by the SHA-256 of its archive, fetched at configure
+# time into the build tree and never into the repository. They decode the voices' recordings in the player's own game and
+# the OGG files of the player's own, in the devkit's own process: en_devkit_sound and en_devkit_voice_files alone link
+# them, and nothing of the game's process or the dashboard's does.
 #
 # The sound engine leaves the code books out of its recordings and names them by number: 598 of them, which are
 # libvorbis's own, in the order of three of its source files (0013 §21.1). So that table is made here from these files.
@@ -62,7 +63,7 @@ set(_en_vorbis_sources analysis bitrate block codebook envelope floor0 floor1 in
   registry res0 sharedbook smallft synthesis window)
 list(TRANSFORM _en_vorbis_sources PREPEND ${EN_VORBIS_DIR}/lib/)
 list(TRANSFORM _en_vorbis_sources APPEND .c)
-add_library(en_vorbis STATIC ${EN_OGG_DIR}/src/bitwise.c ${_en_vorbis_sources}
+add_library(en_vorbis STATIC ${EN_OGG_DIR}/src/bitwise.c ${EN_OGG_DIR}/src/framing.c ${_en_vorbis_sources}
   ${CMAKE_CURRENT_SOURCE_DIR}/devkit/vorbis/books.c)
 target_include_directories(en_vorbis SYSTEM PUBLIC ${EN_OGG_DIR}/include ${EN_VORBIS_DIR}/include ${_en_made})
 target_include_directories(en_vorbis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/devkit/vorbis)

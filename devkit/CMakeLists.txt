@@ -53,12 +53,12 @@ target_link_libraries(en_devkit_sound PUBLIC en_devkit_voices en_devkit PRIVATE 
 en_link_rule(en_devkit_sound ALLOW en_devkit_voices en_devkit en_vorbis en_proto en_gal en_third_party)
 en_link_never(en_devkit_counts REACHES en_devkit_sound en_vorbis)
 
-# The player's own sound files (proposal 0022), with dr_mp3 behind them. For the reader's own process alone, as above.
-add_library(en_devkit_voice_files STATIC src/voice_file.cpp src/one_rate.cpp)
+# The player's own sound files (proposal 0022), with dr_mp3, libogg and libvorbis behind them. For the reader's own process alone, as above.
+add_library(en_devkit_voice_files STATIC src/voice_file.cpp src/ogg_sound.cpp src/one_rate.cpp)
 en_dll_module(en_devkit_voice_files)
 target_include_directories(en_devkit_voice_files PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(en_devkit_voice_files PUBLIC en_devkit PRIVATE en_mp3)
-en_link_rule(en_devkit_voice_files ALLOW en_devkit en_mp3 en_proto en_gal en_third_party)
+target_link_libraries(en_devkit_voice_files PUBLIC en_devkit PRIVATE en_mp3 en_vorbis)
+en_link_rule(en_devkit_voice_files ALLOW en_devkit en_mp3 en_vorbis en_proto en_gal en_third_party)
 en_link_never(en_devkit_counts REACHES en_devkit_voice_files en_mp3)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
@@ -188,7 +188,7 @@ if(EN_BUILD_TESTS)
     tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_next.cpp child/next.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_people.cpp
     tests/test_speaker_count.cpp tests/test_voice_names.cpp
-    tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/test_voice_file.cpp
+    tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp tests/invented_ogg.cpp tests/test_voice_file.cpp
     tests/test_model_count.cpp tests/test_model_view.cpp tests/test_material.cpp tests/test_colour_count.cpp tests/test_model_colours.cpp
     tests/test_own_words.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests

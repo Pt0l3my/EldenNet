@@ -22,6 +22,7 @@ messages::FileTaken::Kind kind_of(VoiceFileKind kind) noexcept {
     case VoiceFileKind::Mp3: return Kind::Mp3;
     case VoiceFileKind::Xwm: return Kind::Xwm;
     case VoiceFileKind::Fuz: return Kind::Fuz;
+    case VoiceFileKind::Ogg: return Kind::Ogg;
   }
   return Kind::Other;
 }

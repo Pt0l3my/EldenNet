@@ -392,7 +392,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 11}, path_of(exe))
+        return message({"t": "open", "v": 12}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -430,7 +430,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 11, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 12, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -668,18 +668,25 @@ def main():
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
     # The same with no game, and nothing of a game to be had.
-    alone = message({"t": "no_game", "v": 11})
+    alone = message({"t": "no_game", "v": 12})
 
     def no_game(fields, body):
         rest = dict(fields)
         return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
-                rest == {"t": "ready", "v": 11, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+                rest == {"t": "ready", "v": 12, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
 
     talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
          their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
          [no_game, no_sound, came(81, whole_=False), came(82, "wav", "ok", 24_000, 1, 2_000),
           lambda fields, body: steady(fields, body, 83, 2_000, 2_000), {"t": "fault", "id": 84, "why": "not_found"},
           {"t": "fault", "id": 85, "why": "not_found"}, lambda fields, body: steady(fields, body, 86, 1_000, 2_000)], 0)
+    # An OGG by a common encoder: the fuzz target's.
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../fuzz/dk_voice_file/corpus/ogg"), "rb") as f:
+        ogg = f.read()
+    talk("a player's OGG", alone + piece(1, ogg, 0, 2_000) + piece(2, ogg, 2_000) + their_sound(3),
+         [no_game, came(1, whole_=False), came(2, "ogg", "ok", 8_000, 1, 2_700),
+          lambda fields, body: fields == {"t": "sound", "id": 3, "rate": 24_000, "total": 2_700} and len(body) == 5_400 and
+          max(struct.unpack("<2700h", body)) in range(8_000, 10_000)], 0)
     # An XWM of nonsense: whatever Windows' decoder says of it, or that there is none, no sound comes of it here.
     xwm = wave(b"XWMA", 0x161, 1, 44_100, 100, b"\x5a" * 1_000)
 
@@ -717,9 +724,9 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 11})),
-            ("not a full path", message({"t": "open", "v": 11}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 11}, b"/a")),
+            ("no path", message({"t": "open", "v": 12})),
+            ("not a full path", message({"t": "open", "v": 12}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 12}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
     for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),

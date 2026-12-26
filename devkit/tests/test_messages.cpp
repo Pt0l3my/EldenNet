@@ -63,7 +63,7 @@ std::string with(std::string text, std::string_view from, std::string_view to) {
 
 constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
 constexpr std::string_view kReady =
-    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":11})";
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":12})";
 constexpr std::string_view kChecked =
     R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
 constexpr std::string_view kImageAsked =
@@ -127,8 +127,8 @@ constexpr std::string_view kNoModel =
     R"({"after":null,"before":3,"has":false,"id":6,"more":0,"pieces":[],"size":[0,0,0],"t":"model","triangles":0,"why":"ok"})";
 
 TEST_CASE("messages: every question there and back") {
-  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":11})");
-  asked(NoGame{}, R"({"t":"no_game","v":11})");
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":12})");
+  asked(NoGame{}, R"({"t":"no_game","v":12})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -161,7 +161,7 @@ TEST_CASE("messages: every question there and back") {
 TEST_CASE("messages: every answer there and back") {
   answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
   answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
-           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":11})");
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":12})");
   Checked checked{1, {}, 812};
   checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
                    Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
@@ -248,7 +248,7 @@ TEST_CASE("messages: a file's pieces and what came of it are held to their rules
   const std::string cut = with(good, R"("longer":false)", R"("longer":true)");
   CHECK(answering(cut) == "range");
   CHECK(answering(with(cut, R"("total":9)", R"("total":14400000)")) == "read");
-  CHECK(answering(with(good, "mp3", "ogg")) == "word");
+  CHECK(answering(with(good, "mp3", "flac")) == "word");
 }
 
 TEST_CASE("messages: an image's levels and tiles") {
@@ -448,7 +448,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   CHECK(asking("{}") == "word");
   CHECK(asking(R"({"t":"ready"})") == "word");
   CHECK(asking(R"({"t":7})") == "word");
-  CHECK(answering(R"({"t":"open","v":11})") == "word");
+  CHECK(answering(R"({"t":"open","v":12})") == "word");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
 }
@@ -473,9 +473,9 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
   CHECK(asking(R"({"t":"no_game","v":10})") == "range");
-  CHECK(asking(R"({"t":"no_game","v":11})", "/a") == "body_length");
+  CHECK(asking(R"({"t":"no_game","v":12})", "/a") == "body_length");
   const std::string ready(kReady);
-  CHECK(answering(with(ready, R"("v":11)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("v":12)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
@@ -634,7 +634,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
 }
 
 TEST_CASE("messages: bodies") {
-  const std::string open = R"({"t":"open","v":11})";
+  const std::string open = R"({"t":"open","v":12})";
   CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
   CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
   CHECK(asking(open, "") == "body");

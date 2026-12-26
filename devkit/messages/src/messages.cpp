@@ -30,7 +30,7 @@ constexpr std::array<std::string_view, 2> kQualities = {"high", "low"};
 constexpr std::array<std::string_view, 11> kFormats = {"other", "bc1", "bc2",   "bc3",   "bc4", "bc5",
                                                        "bc6",   "bc7", "rgba8", "bgra8", "bgr8"};
 constexpr std::array<std::string_view, 3> kKinds = {"part", "whole", "name"};  // of WordsFound::Place
-constexpr std::array<std::string_view, 5> kFiles = {"other", "wav", "mp3", "xwm", "fuz"};  // FileTaken::Kind
+constexpr std::array<std::string_view, 6> kFiles = {"other", "wav", "mp3", "xwm", "fuz", "ogg"};  // FileTaken::Kind
 constexpr std::array<std::string_view, 3> kHas = {"no_number", "no_text", "text"};
 constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",     "tile", "items",
                                                              "menus", "placement", "model"};

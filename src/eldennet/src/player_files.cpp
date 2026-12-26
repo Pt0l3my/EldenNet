@@ -156,6 +156,7 @@ std::string_view to_string(PlayerFile::Kind kind) noexcept {
     case Kind::Mp3: return "mp3";
     case Kind::Xwm: return "xwm";
     case Kind::Fuz: return "fuz";
+    case Kind::Ogg: return "ogg";
   }
   return "other";
 }

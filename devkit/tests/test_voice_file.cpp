@@ -11,6 +11,7 @@
 
 #include "en/dk/voice_file.hpp"
 #include "invented.hpp"
+#include "invented_ogg.hpp"
 
 // Every sound here is a tone made in this file, the MP3 (invented_tone.hpp) by an encoder from such a tone.
 #include "invented_tone.hpp"
@@ -301,6 +302,137 @@ TEST_CASE("voice file: an XWM's packets go to the decoder that is handed in, and
   CHECK(read(broken).fault);
 }
 
+TEST_CASE("voice file: an OGG that holds Vorbis is read, whatever else is in it") {
+  const std::vector<invented::OggSpec> specs = {
+      {}, {.rate = 44'100, .channels = 2}, {.rate = 22'050, .seconds = 1.5}, {.rate = 8'000},
+      {.channels = 6, .tone = 60}};  // the sixth holds the lowest tones alone
+  for (const invented::OggSpec& spec : specs) {
+    CAPTURE(spec.rate);
+    CAPTURE(spec.channels);
+    const VoiceFile got = read(invented::ogg_pages(invented::ogg_vorbis(spec), 7));
+    REQUIRE_FALSE(got.fault);
+    CHECK(got.kind == VoiceFileKind::Ogg);
+    CHECK(got.rate == spec.rate);
+    CHECK(got.channels == static_cast<std::uint32_t>(spec.channels));
+    CHECK_FALSE(got.longer);
+    // The last packet's place tells where the sound ends, to the sample.
+    CHECK(got.samples.size() == static_cast<std::size_t>(std::lround(spec.seconds * kVoiceFileRate)));
+    const Heard h = heard(got.samples, spec.tone);
+    CHECK(h.tone == doctest::Approx(spec.level).epsilon(0.03));
+    CHECK(h.rest < 0.02);
+  }
+  const auto packets = invented::ogg_vorbis({});
+  const auto plain = read(invented::ogg_pages(packets, 7)).samples;
+  // Pages of any length, with packets that go over several; and a picture among the words.
+  CHECK(read(invented::ogg_pages(packets, 7, 100)).samples == plain);
+  CHECK(read(invented::ogg_pages(packets, 7, 60'000)).samples == plain);
+  CHECK(read(invented::ogg_pages(invented::ogg_vorbis({.words = 300'000}), 7)).samples == plain);
+  // Another stream beside it, as a film has one: its first page before the sound's, and the rest between.
+  const std::size_t first = 28 + 30;  // a page's head with one length in it, and Vorbis's first
+  const Bytes sound = invented::ogg_pages(packets, 7);
+  const Bytes film = invented::ogg_pages({{Bytes(42, std::byte{0x80}), 0}, {Bytes(3'000, std::byte{1}), 9}}, 8);
+  Bytes both(film.begin(), film.begin() + 28 + 42);
+  both.insert(both.end(), sound.begin(), sound.begin() + first);
+  both.insert(both.end(), film.begin() + 28 + 42, film.end());
+  both.insert(both.end(), sound.begin() + first, sound.end());
+  CHECK(read(both).samples == plain);
+  // A second sound behind it isn't read.
+  Bytes twice = sound;
+  put(twice, invented::ogg_pages(invented::ogg_vorbis({.rate = 22'050}), 9));
+  CHECK(read(twice).samples == plain);
+}
+
+TEST_CASE("voice file: an OGG that is torn is read as far as it goes, and one of another kind isn't") {
+  const auto packets = invented::ogg_vorbis({.seconds = 2});
+  const Bytes whole = invented::ogg_pages(packets, 7, 500);
+  // Cut off, as a download may be; and a page in the middle that isn't as it was written.
+  const VoiceFile half = read(Bytes(whole.begin(), whole.begin() + static_cast<std::ptrdiff_t>(whole.size() * 3 / 4)));
+  REQUIRE_FALSE(half.fault);
+  CHECK(half.samples.size() > 12'000);
+  CHECK(half.samples.size() < 40'000);
+  Bytes hurt = whole;
+  hurt[hurt.size() * 3 / 4] ^= std::byte{1};
+  const VoiceFile less = read(hurt);
+  REQUIRE_FALSE(less.fault);
+  CHECK(less.samples.size() > 40'000);
+  CHECK(heard(std::span(less.samples).first(24'000), 440).rest < 0.02);
+
+  const auto why = [](const Bytes& file, VoiceFileKind kind) {
+    const VoiceFile got = read(file);
+    CHECK(got.kind == kind);
+    CHECK(got.samples.empty());
+    REQUIRE(got.fault);
+    return got.fault->kind;
+  };
+  // Opus in the same pages.
+  Bytes opus;
+  put(opus, "OpusHead"), put(opus, 1, 1), put(opus, 1, 1), put(opus, 312, 2), put(opus, 48'000, 4), put(opus, 0, 3);
+  CHECK(why(invented::ogg_pages({{opus, 0}, {Bytes(100), 0}, {Bytes(80), 960}}, 7), VoiceFileKind::Other) ==
+        FaultKind::Unsupported);
+  // Heads alone, or one of them missing, or a rate and a number of channels that nobody has.
+  const auto heads = [&](std::size_t n) { return std::vector(packets.begin(), packets.begin() + static_cast<std::ptrdiff_t>(n)); };
+  for (const std::size_t n : {1u, 2u, 3u}) {
+    CHECK(why(invented::ogg_pages(heads(n), 7), VoiceFileKind::Ogg) == FaultKind::Malformed);
+  }
+  auto other = packets;
+  other[2] = other[3];
+  CHECK(why(invented::ogg_pages(other, 7), VoiceFileKind::Ogg) == FaultKind::Malformed);
+  other = packets;
+  other[0].bytes[11] = std::byte{9};
+  CHECK(why(invented::ogg_pages(other, 7), VoiceFileKind::Ogg) == FaultKind::Unsupported);
+  other = packets;
+  for (const std::size_t at : {12u, 13u, 14u, 15u}) other[0].bytes[at] = at == 13 ? std::byte{0x10} : std::byte{0};  // 4,096
+  CHECK(why(invented::ogg_pages(other, 7), VoiceFileKind::Ogg) == FaultKind::Unsupported);
+}
+
+// The third head of a stream with `count` books, all alike and in order: 2 to the `power` entries of `wide` numbers, each
+// `power` bits long.
+Bytes heavy_books(std::uint32_t count, std::uint32_t wide, unsigned power) {
+  Bytes out;
+  std::uint64_t held = 0;
+  unsigned bits = 0;
+  const auto more = [&](std::uint64_t value, unsigned n) {
+    for (unsigned i = 0; i < n; ++i) {
+      held |= (value >> i & 1) << bits;
+      if (++bits == 8) put(out, held, 1), held = 0, bits = 0;
+    }
+  };
+  put(out, 5, 1), put(out, "vorbis"), put(out, count - 1, 1);
+  for (std::uint32_t b = 0; b < count; ++b) {
+    more(0x564342, 24), more(wide, 16), more(1u << power, 24);
+    more(1, 1), more(power - 1, 5), more(1u << power, power + 1);
+    more(0, 4);
+  }
+  more(0, 64);
+  return out;
+}
+
+TEST_CASE("voice file: an OGG whose code books would fill the memory is refused before they are made") {
+  auto packets = invented::ogg_vorbis({});
+  const auto why = [&](Bytes books) {
+    packets[2].bytes = std::move(books);
+    const VoiceFile got = read(invented::ogg_pages(packets, 7));
+    REQUIRE(got.fault);
+    return got.fault->kind;
+  };
+  CHECK(why(heavy_books(1, 1, 22)) == FaultKind::TooLarge);    // 4 million entries, out of 12 bytes
+  CHECK(why(heavy_books(1, 1, 15)) == FaultKind::TooLarge);
+  CHECK(why(heavy_books(256, 2, 14)) == FaultKind::TooLarge);  // each may be, and all together not
+  CHECK(why(heavy_books(1, 1, 14)) == FaultKind::Malformed);   // that may be: the head has nothing behind it
+  CHECK(why(Bytes(40)) == FaultKind::Malformed);
+}
+
+TEST_CASE("voice file: of an OGG longer than ten minutes the first ten are read") {
+  auto packets = invented::ogg_vorbis({.rate = 8'000, .seconds = 3, .level = 0});
+  const std::vector sound(packets.begin() + 3, packets.end());
+  while (packets.size() < 40'000) packets.insert(packets.end(), sound.begin(), sound.end());
+  for (std::size_t i = 3; i < packets.size(); ++i) packets[i].place = -1;
+  const VoiceFile got = read(invented::ogg_pages(packets, 7));
+  REQUIRE_FALSE(got.fault);
+  CHECK(got.samples.size() == std::size_t{kVoiceFileRate} * kMostVoiceFileSeconds);
+  CHECK(got.longer);
+}
+
 TEST_CASE("voice file: other kinds are refused by what they hold, and a broken file breaks nothing") {
   const auto other = [](std::string_view begin) {
     Bytes file;
@@ -319,7 +451,8 @@ TEST_CASE("voice file: other kinds are refused by what they hold, and a broken f
   large.resize(kMostVoiceFile + 1);
   CHECK(read(large).fault->kind == FaultKind::TooLarge);
 
-  for (const Bytes& whole : {wav({.channels = 2, .seconds = 0.01, .tone = 1'000}), tone_mp3()}) {
+  for (const Bytes& whole : {wav({.channels = 2, .seconds = 0.01, .tone = 1'000}), tone_mp3(),
+                             invented::ogg_pages(invented::ogg_vorbis({.seconds = 0.1}), 7)}) {
     for (std::size_t cut = 0; cut < std::min<std::size_t>(whole.size(), 200); ++cut) {
       const VoiceFile got = read(Bytes(whole.begin(), whole.begin() + static_cast<std::ptrdiff_t>(cut)));
       CHECK(got.samples.empty() == got.fault.has_value());

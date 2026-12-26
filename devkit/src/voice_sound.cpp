@@ -1,7 +1,5 @@
 #include "en/dk/voice_sound.hpp"
 
-#include <vorbis/codec.h>
-
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -9,6 +7,7 @@
 
 #include "books.h"
 #include "recording_packets.hpp"
+#include "vorbis_decoder.hpp"
 
 namespace en::dk {
 namespace {
@@ -56,46 +55,15 @@ class Packet final : public SetUpTaker {
   bool right_ = true;
 };
 
-// libvorbis's own state, given back whichever way the decoding ends.
-class Decoder {
- public:
-  Decoder() { vorbis_info_init(&info_), vorbis_comment_init(&comment_); }
-  Decoder(const Decoder&) = delete;
-  Decoder& operator=(const Decoder&) = delete;
-  ~Decoder() {
-    if (block_) vorbis_block_clear(&work_);
-    if (begun_) vorbis_dsp_clear(&state_);
-    vorbis_comment_clear(&comment_), vorbis_info_clear(&info_);
-  }
-
-  bool head(ogg_packet& p) { return vorbis_synthesis_headerin(&info_, &comment_, &p) == 0; }
-  bool begin() {
-    begun_ = true;  // libvorbis clears up after itself when this fails, and clearing it again does no harm
-    if (vorbis_synthesis_init(&state_, &info_) != 0) return false;
-    block_ = vorbis_block_init(&state_, &work_) == 0;
-    return block_;
-  }
-  // One packet's sound, after what is there, up to `most` samples.
-  bool sound(ogg_packet& p, std::vector<std::int16_t>& out, std::size_t most) {
-    if (vorbis_synthesis(&work_, &p) != 0 || vorbis_synthesis_blockin(&state_, &work_) != 0) return false;
-    float** channels = nullptr;
-    for (int n = 0; (n = vorbis_synthesis_pcmout(&state_, &channels)) > 0; vorbis_synthesis_read(&state_, n)) {
-      const auto take = std::min(static_cast<std::size_t>(n), most - out.size());
-      for (const float s : std::span(channels[0], take)) {
-        const float wide = std::clamp(std::isnan(s) ? 0.0f : s, -1.0f, 1.0f) * 32'767.0f;
-        out.push_back(static_cast<std::int16_t>(std::lrint(wide)));
-      }
+// One packet's sound, after what is there, up to `most` samples. False: it can't be decoded.
+bool sound(VorbisDecoder& decoder, ogg_packet& p, std::vector<std::int16_t>& out, std::size_t most) {
+  return decoder.sound(p, [&](const float* const* channels, std::size_t n) {
+    for (const float s : std::span(channels[0], std::min(n, most - out.size()))) {
+      const float wide = std::clamp(std::isnan(s) ? 0.0f : s, -1.0f, 1.0f) * 32'767.0f;
+      out.push_back(static_cast<std::int16_t>(std::lrint(wide)));
     }
-    return true;
-  }
-
- private:
-  vorbis_info info_;
-  vorbis_comment comment_;
-  vorbis_dsp_state state_{};
-  vorbis_block work_{};
-  bool begun_ = false, block_ = false;
-};
+  });
+}
 
 // The bits that a packet's kind of block is told by, and whether that block is the large one.
 struct Mode {
@@ -126,7 +94,7 @@ proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> w
   const std::uint64_t most = std::uint64_t{r.rate} * kLongest;
   if (r.samples > most) return proto::Unexpected{Fault{FaultKind::TooLarge, 0, r.samples, most}};
 
-  Decoder decoder;
+  VorbisDecoder decoder;
   Packet plain;
   ogg_packet p;
   std::int64_t number = 0;
@@ -168,7 +136,7 @@ proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> w
     before = mode.large;
     plain.bits(std::to_integer<std::uint32_t>(packet[0]) >> wide, 8 - wide);
     plain.bytes(packet.subspan(1));
-    if (!plain.give(p, number++) || !decoder.sound(p, out.samples, static_cast<std::size_t>(r.samples))) {
+    if (!plain.give(p, number++) || !sound(decoder, p, out.samples, static_cast<std::size_t>(r.samples))) {
       return malformed(r.data_at, i);
     }
   }
