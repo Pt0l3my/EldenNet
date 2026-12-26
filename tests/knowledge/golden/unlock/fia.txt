@@ -450,6 +450,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s2 v1 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is gone from its room at the Roundtable Hold.
 
 == fia @ after_morgott
 = as @ fresh
@@ -481,6 +486,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == fia @ after_radahn
 = as @ fresh
@@ -504,6 +515,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == fia @ after_rykard
 = as @ fresh
@@ -527,6 +544,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == fia @ ashen
 = as @ fresh
@@ -565,6 +588,14 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Gideon Ofnir has gone from the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.roderika#tuner
+    Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside
+    the forge.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v2 lore.figures.the_hold.dung_eater#room
+    The Dung Eater's red shade is back in its room at the Roundtable Hold.
 
 == fia @ capital_reached
 = as @ fresh
@@ -588,6 +619,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == fia @ erdtree_burned
 = as @ fresh
@@ -624,6 +661,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 
 == fia @ festival
 = as @ fresh
@@ -715,6 +758,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
     the forge.
 + known topic fact s2 text lore.figures.the_hold.ensha#gone
     Ensha is gone from the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s3 v3 lore.figures.the_hold.dung_eater#room
+    The room at the Roundtable Hold where the Dung Eater's red shade sat is empty.
 + known topic fact s2 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 
@@ -738,6 +786,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
     Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
     apart there, grieving.
++ known topic fact s1 text lore.figures.the_hold.dung_eater
+    The Dung Eater is a Tarnished whom the rest of the Roundtable Hold keep well clear of. The capital is said to have
+    feared him, and no one at the Hold says what for.
++ known topic fact s1 v0 lore.figures.the_hold.dung_eater#room
+    Not long ago the Dung Eater's red shade came to the room at the Roundtable Hold that had stood locked. It sits there
+    still, hateful to whoever comes in.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 

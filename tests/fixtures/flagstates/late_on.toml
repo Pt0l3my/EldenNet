@@ -52,3 +52,7 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "weeping_peninsul
 # In his lord's halls under the earth one lies dying, and hears no news.
 "boss.mohg_lord" = true
 "varre.maze_beaten" = true
+"prisoner.key_given" = true   # B127: how far the one in the locked room has come
+"prisoner.freed" = true
+"prisoner.asks_curses" = true
+"prisoner.dead" = true

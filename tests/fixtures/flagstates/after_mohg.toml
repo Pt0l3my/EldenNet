@@ -24,3 +24,5 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 "runes.ge3" = true
 "runes.ge4" = true
 "runes.ge5" = true
+"prisoner.key_given" = true   # B127: how far the one in the locked room has come
+"prisoner.freed" = true

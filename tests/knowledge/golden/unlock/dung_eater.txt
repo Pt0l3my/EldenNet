@@ -148,9 +148,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == dung_eater @ after_mohg
 = as @ after_godrick
+- self - - s2 text curse
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic fact s2 text met_first
+    You first met this Tarnished in the room you keep to in the Roundtable Hold, and told them to leave you be.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -192,12 +195,20 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == dung_eater @ ashen
 = as @ after_godrick
+- self - - s2 text curse
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ self - - s3 text asks_curses
+    This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the
+    curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of
+    it forms, by which you hope the Golden Order can in time be tainted. Asked what curse or rune means for anyone else,
+    you say only that the rune is for the Order.
 + news - fact s2 text tree_burned
     The great tree has gone up in flames.
++ known topic fact s2 text met_first
+    You first met this Tarnished in the room you keep to in the Roundtable Hold, and told them to leave you be.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -286,22 +297,25 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == dung_eater @ late_on
 = as @ after_godrick
+- self - - s2 text curse
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
-- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
-+ news - fact s2 text tree_burned
-    The great tree has gone up in flames.
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
++ known topic fact s2 text met_first
+    You first met this Tarnished in the room you keep to in the Roundtable Hold, and told them to leave you be.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
++ known topic rumour s0 v0 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still.
++ known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
 
 == dung_eater @ midway
 = as @ after_godrick
