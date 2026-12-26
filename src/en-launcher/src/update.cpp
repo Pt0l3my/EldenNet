@@ -96,7 +96,7 @@ std::optional<std::vector<Release>> read_releases(std::string_view text) {
     Release r;
     r.tag = text_of(one, "tag_name");
     r.version = r.tag.starts_with('v') ? r.tag.substr(1) : r.tag;
-    if (!compare_versions(r.version, r.version)) continue;  // no version of ours, so no tag to make an address of either
+    if (!compare_versions(r.version, "0.0.0")) continue;  // no version of ours, so no tag to make an address of either
     r.test = flag_of(one, "prerelease") || r.version.find('-') != std::string::npos;
     if (const std::string at = text_of(one, "published_at"); day(at)) r.day = at.substr(0, 10);
     if (const auto files = one.find("assets"); files != one.end() && files->is_array()) {

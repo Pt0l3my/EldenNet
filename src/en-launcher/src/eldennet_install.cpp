@@ -167,6 +167,7 @@ std::optional<std::vector<SumLine>> read_sums(std::string_view text) {
 }
 
 std::optional<int> compare_versions(std::string_view a, std::string_view b) {
+  if (a == b && !a.empty()) return 0;  // a label of a developer's own, too
   const auto x = read_version(a);
   const auto y = read_version(b);
   if (!x || !y) return std::nullopt;

@@ -32,7 +32,7 @@ struct SumLine {
 
 // Which of two versions is the later one: below 0 the first is older, 0 the same, above 0 newer. X.Y.Z comes after
 // X.Y.Z with a word (spike, lodestar, prealpha, alpha, beta, rc, in this order, each with its number). Nothing for
-// another form: whoever can't tell replaces nothing.
+// another form but its very equal: whoever can't tell replaces nothing.
 [[nodiscard]] std::optional<int> compare_versions(std::string_view a, std::string_view b);
 
 enum class HomeStep : std::uint8_t {

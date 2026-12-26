@@ -1709,10 +1709,9 @@ case("launcher-window-removes", PRESSER + ["500,tab,tab,enter,6000,enter,500,ent
      what="put there by the button and taken out by it again, which asks once more: both copies are as they were")
 
 
-def of_version(path, change):
-    """A program or library of the tests' build that says another version, by its resource's text alone."""
-    with open(path, "rb") as f:
-        data = f.read()
+def of_version(data, change):
+    """A program or library of the tests' build that says another version, by its resource's text alone; and that
+    version."""
     head = "ProductVersion\0".encode("utf-16-le")
     at = data.index(head) + len(head)
     while data[at:at + 2] == b"\0\0":
@@ -1720,7 +1719,7 @@ def of_version(path, change):
     end = data.index(b"\0\0\0", at) + 1
     was = data[at:end].decode("utf-16-le")
     now = change(was)
-    assert len(now) == len(was) and now != was, (was, now)
+    assert len(now) == len(was), (was, now)
     return data[:at] + now.encode("utf-16-le") + data[end:], now
 
 
@@ -1761,8 +1760,15 @@ def as_downloaded_with(change, listed=True, menu=False, answers=True):
         as_downloaded(menu=menu)(paths)
         other = os.path.join(paths["case"], "Other")
         shutil.copytree(paths["top"], other)
+        to = change
+        if change is None:  # the same version again, over a folder with a damaged file and one that is gone
+            os.remove(os.path.join(paths["top"], "EldenNet", "eldennet-dashboard.exe"))
+            running = of_version(pathlib.Path(other, "EldenNet.exe").read_bytes(), lambda v: v)[1]
+            to = lambda v: running
+            library = pathlib.Path(paths["top"], "EldenNet", "eldennet.dll")
+            library.write_bytes(of_version(library.read_bytes(), to)[0] + b"damaged")
         for name in ("EldenNet.exe", os.path.join("EldenNet", "eldennet.dll")):
-            data, paths["other_version"] = of_version(os.path.join(other, name), change)
+            data, paths["other_version"] = of_version(pathlib.Path(other, name).read_bytes(), to)
             with open(os.path.join(other, name), "wb") as f:
                 f.write(data)
         with open(os.path.join(other, "EldenNet", "SHA256SUMS"), "w", newline="\n") as f:
@@ -1825,14 +1831,15 @@ def check_download_is(which):
     return check
 
 
-def check_handed_over(r):
+def check_handed_over(r, step="updated"):
     """The new version's own part, from the log on disk, for it writes to no console: it waited for the old one's end, put
     itself in its place and started what stands there, whose window told of it and cleared the unpacked folder away."""
     with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "launcher.log"), encoding="utf-8") as f:
         log = f.read()
     failures, at = [], 0
     for want in ("LAUNCHER update put=1 to=" + r.paths["other_version"], "action=update",
-                 "LAUNCHER finish exit=0", "LAUNCHER update ok=1 ended=1 step=updated", "LAUNCHER update started=1", "action=start",
+                 "LAUNCHER finish exit=0", "LAUNCHER update ok=1 ended=1 step=" + step,
+                 "LAUNCHER update started=1", "action=start",
                  "LAUNCHER window ok=1", "LAUNCHER update told=good cleared=1", "LAUNCHER window closed=1 at=player"):
         found = log.find(want, at)
         need(found >= 0, "launcher.log has no \"%s\" there" % want, failures)
@@ -1870,6 +1877,13 @@ case("launcher-window-update", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2
          check_handed_over, check_asked(0), check_download_is("other")),
      what="a newer download's zip: it is checked and unpacked, Update hands over to it, it takes the old one's place once "
           "that has ended, and its window opens; the copies of the game are as they were, and nobody asked GitHub",
+     **updating(("graceui", "dashboard")))
+case("launcher-window-update-repair", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
+     ["--file", "{zip}"], prepare=as_downloaded_with(None, menu=True),
+     check=all_of(window_case(lines=(
+         ("LAUNCHER", "update", {"file": "same"}), ("LAUNCHER", "update", {"put": 1}))),
+         lambda r: check_handed_over(r, "repaired"), check_asked(0), check_download_is("other")),
+     what="the zip of the version there is, over a folder with a damaged file and one that is gone: Repair puts them back",
      **updating(("graceui", "dashboard")))
 case("launcher-window-update-older", PRESSER + ["4000,escape,500,escape"] + HOMEARGS + UPDATEARGS + ["--file", "{zip}"],
      prepare=as_downloaded_with(older_version),

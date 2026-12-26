@@ -304,6 +304,10 @@ TEST_CASE("versions: numbers by their size, a word before the version it leads t
     CAPTURE(no);
     CHECK_FALSE(compare_versions(no, "1.0.0").has_value());
   }
+  // A developer's own label is the same version as itself, whatever its word.
+  CHECK(compare_versions("0.1.0-devkit.12", "0.1.0-devkit.12") == 0);
+  CHECK_FALSE(compare_versions("0.1.0-devkit.12", "0.1.0-devkit.13").has_value());
+  CHECK_FALSE(compare_versions("", "").has_value());
 }
 
 TEST_CASE("the version of a program of ours is its ProductVersion, and nobody else's is read") {
