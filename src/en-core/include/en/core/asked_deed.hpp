@@ -1,0 +1,30 @@
+// Whether a line of the player's asks the person for a deed that no talk can do: to come along or to lead, to heal, to
+// hold them, to lend or give something of their own (Lore's B148; V72 to V74). As shipped, people said that they did it
+// in 59 replies of 248, and nothing happened in the game. Told so in the standing prompt they did it as often; told
+// beside the question, of that very deed and of what they do in its stead, in none. So block 11 says it on the turn
+// that asks (its `asked_deed`), and no other prompt changes by a letter.
+//
+// The signs are English, and take too few lines rather than too many: a line that is missed is answered as before, but
+// a line of ordinary talk that is taken is answered with a refusal nobody asked for. So a request has to stand at the
+// beginning of a piece of the line, its courtesies and its asking words taken off.
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <string_view>
+
+namespace en::core {
+
+enum class AskedDeed : std::uint8_t { None, Go, Heal, Hold, Lend };
+
+// What each is called: in the templates, and in a persona's `does`, the deeds the game itself has it do for the
+// Tarnished, or that it does already. For those the task says nothing.
+inline constexpr std::array<std::string_view, 4> kDeedNames = {"go", "heal", "hold", "lend"};
+[[nodiscard]] constexpr std::string_view name_of(AskedDeed d) noexcept {
+  return d == AskedDeed::None ? std::string_view() : kDeedNames[static_cast<std::size_t>(d) - 1];
+}
+
+// The deed `line` asks for, the first that is found.
+[[nodiscard]] AskedDeed asked_deed(std::string_view line);
+
+}  // namespace en::core

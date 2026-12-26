@@ -12,6 +12,7 @@
 
 #include <toml.hpp>
 
+#include "en/core/asked_deed.hpp"  // kDeedNames
 #include "en/core/cards.hpp"    // kPersonaCombatKeys
 #include "en/core/knowledge.hpp"  // kWorldStagesPath
 #include "en/core/profile.hpp"  // the player's layers
@@ -47,6 +48,12 @@ constexpr std::string_view kMovedKnows =
 constexpr std::string_view kMovedUnlock =
     "is no key of a stage since proposal 0006: write a segment of block \"self\", opened by since('<stage>'), in the "
     "NPC's knowledge file (knowledge/npcs/<id>.toml)";
+// A list out of the four deeds that a line may ask for (asked_deed.hpp).
+constexpr Field deeds(std::string_view key) {
+  Field f = list(key, 0, 4);
+  f.one_of = kDeedNames;
+  return f;
+}
 constexpr std::array<Field, 7> kAwareness = {
     regions("home", 3),
     moved("tie", kMovedTie),
@@ -67,7 +74,7 @@ constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
 // `[stages.self]` (content.hpp's StageSelf): the persona's own fields that a stage may set anew, each held to its cap.
-constexpr std::array<Field, 18> kSelf = {
+constexpr std::array<Field, 19> kSelf = {
     choice("register", kRegisters),
     text("what_they_are", 30),
     text("role", 20),
@@ -86,10 +93,11 @@ constexpr std::array<Field, 18> kSelf = {
     list("deflections", 3, 5, 20),
     list("subjects", 3, 8, 10, 50),  // what it likes to talk of from here on (Persona::subjects_at)
     integer("reply_words_max", 10, 60),
+    deeds("does"),  // the persona's own, set anew from this stage on; none: []
 };
 constexpr Spec kSelfSpec{kSelf};
 // Where each of them stands in the record. The deflections and the subjects are never in a prompt's.
-constexpr std::array<std::pair<std::string_view, std::string_view>, 16> kSelfAt = {{{"public", "what_they_are"},
+constexpr std::array<std::pair<std::string_view, std::string_view>, 17> kSelfAt = {{{"public", "what_they_are"},
                                                                                     {"public", "role"},
                                                                                     {"public", "appearance"},
                                                                                     {"private", "personality"},
@@ -104,6 +112,7 @@ constexpr std::array<std::pair<std::string_view, std::string_view>, 16> kSelfAt 
                                                                                     {"voice", "openers"},
                                                                                     {"voice", "tics"},
                                                                                     {"", "register"},
+                                                                                    {"", "does"},
                                                                                     {"", "reply_words_max"}}};
 constexpr std::array<Field, 34> kStage = {
     required(text("id", 0, 32)),
@@ -194,7 +203,7 @@ constexpr Spec kPresenceSpec{kPresence};
 // One other the character knows, by the id of its row, and what it calls them (Lore's e458; content.hpp's Call).
 constexpr std::array<Field, 2> kCall = {required(text("who", 0, 32)), required(text("name", 0, 32))};
 constexpr Spec kCallSpec{kCall};
-constexpr std::array<Field, 30> kPersona = {
+constexpr std::array<Field, 31> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
@@ -224,6 +233,7 @@ constexpr std::array<Field, 30> kPersona = {
     tables("calls", 0, 48, &kCallSpec),
     table("seed", &kPersonaSeedSpec),
     choice("fights", kFights),
+    deeds("does"),  // what the game itself has it do for the Tarnished (asked_deed.hpp)
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
 constexpr Spec kPersonaSpec{kPersona};

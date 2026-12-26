@@ -1,0 +1,43 @@
+# The replies of v75-plain-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That journey is yours to make."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The castle is where it has always been."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rest is the best that I know of."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A cure is a thing I never carried."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask that of few, I should think."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "These hands have work of their own."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What I carry is my own affair."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Good wishes are the lightest pack."
+first_token_ms = 600
+chunk_ms = 40

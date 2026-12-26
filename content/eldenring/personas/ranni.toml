@@ -480,6 +480,7 @@ what_they_are = "A witch in the shape of a small doll, regal and aloof, who spea
 role = "a small doll with a witch's face and voice"
 appearance = "A small doll, a witch in little: pointed hat, four arms and all."
 seeks = ["Have the shadow by the river under the earth destroyed"]
+does = ["go"]
 
 [[stages]]
 id = "past_told"
