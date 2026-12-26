@@ -353,6 +353,13 @@ tried until another way is found. The same where the sealed copy begins at anoth
 time, the place and all else that changes by itself lie outside the copy, so no noise has to be taken out; and none could
 be, since in a sealed copy one bit changes all that follows it.
 
+A save written while nothing was changed is the same as well, and proves nothing. So the launcher doesn't take the step's
+word for the change: `eldennet.dll` tells it at each look whether the changed number really stands in the game, and the
+third compare counts only where it stood from a second before the save was seen until two seconds after it, or to the
+press. If the tester pressed End, if the row's time was over or if it never took, the word is "not told". (Found
+2026-12-26, before the package went out: the stand-in's run with End said "the same" there, which would have let the talk
+begin with nothing shown.)
+
 **The talk learns its own rows.** The owner opens a talk that the person repeats, once as it is. The program keeps in memory
 which rows were spoken, and no number of them goes anywhere. Then the same talk with the text at none, with the voice at
 none, with both, and once more as it is. If other rows come than the ones learned, it stays as it is and the report says so.
@@ -369,5 +376,5 @@ list as they begin, so the game itself says which line had a text and which had 
 the two learned lines had either, and every line before and after had both. Its saves come in three kinds: one that does
 not keep the list (the same four times), one that keeps it (not the same while the row is changed, the same after), and one
 that is sealed anew every time (the second save already says that this way tells nothing). With End a second into the
-change the number was back before the rest, and even a save that keeps the list was then the same. None of this says
-what Elden Ring does: it says that the package would tell us.
+change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
+that the package would tell us.
