@@ -1,4 +1,4 @@
-// en_fuzz_archive: the archive of all logs (src/eldennet's archive.hpp), packed and read back. The input is a byte for the
+// en_fuzz_archive: the archive of all logs (en-logs), packed and read back. The input is a byte for the
 // size of the pieces it is given in, then the text to pack, in which a 0xFF stands for a run copied from what came
 // before it: its length and how far back, two bytes each. So a few bytes make long matches, near and far, which is what the
 // packer chooses between. Read back by the tests' own strict decoder (lzma_check.hpp). A finding, besides an exception
@@ -11,8 +11,8 @@
 #include <span>
 #include <vector>
 
-#include "../../src/eldennet/tests/lzma_check.hpp"
-#include "en/shell/archive.hpp"
+#include "../../src/en-logs/tests/lzma_check.hpp"
+#include "en/logs/archive.hpp"
 
 namespace {
 
@@ -45,7 +45,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   const std::size_t piece = std::size_t{1} << (data[0] % 19);
   const std::vector<std::uint8_t> text = text_of({data + 1, size - 1});
   std::vector<std::uint8_t> packed;
-  en::shell::LzmaEncoder e([&](std::span<const std::uint8_t> b) {
+  en::logs::LzmaEncoder e([&](std::span<const std::uint8_t> b) {
     packed.insert(packed.end(), b.begin(), b.end());
     return true;
   });
@@ -58,8 +58,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   }
   if (!e.finish()) fail("the end refused");
   if (e.packed() != packed.size()) fail("a size that is not its own");
-  const auto props = en::shell::LzmaEncoder::properties();
-  const auto back = en::shell::check::unlzma(props, packed, text.size());
+  const auto props = en::logs::LzmaEncoder::properties();
+  const auto back = en::logs::check::unlzma(props, packed, text.size());
   if (!back || *back != text) fail("the text does not come back");
   return 0;
 }

@@ -3289,7 +3289,7 @@ def write_test_steps(appdata):
             f.write(held)
 
 
-# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its LZMA stream unpacked by Python's own
+# What a `.7z` of EldenNet's own (src/en-logs/src/archive.cpp) holds, by name: its LZMA stream unpacked by Python's own
 # decoder, the stream of its stored files behind it, and its header read as 7-Zip's own description of the format has it.
 def read_7z(whole):
     if whole[:8] != b"7z\xbc\xaf\x27\x1c\x00\x04" or zlib.crc32(whole[12:32]) != struct.unpack("<I", whole[8:12])[0]:
@@ -3394,7 +3394,7 @@ def check_packed_logs(r, answer, given):
 
 # One archive: every log as it stands on the disk (what was written since is behind it), GraceUI's own beside them, and
 # nothing else of the folders.
-def check_archive(r, folder, archive, whole, to, failures, steps=None):
+def check_archive(r, folder, archive, whole, to, failures, steps=None, source="ELDENNET"):
     need(re.fullmatch(r"EldenNet-logs-[0-9A-Za-z.+-]+-\d{4}-\d\d-\d\d-\d{6}\.7z", archive) is not None,
          "an archive named %s" % archive, failures)
     try:
@@ -3417,10 +3417,58 @@ def check_archive(r, folder, archive, whole, to, failures, steps=None):
                if n.startswith("steps/") and re.fullmatch(r"steps/prealpha-\d+-\d+/answers\.jsonl", n) is None}
     need(of_test == {"steps/" + n: t for n, t in (steps or {}).items()}, "of the test's steps: %s" % sorted(of_test),
          failures)
-    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0,
-                                                         "pictures": len([n for n in of_test if n.endswith(".jpg")]),
-                                                         "left": 0})
+    failures += any_line_kv(r, source, "logs_pack", {
+        "ok": 1, "files": len(held), "unread": 0, "pictures": len([n for n in of_test if n.endswith(".jpg")]), "left": 0,
+        **({"to": to} if to else {})})
     return held
+
+
+# What the launcher's Logs page packs with the game closed (O258; proposal 0020 §9), and files beside it that it doesn't.
+OLD_ARCHIVES = ("EldenNet-logs-0.0.1-2020-01-01-000000.7z", "EldenNet-logs-0.0.1-2020-01-01-000001.part")
+PLAYED = {"logs/eldennet.log": "[{now}.000] ELDENNET start version=0.0.1\n", "logs/requests.log": "INVENTED words\n" * 4000,
+          "logs/replies.1.log": "INVENTED words\n", "crashes/1.json": "{}\n"}
+PLAYED_NOT = {"crashes/1.dmp": "x", "memory/invented.db": "x", "config/secrets.toml": "# nothing here\n",
+              "logs/%s" % OLD_ARCHIVES[0]: "x", "logs/%s" % OLD_ARCHIVES[1]: "x"}
+
+
+def as_played(paths):
+    """as_downloaded with the logs of a game played in the second copy, and what a player's folder holds besides."""
+    as_downloaded("game = {copy2}\n")(paths)
+    of = os.path.join(paths["appdata"], "EldenNet")
+    grace = os.path.join(paths["games"][1], "GraceUI", "user")
+    for path, text in [(os.path.join(of, *n.split("/")), x) for n, x in {**PLAYED, **PLAYED_NOT}.items()] + [
+            (os.path.join(grace, "graceui.log"), "GRACE start\n"), (os.path.join(grace, "settings.json"), "{}\n")]:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", newline="\n") as f:
+            f.write(text.replace("{now}", time.strftime("%Y-%m-%d %H:%M:%S")))
+    write_test_steps(paths["appdata"])
+    paths["before"] = files_under(paths["case"])
+
+
+def check_packed_by_launcher(r):
+    failures = []
+    folder = os.path.join(r.paths["appdata"], "EldenNet", "logs")
+    archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
+    need(len(archives) == 1 and archives[0] not in OLD_ARCHIVES, "the archives in the logs folder: %s" % archives,
+         failures)
+    for archive in archives[:1]:
+        with open(os.path.join(folder, archive), "rb") as f:
+            held = check_archive(r, folder, archive, f.read(), None, failures, TEST_STEPS, "LAUNCHER")
+        want = {n.removeprefix("logs/") for n in PLAYED} | {"launcher.log", "GraceUI/graceui.log"}
+        need({n for n in held if not n.startswith("steps/")} == want, "the archive holds %s" % sorted(held), failures)
+    return failures
+
+
+case("launcher-window-pack-logs",
+     PRESSER + ["500," + "tab," * 11 + "enter,500,tab,tab,tab,enter,8000,escape,500,escape"] +
+     HOMEARGS + ["--steam", "{steam}"], program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120,
+     env=EN_ENV, prepare=as_played,
+     check=both(window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),
+                                   ("LAUNCHER", "logs_pack", {"ok": 1, "stopped": 0})),
+                            none=(("LAUNCHER", "started"),)), check_packed_by_launcher),
+     what="Pack all logs in the launcher with the game closed: every log of the player's folder, GraceUI's own from the "
+          "copy played last, the crash records and a test's answers and pictures in one archive in the logs folder, the "
+          "one before it gone, and no setting, memory or dump in it")
 
 
 def check_graceui_pages(r):

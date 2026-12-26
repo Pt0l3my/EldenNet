@@ -67,6 +67,8 @@ class HomeWindow {
 [[nodiscard]] std::optional<fs::path> pick_folder(HWND owner);
 [[nodiscard]] std::optional<fs::path> pick_starter(HWND owner, const fs::path& near_by);
 [[nodiscard]] std::optional<fs::path> pick_zip(HWND owner);
+// A file's folder, with the file chosen in it. False: Windows couldn't.
+[[nodiscard]] bool show_in_folder(const fs::path& file);
 
 // GitHub's list of EldenNet's releases (releases.cpp): one question, asked when the player presses the button, with
 // nothing in it but EldenNet's name. `test_port`: this PC's port in GitHub's place. Its text where it answered 200.
