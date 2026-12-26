@@ -1952,6 +1952,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1934 | 2026-12-26 | An exception that is caught still takes the second try with it | FACT, METHOD | `#code` `#models` |
 | 1935 | 2026-12-26 | A writer that leaves out a sign it can't write makes one thing of two | FACT, METHOD | `#code` `#launcher` |
 | 1936 | 2026-12-26 | A test that fills a queue has to know first that the worker holds its line | METHOD | `#tests` `#voices` |
+| 1937 | 2026-12-26 | A line that is moved to somebody else is sent twice, and only one of the two may sound | FACT, METHOD | `#engine` `#voices` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27346,6 +27347,10 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   now, and a test holds it to that.
 - (LIKELY) Another PC with the same tools gives them too: nothing in them names the machine. Nobody has tried it yet.
 - GraceUI's DLL is built by the same compiler the same way, so its own release needs the same (told to Grace).
+- Later, 2026-12-26: the header's checksum (`/RELEASE`, WHY§2015) changes nothing of it: the five programs of
+  0.1.0-prealpha.15's commit, a test build, came out the same, byte for byte, from two builds at the fixed place. The
+  package itself had been built in another folder, so its sums could not be held against them. From prealpha.16 on a
+  package is packed from the tree that `reproduce.py build` leaves, and its sums are held against a second build.
 
 ### 1917. A patch day's release could not be packed: the game's tables alone, held to the release they are for by its own reader
 
@@ -27678,6 +27683,20 @@ the worker had not yet taken its first line when the queue was full; it took it 
 the refused one was accepted. Seen once at Lore's in some thirteen runs. The test now has the server hold a line, waits
 until it has it, and counts that exactly as many go in as the queue holds. A test about a full queue starts from a state
 it has seen, not from one that time has probably brought about.
+
+### 1937. A line that is moved to somebody else is sent twice, and only one of the two may sound
+
+`2026-12-26` · FACT, METHOD · `#engine` `#voices` · refs: O277, O97, WHY§2030
+
+- (FACT) When somebody else is picked to answer the player's line, the box closes and opens on them, and the line passes
+  the same function a second time there. The first build of the player's own voice began the line in that function, so
+  it was made and said twice. A first guard compared the words with those said before; it stood behind the place where
+  the second one had begun already.
+- (DECIDED) The line is said where it is sent, once, and the moved line carries that it was said. Words are no name for
+  a line: a player may send the same ones twice, and then both are heard.
+- (METHOD) What does something in the world (a sound, a call that costs, a file) goes beside the event that causes it,
+  not into a function that several ways lead through. To find the like, ask of every such function who calls it twice
+  for one event.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
