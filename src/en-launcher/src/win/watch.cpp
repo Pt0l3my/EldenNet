@@ -761,6 +761,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       if (const auto c = copy_crash(b)) {
         say("crash code=0x%08X thread=%s module=%s offset=0x%llX chained=%d", c->code, w::to_string(c->thread),
             c->module.c_str(), static_cast<unsigned long long>(c->offset), c->chained ? 1 : 0);
+        for (std::size_t i = 0; i < c->calls.size(); ++i) {
+          say("crash_call n=%zu module=%s offset=0x%llX", i + 1,
+              c->calls[i].module.empty() ? "none" : c->calls[i].module.c_str(),
+              static_cast<unsigned long long>(c->calls[i].offset));
+        }
       }
       wb.ack_crash();
     }

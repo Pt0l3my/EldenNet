@@ -158,21 +158,39 @@ Job job_of(const Block& b) noexcept {
   return job;
 }
 
-void set_module_name(Crash& c, const wchar_t* name, std::size_t length) noexcept {
+namespace {
+
+using ModuleName = std::array<char, kModuleNameBytes>;
+
+void put_name(ModuleName& to, const wchar_t* name, std::size_t length) noexcept {
   std::size_t n = 0;
   for (std::size_t i = 0; i < length && n + 1 < kModuleNameBytes; ++i) {
     const wchar_t w = name[i];
     const bool keep = (w >= L'a' && w <= L'z') || (w >= L'A' && w <= L'Z') || (w >= L'0' && w <= L'9') || w == L'.' ||
                       w == L'_' || w == L'-' || w == L'+' || w == L' ';
-    c.module[n++] = keep ? static_cast<char>(w) : '?';
+    to[n++] = keep ? static_cast<char>(w) : '?';
   }
-  for (std::size_t i = n; i < kModuleNameBytes; ++i) c.module[i] = '\0';
+  for (std::size_t i = n; i < kModuleNameBytes; ++i) to[i] = '\0';
 }
 
-std::string_view module_name(const Crash& c) noexcept {
+std::string_view name_in(const ModuleName& m) noexcept {
   std::size_t n = 0;
-  while (n < kModuleNameBytes && c.module[n] != '\0') ++n;
-  return std::string_view(c.module.data(), n);
+  while (n < kModuleNameBytes && m[n] != '\0') ++n;
+  return std::string_view(m.data(), n);
+}
+
+}  // namespace
+
+void set_module_name(Crash& c, const wchar_t* name, std::size_t length) noexcept { put_name(c.module, name, length); }
+std::string_view module_name(const Crash& c) noexcept { return name_in(c.module); }
+std::string_view module_name(const CrashCall& c) noexcept { return name_in(c.module); }
+
+void add_crash_call(Block& b, const wchar_t* name, std::size_t length, std::uint64_t offset) noexcept {
+  const std::uint32_t n = b.crash_calls.load(std::memory_order_relaxed);
+  if (n >= kCrashCalls) return;
+  b.crash_call[n].offset = offset;
+  put_name(b.crash_call[n].module, name, length);
+  b.crash_calls.store(n + 1, std::memory_order_release);
 }
 
 MarkSource mark_source(const Marks& m) noexcept {
