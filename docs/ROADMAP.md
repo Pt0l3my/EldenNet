@@ -5429,6 +5429,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Ranni then says that she never heard of Stormveil, for her notes hold nothing on it. Every character is asked about
     twenty great names at every build now (engine 4d12e6a6); Lore closes the 31 gaps found, and then the sentence goes
     into block 1, after one more short run.
+    Later (2026-12-26, WHY§1925): the gaps are closed and the short run is read: none of 480 ordinary questions goes
+    unanswered. The sentence goes in after prealpha.12.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing

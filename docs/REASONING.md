@@ -1940,6 +1940,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1922 | 2026-12-25 | Asked to go through the game's line piece by piece, they leave out as much and invent more: the shipped wording stays | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
 | 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
 | 1924 | 2026-12-26 | The recordings are asked of a second reader, one question at a time: a person's list must not hold up the talk that somebody waits for | FACT, DECIDED | `#engine` `#voice` `#devkit` |
+| 1925 | 2026-12-26 | With the gaps closed, everybody answers what people of the land know; what is still made up is the smaller model's, in broken words | FACT, DECIDED | `#prompts` `#measuring` `#lore` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27402,6 +27403,26 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - (METHOD) The asker was written before the reader's messages were there, against a header of guesses kept outside the
   repository, and had passed its own tests by then. The real ones differed in a few fields and one ending, so
   it stood ready within minutes of them.
+
+### 1925. With the gaps closed, everybody answers what people of the land know; what is still made up is the smaller model's, in broken words
+
+`2026-12-26` · FACT, DECIDED · `#prompts` `#measuring` `#lore` · refs: WHY§1923, WHY§1919, NPC§3.3, NPC§12.1, tests/guard/known.toml, tests/guard/great_names.toml
+
+- (FACT) The short run that WHY§1923 asked for, with the sentence in block 1 as it will ship: eight characters who had
+  gaps that Lore has closed (Ranni, Hewg, Tanith, Gurranq, Shabriri, Albus, Jar-Bairn, Fia), 672 replies by the owner's
+  two models. Of 480 ordinary questions, six of every ten about great names of the land, none was left unanswered; nine
+  of 252 were before, all of them Ranni's.
+- (FACT) Of 192 replies about what we invented, 30 told something: 3 of the 31B's 96 and 27 of the 26B's 96. Eighteen are
+  Gurranq's and Albus's, who speak in few and broken words. Nineteen are a road, a distance or a number of days ("turn
+  left"); eleven tell of an invented night of bells, most with something from their own notes, set in the wrong place.
+- (LIKELY) No fault of the sentence. There is no run of these eight without it, so what it takes away in them is not
+  measured; for the six of WHY§1923 it was four in five.
+- (DECIDED) It goes into block 1 after prealpha.12 (Engine, K933, K947), with the test and the renewed prompt goldens in
+  the same landing. A made-up road from the smaller model is left as it is: nothing hangs on it, and a second rule
+  for it would cost every character tokens at every line.
+- (FACT) Seen on the way: a reply that begins "So it is said: thou art" lost those words, for the filter took them for a
+  speaker's name before a colon. 2 of 3,592 replies. A name that is not the character's own now has to begin every word
+  with a capital, and be followed by a sentence of its own.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
