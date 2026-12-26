@@ -1956,6 +1956,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1952 | 2026-12-26 | A page that keeps its place by a thing in sight jumps when a log inside it drops its oldest lines | FACT, METHOD | `#jobrunner` `#pages` |
 | 1953 | 2026-12-26 | A list of test programs written by hand leaves the newest one out | METHOD | `#tests` `#voice` |
 | 1954 | 2026-12-26 | What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud | FACT, DECIDED | `#voice` `#speech` |
+| 1955 | 2026-12-26 | A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on | FACT (two fights), DECIDED | `#reader` `#augur` `#lodestar` |
 
 ## Entries
 
@@ -27628,3 +27629,27 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
   the one place that knows both the core and the voices.
 - Left to an ear: whether a comma sounds better than dots inside a sentence.
+
+### 1955. A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on
+
+`2026-12-26` · FACT (two fights), DECIDED · `#reader` `#augur` `#lodestar` · refs: O48, O220, S10.1.m, WHY§1773,
+WHY§1491
+
+- FACT, from Lodestar's round 53 (its messages 383 and 384): six helpers were called to a great fight in the open, and
+  the reader's search for the called, which asks for type 19, would have met none of them. Their type stayed the one of
+  any person throughout. What changed was the team: the white phantoms' from the call to the fall, their own or the
+  foe's. A helper of the round before, called to a fight in a place of its own, did have type 19 while he was there.
+- LIKELY, for both ways at once: called is type 19, or a type that is not "sent home", with that team and the mark of
+  who is switched on. Before his call a helper may have the team already, but is switched off. On 21 tapes it was true
+  of nobody else.
+- DECIDED: the second way is asked only while a great foe's bar is up, and never of the set of the spirits. A snapshot's
+  character carries the reader's word for it (`Chr::called`), and whatever asked for the type asks for either.
+- The search used to end for good after two passes that met nobody new, as if everybody were called at the start. In
+  this fight people were called one after another, some twice. So a new pass begins every four seconds while the bar is
+  up, and one who has fallen keeps his handle in the list: called again, he is there at the next look.
+- When the foe falls the team goes from everybody, while the helpers stand there for some forty seconds more. Whoever
+  was called at that moment stays so for up to a minute, or until the game switches him off or sends him home.
+- The rule waits for the table: `switched_on` was a lead, for the mark of one who had been called hadn't been seen. Until
+  its row says confirmed a snapshot tells the called by the type alone, as before.
+- METHOD: the log says now when somebody is called and when they have gone (`called here= who= row= type= near=`). A
+  round that only reads for research has the engine asleep, so what play does shows in a play package's log alone.
