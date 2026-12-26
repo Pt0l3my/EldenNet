@@ -6153,7 +6153,7 @@ def browse_voice_samples(paths, out):
                                   b.get("samples", {}).get("rows"))
         rows = {r["length"]: r["id"] for r in out["person"]["samples"]["rows"]}
         out["heard"] = view.command(E, "voice.hear", {"id": rows["2.0 s"]})
-        out["short"] = view.command(E, "voice.use", {"id": rows["2.0 s"]})
+        out["short"] = view.command(E, "voice.use", {"use": rows["2.0 s"]})
         for _ in range(40):  # the gate opens five clean seconds after the title
             out["tried"] = view.command(E, "voice.try", {})
             if out["tried"].get("ok"):
@@ -6172,7 +6172,7 @@ def browse_voice_samples(paths, out):
         out["own_words"] = view.command(E, "voice.try", {"id": who, "words": OWN_WORDS})
         out["said"] = until(lambda: [str(x) for x in server.said], lambda all_: len(all_) >= 3)
         # The other one is silent all through, so that it makes no sample: the choice falls back by itself.
-        out["use"] = view.command(E, "voice.use", {"id": rows["9.5 s"]})
+        out["use"] = view.command(E, "voice.use", {"use": rows["9.5 s"]})
         out["back"] = view.wait(E, "voice.people", timeout=30, want=lambda b: any(
             "7.0 s in use" in r["count"] for r in b.get("rows", [])))
         out["off"] = view.command(E, "settings.set", {"key": "voice.own", "value": False})
