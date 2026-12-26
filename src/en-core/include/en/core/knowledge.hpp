@@ -894,6 +894,7 @@ class Knowledge {
   std::vector<std::vector<std::string>> self_not_;    // set aside first, since it means something else
   std::vector<std::vector<std::string>> kin_;
   std::vector<std::vector<std::string>> back_;
+  std::vector<std::vector<std::string>> whole_;       // kinds of place whose names are read whole (B155)
   std::size_t described_ = 0;
   // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
   // one version of a part, its `inside` apart; they stand by entry, part and version.

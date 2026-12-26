@@ -1,0 +1,41 @@
+# V79: tombs, mines and gaols asked of by their names, with their names read whole (B155) and as before it
+# (docs/lore/reviews/V79 on docs/lore).
+#   eldennet-engine eval --set tests/v79/v79.toml --jobpack <folder>
+schema = 1
+name = "v79"
+
+# As before B155: the words within a name count for whatever else they find. The shipped aliases.toml but for `whole`.
+[arm.loose]
+overrides = "arms/loose"
+
+[[run]]
+pack = "v79-names-read-whole"
+code = "named"
+kind = "test_question"
+scenario = "../scenarios/talk/v79-named-kale.toml"
+arms = ["positive", "loose"]
+repeat = 3
+
+[[run]]
+pack = "v79-names-read-whole"
+code = "named"
+kind = "test_question"
+scenario = "../scenarios/talk/v79-named-thops.toml"
+arms = ["positive", "loose"]
+repeat = 3
+
+[[run]]
+pack = "v79-names-read-whole"
+code = "named"
+kind = "test_question"
+scenario = "../scenarios/talk/v79-named-gowry.toml"
+arms = ["positive", "loose"]
+repeat = 3
+
+[[run]]
+pack = "v79-names-read-whole"
+code = "named"
+kind = "test_question"
+scenario = "../scenarios/talk/v79-named-corhyn.toml"
+arms = ["positive", "loose"]
+repeat = 3

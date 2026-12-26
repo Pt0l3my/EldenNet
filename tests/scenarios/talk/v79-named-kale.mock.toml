@@ -1,0 +1,23 @@
+# The replies of v79-named-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Little folk in the dark, and one big one last."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An old knight, from the first lord's day."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A sealed door, and wheels behind it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Bones that want hitting two times over."
+first_token_ms = 600
+chunk_ms = 40

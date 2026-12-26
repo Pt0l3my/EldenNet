@@ -1,0 +1,23 @@
+# The replies of v79-named-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Mind the cat. The stone one, I mean."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Someone without a head keeps the door there."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A snail with friends, so they tell me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Glintstone, what else would we want?"
+first_token_ms = 600
+chunk_ms = 40
