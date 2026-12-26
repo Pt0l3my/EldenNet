@@ -2930,3 +2930,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **A file that can't be read counted as a yes.** With one letter wrong in `launcher.toml` the defaults are used, and the default is to look. So GitHub was asked though the player may have turned that off, and the day's note wrote the defaults over the file, with the copies' starters gone. Now nobody is asked then, and opening the window leaves such a file alone.
 - **A look that failed took away the mark** of a newer version that an earlier look had found. An answer that didn't come changes nothing now.
 - The whole suites at 591fd83c (prealpha.14's launcher): clang-cl 215 of 217, GCC 129 of 129, MinGW 99 of 100. What failed: one old case of the overlay's in both Windows builds (the count of typefaces), and the loader's case with its known race, which passed on wip/b30.
+
+### y1.178 The pick read the last line of an empty list: Rennala, calm, asked of somebody by their looks
+
+`2026-12-26` · FACT (a case that crashes without the mend; the shipped texts at the defaults end with a SIGSEGV) · `#library` `#talk` `#tests` · refs: B142, 55049aed, proposal 0010 §2.2, `test/looks-room` b6a03f77
+
+- **What.** Since B142 the last of a full turn's lines gives way to somebody whose looks a question tells. Where the speaker's standing lines alone fill `knowledge.lines`, there is no such line, and the code read it all the same. In no package that has gone out: prealpha.14 doesn't hold B142.
+- **Who.** Rennala once she has fallen: six lines she knows and four later truths, ten of the default ten. Asked with three looks of each of the 147 library lines that have them, ten questions find somebody for her, and each would end the process. Aureliette has five standing and is told of nobody by looks; at the four test states looked at nobody else has four or more, the setting's least.
+- **What stays.** With ten of ten taken, a turn of hers holds nothing that a question names. That is for Lore: fewer standing lines, or some joined.
+- **For later reading.** A bound that was only ever a `resize` became a look at an element. Where a list is cut to a room, the room can be nought.
