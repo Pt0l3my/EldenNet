@@ -809,11 +809,12 @@ class Analyser {
   }
 
   // Step 6, last: a direction written as a sentence of its own ("Growl.", "A long sigh.", "Chuckles softly."), from a
-  // closed list (Lore's sheet B128). Never "Bow!" or "Pause!", which are orders.
+  // closed list (Lore's sheet B128). Never "Bow!" or "Pause!", which are orders; and "A bow." or "A short bow." may be an
+  // answer on what somebody carries, so a bow is a direction only with a word that no weapon has.
   static bool direction(std::string_view text) {
     static constexpr std::array<std::string_view, 9> kNouns = {"growl", "sigh",  "chuckle", "grunt", "snort",
                                                                "hiss",  "groan", "gasp",    "giggle"};
-    static constexpr std::array<std::string_view, 2> kWithArticle = {"bow", "pause"};
+    static constexpr std::array<std::string_view, 5> kBows = {"low", "deep", "slight", "stiff", "small"};
     static constexpr std::array<std::string_view, 10> kVerbs = {"growls", "sighs",  "laughs", "chuckles", "grunts",
                                                                 "snorts", "hisses", "groans", "gasps",    "giggles"};
     static constexpr std::array<std::string_view, 4> kHow = {"softly", "low", "quietly", "deeply"};
@@ -832,7 +833,10 @@ class Analyser {
       }
     }
     if (n == 0) return in(kNouns, words[0]) || in(kVerbs, words[0]);
-    if (words[0] == "a" || words[0] == "an") return in(kNouns, words[n]) || in(kWithArticle, words[n]);
+    if (words[0] == "a" || words[0] == "an") {
+      if (words[n] == "bow") return n == 2 && in(kBows, words[1]);
+      return in(kNouns, words[n]) || words[n] == "pause";
+    }
     return n == 1 && in(kVerbs, words[0]) && in(kHow, words[1]);
   }
 

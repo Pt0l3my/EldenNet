@@ -103,13 +103,15 @@ TEST_CASE("step 6: a direction written as a sentence of its own is no speech, an
   const Run r = whole("Growl. Leave this hall.");
   CHECK(texts(r) == V{"Leave this hall."});
   CHECK(removed(r, Removed::Narration) == 6);
-  for (const char* gone : {"A sigh.", "A long sigh...", "Chuckles softly.", "SIGHS.", "A deep bow.", "Hiss!"}) {
+  for (const char* gone : {"A sigh.", "A long sigh...", "Chuckles softly.", "SIGHS.", "A deep bow.", "A slight bow.", "A pause.",
+                           "Hiss!"}) {
     CAPTURE(gone);
     CHECK(whole(gone).sentences.empty());
     CHECK(bytewise(gone).sentences.empty());
   }
   for (const char* kept : {"Bow!", "Pause!", "Sigh all you like.", "A bow and three arrows.", "Laughs are cheap.",
-                           "A soldier's sigh.", "Gasps, and then nothing.", "Growl, dog!", "A low, long sigh."}) {
+                           "A soldier's sigh.", "Gasps, and then nothing.", "Growl, dog!", "A low, long sigh.", "A bow.",
+                           "A short bow.", "A great bow."}) {
     CAPTURE(kept);
     CHECK(texts(whole(kept)) == V{kept});
   }
