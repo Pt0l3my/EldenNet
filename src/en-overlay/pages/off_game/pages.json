@@ -3480,7 +3480,7 @@
         {
           "id": "people",
           "title": "By name",
-          "description": "EldenNet's characters that have a model of their own. All the others share one human body, and what they wear isn't in it.",
+          "description": "EldenNet's characters that have a model of their own, from first to last and shared with nobody. Most of the others are the one human body, and what they wear isn't in it.",
           "blocks": [
             {
               "kind": "component",

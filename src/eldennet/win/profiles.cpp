@@ -18,12 +18,12 @@
 #include <vector>
 
 #include "dll.hpp"
-#include "en/overlay/devkit.hpp"
 #include "en/core/content_view.hpp"
 #include "en/core/own_list.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
+#include "en/overlay/devkit.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/types_facts.hpp"
 
@@ -280,11 +280,11 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.news = string_at(p.record, {"awareness", "news"});
     r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
     if (index != nullptr) {
+      std::vector<ov::DevkitBody> bodies;
       for (const ec::NpcParamRow& body : index->npc_params) {
-        const auto model = body.verified ? ov::devkit_model_of(body.param) : std::nullopt;
-        if (model && std::find(r.models.begin(), r.models.end(), *model) == r.models.end()) r.models.push_back(*model);
+        bodies.push_back({body.param, body.verified && body.from_stage.empty() && body.reveal_stage.empty()});
       }
-      std::sort(r.models.begin(), r.models.end());
+      r.models = ov::devkit_models_of(bodies);
     }
     own_layer(r, st, {p.id, kind_of(p)}, p.hash);
     rows.push_back(std::move(r));

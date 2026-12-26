@@ -32,6 +32,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -265,7 +266,8 @@ struct DevkitFacts {
 [[nodiscard]] nlohmann::json devkit_texts_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_map_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_pictures_body(const DevkitFacts& f, bool agreed);
-// `people` are EldenNet's own, for the list by name; null: none are loaded.
+// `people` are EldenNet's own, for the list by name; null: none are loaded. A model that two of them share stands
+// beside neither: one person may go by two names, and the number would tell.
 [[nodiscard]] nlohmann::json devkit_models_body(const DevkitFacts& f, bool agreed,
                                                 const CharacterFacts* people = nullptr);
 
@@ -273,6 +275,16 @@ struct DevkitFacts {
 // without the last four (y1.169; 224 rows of the player's game bore it out and none went against it but four of bodies
 // that nobody sees). The rows above stand on the shared human body, which tells nobody apart: none.
 [[nodiscard]] std::optional<std::int32_t> devkit_model_of(std::uint32_t row) noexcept;
+
+// One body of a character's, by its row of parameters.
+struct DevkitBody {
+  std::uint32_t row = 0;
+  bool first = false;  // sure to be theirs, and from their beginning on: no stage brings it
+};
+// The models that a character's name may stand beside, each once and in order (PAGES SP1, SP5). None for one who has
+// the shared human body too, at any time: then the other body is what they turn out to be or become, and the list would
+// tell it before the game does. The files don't always say which of the two comes first, so both ways are left out.
+[[nodiscard]] std::vector<std::int32_t> devkit_models_of(std::span<const DevkitBody> bodies);
 
 // Whose tiles a map has now: a number for the opening of the game, or for the picture or the view shown; 0: it has none.
 [[nodiscard]] std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept;

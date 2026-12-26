@@ -6627,6 +6627,9 @@ def check_devkit_page(r):
     # A stage gives Renna another name: she stands here as on Characters › Named NPCs, by the one of a first meeting.
     need({"id": "person/2050/persona.ranni", "name": "Renna", "number": "2050"} in named and
          "Ranni" not in {x["name"] for x in named}, "somebody whose name a stage changes: %s" % named, failures)
+    # Whoever turns into something, or shares a model with another of ours, isn't told of here.
+    need(not {"persona.rya", "persona.sellen", "persona.boc", "persona.albus", "character.pidia"} &
+         {x["id"].split("/")[2] for x in named}, "a model that tells too much: %s" % named, failures)
     need({"id": "person/2010/persona.blaidd", "name": "Blaidd", "number": "2010"} in named and len(named) > 20 and
          len({x["id"] for x in named}) == len(named) and [x["name"] for x in named] == sorted(x["name"] for x in named),
          "the people by name: %s" % named, failures)

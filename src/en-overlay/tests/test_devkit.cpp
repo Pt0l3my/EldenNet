@@ -816,6 +816,20 @@ TEST_CASE("devkit: whose model it is, by the number of a character's row") {
   }
 }
 
+TEST_CASE("devkit: whose name may stand beside a model") {
+  using Bodies = std::vector<DevkitBody>;
+  const auto of = [](const Bodies& b) { return devkit_models_of(b); };
+  CHECK(of({{62910100, true}, {34510179, true}, {34510100, true}}) == std::vector<std::int32_t>{3451, 6291});
+  const std::vector<std::int32_t> one{2010};
+  CHECK(of({{20101000, true}, {20109120, false}}) == one);  // the same model at a later stage
+  CHECK(of({{20101000, true}, {39509038, false}}) == one);  // one that a stage brings: not told
+  // Somebody who has the human body too is on no list, whichever of the two the file names first, and sure or not.
+  CHECK(of({{523130000, true}, {39509000, true}}).empty());
+  CHECK(of({{37301000, true}, {523160010, false}}).empty());
+  CHECK(of({{10000000, true}}).empty());
+  CHECK(of({}).empty());
+}
+
 TEST_CASE("devkit: Game models by name: EldenNet's people with a model of their own") {
   Page p;
   CharacterFacts people;
@@ -827,13 +841,21 @@ TEST_CASE("devkit: Game models by name: EldenNet's people with a model of their 
   json b = p.space.body(kDevkitModels, p.facts);
   REQUIRE(b["people"]["rows"].size() == 3);  // one of them has two
   CHECK(b["people"]["rows"][0] == json{{"id", "person/50/persona.ferryman"}, {"name", "Old Bram"}, {"number", "50"}});
-  CHECK(b["people"]["rows"][2] == json{{"id", "person/61/persona.weaver"}, {"name", "Ysolde"}, {"number", "61"}});
+  CHECK(b["people"]["rows"][1] == json{{"id", "person/61/persona.weaver"}, {"name", "Ysolde"}, {"number", "61"}});
   for (const json& c : b["people"]["columns"]) CHECK(b["people"]["rows"][0].contains(c["id"].get<std::string>()));
-  CHECK(item(b, "Whose it is") == "Old Bram, Ysolde");  // the model shown is 50
+  CHECK(item(b, "Whose it is") == "Old Bram");  // the model shown is 50
   p.devkit.models.shown->ask.number = 61;
   CHECK(item(p.space.body(kDevkitModels, p.facts), "Whose it is") == "Ysolde");
-  p.devkit.models.shown->ask.number = 62;
+  p.devkit.models.shown->ask.number = 63;
   CHECK(item(p.space.body(kDevkitModels, p.facts), "Whose it is").is_null());
+  // One that two of them share is beside neither, for one person may go by two names.
+  people.rows[1].models = {61};
+  p.devkit.models.shown->ask.number = 61;
+  b = p.space.body(kDevkitModels, p.facts);
+  CHECK(b["people"]["rows"].size() == 2);
+  CHECK(b.dump().find("person/61") == std::string::npos);
+  CHECK(item(b, "Whose it is").is_null());
+  people.rows[1].models.clear();
 
   // Show asks for the number, whole, and seen from where the last one was.
   p.devkit.models.shown->ask.piece = 1;

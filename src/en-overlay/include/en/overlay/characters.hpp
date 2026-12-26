@@ -102,8 +102,9 @@ struct ProfileRow {
   bool newer = false;          // written by a newer EldenNet: read-only here
   bool updated = false;        // the shipped profile changed since the layer was saved (its base_hash)
   std::uint32_t warnings = 0;  // the load's warnings about it
-  // The numbers of the game's models that are this person's own (devkit.hpp's devkit_model_of), each once and in order:
-  // Tools › Game models lists them by name. Empty for all who share the human body.
+  // The numbers of the game's models that are this person's own from the first meeting on (devkit.hpp's
+  // devkit_models_of), each once and in order: Tools › Game models lists them by name. Empty for all who have the
+  // shared human body, at any time.
   std::vector<std::int32_t> models;
 
   bool operator==(const ProfileRow&) const = default;

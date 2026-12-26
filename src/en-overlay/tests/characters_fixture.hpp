@@ -29,7 +29,7 @@ inline ProfileRow weaver() {
   r.key = "persona.weaver";
   r.name = "Ysolde";
   r.role = "a weaver of fishing nets";
-  r.models = {50, 61};
+  r.models = {61, 62};
   r.summary = "A quick-handed woman mending nets on a jetty, who looks up only when a stranger stops.";
   r.subjects = {"knots and the hands that tie them", "the catch this season"};
   r.register_id = "formal";

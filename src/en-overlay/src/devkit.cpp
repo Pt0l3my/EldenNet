@@ -5,6 +5,7 @@
 #include <array>
 #include <charconv>
 #include <cstdio>
+#include <map>
 #include <span>
 #include <string>
 #include <utility>
@@ -482,6 +483,18 @@ std::optional<std::int32_t> devkit_model_of(std::uint32_t row) noexcept {
   return static_cast<std::int32_t>(model);
 }
 
+std::vector<std::int32_t> devkit_models_of(std::span<const DevkitBody> bodies) {
+  constexpr std::uint32_t kSharedBody = 100'000'000;  // from here on
+  std::vector<std::int32_t> out;
+  for (const DevkitBody& b : bodies) {
+    if (b.row >= kSharedBody) return {};
+    if (const auto model = devkit_model_of(b.row); model && b.first) out.push_back(*model);
+  }
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+  return out;
+}
+
 json devkit_models_body(const DevkitFacts& f, bool agreed, const CharacterFacts* people) {
   std::string sentence = standing(f, agreed, "Open my game again");
   json out{{"agreed", agreed}, {"sentence", sentence.empty() ? models_words(f.models) : std::move(sentence)}};
@@ -489,11 +502,16 @@ json devkit_models_body(const DevkitFacts& f, bool agreed, const CharacterFacts*
   const auto& shown = f.models.shown;
   std::string whose;  // of EldenNet's people, who has the model shown
   if (agreed && f.state == State::Open && people != nullptr) {
+    std::map<std::int32_t, int> have;  // how many of them have it
+    for (const ProfileRow& r : people->rows) {
+      for (const std::int32_t n : r.models) ++have[n];
+    }
     for (const ProfileRow& r : people->rows) {
       for (const std::int32_t n : r.models) {
+        if (have[n] != 1) continue;
         named.push_back(json{{"id", std::string(kPerson) + std::to_string(n) + "/" + r.key},
                              {"name", r.name}, {"number", std::to_string(n)}});
-        if (shown && shown->ask.number == n) whose += (whose.empty() ? "" : ", ") + r.name;
+        if (shown && shown->ask.number == n) whose = r.name;
       }
     }
   }
@@ -647,7 +665,7 @@ DevkitModelAsked devkit_model_ask(std::string_view command, const json& args, co
       }
       return {ask, {}, {}};
     }
-    if (id.starts_with(kPerson)) {  // "person/2010/persona.blaidd": two people may have one model
+    if (id.starts_with(kPerson)) {  // "person/2010/persona.blaidd"
       const std::string_view rest = id.substr(kPerson.size());
       const auto of = whole_number(rest.substr(0, rest.find('/')));
       if (!of || *of < 0) return {std::nullopt, "invalid_value", "That name is not in the list any more."};
