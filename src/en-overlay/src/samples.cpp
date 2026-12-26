@@ -35,7 +35,7 @@ int rank_of(const SampleFacts::Person& p) {
   if (p.own_file) return 0;
   return p.choice == SampleFacts::Choice::Player ? 1 : p.recordings == 0 ? 3 : 2;
 }
-constexpr const char* kGroups[] = {"Your own file", "Chosen by you", "Chosen by EldenNet", "Never heard in your game",
+constexpr const char* kGroups[] = {"Your own file", "Chosen by you", "Chosen by EldenNet", "No recording in your game",
                                    "Not among those who talk with you"};
 
 std::optional<std::uint32_t> number(std::string_view text) {
@@ -69,7 +69,7 @@ std::optional<SampleRequest> read_sample_id(std::string_view id) {
 json samples_people_body(const SampleFacts& f) {
   std::vector<const SampleFacts::Person*> all;
   for (const SampleFacts::Person& p : f.people) {
-    if (p.recordings != 0 || p.own_file) all.push_back(&p);
+    if (p.recordings != 0 || p.own_file || (p.ours && f.reader == SampleFacts::Reader::Here)) all.push_back(&p);
   }
   std::stable_sort(all.begin(), all.end(), [](const auto* a, const auto* b) {
     if (rank_of(*a) != rank_of(*b)) return rank_of(*a) < rank_of(*b);
@@ -108,6 +108,8 @@ json samples_person_body(const SampleFacts& f, std::string_view id) {
     s = "You can listen to them. EldenNet doesn't speak for " + (p->name.empty() ? std::string("them") : p->name) + ".";
   } else if (p->own_file) {
     s = "Your own file in the recordings' folder goes before these. Take it out there to have one of them.";
+  } else if (p->recordings == 0) {
+    s = "Your game holds no recording of theirs. Give them a voice with a file of your own in the recordings' folder.";
   } else if (!f.on) {
     s = "Voices from your game are off, under Text-to-speech: nobody speaks from these.";
   } else if (now.empty()) {
@@ -119,7 +121,7 @@ json samples_person_body(const SampleFacts& f, std::string_view id) {
     s = "Their answers are made with the voice of the recording in use.";
   }
   // Said of nobody else: that somebody shares a voice with them is the story's to tell, never the page's.
-  if (p->ours && !p->own_file && p->unsure) {
+  if (p->ours && !p->own_file && p->unsure && p->recordings != 0) {
     s += " EldenNet isn't sure that all of these are theirs. Listen, and choose another if the voice is wrong.";
   }
   return json{{"sentence", std::move(s)},

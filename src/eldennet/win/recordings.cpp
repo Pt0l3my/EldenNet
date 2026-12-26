@@ -2,8 +2,8 @@
 // for them beside the game, and for the dashboard with the game closed. T6 alone. The log has what was asked, how long
 // it took, how it went and how many there were; never whose, which, a word or a sound.
 //
-// A probe build with a game's path in ELDENNET_TEST_RECORDINGS opens that game, and asks by itself: who there is, what
-// the first of them says, and the sound of the first of it.
+// A probe build with a game's path in ELDENNET_TEST_RECORDINGS opens that game; with ELDENNET_TEST_RECORDINGS_ASK set
+// too it asks by itself: who there is, what the first of them says, and the sound of the first of it.
 #include "en/shell/recordings.hpp"
 
 #include <string>
@@ -57,6 +57,11 @@ const std::string& test_game() {
   return game;
 }
 
+bool test_asks() {
+  static const bool asks = GetEnvironmentVariableW(L"ELDENNET_TEST_RECORDINGS_ASK", nullptr, 0) > 0;
+  return asks;
+}
+
 // The tests' own asker. Its answers are its own: with it, no other asks.
 void test_ask(Asking& a) {
   using en::shell::Speakers;
@@ -89,7 +94,7 @@ Recordings& recordings(const Shell& s) {
 void recordings_tick(const Shell& s, const en::core::Core& core, std::uint64_t now) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
 #if EN_PROBE
-    if (!test_game().empty()) {
+    if (test_asks()) {
       (void)recordings(s);
       test_ask(*g_asking);
     }

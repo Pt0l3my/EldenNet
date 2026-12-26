@@ -4935,7 +4935,8 @@ def check_people_recordings(r):
 
 case("launcher-eldennet-recordings", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--d3d12", "--calm", frames=1500),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
-     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=240,
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_RECORDINGS="{whole_game}",
+              ELDENNET_TEST_RECORDINGS_ASK="1"), timeout=240,
      prepare=install_eldennet(TALK_TAKEN % "dry", probe=True, then=install_people_recordings), check=check_people_recordings,
      what="The recordings of the game's people (O270): asked for in the background beside the game, one question at a "
           "time, and told in the log by numbers alone")

@@ -292,7 +292,9 @@ std::optional<SampleBook::Ask> SampleBook::lines_for(const Entry& e, bool soon) 
 std::optional<SampleBook::Ask> SampleBook::sample_for(const Entry& e, bool soon) const {
   if (e.none || e.keys.empty() || (e.sample && e.use && e.made == e.use->recording)) return std::nullopt;
   if (const auto ask = lines_for(e, soon)) return ask;  // its words go with a sample, so they are read first
-  return e.use ? std::optional(Ask{Ask::What::Sound, 0, e.use->recording, soon}) : std::nullopt;
+  if (!e.use) return std::nullopt;
+  if (const auto m = mute_.find(e.use->recording); m != mute_.end() && m->second >= kTries) return std::nullopt;
+  return Ask{Ask::What::Sound, 0, e.use->recording, soon};
 }
 
 std::optional<SampleBook::Ask> SampleBook::next(bool voices, bool page, std::span<const std::string> near) {
@@ -327,6 +329,7 @@ std::optional<SampleBook::Ask> SampleBook::next(bool voices, bool page, std::spa
 void SampleBook::told_who(std::optional<std::vector<GameSpeaker>> all) {
   if (who_ != Who::Asked) return;
   asked_.reset();
+  failures_.erase(0);
   if (!all || all->empty()) {
     who_ = Who::None;
     ++change_;
@@ -371,11 +374,16 @@ void SampleBook::use(Entry& e, const GameLine& line, bool player) {
 void SampleBook::told_lines(std::uint32_t key, std::optional<std::vector<GameLine>> lines) {
   if (!asked_ || asked_->what != Ask::What::Lines || asked_->key != key) return;
   asked_.reset();
-  const std::vector<GameLine> theirs = lines ? std::move(*lines) : std::vector<GameLine>{};
+  failures_.erase(key);
+  lines_here(key, lines ? std::move(*lines) : std::vector<GameLine>{}, false);
+}
+
+void SampleBook::lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed) {
   for (Entry& e : entries_) {
     if (std::find(e.keys.begin(), e.keys.end(), key) == e.keys.end()) continue;
     if (Held& h = hold(e.id); !h.whole) {
       h.by_key.insert_or_assign(key, theirs);
+      h.failed = h.failed || failed;
       if (h.by_key.size() < e.keys.size()) continue;
       for (auto& [k, some] : h.by_key) h.all.insert(h.all.end(), some.begin(), some.end());
       std::sort(h.all.begin(), h.all.end(), [](const GameLine& a, const GameLine& b) { return a.recording < b.recording; });
@@ -383,7 +391,12 @@ void SampleBook::told_lines(std::uint32_t key, std::optional<std::vector<GameLin
                               [](const GameLine& a, const GameLine& b) { return a.recording == b.recording; }),
                   h.all.end());
       h.whole = true;
-      if (e.ours) settle(e, h);
+      if (!e.ours) continue;
+      if (h.failed && (e.use || pick_line(h.all, poor_[e.id]) == nullptr)) {
+        e.none = !e.sample;  // for now: what was chosen may be among those that couldn't be read
+      } else {
+        settle(e, h);
+      }
     }
   }
   ++change_;
@@ -392,6 +405,7 @@ void SampleBook::told_lines(std::uint32_t key, std::optional<std::vector<GameLin
 void SampleBook::told_sound(GameRecording recording, std::optional<Sound> sound) {
   if (!asked_ || asked_->what != Ask::What::Sound || asked_->recording != recording) return;
   asked_.reset();
+  mute_.erase(recording);
   if (hear_ == recording) {
     hear_.reset();
     heard_ = sound;
@@ -416,6 +430,28 @@ void SampleBook::told_sound(GameRecording recording, std::optional<Sound> sound)
     e.made = recording;
     ++change_;
     ++samples_change_;
+  }
+}
+
+void SampleBook::failed() {
+  if (!asked_) return;
+  const Ask was = *asked_;
+  ++change_;
+  if (was.what == Ask::What::Sound && hear_ == was.recording) {
+    hear_.reset();  // the player presses again, if they still want to hear it
+    asked_.reset();
+    return;
+  }
+  asked_.reset();
+  if (was.what == Ask::What::Sound) {
+    ++mute_[was.recording];
+    return;
+  }
+  const bool enough = ++failures_[was.key] >= kTries;
+  if (was.what == Ask::What::Who) {
+    who_ = enough ? Who::None : Who::NotAsked;
+  } else if (enough) {
+    lines_here(was.key, {}, true);
   }
 }
 
@@ -458,6 +494,8 @@ void SampleBook::look_again() {
   for (auto& [id, k] : kept_) k.none = false;
   for (Entry& e : entries_) e.none = false;
   poor_.clear();
+  failures_.clear();
+  mute_.clear();
   kept_changed_ = true;
   ++change_;
 }

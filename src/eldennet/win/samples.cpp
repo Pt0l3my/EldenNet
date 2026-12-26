@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "dll.hpp"
@@ -42,6 +43,7 @@ constexpr std::size_t kKeptMax = std::size_t{4} << 20;  // chosen.json: some hun
 constexpr std::size_t kWordsMax = 4096;
 constexpr std::size_t kFilesMost = 256;
 constexpr std::size_t kNamesAtOnce = 16;
+constexpr std::uint64_t kRestMs = 5'000;
 
 std::wstring samples_folder(const Shell& s) {
   const std::wstring voices = voices_folder(s);
@@ -65,7 +67,7 @@ struct SampleRun {
   bool read = false;  // T10 has read what was kept
   std::optional<std::uint32_t> asked;  // the reader's number for it
   Ask ask;
-  std::uint64_t asked_at = 0;
+  std::uint64_t rest_until = 0;  // after a question that the reader failed at
   std::unique_ptr<SamplesOut> out;  // for T10, which has not taken the last yet
   std::uint64_t shown = ~std::uint64_t{0};
   std::uint64_t given = 0;
@@ -77,13 +79,16 @@ SampleRun& run() {
   return *g_samples;
 }
 
-const char* word_of(Ask::What w) noexcept {
-  switch (w) {
-    case Ask::What::Who: return "who";
-    case Ask::What::Lines: return "lines";
-    case Ask::What::Sound: break;
+// The reader's bytes as samples: 16 bits each, low byte first.
+std::optional<ev::Sound> sound_of(const en::shell::Sound& s) {
+  if (s.rate == 0 || s.samples.size() < 2) return std::nullopt;
+  ev::Sound out{static_cast<int>(s.rate), {}};
+  out.samples.reserve(s.samples.size() / 2);
+  for (std::size_t i = 0; i + 1 < s.samples.size(); i += 2) {
+    const auto low = static_cast<unsigned char>(s.samples[i]), high = static_cast<unsigned char>(s.samples[i + 1]);
+    out.samples.push_back(static_cast<std::int16_t>(static_cast<std::uint16_t>(low | (high << 8))));
   }
-  return "sound";
+  return out;
 }
 
 }  // namespace
@@ -152,60 +157,50 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
   if (!r.read) return false;
   b.allow(wanted.own);
 
-  en::shell::Recordings* reader = recordings(s);
-  if (reader != nullptr) {
-    for (en::shell::Recordings::Heard& h : reader->take_heard()) {
-      if (!r.asked || h.number != *r.asked) continue;
-      r.asked.reset();
-      Line l("samples_asked");
-      l.word("what", word_of(r.ask.what)).num("ms", now - r.asked_at);
-      if (!h.fault.empty()) l.word("failed", h.fault);
-      switch (r.ask.what) {
-        case Ask::What::Who: {
-          std::optional<std::vector<ev::GameSpeaker>> all;
-          if (h.speakers) {
-            all.emplace();
-            for (const auto& p : h.speakers->all) all->push_back({p.key, p.rows, p.recordings, p.fitting});
-            l.num("speakers", all->size());
-          }
-          b.told_who(std::move(all));
-          break;
-        }
-        case Ask::What::Lines: {
-          std::optional<std::vector<ev::GameLine>> lines;
-          if (h.sayings) {
-            lines.emplace();
-            for (const auto& x : h.sayings->all) lines->push_back({{x.voice, x.which}, x.millis, x.sure, x.words});
-            l.num("lines", lines->size());
-          }
-          b.told_lines(r.ask.key, std::move(lines));
-          break;
-        }
-        case Ask::What::Sound: {
-          std::optional<ev::Sound> sound;
-          if (h.sound && h.sound->rate != 0) sound = ev::Sound{static_cast<int>(h.sound->rate), std::move(h.sound->samples)};
-          b.told_sound(r.ask.recording, std::move(sound));
-          break;
-        }
+  using en::shell::Recordings;
+  Recordings& reader = recordings(s);
+  for (Recordings::Heard& h : reader.take_heard()) {
+    if (!r.asked || h.ref != *r.asked) continue;
+    r.asked.reset();
+    if (const auto* word = std::get_if<std::string_view>(&h.what)) {
+      if (r.ask.what == Ask::What::Sound && *word == "none") {
+        b.told_sound(r.ask.recording, std::nullopt);
+      } else {
+        b.failed();
+        r.rest_until = now + kRestMs;
       }
-      log(l, h.fault.empty() ? LogLevel::Info : LogLevel::Warn);
+    } else if (const auto* who = std::get_if<en::shell::Speakers>(&h.what)) {
+      std::vector<ev::GameSpeaker> all;
+      for (const en::shell::Speaker& p : who->all) {
+        all.push_back({p.key, {p.rows.begin(), p.rows.end()}, p.recordings, p.fitting});
+      }
+      b.told_who(std::move(all));
+    } else if (const auto* says = std::get_if<en::shell::Sayings>(&h.what)) {
+      std::vector<ev::GameLine> lines;
+      for (const en::shell::Saying& x : says->all) {
+        lines.push_back({{static_cast<std::uint32_t>(x.recording.voice), x.recording.which}, x.millis, x.sure, x.words});
+      }
+      b.told_lines(says->key, std::move(lines));
+    } else if (const auto* sound = std::get_if<en::shell::Sound>(&h.what)) {
+      b.told_sound(r.ask.recording, sound_of(*sound));
     }
-    if (!r.asked) {
-      std::vector<std::string> beside;
-      if (wanted.server && wanted.own) {
-        for (const auto& [id, dead] : core.present()) {
-          if (!dead) beside.push_back(id);
-        }
+  }
+  if (!r.asked && now >= r.rest_until) {
+    std::vector<std::string> beside;
+    if (wanted.server && wanted.own) {
+      for (const auto& [id, dead] : core.present()) {
+        if (!dead) beside.push_back(id);
       }
-      if (const std::optional<Ask> ask = b.next(wanted.server, wanted.page, beside)) {
-        const auto when = ask->soon ? en::shell::Recordings::When::Soon : en::shell::Recordings::When::Idle;
-        r.ask = *ask;
-        r.asked_at = now;
-        switch (ask->what) {
-          case Ask::What::Who: r.asked = reader->who(when); break;
-          case Ask::What::Lines: r.asked = reader->says(ask->key, when); break;
-          case Ask::What::Sound: r.asked = reader->sound({ask->recording.voice, ask->recording.which}, when); break;
-        }
+    }
+    if (const std::optional<Ask> ask = b.next(wanted.server, wanted.page, beside)) {
+      const auto when = ask->soon ? Recordings::When::Soon : Recordings::When::Idle;
+      r.ask = *ask;
+      switch (ask->what) {
+        case Ask::What::Who: r.asked = reader.who(when); break;
+        case Ask::What::Lines: r.asked = reader.says(ask->key, when); break;
+        case Ask::What::Sound:
+          r.asked = reader.sound({static_cast<std::int32_t>(ask->recording.voice), ask->recording.which}, when);
+          break;
       }
     }
   }
@@ -275,12 +270,12 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
   f.open = b.opened();
   f.lines.clear();
   const std::vector<ev::GameLine>* lines = f.open.empty() ? nullptr : b.lines(f.open);
-  f.lines_there = lines != nullptr;
+  const ev::SampleBook::Entry* shown = f.open.empty() ? nullptr : b.entry(f.open);
+  f.lines_there = lines != nullptr || (shown != nullptr && shown->keys.empty());  // the game has none of theirs
   if (lines != nullptr) {
-    const ev::SampleBook::Entry* e = b.entry(f.open);
     for (const ev::GameLine& l : *lines) {
-      f.lines.push_back({l.recording.voice, l.recording.which, l.millis, e != nullptr && e->use && e->use->recording == l.recording,
-                         l.words});
+      const bool in_use = shown != nullptr && shown->use && shown->use->recording == l.recording;
+      f.lines.push_back({l.recording.voice, l.recording.which, l.millis, in_use, l.words});
     }
   }
   f.hearing = b.hearing();

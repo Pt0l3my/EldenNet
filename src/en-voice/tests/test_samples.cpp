@@ -120,12 +120,71 @@ TEST_CASE("samples: who speaks is asked for once, for the page or for a voice, a
     n.look_again();
     CHECK(n.next(true, true, {}) == Ask{What::Who, 0, {}, true});
   }
-  SUBCASE("a reader that stopped is asked again") {
+  SUBCASE("a reader that could not tell is asked again, and let be after a few tries") {
     b.open("wren");
-    CHECK(b.next(false, true, {}).has_value());
+    const std::optional<Ask> first = b.next(false, true, {});
+    REQUIRE(first == Ask{What::Lines, 10, {}, true});
     CHECK_FALSE(b.next(false, true, {}).has_value());
-    b.lost();
-    CHECK(b.next(false, true, {}).has_value());
+    b.failed();
+    CHECK(b.next(false, true, {}) == first);
+    b.failed();
+    CHECK(b.next(false, true, {}) == first);
+    b.failed();  // the third: as if there were none, and their other talk is read all the same
+    CHECK(b.next(false, true, {}) == Ask{What::Lines, 11, {}, true});
+    b.told_lines(11, std::vector<GameLine>{line(110, 9'000)});
+    CHECK(b.entry("wren")->use->recording == GameRecording{110, 0});
+  }
+  SUBCASE("a failure is never kept as if somebody had no voice") {
+    b.open("miller");
+    for (int i = 0; i < SampleBook::kTries; ++i) {
+      REQUIRE(b.next(true, true, {}) == Ask{What::Lines, 20, {}, true});
+      b.failed();
+    }
+    CHECK(b.entry("miller")->none);
+    SampleBook next;  // the next start of the game
+    next.people(kPeople);
+    next.read_kept(b.take_kept().value(), "");
+    CHECK_FALSE(next.entry("miller")->none);
+  }
+  SUBCASE("the player's choice outlives a reader that fails") {
+    b.open("miller");
+    REQUIRE(b.next(true, true, {}));
+    b.told_lines(20, std::vector<GameLine>{line(200, 7'000), line(201, 5'000)});
+    REQUIRE(b.choose("miller", {201, 0}));
+    for (int i = 0; i < SampleBook::kTries; ++i) {
+      REQUIRE(b.next(false, true, {}) == Ask{What::Sound, 0, {201, 0}, true});
+      b.failed();
+    }
+    CHECK_FALSE(b.next(false, true, {}).has_value());
+    CHECK(b.entry("miller")->use == SampleBook::Use{{201, 0}, 5'000, true});
+    SampleBook next;
+    next.people(kPeople);
+    next.read_kept(b.take_kept().value(), "");
+    next.open("miller");
+    for (int i = 0; i < SampleBook::kTries; ++i) {
+      REQUIRE(next.next(true, true, {}) == Ask{What::Lines, 20, {}, true});
+      next.failed();
+    }
+    CHECK(next.entry("miller")->use == SampleBook::Use{{201, 0}, 5'000, true});
+    next.look_again();
+    CHECK(next.next(true, true, {}) == Ask{What::Who, 0, {}, true});
+  }
+  SUBCASE("a list that could not be read is asked for again") {
+    SampleBook n;
+    n.people(kPeople);
+    for (int i = 0; i < SampleBook::kTries; ++i) {
+      CHECK(n.next(true, false, {}).has_value());
+      n.failed();
+    }
+    CHECK(n.who() == SampleBook::Who::None);
+    CHECK_FALSE(n.next(true, true, {}).has_value());
+  }
+  SUBCASE("one that can't be heard waits for the next press") {
+    REQUIRE(b.hear({300, 0}));
+    REQUIRE(b.next(false, true, {}) == Ask{What::Sound, 0, {300, 0}, true});
+    b.failed();
+    CHECK_FALSE(b.hearing());
+    CHECK(b.hear({300, 0}));
   }
 }
 

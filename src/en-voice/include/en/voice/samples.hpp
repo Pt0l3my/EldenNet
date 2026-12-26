@@ -68,6 +68,7 @@ struct SamplePerson {
 class SampleBook {
  public:
   static constexpr std::size_t kLinesMost = 4;  // people whose lines are held at once: the last ones opened
+  static constexpr int kTries = 3;              // for a question that the reader fails at, before it is let be
 
   enum class Who : std::uint8_t {
     NotAsked,
@@ -122,11 +123,13 @@ class SampleBook {
   // speak soon, the one spoken with first.
   [[nodiscard]] std::optional<Ask> next(bool voices, bool page, std::span<const std::string> near);
 
-  // The answers; none of them: the reader couldn't tell. What nobody asked for is passed over.
+  // The answers; none of them: there is nothing of it in the game's files. What nobody asked for is passed over.
   void told_who(std::optional<std::vector<GameSpeaker>> all);
   void told_lines(std::uint32_t key, std::optional<std::vector<GameLine>> lines);
   void told_sound(GameRecording recording, std::optional<Sound> sound);
-  void lost() noexcept { asked_.reset(); }  // the reader has stopped: whatever was asked may be asked again
+  // The reader could not tell: it stopped, or took too long. The question is asked again, kTries times in all, then not
+  // until the next start of the game or look_again(). What was chosen stays chosen, and none of it is kept.
+  void failed();
 
   // The page: the person whose lines it shows ("" for nobody), and the player's choice among them.
   void open(std::string_view id);
@@ -168,6 +171,7 @@ class SampleBook {
     std::map<std::uint32_t, std::vector<GameLine>> by_key;
     std::vector<GameLine> all;  // once every key has answered
     bool whole = false;
+    bool failed = false;  // the reader failed at one of the keys: some may be missing
   };
   struct Kept {
     std::optional<Use> use;
@@ -180,6 +184,7 @@ class SampleBook {
   Held& hold(std::string_view id);
   void rebuild();
   void settle(Entry& e, const Held& h);
+  void lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed);
   void use(Entry& e, const GameLine& line, bool player);
   [[nodiscard]] std::optional<Ask> lines_for(const Entry& e, bool soon) const;
   [[nodiscard]] std::optional<Ask> sample_for(const Entry& e, bool soon) const;
@@ -196,6 +201,8 @@ class SampleBook {
   std::map<std::string, std::vector<GameRecording>, std::less<>> poor_;  // made no sample: too short once trimmed
   std::string open_;
   std::optional<Ask> asked_;
+  std::map<std::uint32_t, int> failures_;  // on end, by the speaker's number; 0: the list of them
+  std::map<GameRecording, int> mute_;      // the same of a sound; at kTries it isn't asked for
   std::optional<GameRecording> hear_;
   std::optional<Sound> heard_;
   std::vector<File> files_;
