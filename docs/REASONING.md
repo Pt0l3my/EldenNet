@@ -1944,6 +1944,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1926 | 2026-12-26 | A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long | FACT, DECIDED | `#launcher` |
 | 1927 | 2026-12-26 | Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named | DECIDED, METHOD | `#engine` `#devkit` `#logs` |
 | 1928 | 2026-12-26 | Counted block by block, EldenNet's own memory does not grow in play | FACT, METHOD | `#tests` `#performance` `#graceui` |
+| 1929 | 2026-12-26 | The tests are built for Windows with every batch: four of them held on Linux alone | FACT, METHOD | `#tests` `#launcher` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27524,6 +27525,18 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - (LIKELY) What still rises is Wine's and the stand-in game's, so the figure for a player's PC has to come from a player's
   PC. The log's `cost` line, every ten minutes, tells the whole process's memory from now on (`process_mb`), and
   `tools/calls/play.py` the first figure beside the last and the highest.
+
+### 1929. The tests are built for Windows with every batch: four of them held on Linux alone
+
+`2026-12-26` · FACT, METHOD · `#tests` `#launcher` · refs: O271, WHY§1926
+
+- (FACT) prealpha.13's head passed every test on Linux. Built with clang-cl, two of its test files were refused: one
+  read the environment as MSVC's library forbids, one left a new field without a value. Under Wine two more checks failed: a
+  test had written Steam's own file with single backslashes, which Steam doubles, so that only the first of three
+  folders was found; and Wine answers that it made a link to a folder, and makes none. No fault was in the program.
+- (METHOD) The package itself holds no test, so its build says nothing of this. Whoever lands a batch builds the tests
+  with clang-cl as well and runs the suites under Wine before "landed". A path in an invented file of another program
+  is written as that program writes it on Windows, and a test on links looks first whether there is one.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
