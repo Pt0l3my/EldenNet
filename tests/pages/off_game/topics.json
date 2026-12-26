@@ -1068,7 +1068,14 @@
               "text": "Set up EldenNet"
             },
             {
-              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", a few short steps. To have it in your browser while the game runs, press "
+            },
+            {
+              "strong": true,
+              "text": "Open in browser"
+            },
+            {
+              "text": " at the top of the menu. Or type the address yourself: it stands blurred beside that button, and a click on it shows it for a minute."
             }
           ],
           [

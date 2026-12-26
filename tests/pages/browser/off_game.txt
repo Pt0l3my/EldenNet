@@ -1436,6 +1436,14 @@ page tools.devkit:
   Passed
   A model
   Read.
+  Warning
+  EldenNet's own texts
+  1 place has six words on end, or more, that a text of your game has too. See Same words.
+  SAME WORDS
+  EldenNet's texts are written for it, and copy none of the game's. Listed here is each place where six words of theirs on end, or more, stand in a text of your game too, a hundred at most, for EldenNet's makers to look at. The log has the same list.
+  EldenNet's file Line From word Words on end In texts of the game They are
+  personas/an_invented_one.toml 40 12 7 2 Part of a text
+  encyclopedia/an_invented_place.toml 3 1 6 1 A name
   YOUR GAME
   Elden Ring
   3.14.15.0
