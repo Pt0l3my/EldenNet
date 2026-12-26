@@ -52,6 +52,8 @@
 
 namespace en::overlay {
 class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
+class Space;
+struct SampleFacts;
 }
 
 namespace eldennet {
@@ -300,6 +302,8 @@ struct ConfigAgain;  // below: settings.toml, providers.toml and secrets.toml as
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
 struct VoicesRead;   // voice.cpp: the player's recordings as T10 read them
+struct SamplesRead;  // samples.cpp: the samples out of the player's game, as T10 read what was kept
+struct SamplesOut;   // samples.cpp: those to keep
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 inline constexpr std::size_t kTalkAsks = 16;
@@ -351,6 +355,8 @@ struct Shell {
   std::atomic<ContentNext*> content_next{nullptr};
   std::unique_ptr<ContentNext> content_waiting;  // T6's
   std::atomic<VoicesRead*> voices_next{nullptr};  // the voices folder's recordings, the newest alone, T10 to T6
+  std::atomic<SamplesRead*> samples_next{nullptr};  // what its `game` folder kept, once, T10 to T6
+  std::atomic<SamplesOut*> samples_out{nullptr};    // and what goes there, T6 to T10: the next waits until it is taken
   // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
   // takes what the player changed in them by hand.
   std::atomic<ConfigAgain*> config_next{nullptr};
@@ -409,17 +415,23 @@ void push_banner(Shell& s, en::core::BannerReason reason, std::string_view detai
 
 // ---- The spoken voices (voice.cpp; en-voice; O260) ----
 [[nodiscard]] std::wstring voices_folder(const Shell& s);
-void read_voices(Shell& s) noexcept;  // T10: the player's recordings, read whole
+// T10: the player's recordings, read whole; `last` is what stood in their folder then, and nothing is read while it does.
+void read_voices(Shell& s, std::wstring& last) noexcept;
+void read_samples(Shell& s) noexcept;   // T10, once: the samples kept out of the player's game (samples.cpp)
+void write_samples(Shell& s) noexcept;  // T10: the new ones
 // T6: one of the `voice.*` settings changed; false when it is refused.
 bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
 // T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.
 void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
 void voice_core_gone(Shell& s) noexcept;
 // T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
-[[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core,
+[[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core,
                                                      const en::proto::WorldSnapshot* latest, std::uint64_t now) noexcept;
 void voice_try(Shell& s) noexcept;  // T6: Voice › Text-to-speech's Try it
 [[nodiscard]] const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept;  // T6: that page's
+// T6: Voice › Voice samples: what it shows, and what the player asked for there.
+[[nodiscard]] const en::overlay::SampleFacts* voice_samples(Shell& s) noexcept;
+void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept;
 // T6, for the log: whether an answer of this persona is asked for aloud, and if not, why.
 [[nodiscard]] const char* voice_word(Shell& s, std::string_view persona) noexcept;
 [[nodiscard]] std::string voice_own_host(Shell& s) noexcept;  // T6: the speech server's, never in a report

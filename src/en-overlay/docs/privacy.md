@@ -15,7 +15,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
-| voices | The recordings you gave characters for their voices, and how you want names said |
+| voices | The recordings you gave characters, those taken from your game, and how you want names said |
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
@@ -101,6 +101,10 @@ The recordings you put into the voices folder are yours: EldenNet reads them, an
 with what a character says, once you gave its address. No log, report or packed file holds a recording, a file's
 name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
 its file. Your server may have a copy of its own.
+
+**Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
+Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
+They go to your speech server and nowhere else. Turn it off, and the recordings are deleted.
 
 ## Your characters' memories
 

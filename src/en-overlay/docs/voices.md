@@ -1,27 +1,43 @@
 # Voices
 
-Characters can say their answers aloud, through a speech server of your own. This page takes you from nothing to the
-first spoken answer, and says what to do when nobody is heard. Without a speech server nothing is sent and nobody
-speaks.
+Characters can say their answers aloud, each with the voice your game gave them, through a speech server of your own.
+This page takes you from nothing to the first spoken answer, and says what to do when nobody is heard. Without a speech
+server nothing is sent and nobody speaks.
 
 ## What you need
 
 - **A speech server**, on this PC or on another PC at home. EldenNet has none of its own. Voice › Text-to-speech names
   the kinds it can speak with.
-- **A recording** of the voice a character is to have, unless your server has voices of its own. EldenNet does not take
-  the game's own voices yet.
-
-Take only a voice that is yours to use: your own, or that of somebody who agreed.
+- **Nothing else** for most characters: EldenNet finds their recordings in your own game. For somebody the game gives no
+  voice, or to have another one, you can add a recording of your own.
 
 ## The first voice
 
 1. Start your speech server, and wait until its window says that it is ready.
 2. Press F5 and open Voice › Text-to-speech. Type the server's address as its window shows it, with its port.
-3. Press **Open the folder**. Put a recording there: `everyone.wav` for everybody, or one that bears a character's name.
+3. Wait some seconds. Your game's recordings are read once for each version of the game, and the page says when they are
+   there.
 4. Press **Try it**. You hear one sentence, or the page says what is in the way.
 5. That is all. The next answer is heard from where its speaker stands. **Spoken voices** turns them off again.
 
-## Recordings
+## Voices from your game
+
+Voice › Voice samples lists everybody your game has recordings of. Choose somebody to see each recording with its
+words and its length, and the one in use.
+
+- EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
+- **Hear** plays one. **Use** has the character speak with it from the next answer on.
+- **Back to EldenNet's choice** undoes yours.
+- For a few people the page says that EldenNet isn't sure all of the recordings are theirs. Listen, and choose another
+  if the voice is wrong.
+
+The recordings in use are kept in EldenNet's own folder, so that the game's files are not read each time. Turn **Voices
+from your game** off, under Text-to-speech, and they are deleted.
+
+## Recordings of your own
+
+A file of your own goes before those from your game. Take only a voice that is yours to use: your own, or that of
+somebody who agreed. **Open the folder**, under Text-to-speech, shows where it goes.
 
 Each is one WAV file with one voice alone: no music, no second speaker and little noise. A character sounds like the
 recording you give them, so a clear one of a real person makes all the difference.
@@ -62,7 +78,8 @@ server that needs longer for a sentence always comes after the words. The page s
 Voice › Text-to-speech says how voices stand, in one sentence at its top. The usual reasons:
 
 - **Spoken voices** is off, or Volume is at 0.
-- Nobody has a voice: the folder is empty, or no file bears the character's name and there is no `everyone.wav`.
+- The character has no voice. Voice samples says whether your game has recordings of them. A file of your own gives
+  them one, and `everyone.wav` everybody.
 - The server does not answer, or refuses this PC. After three failures on end EldenNet leaves it alone for half a
   minute, and characters are read meanwhile.
 - Windows has no sound device to play on.

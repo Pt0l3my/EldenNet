@@ -1121,6 +1121,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       perf = perf_view(s, core);
       facts.perf = &perf;
       facts.voice = voice_facts(s);  // Voice › Text-to-speech (voice.cpp)
+      facts.samples = voice_samples(s);  // Voice › Voice samples (samples.cpp)
       // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
@@ -1174,6 +1175,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (pages) {
       if (space->space.take_setup_invite()) link->invite = true;
       if (space->space.take_voice_try()) voice_try(s);
+      voice_samples_asked(s, space->space);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",

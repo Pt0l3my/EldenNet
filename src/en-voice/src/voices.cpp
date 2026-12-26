@@ -305,6 +305,14 @@ void Voices::try_it(std::string_view text) {
   if (trial_job_ == 0) trial_.note = {Fault::Address, 0, 0, 0, trial_letters_};
 }
 
+void Voices::play(Sound sound) {
+  if (played_ != 0) mixer_->stop(played_);
+  played_ = ++channels_;
+  mixer_->add(played_, std::move(sound));
+  mixer_->close(played_);
+  output_.wake();
+}
+
 std::vector<SpeechNote> Voices::notes() { return std::exchange(notes_, {}); }
 
 }  // namespace en::voice

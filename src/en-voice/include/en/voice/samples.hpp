@@ -134,6 +134,7 @@ class SampleBook {
   bool choose_own(std::string_view id);  // EldenNet's choice again
   // To be heard once: its sound comes from take_heard().
   bool hear(GameRecording recording);
+  [[nodiscard]] bool hearing() const noexcept { return hear_.has_value(); }
   [[nodiscard]] std::optional<Sound> take_heard() { return std::exchange(heard_, std::nullopt); }
   void look_again();  // the list of speakers anew, and whoever had no recording to speak from
 

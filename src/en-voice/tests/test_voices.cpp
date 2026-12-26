@@ -197,6 +197,18 @@ TEST_CASE("voices: one for everybody without their own; other settings end what 
   CHECK(s.voices.now().lines.empty());
 }
 
+TEST_CASE("voices: a recording is heard as it is, without a server, and the next one stops it") {
+  Stage s;
+  Sound sound{24000, std::vector<std::int16_t>(24000, 9000)};
+  s.voices.play(sound);
+  CHECK_FALSE(s.voices.mixer().silent());
+  s.voices.play(sound);
+  CHECK_FALSE(s.voices.mixer().silent());
+  s.voices.poll(s.ms());
+  CHECK(s.voices.now().lines.empty());  // nobody's line
+  CHECK(s.voices.trial().at == Trial::At::None);
+}
+
 TEST_CASE("voices: the player's own try says one sentence and tells how it went") {
   Stage s;
   s.voices.try_it("This is a try.");

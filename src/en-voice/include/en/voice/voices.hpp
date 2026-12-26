@@ -92,6 +92,8 @@ class Voices {
   // Says `text` once through the server, with a sample if there is one; its end is in trial().
   void try_it(std::string_view text);
   [[nodiscard]] const Trial& trial() const noexcept { return trial_; }
+  // Plays a sound as it is, beside the listener: a recording the player asked to hear. One before it stops.
+  void play(Sound sound);
 
   [[nodiscard]] std::vector<SpeechNote> notes();  // since the last call
   [[nodiscard]] bool resting() const noexcept { return rest_until_ != 0; }
@@ -129,6 +131,7 @@ class Voices {
   std::vector<Piece> pieces_;
   std::vector<Speaker> speakers_;
   std::uint64_t channels_ = 0;
+  std::uint64_t played_ = 0;  // the channel of play()'s last
   proto::SpeechNow now_;
   std::vector<SpeechNote> notes_;
   Trial trial_;

@@ -540,6 +540,8 @@ class Core {
   [[nodiscard]] Pose pose_of(const proto::Chr& c) const;
   // A bar's name id the Tarnished saw before (a foe felled on the journey), whose name a page shows: read in a world.
   void want_name(std::uint32_t name_id) { names_.want_id(name_id); }
+  // A character's row whose name a page shows (Voice samples), whether or not the Tarnished has met them.
+  void want_row_name(std::uint32_t row) { names_.want(row); }
   // Whom the Tarnished has met on this journey (met.hpp), the first met first: those whose name the game has given.
   [[nodiscard]] std::vector<MetPerson> met() const;
   // The identity pack's check (pack_check.hpp), made in the first world after a content load and kept from then on.
