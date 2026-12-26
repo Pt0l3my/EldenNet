@@ -31,6 +31,7 @@ static_assert(kLatin1.size() == 64);
 std::uint32_t fold(std::uint32_t cp) {
   if (cp >= 'A' && cp <= 'Z') return cp - 'A' + 'a';
   if (cp >= 0xC0 && cp <= 0xFF && kLatin1[cp - 0xC0] != ' ') return static_cast<unsigned char>(kLatin1[cp - 0xC0]);
+  if (cp == '-') return ' ';
   return cp;
 }
 
@@ -61,6 +62,20 @@ std::vector<Unit> units(std::string_view s) {
 // A letter or digit for the whole-word test: ASCII's, and every code point beyond ASCII.
 bool word(std::uint32_t cp) {
   return (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || (cp >= '0' && cp <= '9') || cp >= 0x80;
+}
+
+// Words of a longer name that call nobody by themselves: titles, trades and kin, in lower case.
+constexpr std::string_view kNoNames[] = {
+    "beast",   "blade",    "brother",  "captain",  "commander", "count",    "countess", "eater",   "elder",
+    "father",  "finger",   "general",  "golden",   "great",     "hunter",   "keeper",   "knight",  "lantern",
+    "maiden",  "master",   "merchant", "mistress", "mother",    "nomadic",  "prince",   "princess", "prophet",
+    "queen",   "scholar",  "servant",  "sister",   "smith",     "smithing", "sorcerer", "sorceress", "uncle",
+    "warrior", "wandering", "witch"};
+
+bool calls_nobody(std::string_view w) {
+  std::string low(w);
+  for (char& c : low) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+  return std::find(std::begin(kNoNames), std::end(kNoNames), low) != std::end(kNoNames);
 }
 
 // What speaks for an option besides who they are, in the order it counts.
@@ -127,6 +142,16 @@ std::string labelled(std::string_view text, std::span<const std::pair<std::strin
     for (const Unit& u : units(name)) f.push_back(u.folded);
     if (!f.empty()) folded.emplace_back(std::move(f), &label);
   }
+  // What two of them would both answer to is nobody's.
+  std::vector<bool> shared(folded.size(), false);
+  for (std::size_t a = 0; a < folded.size(); ++a) {
+    for (std::size_t b = 0; b < folded.size(); ++b) {
+      if (folded[a].first == folded[b].first && *folded[a].second != *folded[b].second) shared[a] = true;
+    }
+  }
+  for (std::size_t a = folded.size(); a-- > 0;) {
+    if (shared[a]) folded.erase(folded.begin() + static_cast<std::ptrdiff_t>(a));
+  }
   std::stable_sort(folded.begin(), folded.end(),
                    [](const auto& a, const auto& b) { return a.first.size() > b.first.size(); });
   const std::vector<Unit> t = units(text);
@@ -137,6 +162,12 @@ std::string labelled(std::string_view text, std::span<const std::pair<std::strin
     if (i == 0 || !word(t[i - 1].folded)) {
       for (const auto& [f, label] : folded) {
         if (i + f.size() > t.size()) continue;
+        if (f.size() == 1) {
+          const char c = text[t[i].begin];
+          if (c >= 'a' && c <= 'z') continue;                                                        // "d"
+          if (i > 0 && t[i - 1].folded == '\'') continue;                                            // "I'D"
+          if (i + 2 < t.size() && t[i + 1].folded == '\'' && t[i + 2].folded != 's') continue;  // "D'you"
+        }
         bool same = true;
         for (std::size_t k = 0; k < f.size() && same; ++k) same = t[i + k].folded == f[k];
         if (!same || (i + f.size() < t.size() && word(t[i + f.size()].folded))) continue;
@@ -153,10 +184,29 @@ std::string labelled(std::string_view text, std::span<const std::pair<std::strin
   return out;
 }
 
+std::vector<std::string> called_by(const Persona& p, std::string_view shown) {
+  std::vector<std::string> out;
+  const auto add = [&](std::string_view n) {
+    if (!n.empty() && n != shown && std::find(out.begin(), out.end(), n) == out.end()) out.emplace_back(n);
+  };
+  for (const std::string& n : p.names()) {
+    add(n);
+    if (n.find(' ') == std::string::npos) continue;
+    for (std::size_t at = 0; at < n.size();) {
+      const std::size_t end = std::min(n.find(' ', at), n.size());
+      const std::string_view w = std::string_view(n).substr(at, end - at);
+      if (units(w).size() >= 5 && w[0] >= 'A' && w[0] <= 'Z' && !calls_nobody(w)) add(w);
+      at = end + 1;
+    }
+  }
+  return out;
+}
+
 proto::DecisionCall addressee_call(const AddresseeInput& in, std::span<const ContentFile> files) {
   std::vector<std::pair<std::string, std::string>> names;
   for (const AddresseeOption& o : in.options) {
     if (!o.name.empty()) names.emplace_back(o.name, o.key);
+    for (const std::string& n : o.also) names.emplace_back(n, o.key);
   }
   const std::string line = labelled(in.line, names);
   const std::optional<std::string> last = in.last ? std::optional<std::string>(labelled(*in.last, names)) : std::nullopt;
