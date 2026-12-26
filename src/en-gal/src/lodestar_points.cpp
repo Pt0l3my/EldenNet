@@ -410,8 +410,10 @@ struct PointsSeek::Impl {
       const auto end = classes.begin() + static_cast<std::ptrdiff_t>(classes_n);
       if (std::find(classes.begin(), end, word64(bytes, 0)) != end) return;  // somebody else's object
     }
-    if (nodes[k].depth < kDepth) {
+    const bool one_road = o.only_word != kNotRead;
+    if (nodes[k].depth < (one_road ? kFromDepth : kDepth)) {
       for (std::uint32_t w = 0; w + 8 <= got; w += 8) {
+        if (one_road && k == 0 && w != o.only_word) continue;
         const std::uint64_t to = word64(bytes, w);
         if (!plausible(to) || in_image(to) || to == save_at || to == sheet_at) continue;
         bool made = false;

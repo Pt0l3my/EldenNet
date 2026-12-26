@@ -1,0 +1,115 @@
+# Package 67's job: where the running game keeps its loudness for voices and its subtitle switch (0018, the way v2;
+# round 57). Reading alone: the tester moves both by hand, in the game's own menu (the owner's yes of 2026-12-26). The
+# shared roots of the tape hold the leads sound_world and sound and every static the round names, 4,096 bytes of each.
+# Three levels (0, 10, 5) tell the place from one that only counts changes; two talks are heard at a changed level.
+schema = 1
+id = "p67-voice"
+what = "voice volume and subtitles, by hand"
+
+[seek]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "speech_a.offer_kind", "menus.subtitle_talk",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "menus"
+span = 0x4000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 5 MINUTES, no fight. EldenNet only reads here: YOU change two of the game's settings by hand, and at the end you set them back. Note your voice volume now. WHERE: the grace The First Step, south-west of Limgrave, beside White Mask Varre (white robes, white mask). He is gone? Quit, and tell me. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Set the VOICE volume to 0"
+detail = "Open the game's System menu, then its sound settings. Voice volume to 0. Touch nothing else there. Close every menu. When you can move, press Pause."
+button = "Voice 0, menus closed"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Talk to Varre to the end, without his voice"
+detail = "Stand before White Mask Varre and talk. Let every line run out by itself: skip none. If he offers a choice, leave it. When you can move, press Pause."
+button = "Varre has finished"
+expect = ["line"]
+
+[[step]]
+do = "Set the VOICE volume to 10"
+detail = "The same setting, now all the way up to 10. Touch nothing else. Close every menu. When you can move, press Pause."
+button = "Voice 10, menus closed"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Set the VOICE volume to 5"
+detail = "The same setting, now to 5, the middle. Close every menu. When you can move, press Pause."
+button = "Voice 5, menus closed"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Talk to Varre to the end, at half volume"
+detail = "The same talk once more, no line skipped. When you can move, press Pause."
+button = "Varre has finished"
+expect = ["line"]
+
+[[step]]
+do = "Turn the SUBTITLES off"
+detail = "Open the game's System menu and set the subtitles to off. Touch nothing else. Close every menu. When you can move, press Pause."
+button = "Subtitles off, menus closed"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Turn the SUBTITLES on"
+detail = "The same setting back to on. Close every menu. When you can move, press Pause."
+button = "Subtitles on, menus closed"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Turn the SUBTITLES off once more"
+detail = "The same again: off, every menu closed, press Pause."
+button = "Subtitles off, menus closed"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[[step]]
+do = "Set BOTH back as you like them"
+detail = "Subtitles on again, if you play with them, and the voice volume back to your own level from before the job. Close every menu. When you can move, press Pause."
+button = "Both are back"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

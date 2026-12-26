@@ -103,8 +103,9 @@ struct Ask {
 
 // What a step of a trial changes in the running game while it lasts (O268; src/en-trial): a person's look at the
 // Tarnished; the last row of the game's list of lines with no number for its text; or a talk already heard, first
-// learned as it is, then with its lines' texts, voices or both at none.
-enum class Trial : std::uint8_t { None, Look, Row, Learn, Text, Voice, Both };
+// learned as it is, then with its lines' texts, voices or both at none, or with their voices led to a number that no
+// sound has: one near the row's own (Hush), one far from any (HushFar), or the near one and the text at none (HushBoth).
+enum class Trial : std::uint8_t { None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth };
 // What the launcher does with the save that the game writes during a step (save_compare.hpp): keeps it as the first,
 // or compares it with the first, while nothing is changed ("again"), while a row is ("changed") and after it ("back").
 enum class SaveLook : std::uint8_t { None, First, Again, Changed, Back };
@@ -153,6 +154,9 @@ struct JobFile {
   // [seek] points: the points that move with the player's body and with those nearest, and the ways to them
   // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
   bool points = false;
+  // [seek] points_from: of a body's own pointers the search enters this one alone, a place in the character's object
+  // (a multiple of 8, below 0x1000). It needs `points`. 0: every pointer.
+  std::uint32_t points_from = 0;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
   bool talk_words = false;

@@ -188,6 +188,11 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   out.bodies = seek.boolean("bodies", false).value_or(false);
   if (out.bodies && out.fields.empty()) errors.add(seek.where("bodies"), "needs fields");
   out.points = seek.boolean("points", false).value_or(false);
+  if (const auto from = seek.integer("points_from", false, 8, 0xFF8)) {
+    if (*from % 8 != 0) errors.add(seek.where("points_from"), "must be a multiple of 8");
+    if (!out.points) errors.add(seek.where("points_from"), "needs points");
+    out.points_from = static_cast<std::uint32_t>(*from);
+  }
   out.talk_words = seek.boolean("talk_words", false).value_or(false);
   seek.done();
 }
@@ -271,12 +276,15 @@ std::optional<T> one_of(const std::array<std::pair<std::string_view, T>, N>& wor
   return std::nullopt;
 }
 
-constexpr std::array<std::pair<std::string_view, Trial>, 6> kTrials{{{"look", Trial::Look},
+constexpr std::array<std::pair<std::string_view, Trial>, 9> kTrials{{{"look", Trial::Look},
                                                                      {"row", Trial::Row},
                                                                      {"learn", Trial::Learn},
                                                                      {"text", Trial::Text},
                                                                      {"voice", Trial::Voice},
-                                                                     {"both", Trial::Both}}};
+                                                                     {"both", Trial::Both},
+                                                                     {"hush", Trial::Hush},
+                                                                     {"hush_far", Trial::HushFar},
+                                                                     {"hush_both", Trial::HushBoth}}};
 constexpr std::array<std::pair<std::string_view, SaveLook>, 4> kSaves{{{"first", SaveLook::First},
                                                                        {"again", SaveLook::Again},
                                                                        {"changed", SaveLook::Changed},
@@ -293,7 +301,7 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
   if (const auto word = s.text("trial", false)) {
     const auto trial = one_of(kTrials, *word);
     if (!trial) {
-      errors.add(s.where("trial"), "must be look, row, learn, text, voice or both");
+      errors.add(s.where("trial"), "must be look, row, learn, text, voice, both, hush, hush_far or hush_both");
       return;
     }
     step.trial = *trial;
@@ -305,7 +313,7 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
     } else if (step.wait) {
       errors.add(s.where("trial"), "is only for a step of the tester's, but for look");
     }
-    if ((*trial == Trial::Text || *trial == Trial::Voice || *trial == Trial::Both) &&
+    if (*trial != Trial::Look && *trial != Trial::Row && *trial != Trial::Learn &&
         !had([](const Step& p) { return p.trial == Trial::Learn; })) {
       errors.add(s.where("trial"), "needs an earlier step that learns the talk");
     }

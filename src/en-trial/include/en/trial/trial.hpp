@@ -64,6 +64,15 @@ struct Guard {
   std::uint32_t spare = 0;
 };
 
+// What may be put into a row's number, whoever asks: none; and into a voice's, a number of the soundless kind too, which
+// ends in 999 (or 998, should the row's own be that very number). Never another text, and never another line's voice.
+[[nodiscard]] constexpr bool may_stand(Place place, std::uint64_t ours) noexcept {
+  if (place == Place::Look) return true;
+  if (ours == 0xFFFFFFFF) return true;
+  const bool voice = place == Place::LineVoice || place == Place::LineVoiceOther;
+  return voice && ours <= 999'999'999 && ours % 1000 >= 998;
+}
+
 struct Ask {
   Place place = Place::Look;
   std::uint32_t guards = 0;  // 1 to 3
@@ -96,7 +105,7 @@ class Memory {
 
 class Ledger {
  public:
-  static constexpr std::size_t kPlaces = 8;                    // open at one time: two rows of a line's four, and spare
+  static constexpr std::size_t kPlaces = 32;                   // open at one time: eight rows of a line's four
   static constexpr std::size_t kTold = 64;                     // places a run may open at all
   static constexpr std::uint64_t kLookUs = 12'000'000;         // a look's time, and a row's
   static constexpr std::uint64_t kRowUs = 110'000'000;

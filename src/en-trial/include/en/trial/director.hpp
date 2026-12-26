@@ -3,8 +3,9 @@
 //
 // A job names spans of its own steps and one of the owner's three changes in each: a person's look at the Tarnished;
 // the last row of the game's list of lines with no number for its text, while the game saves; and a talk already
-// heard with its lines' texts, voices or both at none. For the talk the rows are learned from the talk as it is, in
-// memory alone: no number of a row, of a text or of a voice is in a report, a log or a message.
+// heard with its lines' texts, voices or both at none, or with their voices led to a number that no sound has. For the
+// talk the rows are learned from the talk as it is, in memory alone: no number of a row, of a text or of a voice is in a
+// report, a log or a message, and the soundless number is made from the row's own by a rule.
 #pragma once
 
 #include <array>
@@ -18,7 +19,9 @@
 
 namespace en::trial {
 
-enum class What : std::uint8_t { Look, Row, Learn, Text, Voice, Both };
+// Hush: the voice led to a number near its own that no sound has (round 58: with none at all the game skips the line);
+// HushFar: to one far from any; HushBoth: as Hush, and the text at none.
+enum class What : std::uint8_t { Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth };
 [[nodiscard]] std::string_view to_string(What what) noexcept;
 
 inline constexpr std::uint32_t kUntilNext = 0xFFFFFFFF;
@@ -77,6 +80,7 @@ class Director {
  public:
   static constexpr std::uint32_t kNone = 0xFFFFFFFF;       // the number of no text and of no voice
   static constexpr std::size_t kMostLines = 24;            // of the talk learned
+  static constexpr std::uint32_t kAhead = 8;               // rows changed at one time, the spoken one the first
   static constexpr std::uint32_t kReachCm = 400, kLeaveCm = 600;
   static constexpr std::uint64_t kOverUs = 1'000'000;      // a talk is over when no line is spoken for so long
   static constexpr std::uint32_t kTries = 200;             // of a place that is refused, a look each
@@ -104,6 +108,11 @@ class Director {
   static constexpr std::size_t kStood = 128;
 
   Director(Hands& hands, Rows& rows, std::span<const Span> spans);
+  // The number a voice is led to: its own with the last three digits at 999, or nine nines. Never the row's own.
+  [[nodiscard]] static constexpr std::uint32_t soundless(std::uint32_t voice, bool afar) noexcept {
+    const std::uint32_t to = afar ? 999'999'999 : voice - voice % 1000 + 999;
+    return to != voice ? to : to - 1;
+  }
   // One look of the reader's.
   void look(const Seen& seen) noexcept;
   // The line spoken now, 0 for none, asked for far more often than a look comes: how long each one stands.
@@ -128,7 +137,7 @@ class Director {
   bool take(const Ask& ask, std::int32_t* id) noexcept;
   bool open_row(std::uint32_t at) noexcept;
   void close_rows_before(std::uint32_t at) noexcept;
-  [[nodiscard]] static Ask ask_of(const RowPlace& row, Place place) noexcept;
+  [[nodiscard]] static Ask ask_of(const RowPlace& row, Place place, What what) noexcept;
 
   Hands& hands_;
   Rows& rows_;

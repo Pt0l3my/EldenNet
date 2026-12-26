@@ -1,0 +1,58 @@
+# Package 67, first job: (b) of O268 once more, whether a save keeps the game's list of spoken lines. As p66-save, whose
+# word was "not told" four times without a reason (round 57). New: the panel's last line says whether the game has written
+# its save in the step, so that no press comes before it; the launcher's log says why a word is what it is, in counts; and
+# where the sealed copy does not stand out as one stretch, the sealed blocks are compared wherever they lie.
+# The row changed in between is the list's last, a line that nobody near the grace speaks; its text's number goes to none
+# and back. It comes before p67-hush: a change that a save kept would be no temporary one.
+schema = 1
+id = "p67-save"
+what = "whether a save keeps the list of lines, again"
+
+[seek]
+fields = ["menus.screen_state"]
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 5 MINUTES, no fight, no talk. BRING: the test character of package 66. WHERE: the grace The First Step, south-west of Limgrave. You will rest there four times: the game saves at each rest, and the program compares the saves. NEW: the panel's LAST LINE says when the game has saved. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "First rest, nothing is changed"
+detail = "Rest at the grace, close its menu, and stand. Look at the panel's last line. When it says THE GAME HAS SAVED, press Pause. It still says WAITING after half a minute? Rest once more. If that does not help either, press Pause all the same and go on."
+button = "The game has saved"
+save = "first"
+
+[[step]]
+wait = 15
+title = "Stand still"
+detail = "The saves have to lie a little apart."
+
+[[step]]
+do = "Second rest, nothing is changed"
+detail = "The same again: does the save stay the same when nobody changes anything? Rest, close the menu, stand, wait for the panel's last line, press Pause."
+button = "The game has saved again"
+save = "again"
+
+[[step]]
+wait = 15
+title = "Stand still"
+detail = "Still nothing is changed. WHEN THIS TIME IS OVER THE CHANGE BEGINS: the last line in the game's list, one that nobody here speaks, loses the number of its text until your next press."
+mark = true
+
+[[step]]
+do = "CHANGE: third rest, with one line changed"
+detail = "One line's number is at none now. Count to three, then rest, close the menu, stand, wait for the panel's last line, count to three again, and press Pause: the press puts the number back. All of it within a minute and a half. End, above the arrow keys, puts it back at once."
+button = "The game has saved"
+trial = "row"
+save = "changed"
+
+[[step]]
+wait = 15
+title = "Stand still: the number is back"
+
+[[step]]
+do = "Fourth rest, nothing is changed any more"
+detail = "Rest, close the menu, stand, wait for the panel's last line, press Pause. This save is compared with the first one too."
+button = "The game has saved the last time"
+save = "back"

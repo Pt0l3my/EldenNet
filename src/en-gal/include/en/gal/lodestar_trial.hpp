@@ -1466,7 +1466,7 @@ class PointsSeek {
   static constexpr std::size_t kSlots = 5, kMaxSubjects = 24, kMaxPoints = 16384,
                                kMaxBytes = std::size_t{384} << 20, kMaxNear = 128, kMaxClasses = 32, kMaxOthers = 3;
   static constexpr std::uint32_t kDepth = 6, kSpan = 0x1000, kMaxSpan = 0x4000, kLeastSpan = 0x40, kStepMm = 3,
-                                 kStillLooks = 5, kStepObjects = 4096, kLinkChecks = 256;
+                                 kStillLooks = 5, kStepObjects = 4096, kLinkChecks = 256, kFromDepth = 4;
   static constexpr std::uint64_t kEveryUs = 100'000;
   static constexpr std::uint32_t kPeople = 500'000'000;  // the kinds of those who can speak begin here (rounds 41 to 54)
   static constexpr float kReach = 1.0f, kLowest = 0.25f, kHighest = 2.6f, kNearTo = 8.0f, kLeaveAt = 14.0f;
@@ -1497,6 +1497,9 @@ class PointsSeek {
     std::uint32_t walk_us = 140'000, follow_us = 40'000;   // what a look may take for each, by `clock` (an animal's walk: the latter)
     std::uint64_t walk_most_us = 25'000'000, near_most_us = 15'000'000;  // a walk ends after this, the player's and another's
     std::size_t objects = kMaxObjects, objects_near = kMaxObjectsNear;   // and at this many objects met
+    // Of the body's own pointers a walk enters this one alone, and goes kFromDepth steps deep. For a road whose first
+    // step is known (round 55's to the bones): a walk of everything has more points three steps deep than it can keep.
+    std::uint32_t only_word = kNotRead;
     std::uint64_t (*clock)(void*) = nullptr;               // null: by kStepObjects a look, and every kept object
     void* clock_self = nullptr;
   };

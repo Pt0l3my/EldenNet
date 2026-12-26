@@ -144,6 +144,13 @@ TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that m
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
   CHECK(refusal(alone).find("seek.points: needs a [[watch]]") != std::string::npos);
+  // The one pointer a search may begin with, and none where the file names none.
+  std::string from(std::ranges::find(kAllJobs, std::string_view("p64-head-v2"), &JobText::name)->text);
+  CHECK(read_job(from, kBothWords)->points_from == 0);
+  from.replace(from.find("points = true\n"), 14, "points = true\npoints_from = 0x3B0\n");
+  const auto job = read_job(from, kBothWords);
+  REQUIRE(job);
+  CHECK(job->points_from == 0x3B0);
 }
 
 TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
@@ -250,7 +257,9 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   };
   const std::string all = job("[[step]]\nwait = 10\ntitle = \"Look\"\ntrial = \"look\"\n" + press("save = \"again\"\n") +
                               press("trial = \"row\"\nsave = \"changed\"\n") + press("save = \"back\"\n") +
-                              press("trial = \"learn\"\n") + press("trial = \"text\"\n") + press("trial = \"both\"\n"));
+                              press("trial = \"learn\"\n") + press("trial = \"text\"\n") + press("trial = \"both\"\n") +
+                              press("trial = \"hush\"\n") + press("trial = \"hush_far\"\n") +
+                              press("trial = \"hush_both\"\n"));
   const auto r = read_job(all, kWrite);
   CHECK_MESSAGE(r, refusal(all, kWrite));
   REQUIRE(r);
@@ -270,11 +279,14 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   says(job("[[step]]\nwait = 11\ntitle = \"Look\"\ntrial = \"look\"\n"), "look is only for a wait of at most 10 seconds");
   says(job(press("trial = \"look\"\n")), "look is only for a wait of at most 10 seconds");
   says(job("[[step]]\nwait = 9\ntitle = \"Learn\"\ntrial = \"learn\"\n"), "is only for a step of the tester's, but for look");
-  says(job(press("trial = \"voice\"\n")), "needs an earlier step that learns the talk");
+  for (const char* const word : {"text", "voice", "both", "hush", "hush_far", "hush_both"}) {
+    CAPTURE(word);
+    says(job(press("trial = \"" + std::string(word) + "\"\n")), "needs an earlier step that learns the talk");
+  }
   says(job(press("trial = \"row\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"changed\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"first\"\n")), "has a first one already");
-  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice or both");
+  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far or hush_both");
   says(with("button = \"Here\"\n", "button = \"Here\"\nsave = \"back\"\n"), "needs an earlier step with the first one");
   says(with("button = \"Here\"\n", "button = \"Here\"\ntrial = \"learn\"\n"), "is only for a step after the first press");
 }
@@ -352,6 +364,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
+      {"[[watch]]", "[seek]\npoints_from = 0x3B0\n[[watch]]", "seek.points_from: needs points"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x3B4\n[[watch]]", "seek.points_from: must be a multiple of 8"},
+      {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
@@ -433,7 +448,7 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
     if (writes) trials.emplace_back(job.name);
   }
   std::ranges::sort(trials);
-  CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk"});
+  CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk", "p67-hush", "p67-save"});
   const auto of = [&](std::string_view name) {
     std::vector<Trial> out;
     for (const JobText& job : kAllJobs) {
@@ -448,6 +463,8 @@ TEST_CASE("job file: the trials' three jobs, and no other, need the word for a c
   };
   CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
   CHECK(of("p66-save") == std::vector{Trial::Row});
+  CHECK(of("p67-save") == std::vector{Trial::Row});
+  CHECK(of("p67-hush") == std::vector{Trial::Learn, Trial::Hush, Trial::HushFar, Trial::HushBoth, Trial::Learn});
   CHECK(of("p66-talk") == std::vector{Trial::Learn, Trial::Text, Trial::Voice, Trial::Both, Trial::Learn});
 }
 

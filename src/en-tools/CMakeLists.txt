@@ -9,11 +9,11 @@ add_executable(eldennet-engine ${EN_TOOLS_SOURCES})
 target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn en_devkit_cmd)  # en_shell: the lint's recording vocabulary
 target_compile_definitions(eldennet-engine PRIVATE EN_ENGINE_VERSION="${EN_VERSION_LABEL}")
 if(WIN32)
-  # The manifest (engine.manifest: UTF-8 for its arguments and paths), embedded as it stands by a resource script, as the
+  # Its details, and the manifest (engine.manifest: UTF-8 for its arguments and paths), by a resource script, as the
   # launcher's is and for its reason (src/en-launcher/CMakeLists.txt).
   enable_language(RC)
   set(_en_engine_manifest ${CMAKE_CURRENT_SOURCE_DIR}/src/engine.manifest)
-  file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/engine.rc CONTENT "1 24 \"${_en_engine_manifest}\"\n")
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/engine.rc.in ${CMAKE_CURRENT_BINARY_DIR}/engine.rc @ONLY)
   set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/engine.rc APPEND PROPERTY OBJECT_DEPENDS ${_en_engine_manifest})
   target_sources(eldennet-engine PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/engine.rc)
   if(MSVC)

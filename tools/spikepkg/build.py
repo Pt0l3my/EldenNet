@@ -473,20 +473,28 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-miriel.cmd", "p65-miriel", False),
-    ("2-rennala.cmd", "p65-rennala", False),
-    ("3-boc.cmd", "p65-boc", False),
+    ("1-voice.cmd", "p67-voice", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's yes of 2026-12-25 and none beside it. The compare of
-# the saves comes before the talk: a change that a save kept would be no temporary one.
+# the saves comes before the talk: a change that a save kept would be no temporary one. Package 67's (the owner's yes of
+# 2026-12-26): the compare once more, the voice led to no sound, and a job that only reads.
 TRIAL_JOBS = [
+    ("1-save.cmd", "p67-save", False),
+    ("2-hush.cmd", "p67-hush", False),
+    ("3-volume.cmd", "p67-voice", False),
+]
+# Package 66's, in no package now: the harness still runs them.
+TRIAL_PROOF_JOBS = [
     ("1-look.cmd", "p66-look", False),
     ("2-save.cmd", "p66-save", False),
     ("3-talk.cmd", "p66-talk", False),
 ]
-# The jobs of packages 64 V2 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# The jobs of packages 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7).
 PROOF_JOBS = [
+    ("1-miriel.cmd", "p65-miriel", False),
+    ("2-rennala.cmd", "p65-rennala", False),
+    ("3-boc.cmd", "p65-boc", False),
     ("1-head-v2.cmd", "p64-head-v2", False),
     ("1-head.cmd", "p64-head", False),
     ("2-hold.cmd", "p64-hold", False),
