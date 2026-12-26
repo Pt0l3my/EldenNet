@@ -131,8 +131,8 @@ known topic fact s0 text lore.peoples.homelands.this_land#lie
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.homelands.this_land#leaving
-    The way to other lands lies over the sea, through fog. People have come in by it since the war; nobody tells of
-    anyone going out.
+    The way to other lands lies over the sea, through fog. Since the war people have come in by it, and nobody has been
+    seen to go out.
 known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
@@ -459,6 +459,9 @@ known topic rumour s0 text lore.places.altus.plateau#stormcaller
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 known topic rumour s0 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
+known topic rumour s0 text lore.places.altus.guard
+    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
+    lead them.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
