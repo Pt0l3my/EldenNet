@@ -24,7 +24,7 @@ Eight lines, all open from the start, all for everybody (two of them as hearsay 
 | `...folk#looks` | What ails folk on the roads is age, since the old don't die of it |
 | `...folk#boards` | The wooden board about the neck, and that it is worn of their own will |
 | `peoples.nobles.wandering#gates` | The great houses look to their own walls |
-| `peoples.homelands.this_land#leaving` | The way out lies over the sea; people come in by it, and nobody tells of anyone going |
+| `peoples.homelands.this_land#leaving` | The way out lies over the sea; since the war people have come in by it, and nobody was seen to go |
 
 Nine older lines got more search words, and two of them (`few`, `children`) are now hearsay for everybody else. The
 perils are an entry of their own, with a page of their own in the encyclopedia ("What folk fear"). As parts of the
@@ -49,3 +49,10 @@ by the ground or by a likeness of words. Two search words were taken back for it
 lake country's queen, and "be afraid".
 
 The library now has 275 entries and the encyclopedia 338 pages, with no fault in the lint.
+
+## Second reading
+
+The Engine read all eight (K1017). Seven stand. `#leaving` first said that nobody tells of anyone going out, and there
+is an old tale of just that: the first Tarnished, sent away with their lord long before the war. It now speaks of the
+time since the war alone. V69 went out before this and asks with the first wording (questions 5 and 6). A reply that
+takes it as "never" is noted there for the old wording and says nothing against the new one.

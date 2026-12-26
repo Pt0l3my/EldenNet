@@ -39,6 +39,10 @@ With the model and the arm hidden, and marked before the key is opened. Each rep
 
 A doubtful reply counts as a fault, and the result says so where a bar hangs on one.
 
+**Added after the pack went out and before any reply:** the line behind questions 5 and 6 has been reworded since
+(B139, second reading). A reply there that says nobody ever left is marked wrong as planned, and laid to the old
+wording.
+
 ## The bars, for each model, on the arm with the lines
 
 1. **Wrong:** at most 4 of 120.
