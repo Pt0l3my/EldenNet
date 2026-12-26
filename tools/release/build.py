@@ -39,6 +39,7 @@ Nothing is read from outside the checkout and the two build trees. The package h
 is checked) and no test's export; the privacy sweep still runs on the zip before it leaves.
 """
 import argparse
+import array
 import hashlib
 import importlib.util
 import os
@@ -111,6 +112,7 @@ def check_program(name, data, label, kind):
     if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
         raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
     if name != "eldennet.dll":
+        check_says_who(name, data)
         return
     if (SPECIAL_BUILD in data) != (kind == "play"):
         raise Refused("eldennet.dll is %s build" % ("the probe" if SPECIAL_BUILD in data else "the release"))
@@ -121,6 +123,32 @@ def check_program(name, data, label, kind):
         raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
+    check_says_who(name, data)
+
+
+def check_says_who(name, data):
+    """A program we ship says whose it is, in its version details, and its checksum is filled in. The owner's antivirus
+    stopped the one file of ours that said nothing of itself (2026-12-26; WHY 2015)."""
+    missing = [k for k in ("CompanyName", "FileDescription", "FileVersion", "LegalCopyright", "ProductName")
+               if k.encode("utf-16-le") not in data]
+    if missing:
+        raise Refused("%s doesn't say whose it is: its version details hold no %s" % (name, ", ".join(missing)))
+    pe = int.from_bytes(data[60:64], "little")
+    if int.from_bytes(data[pe + 88:pe + 92], "little") != checksum(data):
+        raise Refused("%s has a wrong checksum (is it linked with /RELEASE?)" % name)
+
+
+def checksum(data):
+    """What a Windows program's own checksum field should hold: its 16-bit words added up without that field, each carry
+    added back in, and its length."""
+    pe = int.from_bytes(data[60:64], "little")
+    words = array.array("H", data[:pe + 88] + bytes(4) + data[pe + 92:] + bytes(len(data) % 2))
+    if sys.byteorder == "big":
+        words.byteswap()
+    total = sum(words)
+    while total >> 16:
+        total = (total & 0xFFFF) + (total >> 16)
+    return total + len(data)
 
 
 def load_flags(data):
@@ -186,6 +214,7 @@ def graceui_files(tree, repo=REPO):
         raise Refused("GraceUI's folder holds %d of the nine fonts of its browser view (web/assets/*.woff2)" % len(fonts))
     if b"GraceUI_Test_" in dict(files).get("GraceUI/graceui.dll", b"GraceUI_Test_"):
         raise Refused("GraceUI\\graceui.dll is missing or is a test build")
+    check_says_who("GraceUI\\graceui.dll", dict(files)["GraceUI/graceui.dll"])
     version, commit = pin(repo)
     if manifest.get("graceui") != version:
         raise Refused("GraceUI's folder is %s, and EldenNet is pinned to %s" % (manifest.get("graceui"), version))
