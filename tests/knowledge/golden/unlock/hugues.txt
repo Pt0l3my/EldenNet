@@ -226,7 +226,7 @@ known topic fact s0 text lore.powers.sorcery.glintstone#beginning
     Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
     behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
+    There are people who teach sorceries and incantations, and they ask runes for it.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
@@ -365,6 +365,8 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.gods.outer

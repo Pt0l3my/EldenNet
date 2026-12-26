@@ -328,6 +328,8 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -504,6 +506,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
+known topic fact s0 text lore.figures.golden_lineage.marika#by_name
+    The best known of Marika's children are Godwyn, by Godfrey, and the twins Malenia and Miquella, by Radagon.
 known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic fact s0 text lore.figures.golden_lineage.godrick#blood
@@ -525,6 +529,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn#dragons
     honour dragons after it.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
+known topic fact s0 text lore.figures.golden_lineage.malenia#parents
+    Malenia and her twin brother, Miquella, were born to Marika and Radagon.
 known topic fact s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
@@ -533,7 +539,7 @@ known topic fact s0 text lore.figures.golden_lineage.radagon#lord
 known topic fact s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
+    Radagon had red hair, and was a champion of the Golden Order in its old wars against the country of the lakes.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -687,7 +693,7 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
+    Whoever would learn a sorcery or an incantation goes to somebody who teaches it, and pays in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
@@ -1063,7 +1069,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -1259,7 +1265,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -1446,7 +1452,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
+    The Erdtree burns, and from every country one sees a red glow where the gold was.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on

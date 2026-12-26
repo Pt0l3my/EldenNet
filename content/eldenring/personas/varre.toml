@@ -236,6 +236,9 @@ chat = "refuse"
 road = "This Tarnished has come to your lord's own ground, and you fight them there."
 journey_title = "On his lord's ground"
 journey = "The Tarnished entered his world on his lord's own ground, and he fought them there."
+[stages.self]                       # for his fight lines alone (V60): talk is refused here, and the next has its own
+style = "Speak in short, smooth sentences with hardly a contraction. Praise the blow, then prick whoever dealt it. Say it as a thing settled, never in haste."
+cadence = "Silky and unhurried; each line ends softly, like a bow."
 
 [[stages]]
 id = "maze_beaten"

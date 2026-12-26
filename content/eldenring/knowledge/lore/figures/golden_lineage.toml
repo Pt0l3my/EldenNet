@@ -32,6 +32,14 @@ said    = ["The queen who carried the Elden Ring is called Marika.",   # B123
   topics  = ["church of marika", "churches of marika"]
   text    = "Churches across the land are named for Marika."
 
+  # B130: asked whose children they were. Those whom the game keeps hidden are not counted: it says "best known".
+  [[entry.part]]
+  id      = "by_name"
+  audience = ["kind:learned", "kind:faithful~rumour"]
+  topics  = ["marika's children", "children of marika", "children did marika", "children did queen marika", "marika have children", "marika have any children", "marika's son", "marika's sons", "marika's daughter", "radagon's children", "radagon have children"]
+  lexicon = ["Marika", "Godwyn", "Godfrey", "Malenia", "Miquella", "Radagon"]
+  text    = "The best known of Marika's children are Godwyn, by Godfrey, and the twins Malenia and Miquella, by Radagon."
+
 # The lord of the castle on the cliffs, before and after the news of his fall: a reader gets the later version only
 # when it has that news. The name alone at first; what he holds and how he came there are not here.
 [[entry]]
@@ -176,6 +184,14 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   audience = ["kind:learned~rumour"]
   topics  = ["malenia's rot", "born with the rot"]
   text    = "Malenia was born with the scarlet rot in her."
+
+  # B130: whose children the twins are.
+  [[entry.part]]
+  id      = "parents"
+  audience = ["kind:learned", "kind:faithful~rumour"]
+  topics  = ["malenia's parents", "malenia's mother", "malenia's father", "malenia's brother", "malenia have a brother", "malenia's family", "miquella's parents", "miquella's mother", "miquella's father", "miquella's sister", "miquella's family", "twin brother"]
+  lexicon = ["Malenia", "Miquella", "Marika", "Radagon"]
+  text    = "Malenia and her twin brother, Miquella, were born to Marika and Radagon."
 
   # What became of her after the battle, as far as the land tells it; told as past.
   [[entry.part]]
@@ -336,6 +352,8 @@ content = "base"
 drafted = "assisted"
 review  = "B38-the-queens-house-again"
 text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after Godfrey was sent away."
+said    = ["Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her to be Marika's second husband.",
+           "When Godfrey had been sent away, the Golden Order's red-haired champion, Radagon, left his wife Rennala to be Marika's second husband."]   # B129
 
   # B38: so that whoever is asked has an answer that holds.
   [[entry.part]]
@@ -386,3 +404,5 @@ content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
 text    = "Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago."
+said    = ["When the Golden Order made war on the lake country, long ago, one of its champions was Radagon, a man with red hair.",
+           "Radagon had red hair, and was a champion of the Golden Order in its old wars against the country of the lakes."]   # B129

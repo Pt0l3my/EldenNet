@@ -64,6 +64,8 @@ known topic fact s0 v0 lore.places.volcano_manor.house#lord
     The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 known topic fact s0 v0 lore.places.volcano_manor.house#judge
     Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic fact s0 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith

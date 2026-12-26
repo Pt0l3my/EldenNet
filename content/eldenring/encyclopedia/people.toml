@@ -16,6 +16,11 @@ see = [
 ]
 opens = "start"
 
+  # B129
+  [[record.note]]
+  id = "blood"
+  text = "The blood of an albinauric sets thick and hard, and it is taken from their dead. It goes into pots: one lures people away with a pale shape, another keeps whoever it hits from healing by a flask."
+
 [[record]]
 id = "people.people_of_the_night"
 kind = "people"
@@ -24,6 +29,11 @@ themes = ["stars"]
 entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
 see = ["place.rivers_under_the_earth", "power.two_fingers", "people.clay_priests"]
 opens = "start"
+
+  # B129
+  [[record.note]]
+  id = "husk"
+  text = "The living silver leaves hard shells lying about the cities under the earth. A grease that strengthens a shield is made with them, and a perfume that lets friends strike harder."
 
 [[record]]
 id = "people.fire_monks"

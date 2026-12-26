@@ -47,6 +47,8 @@ content = "base"
 drafted = "assisted"
 review  = "B95-what-the-teachers-teach"
 text    = "Sorceries and incantations are learned from those who teach them, for a price in runes."
+said    = ["Whoever would learn a sorcery or an incantation goes to somebody who teaches it, and pays in runes.",
+           "There are people who teach sorceries and incantations, and they ask runes for it."]   # B129
 
   [[entry.part]]
   id      = "scrolls"
