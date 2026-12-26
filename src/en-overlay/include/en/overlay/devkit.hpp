@@ -49,7 +49,7 @@ inline constexpr std::string_view kDevkitCheck = "devkit.check";  // sensitive
 
 inline constexpr std::string_view kDevkitTexts = "devkit.texts";  // members agreed, sentence, items, columns, rows, parts
 // {"id": a row's}: the table's first text; or {"number": "1000"}, in the table shown; sensitive. One command for the
-// two, as the pictures' is: GraceUI took 16 sensitive ones at most from a space (24 since 0.2.171).
+// two, as the pictures' is: GraceUI took 16 sensitive ones at most from a space (24 since 0.2.171, 32 since 0.2.184).
 inline constexpr std::string_view kDevkitText = "devkit.text";
 inline constexpr std::string_view kDevkitBefore = "devkit.before";  // sensitive
 inline constexpr std::string_view kDevkitAfter = "devkit.after";    // sensitive

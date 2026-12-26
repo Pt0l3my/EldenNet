@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 39,
+  "minor": 40,
   "categories": [
     {
       "id": "home",
@@ -3594,6 +3594,14 @@
                   "confirm": "Remove this file from EldenNet? The one you added it from stays where it is."
                 }
               ]
+            },
+            {
+              "kind": "upload",
+              "command": "voice.add",
+              "key": "id",
+              "several": true,
+              "submit": "Add file",
+              "accept": ".wav, .mp3, .xwm, .fuz"
             }
           ]
         },
@@ -3623,6 +3631,20 @@
                   "tone": "secondary"
                 }
               ]
+            },
+            {
+              "kind": "form",
+              "command": "voice.words",
+              "key": "id",
+              "fields": [
+                {
+                  "id": "words",
+                  "label": "What it says",
+                  "max": 600,
+                  "prose": true
+                }
+              ],
+              "submit": "Save the words"
             }
           ]
         },
@@ -4179,11 +4201,13 @@
     "voice.again",
     "voice.part",
     "voice.words",
-    "voice.remove"
+    "voice.remove",
+    "voice.add"
   ],
   "slow_commands": [
     "profile.draft",
-    "logs.pack"
+    "logs.pack",
+    "voice.add"
   ],
   "sensitive_commands": [
     "providers.add",
@@ -4201,10 +4225,14 @@
     "voice.try",
     "voice.folder",
     "voice.hear",
-    "voice.remove"
+    "voice.remove",
+    "voice.add"
   ],
   "download_commands": [
     "logs.pack"
+  ],
+  "file_commands": [
+    "voice.add"
   ],
   "quick": [
     {

@@ -14,6 +14,7 @@ A paired device at home (GraceUI's G9, D221 to D223), on the test build's listen
 """
 import base64
 import collections
+import hashlib
 import http.client
 import json
 import os
@@ -231,6 +232,28 @@ class Browser:
         cid = self.next_id
         self.next_id += 1
         self.send({"v": 1, "t": "cmd", "space": space, "id": cid, "name": name, "args": args})
+        return self.next(lambda f: f.get("t") == "result" and f.get("id") == cid, timeout)
+
+    def upload(self, space, name, args, data, timeout=None):
+        """A command that comes with a file (GraceUI G28), as a page's drop zone sends it: a one-use ticket for this
+        command and these very bytes, then the bytes; the answer is the command's."""
+        cid = self.next_id
+        self.next_id += 1
+        self.send({"v": 1, "t": "upload", "space": space, "id": cid, "name": name, "args": args, "size": len(data),
+                   "sha256": hashlib.sha256(data).hexdigest()})
+        given = self.next(lambda f: f.get("t") in ("upload_ticket", "result") and f.get("id") == cid, timeout)
+        if given["t"] == "result":  # refused before its bytes were wanted
+            return given
+        post = http.client.HTTPConnection(self.address, self.port, timeout=self.timeout)
+        post.request("POST", "/upload", body=data, headers={
+            "Host": self.host, "Origin": "http://" + self.host, "Content-Type": "application/octet-stream",
+            "Cookie": self.cookie, "Grace-Upload-Ticket": given["ticket"], "Sec-Fetch-Site": "same-origin",
+            "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty"})
+        reply = post.getresponse()
+        reply.read()
+        post.close()
+        if reply.status != 202:
+            raise BrowserError("the file was refused (status %d)" % reply.status)
         return self.next(lambda f: f.get("t") == "result" and f.get("id") == cid, timeout)
 
     def download(self, result):

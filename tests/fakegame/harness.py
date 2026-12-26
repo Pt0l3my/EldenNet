@@ -20,6 +20,7 @@ import glob
 import hashlib
 import http.server
 import importlib.util
+import io
 import json
 import lzma
 import math
@@ -5869,6 +5870,191 @@ case("launcher-eldennet-graceui-voice-samples", LGAME + ["--dll", "{eldennetdll}
      what="Each character's own voice out of the player's game (O270): with a speech server's address alone one recording "
           "of theirs is taken out and spoken from; the page lists all with words and length, plays one, takes the "
           "player's choice, and the switch deletes what was taken")
+
+
+# The player's own voice files (O277, proposal 0022): added on the browser's page, one after another as its drop zone
+# sends them. The reader's own process makes a sound of each, the best seconds are found, the file is written and in
+# use, and only then is it answered. One is no sound, one holds nobody speaking, one is a character's nobody knows.
+OWN_FILE_S = (4.0, 0.6, 7.0)  # somebody speaking, a pause, and again
+
+
+def own_voice_file():
+    with wave.open(io.BytesIO(fake_voices.tone(sum(OWN_FILE_S), rate=22050)), "rb") as w:
+        rate, sound = w.getframerate(), bytearray(w.readframes(w.getnframes()))
+    a, b = (2 * int(rate * s) for s in (OWN_FILE_S[0], OWN_FILE_S[0] + OWN_FILE_S[1]))
+    sound[a:b] = bytes(b - a)
+    return wave_of(bytes(sound), rate)
+
+
+def wave_of(samples, rate):
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(rate)
+        w.writeframes(samples)
+    return b.getvalue()
+
+
+def browse_voice_files(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    folder = os.path.join(paths["appdata"], "EldenNet", "voices", "custom")
+
+    def kept():
+        return sorted(os.path.relpath(os.path.join(at, n), folder).replace(os.sep, "/")
+                      for at, _, names in os.walk(folder) for n in names)
+    try:
+        view = browser.Browser(port, timeout=20)
+        server = VOICE_RUNS[paths["case"]]
+        out["server"] = view.command(E, "settings.set",
+                                     {"key": "voice.server", "value": "localhost:%d" % server.port})
+        view.sub(E, "voice.people")
+        out["people"] = view.wait(E, "voice.people", lambda b: len(b.get("rows", [])) > 40, timeout=30)
+        who = next(r["id"] for r in out["people"]["rows"] if r["id"] != "you")
+        person = "voice.person/" + who
+        view.sub(E, person)
+        out["before"] = view.wait(E, person, lambda b: "files" in b, timeout=20)
+        good = own_voice_file()
+        out["added"] = view.upload(E, "voice.add", {"id": who}, good, timeout=100)
+        out["kept"] = kept()
+        out["page"] = view.wait(E, person, lambda b: b.get("files", {}).get("rows") and b.get("part"), timeout=10)
+        with wave.open(os.path.join(folder, who, "1.wav"), "rb") as w:
+            out["file"] = (w.getnchannels(), w.getframerate(), round(w.getnframes() / w.getframerate(), 1))
+        out["no_sound"] = view.upload(E, "voice.add", {"id": who}, b"Invented words, and no sound at all. " * 40)
+        out["silent"] = view.upload(E, "voice.add", {"id": who}, wave_of(bytes(2 * 22050 * 5), 22050), timeout=60)
+        out["nobody"] = view.upload(E, "voice.add", {"id": "nobody-at-all"}, good)
+        out["words"] = view.command(E, "voice.words", {"id": who, "words": "Invented words\nof an invented voice."})
+        row = out["page"]["files"]["rows"][0]["id"]
+        out["heard"] = view.command(E, "voice.hear", {"id": row})
+        for _ in range(60):  # the gate opens five clean seconds after the title
+            out["tried"] = view.command(E, "voice.try", {"id": who})
+            if out["tried"].get("ok"):
+                break
+            time.sleep(0.5)
+        out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=30)
+        out["part"] = view.command(E, "voice.part", {"id": row})
+        out["next"] = view.wait(E, person, timeout=10, want=lambda b: b.get("part") and
+                                b["part"]["rows"] != out["page"]["part"]["rows"])
+        out["you"] = view.upload(E, "voice.add", {"id": "you"}, good, timeout=100)
+        out["yours"] = kept()
+        out["removed"] = view.command(E, "voice.remove", {"id": row})
+        out["gone"] = view.wait(E, person, lambda b: not b.get("files", {}).get("rows"), timeout=10)
+        for _ in range(50):
+            out["left"] = kept()
+            if not any(n.startswith(who + "/") for n in out["left"]):
+                break
+            time.sleep(0.2)
+        out["who"] = who
+    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_voice_files(r):
+    server = VOICE_RUNS.pop(r.paths["case"])
+    server.close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    who = d.get("who", "?")
+    for step in ("added", "no_sound", "silent", "nobody", "you", "removed"):
+        a = d.get(step) or {}
+        print("%s: %s" % (step, {k: a[k] for k in ("ok", "error", "detail") if k in a}))
+    print("kept: %s, then %s, then %s; the file: %s" % (d.get("kept"), d.get("yours"), d.get("left"), d.get("file")))
+    for step in ("server", "added", "words", "heard", "tried", "part", "you", "removed"):
+        need((d.get(step) or {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
+    says = lambda step: (d.get(step) or {}).get("detail", "")
+    need(says("added") == "File 1 is their voice from now on." and says("you") == "File 1 is your voice from now on.",
+         "the answers: %s; %s" % (says("added"), says("you")), failures)
+    for step, why in (("no_sound", "no sound file"), ("silent", "Nobody is heard"), ("nobody", "Nobody EldenNet knows")):
+        need("ok" not in (d.get(step) or {"ok": 1}) and why in says(step), "%s: %s" % (step, d.get(step)), failures)
+    need(d.get("kept") == ["files.json", who + "/1.wav"] and "you/1.wav" in (d.get("yours") or []) and
+         d.get("left") == ["files.json", "you/1.wav"], "the files", failures)
+    channels, rate, seconds = d.get("file") or (0, 0, 0)
+    need((channels, rate) == (1, 24000) and abs(seconds - sum(OWN_FILE_S)) < 0.6, "the file as kept", failures)
+    parts = [((d.get(k) or {}).get("part") or {}).get("rows") for k in ("page", "next")]
+    print("the parts: %s" % parts)
+    need(all(parts) and parts[0] != parts[1], "another part was asked for", failures)
+    need(len(server.said) == 1 and len(server.names) == 1, "spoken: %d, samples sent: %d" %
+         (len(server.said), len(server.names)), failures)
+    # Numbers and our own ids alone in the log: nothing of a file's words, no path, no address.
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for word in ("Invented", "invented", "localhost", "1.wav", ":%d" % server.port):
+        need(word not in text, "the log holds %s" % word, failures)
+    read = [(e.get("kind"), e.get("result")) for e in r.events("ELDENNET", "recordings") if e.get("what") == "file"]
+    wrote = [(e.get("wrote"), e.get("gone"), e.get("failed")) for e in r.events("ELDENNET", "own_voices_kept")]
+    print("the reader: %s; written: %s" % (read, wrote))
+    need(len(read) == 4 and [k for k, _ in read].count("wav") == 3, "what the reader read: %s" % read, failures)
+    need(wrote and all(w[2] == "0" for w in wrote), "what was written: %s" % wrote, failures)
+    return failures + en_log_is_clean(r)
+
+
+def install_voice_files(paths):
+    install_voice_page(paths)
+    shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
+
+
+case("launcher-eldennet-graceui-voice-files", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", PAUSE_REPORTS, frames=PAUSE_FRAMES),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_voice_files), during=browse_voice_files,
+     check=check_voice_files,
+     what="The player's own voice files (O277): added on the browser's page for a character and for the player, read in "
+          "a process of their own, judged, written and in use before they are answered; one that is no sound, one with "
+          "nobody speaking and one for nobody are refused in words; another part, the words, Hear, Try it and Remove; "
+          "and none of it in the log")
+
+
+# The player's own lines aloud (O277): the same conversation as talk-aloud, with a voice of the player's own from an
+# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said.
+def install_aloud_both(paths):
+    install_aloud(paths)
+    you = os.path.join(paths["appdata"], "EldenNet", "voices", "custom", "you")
+    os.makedirs(you)
+    with open(os.path.join(you, "2.wav"), "wb") as f:
+        f.write(own_voice_file())
+    with open(os.path.join(os.path.dirname(you), "files.json"), "w") as f:
+        json.dump({"schema": 1, "people": {"you": {"next": 3, "use": 2, "files": [
+            {"number": 2, "length_ms": 11600, "part": 0, "parts": [{"from_ms": 4600, "to_ms": 11600}]}]}}}, f)
+
+
+def check_talk_aloud_both(r):
+    server = VOICE_RUNS.pop(r.paths["case"])
+    server.close()
+    failures = check_talk(r)
+    greeting, *others = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
+    reply = [greeting + " " + others[0]] + others[1:]
+    print("asked for: %s, with %d samples" % ([len(s) for s in server.said], len(server.names)))
+    need(server.said[:1] == [TALK_TYPED] and server.said[1:] == reply, "what was asked for", failures)
+    need(len(server.names) == 2 and len(set(server.names)) == 2, "the samples: %s" % server.names, failures)
+    made = r.events("ELDENNET", "voice_line")
+    need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
+    shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
+    if made and shown:
+        ready, length = int(made[0]["t"]), int(made[0].get("length_ms", 0))
+        print("the player's line ready at %d, %d ms long; the reply's pages at %s" % (ready, length, shown))
+        need(shown[0] - ready >= length - 50, "the reply's first page didn't wait for the player's line", failures)
+    failures += any_line(r, "ELDENNET", "own_voices", people=1, files=1, used=1)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("localhost", ":%d" % server.port, "2.wav", TALK_TYPED):
+        need(words not in text, "the log holds %s" % words, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-aloud-both", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_aloud_both), check=check_talk_aloud_both,
+     what="The player's own lines aloud (O277): with a voice of the player's own from an earlier session their line is "
+          "said first, in it, and the reply's first page waits until it is said")
 
 
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
