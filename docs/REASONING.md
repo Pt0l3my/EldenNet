@@ -1941,6 +1941,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
 | 1924 | 2026-12-26 | The recordings are asked of a second reader, one question at a time: a person's list must not hold up the talk that somebody waits for | FACT, DECIDED | `#engine` `#voice` `#devkit` |
 | 1925 | 2026-12-26 | With the gaps closed, everybody answers what people of the land know; what is still made up is the smaller model's, in broken words | FACT, DECIDED | `#prompts` `#measuring` `#lore` |
+| 1926 | 2026-12-26 | A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long | FACT, DECIDED | `#launcher` |
+| 1927 | 2026-12-26 | Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named | DECIDED, METHOD | `#engine` `#devkit` `#logs` |
+| 1928 | 2026-12-26 | Counted block by block, EldenNet's own memory does not grow in play | FACT, METHOD | `#tests` `#performance` `#graceui` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27208,6 +27211,9 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   read. One could be met, a comparison of distances that holds nobody when each is past 1e30 (Engine mends it, with a
   test); the rest are what the tool can't follow: Microsoft's `optional`, a caller that has looked already, an object
   handed over to the one who frees it. They stay out of the configuration: they would cry each time.
+- Later (2026-12-26, Engine Support): the first run over what came since, 274 sources, found one that mattered. The thread
+  that asks a server for a voice's sound was marked as never throwing, so a lack of memory in it would have ended the game
+  before the thread's own guard could contain it. A body that a guard stands around must not be marked so.
 
 ### 1915. The release's criteria on one page: none met yet, three with no figure from the real game, which an evening's log now gives
 
@@ -27425,6 +27431,49 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - (FACT) Seen on the way: a reply that begins "So it is said: thou art" lost those words, for the filter took them for a
   speaker's name before a colon. 2 of 3,592 replies. A name that is not the character's own now has to begin every word
   with a capital, and be followed by a sentence of its own.
+
+### 1926. A game that sends the launcher's start away: Steam's own start of it comes seconds later, and is looked for that long
+
+`2026-12-26` · FACT, DECIDED · `#launcher` · refs: O269, ARCH§4.5, proposal 0019
+
+- (FACT) Since O269 the launcher tells the game its Steam number in its environment. Where the game doesn't take it so, it
+  ends at once, and Steam may start it again in its own way, with Easy Anti-Cheat. The launcher looked for that one once,
+  after two seconds, and then started the game anew with the number's file: LIKELY too soon, for Steam takes some seconds
+  to start anything.
+- (DECIDED) It looks once a second for eight seconds, and says E04 or E03 instead of starting a second game beside
+  that one. It costs eight seconds once in a player's life: from then on the file is used at once. A case of the
+  stand-in game starts its own `start_protected_game.exe` four seconds after it was sent away.
+- Found by reading Engine's change for faults before the package, not by a test.
+
+### 1927. Only the talk itself can prove the talk's script read right: the log holds what the game said against what was named
+
+`2026-12-26` · DECIDED, METHOD · `#engine` `#devkit` `#logs` · refs: O267, WHY§1920, proposal 0013 §20.13, proposal 0018 §8
+
+- (METHOD) The reader follows a talk's script in the player's files and names the lines ahead. The files can't say whether
+  it is right; the next line that the game says can. For each stretch of a talk, up to the player's next answer, the log
+  has how many lines were named, how many were said, the place of the first said one among the named, how many came in
+  their order, and the two times (`game_lines what=said`).
+- (DECIDED) Where a script stays, what it asks there stands in the log as kinds of question and small numbers, and how
+  many flags, never which (the reader's messages, version 7). No line's number, no flag's and nobody's talk is in it: the
+  log says how good the reading is, not what was read.
+- (DECIDED) Where the game spoke and nothing had been named, the log says why, in one word: no answer, one that came to
+  nobody's line, one that came late, or words that could not be read. Without it a first talk that shows nothing leaves
+  three causes open (Quarry's QS46).
+- `tools/calls/play.py` tells both in words, so the first package with it answers the question by itself.
+
+### 1928. Counted block by block, EldenNet's own memory does not grow in play
+
+`2026-12-26` · FACT, METHOD · `#tests` `#performance` `#graceui` · refs: S16.1.a, WHY§1824, WHY§1911
+
+- (METHOD) The stand-in game can count the blocks that a module holds in the process heap, each with the stack that asked
+  for it (`--blocks`, `tests/fakegame/blocks.cpp`): the module's import table is changed, nobody's code. A round is
+  counted at some moment of the work, so two rounds say more of the moment than of the growth. The middle count of each
+  stack over the first third of the rounds, held against that over the last third, does not move with it (`blocks.py`).
+- (FACT) Twenty rounds, 40 minutes, with every page watched: EldenNet's own blocks are 12.3 MB at the second round and
+  12.6 MB at the twentieth. What came to it are lists that fill up to their bound: the bodies kept for Payloads, SQLite's
+  pages, the record of calls, the fates of lines not said, the newest events. None grows past it.
+- (FACT) So the 2 MB an hour of WHY§1911 are not EldenNet's. The process heap holds others' blocks as well: GraceUI's, the
+  stand-in game's, and those of Wine's own libraries.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
