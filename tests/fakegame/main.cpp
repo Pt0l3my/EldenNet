@@ -501,6 +501,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--reload-at") ok = p.numbers(o.reload_at);
     else if (n == L"--repeat-every") ok = p.number(o.repeat_every);
     else if (n == L"--usage-every") ok = p.number(o.usage_every);
+    else if (n == L"--blocks") ok = p.value(o.blocks);
     else if (n == L"--actors") ok = p.number(o.actors);
     else if (n == L"--online") o.online = true;
     else if (n == L"--online-at") ok = p.number(o.online_at);
@@ -767,7 +768,7 @@ void print_usage() {
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
       "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
-      "  --repeat-every P  --usage-every N",
+      "  --repeat-every P  --usage-every N  --blocks NAME.dll",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",
       "  --crash av-read|av-write|av-exec|div-zero|illegal|stack-overflow|breakpoint|fastfail|terminate",
@@ -848,6 +849,7 @@ int run(HINSTANCE instance) {
     if (frame > 1) {
       max_ms = dt_s * 1000.0 > max_ms ? dt_s * 1000.0 : max_ms;
       sum_ms += dt_s * 1000.0;
+      blocks_frame();
       usage_frame(frame, dt_s * 1000.0, by_hand);
     }
     by_hand = false;
