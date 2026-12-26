@@ -3,7 +3,11 @@ EldenNet, the read-only round: package @PACKAGE@
 
 WHAT MAKES PEOPLE TURN THEIR WHOLE BODY TO YOU. No fight, and nothing changes for a character: EldenNet only reads.
 It goes well with package 64, on one evening. Delete the folders of packages before 63.
-You start it from its own folder, unpacked anywhere but in the game's folder, and send back the folder of step 5.
+
+IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
+OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
+game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
+steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
 THREE JOBS, EACH FOR ONE PERSON. Run those for which you have a character, in any order; one alone already helps. Each
 starts the game, asks a few things of you, and ends when you quit the game.
@@ -34,7 +38,7 @@ The jobs
 Before you start
 ----------------
 
-  - Close the game, and start Steam.
+  - Close the game, and EldenNet if it is open. Start Steam.
   - Unzip this package into a folder of its own, not the game's folder and not an older package's.
   - Turn on Do not disturb in Windows (the bell at the right end of the taskbar), turn notifications off in any
     program that shows its own, and close any overlay or small always-on-top window. The launcher takes pictures of

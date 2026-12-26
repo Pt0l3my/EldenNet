@@ -4,7 +4,10 @@ EldenNet, three small trials: package @PACKAGE@
 THIS PACKAGE CHANGES SOMETHING IN THE GAME, three times, for a moment each. You said yes to these three on 25 December,
 and it does nothing beside them. Everything before it only read.
 
-You start it from its own folder, unpacked anywhere but in the game's folder, and send back the folder of step 5.
+IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
+OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
+game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
+steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
 
 What it changes
@@ -58,7 +61,7 @@ The jobs
 Before you start
 ----------------
 
-  - Close the game, and start Steam.
+  - Close the game, and EldenNet if it is open. Start Steam.
   - Unzip this package into a folder of its own, not the game's folder and not an older package's.
   - Turn on Do not disturb in Windows (the bell at the right end of the taskbar), turn notifications off in any
     program that shows its own, and close any overlay or small always-on-top window. The launcher takes pictures of
