@@ -28,8 +28,8 @@ bool sealed_block(std::span<const std::byte> block) noexcept {
 
 }  // namespace
 
-std::optional<SealedPart> find_sealed(std::span<const std::byte> save) noexcept {
-  if (save.size() > kSaveMost) return std::nullopt;
+Longest longest_sealed(std::span<const std::byte> save) noexcept {
+  if (save.size() > kSaveMost) return {};
   SealedPart best{}, run{};
   bool twice = false;
   const auto close = [&] {
@@ -50,8 +50,13 @@ std::optional<SealedPart> find_sealed(std::span<const std::byte> save) noexcept 
     }
   }
   close();
-  if (best.size < kSealedLeast || twice) return std::nullopt;
-  return best;
+  return {best, twice};
+}
+
+std::optional<SealedPart> find_sealed(std::span<const std::byte> save) noexcept {
+  const Longest l = longest_sealed(save);
+  if (l.part.size < kSealedLeast || l.twice) return std::nullopt;
+  return l.part;
 }
 
 SavesTold compare_sealed(std::span<const std::byte> before, std::span<const std::byte> after) noexcept {
@@ -154,7 +159,16 @@ SavesTold SaveWatch::end(bool first, std::uint64_t now_ms) {
     // The game's last save of the step counts, so an older one of the same step does not stand in for it.
     if (!read(f)) have_ = false;
   }
+  facts_ = {};
+  facts_.files = static_cast<std::uint32_t>(files_.size());
+  facts_.wrote = saved_;
+  facts_.read = have_;
+  facts_.first = first ? have_ : !first_.empty();
   if (!have_) return SavesTold::NotTold;
+  const Longest l = longest_sealed(last_);
+  facts_.sealed_kb = l.part.size / 1024;
+  facts_.twice = l.twice;
+  facts_.moved = !first && !first_.empty() && longest_sealed(first_).part.at != l.part.at;
   if (first) {
     first_ = std::move(last_);
     last_.clear();
@@ -204,7 +218,8 @@ std::string_view StepSaves::ends(std::size_t task, std::uint64_t now_ms) {
   if (look == SaveLook::None) return {};
   SavesTold told = watch_.end(look == SaveLook::First, now_ms);
   if (look == SaveLook::Again) steady_ = told == SavesTold::Same;
-  if (look == SaveLook::Changed && !stood(watch_.saved_ms())) told = SavesTold::NotTold;
+  stood_then_ = look != SaveLook::Changed || stood(watch_.saved_ms());
+  if (!stood_then_) told = SavesTold::NotTold;
   // A copy that is another with nothing changed tells nothing of a change.
   return said(!steady_ && (look == SaveLook::Changed || look == SaveLook::Back) ? SavesTold::NotTold : told);
 }

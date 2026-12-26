@@ -109,12 +109,26 @@ TEST_CASE("a step's save is the last one the game writes in it, and the first st
   run(500);
   CHECK(watch.end(true, now) == SavesTold::NotTold);  // the game saved nothing
   CHECK_FALSE(watch.saved());
+  CHECK(watch.facts().files == 1);
+  CHECK_FALSE(watch.facts().wrote);
+  CHECK_FALSE(watch.facts().read);
+
+  // A save without a sealed part that is long enough is no answer either, and the facts tell the two apart.
+  watch.begin(now);
+  saves.write(Bytes(kMiB));
+  run(1000);
+  CHECK(watch.end(true, now) == SavesTold::NotTold);
+  CHECK(watch.facts().wrote);
+  CHECK(watch.facts().read);
+  CHECK(watch.facts().sealed_kb == 0);
 
   watch.begin(now);
   saves.write(a_save());
   run(1000);
   CHECK(watch.end(true, now) == SavesTold::Same);
   CHECK(watch.saved());
+  CHECK(watch.facts().sealed_kb >= kSealedLeast / 1024);
+  CHECK_FALSE(watch.facts().twice);
 
   Bytes other = a_save();
   other[100] ^= std::byte{1};

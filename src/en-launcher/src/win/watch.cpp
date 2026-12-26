@@ -230,7 +230,13 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   const auto task_done = [&](const TaskList::Change& c, const char* by, std::uint64_t at) {
     if (!c.changed) return;
     const std::string_view save = saves ? saves->ends(c.task, at) : std::string_view{};
-    if (!save.empty()) say("task save=\"%s\"", std::string(save).c_str());
+    if (!save.empty()) {
+      say("task save=\"%s\"", std::string(save).c_str());
+      const SaveFacts& f = saves->facts();
+      say("save_facts files=%u wrote=%d read=%d first=%d sealed_kb=%zu twice=%d moved=%d stood=%d", f.files,
+          f.wrote ? 1 : 0, f.read ? 1 : 0, f.first ? 1 : 0, f.sealed_kb, f.twice ? 1 : 0, f.moved ? 1 : 0,
+          saves->stood_then() ? 1 : 0);
+    }
     const TaskRow row = tasks->rows(at)[c.task];
     if (row.answer == Answer::Wrong || row.answer == Answer::Skipped) {
       say("task n=%zu of=%zu by=%s mark=%d answer=%s", c.task + 1, tasks->size(), by, c.mark ? 1 : 0,
