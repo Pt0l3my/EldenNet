@@ -1,0 +1,149 @@
+// What the window says of each copy of the game (copies.hpp).
+#include "en/launcher/copies.hpp"
+
+#include <algorithm>
+#include <system_error>
+
+#include "en/launcher/place.hpp"
+#include "en/launcher/release_folder.hpp"
+
+namespace en::launcher {
+namespace {
+
+namespace fs = std::filesystem;
+
+HasEldenNet eldennet_in(const fs::path& dir, const fs::path& top, const std::string& version,
+                        const VersionOf& version_of, std::string& has) {
+  std::error_code ec;
+  if (fs::equivalent(dir, top, ec) && !ec) return HasEldenNet::Own;
+  const fs::path folder = dir / kHomeName;
+  const fs::path program = dir / kProgramFile;
+  if (is_there(folder) && !is_real_folder(folder)) return HasEldenNet::Stranger;
+  if (is_there(program) && !version_of(program)) return HasEldenNet::Stranger;
+  if (!is_there(folder) || !holds_others(folder, kHomeKeeps)) return HasEldenNet::None;
+  const auto there = version_of(folder / "eldennet.dll");
+  // Its own list without a version to tell: a damaged one, which Launch puts right.
+  if (!there) return is_there(folder / kSumsFile) ? HasEldenNet::Older : HasEldenNet::Stranger;
+  has = *there;
+  const auto order = compare_versions(*there, version);
+  if (!order) return HasEldenNet::Stranger;
+  return *order > 0 ? HasEldenNet::Newer : *order < 0 ? HasEldenNet::Older : HasEldenNet::Same;
+}
+
+std::string starter_name(const Starter& s) { return s.name.empty() ? path_to_utf8(s.file.filename()) : s.name; }
+
+}  // namespace
+
+const char* to_string(HasEldenNet h) noexcept {
+  switch (h) {
+    case HasEldenNet::Own:
+      return "own";
+    case HasEldenNet::Same:
+      return "same";
+    case HasEldenNet::None:
+      return "none";
+    case HasEldenNet::Older:
+      return "older";
+    case HasEldenNet::Newer:
+      return "newer";
+    case HasEldenNet::Stranger:
+      return "stranger";
+  }
+  return "none";
+}
+
+void take_starter(CopyFacts& f, Starter s) {
+  const auto same = [&](const Starter& o) { return o.file == s.file && o.args == s.args; };
+  const auto it = std::find_if(f.starters.begin(), f.starters.end(), same);
+  if (it != f.starters.end() && static_cast<std::size_t>(it - f.starters.begin()) < kStartersShown) {
+    f.chosen = static_cast<std::size_t>(it - f.starters.begin()) + 1;
+    return;
+  }
+  if (it != f.starters.end()) f.starters.erase(it);
+  f.starters.insert(f.starters.begin(), std::move(s));
+  f.chosen = 1;
+}
+
+CopyFacts read_copy(const Copy& copy, const fs::path& top, const std::string& version, const fs::path& builds_toml,
+                    const CopySetting* setting, const GameSpec& game, const VersionOf& version_of) {
+  CopyFacts f;
+  f.exe = copy.exe;
+  f.by = copy.by;
+  f.gate = gate_game(copy.exe, builds_toml);
+  f.has = eldennet_in(copy.exe.parent_path(), top, version, version_of, f.version);
+  f.starters = find_starters(copy.exe);
+  std::error_code ec;
+  if (setting != nullptr && setting->starter && may_start(setting->starter->file, game) &&
+      fs::is_regular_file(setting->starter->file, ec)) {
+    take_starter(f, *setting->starter);
+  }
+  return f;
+}
+
+home::Card card_of(const CopyFacts& f) {
+  home::Card c;
+  const Starter* const with = f.chosen > 0 && f.chosen <= f.starters.size() ? &f.starters[f.chosen - 1] : nullptr;
+  const fs::path dir = f.exe.parent_path();
+  c.name = path_to_utf8((dir.filename() == fs::path("Game") ? dir.parent_path() : dir).filename());
+  if (c.name.empty()) c.name = "Elden Ring";
+  if (with != nullptr) {
+    c.name += ", with " + starter_name(*with);
+  } else if (f.by == FoundBy::Steam) {
+    c.name += ", from Steam";
+  }
+  c.path = path_to_utf8(dir);
+  c.choices.push_back({"EldenNet alone", "None of your other mods"});
+  for (std::size_t i = 0; i < std::min(f.starters.size(), kStartersShown); ++i) {
+    const Starter& s = f.starters[i];
+    const std::string shows = s.shows.empty() ? path_to_utf8(s.file.filename()) : s.shows;
+    c.choices.push_back({starter_name(s) + " and EldenNet", shows + ", with all it loads"});
+  }
+  c.chosen = std::min(f.chosen, c.choices.size() - 1);
+
+  const std::string game = f.gate.version.empty() ? "" : "Game " + f.gate.version + " \u00b7 ";
+  const auto says = [&](home::Tone tone, std::string state, std::string detail) {
+    c.tone = tone;
+    c.state = std::move(state);
+    c.detail = game + detail;
+  };
+  switch (f.has) {
+    case HasEldenNet::Own:
+    case HasEldenNet::Same:
+      says(home::Tone::Good, "Ready", "EldenNet up to date");
+      break;
+    case HasEldenNet::None:
+      says(home::Tone::Attention, "EldenNet isn't in this copy yet", "Launch puts it there");
+      break;
+    case HasEldenNet::Older:
+      says(home::Tone::Attention, f.version.empty() ? "EldenNet is damaged here" : "EldenNet is older here",
+           f.version.empty() ? "Launch puts it right" : "Launch updates it");
+      break;
+    case HasEldenNet::Newer:
+      says(home::Tone::Good, "A newer EldenNet is in this copy", "Launch starts that one");
+      break;
+    case HasEldenNet::Stranger:
+      says(home::Tone::Attention, "Something else is named EldenNet here", "move it away first");
+      c.can_start = false;
+      break;
+  }
+  if (f.gate.kind == GateOutcome::Kind::Unknown) {
+    c.tone = home::Tone::Attention;
+    c.state = "EldenNet doesn't know this version of the game yet";
+  } else if (f.gate.kind == GateOutcome::Kind::Unreadable) {
+    says(home::Tone::Attention, "The game's file can't be read", "check it in Steam");
+    c.can_start = false;
+  }
+  return c;
+}
+
+std::size_t first_choice(const std::vector<CopyFacts>& copies, const LauncherConfig& cfg) {
+  for (std::size_t i = 0; cfg.game && i < copies.size(); ++i) {
+    if (same_copy(copies[i].exe, *cfg.game)) return i;
+  }
+  for (std::size_t i = 0; i < copies.size(); ++i) {
+    if (copies[i].has == HasEldenNet::Own) return i;
+  }
+  return 0;
+}
+
+}  // namespace en::launcher

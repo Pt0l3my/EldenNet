@@ -1,0 +1,569 @@
+// The launcher's window: what stands where, and what a key or a click means (home.hpp).
+#include "en/launcher/home.hpp"
+
+#include <algorithm>
+#include <cstdio>
+
+namespace en::launcher::home {
+namespace {
+
+using Ink = std::uint32_t;
+constexpr Ink with(Ink colour, std::uint32_t alpha) { return (colour & 0x00FFFFFFu) | (alpha << 24); }
+constexpr Ink kWell = 0xFF0B0A08, kGround0 = 0xFF100E0B, kGround1 = 0xFF161410, kGround2 = 0xFF1D1A15,
+              kGround3 = 0xFF26221B, kGround4 = 0xFF2F2A21;
+constexpr Ink kHi = 0xFFE8E2D0, kBody = 0xFFCFC6B1, kMute = 0xFFA69D89, kFaint = 0xFF9A927F;
+constexpr Ink kGold = 0xFFC9A65A, kGoldHi = 0xFFE3C579, kGoldDeep = 0xFF8C6F35, kOnGold = 0xFF15120C;
+constexpr Ink kEdge = 0xFF7E7460, kMoss = 0xFFA3B37E, kEmber = 0xFFDB9550;
+constexpr Ink kRule = with(kGold, 0x24);
+
+constexpr float kSide = 32;
+constexpr float kRight = kWidth - kSide;
+constexpr float kHeadTop = kCaption;
+constexpr float kHeadBottom = kHeadTop + 78;
+constexpr float kListHead = kHeadBottom + 22;  // the line with the two buttons
+constexpr float kListTop = kListHead + 32 + 12;
+constexpr float kFoot = 108;
+constexpr float kCardGap = 12;
+constexpr float kCardSmall = 80;
+constexpr float kCardOpen = 203;
+constexpr float kOther = 118;
+
+Ink of(Tone t) { return t == Tone::Good ? kMoss : t == Tone::Attention ? kEmber : kMute; }
+
+struct Drawer {
+  View& v;
+  const Measure& measure;
+  bool in_list = false;
+
+  Paint& add(Shape s, Box b, Ink ink) {
+    Paint p;
+    p.shape = s;
+    p.box = b;
+    p.ink = ink;
+    p.in_list = in_list;
+    v.paints.push_back(std::move(p));
+    return v.paints.back();
+  }
+  void fill(Box b, Ink ink, float round = 0) { add(Shape::Fill, b, ink).round = round; }
+  void frame(Box b, Ink ink, float round, float width = 1) {
+    Paint& p = add(Shape::Frame, b, ink);
+    p.round = round;
+    p.width = width;
+  }
+  void text(Box b, Face f, Ink ink, std::string s, Align a = Align::Left, int lines = 1) {
+    Paint& p = add(Shape::Text, b, ink);
+    p.face = f;
+    p.align = a;
+    p.lines = lines;
+    p.text = std::move(s);
+  }
+  void place(Kind k, Box b, std::size_t index = 0) { v.places.push_back({{k, index}, b}); }
+  [[nodiscard]] float wide(Face f, std::string_view s) const {
+    return measure ? measure(f, s) : 7.0f * float(s.size());
+  }
+};
+
+// Round the control the keyboard is at.
+void focus_ring(Drawer& d, Box b, float round) {
+  d.frame({b.x - 3, b.y - 3, b.w + 6, b.h + 6}, kGoldHi, round + 3, 1.5f);
+}
+
+float card_height(const Look& l, std::size_t i) {
+  return i == l.at && !l.cards[i].choices.empty() ? kCardOpen : kCardSmall;
+}
+
+float cards_height(const Look& l) {
+  float h = 0;
+  for (std::size_t i = 0; i < l.cards.size(); ++i) h += card_height(l, i) + (i == 0 ? 0 : kCardGap);
+  return h;
+}
+
+float note_height(const Look& l) { return l.note.empty() ? 0.0f : 46.0f; }
+
+const char* no_copy_text() {
+  return "No copy of Elden Ring was found yet. \"Search this PC\" looks through your drives; \"Add a folder\u2026\" "
+         "takes "
+         "the folder you show it.";
+}
+
+}  // namespace
+
+float Home::wants() const {
+  const float list =
+      std::clamp(cards_height(look) + 26.0f + note_height(look) + (kListTop - kHeadBottom), kListLeast, kListMost);
+  return kHeadBottom + list + kFoot;
+}
+
+View Home::view(float height, const Measure& measure) const {
+  View v;
+  v.width = kWidth;
+  v.height = height;
+  Drawer d{v, measure};
+  const bool busy = look.starting;
+  const auto here = [&](Kind k, std::size_t i = 0) { return focus_ && *focus_ == Control{k, i}; };
+  const auto over = [&](Kind k, std::size_t i = 0) { return under_ && *under_ == Control{k, i}; };
+
+  // The caption.
+  d.fill({0, 0, kWidth, height}, kGround1);
+  d.fill({0, 0, kWidth, kCaption}, kGround0);
+  d.add(Shape::Lozenge, {14, 11, 12, 12}, kGold);
+  d.text({35, 0, 300, kCaption}, Face::Caption, kMute, "EldenNet");
+  const Box minimise{kWidth - 92, 0, 46, kCaption};
+  const Box close{kWidth - 46, 0, 46, kCaption};
+  if (over(Kind::Minimise)) d.fill(minimise, kGround4);
+  if (over(Kind::Close)) d.fill(close, 0xFF8F3A2F);
+  d.add(Shape::Dash, {minimise.x + 17.5f, 11.5f, 11, 11}, kMute);
+  d.add(Shape::Cross, {close.x + 17.5f, 11.5f, 11, 11}, over(Kind::Close) ? kHi : kMute);
+
+  // The head: the name, the version, the four links.
+  {
+    Paint& p = d.add(Shape::Down, {0, kHeadTop, kWidth, kHeadBottom - kHeadTop}, kGround0);
+    p.ink2 = kGround1;
+  }
+  const float title = d.wide(Face::Title, "EldenNet");
+  d.text({kSide, kHeadTop + 20, title + 8, 40}, Face::Title, kHi, "EldenNet");
+  d.text({kSide + title + 18, kHeadTop + 34, 320, 20}, Face::Version, kFaint, look.version);
+  const struct {
+    Kind kind;
+    const char* text;
+  } links[] = {{Kind::Dashboard, "DASHBOARD"}, {Kind::Saves, "SAVES"}, {Kind::Logs, "LOGS"}, {Kind::Help, "HELP"}};
+  float x = kRight;
+  std::vector<Place> nav;
+  for (int i = 3; i >= 0; --i) {
+    const float w = d.wide(Face::Nav, links[i].text);
+    x -= w;
+    const Box b{x - 6, kHeadTop + 30, w + 12, 26};
+    d.text({x, kHeadTop + 33, w + 4, 20}, Face::Nav, over(links[i].kind) || here(links[i].kind) ? kGoldHi : kMute,
+           links[i].text);
+    if (here(links[i].kind)) focus_ring(d, b, 3);
+    nav.push_back({{links[i].kind, 0}, b});
+    x -= 26;
+  }
+  {
+    Paint& p = d.add(Shape::Along, {kSide, kHeadBottom - 1, kRight - kSide, 1}, with(kGold, 0x66));
+    p.ink2 = with(kGold, 0x00);
+  }
+
+  // The list's head.
+  d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, "YOUR COPIES OF ELDEN RING");
+  const auto button = [&](Kind k, Box b, const std::string& text, bool on = true) {
+    d.fill(b, over(k) && on ? kGround4 : kGround2, 4);
+    d.frame(b, on ? kEdge : with(kEdge, 0x55), 4);
+    d.text(b, Face::Button, on ? kBody : kFaint, text, Align::Centre);
+    if (on && here(k)) focus_ring(d, b, 4);
+  };
+  const std::string search = look.searching ? "Stop searching" : "Search this PC";
+  const std::string add = "Add a folder\u2026";
+  const float add_w = d.wide(Face::Button, add) + 30;
+  const float search_w = d.wide(Face::Button, search) + 30;
+  const Box add_box{kRight - add_w, kListHead, add_w, 32};
+  const Box search_box{add_box.x - 10 - search_w, kListHead, search_w, 32};
+  button(Kind::Search, search_box, search, !busy);
+  button(Kind::Add, add_box, add, !busy && !look.searching);
+
+  // The copies.
+  const float foot_top = height - kFoot;
+  float top = kListTop;
+  if (!look.note.empty()) {
+    d.text({kSide, top, kRight - kSide, 38}, Face::Small, of(look.note_tone), look.note, Align::Left, 2);
+    top += note_height(look);
+  }
+  v.list = {kSide - 4, top - 4, kRight - kSide + 8, foot_top - top - 6};
+  v.list_whole = cards_height(look) + 8;
+  std::vector<Place> list;
+  d.in_list = true;
+  if (look.cards.empty()) {
+    d.text({kSide, top + 18, kRight - kSide, 60}, Face::Body, kMute, no_copy_text(), Align::Left, 2);
+  }
+  float y = top - std::clamp(scrolled_, 0.0f, std::max(0.0f, v.list_whole - v.list.h));
+  for (std::size_t i = 0; i < look.cards.size(); ++i) {
+    const Card& c = look.cards[i];
+    const bool on = i == look.at;
+    const Box b{kSide, y, kRight - kSide, card_height(look, i)};
+    y += b.h + kCardGap;
+    d.fill(b, on ? kGround3 : over(Kind::Copy, i) && !busy ? kGround4 : kGround2, 6);
+    d.frame(b, on ? kGoldDeep : kRule, 6);
+    if (on) d.fill({b.x, b.y, 4, b.h}, kGold, 2);
+    d.add(Shape::Ring, {b.x + 22, b.y + 21, 18, 18}, on ? kGoldHi : kEdge).width = 1.5f;
+    if (on) d.add(Shape::Disc, {b.x + 26.5f, b.y + 25.5f, 9, 9}, kGoldHi);
+    const float state_w = std::max(d.wide(Face::Small, c.state), d.wide(Face::Small, c.detail)) + 6;
+    const float left = b.x + 55;
+    const float room = b.right() - 20 - state_w - 16 - left;
+    d.text({left, b.y + 15, room, 28}, Face::Name, kHi, c.name);
+    d.text({left, b.y + 43, room, 20}, Face::Path, kMute, c.path);
+    d.text({b.right() - 20 - state_w, b.y + 17, state_w, 20}, Face::Small, of(c.tone), c.state, Align::Right);
+    d.text({b.right() - 20 - state_w, b.y + 37, state_w, 20}, Face::Small, kFaint, c.detail, Align::Right);
+    if (here(Kind::Copy, i) && !busy) focus_ring(d, b, 6);
+    if (!busy) list.push_back({{Kind::Copy, i}, b});
+    if (!on || c.choices.empty()) continue;
+    const float in = b.right() - 20;
+    d.fill({left, b.y + 78, in - left, 1}, kRule);
+    d.text({left, b.y + 92, 300, 20}, Face::Label, kMute, "Start it with");
+    const float each = (in - left - kOther - 10 * float(c.choices.size())) / float(c.choices.size());
+    const auto option = [&](Kind k, std::size_t n, Box o, const Choice& what, bool chosen) {
+      d.fill(o, chosen ? 0xFF332C1Eu : over(k, n) && !busy ? kGround3 : kGround1, 5);
+      d.frame(o, chosen ? kGold : with(kEdge, 0x88), 5, chosen ? 1.5f : 1);
+      d.text({o.x + 14, o.y + 10, o.w - 26, 20}, Face::Strong, chosen ? kGoldHi : kBody, what.title);
+      d.text({o.x + 14, o.y + 31, o.w - 26, 20}, Face::Small, kMute, what.detail);
+      if (here(k, n) && !busy) focus_ring(d, o, 5);
+      if (!busy) list.push_back({{k, n}, o});
+    };
+    float ox = left;
+    for (std::size_t n = 0; n < c.choices.size(); ++n) {
+      option(Kind::Choice, n, {ox, b.y + 121, each, 62}, c.choices[n], n == c.chosen);
+      ox += each + 10;
+    }
+    option(Kind::Other, 0, {ox, b.y + 121, kOther, 62}, {"Other\u2026", "Your own file"}, false);
+  }
+  if (v.list_whole > v.list.h + 1) {
+    const float part = v.list.h / v.list_whole;
+    const float at = std::clamp(scrolled_, 0.0f, v.list_whole - v.list.h) / v.list_whole;
+    d.fill({kRight + 12, v.list.y, 4, v.list.h}, kWell, 2);
+    d.fill({kRight + 12, v.list.y + at * v.list.h, 4, part * v.list.h}, kEdge, 2);
+  }
+  d.in_list = false;
+
+  // The foot.
+  d.fill({0, foot_top, kWidth, kFoot}, kGround0);
+  d.fill({0, foot_top, kWidth, 1}, kRule);
+  const Box go{kRight - 226, foot_top + 25, 226, 58};
+  const Box once{kSide - 4, foot_top + 66, 330, 28};
+  const bool can = !busy && look.at < look.cards.size() && look.cards[look.at].can_start;
+  if (busy) {
+    d.text({kSide, foot_top + 28, go.x - kSide - 30, 24}, Face::Strong, kBody, look.doing);
+    const float bar = go.x - kSide - 30;
+    d.fill({kSide, foot_top + 62, bar, 3}, kWell, 1.5f);
+    d.fill({kSide, foot_top + 62, bar * std::clamp(look.part, 0.02f, 1.0f), 3}, kGold, 1.5f);
+    if (look.can_cancel) {
+      d.fill(go, over(Kind::Cancel) ? kGround4 : kGround3, 5);
+      d.frame(go, with(kEdge, 0x88), 5);
+      d.text(go, Face::Strong, kBody, "Cancel", Align::Centre);
+      if (here(Kind::Cancel)) focus_ring(d, go, 5);
+    }
+  } else {
+    const auto fact = [&](float at, bool good, const std::string& text) {
+      if (good) {
+        d.add(Shape::Tick, {kSide, at + 4, 13, 13}, kMoss).width = 2;
+      } else {
+        d.add(Shape::Dash, {kSide + 1, at + 5, 11, 11}, kEmber).width = 2;
+      }
+      d.text({kSide + 22, at, 480, 22}, Face::Small, good ? kMute : kEmber, text);
+    };
+    fact(foot_top + 18, look.steam, look.steam ? "Steam is running" : "Steam isn't running: start it first");
+    fact(foot_top + 40, true, "Your saves are copied before every start");
+    const Box tick{kSide, foot_top + 72, 16, 16};
+    d.fill(tick, kWell, 3);
+    d.frame(tick, over(Kind::AtOnce) ? kGoldHi : kEdge, 3);
+    if (look.at_once) d.add(Shape::Tick, {tick.x + 2, tick.y + 2, 12, 12}, kGoldHi).width = 2;
+    d.text({kSide + 25, foot_top + 69, 320, 22}, Face::Small, kBody, "Next time, start this copy at once");
+    if (here(Kind::AtOnce)) focus_ring(d, once, 3);
+    if (can) {
+      Paint& p = d.add(Shape::Down, go, over(Kind::Launch) ? 0xFFE3C579 : 0xFFD6B469);
+      p.ink2 = over(Kind::Launch) ? kGold : 0xFFBE9A4C;
+      p.round = 5;
+    } else {
+      d.fill(go, kGround3, 5);
+    }
+    d.frame(go, can ? kGoldDeep : with(kEdge, 0x55), 5);
+    d.text(go, Face::Launch, can ? kOnGold : kFaint, "Launch", Align::Centre);
+    if (can && here(Kind::Launch)) focus_ring(d, go, 5);
+  }
+
+  // The order of the Tab key: the way a start takes, then the rest.
+  v.places = std::move(list);
+  if (busy) {
+    if (look.can_cancel) d.place(Kind::Cancel, go);
+  } else {
+    d.place(Kind::Search, search_box);
+    if (!look.searching) d.place(Kind::Add, add_box);
+    d.place(Kind::AtOnce, once);
+    if (can) d.place(Kind::Launch, go);
+  }
+  for (auto it = nav.rbegin(); it != nav.rend(); ++it) v.places.push_back(*it);
+  d.place(Kind::Minimise, minimise);
+  d.place(Kind::Close, close);
+  return v;
+}
+
+std::optional<Control> Home::press(const Control& c) {
+  switch (c.kind) {
+    case Kind::Copy:
+      if (c.index >= look.cards.size() || c.index == look.at) return std::nullopt;
+      look.at = c.index;
+      return c;
+    case Kind::Choice:
+      if (look.at >= look.cards.size() || c.index >= look.cards[look.at].choices.size()) return std::nullopt;
+      if (look.cards[look.at].chosen == c.index) return std::nullopt;
+      look.cards[look.at].chosen = c.index;
+      return c;
+    case Kind::AtOnce:
+      look.at_once = !look.at_once;
+      return c;
+    default:
+      return c;
+  }
+}
+
+void Home::bring(const Control& c, const View& v) {
+  if (c.kind != Kind::Copy && c.kind != Kind::Choice && c.kind != Kind::Other) return;
+  for (const Place& p : v.places) {
+    if (p.control != c) continue;
+    if (p.box.y < v.list.y + 4) scrolled_ -= v.list.y + 4 - p.box.y;
+    if (p.box.bottom() > v.list.bottom() - 4) scrolled_ += p.box.bottom() - (v.list.bottom() - 4);
+  }
+  scrolled_ = std::clamp(scrolled_, 0.0f, std::max(0.0f, v.list_whole - v.list.h));
+}
+
+void Home::show_chosen(const View& v) { bring({Kind::Copy, look.at}, v); }
+
+std::optional<Control> Home::key(Key k, const View& v) {
+  const auto is_tab_stop = [&](const Control& c) {
+    // The copies and the ways to start one are each one stop, at the chosen one; the arrows go on from there.
+    if (c.kind == Kind::Copy) return c.index == look.at;
+    if (c.kind == Kind::Choice) return look.at < look.cards.size() && c.index == look.cards[look.at].chosen;
+    return c.kind != Kind::Minimise && c.kind != Kind::Close;
+  };
+  const auto at = [&]() -> std::size_t {
+    for (std::size_t i = 0; focus_ && i < v.places.size(); ++i) {
+      if (v.places[i].control == *focus_) return i;
+    }
+    return v.places.size();
+  }();
+  const auto go = [&](const Control& c) {
+    focus_ = c;
+    bring(c, v);
+  };
+  const auto step = [&](int by) {
+    const int n = static_cast<int>(v.places.size());
+    int i = at < v.places.size() ? static_cast<int>(at) : by > 0 ? -1 : n;
+    for (int tries = 0; tries < n; ++tries) {
+      i = (i + by + n) % n;
+      if (is_tab_stop(v.places[static_cast<std::size_t>(i)].control)) {
+        go(v.places[static_cast<std::size_t>(i)].control);
+        return;
+      }
+    }
+  };
+  switch (k) {
+    case Key::Next:
+      step(1);
+      return std::nullopt;
+    case Key::Back:
+      step(-1);
+      return std::nullopt;
+    case Key::Escape:
+      if (look.starting) return look.can_cancel ? std::optional<Control>({Kind::Cancel, 0}) : std::nullopt;
+      if (look.searching) return Control{Kind::Search, 0};
+      return Control{Kind::Close, 0};
+    case Key::PageUp:
+      scroll(-0.8f * v.list.h, v);
+      return std::nullopt;
+    case Key::PageDown:
+      scroll(0.8f * v.list.h, v);
+      return std::nullopt;
+    case Key::Enter:
+    case Key::Press: {
+      if (look.starting) {
+        const bool on_it = focus_ && focus_->kind == Kind::Cancel && look.can_cancel;
+        return on_it ? focus_ : std::nullopt;
+      }
+      // Enter starts the chosen copy from wherever the keyboard is in the list, as the button would.
+      const bool in_list = !focus_ || focus_->kind == Kind::Copy || focus_->kind == Kind::Choice;
+      if (k == Key::Enter && in_list) {
+        const bool can = look.at < look.cards.size() && look.cards[look.at].can_start;
+        return can ? std::optional<Control>({Kind::Launch, 0}) : std::nullopt;
+      }
+      if (!focus_ || at >= v.places.size()) return std::nullopt;
+      return press(*focus_);
+    }
+    default:
+      break;
+  }
+  if (look.starting || look.cards.empty()) return std::nullopt;
+  // The arrows: up and down among the copies, left and right among the ways to start the chosen one.
+  const bool sideways = k == Key::Left || k == Key::Right;
+  if (sideways) {
+    const Card& c = look.cards[look.at];
+    if (c.choices.empty()) return std::nullopt;
+    const std::size_t to =
+        k == Key::Left ? (c.chosen == 0 ? 0 : c.chosen - 1) : std::min(c.chosen + 1, c.choices.size() - 1);
+    go({Kind::Choice, to});
+    return press({Kind::Choice, to});
+  }
+  std::size_t to = look.at;
+  if (k == Key::Up && to > 0) --to;
+  if (k == Key::Down && to + 1 < look.cards.size()) ++to;
+  if (k == Key::First) to = 0;
+  if (k == Key::Last) to = look.cards.size() - 1;
+  go({Kind::Copy, to});
+  return press({Kind::Copy, to});
+}
+
+std::optional<Control> Home::click(float x, float y, const View& v) {
+  focus_.reset();
+  // The last of them first: a way to start a copy lies on the copy's own card.
+  for (auto it = v.places.rbegin(); it != v.places.rend(); ++it) {
+    const Kind k = it->control.kind;
+    const bool listed = k == Kind::Copy || k == Kind::Choice || k == Kind::Other;
+    if (!it->box.has(x, y) || (listed && !v.list.has(x, y))) continue;
+    return press(it->control);
+  }
+  return std::nullopt;
+}
+
+bool Home::hover(float x, float y, const View& v) {
+  std::optional<Control> now;
+  for (auto it = v.places.rbegin(); it != v.places.rend() && !now; ++it) {
+    const Kind k = it->control.kind;
+    const bool listed = k == Kind::Copy || k == Kind::Choice || k == Kind::Other;
+    if (it->box.has(x, y) && (!listed || v.list.has(x, y))) now = it->control;
+  }
+  const bool changed = now != under_;
+  under_ = now;
+  return changed;
+}
+
+bool Home::scroll(float by, const View& v) {
+  const float to = std::clamp(scrolled_ + by, 0.0f, std::max(0.0f, v.list_whole - v.list.h));
+  const bool changed = to != scrolled_;
+  scrolled_ = to;
+  return changed;
+}
+
+// ---- A picture ----
+
+namespace {
+
+struct FaceLook {
+  const char* family;
+  int weight;
+  float size;
+  float spacing;
+};
+FaceLook svg_face(Face f) {
+  switch (f) {
+    case Face::Title:
+      return {"Cinzel", 400, 34, 1.7f};
+    case Face::Launch:
+      return {"Cinzel", 700, 21, 1.9f};
+    case Face::Name:
+      return {"EB Garamond", 600, 20, 0};
+    case Face::Path:
+      return {"Noto Sans Mono", 400, 13, 0};
+    case Face::Nav:
+      return {"Noto Sans", 600, 12.5f, 1.1f};
+    case Face::Eyebrow:
+      return {"Noto Sans", 600, 12, 1.7f};
+    case Face::Strong:
+      return {"Noto Sans", 600, 14.5f, 0};
+    case Face::Body:
+      return {"Noto Sans", 400, 14.5f, 0};
+    case Face::Caption:
+      return {"Noto Sans", 400, 12.5f, 0};
+    case Face::Version:
+      return {"Noto Sans", 400, 13, 0};
+    default:
+      return {"Noto Sans", 400, 13.5f, 0};
+  }
+}
+
+std::string hex(Ink ink) {
+  char b[48];
+  std::snprintf(b, sizeof b, "rgba(%u,%u,%u,%.3f)", ink >> 16 & 255u, ink >> 8 & 255u, ink & 255u,
+                double(ink >> 24) / 255.0);
+  return b;
+}
+
+std::string escaped(std::string_view s) {
+  std::string out;
+  for (const char c : s) {
+    if (c == '&')
+      out += "&amp;";
+    else if (c == '<')
+      out += "&lt;";
+    else
+      out += c;
+  }
+  return out;
+}
+
+}  // namespace
+
+std::string to_svg(const View& v) {
+  std::string out;
+  char b[512];
+  const auto put = [&](const char* format, auto... args) {
+    std::snprintf(b, sizeof b, format, args...);
+    out += b;
+  };
+  put("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%g\" height=\"%g\"><defs><clipPath id=\"l\"><rect x=\"%g\" "
+      "y=\"%g\" width=\"%g\" height=\"%g\"/></clipPath></defs>\n",
+      double(v.width), double(v.height), double(v.list.x), double(v.list.y), double(v.list.w + 30), double(v.list.h));
+  int shades = 0;
+  for (const Paint& p : v.paints) {
+    const double x = double(p.box.x), y = double(p.box.y), w = double(p.box.w), h = double(p.box.h);
+    const std::string ink = hex(p.ink);
+    out += p.in_list ? "<g clip-path=\"url(#l)\">" : "<g>";
+    switch (p.shape) {
+      case Shape::Fill:
+        put("<rect x=\"%g\" y=\"%g\" width=\"%g\" height=\"%g\" rx=\"%g\" fill=\"%s\"/>", x, y, w, h, double(p.round),
+            ink.c_str());
+        break;
+      case Shape::Frame:
+        put("<rect x=\"%g\" y=\"%g\" width=\"%g\" height=\"%g\" rx=\"%g\" fill=\"none\" stroke=\"%s\" "
+            "stroke-width=\"%g\"/>",
+            x + double(p.width) / 2, y + double(p.width) / 2, w - double(p.width), h - double(p.width), double(p.round),
+            ink.c_str(), double(p.width));
+        break;
+      case Shape::Down:
+      case Shape::Along:
+        ++shades;
+        put("<linearGradient id=\"s%d\" x2=\"%d\" y2=\"%d\"><stop stop-color=\"%s\"/>", shades,
+            p.shape == Shape::Along ? 1 : 0, p.shape == Shape::Down ? 1 : 0, ink.c_str());
+        put("<stop offset=\"1\" stop-color=\"%s\"/></linearGradient>", hex(p.ink2).c_str());
+        put("<rect x=\"%g\" y=\"%g\" width=\"%g\" height=\"%g\" rx=\"%g\" fill=\"url(#s%d)\"/>", x, y, w, h,
+            double(p.round), shades);
+        break;
+      case Shape::Ring:
+        put("<circle cx=\"%g\" cy=\"%g\" r=\"%g\" fill=\"none\" stroke=\"%s\" stroke-width=\"%g\"/>", x + w / 2,
+            y + h / 2, w / 2 - double(p.width) / 2, ink.c_str(), double(p.width));
+        break;
+      case Shape::Disc:
+        put("<circle cx=\"%g\" cy=\"%g\" r=\"%g\" fill=\"%s\"/>", x + w / 2, y + h / 2, w / 2, ink.c_str());
+        break;
+      case Shape::Tick:
+        put("<path d=\"M%g %gL%g %gL%g %g\" fill=\"none\" stroke=\"%s\" stroke-width=\"%g\"/>", x + w * 0.08,
+            y + h * 0.55, x + w * 0.38, y + h * 0.85, x + w * 0.95, y + h * 0.15, ink.c_str(), double(p.width));
+        break;
+      case Shape::Cross:
+        put("<path d=\"M%g %gL%g %gM%g %gL%g %g\" stroke=\"%s\" stroke-width=\"%g\"/>", x, y, x + w, y + h, x + w, y, x,
+            y + h, ink.c_str(), double(p.width));
+        break;
+      case Shape::Dash:
+        put("<path d=\"M%g %gL%g %g\" stroke=\"%s\" stroke-width=\"%g\"/>", x, y + h / 2, x + w, y + h / 2, ink.c_str(),
+            double(p.width));
+        break;
+      case Shape::Lozenge:
+        put("<path d=\"M%g %gL%g %gL%g %gL%g %gZ\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.3\"/>", x + w / 2, y,
+            x + w, y + h / 2, x + w / 2, y + h, x, y + h / 2, ink.c_str());
+        put("<path d=\"M%g %gL%g %gL%g %gL%g %gZ\" fill=\"%s\"/>", x + w / 2, y + h * 0.28, x + w * 0.72, y + h / 2,
+            x + w / 2, y + h * 0.72, x + w * 0.28, y + h / 2, ink.c_str());
+        break;
+      case Shape::Text: {
+        const FaceLook f = svg_face(p.face);
+        const char* const align = p.align == Align::Left ? "left" : p.align == Align::Right ? "right" : "center";
+        put("<foreignObject x=\"%g\" y=\"%g\" width=\"%g\" height=\"%g\"><div xmlns=\"http://www.w3.org/1999/xhtml\" "
+            "style=\"font:%d %gpx/%gpx '%s';letter-spacing:%gpx;",
+            x, y, w, h, f.weight, double(f.size), p.lines > 1 ? 19.0 : h, f.family, double(f.spacing));
+        put("color:%s;text-align:%s;%s\">", ink.c_str(), align,
+            p.lines > 1 ? "" : "white-space:nowrap;overflow:hidden;text-overflow:ellipsis");
+        out += escaped(p.text) + "</div></foreignObject>";
+        break;
+      }
+    }
+    out += "</g>\n";
+  }
+  return out + "</svg>\n";
+}
+
+}  // namespace en::launcher::home
