@@ -1956,6 +1956,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1949 | 2026-12-26 | A queue that only its answered ones leave stops behind those who have no answer | FACT | `#voice` `#names` |
 | 1950 | 2026-12-26 | A voice that stands beside strangers' bodies alone goes to whoever would have none, and not for sure | LIKELY | `#voice` `#identity` |
 | 1951 | 2026-12-26 | Beside an upscaler that a loader starts: EldenNet goes into that copy of the game, as a second entry | FACT, LIKELY | `#launcher` `#graceui` `#testing` |
+| 1952 | 2026-12-26 | A page that keeps its place by a thing in sight jumps when a log inside it drops its oldest lines | FACT, METHOD | `#jobrunner` `#pages` |
+| 1953 | 2026-12-26 | A list of test programs written by hand leaves the newest one out | METHOD | `#tests` `#voice` |
+| 1954 | 2026-12-26 | What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud | FACT, DECIDED | `#voice` `#speech` |
 
 ## Entries
 
@@ -27637,3 +27640,49 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   loads GraceUI out of the game's folder, and the view opens and closes on the game's frame.
 - LIKELY that ModEngine2 is no different, as it loads a listed DLL before the game's own code runs. Nobody has tried it.
 - What such a start leaves out is the copy of the saves, which only the launcher makes: the guide says to make it first.
+
+### 1952. A page that keeps its place by a thing in sight jumps when a log inside it drops its oldest lines
+
+`2026-12-26` · FACT, METHOD · `#jobrunner` `#pages` · refs: WHY§1857, WHY§1867
+
+- FACT: a browser holds a page still by one element in sight, the first from the top, also when that element lies in a
+  box that scrolls by itself. Jobrunner's Running now is such a box. With its 2,000 runs full, each new one dropped the
+  oldest, every line in the box moved up, and the page was scrolled by as much: in the test from 878 pixels to 0.
+- It showed only with the box half out of sight above. Wholly in sight, the page's anchor was the heading over it.
+- The mend is one rule on an element around the box (`overflow-anchor: none`): the page leaves the box's lines out, and
+  the box, whose own setting stays, goes on keeping its place by them. The rule on the box itself would take that too.
+- Beside it: whoever reads further up in a full log had the lines pulled away from under them, as many as came in. The
+  page now holds on to the older lines while it isn't following, and lets go when it follows again.
+- METHOD: a list with a limit is looked at when it is full. 1.12's test read the box once it held 2,000 and never the
+  page around it while the next ones came.
+- FACT, found by the same round: two reads of the servers could run at once, and the one begun before a save put a server
+  just taken out back for up to ten seconds. A test that failed once under load, and passed alone, was right (WHY§1857).
+
+### 1953. A list of test programs written by hand leaves the newest one out
+
+`2026-12-26` · METHOD · `#tests` `#voice` · refs: WHY§1645
+
+- FACT: en-voice's tests came on 2026-12-25 and ran on Linux in every full check. Under Wine they never ran: the stage's
+  list of suites is written by hand, and nobody had added them. It came out because another stage started the Windows
+  program as if it were one of Linux, and failed. Run by hand in both Windows builds, all 49 cases pass.
+- The stage now looks at what the build made, and stops when a suite is not on its list.
+- METHOD: a list that has to grow with the code is compared with the code by the stage that uses it.
+
+### 1954. What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud
+
+`2026-12-26` · FACT, DECIDED · `#voice` `#speech` · refs: WHY§1884, WHY§1894; O260
+
+- FACT (Lore's sheet B128): of 19,792 stored replies and 15,639 fight lines, each through the sanitizer and the lint
+  first, 13 in 100 replies hold a sentence of one or two words, 53 in 100 have dots, 3 in 100 "Hm". Digits, signs,
+  brackets and broken sentences are not there. A direction written as a sentence ("Growl.") stood in 10 replies and was
+  in the subtitle as well.
+- DECIDED: for speech alone, dots go where they are no pause (at the start, beside another mark), "Hm" is written
+  "Hmm", and a growl without a vowel or a word in capitals isn't spelled. The subtitle keeps all of it. A direction
+  that is a whole sentence goes from both, by a closed list; "Bow!" and "Pause!" are orders and stay.
+- A sentence of fewer than three words, or of fewer than 12 letters, is said with the next one. That rule stood already
+  for the letters, but the first page asked for its sound at once, and then a word alone went out after all. Such a page
+  now waits half a second for the next sentence, within the two seconds it has.
+- A line whose end is known (a fight line, one of their own) was one request from the start.
+- METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
+  the one place that knows both the core and the voices.
+- Left to an ear: whether a comma sounds better than dots inside a sentence.
