@@ -1982,6 +1982,20 @@ case("launcher-window-update-older", PRESSER + [CHECKED + ",escape,500,escape"] 
                                      ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
                               none=(("LAUNCHER", "releases"),)), check_asked(0), check_download_is("own")),
      what="an older download's zip: the page says so, and nothing of it stays", **updating())
+case("launcher-window-drop", PRESSER + ["500," + "tab," * 12 + "enter,500,carry,500,drop," + CHECKED + ",escape,500,escape",
+                                        "--file", "{zip}"] + HOMEARGS + UPDATEARGS,
+     prepare=as_downloaded_with(older_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "window", {"ok": 1, "held_files": 1}),
+                                     ("FAKELOADER", "dragged", {"end": "away", "taken": 0}),
+                                     ("FAKELOADER", "dragged", {"end": "drop", "taken": 1}),
+                                     ("LAUNCHER", "update", {"file": "older"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "releases"),)),
+                  lambda r: [] if all(int(e.get("offered", 0)) > 0 for e in r.events("FAKELOADER", "dragged")) else
+                  ["the window never said that it takes the file"],
+                  check_asked(0), check_download_is("own")),
+     what="a zip dragged over the Updates page with the mouse: carried away again it changes nothing, let go it is read",
+     **updating())
 
 
 def stopped_part_way(paths):
