@@ -838,14 +838,14 @@ TEST_CASE("B140: a thing that stands in every land is the one at hand") {
   const UnitsWorld w = world(words);
   const UnitsWorld without = world("");
   // As it was: the bare word is the Greykeep's in every land, and the Redkeep needs its name.
-  CHECK(asked(without, {"What is that castle?"}, "shadow") == "grey");
+  CHECK(asked(without, {"Who holds the castle?"}, "shadow") == "grey");
   CHECK(asked(without, {"What is the Redkeep?"}, "shadow") == "redguard");
   // In its own land the castle is the one at hand, and what stands in another keeps silent on it.
   CHECK(asked(w, {"What is that castle?"}, "shadow") == "redguard");
   CHECK(asked(w, {"Who are the soldiers?"}, "shadow") == "guard");
   // In the Greykeep's land and in a third, all is as it was.
   CHECK(asked(w, {"What is that castle?"}, "shadow_legacy") == "grey");
-  CHECK(asked(w, {"What is that castle?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Who holds the castle?"}, "snowfield") == "grey");
   CHECK(asked(w, {"Is that a keep?"}, "snowfield").empty());
   // A soldier in general is nobody's guard: the Greykeep's bare word still finds it.
   CHECK(asked(w, {"Were you a soldier?"}, "shadow") == "grey");
@@ -864,6 +864,22 @@ TEST_CASE("B140: a thing that stands in every land is the one at hand") {
   // not the one they know elsewhere.
   CHECK(asked(w, {"Who owns the mill on the cliff?"}, "shadow") == "grey");
   CHECK(asked(w, {"Is there a mill?"}, "shadow").empty());
+  // B158: what is pointed at stands before them both, so it is no thing of another land, where this one has none too.
+  for (const char* pointing : {"What is that castle over there?", "What is that castle?", "What are these old castles?",
+                               "What is the castle up ahead?", "Is there a castle near here?",
+                               "Who are those soldiers in the road?", "What castle is that?", "Is that a castle?",
+                               "Whose castle is that over there?"}) {
+    CAPTURE(pointing);
+    CHECK(asked(w, {pointing}, "snowfield").empty());
+    CHECK(asked(w, {pointing}, "") == "grey");  // the land isn't known
+  }
+  // Not so what was told of, what has a name, what the talk had gone to before, and no word that only joins.
+  CHECK(asked(w, {"What is that castle you told me of?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Is that the castle you told me of?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"What is that castle, the Greykeep?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"Have you been to the Greykeep?", "Who holds that castle?"}, "snowfield") == "grey");
+  CHECK(asked(w, {"I heard that soldiers hold it."}, "snowfield") == "grey");
+  CHECK(asked(w, {"Is it true that the castle fell?"}, "snowfield") == "grey");
 }
 
 TEST_CASE("B140: `near` is a place's alone") {
@@ -1126,9 +1142,9 @@ TEST_CASE("B155: the name of a cave, a tomb or a ruin is read whole") {
   CHECK_FALSE(has(asked_of(w, "kale", "I mean to go into the Road's End Catacombs."), "lore.places.limgrave.roads"));
   CHECK_FALSE(has(asked_of(w, "kale", "What do miners dig for in the Old Altus Tunnel?"), tunnel));
   // What several lines answer to is no name: these are all the ruins of the lake.
-  const std::string old_ruins = asked_of(w, "kale", "What are those old ruins?");
-  CHECK(has(old_ruins, "lore.places.liurnia.ruins"));
-  CHECK(has(old_ruins, "lore.places.liurnia.ruins#converted"));
+  const std::string of_the_lake = asked_of(w, "kale", "What are those ruins in the lake?");
+  CHECK(has(of_the_lake, "lore.places.liurnia.ruins"));
+  CHECK(has(of_the_lake, "lore.places.liurnia.ruins#converted"));
   // One who can't tell of the place still has what is told of its kind.
   const std::string unknown = asked_of(w, "thops", "What is in the War-Dead Catacombs?");
   CHECK_FALSE(has(unknown, "lore.places.caelid.tombs#war_dead"));
@@ -1167,4 +1183,26 @@ TEST_CASE("B156: who asks for smithing stones hears of the mine at hand") {
   // What the stones are for is no question about a place, and in another land that mine is far off.
   CHECK(asked("What are smithing stones for?", "limgrave").find(mine) == std::string::npos);
   CHECK(asked("Where can I find smithing stones?", "caelid").find(mine) == std::string::npos);
+}
+
+TEST_CASE("B157: ruins are those at hand") {
+  const UnitsWorld w = units_world();
+  const auto asked = [&](const char* who, const std::string& region) {
+    Moment m;
+    m.region = region;
+    m.player = {"What are those old ruins?"};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, who), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const auto has = [](const std::string& lines, const char* id) {
+    return lines.find(" lore.places." + std::string(id) + "=") != std::string::npos;
+  };
+  CHECK(has(asked("kale", "limgrave"), "limgrave.roads#soldiers"));
+  CHECK_FALSE(has(asked("kale", "limgrave"), "liurnia.ruins"));
+  CHECK(has(asked("roderika", "stormhill"), "limgrave.roads#soldiers"));  // the Gatefront Ruins lie below the hill
+  CHECK(has(asked("thops", "liurnia"), "liurnia.ruins"));
+  CHECK_FALSE(has(asked("thops", "liurnia"), "limgrave.roads#soldiers"));
 }

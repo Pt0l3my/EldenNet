@@ -1,0 +1,13 @@
+# The replies of v81-mine-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Down where the picks ring, I should think."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You will hear it before you see it."
+first_token_ms = 600
+chunk_ms = 40
