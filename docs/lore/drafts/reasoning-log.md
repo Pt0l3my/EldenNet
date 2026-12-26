@@ -24,7 +24,8 @@ causes are left (verbs that take any part of the body, sayings that begin as an 
 lines for the figure and the tripping ones for the mend. A third reading, blind again, showed what neither had: the
 commonest asking of all, the hurt told first and the help asked after it, was not known. Two of the 420 askings of the
 first sets had been of that kind, and were passed over as two misses among fifty. A miss is worth reading for its kind,
-not only for the count.
+not only for the count. After the fourth reading the work was ended: seven gaps mended by cause found 2 of 12 new
+askings, as many as before the mend.
 
 ### A refusal in the talk holds by itself
 

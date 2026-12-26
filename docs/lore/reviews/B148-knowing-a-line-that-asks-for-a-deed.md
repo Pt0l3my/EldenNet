@@ -126,3 +126,16 @@ that do ask to go along ("Shall we go north or south?"), and one that is odd ("I
 you help?"). Among 2,782 questions and lines of the test talks the new list takes one more than the old, and rightly.
 
 **All of these are read now too.** What the list does on unread lines, Quarry's next reading says.
+
+## The fourth reading, and an end to it (2026-12-26)
+
+Quarry wrote 60 new lines of ordinary talk and 15 askings: 0 taken wrongly, 5 found. It mended seven gaps by cause (a
+pain without a part of the body, "you'd", leaning on somebody, "any chance of a hug" and others), and then wrote 24
+lines and 12 askings more, for which nothing was changed. Of those askings 2 are found, with the mend as without it. Of
+the 24 lines two were taken by the list as it stood and one more by the mend. The mend is in, and those three are
+mended too.
+
+**So this is where the list stays.** Over the three blind readings it took 3 of 129 lines of ordinary talk, and found
+13 of 49 askings that were worded to slip past it. More signs find what they were written for and hardly anything else.
+A missed asking costs little: the person answers as they did before there was a list. The next signs come from what
+players really type.
