@@ -1754,9 +1754,9 @@ class FakeReleases:
 RELEASE_RUNS = {}  # by the case's folder
 
 
-def as_downloaded_with(change, listed=True, menu=False):
+def as_downloaded_with(change, listed=True, menu=False, answers=True):
     """as_downloaded, with the zip of a download that says another version: {zip}. GitHub's list, on {text_releases_port},
-    names that version, and the zip's sum where it is `listed`."""
+    names that version, and the zip's sum where it is `listed`; nobody `answers` there where that is False."""
     def prepare(paths):
         as_downloaded(menu=menu)(paths)
         other = os.path.join(paths["case"], "Other")
@@ -1781,6 +1781,8 @@ def as_downloaded_with(change, listed=True, menu=False):
             {"tag_name": "v" + paths["other_version"], "published_at": "2026-12-26T03:04:05Z", "prerelease": True,
              "assets": [{"name": "EldenNet.zip", "digest": digest}]}])
         paths["text_releases_port"] = str(RELEASE_RUNS[paths["case"]].port)
+        if not answers:
+            RELEASE_RUNS[paths["case"]].close()
         paths["zip"] = zipped
         paths["before"] = files_under(paths["case"])
     return prepare
@@ -1794,11 +1796,12 @@ def older_version(v):
     return v[:2] + "0" + v[3:]
 
 
-def check_asked(times):
+def check_asked(times, answers=True):
     """What GitHub is asked, that often: the list, by EldenNet's name, and nothing that tells one PC from another."""
     def check(r):
         fake, failures = RELEASE_RUNS.pop(r.paths["case"]), []
-        fake.close()
+        if answers:
+            fake.close()
         need(len(fake.asked) == times, "asked %d times" % len(fake.asked), failures)
         for path, headers in fake.asked:
             need(path == "/repos/Pt0l3my/EldenNet/releases?per_page=30", "asked for %s" % path, failures)
@@ -1853,6 +1856,13 @@ case("launcher-window-updates", PRESSER + ["500," + "tab," * 12 + "enter,500,tab
                               none=(("LAUNCHER", "update"),)), check_asked(1), check_download_is("own")),
      what="the Updates page by the keys alone: GitHub is asked once, when the button is pressed, and is told nothing but "
           "EldenNet's name; Escape goes back to the copies, and then closes", **updating())
+case("launcher-window-updates-offline", PRESSER + ["500," + "tab," * 12 + "enter,500,tab,tab,tab,enter,6000,escape,500,escape"] +
+     HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version, answers=False),
+     check=all_of(window_case(lines=(("LAUNCHER", "releases", {"status": 0, "listed": -1}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(0, answers=False), check_download_is("own")),
+     what="the Updates page with GitHub out of reach: the button comes back, the page says so, and the window goes on",
+     **updating())
 case("launcher-window-update", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
      ["--file", "{zip}"], prepare=as_downloaded_with(newer_version, menu=True),
      check=all_of(window_case(lines=(
