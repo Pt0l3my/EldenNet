@@ -1,0 +1,81 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0117-dp63",
+ "title": "Under which name the expansion's recordings lie, and why the talk scripts stop (DP58, DP63)",
+ "about": "Two counts from your own game. First, for the Voice page: nearly every spoken line of the game itself has its recording, but only 60 of the expansion's 1,790 lines do; this counts why, and tries other ways of making a sound's name. Second, how far the talk scripts can be followed: the count of en-0114 once more, which also says what a script asks where it stops. Counts only: no text and no line's number leaves your PC, and nothing is decoded or played. It needs Smithbox open, for the talk sheet, with the game closed, and takes about a minute.",
+ "needs": "0.2.75",
+ "ops": [
+  {
+   "op": "check_fields",
+   "as": "found",
+   "param": "TalkParam",
+   "fields": [
+    "voiceId",
+    "msgId_female",
+    "voiceId_female"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "sheet",
+   "param": "TalkParam",
+   "fields": [
+    "id",
+    "msgId",
+    "voiceId",
+    "msgId_female",
+    "voiceId_female"
+   ]
+  },
+  {
+   "op": "count_speakers",
+   "as": "t_dp63",
+   "rows": "sheet"
+  },
+  {
+   "op": "count_talks",
+   "as": "t_dp58",
+   "rows": "sheet"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0117-dp63",
+   "tables": [
+    "t_dp63",
+    "t_dp58"
+   ],
+   "columns": {
+    "t_dp63": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ],
+    "t_dp58": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "speaker_counts",
+    "talk_counts"
+   ]
+  }
+ ]
+}

@@ -2678,3 +2678,30 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The banks' 18,464 events are LIKELY 9,232 voices,** each with one event that plays and one that stops, and not twice as many lines as the sheet has (I had told Engine so in QY196). Half of the events is 16 more than the sheet's rows with a voice.
 - **The first three digits of a line's number are LIKELY its speaker's,** as they are a talk's. Four pairs of our people share them, and Melina's talk has the number 1000. A fourth digit parts two of the pairs (Seluvis and Pidia, D and Devin); the other two share even a talk (310006000, 318006000). But one person's talks can differ in it too: Sellen's have 0 to 5 there.
 - A lead that fails leaves somebody without recordings or without a name. It never gives them another's words, for the text and the voice are looked up by the same number.
+- *Later (2026-12-26, `en-0116`):* both leads hold (y1.154). But a fourth digit parts nobody: Pidia's and Devin's lines don't begin with the four digits of their talks. What I wrote above and told Engine in QY198 was wrong there; their scripts part them.
+
+### y1.154 The texts lead to nearly every recording of the game itself, and to hardly any of the expansion's
+
+`2026-12-26` · FACT (counts, `en-0116`, game 2.7.2.0); LIKELY for the names · `#devkit` `#datapiler` `#voices` · refs: O270, K942, y1.153; 0013 §21.8; DataPiler DP62, DP63, S136
+
+- **A line's text and its voice have the same number** in 9,977 of 10,307 rows of the talk sheet, and the voice is ten times the row's number in 8,885. The texts lead to 6,796 of the sheet's 6,924 voices with a recording, in five seconds, without the sheet.
+- **60 speakers, 7,126 recordings,** 4,948 of them longer than 3 s and shorter than 10. Six of our people have none: azur, ensha, lusat, therolina, the twin maidens, vyke.
+- **The expansion's 1,790 texts lead to 60 voices,** though its archive has 1,651 recordings that can be read. LIKELY its sounds are named another way.
+- **A name can be found from its hash** when many names share a beginning and their digits are known: the hash is undone letter by letter from the end, and the right beginning is the value that most pairs agree upon. Numbers that follow one another give a second value nearly as many, so what counts is how far the best lies
+  above chance, and not above the second.
+
+### y1.155 The game turns somebody first, waits for the end of the turn, and only then lets them move
+
+`2026-12-26` · FACT (read in the scripts, `en-0114`); LIKELY for what the numbers mean · `#devkit` `#datapiler` `#dialogue` · refs: O261, y1.148, y1.152; 0013 §20.12; Lodestar 60, QY199
+
+- After the turn towards the player the scripts of Boc and the bairn wait until question 107 says 1 and question 102 is above 1, and then play an animation. **So 107 LIKELY says that a turn is done.**
+- D plays one of two animations by the angle to the player, below 120 or not; Alexander, Fia and Seluvis have such a bound too (110, 90, 15). It LIKELY counts from 0 to 180 without a side.
+- **The heights of fifteen bodies** (`en-0115`) agree with the running game's for fourteen. For people of the common body the row's height isn't the body's: it says more than two metres, and the body has 1.5 (Lodestar's finding, in Engine from c23ce388).
+
+### y1.156 A search that changes one answer at a time can't find two that lead on only together
+
+`2026-12-26` · FACT for the counts (`en-0114`); LIKELY for the cause; METHOD · `#devkit` `#dialogue` · refs: O256, O267, y1.126, y1.145; 0013 §20.9; DataPiler S137
+
+- Nothing unknown is left in the run through the talk scripts, and still none of the 365 comes to a line, or even to where the talk's key is asked for, which 352 of them have.
+- **The measure was wrong too:** "goes on asking" was taken for progress. A script that waits at the key asks nothing more, and that is where somebody idle should be. Now coming to the key counts first.
+- The count now says what the scripts ask where they stop. The two counts before it said only that they stopped, which cost a run each.

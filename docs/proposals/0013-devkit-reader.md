@@ -1502,6 +1502,13 @@ four things in the run could each stop nearly every script, and all four are men
 
 Everything unknown now tells its cause (a flag, a kind of question, a number handed in, a machine still at work), so the next count says what is left. It waits for the next run that is needed anyway (`en-0114`). Until then the game's next lines stay out of EldenNet's packages (K905).
 
+*Counted a third time (2026-12-26, `en-0114`): nothing unknown is left in the way, and still no script says a line.* With no flag set 218 scripts wait, 143 come round to where they were, and 4 are over. None comes to where it asks for the talk's key, though 352 have that question. They stop
+sooner, at questions that nearly all of them ask: 19 (336 scripts), 3 (306), 27 (283), 60 (144), 228 and 229 (47 each).
+
+LIKELY the search is at fault and not the run. It changed one answer at a time, so two answers that lead on only together had no merit alone. For 27 it took the 1, after which 70 runs asked on, against 28 with the 0; but with the 0 a script may well wait at the key, and to wait there is right.
+Now the answers of the questions that most of the stuck scripts ask are tried with one another, up to 4,000 at a time, and what counts first is coming to the key. For scripts that still stop, the count tells what is asked there: the kind of question, the number up to 100 that its answer is held against, and which way.
+It runs in `en-0117`, within DP58's bounds.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
@@ -1548,6 +1555,12 @@ for the steps that come right after one of up to three named kinds of question. 
 - **Also told:** the flags on that stretch, at most eight (with more, only how many), and whether a line is spoken between those questions and the step.
 - **Held back:** a number that is a row of the talk sheet or a text of the menus, but for 0 and 1. With these a script asks for a no or a yes, and nearly every answer would be lost with them.
 - **What it can't tell:** from which side the game counts an angle. That takes one look at D in play, with the number beside it.
+
+*Answered (2026-12-26, `en-0114`).* The numbers are the scripts' and not yet play's:
+
+- **The turn itself** (towards the player) comes right after the answers' list has given its 1, and with a line, for Boc and the bairn. Then the script waits until the turn is done (107 is 1) and a step has passed (102 above 1), and only then plays its animation. So "turn, wait for its end, then play" is the game's own order.
+- **An angle to the player decides an animation** for four of ours, in degrees LIKELY from 0 to 180 without a side: D below 120 one, else another; Alexander below 110; Fia below 90, with two of her flags; Seluvis below 15, and farther than 1 m.
+- **The rest hang on something else:** Miriel's on a counter, Rennala's on the list's 2 (and not 1), Ranni's look on a flag.
 
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
@@ -1660,14 +1673,33 @@ A number counts only where the banks have a voice of its name, and a body only w
 
 **Where it can't tell, as it stands:**
 
-- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together for now. A digit more parts two of the pairs: their talks begin 3071 for Pidia and 3070 or 3073 for Seluvis, 3192 for Devin and 3190 for D. **No number parts the other two:** Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
+- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together for now. **No digit more parts them** (en-0116, below): Pidia's talks begin 3071 and Devin's 3192, but none of their lines does. What parts these two pairs is whose script says a line. Nothing parts the other two: Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
 - **Melina** has no body on a map, and her talk's number is 1000. Her recordings are listed without a name until she is tied to them.
 - **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
 
-**What settles it: a count on the owner's PC** (DataPiler's DP62, asked on 2026-12-25; job en-0116). `en_dk_count_speakers` tells, as counts alone, how many of the talk sheet's voices the texts find, how many of each character's lines begin as their talks do, and how long each part takes. After it: the key
-gets a digit more if that parts the pairs, Melina is tied by the lines that her script says, and the two questions of version 4 (21.6) go.
+**What settles it: a count on the owner's PC** (DataPiler's DP62, asked on 2026-12-25; job en-0116). `en_dk_count_speakers` tells, as counts alone, how many of the talk sheet's voices the texts find, how many of each character's lines begin as their talks do, and how long each part takes. After it
+Melina is tied by the lines that her script says, and the two questions of version 4 (21.6) go. It has run: 21.8.
 
 **Time,** LIKELY 10 to 20 s for the first question, once: about 4 s for the banks and the heads (en-0111), and every map's placements in one thread. EldenNet keeps the answer by the game's version.
+
+### 21.8 What the count told, and why the expansion's voices are missing (DataPiler's DP62 and DP63, 2026-12-26)
+
+`en-0116`, on the owner's PC, game 2.7.2.0, in 4.8 s: 1.3 s for the recordings' heads, 0.4 s for the maps.
+
+- **Both leads hold.** The talk sheet's row has the same number for its text and its voice in 9,977 of 10,307 cases. Of the sheet's 9,794 voices 6,924 have a recording, and the texts lead to 6,796 of these. For 45 of the 46 of our people who have recordings, every line begins as their talks do.
+- **60 speakers with 7,126 recordings,** 4,948 of them longer than 3 s and shorter than 10. 51 of the 60 stand on a map.
+- **No recording of theirs:** azur, ensha, lusat, therolina, the twin maidens and vyke. The page says so (K942).
+- **Melina** has 60 voices with one beginning in common, which isn't her talk's. So she gets the key that her own script's lines begin with, as anybody would whose talk has no body on a map (K942).
+- **Whose script says a line** parts Seluvis from Pidia and D from Devin. Each recording is to come with the talks that say it, where that can be told, and one without any stays with everybody of its key (K942). In 8,885 rows a voice is ten times the number of its row, so a script leads to
+  the voices of its own lines.
+- **The expansion's voices aren't found:** 60 of its 1,790 numbers with a text, against 7,090 of 8,287 of the game itself. The recordings are there: 17 banks in the additions' archive with 1,651 that can be read (en-0111).
+
+**Why, and how the reader finds out.** A bank keeps no name of a sound, only a number made from the name's letters. The reader makes that number from a beginning, "Play_v", and the voice's nine digits. The expansion's sounds are LIKELY named another way, and guessing one name a run would cost the owner a run each. But
+that number can be taken back letter by letter: with a voice's digits taken off, the beginning that the names have in common shows itself as the one value that many pairs of a voice and a sound agree upon, while chance leaves three or four agreeing. `voice_names` in the devkit does so for 28 ways in which a voice's
+digits may stand in the name, and looks for a different ending likewise.
+
+`count_speakers` tells the counts of it (DP63, open until the owner's yes; job `en-0117`): how many digits the numbers without a voice have, in which archive the recordings lie that no number leads to, how a row's number stands to its voice's, and for each way how many agree and how many the second best has. Neither
+a letter nor a number of a sound is told. The way that is found is built into the reader after that, not before.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
