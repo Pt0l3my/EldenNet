@@ -85,7 +85,8 @@ TEST_CASE("personas: CameNear within range.talk_m for 1 s, re-armed beyond talk_
   Rig rig;
   rig.ctx.persona(kKale, 0);
   Mono t = 0;
-  // 9 m: beyond the default 8 m, nothing; 7 m for 1 s: one CameNear{Kalé, Tarnished}, a T event with no audience.
+  rig.augur.set_tuning(Tuning{8.0f, 120});
+  // At 8 m: 9 m is beyond it, nothing; 7 m for 1 s: one CameNear{Kalé, Tarnished}, a T event with no audience.
   for (; t <= 2000; t += 250) rig.step(with(t, {chr(kKale, {9, 0, 0}, 1)}));
   CHECK(rig.of<CameNear>().empty());
   for (; t <= 2750; t += 250) rig.step(with(t, {chr(kKale, {7, 0, 0}, 1)}));
@@ -477,7 +478,7 @@ TEST_CASE("personas: PersonaAway once per last-seen point, after 1 s near it wit
   CHECK(rig.of<PersonaAway>().size() == 2);
 }
 
-TEST_CASE("personas: PersonaAway needs the Tarnished within range.talk_m of the point, in its block") {
+TEST_CASE("personas: PersonaAway needs the Tarnished near the point, whatever range.talk_m says, in its block") {
   const auto rules = rules_of(kAwayRule);
   REQUIRE(rules != nullptr);
   const proto::BlockId open = proto::BlockId::of(60, 1, 2, 0);
@@ -489,9 +490,9 @@ TEST_CASE("personas: PersonaAway needs the Tarnished within range.talk_m of the 
     for (Mono t = 0; t <= 3000; t += 250) rig.step(with(t, {}));
     return rig.of<PersonaAway>().size();
   };
-  CHECK(fires(Spot{{7, 0, 0}, open}, 8.0f) == 1);
-  CHECK(fires(Spot{{9, 0, 0}, open}, 8.0f) == 0);   // beyond the default 8 m
-  CHECK(fires(Spot{{9, 0, 0}, open}, 12.0f) == 1);  // within the player's own setting
+  CHECK(fires(Spot{{7, 0, 0}, open}, Tuning{}.talk_m) == 1);
+  CHECK(fires(Spot{{9, 0, 0}, open}, Tuning{}.talk_m) == 0);  // from there nobody can tell who is missing
+  CHECK(fires(Spot{{7, 0, 0}, open}, 6.0f) == 0);             // the player's own setting, where that is less
   CHECK(fires(Spot{{2, 0, 0}, proto::BlockId::of(60, 1, 3, 0)}, 8.0f) == 0);  // another block: positions differ there
   // No point given (no memory, or nobody met): never.
   Rig none(rules);

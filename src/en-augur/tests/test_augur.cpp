@@ -808,6 +808,43 @@ TEST_CASE("the audience of one with no body (O242): the Tarnished's deeds, near 
   CHECK_FALSE(visible_to(to_him, PersonaId{4}));  // no grace near: she is not there to hear
 }
 
+TEST_CASE("the Tarnished's words reach whoever may notice them, in view; anybody else's reach 16 m (the owner, 2026-12-26)") {
+  Rig r;
+  for (std::uint32_t id = 1; id <= 4; ++id) r.ctx.persona(0x400 + id, id);
+  proto::WorldSnapshot s = snap(0);
+  const auto stand = [&](std::uint64_t handle, float z, bool on_screen) {
+    proto::Chr c = chr(handle, {0, 0, z}, 2);
+    c.on_screen = on_screen;
+    (void)s.chars.try_push_back(c);
+  };
+  stand(0x401, 14, false);
+  stand(0x402, 24, true);
+  stand(0x403, 20, false);
+  stand(0x404, 26, true);
+  r.step(s);
+  const auto heard = [&] {
+    std::vector<std::uint32_t> out;
+    for (const PersonaId p : r.augur.in_hearing(std::nullopt, r.ctx)) out.push_back(p.index);
+    return out;
+  };
+  CHECK(heard() == std::vector<std::uint32_t>{1, 2});
+  r.augur.set_tuning(Tuning{8.0f, 120});  // the player's own setting; 16 m as ever
+  CHECK(heard() == std::vector<std::uint32_t>{1});
+  r.augur.set_tuning(Tuning{});
+  Event e;
+  e.kind = NpcSaid{};
+  e.subject = ActorRef{ActorRef::Kind::Persona, proto::ChrHandle{0x401}, 1, 0};
+  e.radius = Radius::Speech;
+  r.augur.resolve_audience(e, r.ctx);
+  CHECK(visible_to(e, PersonaId{3}));  // 6 m from the speaker
+  CHECK(visible_to(e, PersonaId{4}));
+  e.subject = ActorRef{ActorRef::Kind::Persona, proto::ChrHandle{0x404}, 4, 0};
+  s.chars[s.chars.size() - 1].pos = {0, 0, 31};
+  r.step(s);
+  r.augur.resolve_audience(e, r.ctx);
+  CHECK_FALSE(visible_to(e, PersonaId{1}));  // 17 m
+}
+
 TEST_CASE("one with no body is no sight, no comrade and no witness of a death near it") {
   Rig r;
   r.ctx.bodiless(0x701, 3, Subject::Body::WithTarnished);

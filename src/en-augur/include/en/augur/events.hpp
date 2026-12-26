@@ -144,7 +144,7 @@ struct FoughtBeside {
   std::int32_t boss = 0;
   friend bool operator==(const FoughtBeside&, const FoughtBeside&) = default;
 };
-// The Tarnished came within range.talk_m of a met persona's last-seen point, in its block, and did not perceive it for
+// The Tarnished came near (kAwayNearM) a met persona's last-seen point, in its block, and did not perceive it for
 // 1 s (DESIGN §6.5; MEM §2.2's away_pt): once per last-seen point. It names the persona, who is not in its audience.
 struct PersonaAway {
   PersonaId persona;

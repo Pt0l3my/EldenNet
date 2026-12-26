@@ -157,9 +157,11 @@ class Recorder {
 void log_note(const en::core::BarkNote& n) {
   std::string why = n.why.empty() ? std::string("none") : n.why;
   std::replace(why.begin(), why.end(), ':', '.');  // "gate:scripted" as a word
-  log(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
-          .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
-          .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+  Line l = std::move(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
+                         .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
+                         .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+  if (n.dist_m > 0) l.num("m", static_cast<std::uint64_t>(std::min(n.dist_m, 999.0f)));  // whole metres
+  log(l);
 }
 
 const char* change_word(const en::core::Change& c) {

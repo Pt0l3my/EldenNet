@@ -3,6 +3,7 @@
 
 #include <algorithm>
 
+#include "en/core/approach.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/companions.hpp"
 #include "en/core/next_speaker.hpp"
@@ -51,15 +52,20 @@ std::string named(const BarkActor& a) {
   return {};
 }
 
-// How far from the Tarnished an own line may be prepared and stay ready: the prepare ring for a line to it, talk_m for
-// an autonomy remark; for an answer or a remark on a deed talk_m to the Tarnished, else hear_m (the Tarnished overhears
-// it); and hear_m for a greeting to another persona.
+// How far from the Tarnished an own line may be asked for: talk_m for one said to them and for an autonomy remark, hear_m
+// for one between others, which they overhear.
+bool in_talk(OwnMotive m, bool to_player) noexcept { return to_player || m == OwnMotive::Autonomy; }
 float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
-  if (m != OwnMotive::StageTalk && m != OwnMotive::GreetPlayer && m != OwnMotive::Autonomy && m != OwnMotive::GreetNpc) {
-    return to_player ? b.range.talk_m : b.range.hear_m;
-  }
-  if (m == OwnMotive::GreetNpc) return b.range.hear_m;
-  return to_player ? b.range.talk_m + kPrepareAddM : b.range.talk_m;
+  return in_talk(m, to_player) ? b.range.talk_m : b.range.hear_m;
+}
+// ... and how far off a ready one may still be said: a step back takes it from nobody.
+float kept(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
+  return reach(m, to_player, b) + (in_talk(m, to_player) ? kVisitAddM : 0.0f);
+}
+
+// Whether somebody may speak up to the Tarnished from where they stand: near by, or within `m` and in their view.
+bool notices(const BarkActor& a, float m) noexcept {
+  return a.dist_m <= m && (a.dist_m <= kNearByM || (a.on_screen && !a.bodiless()));
 }
 
 // What one with no body may speak up for (O242): its greeting where the Tarnished comes to it, the matter of its stage,
@@ -143,6 +149,7 @@ BarkNote OwnLines::note(BarkNote::What what, Mono at, std::string why) const {
   n.event_mono = line_->sent_at;
   n.deadline = line_->published_at != 0 ? line_->published_at + kOwnDrawMs : line_->sent_at + kOwnReadyMs;
   n.at = at;
+  n.dist_m = line_->dist_m;
   n.text = line_->text;
   n.seed = line_->seed;
   n.why = std::move(why);
@@ -299,7 +306,8 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   if (a.bodiless() && deed && !aim->to_player) return std::nullopt;  // the Tarnished alone hears it
   if (aim != nullptr && aim->to != nullptr && aim->to->bodiless()) return std::nullopt;
   const bool to_player = answer || deed ? aim->to_player : a.bodiless() || (!greet && to_tarnished(m));
-  if (a.dist_m > reach(m, to_player, b)) return std::nullopt;
+  const float far_m = reach(m, to_player, b);
+  if (in_talk(m, to_player) ? !notices(a, far_m) : a.dist_m > far_m) return std::nullopt;
   if (answer && w.now.mono >= aim->heard->at + kAnswerExpiryMs) return std::nullopt;
   const Mono moment_expiry = static_cast<Mono>(t->expiry_s * 1000.0f + 0.5f);
   if ((greet || deed) && w.now.mono >= aim->at + moment_expiry) return std::nullopt;
@@ -424,6 +432,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
     if (!aim->to_player && aim->to != nullptr) l.to_npc = aim->to->ref;
     l.expires = pr->pace.deadline;  // the row's expiry_s after the deed
   }
+  l.dist_m = a.dist_m;
   line_ = std::move(l);
   out.notes.push_back(note(BarkNote::What::Admitted, w.now.mono));
   out.notes.back().who = a.ref;
@@ -1005,6 +1014,7 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     const BarkActor* sp = w.find(line_->speaker);
     const float d = sp != nullptr ? sp->dist_m : 1e9f;
     const bool away = sp == nullptr || !sp->present;
+    if (!away) line_->dist_m = d;
     if (!away) {
       line_->away_at.reset();
     } else if (!line_->away_at) {
@@ -1034,7 +1044,7 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
         why = "failed";
       }
     } else if (line_->phase == Line::Phase::Ready) {
-      const bool ring = d <= reach(line_->motive, line_->to_player, b);
+      const bool ring = d <= kept(line_->motive, line_->to_player, b);
       if (now - line_->ready_at > kOwnReadyMs) {
         why = "expired";
       } else if (!away && !ring) {
@@ -1065,37 +1075,31 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     if (!a.is_persona() || !a.present) continue;
     present.insert(a.handle.raw);
     Track& t = tracks_[a.handle.raw];
-    const bool in_ring = a.dist_m <= talk + kPrepareAddM;
+    const bool sees = notices(a, talk);
+    const bool in_ring = sees || (t.in_ring && a.dist_m <= talk + kVisitAddM);
     Edge e{&a};
     // One who travels with the Tarnished is always there: no ring is entered, and nobody comes near.
     const bool with = a.body == augur::Subject::Body::WithTarnished;
     e.ring = in_ring && !t.in_ring && !with;
     t.in_ring = in_ring;
-    e.came = came.count(a.handle.raw) != 0;
-    if (e.came || with) t.came = true;
-    if (a.dist_m > talk + 4.0f) t.came = false;
+    // One who came near unseen is noticed as they come into view.
+    t.came = (t.came && a.dist_m <= talk + kVisitAddM) || came.count(a.handle.raw) != 0;
+    e.came = t.came && sees;
+    if (e.came) t.came = false;
     e.staged = in_ring && staged.count(a.persona) != 0;
-    e.tick = ticks.count(a.handle.raw) != 0;
+    e.tick = sees && ticks.count(a.handle.raw) != 0;
     if (e.ring || e.came || e.staged || e.tick) edges.push_back(e);
   }
   std::erase_if(tracks_, [&](const auto& t) { return present.count(t.first) == 0; });
   give_voice(in);
-  // A ready line shows on CameNear, or within talk_m once CameNear has fired and not re-armed; autonomy at once.
+  // A ready line is said at once from where its speaker stands; one to the Tarnished waits for the lower third.
   if (line_ && line_->phase == Line::Phase::Ready) {
     const BarkActor* sp = line_->away_at ? nullptr : w.find(line_->speaker);
-    const auto t = sp != nullptr ? tracks_.find(sp->handle.raw) : tracks_.end();
     bool show = false;
-    if (sp != nullptr && (line_->motive == OwnMotive::Answer || line_->motive == OwnMotive::GreetNpc ||
-                          on_deed(line_->motive))) {
-      // An answer, a greeting to a persona or a remark on a deed shows at once within its reach; one to the Tarnished
-      // waits for the lower third.
-      show = sp->dist_m <= reach(line_->motive, line_->to_player, b);
+    if (sp != nullptr) {
+      const float m = kept(line_->motive, line_->to_player, b);
+      show = in_talk(line_->motive, line_->to_player) ? notices(*sp, m) : sp->dist_m <= m;
       if (line_->to_player && (!in.page_free || page_)) show = false;
-    } else if (sp != nullptr && line_->motive == OwnMotive::Autonomy) {
-      show = sp->dist_m <= talk && (!line_->to_player || (in.page_free && !page_));
-    } else if (sp != nullptr) {
-      show = came.count(sp->handle.raw) != 0 || (t != tracks_.end() && t->second.came && sp->dist_m <= talk);
-      if (!in.page_free) show = false;
     }
     // One at a time aloud, and its own voice waited for a moment.
     if (show && (!aloud_.empty() || (line_->voiced && !line_->voiced->ready(whole(line_->text), now)))) show = false;

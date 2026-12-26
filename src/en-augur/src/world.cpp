@@ -152,7 +152,7 @@ std::optional<ChrHandle> WorldModel::talk_partner() const {
 }
 
 // PersonaAway's watch (DESIGN §6.5): en-core's points this step, each kept with its state while it stays where it was.
-// A point is near while the Tarnished stands in its block within range.talk_m of it, and perceived while a character
+// A point is near while the Tarnished stands in its block within kAwayNearM of it, and perceived while a character
 // of its persona is in the snapshot, alive or not (a corpse is Fell's, not Away's).
 void WorldModel::update_away(Mono t, const AugurCtx& ctx) {
   const std::span<const AwayPoint> points = ctx.away_points();
@@ -176,7 +176,7 @@ void WorldModel::update_away(Mono t, const AugurCtx& ctx) {
              !tr.subject.bodiless();
     });
     const bool near = player_.present && player_.p.block == w.point.at.block &&
-                      distance(player_.p.pos, w.point.at.pos) <= tuning_.talk_m;
+                      distance(player_.p.pos, w.point.at.pos) <= std::min(tuning_.talk_m, kAwayNearM);
     if (!near || perceived) {
       w.near_since.reset();
       continue;

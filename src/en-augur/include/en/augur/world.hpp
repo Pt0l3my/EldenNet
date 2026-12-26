@@ -60,8 +60,9 @@ inline constexpr float kWitnessM = 20.0f;   // AllyDied's witnesses; an unseen a
 inline constexpr float kTalkWithM = 3.0f;   // a native talk's persona (DESIGN §6.5)
 inline constexpr float kFoughtBesideM = 40.0f;  // FoughtBeside: a persona within the combat radius at a Victory
 inline constexpr float kConfGate = 0.6f;     // gating and barks use only engagements of this confidence or more
-// PersonaAway's dwell (DESIGN §6.5): the Tarnished within range.talk_m of a last-seen point, in its block, without
-// perceiving its persona, this long.
+// PersonaAway's dwell (DESIGN §6.5): the Tarnished within this of a last-seen point, or range.talk_m where that is less,
+// in its block, without perceiving its persona, this long.
+inline constexpr float kAwayNearM = 8.0f;
 inline constexpr Mono kAwayDwellMs = 1000;
 // IdleNear's check (DESIGN §6.5; ARCH §8.2's Timer; v0.4): `idle_due` is true for a card in the whole second of its
 // phase, once every 30 s (the phase its handle's splitmix64 mod 30), while it is alive, unengaged (below the gate's
@@ -76,7 +77,7 @@ inline constexpr float kIdleFarM = 30.0f;
 // with `range = "talk_m"`, and AutonomyTick's ring for personas), `range.hear_m` (its ring for cards) and
 // `autonomy.period_s`. The core passes them on every step; the defaults are the settings' own.
 struct Tuning {
-  float talk_m = 8.0f;
+  float talk_m = 25.0f;
   std::uint32_t autonomy_period_s = 120;
   float hear_m = 20.0f;
   friend constexpr bool operator==(const Tuning&, const Tuning&) = default;
