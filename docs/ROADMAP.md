@@ -4013,6 +4013,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2052): the owner played it: well enough for people, not for a giant who sits bent over. His
     words also fell into his lap for a moment, so a height once read is kept for some seconds now. Next, a row for each
     body with a skeleton of its own, from a reading round: which joint is the head, and the bounds that tell a right one.
+    Later the same day (WHY§2056): the layout has a row a body, and the words clear each head by the same gap. Left: the
+    rows of the giant smith and of the merchant by his fire, from Lodestar's package 68.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
