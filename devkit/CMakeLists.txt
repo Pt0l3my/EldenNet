@@ -21,7 +21,7 @@ add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cp
   src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp
   src/map_tiles.cpp src/map_area.cpp src/player_game.cpp src/heights.cpp src/even_out.cpp src/land.cpp
   src/caves.cpp src/script.cpp src/fights.cpp src/flags.cpp src/ways.cpp src/hearing.cpp src/event_flow.cpp src/switches.cpp
-  src/image_forms.cpp src/icons.cpp src/model_view.cpp src/flag_asks.cpp src/talk.cpp src/talk_calls.cpp src/talk_words.cpp
+  src/image_forms.cpp src/icons.cpp src/characters.cpp src/model_view.cpp src/flag_asks.cpp src/talk.cpp src/talk_calls.cpp src/talk_words.cpp
   src/talk_flags.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
