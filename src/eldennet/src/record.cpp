@@ -50,7 +50,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 104> kKeys = {{
+constexpr std::array<Key, 105> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -124,6 +124,7 @@ constexpr std::array<Key, 104> kKeys = {{
     {"felled_by", Type::Unsigned},
     {"throw_state", Type::Unsigned},
     {"reels", Type::Boolean},
+    {"called", Type::Boolean},
     {"rests", Type::Boolean},
     {"noticed", Type::Boolean},
     {"followed", Type::Boolean},
