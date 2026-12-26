@@ -116,9 +116,8 @@ void hand_over(Shell& s, std::unique_ptr<OwnRead> read) {
 void read_own(Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     const std::wstring root = own_folder(s);
-    if (root.empty()) return;
     auto read = std::make_unique<OwnRead>();
-    read->kept = read_text(root + L"\\files.json", kListMax).value_or(std::string());
+    read->kept = root.empty() ? std::string() : read_text(root + L"\\files.json", kListMax).value_or(std::string());
     hand_over(s, std::move(read));
   });
 }
@@ -128,9 +127,13 @@ void work_own(Shell& s) noexcept {
     const std::unique_ptr<OwnWork> work(s.own_work.exchange(nullptr, std::memory_order_acq_rel));
     if (!work) return;
     const std::wstring root = own_folder(s);
-    if (root.empty()) return;
     std::uint32_t wrote = 0, gone = 0, failed = 0;
-    if ((!work->files.empty() || work->kept) && !make_dirs(root)) ++failed;
+    const bool writes = !work->files.empty() || work->kept;
+    if (writes && (root.empty() || !make_dirs(root))) {  // T6 waits for the answer all the same
+      ++failed;
+      work->files.clear();
+      work->kept.reset();
+    }
     for (const ev::OwnVoices::Out& f : work->files) {
       const std::wstring id = wide_id(f.id);
       if (id.empty()) continue;
@@ -143,20 +146,21 @@ void work_own(Shell& s) noexcept {
       ++(make_dirs(folder) && write_text(path, f.wav) ? wrote : failed);
     }
     if (work->kept && !write_text(root + L"\\files.json", *work->kept)) ++failed;
-    if (!work->files.empty() || work->kept) {
+    if (writes) {
       log(Line("own_voices_kept").num("wrote", wrote).num("gone", gone).num("failed", failed),
           failed != 0 ? LogLevel::Warn : LogLevel::Debug);
     }
     auto read = std::make_unique<OwnRead>();
-    if (!work->files.empty() || work->kept) read->wrote = failed == 0;
+    if (writes) read->wrote = failed == 0;
     if (!work->want && !work->judge && !read->wrote) return;
     if (work->want) {
       read->of = work->want;
       const std::wstring id = wide_id(work->want->id);
       const std::optional<std::string> wav =
-          id.empty() ? std::nullopt
-                     : read_text(root + L"\\" + id + L"\\" + std::to_wstring(work->want->number) + L".wav",
-                                 ev::kSampleMaxBytes);
+          id.empty() || root.empty()
+              ? std::nullopt
+              : read_text(root + L"\\" + id + L"\\" + std::to_wstring(work->want->number) + L".wav",
+                          ev::kSampleMaxBytes);
       if (wav) read->sound = ev::read_wav(*wav);
     }
     if (work->judge) {
