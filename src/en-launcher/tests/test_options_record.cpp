@@ -367,8 +367,8 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "This game build (3.14.15.0) is not supported by this EldenNet version yet. Launch anyway? EldenNet will stay "
         "inactive until an update arrives.");
   CHECK(error_text(ErrorCode::E14, "the list is missing or damaged") ==
-        "EldenNet's own files are incomplete: the list is missing or damaged. Unpack EldenNet's download into the "
-        "game's folder again. Launch anyway? EldenNet will stay inactive.");
+        "EldenNet's own files are incomplete: the list is missing or damaged. Start EldenNet.exe in the folder you "
+        "unpacked and press Launch: it puts back what is missing. Launch anyway? EldenNet will stay inactive.");
   CHECK(error_action(ErrorCode::E14) == error_action(ErrorCode::E05));
   CHECK(exit_code(ErrorCode::E14) == 24);
   // Windows' 740 has a message and a way on of its own; every other number stays E09's.

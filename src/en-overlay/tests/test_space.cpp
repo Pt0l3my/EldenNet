@@ -748,7 +748,7 @@ TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy,
   REQUIRE(told["checks"].size() == 1);
   CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
   CHECK(told["checks"][0]["detail"].get<std::string>() ==
-        "Unpack EldenNet's download into the game's folder again. The game itself runs as usual.");
+        "Close the game, start EldenNet.exe in the folder you unpacked and press Launch: it puts back what is missing.");
   const json status = s.body("system.status", f);
   CHECK(status.dump().find("not supported yet") == std::string::npos);
   CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");

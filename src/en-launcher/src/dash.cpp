@@ -3,6 +3,8 @@
 
 #include <charconv>
 
+#include "en/launcher/texts.hpp"
+
 namespace en::launcher {
 
 using proto::offgame::State;
@@ -102,8 +104,7 @@ std::optional<DashText> dash_text(DashEnd e, Why why) {
     case DashEnd::Failed:
       switch (why) {
         case Why::Version:
-          return DashText{kTitle, "EldenNet's files are from two different releases. Unpack one download into the game's "
-                                  "folder again."};
+          return DashText{kTitle, "EldenNet's files are from two different releases. " + std::string(kPutBack)};
         case Why::Anticheat:
           return DashText{kTitle, "An anti-cheat is running, and EldenNet never opens beside one. Close the game that "
                                   "uses it, then open the dashboard again."};
@@ -111,8 +112,7 @@ std::optional<DashText> dash_text(DashEnd e, Why why) {
           return DashText{kTitle, "EldenNet can't write to its own folder, %APPDATA%\\EldenNet. Check that the disk "
                                   "isn't full and that the folder isn't read-only."};
         case Why::GraceUi:
-          return DashText{kTitle, "GraceUI, which shows the dashboard, didn't start. Unpack EldenNet's download into "
-                                  "the game's folder again."};
+          return DashText{kTitle, "GraceUI, which shows the dashboard, didn't start. " + std::string(kPutBack)};
         case Why::None:
           break;
       }
@@ -146,12 +146,11 @@ std::optional<DashText> dash_text(DashFirst f) {
 
 DashText dash_no_graceui(std::string_view problem) {
   return {kTitle, "GraceUI, which shows the dashboard, isn't right: " + std::string(problem) +
-                      ". Unpack EldenNet's download into the game's folder again."};
+                      ". " + std::string(kPutBack)};
 }
 
 DashText dash_no_dll() {
-  return {kTitle, "eldennet.dll isn't beside this program, or it isn't EldenNet's. Unpack EldenNet's download into the "
-                  "game's folder again."};
+  return {kTitle, "eldennet.dll isn't beside this program, or it isn't EldenNet's. " + std::string(kPutBack)};
 }
 
 std::optional<DashOptions> parse_dash_options(const std::vector<std::string>& args) {

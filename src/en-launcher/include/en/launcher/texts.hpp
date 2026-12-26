@@ -32,6 +32,11 @@ enum class ErrorCode : std::uint8_t { E01 = 1, E02, E03, E04, E05, E06, E07, E08
 // E17's sentence: what came of the start file or program named `file` (join.hpp); nothing for JoinEnd::Game.
 [[nodiscard]] std::string join_problem(JoinEnd end, std::string_view file, std::uint32_t code = 0);
 // The error's text, its %s and %u filled from `s` and `code` where it has them.
+// What mends a copy whose files of EldenNet's or GraceUI's are missing or spoiled (O271): the window's Launch installs
+// what the unpacked folder carries, and repairs what is not whole.
+inline constexpr std::string_view kPutBack =
+    "Start EldenNet.exe in the folder you unpacked and press Launch: it puts back what is missing.";
+
 [[nodiscard]] std::string error_text(ErrorCode e, std::string_view s = {}, std::uint32_t code = 0);
 // E12's `code` where a file too many is all that is wrong: another download would not mend that.
 inline constexpr std::uint32_t kDeleteThatFile = 1;

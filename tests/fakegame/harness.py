@@ -7303,7 +7303,7 @@ case("launcher-eldennet-graceui-store-troubles", TROUBLE_GAME, again=[TROUBLE_GA
 # model, and Home says what is wrong and what to do about it. With the cases of anti-cheat, a co-op mod, a second copy
 # and the launcher's own errors, that is more than the twenty that C1 asks for.
 STOP_FILES = ("EldenNet inactive: its files for game build 3.14.15.0 are incomplete. Reinstall EldenNet, or look for an "
-              "update.", "Unpack EldenNet's download into the game's folder again")
+              "update.", "Close the game, start EldenNet.exe in the folder you unpacked and press Launch")
 STOP_YET = ("EldenNet inactive: it cannot read game build 3.14.15.0 yet. Look for an update of EldenNet.",
             "Look for an update of EldenNet for this build.")
 STOP_LATE = ("EldenNet inactive: the game did not finish starting", "Start the game again.")

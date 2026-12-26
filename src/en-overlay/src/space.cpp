@@ -317,8 +317,8 @@ json errors_body(const SpaceFacts& f) {
   json checks = json::array();
   if (f.stop != Stop::None && !f.stop_text.empty()) {
     checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail",
-                           f.stop_own_files ? "Unpack EldenNet's download into the game's folder again. The game "
-                                              "itself runs as usual."
+                           f.stop_own_files ? "Close the game, start EldenNet.exe in the folder you unpacked "
+                                              "and press Launch: it puts back what is missing."
                                             : fix_words(f.stop)));
   }
   for (std::size_t g = 0; g < proto::kGroupCount; ++g) {

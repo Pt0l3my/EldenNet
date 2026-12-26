@@ -50,8 +50,9 @@ usual, or start the game from Steam.
 ### Files for this game build incomplete
 
 **"EldenNet inactive: its files for game build ‹build› are incomplete. Reinstall EldenNet, or look for an update."**
-EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Unpack
-the download into the game's folder again, and if that does not help, look for an update.
+EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Close the
+game, start `EldenNet.exe` in the folder you unpacked and press **Launch**: it puts back what is missing. If that does
+not help, look for an update.
 
 ### Cannot read this game build yet
 
@@ -394,8 +395,9 @@ game anyway. Check that `%APPDATA%` has room, and that no other program holds th
 
 ### E08: eldennet.dll was not found
 
-"eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Unpack EldenNet's
-download into the game's folder again." Antivirus software may have taken it away: look there too.
+"eldennet.dll was not found in the EldenNet folder beside EldenNet.exe (or at the --dll path). Start EldenNet.exe
+in the folder you unpacked and press Launch: it puts back what is missing." Antivirus software may have taken it away:
+look there too. If the unpacked folder has lost files as well, unpack the download again.
 
 ### E09: the game could not be started
 
@@ -415,14 +417,15 @@ without EldenNet instead?" **Start without EldenNet** starts the game with nothi
 ### E12: GraceUI is missing or damaged
 
 "GraceUI, which shows EldenNet in the game, is missing or damaged: ‹what›. The game starts, and EldenNet runs with
-nothing shown in the game. Unpack EldenNet's download into the game's folder again (see the install guide)." Where a
-file too many is all that is wrong, it asks you to delete that file. See
+nothing shown in the game. Start EldenNet.exe in the folder you unpacked and press Launch: it puts back what is
+missing." Where a file too many is all that is wrong, it asks you to delete that file. See
 [Updating GraceUI](doc:installing#Updating GraceUI).
 
 ### E14: EldenNet's own files are incomplete
 
-"EldenNet's own files are incomplete: ‹what›. Unpack EldenNet's download into the game's folder again. Launch anyway?
-EldenNet will stay inactive." The download holds none of your settings and memories: unpacking it again loses nothing.
+"EldenNet's own files are incomplete: ‹what›. Start EldenNet.exe in the folder you unpacked and press Launch: it puts
+back what is missing. Launch anyway? EldenNet will stay inactive." None of your settings and memories lie among those
+files: putting them back loses nothing.
 
 ### E15: not in the game's folder
 
