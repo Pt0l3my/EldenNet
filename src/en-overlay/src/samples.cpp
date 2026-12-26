@@ -254,6 +254,12 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
                                                column("length", "Length", {{"numeric", true}}),
                                                column("words", "What it says")})},
                       {"rows", std::move(files)}};
+    // Their folder, for the player to fill by hand: the way in the game's own menu, which takes no file.
+    const std::string words = !f.from_folder.empty() ? "From the folder: " + f.from_folder
+                              : you ? "Sound files you put into your folder are taken while this page is open."
+                                    : "Sound files you put into their folder are taken while this page is open.";
+    b["folder"] = json{{"columns", json::array({column("words", "Or by hand")})},
+                       {"rows", json::array({json{{"id", std::string(id)}, {"words", words}}})}};
   }
   if (!part.empty()) {
     b["part"] = json{{"columns", json::array({column("part", "From, to"), column("which", "Part"),
@@ -301,6 +307,11 @@ std::string sample_try_refusal(const SampleFacts& f, std::string_view person) {
   return p->ready ? "" : "It is still being taken out of your game.";
 }
 
+bool sample_ours(const SampleFacts& f, std::string_view person) {
+  const SampleFacts::Person* p = person_of(f, person);
+  return p != nullptr && p->ours;
+}
+
 std::string file_refusal(const SampleFacts& f, std::string_view person) {
   const SampleFacts::Person* p = person_of(f, person);
   if (p == nullptr) return "Nobody EldenNet knows is meant.";
@@ -308,7 +319,6 @@ std::string file_refusal(const SampleFacts& f, std::string_view person) {
   if (p->files >= kFilesMost) return "20 files are the most one character can have. Remove one first.";
   return {};
 }
-
 std::string file_end_words(const FileEnded& how, bool you) {
   const std::string file = "File " + std::to_string(how.number), voice = you ? "your voice" : "their voice";
   switch (how.end) {

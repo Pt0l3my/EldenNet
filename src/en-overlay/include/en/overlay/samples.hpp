@@ -84,6 +84,7 @@ struct SampleFacts {
     bool in_use = false;
   };
   std::vector<File> files;  // of `open`
+  std::string from_folder;  // of `open`: what came of the last file put into their folder, in words; empty for none
   bool hearing = false;  // one is being taken out of the game
   std::uint64_t change = 0;
 };
@@ -117,6 +118,8 @@ struct FileEnded {
 };
 // In words that may follow the file's own name and a colon, as the page shows them where several were added.
 [[nodiscard]] std::string file_end_words(const FileEnded& how, bool you);
+// Whether they are somebody EldenNet speaks for, or the player.
+[[nodiscard]] bool sample_ours(const SampleFacts& f, std::string_view person);
 // Why no file can be added for `person` now; empty when one can.
 [[nodiscard]] std::string file_refusal(const SampleFacts& f, std::string_view person);
 

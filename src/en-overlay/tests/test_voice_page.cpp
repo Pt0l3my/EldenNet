@@ -115,6 +115,15 @@ TEST_CASE("voice page: the try and the recordings") {
   CHECK(rows[3]["state"] == "Not used: another recording is theirs");
 }
 
+namespace {
+std::optional<Folder> asked(Space& s) {
+  const std::optional<FolderAsk> ask = s.take_folder();
+  if (!ask) return std::nullopt;
+  CHECK(ask->person.empty());
+  return ask->which;
+}
+}  // namespace
+
 TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a time with the logs'") {
   Space s;
   const SpaceFacts f = title();
@@ -124,14 +133,14 @@ TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a
   };
   CHECK(press("voice.folder", 7).empty());  // answered once the DLL has done it
   CHECK(json::parse(press("logs.open", 8))["error"] == "busy");
-  CHECK(s.take_folder() == Folder::Voices);
+  CHECK(asked(s) == Folder::Voices);
   CHECK_FALSE(s.take_folder());
   s.folder_opened(true);
   auto answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(json::parse(answers[0].second)["detail"].get<std::string>().find("recording") != std::string::npos);
   CHECK(press("voice.folder", 9).empty());
-  CHECK(s.take_folder() == Folder::Voices);
+  CHECK(asked(s) == Folder::Voices);
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);

@@ -3602,6 +3602,24 @@
               "several": true,
               "submit": "Add file",
               "accept": ".wav, .mp3, .xwm, .fuz"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "voice.person",
+              "props": {
+                "field": "folder",
+                "empty": "No folder yet."
+              },
+              "row_actions": [
+                {
+                  "id": "folder",
+                  "label": "Open the folder",
+                  "command": "voice.folder",
+                  "key": "id",
+                  "tone": "secondary"
+                }
+              ]
             }
           ]
         },

@@ -51,6 +51,7 @@ constinit std::atomic<ReportWritten*> g_report_done{nullptr};
 // The folder to open (System › Logs, Voice › Text-to-speech), and how that went.
 enum class FolderOpen : std::uint8_t { None, Logs, Voices, Opened, Failed };
 constinit std::atomic<FolderOpen> g_folder{FolderOpen::None};
+constinit std::atomic<std::wstring*> g_folder_below{nullptr};  // set before g_folder is, by T6 alone
 // The calls' entries for requests.log and replies.log (callfiles.hpp), posted by T6 like the AI pages' changes and
 // written here in the order posted; a node with no text is a forget: both files go. Bytes waiting are counted.
 struct CallEntryNode {
@@ -481,9 +482,11 @@ DWORD WINAPI writer_main(void*) noexcept {
           which == FolderOpen::Logs || which == FolderOpen::Voices) {
         const Shell* sh = shell();
         const bool logs = which == FolderOpen::Logs;
-        const std::wstring folder = sh == nullptr ? std::wstring() : logs ? sh->paths.data + L"\\logs" : voices_folder(*sh);
+        std::wstring folder = sh == nullptr ? std::wstring() : logs ? sh->paths.data + L"\\logs" : voices_folder(*sh);
+        const std::unique_ptr<std::wstring> below{g_folder_below.exchange(nullptr, std::memory_order_acq_rel)};
+        if (below && !folder.empty()) folder += L"\\" + *below;
         // The recordings' folder is the player's to fill, so nothing has made it before; T10 sees it come.
-        if (!logs && !folder.empty()) CreateDirectoryW(folder.c_str(), nullptr);
+        if (!logs && !folder.empty()) (void)make_dirs(folder);
         const bool ok = !folder.empty() && open_folder(folder);
         log(en::shell::Line("folder").word("which", logs ? "logs" : "voices").flag("opened", ok), en::shell::LogLevel::Info);
         g_folder.store(ok ? FolderOpen::Opened : FolderOpen::Failed, std::memory_order_release);
@@ -613,10 +616,11 @@ bool take_report_written(ReportWritten& out) noexcept {
   return done != nullptr;
 }
 
-bool post_folder(en::overlay::Folder which) noexcept {
-  FolderOpen none = FolderOpen::None;
-  return g_folder.compare_exchange_strong(
-      none, which == en::overlay::Folder::Logs ? FolderOpen::Logs : FolderOpen::Voices, std::memory_order_acq_rel);
+bool post_folder(en::overlay::Folder which, std::wstring below) {
+  if (g_folder.load(std::memory_order_acquire) != FolderOpen::None) return false;  // T6 alone sets it back to None
+  delete g_folder_below.exchange(below.empty() ? nullptr : new std::wstring(std::move(below)), std::memory_order_acq_rel);
+  g_folder.store(which == en::overlay::Folder::Logs ? FolderOpen::Logs : FolderOpen::Voices, std::memory_order_release);
+  return true;
 }
 
 std::optional<bool> take_folder_opened() noexcept {

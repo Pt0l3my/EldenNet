@@ -214,6 +214,41 @@ TEST_CASE("samples page: a person's recordings are published while they are look
   CHECK(s.sample_person().empty());
 }
 
+TEST_CASE("samples page: a character's own folder is opened by its button, and what came of a file in it is told") {
+  Space s;
+  SampleFacts f = samples_world();
+  f.open = "lantern_keeper";
+  const auto row = [&] { return samples_person_body(f, f.open)["folder"]["rows"][0]; };
+  CHECK(row()["id"] == "lantern_keeper");
+  CHECK(row()["words"] == "Sound files you put into their folder are taken while this page is open.");
+  f.from_folder = file_end_words({FileEnd::InUse, 3, 8'000}, false);
+  CHECK(row()["words"] == "From the folder: File 3 is their voice from now on.");
+  f.from_folder.clear();
+  CHECK(press(s, facts(f), "voice.folder", {{"id", "speaker-70"}})["detail"] == "EldenNet doesn't speak for them.");
+  CHECK(press(s, facts(f), "voice.folder", {{"id", "..\\\\logs"}})["detail"] == "EldenNet doesn't speak for them.");
+  CHECK(press(s, facts(f), "voice.folder", {{"id", 7}})["error"] == "invalid_value");
+  CHECK_FALSE(s.take_folder());
+  json c{{"v", 1}, {"t", "cmd"}, {"space", kSpaceId}, {"id", 5}, {"name", "voice.folder"},
+         {"args", {{"id", "lantern_keeper"}}}};
+  CHECK(s.command(c.dump(), facts(f), 9).empty());
+  const std::optional<FolderAsk> ask = s.take_folder();
+  REQUIRE(ask);
+  CHECK(ask->which == Folder::Voices);
+  CHECK(ask->person == "lantern_keeper");
+  s.folder_opened(true);
+  auto told = s.take_answers();
+  REQUIRE(told.size() == 1);
+  CHECK(json::parse(told[0].second)["detail"] ==
+        "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open.");
+  c["args"]["id"] = "mute_miller";
+  CHECK(s.command(c.dump(), facts(f), 10).empty());
+  s.folder_opened(false);
+  told = s.take_answers();
+  REQUIRE(told.size() == 1);
+  CHECK(json::parse(told[0].second)["detail"] ==
+        "The folder didn't open. It is %APPDATA%\\EldenNet\\voices\\custom\\mute_miller.");
+}
+
 TEST_CASE("samples page: Text-to-speech says how the game's recordings stand") {
   SampleFacts f = samples_world();
   CHECK(samples_words(f) ==
