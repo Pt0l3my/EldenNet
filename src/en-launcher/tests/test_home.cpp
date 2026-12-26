@@ -85,8 +85,12 @@ struct Seen {
 
 // EN_HOME_PICTURES=folder: the views as pictures, to be looked at.
 void picture(const Home& h, const std::string& name) {
+#ifdef _MSC_VER
+  (void)h, (void)name;  // MSVC's library marks getenv unsafe; the pictures are the same from the other builds
+#else
   if (const char* dir = std::getenv("EN_HOME_PICTURES"))
     write_file(fs::path(dir) / (name + ".svg"), to_svg(h.view(h.wants(), wide)));
+#endif
 }
 
 }  // namespace
