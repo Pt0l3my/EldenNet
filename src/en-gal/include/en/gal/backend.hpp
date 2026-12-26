@@ -786,11 +786,12 @@ class ErBackend final : public proto::GameBackend {
   std::uint64_t flags_short_ = 0;
   // The nodes the watched groups were found at, a place by the group's number and the next few after it (0: empty). The
   // game's tree has 11,928 of them and the way to one is some thirteen copies long; one remembered costs one.
+  // Sixteen places are tried: of the 89 groups that the shipped content asks for, four left two without a place.
   struct FlagSeat {
     std::uint32_t group = 0;
     std::uint64_t node = 0;
   };
-  static constexpr std::size_t kFlagSeats = 256, kFlagSeatsTried = 4;
+  static constexpr std::size_t kFlagSeats = 256, kFlagSeatsTried = 16;
   std::array<FlagSeat, kFlagSeats> flag_seats_{};
   FlagTree flag_tree_;            // the tree that they are of
   std::uint32_t flag_again_ = 0;  // which watched group the next flag frame looks for from the root all the same
