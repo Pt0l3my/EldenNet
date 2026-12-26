@@ -170,6 +170,13 @@ Listed list_in(const std::wstring& root) {
   } else if (now.text) {
     out.text = std::move(*now.text);
   }
+  if (!out.held && missing(path)) {
+    // An older EldenNet, which doesn't know this list's form, moved it aside: back with this one, it is taken again. One
+    // that was moved aside for being no list at all isn't.
+    ConfigText aside = read_config(root + L"\\files.old.json", kListMax);
+    out.held = aside.held;
+    if (aside.text && ev::OwnVoices::is_list(*aside.text)) out.text = std::move(*aside.text);
+  }
   if (!out.held) out.lying = lying_in(root);
   return out;
 }
