@@ -1954,6 +1954,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1936 | 2026-12-26 | A test that fills a queue has to know first that the worker holds its line | METHOD | `#tests` `#voices` |
 | 1937 | 2026-12-26 | A line that is moved to somebody else is sent twice, and only one of the two may sound | FACT, METHOD | `#engine` `#voices` |
 | 1938 | 2026-12-26 | A kept file that can't be read just now is not one that isn't there | FACT, METHOD | `#launcher` `#voices` `#code` |
+| 1939 | 2026-12-26 | A rename can be on the disk before what the file holds | FACT, LIKELY, DECIDED | `#launcher` `#code` `#release` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27721,6 +27722,21 @@ it has seen, not from one that time has probably brought about.
 - (METHOD) To find the like: list every call that reads a whole file, and ask of each what is written there later, and
   by whom. A folder that stands at the file's name is refused by Windows as a held file is, so a test needs no second
   program.
+
+### 1939. A rename can be on the disk before what the file holds
+
+`2026-12-26` · FACT, LIKELY, DECIDED · `#launcher` `#code` `#release` · refs: O269, O271, O274, WHY§1938, WHY§1998
+
+- (FACT) Windows keeps what a file is given in memory and writes it to the disk at a time of its own choosing (Microsoft's
+  page on file caching). A file read back and checked in the meantime is read from that memory.
+- (LIKELY) So "write it beside, check it, rename it over the old one" leaves a gap of some seconds: a PC that loses its
+  power there may have the new file by its name, with nothing or zeros in it, and the old one is gone. Not seen on a PC;
+  it can't be shown in the stand-in game either.
+- (DECIDED) Whatever takes the place of something is asked to be on the disk first: the player's settings, lists and
+  voices (Quarry), `launcher.toml`, and every file of an update. EldenNet.exe is the one that matters most: one that is
+  empty can't start to say what is wrong. Where a disk refuses to be asked, as a stick may, it goes on as before.
+- (FACT) A start in the game's folder holds EldenNet.exe alone against the list of sums. The folder's own files are held
+  against it when a copy is put in place, which mends them.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 

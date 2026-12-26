@@ -5555,6 +5555,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O274's note, WHY§1999): the owner says yes; the launcher looks by itself once a day at most, as
     its window opens, with a tick on the page to turn it off. Built, with three cases more, for prealpha.15. Left: the
     page's first real answer from GitHub.
+    Later the same day (WHY§1939): an update is on the disk before it takes the place of what was there, against a loss
+    of power in those seconds.
 
 ## S16 v1.0 [planned]
 

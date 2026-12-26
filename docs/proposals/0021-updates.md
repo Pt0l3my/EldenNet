@@ -54,6 +54,8 @@ is held against the one GitHub states for that release, and the page says "This 
 - The two folders change their names, as an update of a copy does (0020 §5): each old one goes aside, the new one takes
   its name, and a change cut short is finished or taken back at the next start. A file of the player's that lay in the
   old folder is kept beside it, and the page says so.
+- Every new file is asked to be on the disk before the first change of names, so that a loss of power just after leaves
+  the old version or the new one, never an empty file (WHY§1939).
 - Windows lets a running program be renamed, not replaced: `EldenNet.exe` goes aside, the new one takes its place, is
   started, and clears the old one away once it has ended.
 - The menu's program in the browser is ended first. Nothing is done while the game runs from the same folder.
