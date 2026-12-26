@@ -27,3 +27,44 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Later (B140, 2026-12-26):** `guard`. [W] Leyndell's soldiers and knights stand on the Altus Plateau and in the
   capital, in groups and in pairs; the knights wear gilded armour with a tree on the helm. Told as what anyone sees up
   there.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of
+    its walls are no walls at all.
+  - [WIKI s0] The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers
+    there, and one who hunts Omen for a living keeps with them.
+  - [WIKI s0] The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there,
+    and two warriors made of crystal guard the end.
+  - [WIKI s0] The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest
+    chamber.
+  - [WIKI s0] The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall
+    is not really there.
+  - [WIKI s0] The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who
+    hunts Omen for a living guards the place.
+  - [WIKI s0] The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go
+    about there, and a killer who works blood sorcery keeps to the cellar.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
+  the start.
+- **Leaves out:** which walls are false in the Sage's Cave, and who hides there.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten
+    and Omen are kept there out of sight, and a perfumer stays to look after them.
+  - [WIKI s0] The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in
+    them, and a great stone cat guards the last hall.
+  - [WIKI s0] The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder
+    along its passages, and two knights who served Godfrey guard the tomb.
+  - [WIKI s0] The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from
+    one part of the tomb to another.
+  - [WIKI s0] The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in
+    shadow can only be hurt where light falls on it.
+  - [WIKI s0] The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of
+    Godrick's own family is held in it, who grafted as he did.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
+  the start.

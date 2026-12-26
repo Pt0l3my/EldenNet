@@ -61,3 +61,30 @@ The giants' war is `peoples/giants`'.
 - **Later (2026-12-22, sheet B35, asked by name):** `snows#way`, `#forge` and `#lake` name the Forbidden Lands, the
   Grand Lift of Rold, Flame Peak, the Forge of the Giants and the First Church of Marika; `snows#zamor` and
   `hidden_field` call the lift by its name.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal.
+    Snails in it call up shades to fight for them.
+  - [WIKI s0] The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch.
+    Something foul that grew from the Erdtree's roots lies in the last hall.
+  - [WIKI s0] The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages,
+    an imp's seal bars part of it, and a warrior of Zamor guards the tomb.
+  - [WIKI s0] The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is
+    held in it who once came close to being Elden Lord.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the mountains' own people; the learned as rumour, from the start.
+- **Leaves out:** what the snails call up at the end, and who is held in the gaol by name (his own entry says it).
+
+**B154 (2026-12-26), three parts of `hidden_field`,** behind the same door as the field itself and for the same people.
+Each place's own page:
+
+- [WIKI s3] The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal.
+  Misbegotten live in it, and one of them carries a great holy sword.
+- [WIKI s3] The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners work there beside lords
+  with skin like stone, and something that came from between the stars is at the bottom.
+- [WIKI s3] The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the
+  graves walks there, eaten with rot.
+
+The derelict in the south is left out: it is the end of Latenna's road.

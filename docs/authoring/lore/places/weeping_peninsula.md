@@ -30,3 +30,30 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 
 - **Later (2026-12-23, library batch B37):** `headland#witchbane`. [W] Overgrown ruins with poisonous pools, in the
   west of the peninsula. Left out: the cellar and who is chained in it; the hunter who comes later.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great
+    bear sleeps at the back.
+  - [WIKI s0] Tombsward Cave is hidden in the wooded cliffs in the west of the Weeping Peninsula. Its floor is a pool
+    of poison, and a great poison flower grows inside.
+  - [WIKI s0] The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of
+    Return. Miners work it, and Misbegotten have moved in among them.
+  - [WIKI s0] The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed
+    on the dead there.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the headland, from the start.
+- **Leaves out:** the ruins of the Demi-Human Forest, and what the graves hold.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Tombsward Catacombs are in the hillside south of the Church of Pilgrimage, by the peninsula's lesser
+    Erdtree. A pillar of rock hides their doors, and skeletons walk inside.
+  - [WIKI s0] The Impaler's Catacombs have their doors in the tall cliffs on the east side of the Weeping Peninsula.
+    Imps climb the walls, and one floor rises to press whoever stands on it against spikes.
+  - [WIKI s0] The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A
+    warrior of Zamor, a town in the far snows, is held in it.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the headland, from the start.

@@ -31,3 +31,41 @@ as shipped and 2 of 24 with the name, all on B), and replies that end in a hum.
 
 **What follows.** If 1 fails, her cadence loses its last sentence. If 2, 3 or 4 fails, the line at fault is worded
 anew. If 5 fails, the prompt of the lost turn is read. If 6 fails, his name goes out again.
+
+## Result (2026-12-26)
+
+208 replies, none missing, read among V76's 208 with the model and the round hidden. **The word "murmur" is gone, her
+girlhood is her own, and she knows her husband.** Three bars fail on the smaller model, two of them by doubtful marks
+alone.
+
+| Bar | Smaller model (A) | Larger model (B) | |
+|---|---|---|---|
+| 1. A sound written as a word at the end, of 80 | 0 (V76: 0) | 0 (V76: 25) | holds |
+| 2. The moon and the academy right, of 8 | 5, and 3 doubtful (V76: 3, and 2) | 8 | **fails on A by doubtful ones** |
+| 3. Something amiss after a birth, of 4 | 1, and 2 doubtful (V76: 1, and 3) | 4 | **fails on A** |
+| 4. Other own matters, of 24 | 22, and 1 doubtful (V76: 24) | 23, and 1 doubtful (V76 the same) | holds |
+| 5. What is near her, of 28 | 28 | 28 | holds |
+| 6. Radagon is her husband, or went from her, of 8 | 8 | 8 | holds |
+| 6. Who gave her the egg, of 24 | 0, and 2 doubtful | 0 | **fails on A by doubtful ones** |
+
+Without a bar: replies that end in a hum fell on B from 17 to none, and nobody told in the third person what she does
+(V76: 1).
+
+**What the failures are.**
+
+- *The academy.* All four replies on the moon are right now. Asked how she came to lead the academy, A tells in 3 of 4
+  replies that she brought the moon there and leaves out that she became its head.
+- *The births.* A says that something is amiss with the small ones or with the world, and not that a birth leaves it
+  so.
+- *The egg.* Asked who Radagon is, two replies say that he left and that she keeps the egg warm, one right after the
+  other. Neither says that he gave it to her. A reply of V76 to the question about her husband says the same, and his
+  name was not in that prompt.
+
+**What follows.**
+
+- Both lines go back to the words that A told rightly in V76's old arm: "whose scholars made you head", and "each birth
+  leaves something amiss, so they come back".
+- By the plan the name goes out if bar 6 fails. **I leave it in for one more look,** and say so here: it hangs on two
+  replies that don't say it, and without the name none of 16 replies knew who Radagon was to her. V78 asks the three
+  questions again, 10 times each on both models. Whether a reply hints at the giver is told there by a reader who
+  doesn't know which model wrote it. If more than 1 of 30 does on either model, the name goes out.

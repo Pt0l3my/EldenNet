@@ -119,3 +119,31 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 
 - **Later (2026-12-23, library batch B37):** `redmane_castle#dunes`. [W] The battlefield of Radahn and Malenia, in
   the easternmost part of Caelid. Left out: who wanders there (level 2).
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over
+    to it is a fallen tree. The scarlet rot has filled it.
+  - [WIKI s0] The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a
+    duellist out of his wits is at the back of it.
+  - [WIKI s0] The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners work there beside creatures of the
+    rot, and a beast that came down with a star lies at the bottom.
+  - [WIKI s0] The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them,
+    chariots that spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
+  - [WIKI s0] The Forsaken Ruins lie under the cliffs in the west of Caelid. Great crows have settled in them.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the land's other lines, from the start.
+- **Leaves out:** the tunnel by the highway (told already) and the chest that leads to the Sellia Crystal Tunnel.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their
+    doors. Skeletons walk there among poison flowers.
+  - [WIKI s0] The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone
+    cats guard the last hall.
+  - [WIKI s0] The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in
+    there, Radahn's soldiers against Malenia's.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the land's other lines, from the start.

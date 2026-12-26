@@ -42,3 +42,17 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
   journey is under way (one Great Rune held).
 - **Versions:** none.
 - **Leaves out:** what is to be found there, and who is met there.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a
+    queen of their own.
+  - [WIKI s0] Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal
+    shuts it. Poison fills it, and creatures of the rot live there.
+  - [WIKI s0] The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots
+    roll through it.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the mountain's own people; the manor on it, Altus, soldiers and the learned as
+  rumour, from the start.
+- **Leaves out:** the shack on the slope.

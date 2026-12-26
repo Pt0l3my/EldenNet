@@ -155,3 +155,35 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 
 - **Later (2026-12-23, library batch B37):** `river#waylaid` and `shore#dens` name their caves as the map does
   (Murkwater Cave, the Coastal Cave).
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade
+    keeps the back of it.
+  - [WIKI s0] The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones
+    there, and a troll holds the deepest chamber.
+  - [WIKI s0] Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a
+    golem of stone guards the last chamber.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
+  from the start.
+- **Leaves out:** the robbers' cave by the river and the shore's cave (told already), Mistwood's ruins, and the chests
+  that carry one off.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls,
+    and a stone pillar breathes fire down the passage.
+  - [WIKI s0] The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden
+    of the graves waits in the last hall.
+  - [WIKI s0] The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with
+    sword and bow, and get up again unless struck down twice.
+  - [WIKI s0] The Fringefolk Hero's Grave lies beside the graveyard where many a Tarnished first comes into Limgrave.
+    An imp's seal shuts its door, and a great chariot rolls up and down its passages.
+  - [WIKI s0] The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the
+    old days, who served Godfrey, the first Elden Lord.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
+  from the start.
