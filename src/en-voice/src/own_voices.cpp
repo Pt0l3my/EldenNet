@@ -196,7 +196,20 @@ bool OwnVoices::is_list(std::string_view file) {
 void OwnVoices::lies(std::string_view name) {
   if (!ends_as_wav(name)) return;
   const std::uint32_t n = numbered(name.substr(0, name.size() - 4)).second;
-  if (n != 0) next_ = std::max(next_, std::min(n, kNumberMost) + 1);
+  if (n != 0 && n <= kNumberMost) lying_.insert(n);
+}
+
+// The next number that neither a file of ours nor a name in the folder has. Past the highest it looks from the first on:
+// one that was given up long ago is free again, and no list and no name can use them up.
+std::optional<std::uint32_t> OwnVoices::free_number() const {
+  const auto free = [&](std::uint32_t n) { return !lying_.contains(n) && file(n) == nullptr; };
+  for (std::uint32_t n = next_; n <= kNumberMost; ++n) {
+    if (free(n)) return n;
+  }
+  for (std::uint32_t n = 1; n < next_ && n <= kNumberMost; ++n) {
+    if (free(n)) return n;
+  }
+  return std::nullopt;
 }
 
 void OwnVoices::read_kept(std::string_view file) {
@@ -295,9 +308,12 @@ void OwnVoices::rest() {
 
 std::optional<std::uint32_t> OwnVoices::add(VoiceFile file, std::string_view name) {
   if (file.parts.empty() || file.sound.rate <= 0) return std::nullopt;
-  if (files_.size() >= kFilesMost || next_ > kNumberMost) return std::nullopt;
+  if (files_.size() >= kFilesMost) return std::nullopt;
+  const std::optional<std::uint32_t> free = free_number();
+  if (!free) return std::nullopt;
   File f;
-  f.number = next_++;
+  f.number = *free;
+  next_ = std::max(next_, f.number + 1);
   f.name = free_name(name_of_file(name));
   f.at = f.name + " (" + std::to_string(f.number) + ").wav";
   f.length_ms = static_cast<std::uint32_t>(file.sound.seconds() * 1000.0);

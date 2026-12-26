@@ -1,0 +1,172 @@
+# V83, the fights: D and Yura once more, one line at a time, each with a sentence in their card on how they meet a foe
+# who is none of those they hunt (docs/lore/reviews/V83 on docs/lore). V80 is the control. Our own set.
+#   eldennet-engine eval --set tests/v83/fights.toml --jobpack <folder>
+schema = 1
+name   = "v83_fights"
+kind   = "pool"
+pack   = "v83-law-and-honour"
+seed   = 20261230
+seeds  = 8
+one    = true
+
+# d, by_the_village
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+
+[[ask]]
+who      = ["d"]
+stage    = "by_the_village"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+may_name = true
+
+# d, comrade
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+may_name = true
+
+# yura, by_the_lake
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["Keep your guard up. It begins."]
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["Keep your guard up. It begins."]
+may_name = true
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["Keep your guard up. It begins.", "Well struck. Too well."]
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["Keep your guard up. It begins.", "Well struck. Too well."]
+may_name = true

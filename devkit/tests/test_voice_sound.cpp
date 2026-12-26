@@ -60,6 +60,10 @@ TEST_CASE("voice sound: what is broken is refused, wherever it is cut or changed
   CHECK(decode(invented::recording({.packing = 1, .head = 0x18})).error().kind == FaultKind::Unsupported);
   CHECK(decode(invented::recording({.channels = 2})).error().kind == FaultKind::Unsupported);
   CHECK(decode(invented::recording({.seconds = 61})).error().kind == FaultKind::TooLarge);
+  // A minute at a rate that nobody has would be gigabytes, and room is made for it before the first packet is read.
+  for (const std::uint32_t rate : {192'001u, 33'602'432u}) {
+    CHECK(decode(invented::recording({.rate = rate})).error().kind == FaultKind::Unsupported);
+  }
   CHECK_FALSE(decode(invented::recording({.packets = {}})));
   for (std::size_t i = 60; i < whole.size(); i += 7) {
     Bytes changed = whole;

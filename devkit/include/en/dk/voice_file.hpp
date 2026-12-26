@@ -1,10 +1,10 @@
 #pragma once
-// A sound file of the player's own, for a character's voice or theirs (proposal 0022 §4): WAV, MP3, XWM and FUZ, told
-// by what a file holds and never by its name, made into the one form that a speech server takes: one channel, 24,000
+// A sound file of the player's own, for a character's voice or theirs (proposal 0022 §4): WAV, MP3, XWM, FUZ and OGG,
+// told by what a file holds and never by its name, made into the one form that a speech server takes: one channel, 24,000
 // samples a second, 16 bits. In memory alone, and in the reader's own process: a stranger's file is read here.
 //
 // An XWM is Windows Media's sound in packets, which Windows itself decodes: whoever calls hands its decoder in. A FUZ
-// is such a file behind a character's lip movements, which are left.
+// is such a file behind a character's lip movements, which are left. An OGG is read where it holds Vorbis.
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -22,7 +22,7 @@ inline constexpr std::uint32_t kMostVoiceFileSeconds = 600;           // of a lo
 inline constexpr std::uint32_t kLeastRateRead = 8'000, kMostRateRead = 192'000;
 inline constexpr std::uint32_t kMostChannelsRead = 8;
 
-enum class VoiceFileKind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz };
+enum class VoiceFileKind : std::uint8_t { Other, Wav, Mp3, Xwm, Fuz, Ogg };
 
 struct VoiceFile {
   VoiceFileKind kind = VoiceFileKind::Other;

@@ -3528,6 +3528,7 @@ id = "custom"
 title = "Custom voice sample"
 description = "One of the voices you added under Custom voice samples. While it is on, it is the only one used."
 shown_with = { topic = "voice.person", field = "custom" }
+actions = [{ id = "choose", label = "Choose a voice", command = "voice.choose", key = "id", choices_from = "voice.library", chosen = { topic = "voice.person", member = "file" }, tone = "primary" }]
 
 [[page.sections.blocks]]
 kind = "component"
@@ -3620,14 +3621,15 @@ help.steps = [
 [[page.sections]]
 id = "add"
 title = "Add voices"
-description = "WAV, MP3, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone."
+description = "WAV, MP3, OGG, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone."
 
 [[page.sections.blocks]]
 kind = "upload"
 command = "voice.add"
+file_name = "name"
 several = true
 submit = "Add file"
-accept = ".wav, .mp3, .xwm, .fuz"
+accept = ".wav, .mp3, .ogg, .xwm, .fuz"
 
 [[page.sections.blocks]]
 kind = "component"

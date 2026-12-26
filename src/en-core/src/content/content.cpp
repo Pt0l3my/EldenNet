@@ -64,12 +64,13 @@ constexpr std::array<Field, 7> kAwareness = {
     boolean("tells_dead"),  // true: one who tells the living from those who live in death (Persona::tells_dead)
 };
 // The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
-// kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
-constexpr std::array<Field, 10> kPersonaSeed = {
+// kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built). And
+// `lexicon`, the names such a one may call on in a fight beside their own, as a character's file lists them.
+constexpr std::array<Field, 11> kPersonaSeed = {
     list("greet", 3, 3, 20),       list("beckon", 3, 3, 20),     list("engaged", 3, 3, 10),
     list("struck_hard", 3, 3, 10), list("low_hp", 3, 3, 10),     list("ally_fell", 3, 3, 10),
     list("foe_fell", 3, 3, 10),    list("status_self", 3, 3, 10), list("status_warn", 3, 3, 10),
-    list("answer", 3, 3, 10)};
+    list("answer", 3, 3, 10),      list("lexicon", 1, 4, 3)};
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
@@ -479,6 +480,10 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
                  "seed: a persona who fights seeds all eight combat keys (engaged, struck_hard, low_hp, ally_fell, "
                  "foe_fell, status_self, status_warn, answer), and one who does not, none (NPC §9.11)");
     }
+    if (!fights && seed->contains("lexicon")) {
+      errors.add(file.path, line_of(*seed->get("lexicon")),
+                 "seed.lexicon: only a persona who fights, with combat keys in its [seed], has it");
+    }
   }
   const bool written = t["fights"].as_string() != nullptr;  // at every stage where it fights
   if (written && !fights) {
@@ -582,6 +587,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       }
     }
     s.journey_fell = st["journey_fell"].value_or(std::string());
+    if (st["seed"]["lexicon"]) errors.add(file.path, s.line, at + ".seed.lexicon: only the persona's own [seed] has it");
     // A stage's own combat set, all eight keys or none, only where the persona fights; or `fights = false` (K278). With
     // `fights = "written"` it says the written lines alone, its own set's or the persona's.
     const std::size_t stage_combat = st["seed"].as_table() != nullptr ? combat_keys(*st["seed"].as_table()) : 0;

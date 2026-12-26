@@ -46,8 +46,8 @@ and little noise.
 
 1. Open the dashboard in the browser on this PC. In the game's own menu there is no Add file: use the folder instead,
    as below.
-2. Drop files on **Add file**, or press it and pick them. WAV, MP3, XWM and FUZ files work, of 32 MB each at most, and
-   several at once. EldenNet turns them into what a speech server takes.
+2. Drop files on **Add file**, or press it and pick them. WAV, MP3, OGG, XWM and FUZ files work, of 32 MB each at most,
+   and several at once. EldenNet turns them into what a speech server takes.
 3. Each stands in the list by its file's name, with whoever speaks with it, or the page says why it can't be used.
 
 A voice is made from a few seconds, 3 to 10 of them, and EldenNet finds the best by itself: where one person speaks on
@@ -71,9 +71,10 @@ with yours still at hand. **Remove** there takes it off this character alone: it
 **What it says** may stay empty. Some servers come closer to the voice when they are told the words of the part in use.
 **Save the words** keeps them.
 
-A voice marked **Can't be read** is still yours. Another program may have its file open: choose it once more to try
-again. EldenNet keeps up to 200 voices. XWM and FUZ files need a part of Windows that a few editions come without: the
-page says so then, and an MP3 or a WAV works.
+A voice marked **Can't be read** is still yours. Another program may have its file open: turn it off and on again to
+try once more. EldenNet keeps up to 200 voices. XWM and FUZ files need a part of Windows that a few editions come
+without: the page says so then, and an MP3 or a WAV works. An OGG file is read when it holds Vorbis sound, as most do,
+not Opus.
 
 **From a folder**, also while you play:
 

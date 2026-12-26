@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 40,
+  "minor": 41,
   "categories": [
     {
       "id": "home",
@@ -3943,6 +3943,20 @@
             "topic": "voice.person",
             "field": "custom"
           },
+          "actions": [
+            {
+              "id": "choose",
+              "label": "Choose a voice",
+              "command": "voice.choose",
+              "key": "id",
+              "choices_from": "voice.library",
+              "chosen": {
+                "topic": "voice.person",
+                "member": "file"
+              },
+              "tone": "primary"
+            }
+          ],
           "blocks": [
             {
               "kind": "component",
@@ -4145,14 +4159,15 @@
         {
           "id": "add",
           "title": "Add voices",
-          "description": "WAV, MP3, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone.",
+          "description": "WAV, MP3, OGG, XWM or FUZ, 3 seconds of one voice at least. Give a voice only if it is yours, or its owner agreed. The files stay on this PC and go to your own speech server alone.",
           "blocks": [
             {
               "kind": "upload",
               "command": "voice.add",
+              "file_name": "name",
               "several": true,
               "submit": "Add file",
-              "accept": ".wav, .mp3, .xwm, .fuz"
+              "accept": ".wav, .mp3, .ogg, .xwm, .fuz"
             },
             {
               "kind": "component",

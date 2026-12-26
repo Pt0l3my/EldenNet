@@ -235,6 +235,13 @@ TEST_CASE("step 1: a first line beginning Recall: is dropped to its line break, 
   CHECK(texts(whole("Recall: x\nRecall: nothing. I've no more to say.")) == V{"I've no more to say."});
   CHECK(texts(whole("Recall: x\nRecall: nothing here is yours. Go.")) == V{"Nothing here is yours.", "Go."});
   CHECK(whole("Recall: x\nRecall: nothing.\n").sentences.empty());
+  // A labelled line with another after it is a note once more, however many there are; the last one is the answer.
+  CHECK(texts(whole("Recall: x\nRecall: the ford, and who holds it.\nAye. No.")) == V{"Aye.", "No."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing. The ford is far.\n\n**Aye.**")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall: the ford.\n**Recall:** the weir.\nAye.")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall: the ford.\nRecall: aye, the weir.")) == V{"Aye, the weir."});
+  CHECK(texts(whole("Recall: x\nRecall: nothing\nRecall: Aye.\n")) == V{"Aye."});
+  CHECK(texts(whole("Recall: x\nRecall:\nAye.\nNo.")) == V{"Aye.", "No."});  // the label alone, then the answer
   // Not a Recall line: another word, no colon, or later in the reply.
   CHECK(texts(whole("Recalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
   CHECK(texts(whole("Recall the ford? Aye.")) == V{"Recall the ford?", "Aye."});

@@ -10,6 +10,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -107,6 +108,7 @@ class OwnVoices {
   [[nodiscard]] Person* one(std::string_view id);  // made where there is room for one more
   [[nodiscard]] bool spoken(std::uint32_t number) const noexcept;
   [[nodiscard]] std::string free_name(std::string_view name) const;
+  [[nodiscard]] std::optional<std::uint32_t> free_number() const;
   void changed(bool voice);
   void drop(std::uint32_t number);
   void make(File& f);
@@ -115,6 +117,7 @@ class OwnVoices {
   std::vector<File> files_;  // by their numbers
   std::map<std::string, Person, std::less<>> people_;
   std::uint32_t next_ = 1;
+  std::set<std::uint32_t> lying_;  // the numbers of the names in the folder (lies())
   std::uint32_t open_ = 0;  // the file whose sound is held: the last one that was read or added
   Sound sound_;
   std::uint32_t hear_ = 0;

@@ -6007,15 +6007,21 @@ def own_voice_folder_files(root):
 
 def between_own_voices(paths, n):
     root = own_voice_folder(paths)
-    OWN_FILE_SEEN[paths["case"]] = own_voice_folder_files(root)
-    with open(os.path.join(root, "files.json"), "w") as f:
-        f.write(OWN_FILE_LATER)
+    seen = OWN_FILE_SEEN.setdefault(paths["case"], [])
+    seen.append(own_voice_folder_files(root))
+    if len(seen) == 1:
+        with open(os.path.join(root, "files.json"), "w") as f:
+            f.write(OWN_FILE_LATER)
+    else:  # as an older EldenNet leaves it, which moved this one's list aside
+        with open(os.path.join(root, "files.old.json"), "wb") as f:
+            f.write(seen[0].get("files.json", b""))
 
 
 def check_own_voices(r):
     failures, d = [], r.during
     need(d.get("held") and d.get("unwritten") and d.get("written"), "what was waited for in the log: %s" % d, failures)
-    before, after = OWN_FILE_SEEN.pop(r.paths["case"], {}), own_voice_folder_files(own_voice_folder(r.paths))
+    seen, last = OWN_FILE_SEEN.pop(r.paths["case"], []), own_voice_folder_files(own_voice_folder(r.paths))
+    before, after = seen if len(seen) == 2 else ({}, {})
     names = ["files.json", "reader_three/2.wav", "reader_two/1.wav"]
     need(sorted(before) == names, "the folder after the first start: %s" % sorted(before), failures)
     need(before.get("reader_two/1.wav") == OWN_FILE_NO_SOUND, "the file that is no sound isn't as it was", failures)
@@ -6031,8 +6037,10 @@ def check_own_voices(r):
     need(sorted(after) == ["files.old.json"] + names[1:],
          "the folder after the second start: %s" % sorted(after), failures)
     need(after.get("files.old.json", b"").decode() == OWN_FILE_LATER, "the later list isn't as it was", failures)
-    need(all(before.get(name) == after.get(name) for name in names[1:]), "a sound file was changed", failures)
-    first, second = r.runs[0], r.runs[1]
+    need(all(before.get(name) == after.get(name) == last.get(name) for name in names[1:]), "a sound file was changed",
+         failures)
+    need(last.get("files.old.json") == before.get("files.json"), "the list that was moved aside was changed", failures)
+    first, second, third = r.runs
     failures += any_line(first, "ELDENNET", "own_voices", people=3, files=3, on=3)
     unread = sorted(e.get("gone", "") for e in first.events("ELDENNET", "own_voice_unread"))
     need(unread == ["0", "1"], "the files that couldn't be read: %s" % unread, failures)
@@ -6041,19 +6049,24 @@ def check_own_voices(r):
     failures += any_line(second, "ELDENNET", "own_voices_list", aside=1)
     failures += any_line(second, "ELDENNET", "own_voices", people=0, files=0, on=0)
     need(not second.events("ELDENNET", "own_voices_kept"), "the second start wrote something", failures)
+    # The list that an older EldenNet had moved aside is taken again: nobody has lost a voice by going back and forth.
+    failures += any_line(third, "ELDENNET", "own_voices", people=2, files=2, on=2)
+    need(not third.events("ELDENNET", "own_voices_list"), "the third start moved a list", failures)
     text = "\n".join(l for run in r.runs for l in run.lines if l.startswith("ELDENNET "))
     need("reader_" not in text and "Marsh" not in text, "the log says whose a file is", failures)
-    return failures + en_log_is_clean(first) + en_log_is_clean(second)
+    return failures + en_log_is_clean(first) + en_log_is_clean(second) + en_log_is_clean(third)
 
 
 case("launcher-eldennet-own-voices", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=2400),
-     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600)], between=between_own_voices,
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600)] * 2,
+     between=between_own_voices,
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      prepare=install_eldennet("schema = 2\n", then=install_own_voices), during=during_own_voices,
      check=check_own_voices,
      what="The player's own voice files (O277) where their folder isn't as it was left: a list that is held is waited "
           "for, one that can't be written is tried again, a file that is there and is no sound stays on the disk and "
-          "on the list, one that is gone goes off it, a later EldenNet's list is moved aside and never written over")
+          "on the list, one that is gone goes off it, a later EldenNet's list is moved aside and never written over, and "
+          "one that an older EldenNet moved aside is taken again")
 
 
 # The voice samples out of the player's game whose list of choices isn't as it was left (WHY "couldn't be read" is not
@@ -6549,16 +6562,21 @@ case("launcher-eldennet-graceui-voice-files", LGAME + ["--dll", "{eldennetdll}",
 
 
 # The player's own lines aloud (O277): the same conversation as talk-aloud, with a voice of the player's own from an
-# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said.
+# earlier session. Their line is said first, in that voice, and the reply's first page waits until it is said. The
+# partner has one too, beside the recording under their name: it is the custom voice that is heard, and that alone.
 def install_aloud_both(paths):
     install_aloud(paths)
-    you = os.path.join(paths["appdata"], "EldenNet", "voices", "custom", "you")
-    os.makedirs(you)
-    with open(os.path.join(you, "2.wav"), "wb") as f:
-        f.write(own_voice_file())
-    with open(os.path.join(os.path.dirname(you), "files.json"), "w") as f:
-        json.dump({"schema": 1, "people": {"you": {"next": 3, "use": 2, "files": [
-            {"number": 2, "length_ms": 11600, "part": 0, "parts": [{"from_ms": 4600, "to_ms": 11600}]}]}}}, f)
+    root = os.path.join(paths["appdata"], "EldenNet", "voices", "custom")
+    people = {}
+    for who, number, sound, length, part in (("you", 2, own_voice_file(), 11600, (4600, 11600)),
+                                             ("lantern_keeper", 1, fake_voices.tone(6, rate=24000), 6000, (0, 6000))):
+        os.makedirs(os.path.join(root, who))
+        with open(os.path.join(root, who, "%d.wav" % number), "wb") as f:
+            f.write(sound)
+        people[who] = {"next": number + 1, "use": number, "files": [
+            {"number": number, "length_ms": length, "part": 0, "parts": [{"from_ms": part[0], "to_ms": part[1]}]}]}
+    with open(os.path.join(root, "files.json"), "w") as f:
+        json.dump({"schema": 1, "people": people}, f)
 
 
 def check_talk_aloud_both(r):
@@ -6572,12 +6590,13 @@ def check_talk_aloud_both(r):
     need(len(server.names) == 2 and len(set(server.names)) == 2, "the samples: %s" % server.names, failures)
     made = r.events("ELDENNET", "voice_line")
     need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
+    need({e.get("of") for e in made} == {"file"}, "whose samples: %s" % [e.get("of") for e in made], failures)
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     if made and shown:
         ready, length = int(made[0]["t"]), int(made[0].get("length_ms", 0))
         print("the player's line ready at %d, %d ms long; the reply's pages at %s" % (ready, length, shown))
         need(shown[0] - ready >= length - 50, "the reply's first page didn't wait for the player's line", failures)
-    failures += any_line(r, "ELDENNET", "own_voices", people=1, files=1, on=1)
+    failures += any_line(r, "ELDENNET", "own_voices", people=2, files=2, on=2)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("localhost", ":%d" % server.port, "2.wav", TALK_TYPED):
         need(words not in text, "the log holds %s" % words, failures)
@@ -6592,7 +6611,8 @@ case("launcher-eldennet-graceui-talk-aloud-both", LGAME + ["--dll", "{eldennetdl
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_aloud_both), check=check_talk_aloud_both,
      what="The player's own lines aloud (O277): with a voice of the player's own from an earlier session their line is "
-          "said first, in it, and the reply's first page waits until it is said")
+          "said first, in it, and the reply's first page waits until it is said; and a character with a custom voice "
+          "speaks from that alone, whatever else is there for them")
 
 
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its

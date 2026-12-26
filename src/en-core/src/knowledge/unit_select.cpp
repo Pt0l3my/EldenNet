@@ -1245,6 +1245,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<Scored> scored;
   std::vector<std::string_view> strong;   // entries with a line that scored kPickStrong
   std::vector<std::string_view> beside;   // the entries their `see` names
+  // The same two for places of another land. A line in general that answers for a thing pointed at brings none of them
+  // ("What is that church?", Lore's B159); a place at hand does, and so does what the line names besides.
+  std::vector<std::string_view> strong_far;
+  std::vector<std::string_view> beside_far;
+  bool points = false;  // whether a line has the thing pointed at among its topics
   std::vector<std::string_view> alone;    // those with a place named whole: their other parts are no answer about it
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
@@ -1255,8 +1260,15 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (s.talk > 0) {
       for (const std::string& k : u.subjects) keep(k);
     }
+    // Counted anew even where the book named the line: "church" is a title there too.
+    const int unpointed = s.talk > 0 && on_ground && !pointed.empty() ? said(u.topics, is_pointed) : s.talk;
+    points = points || unpointed < s.talk;
     if (!u.library || !s.strong()) continue;
     strong.push_back(entry_of(u.id));
+    if ((a_place(u) && in_land(u.subjects)) || unpointed + s.met.moment >= kPickStrong) {
+      strong_far.push_back(entry_of(u.id));
+      for (const std::string& r : u.related) beside_far.push_back(entry_of(r));
+    }
     if (!whole.names.empty() && a_place(u) && std::any_of(u.topics.begin(), u.topics.end(), [&](const std::string& t) {
           return whole.is_one(term_of(t).words);
         })) {
@@ -1297,9 +1309,11 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (!u.library || s.strong()) return false;
     const std::string_view entry = entry_of(u.id);
     if (among(alone, entry) && entry != u.id) return false;
-    if (among(strong, entry) || among(beside, entry) || in_book(u, led)) return true;
+    const bool far = points && a_place(u) && !in_land(u.subjects);
+    const std::vector<std::string_view>& by = far ? strong_far : strong;
+    if (among(by, entry) || among(far ? beside_far : beside, entry) || (!far && in_book(u, led))) return true;
     return std::any_of(u.related.begin(), u.related.end(),
-                       [&](const std::string& r) { return among(strong, entry_of(r)); });
+                       [&](const std::string& r) { return among(by, entry_of(r)); });
   };
 
   // The library's texts that hold a word, given by its stems, and how many lines they belong to.

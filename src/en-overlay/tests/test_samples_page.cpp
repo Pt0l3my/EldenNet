@@ -246,7 +246,7 @@ TEST_CASE("samples page: the custom voices' folder is opened by its button, and 
   auto told = s.take_answers();
   REQUIRE(told.size() == 1);
   CHECK(json::parse(told[0].second)["detail"] ==
-        "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open.");
+        "Opened on this PC. A WAV, MP3, OGG, XWM or FUZ file put there is taken while this page is open.");
   CHECK(s.command(c.dump(), facts(f), 10).empty());
   s.folder_opened(false);
   told = s.take_answers();
@@ -468,7 +468,7 @@ TEST_CASE("samples page: a custom voice is the only one in use while it is on") 
   keeper->choice = SampleFacts::Choice::File, keeper->unread = f.files[1].unread = true;
   b = samples_person_body(f, f.open);
   CHECK(b["sentence"] ==
-        "The custom voice can't be read just now, so they speak as without it. Choose it once more to try again.");
+        "The custom voice can't be read just now, so they speak as without it. Turn it off and on again to try once more.");
   CHECK(b["custom"]["rows"][0]["mark"] == "Can't be read");
   REQUIRE(b["now"]["rows"].size() == 1);
   CHECK(b["now"]["rows"][0]["length"] == "5.4 s");
@@ -523,8 +523,8 @@ TEST_CASE("samples page: the player's own voice is a custom one, or that of anyb
   CHECK(rows_of(b["now"], {"words"}) == std::vector<std::string>{"Harbour master"});
   f.people[0].unread = true;
   CHECK(samples_person_body(f, "you")["sentence"] ==
-        "Your custom voice can't be read just now, so your lines aren't spoken. Choose it once more to try again.");
-  CHECK(sample_try_refusal(f, "you") == "Your custom voice can't be read just now. Choose it once more to try again.");
+        "Your custom voice can't be read just now, so your lines aren't spoken. Turn it off and on again to try once more.");
+  CHECK(sample_try_refusal(f, "you") == "Your custom voice can't be read just now. Turn it off and on again to try once more.");
 }
 
 TEST_CASE("samples page: what the player does with a custom voice reaches the DLL, and what can't be done is said") {

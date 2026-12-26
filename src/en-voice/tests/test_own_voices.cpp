@@ -401,10 +401,16 @@ TEST_CASE("own voices: a number that lies in the folder is given to no other fil
     w.lies(name);
   }
   CHECK_FALSE(w.take_kept());
-  CHECK(w.add(talk(1), "a.wav") == 8);
-  OwnVoices x;  // nobody can use them up by a name, either
+  for (const std::uint32_t n : {2u, 3u, 4u, 5u, 6u, 8u}) CHECK(w.add(talk(1), "a.wav") == n);  // 1 and 7 lie there
+  // Nobody can use them up, by a name or by a list: past the last number the first free one is taken.
+  OwnVoices x;
   x.lies("a (999999).wav");
-  CHECK_FALSE(x.add(talk(1), "a.wav"));
+  CHECK(x.add(talk(1), "a.wav") == 1);
+  OwnVoices y;
+  y.read_kept(R"({"schema": 2, "next": 1000000, "files": [], "people": {}})");
+  y.lies("a (1).wav");
+  CHECK(y.add(talk(1), "a.wav") == 2);
+  CHECK(y.add(talk(1), "a.wav") == 3);
 }
 
 TEST_CASE("own voices: somebody else's voice, and the game's own where nothing is chosen") {

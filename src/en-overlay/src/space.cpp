@@ -3436,7 +3436,8 @@ void Space::folder_opened(bool ok) {
     r["ok"] = true;
     r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
                   : opening_which_.custom
-                      ? "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open."
+                      ? "Opened on this PC. A WAV, MP3, OGG, XWM or FUZ file put there is taken while this page is "
+                        "open."
                       : "Opened on this PC. A recording put there is heard from the next answer on.";
   } else {
     r["error"] = "internal";
