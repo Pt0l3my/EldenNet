@@ -1967,7 +1967,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-20, Lodestar's 209; WHY§1404): through round 36, hud_leads.hud_state's low two bits held steady at
     3 in play, 0 under a list, the map or a page, 1 under the main menu, and 2 under a grace's yes-or-no question.
     Still a lead; nothing opens the box on it yet.
-- c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
+    Later (2026-12-24, WHY§1748; audit of 2026-12-26): S3's observer has passed, and the box opens in the owner's
+    sessions since play.6. Left here: S6 for the pilot's own flags.
+- c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [done]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
     models.toml the game lacks (S11.4.a's second slice). Built: the two personas X1 names, the pilot and the test
@@ -1998,12 +2000,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The owner took it the same day. Left: the first word's time over OpenRouter with the owner's key before a release.
     Later (2026-12-24, WHY§1717): measured, and every aim met: a first page after 0.67 s in the middle and 0.82 s at
     the 90th percentile, a quick line after 0.34 s and 0.42 s, of 20 answers each.
-- d X3, latency in game [planned]
+    Nothing is left here (audit of 2026-12-26).
+- d X3, latency in game [active]
   - needs: S10.1.m, S11.1.c
   - refs: O128
   - gives: Status on 2026-11-27: planned, not waiting. It needs a conversation in the real game, so S10.1.m's ready
     start (the target rules read the HUD, teams and distances), and the models X1 picks. Its tool is ready: System ›
     Traces at the 90th percentile (engine 1ee7d14 and 4058eb0; O128).
+    Later (2026-12-26): measured in the owner's session with prealpha.13, on servers of their own: 26 replies shown,
+    the first page after 1.65 s in the middle and 2.39 s at the 90th percentile. C5 asks 2.5 s in the middle of a
+    local server, so that is met. Left: a session over the cloud preset, whose bar is 1.6 s and 3.0 s, and which has
+    been timed outside the game alone (S11.1.c); then again on the matrix at v0.6.
 
 ### S11.2 GraceUI 0.2 Foundations (0.1 before G15)
 
@@ -3476,7 +3483,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     O99, O104).
 - b The pilot's eval report and release checklist; no input leaks; the test questions per character (O86); no secret in any log
   - refs: NPC§12
-- c The owner's sheet for the first hours in the game: what to do, what should happen, what to write down [active]
+- c The owner's sheet for the first hours in the game: what to do, what should happen, what to write down [done]
   - refs: docs/ops/first-hours.md, DESIGN§16.3
   - gives: written 2026-12-23 from every point the roadmap and the log had kept for play, for the first build that
     talks. Lore adds what to listen for; it goes to the owner with that build.
@@ -3496,6 +3503,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     that wants a target, fight lines in bursts, no download of the logs, and a version in every log. 0.1.0-prealpha.8
     answers all six (engine wip/play8, GraceUI 0.2.171; O255, O257, O258, O262, O263), and from it on the test builds
     are numbered so. A rare early end of a talk went with it (WHY§1857).
+    Later (audit of 2026-12-26): done. Each test build since prealpha.9 brings its own sheet, and its steps are shown in
+    the game (S13.2.z).
 
 ### S11.6 The owner's first test of the package
 
@@ -3517,7 +3526,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the first two points, GraceUI's: "the game courser doesn't get hidden and moves with the grace UI cursor";
     "when I tab out of the game, grace UI does not persist so I can't take screenshots reliably". Built in GraceUI
     0.2.164 (its G49), which the third package holds. The chat box does the same from the batch after.
-- d The pages for providers and models made anew: servers of the player's own beside the cloud, one line a job [active]
+- d The pages for providers and models made anew: servers of the player's own beside the cloud, one line a job [done]
   - refs: PAGES§4.6.2, WHY§1727, O248
   - gives: the third point: "the page to register provider is a mess, it needs to be redesigned fully, add local option
     with several providers (for dialogue, target selector, action, etc.)". Engine Support's.
@@ -3528,6 +3537,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     their loaded model; Try every job, a line each; the player's own servers before a paid service; and a server that
     refuses a title is given a name by itself.
     Later (2026-12-25): the owner's play.6 ran on four providers of their own, one a job, and every job answered.
+    Later (audit of 2026-12-26): so did every session after it, and no point about these pages came back. Done.
 - e All logs of a session in one download from System › Logs, as a `.7z` [done]
   - refs: O258, PAGES§4.6.7, WHY§1904
   - gives: the owner's wish of 2026-12-25. GraceUI's server hands the browser a file of a mod's, on this PC only; EldenNet
@@ -4085,6 +4095,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O262, NPC§9.5, WHY§1847
   - gives: the owner's words after 0.1.0-play.7, where sixty calls went out in two bursts. Built on 2026-12-25 (engine
     f270263c). To judge in the game: whether the lines come in time on the owner's own model.
+    Later (2026-12-26, engine wip/b32): eval exports this very call too (`one = true` in a set of prepared lines), so
+    how the lines sound can be judged outside the game, in the shapes and at the moments a set names.
 - z What to test shown over the game: the step to do now, a tick for each one done, notes and pictures [active]
   - refs: O265, O258, WHY§1869
   - gives: the owner's wish of 2026-12-25. The launcher's panel of the reader's rounds, given a file of steps in each test
