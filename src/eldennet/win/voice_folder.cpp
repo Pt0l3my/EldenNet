@@ -116,15 +116,7 @@ std::optional<std::string> read_settled(const std::wstring& path) {
 // Into the folder's `taken`, under a name that is free there: never over another file.
 bool move_aside(const std::wstring& folder, const std::wstring& name) {
   const std::wstring to = folder + L"\\taken";
-  if (!make_dirs(to)) return false;
-  const std::size_t dot = name.rfind(L'.');
-  for (int n = 1; n <= 100; ++n) {
-    const std::wstring other = n == 1 ? name : name.substr(0, dot) + L" (" + std::to_wstring(n) + L")" + name.substr(dot);
-    if (MoveFileExW((folder + L"\\" + name).c_str(), (to + L"\\" + other).c_str(), 0) != FALSE) return true;
-    const DWORD why = GetLastError();
-    if (why != ERROR_ALREADY_EXISTS && why != ERROR_FILE_EXISTS) return false;
-  }
-  return false;
+  return make_dirs(to) && move_free(folder + L"\\" + name, to + L"\\" + name);
 }
 
 }  // namespace

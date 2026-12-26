@@ -233,7 +233,7 @@ void work_own(Shell& s) noexcept {
       const std::wstring folder = root + L"\\" + id, path = folder + L"\\" + std::to_wstring(f.number) + L".wav";
       if (f.wav.empty() && (DeleteFileW(path.c_str()) != FALSE || missing(path))) {
         ++gone;
-      } else if (!f.wav.empty() && make_dirs(folder) && write_text(path, f.wav)) {
+      } else if (!f.wav.empty() && make_dirs(folder) && write_new(path, f.wav)) {
         ++wrote;
       } else {
         left.files.push_back(std::move(f));
