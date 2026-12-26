@@ -6,6 +6,9 @@
 #include <deque>
 
 #include "dll.hpp"
+
+#include <psapi.h>
+
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/record.hpp"
 
@@ -249,9 +252,16 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
   return true;
 }
 
+// What the whole process holds, in MB; 0 where Windows doesn't say.
+std::uint64_t process_mb() noexcept {
+  PROCESS_MEMORY_COUNTERS memory{};
+  return K32GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof memory) ? memory.PagefileUsage >> 20 : 0;
+}
+
 // At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
 // figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
-// A real game's are known only from a player's log.
+// With them the memory of the whole process, the game's own and every mod's: hours of play show there whether it only
+// rises. A real game's are known only from a player's log.
 void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
   const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
   const en::proto::PerfView p = perf_view(s, core);
@@ -260,7 +270,7 @@ void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
           .num("reading_p99_us", p.reading.p99_us).num("core_steps", p.core.steps).num("core_mean_us", mean(p.core))
           .num("core_p99_us", p.core.p99_us).num("core_max_us", p.core.max_us).num("frames", p.frame.steps)
           .num("frame_mean_us", mean(p.frame)).num("frame_p99_us", p.frame.p99_us)
-          .num("frame_max_us", p.frame.max_us));
+          .num("frame_max_us", p.frame.max_us).num("process_mb", process_mb()));
   const en::proto::TraceSummary& t = ai_traces(s).summary;
   if (t.calls == 0) return;
   Line answers("answers");

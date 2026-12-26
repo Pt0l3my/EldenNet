@@ -153,6 +153,13 @@ class PlayTest(unittest.TestCase):
         self.assertIn("Words over heads: 5240 frames of the game's, 0.01 ms of each on average, 99 in 100 within "
                       "0.03 ms, within the target (C3).", a)
         self.assertIn("over the target (C3)", answer(PLAYED + with_words % (120, 480, 5240, 639, 80000)))
+        # The memory of the whole process, from the first of these lines to the last; one alone says nothing.
+        with_memory = cost.replace(" t=", " process_mb=%d t=")
+        a = answer(PLAYED + with_memory % (120, 480, 9100, 600000) + with_memory % (120, 480, 9400, 1200000) +
+                   with_memory % (120, 480, 9250, 1800000))
+        self.assertIn("The whole game, its mods with it, held 9100 MB at 10 minutes and 9250 MB at 30, 9400 MB at "
+                      "most.", a)
+        self.assertNotIn("The whole game", answer(PLAYED + with_memory % (120, 480, 9100, 600000)))
         # The world left for the title and entered again: the time at the title is no play.
         a = answer(START + "ELDENNET change what=phase to=in_world t=60000\n"
                    "ELDENNET change what=phase to=title t=360000\n"

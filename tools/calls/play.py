@@ -91,7 +91,7 @@ def measures(run):
     """What the run says of the release's own criteria (DESIGN §1.3): time played, cost and speed. The figures are a
     whole session's, so the last lines hold all of them."""
     said, since, played, end = [], None, 0, 0
-    last = {}
+    last, held_mb = {}, []
     for kind, f, t in run:
         end = max(end, t)
         if kind == "change" and f.get("what") == "phase":
@@ -101,6 +101,8 @@ def measures(run):
                 since = t
         elif kind in ("cost", "answers"):
             last[kind] = {k: int(v) for k, v in f.items() if v.isdigit()}
+            if kind == "cost" and last[kind].get("process_mb"):
+                held_mb.append((t, last[kind]["process_mb"]))
     if since is not None:
         played += end - since
     if played:
@@ -116,6 +118,10 @@ def measures(run):
         p99 = c.get("frame_p99_us", 0)
         said.append(f"Words over heads: {c['frames']} frames of the game's, {c.get('frame_mean_us', 0) / 1000:.2f} ms of "
                     f"each on average, 99 in 100 within {p99 / 1000:.2f} ms, {held(p99 <= FRAME_US)} (C3).")
+    if len(held_mb) > 1:
+        (first, was), (then, now) = held_mb[0], held_mb[-1]
+        said.append(f"The whole game, its mods with it, held {was} MB at {first / 60000:.0f} minutes and {now} MB at "
+                    f"{then / 60000:.0f}, {max(mb for _, mb in held_mb)} MB at most.")
     a = last.get("answers")
     if a and "page_median_ms" in a:
         median, p90 = PAGE_MS[str(a.get("local", 0))]
