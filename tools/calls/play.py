@@ -385,6 +385,8 @@ def answer(run):
                                   max(r.get("gap_us", 0) for r in drawn))
             s += (f"; {frames} frames drawn, {moved} of them moved, the camera's readings {gap / 1000:.1f} ms apart "
                   "at most")
+            if any("on_head" in r for r in drawn):
+                s += f"; in {sum(r.get('on_head', 0) for r in drawn)} the words hung from the head's own place"
         said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
     said += taken(run)
     said += faults

@@ -1399,6 +1399,105 @@ TEST_CASE("backend: the render feed follows the tracked characters every frame")
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
 }
 
+// The joints of somebody of the common body: the way from the character to their table, and its two top rows.
+struct Joints {
+  Joints(FakeWorld& w, std::uint64_t who, float x, float y, float z) : mem(w.mem) {
+    const std::uint64_t figure = mem.alloc(0x20), pose = mem.alloc(0x30);
+    at = mem.alloc(0xD0);
+    mem.put<std::uint32_t>(who + 0x14, 0);
+    mem.put<std::uint64_t>(who + 0x70, figure);
+    mem.put<std::uint64_t>(figure + 0x18, pose);
+    mem.put<std::uint64_t>(pose + 0x28, at);
+    row(0x60, x, y - 0.105f, z);
+    row(0x90, x, y, z);
+  }
+  // A joint turned a quarter about the upright.
+  void row(std::uint64_t off, float x, float y, float z) {
+    const std::array<float, 12> r = {0, 0, 1, x, 0, 1, 0, y, -1, 0, 0, z};
+    for (std::size_t i = 0; i < r.size(); ++i) mem.put<float>(at + off + 4 * i, r[i]);
+  }
+  FakeMemory& mem;
+  std::uint64_t at = 0;
+};
+
+TEST_CASE("backend: the render feed tells where a common body's head is, by its own pose, and only what can be one") {
+  WorldOptions wo;
+  wo.joints = true;
+  BackendOptions leads;
+  leads.joint_leads = true;
+  Running r(wo, {}, leads);
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  const std::uint64_t who = r.w.npcs[1];
+  const auto gt = en::proto::GameThread::issue();
+  const en::proto::ChrHandle want[] = {en::proto::ChrHandle{r.w.npc_handles[1]}};
+  en::proto::RenderFeed feed;
+  const auto told = [&]() -> std::optional<std::array<float, 3>> {
+    REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+    REQUIRE(feed.heads.size() == 1);
+    REQUIRE(feed.heads[0].present);  // the place on the ground stays, whatever becomes of the head
+    return feed.heads[0].joint_known ? std::optional(feed.heads[0].joint) : std::nullopt;
+  };
+  CHECK_FALSE(told().has_value());  // no body made yet: the way leads nowhere
+  const std::array<float, 3> feet = feed.heads[0].pos;
+  const float x = feet[0], y = feet[1], z = feet[2];
+  Joints j(r.w, who, x + 0.1f, y + 1.48f, z);
+  REQUIRE(told().has_value());
+  CHECK((*told())[0] == doctest::Approx(x + 0.1f));
+  CHECK((*told())[1] == doctest::Approx(y + 1.48f));
+  CHECK((*told())[2] == doctest::Approx(z));
+  // They sit down: the words come down with the head at the next frame.
+  const auto put = [&](float dx, float up, float neck = 0.105f) {
+    j.row(0x60, x + dx, y + up - neck, z);
+    j.row(0x90, x + dx, y + up, z);
+  };
+  put(0.0f, 0.65f);
+  CHECK((*told())[1] == doctest::Approx(y + 0.65f));
+  // What stands there is no neck and head of somebody at that place: too near each other or too far, over the roof,
+  // under the ground, or somebody else's.
+  for (const auto& [dx, up, neck] : {std::array{0.0f, 1.48f, 0.05f}, std::array{0.0f, 1.48f, 0.3f}, std::array{0.0f, 2.6f, 0.105f},
+                                     std::array{0.0f, 0.1f, 0.105f}, std::array{1.4f, 1.48f, 0.105f}}) {
+    CAPTURE(dx);
+    CAPTURE(up);
+    CAPTURE(neck);
+    put(dx, up, neck);
+    CHECK_FALSE(told().has_value());
+  }
+  put(0.0f, 1.48f);
+  REQUIRE(told().has_value());
+  SUBCASE("a row that holds no turn") {
+    r.w.mem.put<float>(j.at + 0x90, 0.7f);
+    CHECK_FALSE(told().has_value());
+  }
+  SUBCASE("a number that is none") {
+    r.w.mem.put<float>(j.at + 0x90 + 28, std::numeric_limits<float>::quiet_NaN());
+    CHECK_FALSE(told().has_value());
+  }
+  SUBCASE("another body") {  // its joints are counted another way
+    r.w.mem.put<std::uint32_t>(who + 0x14, 4490);
+    CHECK_FALSE(told().has_value());
+  }
+  SUBCASE("the way ends") {
+    r.w.mem.release(j.at);
+    CHECK_FALSE(told().has_value());
+    CHECK(r.task.backend().book().breaker_total(Group::World) == 0);  // nobody's fault: only the height of words
+  }
+  SUBCASE("without the leave to use leads, a lead tells nothing") {
+    Running plain(wo);
+    plain.start();
+    plain.w.world();
+    plain.run(0.5, 60);
+    const en::proto::ChrHandle one[] = {en::proto::ChrHandle{plain.w.npc_handles[1]}};
+    REQUIRE(plain.task.backend().render_feed(gt, one, feed).has_value());
+    const std::array<float, 3> at = feed.heads[0].pos;
+    const Joints there(plain.w, plain.w.npcs[1], at[0], at[1] + 1.48f, at[2]);
+    REQUIRE(plain.task.backend().render_feed(gt, one, feed).has_value());
+    CHECK(feed.heads[0].present);
+    CHECK_FALSE(feed.heads[0].joint_known);
+  }
+}
+
 TEST_CASE("backend: a replaced watch list goes back to the core, never freed on the game thread (C5)") {
   Running r;
   r.start();

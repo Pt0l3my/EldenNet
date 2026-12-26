@@ -315,7 +315,8 @@ TEST_CASE("the render feed survives a round trip") {
   feed.aspect = 1.7777778f;
   feed.camera_ok = true;
   for (std::uint64_t i = 0; i < 8; ++i) {
-    REQUIRE(feed.heads.try_push_back(Head{handle(i), {1.0f * static_cast<float>(i), 2.0f, -3.5f}, i % 2 == 0}));
+    REQUIRE(feed.heads.try_push_back(
+        Head{handle(i), {1.0f * static_cast<float>(i), 2.0f, -3.5f}, i % 2 == 0, {0.5f, 3.5f, -3.5f}, i % 3 == 0}));
   }
   round_trip(feed);
 }

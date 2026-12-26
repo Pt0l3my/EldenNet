@@ -25,6 +25,7 @@ struct WorldOptions {
   bool far_roster = false;  // the roster is a large object with its fields 0x10000 bytes in (the layout's far fields)
   bool clock_bits = false;  // the clock is one 64-bit word: the hour 5 bits from bit 34, the minute 6 from bit 39
   bool strikers = true;     // the layout has a place for last_hit_by
+  bool joints = false;      // and one for the way to a body's joints, all of it leads
   bool role = true, my_world = true, lobby = true;  // and for the three that say whether play is solo (O230)
   bool place_id = true;     // and for the area's own number of the place's name
   bool place_rows = false;  // and for the two tables of places, which the param store then holds beside the other

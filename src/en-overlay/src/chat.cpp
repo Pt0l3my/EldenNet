@@ -1814,6 +1814,7 @@ void Surfaces::show_over(std::uint64_t now) {
                   d.page.id.index;
         item.body = d.page.body;
         item.lift_m = floating::lift(floating_, floating::tall_of(tall_, d.page.body));
+        item.lift_joint_m = floating::lift_over_joint(floating_);
         item.alpha = d.alpha * head;
         for (const surfaces::LowerThird::Drawn& n : next) {
           if (n.page.id == d.page.id && n.page.kind == d.page.kind) item.alpha_next = n.alpha * head_later;

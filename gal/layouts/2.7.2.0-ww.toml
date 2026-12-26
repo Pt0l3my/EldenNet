@@ -595,6 +595,10 @@ dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world", status = "confirmed"
 # it lived, the player on all twelve foes the player felled, the great foe on the player, and none again when the same
 # characters came back after a rest. A body that lay dead from the first look may say none: that is "not known".
 felled_by = { off = 0x180, ty = "handle", group = "world", status = "confirmed" }
+# The way to the joints of the character's body: LEADS of round 55, all five. This pointer leads to an object that holds,
+# at 0x1D8, a pointer to the pose, and that one, at 0x28, the table of joints (the classes `figure`, `figure_pose` and
+# `joints`, below). Read for the height of the words over a head alone, with checks of its own (backend.cpp, head_joint).
+figure = { off = 0x3B0, ty = "ptr", far = true, group = "world", status = "lead" }
 entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
 
 [class.player_character]
@@ -657,6 +661,28 @@ fields = { throw_state = { off = 0x68, ty = "i32", group = "combat", status = "c
 copy_size = 0xD8
 status = "lead"
 fields = { number = { off = 0xD0, ty = "i32", group = "world", status = "confirmed" } }
+
+[class.figure]
+copy_size = 0x1E0
+status = "lead"
+fields = { pose = { off = 0x1D8, ty = "ptr", group = "world", status = "lead" } }
+
+[class.figure_pose]
+copy_size = 0x30
+status = "lead"
+fields = { joints = { off = 0x28, ty = "ptr", group = "world", status = "lead" } }
+
+# One row of 0x30 bytes a joint: three times four floats, the first three of each its turn and the last its place, in the
+# axes of the character's own place. The common human body's (model 0) neck is the seventy-eighth and its head the
+# seventy-ninth, counted from nothing. In 2,192 looks of round 55 at the player and one other, standing, seated and
+# crouched, the two were 103 to 108 mm apart and the eyes 3 to 6 cm over the head's. Another body counts them another
+# way. (Sixteen floats are copied from each row: the last four belong to the next and are not used.)
+[class.joints]
+copy_size = 0
+status = "lead"
+[class.joints.fields]
+neck = { off = 0xEA0, ty = "mat4f", far = true, group = "world", status = "lead" }
+head = { off = 0xED0, ty = "mat4f", far = true, group = "world", status = "lead" }
 
 [class.vitals]
 copy_size = 0x160

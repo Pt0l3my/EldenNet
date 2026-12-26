@@ -44,6 +44,7 @@ struct Stand {
     i.group = static_cast<std::uint32_t>(id);
     i.body = who;
     i.lift_m = lift(Style{});
+    i.lift_joint_m = lift_over_joint(Style{});
     i.alpha = alpha;
     i.alpha_next = next;
     return i;
@@ -132,6 +133,64 @@ TEST_CASE("floating: the words of one who sits, kneels or lies stand over their 
   CHECK(lies == doctest::Approx(0.78f).epsilon(0.01));
   CHECK(lift(Style{}, {7.2f, kSeat}) == doctest::Approx(6.36f).epsilon(0.01));  // a giant on a seat
   CHECK(lift(Style{100, 0.5f, false}, {0.0f, kGround}) == doctest::Approx(ground + 0.5f));
+}
+
+TEST_CASE("floating: the words hang from the head's own joint where it is read, about where they stood without") {
+  proto::Head h{kA, {3.0f, 10.0f, 4.0f}, true};
+  const Hung without = hung(h, Style{}, {});
+  CHECK(without.from == h.pos);
+  CHECK(without.lift_m == lift(Style{}));
+  h.joint = {3.1f, 11.48f, 4.0f};  // one who stands
+  h.joint_known = true;
+  const Hung with = hung(h, Style{}, {});
+  CHECK(with.from == h.joint);
+  CHECK(std::abs(with.from[1] + with.lift_m - (without.from[1] + without.lift_m)) < 0.1f);
+  // Seated on the ground: lower with the head, whatever the character's file says of a pose; and the setting on top.
+  h.joint[1] = 10.65f;
+  CHECK(hung(h, Style{}, {0.0f, kGround}).from[1] + hung(h, Style{}, {}).lift_m == doctest::Approx(11.1f));
+  CHECK(hung(h, Style{100, 0.5f, false}, {}).lift_m == doctest::Approx(with.lift_m + 0.5f));
+}
+
+TEST_CASE("floating: the words come down with a head that sits down, softly, and keep it through a frame without") {
+  Stand s;
+  const auto at = [](float up, bool known = true) {
+    proto::RenderFeed cam = camera_feed();
+    (void)cam.heads.try_push_back(proto::Head{kA, {0.0f, -1.93f, 5.0f}, true, {0.0f, -1.93f + up, 5.0f}, known});
+    return cam;
+  };
+  std::uint64_t us = kNow * 1000;
+  const auto frames = [&](int n, float up, bool known = true) {
+    for (int i = 0; i < n; ++i) {
+      us += 16'667;
+      s.feed(at(up, known), us);
+      s.sheet({Stand::item(1, kA)}, {U"aaa"}, us / 1000);
+      REQUIRE(s.frame(us));
+      REQUIRE(s.spot(0).shown);
+    }
+    return s.spot(0).y1;
+  };
+  const float standing = frames(4, 1.48f);
+  CHECK(standing == doctest::Approx(540.0f).epsilon(0.002));  // 1.48 and the 0.45 over it
+  // A breath: two centimetres up and down in turn move the words by less than half as much.
+  float low = standing, high = standing;
+  for (int i = 0; i < 12; ++i) {
+    const float y = frames(1, i % 2 == 0 ? 1.50f : 1.46f);
+    low = std::min(low, y);
+    high = std::max(high, y);
+  }
+  const float metre = 1080.0f / (2.0f * std::tan(0.45f)) / 5.0f;  // in pixels, five metres off
+  CHECK(high - low < 0.02f * metre);
+  // Down to the ground: on its way in the first frame, there within half a second.
+  const float first = frames(1, 0.65f);
+  CHECK(first > standing);
+  CHECK(first < standing + 0.3f * metre);
+  const float seated = frames(40, 0.65f);
+  CHECK(seated == doctest::Approx(540.0f + 0.83f * metre).epsilon(0.01));
+  // Not read for a moment: they stay. Not read any more: over the body's height again.
+  CHECK(frames(10, 0.0f, false) == doctest::Approx(seated).epsilon(0.002));
+  const float without = frames(40, 0.0f, false);
+  CHECK(without == doctest::Approx(540.0f - 0.07f * metre).epsilon(0.01));
+  CHECK(s.follower->take_counts().on_head >= 60);
 }
 
 TEST_CASE("floating: lines as even as their words allow, and nothing of a page left out") {

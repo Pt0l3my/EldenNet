@@ -76,6 +76,9 @@ struct BackendOptions {
   // A reading that fails the first two is dropped (ReadError::Unsteady), counted, and counts against no group.
   bool steady = false;
   std::uint32_t fault_gap_ms = 1000;
+  // Whether the render feed may tell where a head is by places in the table that no round has confirmed yet (a probe
+  // build): what it reads passes checks of its own, and only the height of some words rests on it.
+  bool joint_leads = false;
 };
 
 // What steady reading dropped or held back, since the start.
@@ -662,6 +665,10 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] bool call_told(bool leads) const noexcept;
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
   [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
+  // Where the head of a character of the common human body is, or nothing: another body, no place in the table, or what
+  // stands there is no neck and head of somebody standing at `feet`.
+  std::optional<std::array<float, 3>> head_joint(const proto::GameThread& gt, const ObjView& chr,
+                                                 const std::array<float, 3>& feet);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).

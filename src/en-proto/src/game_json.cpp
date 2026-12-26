@@ -333,7 +333,9 @@ void read(const json& j, const At& at, WorldSnapshot& out) {
 
 void read(const json& j, const At& at, Head& out) {
   out = Head{};
-  Fields(j, at)("handle", out.handle)("pos", out.pos)("present", out.present).done();
+  Fields(j, at)("handle", out.handle)("pos", out.pos)("present", out.present)("joint", out.joint)(
+      "joint_known", out.joint_known)
+      .done();
 }
 
 void read(const json& j, const At& at, RenderFeed& out) {
@@ -726,7 +728,11 @@ void to_json(json& j, const WorldSnapshot& v) {
 void from_json(const json& j, WorldSnapshot& v) { detail::read_root(j, "WorldSnapshot", v); }
 
 void to_json(json& j, const Head& v) {
-  j = {{"handle", json(v.handle)}, {"pos", numbers(v.pos)}, {"present", v.present}};
+  j = {{"handle", json(v.handle)},
+       {"pos", numbers(v.pos)},
+       {"present", v.present},
+       {"joint", numbers(v.joint)},
+       {"joint_known", v.joint_known}};
 }
 void from_json(const json& j, Head& v) { detail::read_root(j, "Head", v); }
 

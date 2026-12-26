@@ -723,6 +723,23 @@ void FakeWorld::build_image(const WorldOptions& options) {
                      "minute = { off = 0x10, ty = \"bits\", word = 8, shift = 39, width = 6, group = \"place\" } }");
     }
   }
+  if (options.joints) {
+    const std::string parts = "parts = { off = 0x30, ty = \"ptr\", group = \"world\" }\n";
+    const std::size_t at = layout.find("[class.character.fields]\n");
+    const std::size_t after = at != std::string::npos ? layout.find(parts, at) : at;
+    if (after != std::string::npos) {
+      layout.insert(after + parts.size(),
+                    "figure = { off = 0x70, ty = \"ptr\", far = true, group = \"world\", status = \"lead\" }\n");
+      layout +=
+          "\n[class.figure]\ncopy_size = 0x20\nstatus = \"lead\"\n"
+          "fields = { pose = { off = 0x18, ty = \"ptr\", group = \"world\" } }\n"
+          "\n[class.figure_pose]\ncopy_size = 0x30\nstatus = \"lead\"\n"
+          "fields = { joints = { off = 0x28, ty = \"ptr\", group = \"world\" } }\n"
+          "\n[class.joints]\ncopy_size = 0\nstatus = \"lead\"\n[class.joints.fields]\n"
+          "neck = { off = 0x60, ty = \"mat4f\", far = true, group = \"world\" }\n"
+          "head = { off = 0x90, ty = \"mat4f\", far = true, group = \"world\" }\n";
+    }
+  }
   clock_bits_ = options.clock_bits;
   if (options.far_roster) {
     // The roster's fields lie far into a large object: each is read by a copy of its own (the layout's far fields).
