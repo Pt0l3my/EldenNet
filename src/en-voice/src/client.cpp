@@ -274,7 +274,8 @@ struct Client::Impl {
     if (config.fault == Fault::Stopped || config.fault == Fault::TimedOut) return config.fault;
     if (const json c = config.object(); config.fault == Fault::None && c.is_object()) {
       const std::string said = c.contains("api_prefix") ? words_of(c["api_prefix"]) : std::string();
-      if (plain_name(said, 40, "/")) {
+      // Without its first slash it would run on from the address, and name another port or another PC.
+      if ((said.empty() || said.starts_with('/')) && plain_name(said, 40, "/")) {
         const Got info = get(said + "/info", soon);
         if (info.fault == Fault::Stopped || info.fault == Fault::TimedOut) return info.fault;
         const json i = info.object();

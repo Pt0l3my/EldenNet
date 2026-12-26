@@ -1,0 +1,5 @@
+schema = 2
+[range]
+talk_m = 4.5
+[journey]
+pictures = 200

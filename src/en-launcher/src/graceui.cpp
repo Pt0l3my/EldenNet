@@ -130,8 +130,9 @@ proto::Expected<GraceManifest, std::string> read_graceui_toml(std::string_view t
   if (!version || !parse_version(*version, m.version)) return Refusal{"graceui.toml names no version"};
   const toml::array* abi = t["abi"].as_array();
   if (abi == nullptr || abi->size() != 2) return Refusal{"graceui.toml names no ABI"};
-  const auto major = (*abi)[0].value<std::int64_t>();
-  const auto minor = (*abi)[1].value<std::int64_t>();
+  // Exactly: the library's looser reading casts a number like 4e62 to a whole one unchecked.
+  const auto major = (*abi)[0].value_exact<std::int64_t>();
+  const auto minor = (*abi)[1].value_exact<std::int64_t>();
   if (!major || !minor || *major < 0 || *minor < 0 || *major > 1023 || *minor > 1023) {
     return Refusal{"graceui.toml names no ABI"};
   }
@@ -147,7 +148,7 @@ proto::Expected<GraceManifest, std::string> read_graceui_toml(std::string_view t
     if (!inside_folder(f.name)) return Refusal{"graceui.toml lists a file outside its folder"};
     const toml::table* entry = value.as_table();
     if (entry == nullptr) return Refusal{"graceui.toml lists a file without its size and hash"};
-    const auto size = (*entry)["size"].value<std::int64_t>();
+    const auto size = (*entry)["size"].value_exact<std::int64_t>();
     const auto sha = (*entry)["sha256"].value<std::string_view>();
     if (!size || *size < 0 || !sha || !parse_hex(*sha, f.sha256)) {
       return Refusal{"graceui.toml lists a file without its size and hash"};

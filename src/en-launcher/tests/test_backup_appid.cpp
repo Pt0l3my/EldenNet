@@ -221,6 +221,10 @@ TEST_CASE("launcher.toml: defaults, a round trip, and problems named without quo
   for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
   CHECK(read_config("[!]\n").problems.front() == "launcher.toml cannot be read safely: the defaults are used");
   CHECK(read_config("game = \n").problems.size() == 1);
+  // Numbers past any range: the version of the file as if it weren't there, and a count that is none.
+  const ConfigRead vast = read_config("schema = 4e62\nappid_method = \"file\"\nnotices_seen = 4e62\n");
+  CHECK(vast.config.notices_seen == LauncherConfig{}.notices_seen);
+  CHECK(vast.problems.size() == 1);
 }
 
 TEST_CASE("launcher.toml: the copies the player knows of, each with what starts it, and the tick") {
