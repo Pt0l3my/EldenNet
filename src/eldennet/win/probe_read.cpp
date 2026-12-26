@@ -4547,7 +4547,7 @@ class Round {
           // Lives for the process.
           tree_ = new lodestar::TreeRead(s_.sys->module_base(), image_->size_of_image, o.rva, o.offset);
           body_->set_tree(tree_);
-          log(Line("read").word("stage", "tree").num("offset", o.offset));
+          log(Line("read").word("stage", "tree").num("offset", o.offset).num("watch_passes", watch_->found().passes));
         }
         std::size_t deeper = 0;
         for (const lodestar::WatchObject& o : first) {
@@ -4743,7 +4743,8 @@ class Round {
         });
         const lodestar::TreeFound walked = tree_->found({});
         log(Line("read").word("stage", "tree_done").num("records", walked.records).num("off_shape", walked.off_shape)
-                .num("unreadable", walked.unreadable).flag("capped", walked.capped).num("order", walked.order));
+                .num("unreadable", walked.unreadable).flag("capped", walked.capped).num("order", walked.order)
+                .num("watch_passes", watch_ != nullptr ? watch_->found().passes : 0));
       }
       // The flips to join with its records: those seen around the marks in the first-step stretches still read.
       std::vector<lodestar::TreeRead::Flip> flips;
