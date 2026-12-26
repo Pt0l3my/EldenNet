@@ -1509,6 +1509,22 @@ LIKELY the search is at fault and not the run. It changed one answer at a time, 
 Now the answers of the questions that most of the stuck scripts ask are tried with one another, up to 4,000 at a time, and what counts first is coming to the key. For scripts that still stop, the count tells what is asked there: the kind of question, the number up to 100 that its answer is held against, and which way.
 It runs in `en-0117`, within DP58's bounds.
 
+*Counted a fourth time (2026-12-26, `en-0117`): still none, and the files can't say why.* Trying the answers together changed none of them, in none of the seven ways that the flags stood. What is asked where the scripts stay:
+
+| Where | What is waited for | Scripts |
+|---|---|---|
+| The machine that was called last | a flag | 342 |
+| | 27 to be 0 | 153 |
+| | 3 to be 1 | 50 |
+| The machine that called it | 19 to be 1 | 331 |
+| | a flag | 176 |
+| | 3 to be 1 | 135 |
+| | 27 to be 1 | 131 |
+
+- **27 is LIKELY 0 for somebody idle, not 1.** The caller leaves its work when 27 turns 1, and the machine that it goes to then waits for the 0. 19 has the same shape, and there the search took the 0. The leads take 0 for both.
+- **What is left is LIKELY flags:** the ones that stand in a real game, which no fixed mixture hits for 365 scripts. No further count of the files is worth asking for. In play EldenNet gives the flags as they stand, so the trial that only logs answers it: how far the run gets, where it stays, and whether the line that the
+  game says next is the one that it named.
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in

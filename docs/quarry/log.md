@@ -2724,3 +2724,11 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **A wrong beginning can do as well as the right one.** The hash multiplies and then changes the lowest bits, so two numbers that differ in one digit leave nearly the same rest. Where every line has a neighbour with a sound, a wrong beginning leads each to its neighbour's: 60 of 60 in a trial. The test therefore isn't how many
   agree, but how far behind the next one is.
 - **The tables have seven times as many numbers as words.** Held against all of them, the right beginning gets one in eight, and a rule of "at least half" would have thrown it away. My own test showed it, because it was made with the game's proportions.
+
+### y1.159 The talk scripts wait for flags, and only a running game has them
+
+`2026-12-26` · FACT (counts, `en-0117`, game 2.7.2.0); LIKELY for what they wait for · `#devkit` `#datapiler` `#talk` · refs: O267, y1.152; 0013 §20.9; proposal 0018 (P1)
+
+- **No script comes to the talk's key in a run from the files,** with answers tried alone or together, in seven ways of the flags. 342 of 365 stay in a state that asks for a flag.
+- **An answer found by "the scripts ask on after it" can be the wrong one.** 27 got the 1 because more was asked after it; what was asked was how to get back from it. An answer is idle when the work goes on under it, and a machine's caller tells that: it leaves when the answer changes.
+- **Rejected: a search for each script's own flags,** and one more count on the owner's PC. It would tell that a way exists, not that the game goes it. The trial in play tells that, and costs no run of its own.
