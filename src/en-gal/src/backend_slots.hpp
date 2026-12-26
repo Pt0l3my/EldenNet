@@ -42,7 +42,6 @@ enum : std::size_t {
   kRenderMotion,
   kRenderFigure,
   kRenderPose,
-  kRenderJoints,
   kRenderCamera,
   kRenderView,
   kSummons,

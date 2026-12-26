@@ -51,8 +51,8 @@ inline constexpr std::uint32_t kPhaseATicks = 8;
 inline constexpr std::uint32_t kObjectsEvery = 5;     // the snapshots between two looks at which objects are there
 inline constexpr std::uint32_t kProofReadings = 600;  // a world's for the texts and the tables, proved in parts
 
-// How a look for the place of somebody's head ended (head_joint): found; not the common human body; no table where the
-// layout says; a row that is no turn and place; and the three bounds that somebody of flesh keeps.
+// How a look for the place of somebody's head ended (head_joint): found; a body that [joints] doesn't know; no table
+// where the layout says; a row that is no turn and place; and the three bounds that somebody of flesh keeps.
 enum class JointLook : std::uint8_t { Good, OtherBody, NoTable, NoTurn, Neck, Height, Aside };
 inline constexpr std::size_t kJointLooks = 7;
 using JointCounts = std::array<std::uint64_t, kJointLooks>;
@@ -707,10 +707,13 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] bool call_told(bool leads) const noexcept;
   // Whether the table places the field and calls it confirmed, by its own status or its class's.
   [[nodiscard]] bool confirmed(roles::Fld f) const noexcept;
-  // Where the head of a character of the common human body is, or nothing: another body, no place in the table, or what
-  // stands there is no neck and head of somebody standing at `feet`.
-  std::optional<std::array<float, 3>> head_joint(const proto::GameThread& gt, const ObjView& chr,
-                                                 const std::array<float, 3>& feet);
+  // Where a character's head is and how far over that it ends, or nothing: a body whose joints the layout doesn't tell
+  // ([joints]), no table, or what stands there is no neck and head of such a body standing at `feet`.
+  struct HeadAt {
+    std::array<float, 3> at{};
+    float crown_m = 0;
+  };
+  std::optional<HeadAt> head_joint(const proto::GameThread& gt, const ObjView& chr, const std::array<float, 3>& feet);
   // Who the player's sheet says the character is, from the reading's copy of it: noted, and told once it has held.
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).

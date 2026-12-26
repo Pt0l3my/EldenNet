@@ -484,7 +484,7 @@ void Stage::over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces&
     item.group = l.view.id + 1;
     item.body = l.view.speaker;
     item.lift_m = floating::lift(style_, floating::tall_of(tall_, l.view.speaker));
-    item.lift_joint_m = floating::lift_over_joint(style_);
+    item.lift_joint_m = floating::lift_over_crown(style_);
     item.alpha = pl.alpha;
     item.alpha_next = label_alpha(l, now + surfaces::kSubmitEveryMs) *
                       kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)].opacity;

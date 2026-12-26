@@ -73,9 +73,9 @@ enum class Cls : std::uint8_t {
   HudLeads,
   GripNode,
   Animation,
-  Figure, FigurePose, Joints,
+  Figure, FigurePose,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Joints) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::FigurePose) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -127,9 +127,9 @@ enum class Fld : std::uint8_t {
   ChrSwitchedOn,
   // Where the head of the common human body is: the way to the table of its joints, and the two at its top (round 55's
   // tapes; roles.cpp).
-  ChrFigure, FigurePoseAt, PoseJoints, JointNeck, JointHead,
+  ChrFigure, FigurePoseAt, PoseJoints,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::JointHead) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::PoseJoints) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

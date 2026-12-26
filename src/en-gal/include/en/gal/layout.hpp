@@ -240,6 +240,25 @@ struct ChrSets {
   std::uint32_t summoned = 0;                        // the number of the set that holds the player's summoned
   LayoutStatus status = LayoutStatus::Lead;
 };
+// The bodies whose joints the reader can tell (round 55), by the number of their model, for the words over somebody's
+// head. A body's joints stand in one table, a row of `row_size` bytes each; every body has rows, and a build, of its
+// own. So a row here says which joints are the neck and the head, and what holds for whoever wears that body, in
+// metres: the neck's length from joint to joint, how high over the feet and how far aside the head can be, and how far
+// over its joint the head ends. What a look finds outside of them is no head (ErBackend::head_joint).
+struct JointBody {
+  std::int64_t model = 0;
+  std::uint32_t neck = 0, head = 0;
+  float neck_from_m = 0, neck_to_m = 0, low_m = 0, high_m = 0, aside_m = 0, crown_m = 0;
+  LayoutStatus status = LayoutStatus::Lead;
+};
+struct JointsLayout {
+  std::uint32_t row_size = 0;
+  std::vector<JointBody> bodies;  // by model, each once
+
+  [[nodiscard]] const JointBody* of(std::int64_t model) const noexcept;
+};
+inline constexpr std::uint32_t kMaxJointBodies = 64;
+
 inline constexpr std::uint32_t kHandleSlotBits = 20, kHandleSetBits = 8, kMaxSetRecord = 0x40;
 
 struct DlrfLayout {
@@ -382,6 +401,7 @@ class Layout {
   [[nodiscard]] const std::optional<FmgLayout>& fmg() const noexcept { return fmg_; }
   [[nodiscard]] const std::optional<GearPlaces>& gear() const noexcept { return gear_; }
   [[nodiscard]] const std::optional<ChrSets>& chr_sets() const noexcept { return chr_sets_; }
+  [[nodiscard]] const std::optional<JointsLayout>& joints() const noexcept { return joints_; }
   [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
   [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
   [[nodiscard]] const std::optional<TalkWordsLayout>& talk_words() const noexcept { return talk_words_; }
@@ -435,6 +455,7 @@ class Layout {
   std::optional<FmgLayout> fmg_;
   std::optional<GearPlaces> gear_;
   std::optional<ChrSets> chr_sets_;
+  std::optional<JointsLayout> joints_;
   std::optional<ParamList> param_list_;
   std::optional<PlaceRowsLayout> place_rows_;
   std::optional<TalkWordsLayout> talk_words_;

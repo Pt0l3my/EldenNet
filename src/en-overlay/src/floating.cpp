@@ -90,10 +90,10 @@ std::vector<Tall> Statures::list(std::uint64_t now) {
   return out;
 }
 
-float lift_over_joint(const Style& s) noexcept { return kOverJointM + s.height_m; }
+float lift_over_crown(const Style& s) noexcept { return kOverCrownM + s.height_m; }
 
 Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept {
-  return h.joint_known ? Hung{h.joint, lift_over_joint(s)} : Hung{h.pos, lift(s, of)};
+  return h.joint_known ? Hung{h.joint, h.crown_m + lift_over_crown(s)} : Hung{h.pos, lift(s, of)};
 }
 
 std::vector<std::u32string> even_lines(std::u32string_view text, std::size_t chars, std::size_t lines) {
@@ -288,6 +288,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
         for (std::size_t k = 0; k < 3; ++k) at.joint[k] += (h->joint[k] - h->pos[k] - at.joint[k]) * follow;
         at.joint_at = now_us;
         at.joint_known = true;
+        at.crown = h->crown_m;
       } else if (at.joint_known && now_us > at.joint_at + kJointKeptUs) {
         at.joint_known = false;
         at.joint = {};
@@ -318,7 +319,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
       const auto seen = [&](const proto::RenderFeed& f) {
         const proto::Head* h = barks::head_of(f, it.body);
         const std::array<float, 3>& pos = h != nullptr && h->present ? h->pos : at.pos;
-        const float up = at.joint_known ? it.lift_joint_m : it.lift_m;
+        const float up = at.joint_known ? at.crown + it.lift_joint_m : it.lift_m;
         return barks::project(f, {pos[0] + at.joint[0], pos[1] + at.joint[1] + up, pos[2] + at.joint[2]},
                               d.width / d.height);
       };

@@ -1462,6 +1462,7 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   CHECK((*told())[0] == doctest::Approx(x + 0.1f));
   CHECK((*told())[1] == doctest::Approx(y + 1.48f));
   CHECK((*told())[2] == doctest::Approx(z));
+  CHECK(feed.heads[0].crown_m == doctest::Approx(0.2f));
   // They sit down: the words come down with the head at the next frame.
   const auto put = [&](float dx, float up, float neck = 0.105f) {
     j.row(0x60, x + dx, y + up - neck, z);
@@ -1496,10 +1497,24 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
     r.w.mem.put<float>(j.at + 0x90 + 28, std::numeric_limits<float>::quiet_NaN());
     CHECK_FALSE(told().has_value());
   }
-  SUBCASE("another body") {  // its joints are counted another way
+  SUBCASE("a body that the layout doesn't tell of") {
     r.w.mem.put<std::uint32_t>(who + 0x14, 4490);
     CHECK_FALSE(told().has_value());
     CHECK(ended == "other_body");
+  }
+  SUBCASE("a giant's joints are counted another way, and what holds for him is his own") {
+    r.w.mem.put<std::uint32_t>(who + 0x14, 4711);
+    CHECK_FALSE(told().has_value());  // no turn in the rows that are his
+    CHECK(ended == "no_turn");
+    j.row(0x30, x + 1.2f, y + 5.8f, z);
+    j.row(0x00, x + 2.0f, y + 6.3f, z);  // bent forward: far in front of the feet, and higher than anybody else's head
+    REQUIRE(told().has_value());
+    CHECK((*told())[0] == doctest::Approx(x + 2.0f));
+    CHECK((*told())[1] == doctest::Approx(y + 6.3f));
+    CHECK(feed.heads[0].crown_m == doctest::Approx(1.1f));
+    j.row(0x00, x + 1.2f, y + 5.905f, z);  // the neck of somebody of common build is none for him
+    CHECK_FALSE(told().has_value());
+    CHECK(ended == "neck");
   }
   SUBCASE("the way ends") {
     r.w.mem.release(j.at);

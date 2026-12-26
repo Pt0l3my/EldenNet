@@ -136,8 +136,8 @@ struct Hung {
   std::array<float, 3> from{};
   float lift_m = 0;
 };
-inline constexpr float kOverJointM = 0.45f;  // 0.2 to the top of the head, and the gap: 1.93 for one who stands
-[[nodiscard]] float lift_over_joint(const Style& s) noexcept;
+inline constexpr float kOverCrownM = 0.25f;  // the gap over the top of the head: 1.93 for one who stands
+[[nodiscard]] float lift_over_crown(const Style& s) noexcept;
 [[nodiscard]] Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept;
 
 // `text` in lines of at most `chars` code points and as even as its words allow, never more than `lines` (what does not
@@ -155,7 +155,7 @@ struct Item {
   std::uint32_t group = 0;  // blocks of one group are drawn over each other (a page's cross-fade)
   proto::ChrHandle body;
   float lift_m = 0;        // over their place on the ground
-  float lift_joint_m = 0;  // over their head's joint, in the frames that know it
+  float lift_joint_m = 0;  // over the top of their head, in the frames that know its joint
   float width = 0;  // of the text within 5 m, its shadow left out
   float height = 0;
   float alpha = 0;       // at the sheet's at_us, and
@@ -261,6 +261,7 @@ class Follower {
     std::array<float, 3> joint{};
     std::uint64_t joint_at = 0;
     bool joint_known = false;
+    float crown = 0;
     bool placed = false;  // it was drawn in the frame before, and
     float x = 0;          // there
     float y = 0;

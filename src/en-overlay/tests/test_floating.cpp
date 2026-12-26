@@ -44,7 +44,7 @@ struct Stand {
     i.group = static_cast<std::uint32_t>(id);
     i.body = who;
     i.lift_m = lift(Style{});
-    i.lift_joint_m = lift_over_joint(Style{});
+    i.lift_joint_m = lift_over_crown(Style{});
     i.alpha = alpha;
     i.alpha_next = next;
     return i;
@@ -163,6 +163,7 @@ TEST_CASE("floating: the words hang from the head's own joint where it is read, 
   CHECK(without.lift_m == lift(Style{}));
   h.joint = {3.1f, 11.48f, 4.0f};  // one who stands
   h.joint_known = true;
+  h.crown_m = 0.2f;
   const Hung with = hung(h, Style{}, {});
   CHECK(with.from == h.joint);
   CHECK(std::abs(with.from[1] + with.lift_m - (without.from[1] + without.lift_m)) < 0.1f);
@@ -170,13 +171,16 @@ TEST_CASE("floating: the words hang from the head's own joint where it is read, 
   h.joint[1] = 10.65f;
   CHECK(hung(h, Style{}, {0.0f, kGround}).from[1] + hung(h, Style{}, {}).lift_m == doctest::Approx(11.1f));
   CHECK(hung(h, Style{100, 0.5f, false}, {}).lift_m == doctest::Approx(with.lift_m + 0.5f));
+  // A giant's head ends far over its joint: the words clear it by the same gap.
+  h.crown_m = 1.1f;
+  CHECK(hung(h, Style{}, {7.2f, kSeat}).lift_m == doctest::Approx(1.35f));
 }
 
 TEST_CASE("floating: the words come down with a head that sits down, softly, and keep it through a frame without") {
   Stand s;
   const auto at = [](float up, bool known = true) {
     proto::RenderFeed cam = camera_feed();
-    (void)cam.heads.try_push_back(proto::Head{kA, {0.0f, -1.93f, 5.0f}, true, {0.0f, -1.93f + up, 5.0f}, known});
+    (void)cam.heads.try_push_back(proto::Head{kA, {0.0f, -1.93f, 5.0f}, true, {0.0f, -1.93f + up, 5.0f}, known, 0.2f});
     return cam;
   };
   std::uint64_t us = kNow * 1000;
