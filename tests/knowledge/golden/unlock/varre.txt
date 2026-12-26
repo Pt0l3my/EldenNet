@@ -267,6 +267,8 @@ known topic fact s0 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 known topic fact s0 text lore.places.limgrave.east_woods#ruins
     The Mistwood Ruins lie deep in the Mistwood, half swallowed by the trees.
+known topic fact s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil
@@ -764,8 +766,6 @@ known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
-known topic rumour s0 text lore.places.limgrave.castle
-    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.

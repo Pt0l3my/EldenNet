@@ -71,6 +71,21 @@ news = "eager"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["tarnished", "guided", "learned", "far"]
+[[belongs.tie]]                     # what he has long had word of, and counts as known (B120)
+to = "lore.figures.redmane.radahn#general"
+
+[[belongs.tie]]
+to = "lore.places.volcano_manor.house#judge"
+
+[[belongs.tie]]
+to = "lore.figures.golden_lineage.malenia#base"
+
+[[belongs.tie]]
+to = "lore.places.volcano_manor.house#base"
+
+[[belongs.tie]]
+to = "lore.places.leyndell.capital#base"
+
 [[belongs.tie]]                     # his own ward, from inside (the entry's `inside` text) (B29)
 to     = "lore.figures.the_hold.nepheli#ward"
 when   = ["true"]

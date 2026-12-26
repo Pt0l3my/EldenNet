@@ -78,6 +78,9 @@ news = "close"                          # O30: he keeps to his room; code only, 
 [belongs]
 ground = []
 
+[[belongs.tie]]                     # the city that locked him up (B120)
+to = "lore.places.leyndell.capital#base"
+
 [[belongs.tie]]                         # the capital's feared prisoner is himself: never hearsay in his mouth
 to     = "lore.places.leyndell.capital#feared"
 when   = ["false"]

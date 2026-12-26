@@ -49,6 +49,16 @@ review  = "A1-the-late-state-audit"
   lexicon = ["Rennala", "Radahn"]
   text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."
 
+  # B120: all three by name, for those of the house alone, once the Tarnished serves the one met under another name.
+  [[entry.part]]
+  id      = "three"
+  audience = ["tie:lore.figures.carian.rennala"]
+  when    = ["reached('liurnia') && passed('ranni.in_service')"]
+  spoiler = 2
+  topics  = ["radahn", "rykard", "rennala's children", "ranni's brother", "ranni's family", "your lady's brother", "your lady's family", "her brother"]
+  lexicon = ["Rennala", "Radagon", "Radahn", "Rykard", "Ranni"]
+  text    = "Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni."
+
 # B29, the people beside them: what Ranni's own can say of one another, once the Tarnished is in her service. Level 2.
 [[entry]]
 id      = "lore.figures.carian.iji"

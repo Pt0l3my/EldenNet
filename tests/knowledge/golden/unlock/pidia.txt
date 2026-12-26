@@ -644,6 +644,8 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s0 text lore.figures.as_found.hyetta
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
++ known topic fact s2 text lore.figures.carian.rennala#three
+    Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

@@ -82,6 +82,12 @@ to     = "lore.powers.fingers.two_fingers#chosen"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # the queen's sons, his lady's brothers (B120)
+to = "lore.figures.redmane.radahn#general"
+
+[[belongs.tie]]
+to = "lore.places.volcano_manor.house#judge"
+
 [[belongs.tie]]                     # the lake's queen: openly the royal house's smith, a plain tie, open at once (P7)
 to = "lore.figures.carian.rennala"
 

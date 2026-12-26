@@ -804,6 +804,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.places.roundtable.hold
+- known topic rumour s0 text lore.powers.fingers.two_fingers
 + self - - s1 text tuner
     This Tarnished spoke for you to Hewg, the Hold's smith. He teaches you, and you work beside him as the Hold's spirit
     tuner: you strengthen the ashes that Tarnished bring you.
@@ -889,6 +891,10 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s0 text lore.figures.the_hold.vyke
     Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
     and told nobody why.
++ known topic fact s0 text lore.places.roundtable.hold
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
++ known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -899,6 +905,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - self - - s1 text companions
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 text lore.places.roundtable.hold
+- known topic rumour s0 text lore.powers.fingers.two_fingers
 + self - - s1 text by_the_fire
     You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -956,8 +964,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s0 text lore.figures.the_hold.vyke
     Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
     and told nobody why.
++ known topic fact s0 text lore.places.roundtable.hold
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
++ known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 
 == roderika @ two_runes
 = as @ fresh

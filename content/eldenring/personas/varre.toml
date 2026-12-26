@@ -86,6 +86,9 @@ been   = ["roundtable"]
 kinds  = ["folk", "guided", "learned", "faithful", "guide"]
 without = ["lore.places.haligtree.tale#raiser"]   # he serves the lord who holds him (B68)
 
+[[belongs.tie]]                     # where he sends every newcomer (B120)
+to = "lore.places.limgrave.castle#base"
+
 [[belongs.tie]]                     # the god of his own cause: his road tells it at its stage, so kept back (B21)
 to      = "lore.powers.blood.mother"
 when    = ["since('knighted')"]     # from inside, once the Tarnished is his lord's knight (tracks.md §9)

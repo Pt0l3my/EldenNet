@@ -14,9 +14,9 @@
 @ fresh: 316 records, 0 locked texts open
 @ lake_no_rune: 316 records, 0 locked texts open
 @ late_on: 326 records, 74 locked texts open
-@ midway: 318 records, 36 locked texts open
+@ midway: 318 records, 37 locked texts open
 @ two_runes: 316 records, 13 locked texts open
-= 695 texts open from the start, 123 locked
+= 695 texts open from the start, 124 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -30,6 +30,7 @@ lore.peoples.merchants.road_traders#curse event: after_mohg, ashen, erdtree_burn
 lore.peoples.omens.horned#royal event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 lore.figures.carian.rennala#queen~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached,
     erdtree_burned, festival, late_on, midway, two_runes
+lore.figures.carian.rennala#three event: midway
 person.rennala#fall event: after_mohg, after_morgott, after_rykard, ashen, capital_reached, erdtree_burned, festival,
     late_on, midway, two_runes
 lore.figures.carian.iji event: midway

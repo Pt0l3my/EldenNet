@@ -200,8 +200,6 @@ known topic rumour s0 text lore.figures.carian.loretta
     find a home for the albinaurics.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
@@ -217,8 +215,6 @@ known topic rumour s0 text lore.figures.golden_lineage.morgott
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
     The sculptor of a great statue of Radagon in the capital is said to have seen something Radagon meant to hide. What
     it was, no one tells.
-known topic rumour s0 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -508,8 +504,6 @@ known topic rumour s0 text lore.places.haligtree.tale#maker
     The haven in the north is said to be the demigod Miquella's, who raised a tree of his own there, the Haligtree.
 known topic rumour s0 text lore.places.haligtree.tale#raiser
     What became of Miquella, the tale does not say. Some say that he is dead.
-known topic rumour s0 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
@@ -734,12 +728,8 @@ known topic rumour s0 text lore.places.underground.rivers#aqueduct
     The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
-known topic rumour s0 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#lord
     The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
-known topic rumour s0 v0 lore.places.volcano_manor.house#judge
-    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
@@ -993,6 +983,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn#dragons
     honour dragons after it.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
+known topic fact s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 known topic fact s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
@@ -1004,6 +996,8 @@ known topic fact s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
+known topic fact s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic fact s0 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 known topic fact s0 text lore.figures.the_hold.hewg#chain
@@ -1120,6 +1114,8 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#battlemages
 known topic fact s0 text lore.peoples.sorcerers.joined
     Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
     hammer breaks them best.
+known topic fact s0 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -1129,6 +1125,10 @@ known topic fact s0 text lore.places.roundtable.hold#folk
 known topic fact s0 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
+known topic fact s0 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic fact s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -1352,13 +1352,13 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s2 text capital
@@ -1377,8 +1377,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -1417,6 +1415,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
@@ -1453,13 +1453,13 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s2 text capital
@@ -1476,8 +1476,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -1502,6 +1500,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
@@ -1535,12 +1535,12 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 = as @ fresh
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
@@ -1554,8 +1554,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -1573,6 +1571,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1605,8 +1605,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
-- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
@@ -1633,14 +1633,14 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
-+ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
-    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1667,7 +1667,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
@@ -1677,9 +1676,10 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.sentinel_road#rider
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
-- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
@@ -1703,8 +1703,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -1759,8 +1757,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
-+ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
-    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
@@ -1770,10 +1766,14 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
@@ -1870,13 +1870,13 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
@@ -1899,8 +1899,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -1939,6 +1937,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s2 text lore.places.roundtable.hold#burning
@@ -2043,15 +2043,15 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
-- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
+- known topic fact s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
@@ -2073,8 +2073,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -2102,14 +2100,14 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
-+ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
-    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
     Corhyn has left the Roundtable Hold.
 + known topic fact s2 text lore.figures.the_hold.fia#left
@@ -2129,6 +2127,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Ensha is gone from the Roundtable Hold.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
@@ -2166,7 +2166,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
-- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+- known topic fact s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
@@ -2190,8 +2190,6 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
-+ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
-    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
@@ -2207,6 +2205,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     apart there, grieving.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
++ known topic fact s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
