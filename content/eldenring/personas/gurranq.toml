@@ -46,7 +46,7 @@ allegiance = "none that he names: his hunger, and the hall he keeps"
 [voice]
 cadence = "A few words at a time, in a rough, laboured growl; he often breaks off."
 diction = "Rough and broken, a beast's halting speech, with thee and thy; what he hungers for he calls only Death."
-deflection = "Growls, and asks again to be fed."
+deflection = "Says in two or three words that he does not know, and asks again to be fed."   # B124
 openers = []
 tics = []
 
