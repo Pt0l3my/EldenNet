@@ -20,3 +20,13 @@ The pick keeps the search words it has matched, and reads from the same table wh
 When the rule for the land at hand looked its own words up there, a smith asked "Did you ever have knights of your
 own?" lost his notes on himself, since "knights" was now a thing named. The counts by land didn't show it; reading
 every turn that had lost a line did. The rule keeps a table of its own.
+
+### Search words hold a creature's name, and a player who has just met it doesn't know the name
+
+`2026-12-26` · METHOD · `#library` `#talk` · refs: B141
+
+A player asks after "the dolls that fight with many arms", not after a puppet. Of 34 questions by looks alone, 12
+reached nobody with the creature's own line. Words for looks, movement and deeds mended 11 of them. That count is
+flattering, since I had written the questions too. Sixty-six more came from a reader who had seen no line and no word
+of ours: 37 found the creature before, 51 after. That is the gain to expect in play. A count on one's own questions
+shows only that the words went in.

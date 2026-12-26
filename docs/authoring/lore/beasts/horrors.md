@@ -126,3 +126,13 @@ down, those mean that one.
 - **Leaves out:** the ruins where they are met first; the name Miranda stands in the search words and in the
   encyclopedia's title, not in the line.
 - **Test questions:** what poisoned the player in the ruins.
+
+### imps: the small ones in the tombs (B141)
+- **Held to be so:**
+  - [W, the page on the imps] They keep to tombs and catacombs, stand like statues, wait round corners or hang on walls
+    and ceilings, and attack whoever comes in.
+- **Who would know it, and from when:** kind:death_wise, kind:traveller, kind:tarnished, kind:robber,
+  kind:folk~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** who made them; the seals, which have a line of their own (`things.keys_and_tokens.imp_seals`).
+- **Test questions:** what jumped off the wall in the tomb.
