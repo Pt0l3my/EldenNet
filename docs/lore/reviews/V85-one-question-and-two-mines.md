@@ -22,6 +22,11 @@ D's card lists "Golden Order" and "Erdtree" beside his own name. He is asked for
 a threat) with V84's wording: 72 a model. The Engine's key for the names isn't pushed yet, so the pack's template
 writes them. Once it is, the prompt has to come out the same.
 
+**Set before the pack is read (2026-12-26):** the Engine pushed the key on the same evening, so D's two names are on
+his card already, in time for the next package. His card now reads as in the pack, to the letter. The game's own check
+keeps 174 of V83's 192 lines on A with them, where it kept 106, and 188 on B, where it kept 150. The bars below still
+decide whether they stay.
+
 ## The mines: v85-two-mines
 
 Corhyn holds two lines on mines of the Altus Plateau, one beside the other, and their names are nearly the same. In V84

@@ -6517,6 +6517,13 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 - Later (2026-12-25, Quarry's reading of those 18): they always turn to the player, around the menus of a talk (a shop, a
   forge). One person beyond them turns by an animation of their own. Nobody else has a turn of the whole body.
 - Later (2026-12-25, decided): Lodestar builds the package, with a sheet that says before each step what it changes.
+- Later (2026-12-26, played; WHY§2023, WHY§2029): the look: the word that turns a head takes, and nothing is seen of it,
+  for the people tried follow the player with their eyes by themselves. The lines: with the text's number at none the
+  voice is heard and no text is seen, the line as long as ever; with the voice's number at none the game skips the line.
+  Everything was put back. The save's compare has no answer yet, for the game wrote no save at the rests tried.
+- Later (2026-12-26, the owner's yes, for package 67 alone): the voice's number led to one that no sound has, and the
+  player's own voice volume and subtitle setting read. What it showed is in WHY§2053. To write how loud the voices play is
+  outside this decision, and a question of its own if it is ever needed.
 
 ## O269
 
