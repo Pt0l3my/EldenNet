@@ -164,6 +164,24 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   lexicon = ["Godwyn", "Marika", "Godfrey"]
   text    = "Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole."
 
+# B132, B136: V62 had people say that the two are of wholly different blood. Its topics are the two names side by side
+# and nothing else, and it has neither "mother" nor "father" in it: with those it came into talk of others, and its two
+# mothers with it (V65). At an equal score the lines go by id, and this one's comes before hers: whoever takes few
+# lines takes this one. It has a page of its own, with one link: another page's lines would bring it along, and so
+# would links to his page or hers.
+[[entry]]
+id      = "lore.figures.golden_lineage.half_siblings"
+audience = ["kind:learned", "kind:faithful~rumour", "kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["radahn and malenia", "malenia and radahn", "malenia radahn", "radahn malenia", "malenia and general radahn", "general radahn and malenia"]
+src     = ["lore-note:figures.golden_lineage.half_siblings"]
+lexicon = ["Radahn", "Malenia", "Radagon", "Rennala", "Marika"]
+content = "base"
+drafted = "assisted"
+review  = "B136-the-two-who-fought"
+text    = "Radahn and Malenia are half-siblings, both of them Radagon's. Rennala bore him, and Marika bore her."
+
 # B19: the swordswoman of the battle in the east, by the name the battle's own entry gives (O196), and open as that
 # entry is, since B46 (O235). Worded without a tense of her own, so that it holds whatever becomes of her. Her
 # brother is named since B132: V62 had people take Radahn for the twin.
@@ -361,11 +379,10 @@ said    = ["Rennala's husband was Radagon, the Golden Order's red-haired champio
            "When Godfrey had been sent away, the Golden Order's red-haired champion, Radagon, left his wife Rennala to be Marika's second husband."]   # B129
 
   # B132: his children by both his wives. Those whom the game keeps for later are not counted: it says "best known".
-  # It answers for the two who fought in Caelid too: a line on one father and two mothers was given to the twins (V65).
   [[entry.part]]
   id      = "children"
   audience = ["kind:learned", "kind:faithful~rumour", "kind:sorcery~rumour"]
-  topics  = ["radagon's children", "radagon have children", "radagon have any children", "children of radagon", "radagon's son", "radagon's sons", "radagon's daughter", "radahn and malenia", "malenia and radahn", "malenia radahn's sister", "radahn malenia's brother"]
+  topics  = ["radagon's children", "radagon have children", "radagon have any children", "children of radagon", "radagon's son", "radagon's sons", "radagon's daughter"]
   lexicon = ["Radagon", "Radahn", "Rykard", "Rennala", "Malenia", "Miquella", "Marika"]
   text    = "Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika."
 

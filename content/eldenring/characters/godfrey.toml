@@ -75,3 +75,9 @@ inside = true
 to     = "lore.history.age_of_the_tree.godfreys_wars#morne"
 when   = ["false"]
 inside = true
+
+# Nor what everybody says of the lords (B134): he was the first of them.
+[[belongs.tie]]
+to     = "lore.powers.ring_and_runes.ring#lord"
+when   = ["false"]
+inside = true
