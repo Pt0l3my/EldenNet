@@ -163,6 +163,8 @@ class SampleBook {
 
   [[nodiscard]] Who who() const noexcept { return who_; }
   [[nodiscard]] const std::vector<Entry>& entries() const noexcept { return entries_; }
+  // The game's speakers, each once: two of our characters may speak with one's voice.
+  [[nodiscard]] const std::vector<GameSpeaker>& speakers() const noexcept { return speakers_; }
   [[nodiscard]] const Entry* entry(std::string_view id) const noexcept;
   // The lines of the person who is open, all their keys' together; nothing while they are asked for.
   [[nodiscard]] const std::vector<GameLine>* lines(std::string_view id) const noexcept;

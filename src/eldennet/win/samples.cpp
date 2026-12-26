@@ -95,14 +95,14 @@ std::optional<ev::Sound> sound_of(const en::shell::Sound& s) {
 // What the game's files gave, in numbers, and by our ids whom of ours they have no voice for: a tester's log then says
 // whether a silent one has no recording or lost it on the way.
 void say_found(const ev::SampleBook& b) {
-  std::uint64_t speakers = 0, recordings = 0, fitting = 0, ours = 0, voiced = 0, unsure = 0;
+  std::uint64_t recordings = 0, fitting = 0, ours = 0, voiced = 0, unsure = 0;
+  for (const ev::GameSpeaker& g : b.speakers()) recordings += g.recordings, fitting += g.fitting;
   for (const ev::SampleBook::Entry& e : b.entries()) {
-    speakers += e.keys.size(), recordings += e.recordings, fitting += e.fitting;
     if (!e.ours) continue;
     ++ours, voiced += e.recordings != 0 ? 1 : 0, unsure += e.unsure ? 1 : 0;
   }
   log(Line("samples_found")
-          .num("speakers", speakers)
+          .num("speakers", b.speakers().size())
           .num("recordings", recordings)
           .num("fitting", fitting)
           .num("ours", ours)
