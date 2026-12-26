@@ -2,6 +2,8 @@
 // with it, and nothing sounds whose words aren't on the screen. The stub pager gives a sentence a page of its own.
 #include <doctest.h>
 
+#include <algorithm>
+
 #include "en/core/voiced.hpp"
 #include "rig.hpp"
 
@@ -222,6 +224,44 @@ TEST_CASE("aloud: the player's own line is said first, and the answer's first pa
   CHECK(r.conv.state() == ConvState::Open);
   CHECK_FALSE(r.voice->cut_short);
   CHECK(r.voice->lines.empty());
+}
+
+TEST_CASE("aloud: the player's line is said once, whoever is picked to answer it, and whenever the box moves to them") {
+  const std::string line = "Will you mend my net?";
+  const auto times = [&](const Rig& r) { return std::count(r.voice->made.begin(), r.voice->made.end(), line); };
+  Rig r;
+  r.add(character(kWren, 4100, 6.0f, 40.0f));
+  r.hears = std::vector<std::string>{"lantern_keeper", "wren"};
+  r.decisions = true;
+  spoken(r).voiced = {"lantern_keeper", "wren", "you"};
+  r.open_box();
+  SUBCASE("at once") {
+    r.say(line);
+    CHECK(times(r) == 1);  // before anybody is picked
+    r.wait(300);           // it sounds while the pick runs
+    CHECK(r.voice->played == Lines{line});
+  }
+  SUBCASE("behind a page that is still up") {
+    r.say("Go on.");
+    r.picked("A");
+    r.delta("One. Two. ");
+    r.wait(2500);
+    REQUIRE(r.page().has_value());
+    r.say(line);
+    CHECK(times(r) == 1);
+  }
+  r.picked("B");
+  r.wait(9000);
+  REQUIRE(r.conv.partner() == "wren");
+  CHECK(times(r) == 1);
+  r.delta("It will hold. ");
+  r.finish();
+  r.wait(9000);
+  CHECK(times(r) == 1);
+  CHECK(r.voice->played.back() == "It will hold.");
+  CHECK(r.conv.state() == ConvState::Open);
+  r.say(line);  // the same words sent once more are another line
+  CHECK(times(r) == 2);
 }
 
 TEST_CASE("aloud: an answer that comes after the player's line has ended comes at once") {
