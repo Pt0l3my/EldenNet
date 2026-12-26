@@ -321,19 +321,23 @@ const char* to_string(Type t) noexcept { return t == Type::Plain ? "plain" : "se
 
 namespace {
 
-constexpr std::array<FaceFile, 5> kSerifFaces = {{
+constexpr std::array<FaceFile, 7> kSerifFaces = {{
     {Role::Text, "fonts\\EBGaramond-Regular.ttf", kTextFacePx},
     {Role::Large, "fonts\\EBGaramond-Regular.ttf", kLargeFacePx},
     {Role::Ui, "fonts\\NotoSans-Regular.ttf", kUiFacePx},
     {Role::Italic, "fonts\\EBGaramond-Italic.ttf", kTextFacePx},
     {Role::Label, "fonts\\NotoSans-SemiBold.ttf", kLabelFacePx},
+    {Role::Bold, "fonts\\EBGaramond-SemiBold.ttf", kTextFacePx},
+    {Role::BoldLarge, "fonts\\EBGaramond-SemiBold.ttf", kLargeFacePx},
 }};
-constexpr std::array<FaceFile, 5> kPlainFaces = {{
+constexpr std::array<FaceFile, 7> kPlainFaces = {{
     {Role::Text, "fonts\\NotoSans-Regular.ttf", kTextFacePx},
     {Role::Large, "fonts\\NotoSans-Regular.ttf", kLargeFacePx},
     {Role::Ui, "fonts\\NotoSans-Regular.ttf", kUiFacePx},
     {Role::Name, "fonts\\NotoSans-SemiBold.ttf", kNameFacePx},
     {Role::Label, "fonts\\NotoSans-SemiBold.ttf", kLabelFacePx},
+    {Role::Bold, "fonts\\NotoSans-SemiBold.ttf", kTextFacePx},
+    {Role::BoldLarge, "fonts\\NotoSans-SemiBold.ttf", kLargeFacePx},
 }};
 
 }  // namespace

@@ -388,22 +388,26 @@ TEST_CASE("surfaces: each type's faces: the serif's files, or Plain text's Noto 
     return out;
   };
   // Roles: 0 the text, 1 the ui, 2 the italic, 3 the name line, 4 the box's names (proposal 0012 §3.2, in both types),
-  // 5 the text again for Floating Text's larger sizes (O257).
+  // 5 the text again for Floating Text's larger sizes (O257), 6 and 7 Floating Text in bold at the same two.
   CHECK(listed(Type::Serif) == std::vector<std::string>{"0 fonts\\EBGaramond-Regular.ttf 30",
                                                         "5 fonts\\EBGaramond-Regular.ttf 52",
                                                         "1 fonts\\NotoSans-Regular.ttf 18",
                                                         "2 fonts\\EBGaramond-Italic.ttf 30",
-                                                        "4 fonts\\NotoSans-SemiBold.ttf 17"});
+                                                        "4 fonts\\NotoSans-SemiBold.ttf 17",
+                                                        "6 fonts\\EBGaramond-SemiBold.ttf 30",
+                                                        "7 fonts\\EBGaramond-SemiBold.ttf 52"});
   CHECK(listed(Type::Plain) == std::vector<std::string>{"0 fonts\\NotoSans-Regular.ttf 30",
                                                         "5 fonts\\NotoSans-Regular.ttf 52",
                                                         "1 fonts\\NotoSans-Regular.ttf 18",
                                                         "3 fonts\\NotoSans-SemiBold.ttf 20",
-                                                        "4 fonts\\NotoSans-SemiBold.ttf 17"});
-  // Neither carries the other's faces (O134: nobody bakes both sets): the serif's one SemiBold is the box's names', in
+                                                        "4 fonts\\NotoSans-SemiBold.ttf 17",
+                                                        "6 fonts\\NotoSans-SemiBold.ttf 30",
+                                                        "7 fonts\\NotoSans-SemiBold.ttf 52"});
+  // Neither carries the other's faces (O134: nobody bakes both sets): the serif's one Noto Sans SemiBold is the box's names', in
   // both types; and each stays within EldenNet's eight (D139).
   for (const FaceFile& f : faces_of(Type::Plain)) CHECK(f.file.find("Garamond") == std::string_view::npos);
   for (const FaceFile& f : faces_of(Type::Serif)) {
-    CHECK((f.file.find("SemiBold") == std::string_view::npos || f.role == Role::Label));
+    CHECK((f.file.find("NotoSans-SemiBold") == std::string_view::npos || f.role == Role::Label));
   }
   CHECK(faces_of(Type::Serif).size() <= GRACEUI_FACES_ELDENNET);
   CHECK(faces_of(Type::Plain).size() <= GRACEUI_FACES_ELDENNET);

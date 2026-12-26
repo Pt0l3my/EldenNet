@@ -21,6 +21,7 @@
 
 using namespace en::overlay::floating;
 using namespace heads_fixture;
+namespace surfaces = en::overlay::surfaces;
 
 namespace {
 
@@ -52,7 +53,7 @@ struct Stand {
              float px = 20.0f) {
     Sheet& s = follower->next();
     writer.begin(s, d, now);
-    for (const Item& i : items) REQUIRE(writer.add(s, f, i, rows, {}, px));
+    for (const Item& i : items) REQUIRE(writer.add(s, f, i, rows, {}, px, false));
     (void)follower->publish();
   }
   void feed(proto::RenderFeed f_now, std::uint64_t us) {
@@ -409,20 +410,46 @@ TEST_CASE("floating: a speaker who is gone leaves the words where they stood; no
   CHECK_FALSE(none.frame(1, list));
 }
 
+TEST_CASE("floating: in bold or not, each at the size its letters were baked for, and the usual ones where bold is "
+          "missing") {
+  const auto baked = [](float px) {
+    static const GraceUiGlyph kOne{};
+    surfaces::Face f;
+    f.glyphs = std::span<const GraceUiGlyph>(&kOne, 1);
+    f.pixel_height = px;
+    return f;
+  };
+  surfaces::Faces f;
+  f.text = f.ui = baked(30.0f);
+  f.large = baked(52.0f);
+  f.bold = baked(30.0f);
+  f.bold_large = baked(52.0f);
+  CHECK(&f.over_head(26.0f, false) == &f.text);
+  CHECK(&f.over_head(40.0f, false) == &f.large);
+  CHECK(&f.over_head(26.0f, true) == &f.bold);
+  CHECK(&f.over_head(40.0f, true) == &f.bold_large);
+  f.bold_large = {};
+  CHECK(&f.over_head(40.0f, true) == &f.bold);
+  f.bold = {};  // a GraceUI without the file
+  CHECK(&f.over_head(26.0f, true) == &f.text);
+  CHECK(&f.over_head(40.0f, true) == &f.large);
+  CHECK_FALSE(Style{}.bold);  // the owner's word of 2026-12-26: normal by default
+}
+
 TEST_CASE("floating: what does not fit a sheet is left out whole, and the sheet stays good") {
   Stand s;
   Sheet& sheet = s.follower->next();
   s.writer.begin(sheet, s.d, kNow);
   const std::vector<std::u32string> page_rows(kPageLines, std::u32string(kChars, U'a'));
-  CHECK_FALSE(s.writer.add(sheet, s.f, Stand::item(1, kA), {}, {}, 20.0f));                  // nothing to say
-  CHECK_FALSE(s.writer.add(sheet, s.f, Stand::item(1, kA), {U"a"}, {}, 0.0f));               // no size
-  REQUIRE(s.writer.add(sheet, s.f, Stand::item(1, kA), page_rows, U"LANTERN-KEEPER", 26.0f));
-  REQUIRE(s.writer.add(sheet, s.f, Stand::item(2, kA), page_rows, {}, 26.0f));
+  CHECK_FALSE(s.writer.add(sheet, s.f, Stand::item(1, kA), {}, {}, 20.0f, false));                  // nothing to say
+  CHECK_FALSE(s.writer.add(sheet, s.f, Stand::item(1, kA), {U"a"}, {}, 0.0f, false));               // no size
+  REQUIRE(s.writer.add(sheet, s.f, Stand::item(1, kA), page_rows, U"LANTERN-KEEPER", 26.0f, false));
+  REQUIRE(s.writer.add(sheet, s.f, Stand::item(2, kA), page_rows, {}, 26.0f, false));
   const std::uint32_t vertices = sheet.vertices;
-  CHECK_FALSE(s.writer.add(sheet, s.f, Stand::item(3, kB), page_rows, {}, 26.0f));  // a third of the longest
+  CHECK_FALSE(s.writer.add(sheet, s.f, Stand::item(3, kB), page_rows, {}, 26.0f, false));  // a third of the longest
   CHECK(sheet.vertices == vertices);
   CHECK(sheet.count == 2);
-  REQUIRE(s.writer.add(sheet, s.f, Stand::item(3, kB), {U"aaa"}, {}, 26.0f));  // ... and a short one still fits
+  REQUIRE(s.writer.add(sheet, s.f, Stand::item(3, kB), {U"aaa"}, {}, 26.0f, false));  // ... and a short one still fits
   (void)s.follower->publish();
   proto::RenderFeed cam = camera_feed();
   head(cam, kA, 0, 0, 5);

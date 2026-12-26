@@ -214,7 +214,7 @@ void Stage::arrive(const proto::BarkView& v, const Display& d, const Faces& f, s
   l.arrived = now;
   l.label_rows = floating::even_lines(surfaces::decode(v.text), kLabelChars, kLabelLines);
   for (std::size_t i = 0; i < l.label_rows.size() && i < kLabelLines; ++i) {
-    l.row_w1[i] = measure(f.text, 1.0f, l.label_rows[i]);
+    l.row_w1[i] = measure(f.over_head(1.0f, style_.bold), 1.0f, l.label_rows[i]);
   }
   const std::u32string name = surfaces::decode(v.name);
   l.chevron_left = std::u32string(1, kChevronLeft);
@@ -486,7 +486,7 @@ void Stage::over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces&
     item.alpha_next = label_alpha(l, now + surfaces::kSubmitEveryMs) *
                       kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)].opacity;
     (void)w.add(sheet, f, item, l.label_rows, style_.name ? surfaces::decode(l.view.name) : std::u32string(),
-                floating::text_px(d, style_, 1.0f));
+                floating::text_px(d, style_, 1.0f), style_.bold);
   }
 }
 
@@ -510,8 +510,8 @@ void Stage::paint(Painter& p, const Faces& f, const Display& d, std::uint64_t no
     const float centre = (pl.x0 + pl.x1) / 2.0f;
     for (std::size_t r = 0; r < l.label_rows.size() && r < kLabelLines; ++r) {
       const float x = std::floor(centre - l.row_w1[r] * pl.px / 2.0f);
-      p.text(f.at(pl.px), pl.px, x + shadow, y + shadow, l.label_rows[r], faded(kShadow, pl.alpha));
-      p.text(f.at(pl.px), pl.px, x, y, l.label_rows[r], faded(kTextInk, pl.alpha));
+      p.text(f.over_head(pl.px, style_.bold), pl.px, x + shadow, y + shadow, l.label_rows[r], faded(kShadow, pl.alpha));
+      p.text(f.over_head(pl.px, style_.bold), pl.px, x, y, l.label_rows[r], faded(kTextInk, pl.alpha));
       y += lh(pl.px);
     }
   }

@@ -95,15 +95,15 @@ Each problem the launcher reports has its own code, such as E05:
 
 ## The menu with the game closed
 
-Run `eldennet-dashboard.exe` in the `EldenNet` folder while the game is closed. It opens the menu in your browser, at
-the address it has while you play, and shows what EldenNet saved: your characters' memories, conversations and
+Start `EldenNet.exe` and press **Dashboard** in its window. The menu opens in your browser, at the address it has while
+you play, and shows what EldenNet saved: your characters' memories, conversations and
 journeys, your notes, your settings and these guides. On Journey, Named NPCs and the pages of History, choose in the
 header whose you look at.
 
 - What you change there applies the next time you play. What needs the running game is left out.
-- It has no window of its own. It ends ten minutes after you close its last tab, or at once when you start the game.
-- If the menu was open in your browser when you stopped playing, the launcher starts it for you, so that the tab goes on
-  working.
+- A small program without a window, `eldennet-dashboard.exe`, serves it. That ends when you close EldenNet's window or
+  start the game, or half a minute after you close the menu's last tab. Nothing of EldenNet runs after that.
+- A tab left open from the game works again once you press Dashboard.
 - It answers on this PC only, and calls a model only when you ask for it, with Try every job or for a profile draft. It
   asks your services and servers which models they have while AI › Models and servers is open.
 

@@ -244,8 +244,8 @@ Home's Problems keep these for as long as they hold, with what to do.
 
 - **"They have nothing to say to you."** This is not a character who can talk with you yet. If you have met them,
   you can write who they are, on **Characters › Named NPCs**.
-- **"No one is near enough to hear you."** Your line stays in the box. Go closer, within 16 metres of somebody who can
-  talk with you, and press Enter again.
+- **"No one is near enough to hear you."** Your line stays in the box. Go closer, or look at somebody who can talk with
+  you, up to 25 metres away, and press Enter again.
 - **"Not sent: your line waits in the chat box."** The talk ended before your line could go. Open the box again within a
   minute, and your words are there.
 - **"(‹name› will not speak with you)"**, **"(‹name› is asleep.)"** or **"(‹name› does not stir.)"** The character
@@ -280,7 +280,8 @@ When there is no reply to show, "…" stands in its place.
 ## When a character does not answer
 
 - The character must be one of those on Characters › Named NPCs.
-- They must hear you: they do up to 16 metres away. Within 8 metres a hint shows with their name.
+- They must hear you: they do up to 16 metres away, and up to 25 while they are in view (**Greeting distance**).
+  Within 8 metres a hint shows with their name.
 - Nothing dangerous may be near, and no game menu may be open.
 - The lamp at the top of the menu must read Ready to talk, or Ready to talk, in part.
 - **Talk with named characters** must be on, on Behaviour › Conversation.
@@ -291,7 +292,8 @@ When there is no reply to show, "…" stands in its place.
 - **Floating Text** must be on, on Settings › Interface.
 - Out of your view, or more than 25 metres away, a character's words stand at the foot of the screen instead, and come
   back over their head by themselves.
-- Too high, too low or too small? Floating Text height and Floating Text size are on the same page.
+- Too high, too low or too small? Floating Text height and Floating Text size are on the same page, and so is Floating
+  Text in bold.
 - The game's own subtitles stay where the game puts them.
 
 ## When nobody is heard aloud

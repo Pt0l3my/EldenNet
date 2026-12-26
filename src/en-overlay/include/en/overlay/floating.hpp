@@ -52,6 +52,7 @@ struct Style {
   std::uint32_t size_pct = 100;
   float height_m = 0.0f;
   bool name = false;
+  bool bold = false;
   friend bool operator==(const Style&, const Style&) = default;
 };
 inline constexpr std::uint32_t kSizeMin = 75;
@@ -153,10 +154,10 @@ class Writer {
  public:
   // `sheet` emptied for a frame at `now` (T6's milliseconds) on `d`.
   void begin(Sheet& sheet, const Display& d, std::uint64_t now);
-  // A block: `rows` centred under each other at `px`, `name` over them unless empty. False, and the sheet as it was,
+  // A block: `rows` centred under each other at `px`, in bold or not, `name` over them unless empty. False, and the sheet as it was,
   // where it does not fit or there is nothing to draw.
   bool add(Sheet& sheet, const Faces& f, const Item& item, const std::vector<std::u32string>& rows,
-           std::u32string_view name, float px);
+           std::u32string_view name, float px, bool bold);
 
  private:
   Painter painter_;

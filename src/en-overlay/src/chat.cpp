@@ -233,12 +233,14 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
       last_file = f.file;
       if (!bytes.empty()) ++report.files;
     }
-    std::uint32_t& id = f.role == surfaces::Role::Text     ? s->text_face_
-                        : f.role == surfaces::Role::Ui     ? s->ui_face_
-                        : f.role == surfaces::Role::Italic ? s->italic_face_
-                        : f.role == surfaces::Role::Label  ? s->label_face_
-                        : f.role == surfaces::Role::Large  ? s->large_face_
-                                                           : s->name_face_;
+    std::uint32_t& id = f.role == surfaces::Role::Text        ? s->text_face_
+                        : f.role == surfaces::Role::Ui        ? s->ui_face_
+                        : f.role == surfaces::Role::Italic    ? s->italic_face_
+                        : f.role == surfaces::Role::Label     ? s->label_face_
+                        : f.role == surfaces::Role::Large     ? s->large_face_
+                        : f.role == surfaces::Role::Bold      ? s->bold_face_
+                        : f.role == surfaces::Role::BoldLarge ? s->bold_large_face_
+                                                              : s->name_face_;
     if (bytes.empty()) continue;
     GraceUiFaceDesc d{};
     d.size = sizeof d;
@@ -253,7 +255,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
       id = 0;
     }
   }
-  static_assert(GRACEUI_FACES_ELDENNET >= 5, "the surfaces' five faces are within what GraceUI gives EldenNet (D139)");
+  static_assert(GRACEUI_FACES_ELDENNET >= 7, "the surfaces' seven faces are within what GraceUI gives EldenNet (D139)");
   report.italic = s->italic_face_ != 0;
   const auto file_of = [&](surfaces::Role role) -> std::string_view {
     for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -1599,6 +1601,8 @@ bool Surfaces::faces() {
   faces_.name = own(name_face_);
   faces_.label = own(label_face_);
   faces_.large = own(large_face_);
+  faces_.bold = own(bold_face_);
+  faces_.bold_large = own(bold_large_face_);
   return text && ui && faces_.usable();
 }
 
@@ -1819,7 +1823,8 @@ void Surfaces::show_over(std::uint64_t now) {
                 ? floating::even_lines(surfaces::decode(d.page.text), floating::kChars, floating::kPageLines)
                 : std::vector<std::u32string>{std::u32string(1, U'…')};
         (void)writer_.add(sheet, faces_, item, rows,
-                          floating_.name ? surfaces::decode(surfaces::upper(d.page.speaker)) : std::u32string(), px);
+                          floating_.name ? surfaces::decode(surfaces::upper(d.page.speaker)) : std::u32string(), px,
+                          floating_.bold);
       }
     }
     if (!over_stopped_) stage_.over_heads(writer_, sheet, faces_, display_, now);

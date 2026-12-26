@@ -309,7 +309,7 @@ en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) n
 }
 
 en::overlay::floating::Style floating_style(const en::shell::FloatingSettings& f) noexcept {
-  return en::overlay::floating::Style{f.size, f.height, f.name};
+  return en::overlay::floating::Style{f.size, f.height, f.name, f.bold};
 }
 
 // What this build does with the game's own talk (O267), for the pages: from debug.game_talk or the test build's own way.
@@ -606,8 +606,8 @@ bool floating_edit(en::shell::FloatingSettings& f, const en::shell::SettingsEdit
     f.height = static_cast<float>(e.number);
     return true;
   }
-  if (e.key != "floating.name" || e.is_number || e.is_text) return false;
-  f.name = e.flag;
+  if (e.is_number || e.is_text || (e.key != "floating.name" && e.key != "floating.bold")) return false;
+  (e.key == "floating.name" ? f.name : f.bold) = e.flag;
   return true;
 }
 

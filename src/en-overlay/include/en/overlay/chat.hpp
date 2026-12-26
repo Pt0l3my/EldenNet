@@ -334,6 +334,8 @@ class Surfaces {
   std::uint32_t name_face_ = 0;    // 0: none (the serif's type), and the name line is the text's
   std::uint32_t label_face_ = 0;   // the box's names (proposal 0012 §3.2); 0: the ui's
   std::uint32_t large_face_ = 0;   // Floating Text's larger sizes (O257); 0: the text's, drawn larger
+  std::uint32_t bold_face_ = 0;    // Floating Text in bold; 0: the text's
+  std::uint32_t bold_large_face_ = 0;
   surfaces::Faces faces_;
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;

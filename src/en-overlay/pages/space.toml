@@ -712,6 +712,17 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
+[[setting]]
+key = "floating.bold"
+type = "bool"
+default = false
+label = "Floating Text in bold"
+help = "Bold letters are easier to read over grass, snow and a bright sky. Takes effect at once."
+synonyms = ["floating", "subtitles", "bold", "thick", "font", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: a speech server of the player's own, on
 # this PC or in the home network and nowhere else, for a recording may go with a sentence (O62).
 [[setting]]
@@ -1853,13 +1864,13 @@ availability = "live"
 [[setting]]
 key = "range.talk_m"
 type = "number"
-default = 8
+default = 25
 min = 3
-max = 16
+max = 30
 step = 0.5
 unit = "m"
 label = "Greeting distance"
-help = "How close you must be before somebody greets you, or starts talking to you. When you speak, people hear you up to 16 metres away, whatever this says. Takes effect from the next line."
+help = "From how far away people notice you, speak up to you and hear you. You hear them from there too. Beyond 8 metres they must be in view. Takes effect from the next line."
 synonyms = ["range", "distance", "talk", "talking distance", "near", "reach", "greet"]
 home = "behaviour.pacing"
 effect = "next_moment"
@@ -2233,7 +2244,7 @@ blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "
 id = "lines"
 title = "Floating Text"
 description = "What people say, over their heads."
-blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name"] }]
+blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"] }]
 
 [[page.sections]]
 id = "game_talk"

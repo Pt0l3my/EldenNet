@@ -290,10 +290,10 @@ text    ink.hi       1773, 689   17x25   clip1 glyphs 2 "On"
 line    rule          365, 731 1490x1    clip1
 text    ink.hi        365, 747  159x28   clip1 glyphs 16 "Greeting distance"
 text    gold         1348, 749  127x25   clip1 glyphs 13 "Lives in Pacing"
-text    ink.body     1796, 749   44x25   clip1 glyphs 4 "8.0 m"
+text    ink.body     1788, 749   52x25   clip1 glyphs 5 "25.0 m"
 fill    ground.well  1520, 759  240x5    r2 clip1
-fill    gold         1520, 759   92x5    r2 clip1
-circle  gold.hi      1603, 752   18x18   clip1
+fill    gold         1520, 759  196x5    r2 clip1
+circle  gold.hi      1707, 752   18x18   clip1
 fill    ground.2      340, 826 1540x310  r5 clip1
 stroke  rule          340, 826 1540x310  r5 w1 clip1
 text    gold          365, 846  154x20   clip1 glyphs 15 "Among themselves"
@@ -422,4 +422,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 331 items, 10572 vertices, 35352 indices, 4 commands; check_draw_list: passes
+# 331 items, 10576 vertices, 35358 indices, 4 commands; check_draw_list: passes

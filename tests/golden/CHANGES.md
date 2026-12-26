@@ -11,6 +11,10 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26 `tests/pages/golden/{behaviour.pacing,behaviour.speaking,settings.interface,tools.report,tools.report.world,
+  voice.tts.world}`, `tests/pages/browser/off_game.txt` and topics.json of all six states: people notice, speak and hear
+  from 25 metres (WHY§1988), the switch Floating Text in bold, and the guides' words on both, on Try it and on the
+  dashboard's program (WHY§1990).
 - 2026-12-26, tests/pages (topics.json of all six states, docs-1920x1080.txt): the guide on troubleshooting has one section on
   a menu that does not open or looks wrong, made of the two that came together here.
 - 2026-12-26 `tests/pages/browser/off_game.txt` and `tests/pages/off_game/topics.json`: Tools › Game models lists

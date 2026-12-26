@@ -86,11 +86,11 @@ void Writer::begin(Sheet& sheet, const Display& d, std::uint64_t now) {
 }
 
 bool Writer::add(Sheet& sheet, const Faces& f, const Item& item, const std::vector<std::u32string>& rows,
-                 std::u32string_view name, float px) {
+                 std::u32string_view name, float px, bool bold) {
   if (sheet.count >= kItemsMax || rows.empty() || !(px > 0.0f)) return false;
-  const surfaces::Face& face = f.at(px);
-  const surfaces::Face& name_face = f.name_line();
+  const surfaces::Face& face = f.over_head(px, bold);
   const float name_px = px * kNameShare;
+  const surfaces::Face& name_face = bold ? f.over_head(name_px, true) : f.name_line();
   float width = name.empty() ? 0.0f : measure(name_face, name_px, name, surfaces::kNameTracking);
   std::array<float, kPageLines> widths{};
   const std::size_t n = std::min(rows.size(), widths.size());

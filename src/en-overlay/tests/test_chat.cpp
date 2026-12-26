@@ -35,6 +35,7 @@ const std::string kSerif(64, 'Z');
 const std::string kSans(48, '[');
 const std::string kItalic(56, '\\');
 const std::string kSansBold(40, ']');
+const std::string kSerifBold(72, '[');
 
 // GraceUI's fonts as the DLL reads them from its folder, by name: from 0.2.36 it holds EB Garamond Italic too (D241).
 // `asked` records each file asked for, in order.
@@ -49,6 +50,7 @@ Options options(bool fonts = true, bool italic = true, std::vector<std::string>*
       if (file == "fonts\\NotoSans-Regular.ttf") return kSans;
       if (file == "fonts\\EBGaramond-Italic.ttf" && italic) return kItalic;
       if (file == "fonts\\NotoSans-SemiBold.ttf") return kSansBold;
+      if (file == "fonts\\EBGaramond-SemiBold.ttf") return kSerifBold;
       return std::string();
     };
   }
@@ -173,22 +175,22 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
-  // The five faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
+  // The seven faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
   // serif, the sans and the serif's italic, at the serif's size (the Tarnished's lines scale down from it), and the
   // box's names in Noto Sans SemiBold at 17 (proposal 0012 §3.2). Plain text is off (the fake's default): the serif's
-  // type; and the text again at 52 px, for Floating Text at its larger sizes (O257).
-  REQUIRE(g.faces.size() == 5);
-  CHECK(r.surfaces.faces == 5);
+  // type; the text again at 52 px for Floating Text at its larger sizes (O257), and its SemiBold at both.
+  REQUIRE(g.faces.size() == 7);
+  CHECK(r.surfaces.faces == 7);
   CHECK(r.surfaces.italic);
   CHECK(r.surfaces.type == surfaces::Type::Serif);
   CHECK(r.surfaces.plain_cap);
-  CHECK(r.surfaces.files == 4);
+  CHECK(r.surfaces.files == 5);
   // GraceUI's log (S13.2.l): the connect's outcome and the faces, in fixed words.
   REQUIRE(g.log_lines.size() == 2);
   CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
   CHECK(g.log_lines[0].second == "connected: conversation ready");
   CHECK(g.log_lines[1].first == GRACEUI_LOG_INFO);
-  CHECK(g.log_lines[1].second == "faces: 5 of EldenNet's registered (serif, with the italic)");
+  CHECK(g.log_lines[1].second == "faces: 7 of EldenNet's registered (serif, with the italic)");
   CHECK(r.surfaces.text == "EBGaramond-Regular");
   CHECK(r.surfaces.name == "EBGaramond-Regular");
   CHECK(r.surfaces.tarnished == "EBGaramond-Italic");
@@ -197,14 +199,17 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(g.faces[0].flags == GRACEUI_FACE_SCALED);
   CHECK(g.faces[0].bytes == kSerif.size());
   CHECK(g.faces[1].pixel_height == 52);
-  CHECK(g.faces[1].flags == GRACEUI_FACE_SCALED);
   CHECK(g.faces[1].bytes == kSerif.size());
   CHECK(g.faces[2].pixel_height == 18);
   CHECK(g.faces[3].pixel_height == 30);
-  CHECK(g.faces[3].flags == GRACEUI_FACE_SCALED);
   CHECK(g.faces[3].bytes == kItalic.size());
   CHECK(g.faces[4].pixel_height == 17);
   CHECK(g.faces[4].bytes == kSansBold.size());
+  CHECK(g.faces[5].pixel_height == 30);
+  CHECK(g.faces[5].bytes == kSerifBold.size());
+  CHECK(g.faces[6].pixel_height == 52);
+  CHECK(g.faces[6].bytes == kSerifBold.size());
+  for (const fake::Face& f : g.faces) CHECK(f.flags == GRACEUI_FACE_SCALED);
   // The hotkeys by their stable ids and players' names (§48): talk on B (O153) with the pad chord, D-pad Up then View
   // (§47), and skip on Tab.
   REQUIRE(g.hotkeys.size() == 2);
@@ -263,8 +268,8 @@ TEST_CASE("chat: the italic face read for each show where GraceUI's folder has i
   auto o = connect(g, options(true, false), r);
   REQUIRE(o != nullptr);
   CHECK(std::string(r.surfaces.state) == "ready");
-  REQUIRE(g.faces.size() == 4);
-  CHECK(r.surfaces.faces == 4);
+  REQUIRE(g.faces.size() == 6);
+  CHECK(r.surfaces.faces == 6);
   CHECK(g.faces[3].bytes == kSansBold.size());  // id 19 is the names' face here
   CHECK_FALSE(r.surfaces.italic);
   g.warm_up();
@@ -293,10 +298,10 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
   // Each file once, Noto Sans Regular serving the text and the ui; neither EB Garamond asked for.
   CHECK(asked == std::vector<std::string>{"fonts\\NotoSans-Regular.ttf", "fonts\\NotoSans-SemiBold.ttf"});
   CHECK(r.surfaces.files == 2);
-  // Five faces, as many as the serif's: the text at the page's 30 px and at 52, the ui at 18, the name line at its 20,
-  // the box's names at 17 (proposal 0012 §3.2), each file read once.
-  REQUIRE(g.faces.size() == 5);
-  CHECK(r.surfaces.faces == 5);
+  // Seven faces, as many as the serif's: the text at the page's 30 px and at 52, the ui at 18, the name line at its 20,
+  // the box's names at 17 (proposal 0012 §3.2), and Floating Text in bold at 30 and 52, each file read once.
+  REQUIRE(g.faces.size() == 7);
+  CHECK(r.surfaces.faces == 7);
   CHECK(g.faces[0].pixel_height == 30);
   CHECK(g.faces[0].bytes == kSans.size());
   CHECK(g.faces[1].pixel_height == 52);
@@ -307,6 +312,10 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
   CHECK(g.faces[3].bytes == kSansBold.size());
   CHECK(g.faces[4].pixel_height == 17);
   CHECK(g.faces[4].bytes == kSansBold.size());
+  CHECK(g.faces[5].pixel_height == 30);
+  CHECK(g.faces[5].bytes == kSansBold.size());
+  CHECK(g.faces[6].pixel_height == 52);
+  CHECK(g.faces[6].bytes == kSansBold.size());
   for (const fake::Face& f : g.faces) CHECK(f.flags == GRACEUI_FACE_SCALED);
   CHECK_FALSE(r.surfaces.italic);  // no sans italic: the Tarnished's lines are the text's, told by their colour
   CHECK(r.surfaces.text == "NotoSans-Regular");
@@ -337,8 +346,9 @@ TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else
     CHECK_FALSE(r.surfaces.plain_cap);
     CHECK(r.surfaces.type == surfaces::Type::Serif);
     CHECK(asked == std::vector<std::string>{"fonts\\EBGaramond-Regular.ttf", "fonts\\NotoSans-Regular.ttf",
-                                            "fonts\\EBGaramond-Italic.ttf", "fonts\\NotoSans-SemiBold.ttf"});
-    CHECK(g.faces.size() == 5);
+                                            "fonts\\EBGaramond-Italic.ttf", "fonts\\NotoSans-SemiBold.ttf",
+                                            "fonts\\EBGaramond-SemiBold.ttf"});
+    CHECK(g.faces.size() == 7);
     // Its display events say nothing of Plain text either: nothing is noted.
     g.warm_up();
     g.set_plain_text(false);
@@ -356,7 +366,7 @@ TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else
     CHECK(r.surfaces.type == surfaces::Type::Serif);
     // Noto Sans SemiBold for the box's names alone (proposal 0012 §3.2): no name line at its 20 px.
     CHECK(std::count(asked.begin(), asked.end(), "fonts\\NotoSans-SemiBold.ttf") == 1);
-    CHECK(g.faces.size() == 5);
+    CHECK(g.faces.size() == 7);
     for (const fake::Face& f : g.faces) CHECK(f.pixel_height != 20);
   }
 }
@@ -382,7 +392,7 @@ TEST_CASE("chat: Plain text changed in the session: noted, and no face registere
     CHECK(sf.plain_text_changes() == 1);
     CHECK(sf.plain_text_now() == !at_launch);
     CHECK(sf.type() == type);  // the faces chosen at connect stay
-    CHECK(g.faces.size() == 5);
+    CHECK(g.faces.size() == 7);
     CHECK(g.faces_too_late == 0);  // nothing even asked for after warm-up (invariant 11)
     CHECK(g.textures.size() == 1);
     CHECK(asked.size() == files);
@@ -396,7 +406,7 @@ TEST_CASE("chat: Plain text changed in the session: noted, and no face registere
     (void)o->step(status(), nullptr, nullptr, 10'300);
     CHECK(sf.plain_text_changes() == 2);
     CHECK(sf.plain_text_now() == at_launch);
-    CHECK(g.faces.size() == 5);
+    CHECK(g.faces.size() == 7);
   }
 }
 

@@ -260,14 +260,22 @@ struct Faces {
   Face italic;
   Face name;
   Face label;  // the box's names (proposal 0012 §3.2): Noto Sans SemiBold
-  Face large;  // the text's face baked larger, for Floating Text's sizes (O257): text over the text's own size is
-               // drawn from it, smaller, never from the text's, larger
+  // What stands over people's heads (O257) is bold where `floating.bold` is on, easier to read over grass and snow (off
+  // from the start: the owner, 2026-12-26). Each cut is baked twice: text over the first one's size is drawn from the
+  // large one, smaller, never from the first, larger. Both are there from the start, since no face is registered after
+  // warm-up.
+  Face large;
+  Face bold;
+  Face bold_large;
   [[nodiscard]] bool usable() const noexcept { return text.usable() && ui.usable(); }
   [[nodiscard]] const Face& tarnished() const noexcept { return italic.usable() ? italic : text; }
   [[nodiscard]] const Face& name_line() const noexcept { return name.usable() ? name : text; }
   [[nodiscard]] const Face& names() const noexcept { return label.usable() ? label : ui; }
-  [[nodiscard]] const Face& at(float px) const noexcept {
-    return large.usable() && px > text.pixel_height ? large : text;
+  [[nodiscard]] const Face& over_head(float px, bool heavy) const noexcept {
+    const bool b = heavy && bold.usable();
+    const Face& usual = b ? bold : text;
+    const Face& big = b ? bold_large : large;
+    return big.usable() && px > usual.pixel_height ? big : usual;
   }
 };
 
@@ -283,7 +291,7 @@ enum class Type : std::uint8_t { Serif, Plain };
 
 // A face EldenNet registers: its role, its font file in GraceUI's folder, and the size it is baked at (at 1080 lines
 // and the default Menu size; GRACEUI_FACE_SCALED scales it with the display). EldenNet ships no font file.
-enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label, Large };
+enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label, Large, Bold, BoldLarge };
 struct FaceFile {
   Role role;
   std::string_view file;  // relative to GraceUI's folder, as GraceUI names it (eldennet-changes §33, §69, §94)

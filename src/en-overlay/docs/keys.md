@@ -40,7 +40,7 @@ shows.
 
 What a character says stands over their head and moves with them. When they are out of your view, or more than 25 metres
 away, it stands at the foot of the screen instead. Floating Text, on **Settings › Interface**, sets its size and its
-height, shows the speaker's name, or puts everything at the foot of the screen.
+height, makes it bold or not, shows the speaker's name, or puts everything at the foot of the screen.
 
 While the box is open, your keys, pad and mouse go to the box, not the game. Danger closes the box, and ends the
 conversation if it lasts. A conversation also ends when you walk away, after two minutes in which you write nothing, on
