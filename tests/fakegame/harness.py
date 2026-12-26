@@ -6484,6 +6484,7 @@ def devkit_games(paths, **how):
     paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "", **how)
     paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
+    paths["devkit_own_place"] = module.own_place(module.shipped())
     paths["devkit_pictures"] = [tile for _, tile in module.icon_pictures()]
     paths["devkit_view"] = (module.view, module.walls())
 
@@ -6516,9 +6517,10 @@ def check_reader(r):
     for what, reader, game, wants in (
             ("the whole game", "devkit_child", r.paths["whole_game"],
              {"state": "2", "archives": "1", "usable": "1", "oodle": "no_oodle", "checked": "1", "parts": good,
-              "notes": "0::ok 1:open:ok 1:check:ok 3::ok "}),
+              "own": "none 1 0 1", "notes": "0::ok 1:open:ok 1:check:ok 1:words:ok 5:: 3::ok "}),
             ("the faulty game", "devkit_child", r.paths["faulty_game"],
-             {"state": "2", "checked": "1", "parts": "none none unsupported no_oodle unsupported none not_found "}),
+             {"state": "2", "checked": "1", "parts": "none none unsupported no_oodle unsupported none not_found ",
+              "own": "unsupported 0 0 0"}),
             ("no game there", "devkit_child", os.path.join(r.paths["case"], "agame.exe"),
              {"state": "3", "why": "3", "game": "not_found", "checked": "0"}),
             ("another program", "vehprobe", r.paths["whole_game"], {"state": "3", "why": "2"})):
@@ -6787,17 +6789,32 @@ def check_devkit_page(r):
         return result, bodies, answers
 
     whole = ("--game", r.as_win(r.paths["whole_game"]))
-    result, bodies, answers = look("the whole game", DEVKIT_PLAY.replace("SENTENCE", "The devkit can read"), *whole)
+    result, bodies, answers = look("the whole game", DEVKIT_PLAY.replace("SENTENCE", "1 place has six words"), *whole)
     need([(n, a.get("error", "ok")) for n, a in answers] ==
          [("devkit.check", "not_now"), ("devkit.agree", "ok"), ("devkit.check", "ok"), ("devkit.agree", "ok"),
           ("devkit.agree", "ok"), ("settings.set", "ok"), ("devkit.check", "not_now"), ("settings.set", "ok")],
          "the commands' results: %s" % answers, failures)
     need(bodies and bodies[0]["checks"] == [] and bodies[0]["agreed"] is False, "the first body is %s" % bodies[:1], failures)
-    full = [b for b in bodies if len(b.get("checks", [])) == 9 and all(c["state"] != "wait" for c in b["checks"])]
-    need(full and [c["state"] for c in full[-1]["checks"]] == ["pass", "fail"] + ["pass"] * 7,
+    full = [b for b in bodies if len(b.get("checks", [])) == 10 and all(c["state"] != "wait" for c in b["checks"])]
+    need(full and [c["state"] for c in full[-1]["checks"]] == ["pass", "fail"] + ["pass"] * 7 + ["warn"],
          "the self-test's lines: %s" % full[-1:], failures)  # the invented game has no unpacker, and needs none
+    own_file, own_line, own_word, own_six = r.paths["devkit_own_place"]  # EldenNet's own six words, in a text of the game's
+    place = {"line": str(own_line), "word": str(own_word), "words": "6", "texts": "1"}
+    need(full and [{k: x[k] for k in ("file", *place)} for x in full[-1]["rows"]] == [{"file": own_file, **place}],
+         "the same words: %s" % (full[-1:] and full[-1]["rows"]), failures)
+    seen = [{k: e.get(k) for k in ("file", *place, "kind")} for e in result.events("ELDENNET", "devkit")
+            if e.get("what") == "same_words"]
+    need(seen == [{"file": own_file.replace("/", "."), **place, "kind": "whole"}] * 4, "the same words in the log: %s" % seen,
+         failures)
+    counts = [[e.get(k) for k in ("lines", "names", "beyond")] for e in result.events("ELDENNET", "devkit")
+              if e.get("what") == "own_words"]
+    need(counts == [["1", "0", "0"]] * 4, "the counts in the log: %s" % counts, failures)
+    said = result.out.lower() + json.dumps(bodies).lower() + "\n".join(result.lines).lower()
+    need(" ".join(own_six) not in said and not any(" ".join(own_six[i:i + 3]) in said for i in range(4)),
+         "the words themselves are said", failures)
     asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
-    need(asked == [("start", None), ("open", "ok"), ("check", "ok"), ("closed", None)] * 4,
+    need(asked == [("start", None), ("open", "ok"), ("check", "ok"), ("words", "ok"), ("own_words", None),
+                   ("same_words", None), ("closed", None)] * 4,
          "the log's devkit lines: %s" % asked, failures)  # the check asked for opens the game anew
 
     result, bodies, answers = look("the texts", TEXTS_PLAY, *whole, topic="devkit.texts")
@@ -6920,7 +6937,8 @@ def check_devkit_page(r):
          {a[1] for a in asked if a[0] == "tiles"} == {"ok"}, "the models' log lines: %s" % asked, failures)
 
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
-    faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
+    faulty = look("the faulty game", agreed + "until devkit only a part\n"
+                  "until devkit \"label\":\"EldenNet's own texts\",\"state\":\"fail\"\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
          failures)
     look("no game", agreed + "until devkit no copy of Elden Ring\n")
@@ -6934,7 +6952,8 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
      program="{off_game_host}", needs=("eldennet", "off_game_host", "fake_graceui", "devkit_child"),
      toolchains=("clang-cl",), env=EN_ENV, timeout=160, prepare=install_devkit_page, check=check_devkit_page,
      what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the "
-          "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
+          "agreement; then the reader opens an invented game and the self-test's lines are on the page, with the place where a "
+          "text of EldenNet's own has words of the game's, and the words nowhere; it ends when the "
           "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
           "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
           "the agreement; Game pictures steps from icon to icon over one that can't be read, shows a pack's images one by "

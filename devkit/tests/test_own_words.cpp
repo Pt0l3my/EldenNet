@@ -12,8 +12,6 @@
 #include "own_words.hpp"
 
 using namespace en::dk;
-using cmd::OwnWords;
-using cmd::Stretch;
 using invented::Game;
 namespace fs = std::filesystem;
 
@@ -21,7 +19,7 @@ namespace {
 
 std::string joined(std::string_view text) {
   std::string out;
-  for (const cmd::TextWord& w : cmd::words_of(text)) out += (out.empty() ? "" : " ") + w.word;
+  for (const TextWord& w : words_of(text)) out += (out.empty() ? "" : " ") + w.word;
   return out;
 }
 std::vector<Stretch> met(std::string_view ours, const std::vector<std::string>& theirs) {
@@ -57,7 +55,7 @@ TEST_CASE("own words: what a word is") {
   CHECK(joined("") == "");
   CHECK(joined("ends with \\") == "ends with");
   CHECK(joined("cut \xc3") == std::string("cut \xc3"));
-  const auto words = cmd::words_of("a b\n\n c d");
+  const auto words = words_of("a b\n\n c d");
   REQUIRE(words.size() == 4);
   CHECK((words[1].line == 1 && words[1].place == 2));
   CHECK((words[2].line == 3 && words[2].place == 1));
@@ -100,9 +98,9 @@ TEST_CASE("own words: a whole text of the game's is a name only where it reads a
   const auto longer = met("a b c d e f g", {"a b c d e f.", "A B C D E F G"});
   REQUIRE(longer.size() == 1);
   CHECK((longer[0].words == 7 && longer[0].name));
-  CHECK_FALSE(cmd::reads_as_name("a b c d e f g h i j k"));
-  CHECK(cmd::reads_as_name("a b c d e f g h i j"));
-  CHECK_FALSE(cmd::reads_as_name("a b c<br>"));
+  CHECK_FALSE(reads_as_name("a b c d e f g h i j k"));
+  CHECK(reads_as_name("a b c d e f g h i j"));
+  CHECK_FALSE(reads_as_name("a b c<br>"));
 }
 
 TEST_CASE("own words: a stretch never reaches from one file into the next, nor over a word that is not ours") {

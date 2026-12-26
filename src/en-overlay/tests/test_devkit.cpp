@@ -6,6 +6,7 @@
 #include <nlohmann/json.hpp>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "characters_fixture.hpp"
@@ -68,6 +69,7 @@ TEST_CASE("devkit: nothing is said or done before the player agrees to Safe use,
   CHECK(b["agreed"] == false);
   CHECK(b["checks"].empty());
   CHECK(b["items"].empty());
+  CHECK(b["rows"].empty());
   CHECK(b["sentence"].get<std::string>().find("Nothing has been read") == 0);
   json a = p.send(kDevkitCheck, json::object());
   CHECK(a["error"] == "not_now");
@@ -122,9 +124,10 @@ TEST_CASE("devkit: only while Developer views are on, and never in the game") {
 
 TEST_CASE("devkit: the self-test in words") {
   DevkitFacts f = devkit_fixture();
+  f.own.lines = 0;
   json b = devkit_body(f, true);
   CHECK(b["sentence"] == "The devkit can read your copy of the game.");
-  CHECK(b["checks"].size() == 2 + kDevkitParts);
+  CHECK(b["checks"].size() == 3 + kDevkitParts);
   for (const json& c : b["checks"]) CHECK(c["state"] == "pass");
   CHECK(row(b, "The game's archives")["detail"] == "All 9 opened.");
   CHECK(item(b, "Elden Ring") == "3.14.15.0");
@@ -152,6 +155,47 @@ TEST_CASE("devkit: the self-test in words") {
   CHECK(item(b, "Checked in").is_null());
   f.version.reset();
   CHECK(item(devkit_body(f, true), "Elden Ring").is_null());
+}
+
+TEST_CASE("devkit: EldenNet's own texts against the game's, with our file and line and never a word") {
+  constexpr const char* kOwn = "EldenNet's own texts";
+  DevkitFacts f = devkit_fixture();
+  json b = devkit_body(f, true);
+  CHECK(b["sentence"] == "The devkit can read your copy of the game.");  // whatever our texts are like
+  CHECK(row(b, kOwn)["state"] == "warn");
+  CHECK(row(b, kOwn)["detail"].get<std::string>().find("1 place has six words") == 0);
+  CHECK(row(b, kOwn)["detail"].get<std::string>().ends_with(" See Same words."));  // every one of them is listed
+  REQUIRE(b["rows"].size() == 2);
+  CHECK(b["rows"][0] == json{{"id", "0"}, {"file", "personas/an_invented_one.toml"}, {"line", "40"}, {"word", "12"},
+                             {"words", "7"}, {"texts", "2"}, {"kind", "Part of a text"}});
+  CHECK(b["rows"][1]["kind"] == "A name");
+  std::set<std::string> columns;
+  for (const json& c : b["columns"]) columns.insert(c["id"].get<std::string>());
+  for (const auto& [key, value] : b["rows"][0].items()) CHECK((key == "id" || columns.contains(key)));
+  f.own.lines = 212;
+  f.own.places[0].kind = DevkitOwnWords::Kind::Whole;
+  b = devkit_body(f, true);
+  CHECK(row(b, kOwn)["detail"].get<std::string>().find("212 places have six words") == 0);
+  CHECK(row(b, kOwn)["detail"].get<std::string>().ends_with(" Same words lists the first 2 of 213."));
+  CHECK(b["rows"][0]["kind"] == "A whole text");
+
+  f.own.lines = 0;
+  for (const auto& [names, words] : {std::pair{0U, "None of them has six words"}, std::pair{1U, "Nothing but 1 long name of"},
+                                     std::pair{4U, "Nothing but 4 long names of"}}) {
+    f.own.names = names;
+    b = devkit_body(f, true);
+    CHECK(row(b, kOwn)["state"] == "pass");
+    CHECK(row(b, kOwn)["detail"].get<std::string>().find(words) == 0);
+  }
+  f.own = {};
+  f.own.comparing = true;
+  CHECK(row(devkit_body(f, true), kOwn)["state"] == "wait");
+  f.own.known = true;
+  f.own.why = DevkitFault::NoOodle;
+  b = devkit_body(f, true);
+  CHECK(row(b, kOwn)["state"] == "fail");
+  CHECK(row(b, kOwn)["detail"].get<std::string>().find("unpacker") != std::string::npos);
+  CHECK(b["rows"].empty());
 }
 
 TEST_CASE("devkit: every way it can stand has words of its own, and every fault") {

@@ -29,6 +29,7 @@ constexpr std::array<std::string_view, 1> kPictures = {"icons"};
 constexpr std::array<std::string_view, 2> kQualities = {"high", "low"};
 constexpr std::array<std::string_view, 11> kFormats = {"other", "bc1", "bc2",   "bc3",   "bc4", "bc5",
                                                        "bc6",   "bc7", "rgba8", "bgra8", "bgr8"};
+constexpr std::array<std::string_view, 3> kKinds = {"part", "whole", "name"};  // of WordsFound::Place
 constexpr std::array<std::string_view, 3> kHas = {"no_number", "no_text", "text"};
 constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",     "tile", "items",
                                                              "menus", "placement", "model"};
@@ -453,6 +454,50 @@ SaysFound says_of(Fields& f, std::string_view body, std::optional<Broken>& wrong
   return a;
 }
 
+bool is_own_name(std::string_view name) noexcept {
+  return !name.empty() && name.size() <= kMostOwnName && std::all_of(name.begin(), name.end(), [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '.' ||
+           c == '-' || c == '/';
+  });
+}
+
+WordsFound words_of(Fields& f) {
+  WordsFound a;
+  a.id = f.number("id", 1);
+  a.files = f.number("files");
+  a.words = f.number("words");
+  a.texts = f.number("texts");
+  a.lines = f.number("lines");
+  a.names = f.number("names");
+  a.millis = f.number("millis");
+  if (const json* const places = f.up_to(f.next("places"), kMostAlike)) {
+    for (const json& one : *places) {
+      if (!one.is_array() || one.size() != 6 || !one[0].is_string() ) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      WordsFound::Place p;
+      p.file = one[0].get<std::string>();
+      if (!is_own_name(p.file)) f.wrong(Broken::Word);
+      p.line = f.whole(&one[1], 1, kMost32), p.word = f.whole(&one[2], 1, kMost32);
+      p.words = f.whole(&one[3], kLeastAlike, kMost32);
+      p.texts = f.whole(&one[4], 1, kMost32);
+      p.kind = f.one_of<WordsFound::Kind>(&one[5], kKinds);
+      if (!a.places.empty() && a.places.back().kind == WordsFound::Kind::Name && p.kind != WordsFound::Kind::Name) {
+        f.wrong(Broken::Range);
+      }
+      a.places.push_back(std::move(p));
+    }
+  }
+  const auto lines = static_cast<std::size_t>(std::count_if(
+      a.places.begin(), a.places.end(), [](const auto& p) { return p.kind != WordsFound::Kind::Name; }));
+  if (lines != std::min<std::size_t>(a.lines, kMostAlike) ||
+      a.places.size() - lines != std::min<std::size_t>(a.names, kMostAlike - lines)) {
+    f.wrong(Broken::Range);
+  }
+  return a;
+}
+
 std::optional<Broken> read_names(std::string_view body, std::vector<PackFound::Image>& images) {
   if (!proto::valid_utf8(body)) return Broken::Body;
   for (PackFound::Image& image : images) {
@@ -585,6 +630,7 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.from = f.number("from", 0, kMostSamples - 1);
     return finished<Sound, Question>(f, q, none(body));
   }
+  if (word == "words") return finished<Words, Question>(f, Words{f.number("id", 1)}, none(body));
   return Unexpected{Broken::Word};
 }
 
@@ -699,6 +745,10 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     ModelFound a = model_of(f);
     return finished<ModelFound, Answer>(f, std::move(a), none(body));
   }
+  if (word == "words") {
+    WordsFound a = words_of(f);
+    return finished<WordsFound, Answer>(f, std::move(a), none(body));
+  }
   if (word == "lines") {
     LinesFound a = found_of(f);
     return finished<LinesFound, Answer>(f, std::move(a), none(body));
@@ -781,6 +831,8 @@ std::string bytes_of(const Question& question) {
           return with_lengths({{"t", "says"}, {"id", q.id}, {"key", q.key}, {"from", q.from}, {"count", q.count}}, {});
         } else if constexpr (std::is_same_v<Q, Sound>) {
           return with_lengths({{"t", "sound"}, {"id", q.id}, {"voice", q.voice}, {"which", q.which}, {"from", q.from}}, {});
+        } else if constexpr (std::is_same_v<Q, Words>) {
+          return with_lengths({{"t", "words"}, {"id", q.id}}, {});
         } else {
           static_assert(std::is_same_v<Q, Image>);
           return with_lengths({{"t", "image"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
@@ -871,6 +923,14 @@ std::string bytes_of(const Answer& answer) {
                                {"sayings", std::move(sayings)}}, words);
         } else if constexpr (std::is_same_v<A, SoundFound>) {
           return with_lengths({{"t", "sound"}, {"id", a.id}, {"rate", a.rate}, {"total", a.total}}, a.sound);
+        } else if constexpr (std::is_same_v<A, WordsFound>) {
+          json places = json::array();
+          for (const auto& p : a.places) {
+            places.push_back(json::array({p.file, p.line, p.word, p.words, p.texts, name_of(kKinds, p.kind)}));
+          }
+          return with_lengths({{"t", "words"}, {"id", a.id}, {"files", a.files}, {"words", a.words},
+                               {"texts", a.texts}, {"lines", a.lines}, {"names", a.names},
+                               {"places", std::move(places)}, {"millis", a.millis}}, {});
         } else {
           static_assert(std::is_same_v<A, Fault>);
           return with_lengths({{"t", "fault"}, {"id", a.id}, {"why", to_string(a.why)}}, {});

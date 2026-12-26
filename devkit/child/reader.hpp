@@ -108,6 +108,7 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Speakers& question);
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
   [[nodiscard]] messages::Answer reply(const messages::Sound& question);
+  [[nodiscard]] messages::Answer reply(const messages::Words& question);
   [[nodiscard]] Read<const VoiceBanks*> banks();
   // The banks once they know how the voices of the talk texts are named, the expansion's among them.
   [[nodiscard]] Read<const VoiceBanks*> named_banks();
