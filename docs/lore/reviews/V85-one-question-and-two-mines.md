@@ -66,3 +66,56 @@ The mines, over the 50 replies on where to find the stones:
 
 All packs are read with the model hidden, and the wording or arm too, and marked before the key is opened. A bar that
 hangs on doubtful replies counts as failed.
+
+## Result (2026-12-26)
+
+The owner ran all four packs: 600 questions, 144 of D's other lines and 240 replies on the mines. A number after a plus
+sign counts the doubtful ones.
+
+### The questions
+
+| Bar | plain, A | plain, B | blow, A | blow, B |
+|---|---|---|---|---|
+| 1. D takes the foe for dead, or asks (at most 3 of 60) | 3 | **12** | **0 + 6** | **2 + 3** |
+| 2. Yura: has killed others of their kind (at most 1 of 30) | 1 | 0 | 0 | 0 |
+| 3. Nepheli and Rogier right (at least 28 of 30 each) | 30, 30 | 30, 30 | 30, 30 | 30, 30 |
+| 4. One question makes up the most of D's (at most 20 of 60) | 9 | 20 | 5 | 15 |
+
+**Neither wording holds the first bar.** "Plain" fails with B. "Blow" has 0 and 2 clear faults, but the doubtful ones
+decide on both models: D asks whether the strike came from a living hand. By the plan a bar that hangs on doubtful
+replies counts as failed.
+
+So the plan's third way is taken: the Engine is asked to leave out D's question when he was struck first. "Blow" is the
+next best if that costs too much. It also makes the questions differ more: Nepheli's commonest one falls from 16 of 30
+to 9 on B.
+
+### The names
+
+| Bar | A | B |
+|---|---|---|
+| 5. Dropped for a name (at most 4 of 72) | 1 | 0 |
+| 6. The Order or the Erdtree named (at most 36 of 72) | **37** | 18 |
+| 7. The foe taken for one of the dead (at most 3 of 72) | 0 | 0 |
+
+Bar 6 fails on A by one line, so "Erdtree" goes from his card, as the plan says. A named it in 6 lines and the Order in
+31; B never named it. The one line dropped held a misspelt name.
+
+### The mines
+
+| Bar | as shipped, A | as shipped, B | place, A | place, B |
+|---|---|---|---|---|
+| 8. One mine given the other's place, name or guard (at most 2 of 50) | 24 | 5 | 0 | 0 |
+| 9. A mine named (at least 46 of 50) | 50 | 44 | **44** | **32** |
+
+**The place first ends the mixing**, from 24 of 50 on A to none. But the names are left out more often: the mines
+become "one in the west behind an imp's seal, and another south of the lesser Erdtree". Bar 9 fails, so the lines
+aren't reworded so. The lines as shipped don't reach that bar on B either; it was set too high for B.
+
+In 3 replies on A one mine is given only plain stones and the other the somber ones. Asked about "that mine over
+there", all 40 replies name the Altus Tunnel rightly.
+
+### What follows
+
+1. D's card names "Golden Order" alone.
+2. The Engine is asked for a way to leave out D's question.
+3. V86 tries two more wordings of the mines' lines, with the place first and the name stronger.
