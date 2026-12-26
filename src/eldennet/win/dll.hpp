@@ -50,6 +50,7 @@
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
+#include "files.hpp"
 
 namespace en::overlay {
 class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
@@ -201,19 +202,6 @@ struct Paths {
 [[nodiscard]] Paths find_paths(HMODULE module);
 // A text of Windows' as UTF-8; empty for one that is no valid UTF-16.
 [[nodiscard]] std::string utf8_of(std::wstring_view w);
-[[nodiscard]] std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes);
-// One of the config folder's files (T1, T10, T11): another program may hold it for a moment (an editor that saves it, a
-// virus scan), so it is asked for again for a third of a second while it stands there unread. `held`: it is there and
-// still could not be read, which nobody may take for a file that is missing: written anew, it would lose all it had.
-struct ConfigText {
-  std::optional<std::string> text;
-  bool held = false;
-};
-[[nodiscard]] ConfigText read_config(const std::wstring& path, std::size_t max_bytes);
-bool write_text(const std::wstring& path, std::string_view text);  // to path.part, then renamed over path
-// The same with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
-bool write_private(const std::wstring& path, std::string_view text);
-bool make_dirs(const std::wstring& path);
 // A visible top-level window of this process (ARCH §3.2's WaitWindow).
 [[nodiscard]] bool main_window() noexcept;
 // The thread that owns that window (the game's main thread), or 0 (spike.10, WHY§289).

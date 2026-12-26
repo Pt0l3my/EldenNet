@@ -5836,6 +5836,70 @@ case("launcher-eldennet-own-voices", LGAME + ["--dll", "{eldennetdll}", "--conso
           "on the list, one that is gone goes off it, a later EldenNet's list is moved aside and never written over")
 
 
+# The voice samples out of the player's game whose list of choices isn't as it was left (WHY "couldn't be read" is not
+# "nothing there"): held in the first start, a later EldenNet's in the second. No choice is written over in either.
+CHOSEN_LIST = {"schema": 1, "game": "another", "people": {"reader_one": {"voice": 7, "which": 0, "millis": 5000,
+                                                                       "player": True}}, "speakers": []}
+CHOSEN_LATER = '{"schema": 2, "people": {"reader_one": 7}}'
+CHOSEN_SEEN = {}
+
+
+def chosen_folder(paths):
+    return os.path.join(paths["appdata"], "EldenNet", "voices", "game")
+
+
+def install_chosen(paths):
+    os.makedirs(os.path.join(chosen_folder(paths), "chosen.json"))  # refused as a file is that another program holds
+
+
+def during_chosen(paths, out):
+    root, log = chosen_folder(paths), os.path.join(paths["appdata"], "EldenNet", "logs", "eldennet.log")
+
+    def says(words, timeout):
+        until = time.monotonic() + timeout
+        while time.monotonic() < until:
+            if os.path.isfile(log):
+                with open(log, encoding="utf-8", errors="replace") as f:
+                    if re.search(words, f.read()):
+                        return True
+            time.sleep(0.05)
+        return False
+    out["held"] = says(r"samples_read .*held=1", 40)
+    os.rmdir(os.path.join(root, "chosen.json"))
+    with open(os.path.join(root, "list"), "w") as f:
+        json.dump(CHOSEN_LIST, f)
+    os.rename(os.path.join(root, "list"), os.path.join(root, "chosen.json"))
+    out["read"] = says(r"samples_read .*kept=1 held=0", 20)
+
+
+def between_chosen(paths, n):
+    CHOSEN_SEEN[paths["case"]] = own_voice_folder_files(chosen_folder(paths))
+    with open(os.path.join(chosen_folder(paths), "chosen.json"), "w") as f:
+        f.write(CHOSEN_LATER)
+
+
+def check_chosen(r):
+    failures = []
+    need(r.during.get("held") and r.during.get("read"), "what was waited for in the log: %s" % r.during, failures)
+    before, after = CHOSEN_SEEN.pop(r.paths["case"], {}), own_voice_folder_files(chosen_folder(r.paths))
+    need(sorted(before) == ["chosen.json"] and
+         json.loads(before["chosen.json"])["people"]["reader_one"] == CHOSEN_LIST["people"]["reader_one"],
+         "the folder after the first start: %s" % sorted(before), failures)
+    need(after.get("chosen.old.json", b"").decode() == CHOSEN_LATER,
+         "the folder after the second start: %s" % sorted(after), failures)
+    failures += any_line(r.runs[1], "ELDENNET", "samples_list", aside=1)
+    failures += any_line(r.runs[1], "ELDENNET", "samples_read", files=0, kept=0, held=0)
+    return failures + en_log_is_clean(r.runs[0]) + en_log_is_clean(r.runs[1])
+
+
+case("launcher-eldennet-chosen-samples", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=1500),
+     again=[LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600)], between=between_chosen,
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+     prepare=install_eldennet("schema = 2\n", then=install_chosen), during=during_chosen, check=check_chosen,
+     what="The list of the voice samples chosen out of the game: one that is held is waited for, and a later "
+          "EldenNet's is moved aside and never written over")
+
+
 # Every character's own voice out of the player's game (O270), as a player has it: a speech server's address alone, and
 # the one of ours whose body stands in the invented game has the recording EldenNet chose: the one of 7 seconds, which is
 # nearest to 8 of those from 3 to 10. Voice › Voice samples lists them all with their words and length; one is heard,

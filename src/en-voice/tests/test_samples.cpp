@@ -437,6 +437,22 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
   }
 }
 
+TEST_CASE("samples: a list that isn't of this form is told apart, so that nobody writes over it") {
+  SampleBook b = known();
+  b.read_kept("", "g");
+  REQUIRE(b.next(true, false, std::vector<std::string>{"miller"}) == Ask{What::Lines, 20, {}, true});
+  b.told_lines(20, std::vector<GameLine>{line(200, 7'000)});
+  const auto kept = b.take_kept();
+  REQUIRE(kept);
+  CHECK(SampleBook::is_kept(*kept));
+  CHECK(SampleBook::is_kept(R"({"schema":1,"people":{}})"));
+  for (const char* text :
+       {"", "{", "[]", R"({"schema":2,"people":{}})", R"({"schema":1})", R"({"schema":1,"people":7})"}) {
+    CHECK_FALSE(SampleBook::is_kept(text));
+  }
+  CHECK_FALSE(SampleBook::is_kept(kept->substr(0, kept->size() / 2)));
+}
+
 TEST_CASE("samples: a choice whose sound hadn't come when the game ended is asked for again, not taken for the old") {
   SampleBook b = known();
   const std::vector<GameLine> lines = {line(200, 7'000), line(201, 5'000)};

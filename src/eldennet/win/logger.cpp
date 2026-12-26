@@ -226,7 +226,8 @@ R* ring_of(std::atomic<R*>& slot) noexcept {
 bool layer_rel(std::string_view rel) { return en::core::layer_target(rel).has_value(); }
 
 // One of the profile editor's changes, made on the file as it is now (NPC §4.7's save path). The previous version stays
-// as <file>.bak; a removal leaves the file as the .bak; a read of the .bak gives its text, at most 8 KB.
+// as <file>.bak; a removal leaves the file as the .bak; a read of the .bak gives its text, at most 8 KB. The editor
+// also saves over a file that the load refused, by hand and too long or broken: that one stays as <file>.old besides.
 ProfileWritten write_profile(const ProfileWrite& w) {
   ProfileWritten out;
   out.token = w.token;
@@ -239,9 +240,8 @@ ProfileWritten write_profile(const ProfileWrite& w) {
     case ProfileWrite::Op::Write: {
       const std::size_t cut = file.find_last_of(L'\\');
       (void)make_dirs(file.substr(0, cut));
-      // The previous version, for restore: read and written again (no import of the DLL's own for a copy).
-      if (std::optional<std::string> previous = read_text(file, 8u << 10)) (void)write_text(bak, *previous);
-      out.ok = write_text(file, w.text);
+      // The previous version, for restore; the editor's own files alone have a revision that can be read.
+      out.ok = replace_kept(file, w.text, [](std::string_view was) { return en::core::layer_rev(was) != 0; });
       break;
     }
     case ProfileWrite::Op::Remove:
