@@ -1,0 +1,13 @@
+# The replies of b162-soldiers-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Ask one, if you like a spear."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Folk with cold feet, mostly."
+first_token_ms = 600
+chunk_ms = 40

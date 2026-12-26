@@ -23,7 +23,7 @@ text    = "The demigod Miquella raised the Haligtree in the far north as a refug
   [[entry.part]]
   id      = "state"
   topics  = ["rotting tree", "lord gone", "haligtree's soldiers"]
-  near    = ["rot", "rotting", "the soldiers", "these soldiers", "those soldiers"]
+  near    = ["rot", "rotting", "the soldiers", "these soldiers", "those soldiers", "whose soldiers"]
   text    = "The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still."
 
   [[entry.part]]
