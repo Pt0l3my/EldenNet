@@ -201,6 +201,8 @@ struct Started {
 [[nodiscard]] bool remove_admin_tick(const fs::path& exe);
 // Whether this program runs as administrator already.
 [[nodiscard]] bool is_admin();
+// Whether we have an administrator's rights and the desktop hasn't: nothing can be dragged from it to us by OLE then.
+[[nodiscard]] bool above_desktop();
 // The game, suspended, in its own folder, with the launcher's environment as `env` edits it (spikes.hpp: the appid for
 // the env method, the spike folder in an observer's run). No handles inherited. A copy that Windows starts only as
 // administrator (the player's tick on eldenring.exe) is started a second time with the launcher's own rights.
@@ -308,8 +310,9 @@ class TaskPanel {
   // Makes the window at the top right of the monitor `beside` is on (the primary one for null). False: no window
   // could be made; the tasks are still told on the console.
   bool open(HWND beside);
-  [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
-  [[nodiscard]] HWND window() const noexcept { return hwnd_; }
+  [[nodiscard]] bool is_open() const noexcept { return open_; }  // resting too
+  [[nodiscard]] HWND window() const noexcept { return hwnd_; }     // null while it rests: there is none then
+  [[nodiscard]] RECT place() const noexcept;                       // where it stands, or stood before it rested
   // What it shows: painted again only when it changes. `key_works`: the Pause key confirms (else only the click).
   // `note`: the line about notes, or nothing where no note can be written; `asks`: it is a question. `more`: the
   // small buttons under the panel's own.
@@ -327,10 +330,13 @@ class TaskPanel {
   };
   [[nodiscard]] Stands stands(DWORD game_pid) const noexcept;
   void raise() noexcept;  // on top again, whatever its text does
-  // Out of sight while the game's own picture has the list (and back at once where it has it no more); it goes on
-  // taking what it is to show.
-  void rest(bool on) noexcept;
+  // Gone while the game's own picture has the list, and made anew where it has it no more; it goes on taking what it is
+  // to show. Hidden alone, the window was left standing on a player's screen, blank, over the picture's own list (the
+  // owner, 2026-12-26): one that doesn't exist can't.
+  void rest(bool on);
   [[nodiscard]] bool resting() const noexcept { return resting_; }
+  // How many windows of this kind there are on this PC, another launcher's as well: for the log, none while it rests.
+  [[nodiscard]] static int count() noexcept;
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -341,9 +347,13 @@ class TaskPanel {
 
  private:
   int layout(HDC measure, HDC draw);
+  bool make(const RECT& at);
+  void fit();  // as high as what it holds, and painted
 
   HWND hwnd_ = nullptr;
+  bool open_ = false;
   bool resting_ = false;
+  RECT place_{0, 0, 0, 0};
   HFONT title_font_ = nullptr;
   HFONT text_font_ = nullptr;
   int dpi_ = 96;
@@ -371,8 +381,9 @@ class NoteBox {
   NoteBox(const NoteBox&) = delete;
   NoteBox& operator=(const NoteBox&) = delete;
 
-  // Makes the box under `panel` (on `game`'s monitor where there is no panel). It does not take the keyboard yet.
-  bool open(HWND panel, HWND game, std::string_view heading);
+  // Makes the box under the panel's place (at the top right of `game`'s monitor for null). It does not take the keyboard
+  // yet.
+  bool open(const RECT* panel, HWND game, std::string_view heading);
   // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.
   bool to_front();
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }

@@ -629,7 +629,8 @@ known topic rumour s0 text lore.places.altus.caves#altus_tunnel
     The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two
     warriors made of crystal guard the end.
 known topic rumour s0 text lore.places.altus.caves#old_tunnel
-    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest chamber.
+    The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing stones there,
+    and a troll holds the deepest chamber.
 known topic rumour s0 text lore.places.altus.caves#sealed_tunnel
     The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not
     really there.
@@ -778,8 +779,8 @@ known topic rumour s0 text lore.places.liurnia.caves#academy_cave
     The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal. Sorcerers work
     there, and warriors made of crystal stand guard.
 known topic rumour s0 text lore.places.liurnia.caves#academy_mine
-    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone there,
-    and a warrior made of crystal guards the deepest part.
+    The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig glintstone and
+    smithing stones there, and a warrior made of crystal guards the deepest part.
 known topic rumour s0 text lore.places.liurnia.tombs#roads_end
     The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish. Imps creep
     about in them, and a snail in the last hall calls up shades to fight for it.

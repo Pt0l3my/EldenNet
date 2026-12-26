@@ -667,8 +667,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                                                     {"key", "id"}});
         if (b["kind"] == "form") {
           ++forms;
-          CHECK((b["command"] == "providers.add" || b["command"] == "report.build" || b["command"] == "voice.words"));
-          CHECK(b.contains("key") == (b["command"] == "voice.words"));  // about the character who is chosen
+          const std::string command = b["command"].get<std::string>();
+          CHECK((command == "providers.add" || command == "report.build" || command.starts_with("voice.")));
+          CHECK(b.contains("key") == command.starts_with("voice."));  // about the character who is chosen
         }
         if (b["kind"] == "upload") {
           ++uploads;
@@ -681,7 +682,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
   // Back, Hear and Use.
   CHECK(row_actions == 17);
-  CHECK(forms == 4);
+  CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.

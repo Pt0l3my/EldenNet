@@ -399,7 +399,7 @@ const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core, const en:
       });
 }
 
-void voice_try(Shell& s, std::string_view as) noexcept {
+void voice_try(Shell& s, const ov::VoiceTry& what) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     VoiceRun& v = run_of(s);
     if (v.address.base.empty()) return;
@@ -407,7 +407,7 @@ void voice_try(Shell& s, std::string_view as) noexcept {
       (void)voices_of(s, v);
       give(s, v);
     }
-    v.voices->try_it(ov::kVoiceSays, as);
+    v.voices->try_it(what.say.empty() ? ov::kVoiceSays : std::string_view(what.say), what.as);
     notes(v);
   });
 }

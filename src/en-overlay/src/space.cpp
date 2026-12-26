@@ -2676,7 +2676,18 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                                          : sample_try_refusal(*facts.samples, whose);
         if (!why.empty()) return refuse("not_now", why);
       }
-      voice_try_ = std::move(whose);
+      std::string say;  // the player's own words, which nothing of ours keeps or logs
+      if (args.is_object() && args.contains("words")) {
+        const json& words = args["words"];
+        if (!words.is_string() || words.get_ref<const std::string&>().size() > kVoiceTryMax) {
+          return refuse("invalid_value", "");
+        }
+        say = words.get<std::string>();
+        if (say.find_first_not_of(" \t\r\n") == std::string::npos) {
+          return refuse("invalid_value", "Write what they should say first.");
+        }
+      }
+      voice_try_ = VoiceTry{std::move(whose), std::move(say)};
       notes_.back().result = "ok";
       return answer(id, "", "");
     }

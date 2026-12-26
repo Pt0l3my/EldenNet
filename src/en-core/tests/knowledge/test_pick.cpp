@@ -1148,3 +1148,23 @@ TEST_CASE("B155: the name of a cave, a tomb or a ruin is read whole") {
   CHECK(has(before, at_large));
   CHECK(has(asked_of(loose, "kale", "Where is the Old Altus Tunnel?"), tunnel));
 }
+
+TEST_CASE("B156: who asks for smithing stones hears of the mine at hand") {
+  const UnitsWorld w = units_world();
+  const auto asked = [&](const std::string& question, const std::string& region) {
+    Moment m;
+    m.region = region;
+    m.player = {question};
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      return " " + shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const std::string mine = " lore.places.limgrave.caves#mine=";
+  CHECK(asked("Where can I find smithing stones?", "limgrave").find(mine) != std::string::npos);
+  CHECK(asked("What is that mine over there?", "limgrave").find(mine) != std::string::npos);
+  // What the stones are for is no question about a place, and in another land that mine is far off.
+  CHECK(asked("What are smithing stones for?", "limgrave").find(mine) == std::string::npos);
+  CHECK(asked("Where can I find smithing stones?", "caelid").find(mine) == std::string::npos);
+}

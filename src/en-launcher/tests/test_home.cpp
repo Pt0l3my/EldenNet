@@ -300,6 +300,61 @@ TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or ad
   CHECK_FALSE(h.look.updates.open);
 }
 
+TEST_CASE("a file held over the window: the drop zone glows where it can be let go, and says so where it can't") {
+  Home h = two();
+  Seen s{h};
+  const auto lights = [&] {  // the glow's lines, outside and inside the zone's edge
+    return std::count_if(s.v.paints.begin(), s.v.paints.end(), [&](const Paint& p) {
+      const float off = s.v.zone.x - p.box.x;
+      return p.shape == Shape::Frame && off > -12 && off < 12 && p.box.y - s.v.zone.y == -off && (p.ink >> 24) < 0x60;
+    });
+  };
+  // Over the copies there is no zone; a zip can be let go there all the same, and the page opens with it.
+  CHECK(s.v.zone.w == 0);
+  CHECK(h.hold(400, 300, true, s.v));
+  CHECK(h.held() == Held::Window);
+  CHECK(h.let_go());
+  CHECK_FALSE(h.let_go());
+
+  s.click(Kind::Updates);
+  const Box zone = s.v.zone;
+  const float x = zone.x + zone.w / 2, y = zone.y + zone.h / 2;
+  REQUIRE(zone.has(x, y));
+  CHECK(lights() == 0);
+  // Beside the zone, then over it, then away again.
+  CHECK(h.hold(x, zone.y - 40, true, s.v));
+  CHECK(h.held() == Held::Window);
+  s.now();
+  CHECK(lights() == 0);
+  CHECK(s.says("Drop EldenNet's zip file here"));
+  CHECK(h.hold(x, y, true, s.v));
+  CHECK_FALSE(h.hold(x + 5, y, true, s.v));  // nothing new to draw
+  s.now();
+  picture(h, "updates-held");
+  CHECK(lights() == 14);
+  CHECK(s.says("Let go to add this file"));
+  CHECK_FALSE(s.says("Drop EldenNet's zip file here"));
+  for (const Paint& p : s.v.paints) CHECK((p.box.x >= 0 && p.box.right() <= s.v.width));
+  CHECK(h.let_go());
+  s.now();
+  CHECK(lights() == 0);
+
+  // Not a zip, and a zip while a file is being read: no glow, and a word that says why. While GitHub is asked it can go.
+  CHECK(h.hold(x, y, false, s.v));
+  CHECK(h.held() == Held::Other);
+  s.now();
+  picture(h, "updates-held-other");
+  CHECK(lights() == 0);
+  CHECK(s.says("This isn't a zip file"));
+  h.look.starting = true;
+  CHECK_FALSE(h.hold(x, y, true, s.v));
+  CHECK(s.now().says("Not now: EldenNet is at work"));
+  h.look.starting = false;
+  h.look.updates.looking = true;
+  CHECK(h.hold(x, y, true, s.v));
+  CHECK(h.held() == Held::Zone);
+}
+
 TEST_CASE("a newer version is out: a mark at the page's name and a sentence over the copies") {
   Home h = two();
   Seen s{h};

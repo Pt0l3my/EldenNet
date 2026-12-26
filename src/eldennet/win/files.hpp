@@ -24,6 +24,8 @@ namespace eldennet {
 // One of the config folder's files (T1, T10, T11): another program may hold it for a moment (an editor that saves it, a
 // virus scan), so it is asked for again for a third of a second while it stands there unread. `held`: it is there and
 // still could not be read, which nobody may take for a file that is missing: written anew, it would lose all it had.
+// One of nothing but NUL letters is answered as an empty one: a power cut leaves such a file, and nothing of the player's
+// is in it. With one letter of any other kind it is theirs, whatever else is there.
 struct ConfigText {
   std::optional<std::string> text;
   bool held = false;

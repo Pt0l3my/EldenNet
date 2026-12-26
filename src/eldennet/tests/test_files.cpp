@@ -100,6 +100,31 @@ TEST_CASE("files: one that can't be read now is held, and only one that isn't th
   CHECK(read_config(dir / L"a<b.toml", 100).held);
 }
 
+TEST_CASE("files: one that a power cut left with nothing in it is an empty one, and costs no copy") {
+  const Folder dir;
+  const std::wstring file = dir / L"settings.toml", bak = dir / L"settings.toml.bak", old = dir / L"settings.toml.old";
+  const std::string zeros(100, '\0');
+  REQUIRE(write_text(file, zeros));
+  CHECK(read_config(file, 100).text == "");
+  CHECK(read_config(file, 99).text == zeros);  // too long: refused by its size, and never taken for nothing
+  const WholeText list = read_whole(file, old, 100, &good);
+  CHECK((!list.held && !list.aside && list.text.empty()));
+  CHECK(whole(file) == zeros);
+  // The copy of the save before is the player's last whole text now.
+  REQUIRE(write_text(bak, "rev 1"));
+  CHECK(replace_kept(file, "rev 2", &ours));
+  CHECK(whole(file) == "rev 2");
+  CHECK(whole(bak) == "rev 1");
+  CHECK(whole(old) == "(none)");
+  // One letter of theirs, wherever it stands, and all of it is.
+  for (const std::size_t at : {std::size_t{0}, std::size_t{50}, std::size_t{99}}) {
+    std::string text = zeros;
+    text[at] = '#';
+    REQUIRE(write_text(file, text));
+    CHECK(read_config(file, 100).text == text);
+  }
+}
+
 TEST_CASE("files: a list of a form that isn't known goes aside before one is written in its place") {
   const Folder dir;
   const std::wstring file = dir / L"list.json", old = dir / L"list.old.json";

@@ -571,8 +571,8 @@ class Space {
   void folder_opened(bool ok);
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
-  // T6: voice.try, for the DLL to make: as whom the sentence is said (empty: as nobody).
-  [[nodiscard]] std::optional<std::string> take_voice_try() { return std::exchange(voice_try_, std::nullopt); }
+  // T6: voice.try, for the DLL to make.
+  [[nodiscard]] std::optional<VoiceTry> take_voice_try() { return std::exchange(voice_try_, std::nullopt); }
   // Voice samples': what the player asked for, and whose recordings are shown now ("": nobody's, or the list alone).
   [[nodiscard]] std::vector<SampleRequest> take_sample_requests() { return std::exchange(sample_requests_, {}); }
   // T6: a file of the player's for a character (voice.add), once, and what became of it: its answer waits for that.
@@ -735,7 +735,7 @@ class Space {
   std::optional<FolderAsk> folder_;                                           // the folder to open, until taken
   FolderAsk opening_which_;                                               // the one on its way
   std::optional<std::pair<std::uint64_t, nlohmann::json>> opening_;        // its reply, its id
-  std::optional<std::string> voice_try_;                                   // one sentence to try, until taken
+  std::optional<VoiceTry> voice_try_;                                      // one sentence to try, until taken
   std::vector<SampleRequest> sample_requests_;                             // Voice samples', until taken
   std::optional<AddedFile> voice_file_;                                    // the player's, until taken
   struct Adding {

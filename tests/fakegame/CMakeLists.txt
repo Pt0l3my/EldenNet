@@ -14,7 +14,7 @@ target_link_libraries(fakegame PRIVATE en_third_party en_graceui_sys user32 gdi3
 
 # A stand-in mod loader, which starts the fake game as a loader of a player's own does (O271): the launcher joins it.
 add_executable(fakeloader fakeloader.cpp)
-target_link_libraries(fakeloader PRIVATE shell32)
+target_link_libraries(fakeloader PRIVATE shell32 ole32)
 
 # --- The harness: CTest runs each case of harness.py (its CASES) under Wine on Xvfb, or directly on Windows ------------
 find_package(Python3 COMPONENTS Interpreter)

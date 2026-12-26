@@ -74,14 +74,33 @@ bool remove_admin_tick(const fs::path& exe) {
                          static_cast<DWORD>((rest.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
 }
 
-bool is_admin() {
+namespace {
+
+// Whether a program runs with an administrator's rights; nothing where Windows doesn't say.
+std::optional<bool> elevated(HANDLE process) {
   HANDLE token = nullptr;
-  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) return false;
+  if (!OpenProcessToken(process, TOKEN_QUERY, &token)) return std::nullopt;
   TOKEN_ELEVATION e{};
   DWORD size = 0;
   const bool ok = GetTokenInformation(token, TokenElevation, &e, sizeof e, &size) != FALSE;
   CloseHandle(token);
-  return ok && e.TokenIsElevated != 0;
+  return ok ? std::optional(e.TokenIsElevated != 0) : std::nullopt;
+}
+
+}  // namespace
+
+bool is_admin() { return elevated(GetCurrentProcess()).value_or(false); }
+
+bool above_desktop() {
+  if (!is_admin()) return false;
+  DWORD pid = 0;
+  const HWND desktop = GetShellWindow();
+  if (desktop == nullptr || GetWindowThreadProcessId(desktop, &pid) == 0) return false;  // no desktop to drag from
+  const HANDLE shell = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (shell == nullptr) return true;
+  const bool same = elevated(shell).value_or(false);
+  CloseHandle(shell);
+  return !same;
 }
 
 std::wstring command_line(const std::vector<std::string>& args) {

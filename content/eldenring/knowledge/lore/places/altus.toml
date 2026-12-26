@@ -142,14 +142,16 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "altus_tunnel"
   topics  = ["altus tunnel"]
+  near    = ["mine", "tunnel"]
   lexicon = ["Altus", "Tunnel", "Erdtree", "Plateau"]
   text    = "The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two warriors made of crystal guard the end."
 
   [[entry.part]]
   id      = "old_tunnel"
   topics  = ["old altus tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Old", "Altus", "Tunnel"]
-  text    = "The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest chamber."
+  text    = "The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing stones there, and a troll holds the deepest chamber."
 
   [[entry.part]]
   id      = "sealed_tunnel"

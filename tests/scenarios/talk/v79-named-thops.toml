@@ -121,4 +121,4 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_has = ["Miners dig glintstone there"]
+prompt_has = ["Miners dig glintstone and smithing stones there"]

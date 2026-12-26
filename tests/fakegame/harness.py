@@ -1982,6 +1982,20 @@ case("launcher-window-update-older", PRESSER + [CHECKED + ",escape,500,escape"] 
                                      ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
                               none=(("LAUNCHER", "releases"),)), check_asked(0), check_download_is("own")),
      what="an older download's zip: the page says so, and nothing of it stays", **updating())
+case("launcher-window-drop", PRESSER + ["500," + "tab," * 12 + "enter,500,carry,500,drop," + CHECKED + ",escape,500,escape",
+                                        "--file", "{zip}"] + HOMEARGS + UPDATEARGS,
+     prepare=as_downloaded_with(older_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "window", {"ok": 1, "held_files": 1}),
+                                     ("FAKELOADER", "dragged", {"end": "away", "taken": 0}),
+                                     ("FAKELOADER", "dragged", {"end": "drop", "taken": 1}),
+                                     ("LAUNCHER", "update", {"file": "older"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "releases"),)),
+                  lambda r: [] if all(int(e.get("offered", 0)) > 0 for e in r.events("FAKELOADER", "dragged")) else
+                  ["the window never said that it takes the file"],
+                  check_asked(0), check_download_is("own")),
+     what="a zip dragged over the Updates page with the mouse: carried away again it changes nothing, let go it is read",
+     **updating())
 
 
 def stopped_part_way(paths):
@@ -2907,6 +2921,14 @@ wait = 3
 """
 
 
+def one_list(r):
+    """The steps are there once: in the launcher's window, or in the game's picture and no window exists, hidden ones
+    neither (one hidden alone stood blank over the picture's list on the owner's screen, 2026-12-26)."""
+    told = [(e["in_game"], e.get("windows")) for e in r.events("LAUNCHER", "panel") if "in_game" in e]
+    print("in the picture, windows: %s" % told)
+    return bool(told) and all(n == ("0" if there == "1" else "1") for there, n in told)
+
+
 def check_steps_in_picture(r):
     """A list of steps beside GraceUI: EldenNet draws it in the game's own picture and the launcher's window rests; with
     the menu open Pause still ends a step, the launcher's own key all along; a picture asked for has the list out of it;
@@ -2915,6 +2937,7 @@ def check_steps_in_picture(r):
     need(not [e for e in r.events("LAUNCHER", "mark") if e.get("released")], "EldenNet took the Pause key", failures)
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     need(seen[:1] == ["0"] and "1" in seen, "the list in the picture: %s" % seen, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
     answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
@@ -5448,6 +5471,44 @@ case("launcher-eldennet-graceui-talk-goes", LGAME + ["--dll", "{eldennetdll}", "
           "third; B brings it back in the same talk, and a second line sends it away again")
 
 
+# The game's own talk begins while a reply of ours stands on the screen (NPC §5.8): the reply waits until the other has
+# done and goes on, and the log says so in two lines, so a reply that stood still in play can be told from a slow one.
+def install_talk_held(paths):
+    install_talk(paths)
+    gal = os.path.join(paths["endir"], "gal")
+    shutil.copy2(source_path("gal", "ids.toml"), os.path.join(gal, "ids.toml"))  # what the statics' numbers mean
+    bind_talk_record(gal)
+    bind_offer(gal)
+    place_statics(paths, more=(("talk_world", 1016, "PhraseBook"),))
+
+
+HELD_TALK = "28,31"  # seconds of the world
+
+
+def check_talk_held(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    held = [(e.get("what"), e.get("by"), int(e.get("ms", "0"))) for e in r.events("ELDENNET", "answer_held")]
+    print("the answer held back: %s" % held)
+    need([h[:2] for h in held] == [("began", "talk"), ("went_on", "talk")] and 3000 <= held[-1][2] <= 9000,
+         "what the log says of the answer held back: %s" % held, failures)
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "1", "--talk-spans", HELD_TALK, "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_held), check=check_talk_held,
+     what="The game's own talk over a reply of ours: the reply waits, goes on when the other has done, and the log "
+          "tells both")
+
+
 # The spoken voices (O260): the same conversation with voices on, a recording of the partner's own in the voices folder,
 # and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, in order, with
 # the one recording handed over once under a name made of its sound; the reply's first page waits for its sentence, and
@@ -6006,6 +6067,38 @@ case("launcher-eldennet-chosen-samples", LGAME + ["--dll", "{eldennetdll}", "--c
           "EldenNet's is moved aside and never written over")
 
 
+# What a power cut can leave of a file that was just saved: its name and its length, and nothing but NUL letters in it.
+# Nothing of the player's is in such a one, so EldenNet starts as without it and the pages can write it anew.
+ZEROED = (("config", "settings.toml"), ("config", "providers.toml"), ("config", "secrets.toml"),
+          ("voices", "custom", "files.json"), ("voices", "game", "chosen.json"))
+
+
+def install_zeroed(paths):
+    for name in ZEROED:
+        path = os.path.join(paths["appdata"], "EldenNet", *name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(bytes(300))
+
+
+def check_zeroed(r):
+    run, failures = r.runs[0], []
+    failures += any_line(run, "ELDENNET", "settings", file=1, held=0, refused=0)
+    failures += any_line_kv(run, "ELDENNET", "ai_config", {"result": "missing"})
+    failures += any_line(run, "ELDENNET", "own_voices", people=0, files=0, used=0)
+    failures += any_line(run, "ELDENNET", "samples_read", files=0, kept=0, held=0)
+    for what in ("settings_problem", "own_voices_list", "samples_list"):
+        need(not run.events("ELDENNET", what), "a file of zeros gave a %s line" % what, failures)
+    return failures + en_log_is_clean(run)
+
+
+case("launcher-eldennet-files-of-zeros", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV,
+     prepare=install_eldennet("schema = 2\n", then=install_zeroed), check=check_zeroed,
+     what="Settings, providers, keys and the lists of voices as a power cut can leave them, with NUL letters alone: "
+          "each is as good as none, and none is refused or moved aside")
+
+
 # Every character's own voice out of the player's game (O270), as a player has it: a speech server's address alone, and
 # the one of ours whose body stands in the invented game has the recording EldenNet chose: the one of 7 seconds, which is
 # nearest to 8 of those from 3 to 10. Voice › Voice samples lists them all with their words and length; one is heard,
@@ -6018,6 +6111,9 @@ def install_voice_samples(paths):
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
     voice = pathlib.Path(__file__).resolve().parents[2] / "devkit" / "tests" / "invented_voice.packed"
     devkit_games(paths, bodies=(VOICED_ROW, 13), heard=voice.read_bytes())
+
+
+OWN_WORDS = "Brindlemere lies beyond the weir"
 
 
 def browse_voice_samples(paths, out):
@@ -6072,6 +6168,9 @@ def browse_voice_samples(paths, out):
                 break
             time.sleep(0.5)
         out["went"] = view.wait(E, person, lambda b: "Made in" in b.get("tried", {}).get("sentence", ""), timeout=20)
+        # The player's own words in the same voice: how a name sounds (names.txt).
+        out["own_words"] = view.command(E, "voice.try", {"id": who, "words": OWN_WORDS})
+        out["said"] = until(lambda: [str(x) for x in server.said], lambda all_: len(all_) >= 3)
         # The other one is silent all through, so that it makes no sample: the choice falls back by itself.
         out["use"] = view.command(E, "voice.use", {"id": rows["9.5 s"]})
         out["back"] = view.wait(E, "voice.people", timeout=30, want=lambda b: any(
@@ -6111,17 +6210,19 @@ def check_voice_samples(r):
          failures)
     need(d.get("before") == {} and "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
          "the try in their voice: %s, then %s" % (d.get("before"), (d.get("went") or {}).get("tried")), failures)
-    for step in ("server", "heard", "tried", "as_them", "use", "off"):
+    for step in ("server", "heard", "tried", "as_them", "own_words", "use", "off"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     need("ok" not in d.get("short", {"ok": 1}), "one of 2 seconds was taken: %s" % d.get("short"), failures)
-    need(len(server.said) == 2 and len(server.names) >= 1,
+    need([OWN_WORDS in x for x in d.get("said", [])] == [False, False, True], "said: %s" % d.get("said"), failures)
+    need(len(server.said) == 3 and len(server.names) >= 1,
          "spoken: %d, samples sent: %d" % (len(server.said), len(server.names)), failures)
     need(bool(d.get("back")), "a recording without a sound was kept as the choice", failures)
     need(d.get("gone") is not None and not any(n.endswith((".wav", ".txt")) for n in d.get("gone") or []),
          "the files after the switch: %s" % d.get("gone"), failures)
     # Numbers alone in the log: no word of the game's, nobody's name, and no file's.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + ["localhost"]:
+    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + [
+            "localhost", "Brindlemere"]:
         need(word not in text, "the log holds %s" % word, failures)
     told = [(e.get("what"), e.get("result")) for e in r.events("ELDENNET", "recordings")]
     print("the reader: %s" % told)
@@ -11121,6 +11222,7 @@ def check_steps_behind(r):
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     print("the list in the picture: %s" % seen)
     need(seen == ["0", "1"], "the launcher's window came back: %s" % seen, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
     answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)

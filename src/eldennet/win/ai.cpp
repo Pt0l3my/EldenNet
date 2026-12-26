@@ -963,6 +963,7 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
     const std::wstring config = s.paths.data + L"\\config";
     constexpr std::size_t kMax = 64u << 10;  // DESIGN §11.4: a larger file is refused by its size
     files->providers = read_config(config + L"\\providers.toml", kMax).text;
+    if (files->providers && files->providers->empty()) files->providers.reset();  // not set up, and not a broken file
     if (ConfigText secrets = read_config(config + L"\\secrets.toml", kMax); secrets.text) {
       files->secrets = llm::Secret(std::move(*secrets.text));
     }
@@ -982,7 +983,7 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
 void ai_files_again(ConfigAgain& again, Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     AiState* st = state(s);
-    if (st == nullptr || !again.providers || (st->written_at != 0 && again.at_ms <= st->written_at)) return;
+    if (st == nullptr || !again.providers || again.providers->empty() || (st->written_at != 0 && again.at_ms <= st->written_at)) return;
     const Unsaved left = unsaved();
     if (left.providers || left.secrets || (left.saved_ms != 0 && again.at_ms <= left.saved_ms)) return;
     llm::Secret secrets = again.secrets ? std::move(*again.secrets) : llm::Secret();

@@ -286,8 +286,16 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
   };
   const json mine{{"id", "lantern_keeper"}};
   CHECK(press(s, now(), "voice.try", mine)["ok"] == true);
-  CHECK(s.take_voice_try() == std::optional<std::string>("lantern_keeper"));
+  auto taken = s.take_voice_try();
+  REQUIRE(taken.has_value());
+  CHECK(taken->as == "lantern_keeper");
+  CHECK(taken->say.empty());  // our sentence
   CHECK_FALSE(s.take_voice_try().has_value());
+  CHECK(press(s, now(), "voice.try", {{"id", "lantern_keeper"}, {"words", "Harrow's ford"}})["ok"] == true);
+  taken = s.take_voice_try();
+  REQUIRE(taken.has_value());
+  CHECK(taken->as == "lantern_keeper");
+  CHECK(taken->say == "Harrow's ford");
 
   const auto refused = [&](const json& args) {
     const json r = press(s, now(), "voice.try", args);
@@ -297,6 +305,10 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
   CHECK(refused({{"id", "speaker-70"}}) == "EldenNet doesn't speak for them.");
   CHECK(refused({{"id", "nobody"}}) == "EldenNet doesn't speak for them.");
   CHECK(refused({{"id", "mute_miller"}}) == "They have no recording to speak from yet.");
+  CHECK(refused({{"id", "lantern_keeper"}, {"words", " \t"}}) == "Write what they should say first.");
+  (void)refused({{"id", "lantern_keeper"}, {"words", 7}});
+  (void)refused({{"id", "lantern_keeper"}, {"words", std::string(kVoiceTryMax + 1, 'a')}});
+  CHECK_FALSE(s.take_voice_try().has_value());
   (void)refused({{"id", 7}});
   (void)refused({{"id", ""}});
   const auto keeper =

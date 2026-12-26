@@ -334,6 +334,7 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "mine"
   topics  = ["limgrave tunnels", "limgrave tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Limgrave", "Tunnels", "Agheel", "Lake"]
   text    = "The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and a troll holds the deepest chamber."
 
@@ -370,13 +371,13 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "deathtouched"
   topics  = ["deathtouched catacombs", "deathtouched"]
   lexicon = ["Deathtouched", "Catacombs", "Stormhill"]
-  text    = "The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and bow, and get up again unless struck down twice."
+  text    = "The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and bow. One that falls gets up again, unless it is struck once more where it lies."
 
   [[entry.part]]
   id      = "fringefolk"
   topics  = ["fringefolk hero's grave", "fringefolk"]
-  lexicon = ["Fringefolk", "Hero", "Grave", "Tarnished", "Limgrave"]
-  text    = "The Fringefolk Hero's Grave lies beside the graveyard where many a Tarnished first comes into Limgrave. An imp's seal shuts its door, and a great chariot rolls up and down its passages."
+  lexicon = ["Fringefolk", "Hero", "Grave", "First", "Step", "Church", "Elleh"]
+  text    = "The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An imp's seal shuts its door, and a great chariot rolls up and down its passages."
 
   [[entry.part]]
   id      = "stormhill_gaol"
