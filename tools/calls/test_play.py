@@ -189,6 +189,11 @@ class PlayTest(unittest.TestCase):
                 "game_lines what=reader does=opened how=ok ms=2400",
                 "game_lines what=reader does=road how=asks ms=30 lines=0 answers=0 needs=70 asks=4",
                 "game_lines what=reader does=road how=choice ms=40 lines=3 answers=2 needs=0",
+                "game_lines what=reader does=road how=waits ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:3,c27:same:0:1",
+                "game_lines what=reader does=road how=round ms=40 lines=1 answers=0 needs=2 stays=15:bare:-:1",
+                "game_lines what=said named=3 said=3 first=1 in_order=3 known_ms=410 first_ms=900",
+                "game_lines what=said named=1 said=2 first=0 in_order=0 known_ms=410 first_ms=700",
+                "game_lines what=said named=0 said=1 first=0 in_order=0 known_ms=0 first_ms=700",
                 "game_lines what=known ms=410 questions=2 flags=70 lines=3 answers=2",
                 "game_lines what=texts of=lines table=360 read=3 none=0 unread=0 longest=118",
                 "game_lines what=texts of=answers table=33 read=1 none=0 unread=0 longest=9",
@@ -207,7 +212,12 @@ class PlayTest(unittest.TestCase):
                   "Passages asked of the model: 2; 1 came back good, half within 1.8 s, the slowest after 1.8 s, 1 failed "
                   "or were refused.", "Answers chosen in the game's lists: 1, 1 of them known.",
                   "What the talk's reading came to: 1 known (half within 0.4 s), 1 late (half within 8.0 s).",
-                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1).",
+                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1), round (1), waits (1).",
+                  "The game itself spoke 3 times; with its lines named beforehand 2 times: it began with the first of "
+                  "them 1 time, with another 0 times and with none of them 1 time; 3 of its 5 lines came as named, in "
+                  "their order.",
+                  "Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): "
+                  "15:bare:- (2), c27:same:0 (1).",
                   "Questions of the scripts that it can't answer, by their number: 4 (1).",
                   "Words of its lines in the game's table 360: 5 read, 1 without words or not read, the longest 140 "
                   "characters.", "Words of its answers in the game's table 33: 1 read, the longest 9 characters.",

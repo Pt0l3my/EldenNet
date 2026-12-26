@@ -37,6 +37,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
@@ -67,6 +68,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp

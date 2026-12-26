@@ -175,7 +175,19 @@ def taken(run):
     if ends:
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
-    halts, kinds, stops, opened = {}, {}, {}, []
+    heard = [f for f in lines if f.get("what") == "said"]
+    if heard:
+        firsts = [number(f, "first") for f in heard if number(f, "named")]
+        s = f"The game itself spoke {times(len(heard))}"
+        if firsts:
+            s += (f"; with its lines named beforehand {times(len(firsts))}: it began with the first of them "
+                  f"{times(firsts.count(1))}, with another {times(sum(n > 1 for n in firsts))} and with none of them "
+                  f"{times(firsts.count(0))}")
+        lines_said = sum(number(f, "said") for f in heard if number(f, "named"))
+        if lines_said:
+            s += f"; {sum(number(f, 'in_order') for f in heard)} of its {lines_said} lines came as named, in their order"
+        said.append(s + ".")
+    halts, kinds, stops, opened, stays = {}, {}, {}, [], {}
     for f in lines:
         if f.get("what") != "reader":
             continue
@@ -183,6 +195,9 @@ def taken(run):
             halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
             if "asks" in f:
                 kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
+            for stay in filter(None, f.get("stays", "").split(",")):
+                what = stay.rsplit(":", 1)[0]
+                stays[what] = stays.get(what, 0) + 1
         elif f.get("does") == "stopped":
             stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
         elif f.get("does") == "opened":
@@ -194,6 +209,11 @@ def taken(run):
     if kinds:
         said.append("Questions of the scripts that it can't answer, by their number: " +
                     ", ".join(f"{k} ({n})" for k, n in sorted(kinds.items())) + ".")
+    if stays:
+        most = sorted(stays.items(), key=lambda x: (-x[1], x[0]))
+        said.append("Where the scripts stay they ask (question:how:with, c for one that waits for a part it called): " +
+                    ", ".join(f"{k} ({n})" for k, n in most[:12]) +
+                    (f" and {len(most) - 12} more" if len(most) > 12 else "") + ".")
     if stops:
         said.append("It stopped: " + ", ".join(f"{k} ({n})" for k, n in sorted(stops.items())) + ".")
     use = [f for f in lines if f.get("what") == "reader_use"]

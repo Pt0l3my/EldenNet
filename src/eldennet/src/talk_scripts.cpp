@@ -66,6 +66,33 @@ std::string_view word_of(const msg::LinesFound& f) noexcept {
   return "odd";
 }
 
+std::string_view word_of(msg::LinesFound::Stay::How how) noexcept {
+  using How = msg::LinesFound::Stay::How;
+  switch (how) {
+    case How::Otherwise: return "otherwise";
+    case How::Same: return "same";
+    case How::NotSame: return "not";
+    case How::Above: return "above";
+    case How::AtLeast: return "at_least";
+    case How::Below: return "below";
+    case How::AtMost: return "at_most";
+    case How::Bare: return "bare";
+  }
+  return "otherwise";
+}
+
+std::string stays_of(const msg::LinesFound& f) {
+  std::string out;
+  for (const msg::LinesFound::Stay& s : f.stays) {
+    if (!out.empty()) out += ',';
+    if (s.calling) out += 'c';
+    out += std::to_string(s.question) + ':' + std::string(word_of(s.how)) + ':';
+    out += s.with ? std::to_string(*s.with) : "-";
+    out += ':' + std::to_string(s.times);
+  }
+  return out;
+}
+
 TalkRoad road_of(msg::LinesFound& f) {
   TalkRoad out;
   out.known = f.of == msg::LinesFound::Of::Talk && known(f.why);
@@ -186,6 +213,7 @@ bool TalkScripts::take(ReaderTalk::Said& said, std::uint64_t now_ms) {
     // Which kind of question it is that the reader can't answer; a flag's number stays out of the log.
     if (found->why == Why::Asks) n.asks = found->asks;
     n.more = found->more;
+    n.stays = stays_of(*found);
     h.road = road_of(*found);
     n.lines = static_cast<std::uint32_t>(h.road->lines.size());
     n.answers = static_cast<std::uint32_t>(h.road->answers.size());

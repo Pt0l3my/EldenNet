@@ -20,6 +20,7 @@
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/talk_read.hpp"
+#include "en/shell/talk_said.hpp"
 #include "en/shell/talk_scripts.hpp"
 #include "reader_process.hpp"
 
@@ -53,6 +54,7 @@ struct Talk {
   ReaderPipe process;
   TalkScripts scripts;
   TalkReading reading;
+  en::shell::TalkSaid said;                  // what the game then says, held against it
   std::optional<en::core::TalkWant> want;    // as last given to the reading, and whose it was
   TalkWhose whose;
   bool warmed = false;                       // the game's tables proved, before the first talk needs them
@@ -104,6 +106,7 @@ void write_notes(Talk& t) {
       l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs);
       if (n.asks) l.num("asks", *n.asks);
       if (n.more) l.flag("more", true);
+      if (!n.stays.empty()) l.word("stays", n.stays);
     }
     if (n.exit) l.hex("exit", *n.exit);
     log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
@@ -117,6 +120,10 @@ void write_notes(Talk& t) {
     }
     log(l);
     if (n.what != TalkReading::Note::What::Wanted) write_tallies(t);
+  }
+  for (const en::shell::TalkSaid::Note& n : t.said.notes()) {
+    log(Line("game_lines").word("what", "said").num("named", n.named).num("said", n.said).num("first", n.first)
+            .num("in_order", n.in_order).num("known_ms", n.known_ms).num("first_ms", n.first_ms));
   }
 }
 
@@ -166,6 +173,11 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
   t.want = want;
   t.whose = whose;
   t.reading.want(want, whose, now);
+  t.said.want(want, now);
+  if (snapshot != nullptr && want) {
+    const en::proto::UiState& ui = snapshot->ui;
+    t.said.line(ui.talk_speaker == want->body ? ui.talk_line.value_or(0) : 0, now);
+  }
   if (on && !std::exchange(t.warmed, true)) {
     en::proto::TalkAsk proofs;
     proofs.kind = en::proto::TalkAsk::Kind::Lines;
@@ -185,10 +197,12 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
     (void)s.talk_asks.try_push(*ask);
   }
   t.reading.tick(now);
+  std::optional<en::core::CoreInput::GameLines> lines = t.reading.lines();
+  if (lines) t.said.named(lines->ahead, now);
   write_notes(t);
   write_words(t, s);
   if (t.scripts.runs() && now - t.used_ms >= kUseMs) write_use(t, now);
-  return t.reading.lines();
+  return lines;
 }
 
 #if EN_PROBE
