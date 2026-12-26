@@ -1396,7 +1396,7 @@ constexpr BundledDoc kDocs[] = {
         R"docs(ublic domain","part":"SQLite","version":"3.54.1","what_it_does_in_eldennet":"Keeps memories, con)docs"
         R"docs(versations and combat lines in files on this PC"},{"licence":"MIT","part":"Dear ImGui (its core )docs"
         R"docs(alone)","version":"1.93.0","what_it_does_in_eldennet":"Draws the developer view"},{"licence":"MI)docs"
-        R"docs(T","part":"GraceUI's connection files","version":"GraceUI 0.2.173","what_it_does_in_eldennet":"C)docs"
+        R"docs(T","part":"GraceUI's connection files","version":"GraceUI 0.2.175","what_it_does_in_eldennet":"C)docs"
         R"docs(onnect EldenNet to GraceUI"}]}},{"paragraph":[{"text":"Each Windows program of EldenNet also con)docs"
         R"docs(tains Microsoft's C runtime, under Microsoft's terms for its redistribution. EldenNet uses Windo)docs"
         R"docs(ws's own HTTP library for its requests, and ships no copy of it. Its checks of saves and of Grac)docs"
