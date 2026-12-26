@@ -68,6 +68,14 @@ known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
     An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
+known topic fact s0 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s0 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic fact s0 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -137,8 +145,6 @@ known topic rumour s0 text lore.peoples.ancients.clay_priests
 known topic rumour s0 text lore.places.caelid.sellia
     Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
     to answer to a riddle.
-known topic rumour s0 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 known topic rumour s0 text lore.places.liurnia.shallows#gate_town
@@ -177,14 +183,8 @@ known topic rumour s0 text lore.places.liurnia.church_of_vows
     wronged another.
 known topic rumour s0 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-known topic rumour s0 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-known topic rumour s0 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-known topic rumour s0 text lore.places.liurnia.three_sisters
-    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 known topic rumour s0 text lore.places.liurnia.frenzy_tower
     South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of
     whoever stayed in its sight.
@@ -207,8 +207,6 @@ known topic rumour s0 text lore.places.liurnia.ruins#fringe
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
     A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
     at whoever comes near.
-known topic rumour s0 text lore.places.volcano_manor.house#kin
-    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

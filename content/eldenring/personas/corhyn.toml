@@ -77,6 +77,12 @@ when    = ["true"]
 [[belongs.tie]]                     # the strict school's two principles: his own study, a plain tie (B21)
 to = "lore.powers.golden_order.order#school"
 
+[[belongs.tie]]                     # nor is whom his Order hunts, and whom it scorns, hearsay to him (B137)
+to = "lore.powers.golden_order.order#hunters"
+
+[[belongs.tie]]
+to = "lore.peoples.albinaurics.made_folk#scorned"
+
 [[stages]]
 id = "at_the_hold"
 when = "true"

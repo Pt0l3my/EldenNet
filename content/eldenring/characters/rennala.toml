@@ -133,3 +133,21 @@ inside = true
 to     = "lore.figures.golden_lineage.half_siblings"
 when   = ["false"]
 inside = true
+
+[[belongs.tie]]
+to     = "lore.places.volcano_manor.house#kin"
+when   = ["false"]
+inside = true
+
+# Where her own house stands, and the ways into her academy, she knows without being told (B137).
+[[belongs.tie]]
+to = "lore.places.liurnia.manor#base"
+
+[[belongs.tie]]
+to = "lore.places.liurnia.three_sisters#base"
+
+[[belongs.tie]]
+to = "lore.places.liurnia.academy_ways#base"
+
+[[belongs.tie]]
+to = "lore.places.liurnia.academy_ways#key"

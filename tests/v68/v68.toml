@@ -1,0 +1,53 @@
+# V68: a name said once, then "he", "she" or "it", with and without the words that point back (docs/lore/reviews/V68 on
+# docs/lore). The turns are those that point.
+#   eldennet-engine eval --set tests/v68/v68.toml --jobpack <folder>
+schema = 1
+name = "v68"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v68-he-and-it"
+code = "he"
+kind = "test_question"
+scenario = "../scenarios/talk/v68-he-gideon-ofnir.toml"
+turns = [2, 3, 5, 7, 9, 11, 13, 15]
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v68-he-and-it"
+code = "he"
+kind = "test_question"
+scenario = "../scenarios/talk/v68-he-miriel.toml"
+turns = [2, 3, 5, 7, 9, 11, 13, 15]
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v68-he-and-it"
+code = "he"
+kind = "test_question"
+scenario = "../scenarios/talk/v68-he-corhyn.toml"
+turns = [2, 3, 5, 7, 9, 11, 13, 15]
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v68-he-and-it"
+code = "he"
+kind = "test_question"
+scenario = "../scenarios/talk/v68-he-rogier.toml"
+turns = [2, 3, 5, 7, 9, 11, 13, 15]
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v68-he-and-it"
+code = "he"
+kind = "test_question"
+scenario = "../scenarios/talk/v68-he-kale.toml"
+turns = [2, 3, 5, 7, 9, 11, 13, 15]
+arms = ["positive", "without"]
+repeat = 3

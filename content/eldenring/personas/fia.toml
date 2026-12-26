@@ -95,6 +95,10 @@ when    = ["since('at_the_roots')"]
 inside  = true
 spoiler = 3
 
+[[belongs.tie]]                     # until then his death is to her what everybody has heard (B137)
+to      = "lore.figures.golden_lineage.godwyn#base"
+when    = ["since('at_the_roots')"]
+
 [[stages]]
 id = "at_the_hold"
 when = "true"
