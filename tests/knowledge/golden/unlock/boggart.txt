@@ -34,6 +34,9 @@ known topic fact s0 text lore.beasts.horrors.basilisks
 known topic fact s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
+known topic fact s0 text lore.beasts.horrors.imps
+    Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
+    until someone comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -452,6 +455,9 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
     the use of their legs.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
+known topic rumour s0 text lore.peoples.commoners.miners
+    There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
+    for glintstone, crystal has grown over them.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.

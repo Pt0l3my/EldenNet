@@ -298,6 +298,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b139 = e.id == "lore.customs.roads.perils";
     // B140: the soldiers in gold on the plateau's roads.
     const bool b140 = e.id == "lore.places.altus.guard";
+    // B141: what a player met and can't name.
+    const bool b141 = e.id == "lore.beasts.horrors.imps" || e.id == "lore.peoples.commoners.miners";
     const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
@@ -397,6 +399,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b141 ? "B141-what-was-that-thing"
                         : b140 ? "B140-what-is-that-castle"
                         : b139 ? "B139-how-people-live"
                         : b91 ? "B91-getting-by"
@@ -463,7 +466,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
                    "lore.beasts.grazers.herds", "lore.beasts.horrors.basilisks", "lore.beasts.horrors.deathbirds", "lore.beasts.horrors.iron_women", "lore.beasts.horrors.star_beasts", "lore.beasts.horrors.stone_gargoyles", "lore.beasts.horrors.tree_serpents", "lore.beasts.horrors.worm_faces", "lore.beasts.horrors.creeping_hands",
                    "lore.beasts.horrors.revenants", "lore.beasts.horrors.tree_wardens",
-                   "lore.beasts.horrors.poison_flowers", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.horrors.poison_flowers", "lore.beasts.horrors.imps", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
@@ -510,7 +513,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests", "lore.peoples.ancients.stone_lords",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
-                   "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
+                   "lore.peoples.commoners.folk", "lore.peoples.commoners.miners", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
                    "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.eochaid",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",

@@ -11,7 +11,7 @@ audience = ["home:liurnia~rumour", "kind:learned~rumour"]
 subjects = ["region:liurnia"]
 when    = ["true"]
 spoiler = 0
-topics  = ["albinauric", "made by hand", "made folk", "can you walk", "your legs", "cannot walk", "can't walk", "stand up"]
+topics  = ["albinauric", "made by hand", "made folk", "can you walk", "your legs", "cannot walk", "can't walk", "stand up", "useless legs", "drag themselves", "crawl on the ground", "grey people"]
 see     = ["lore.powers.golden_order.order"]
 src     = ["lore-note:peoples.albinaurics.made_folk"]
 lexicon = ["Albinaurics", "Albinauric"]
@@ -30,7 +30,7 @@ inside  = "You are an albinauric: one of a people made by hand, not born. The ol
   # B23: the second kind, as they are met.
   [[entry.part]]
   id      = "younger"
-  topics  = ["second kind", "younger albinauric", "frog-headed"]
+  topics  = ["second kind", "younger albinauric", "frog-headed", "grey skin", "grey-skinned", "frog heads"]
   text    = "The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep the use of their legs."
   inside  = "The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs."
 

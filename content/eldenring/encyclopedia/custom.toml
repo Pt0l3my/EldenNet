@@ -10,7 +10,8 @@ title = "Burial and the catacombs"
 themes = ["death", "faith"]
 entries = ["lore.customs.burial.rites"]
 see = [
-  "beast.deathbirds", "beast.tree_spirits", "beast.risen_dead", "beast.vermin", "power.erdtree", "thing.imp_seals",
+  "beast.deathbirds", "beast.tree_spirits", "beast.risen_dead", "beast.vermin", "power.erdtree",
+  "thing.imp_seals", "beast.imps",
   "thing.statues_that_point_to_catacombs", "thing.walking_mausoleums", "material.grave_violets",
   "material.root_resin", "person.esgar", "person.ordovis",
 ]

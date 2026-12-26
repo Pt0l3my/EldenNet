@@ -35,5 +35,5 @@ text    = "Bloody fingers are Tarnished who cross into another's path as red pha
   [[entry.part]]
   id      = "nobles"
   audience = ["kind:hunter~rumour", "kind:tarnished~rumour"]
-  topics  = ["bloody robes", "red robes", "hooded nobles", "pool of blood", "out of the blood"]
+  topics  = ["bloody robes", "red robes", "hooded nobles", "pool of blood", "out of the blood", "blood on their robes", "out of blood", "puddle of blood", "rise from blood"]
   text    = "Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground."

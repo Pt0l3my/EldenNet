@@ -28,7 +28,7 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   # B22: the horned folk by the first river, as they are met.
   [[entry.part]]
   id      = "ancestors"
-  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower", "hallowhorn grounds"]
+  topics  = ["horned folk", "ancestor rites", "people by the siofra", "ancestral", "ancestral follower", "hallowhorn grounds", "men with antlers", "people with antlers", "glowing arrows"]
   near    = ["antlers", "horns"]
   text    = "By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs."
 

@@ -301,6 +301,9 @@ known topic rumour s0 text lore.peoples.commoners.folk#work
     posts.
 known topic rumour s0 text lore.peoples.commoners.folk#looks
     What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
+known topic rumour s0 text lore.peoples.commoners.miners
+    There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
+    for glintstone, crystal has grown over them.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -903,6 +906,9 @@ known topic fact s0 text lore.beasts.horrors.tree_wardens#why
 known topic fact s0 text lore.beasts.horrors.poison_flowers
     Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
     poison dust, and fire is the best thing against them.
+known topic fact s0 text lore.beasts.horrors.imps
+    Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
+    until someone comes near.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
 known topic fact s0 text lore.beasts.vermin.pests

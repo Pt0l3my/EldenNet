@@ -33,7 +33,7 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   [[entry.part]]
   id      = "jointed_guards"
   audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria"]
-  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet", "puppet"]
+  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet", "puppet", "walking dolls", "dolls that fight", "wooden soldier", "wooden men", "wooden doll"]
   text    = "The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes at anything."
 
   # B49: the academy's soldiers by the name the land gives them.
@@ -56,7 +56,7 @@ id      = "lore.peoples.sorcerers.crystal_folk"
 audience = ["kind:sorcery", "kind:learned~rumour", "kind:crafter~rumour", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["crystalian", "crystal folk", "crystal people", "people of crystal", "made of crystal"]
+topics  = ["crystalian", "crystal folk", "crystal people", "people of crystal", "made of crystal", "crystal men", "glass men", "people of glass", "men of crystal"]
 src     = ["lore-note:peoples.sorcerers.crystal_folk"]
 lexicon = ["Crystalians"]
 content = "base"

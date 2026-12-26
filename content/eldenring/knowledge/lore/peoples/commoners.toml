@@ -59,3 +59,17 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
   topics  = ["board around", "board round", "boards on their", "around their necks", "round their necks", "on their necks", "wooden board", "wooden collar", "yoke"]
   lexicon = ["Erdtree"]
   text    = "Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it on to show their faith."
+
+# B141: the men in the tunnels, whom one meets under every land.
+[[entry]]
+id      = "lore.peoples.commoners.miners"
+audience = ["kind:crafter", "kind:sorcery", "kind:trader", "kind:traveller", "kind:tarnished~rumour", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["miner", "men in the tunnels", "men in the mine", "people in the tunnels", "people in the mine", "men with picks", "who digs", "crystal growing on", "crystals growing", "crystal on their skin", "stones growing", "growing out of"]
+see     = ["lore.powers.sorcery.glintstone"]
+src     = ["lore-note:peoples.commoners.miners"]
+content = "base"
+drafted = "assisted"
+review  = "B141-what-was-that-thing"
+text    = "There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig for glintstone, crystal has grown over them."

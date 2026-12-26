@@ -77,7 +77,7 @@ kind = "thing"
 title = "Imp seals"
 themes = ["travel"]
 entries = ["lore.things.keys_and_tokens.imp_seals"]
-see = ["custom.burial_and_the_catacombs", "thing.trapped_chests"]
+see = ["custom.burial_and_the_catacombs", "thing.trapped_chests", "beast.imps"]
 opens = "start"
 
 [[record]]

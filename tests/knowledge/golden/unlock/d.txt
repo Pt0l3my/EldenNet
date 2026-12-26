@@ -48,6 +48,9 @@ known topic fact s0 text lore.beasts.horrors.tree_wardens#why
 known topic fact s0 text lore.beasts.horrors.poison_flowers
     Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
     poison dust, and fire is the best thing against them.
+known topic fact s0 text lore.beasts.horrors.imps
+    Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
+    until someone comes near.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -733,6 +736,9 @@ known topic rumour s0 text lore.peoples.clergy.godskins#queen
     sealed away the black flame lost its power to kill gods.
 known topic rumour s0 text lore.peoples.clergy.pale_skins
     Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
+known topic rumour s0 text lore.peoples.commoners.miners
+    There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
+    for glintstone, crystal has grown over them.
 known topic rumour s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic rumour s0 text lore.peoples.giants.trolls

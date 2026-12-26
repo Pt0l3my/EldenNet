@@ -9,7 +9,7 @@ id      = "lore.beasts.shore_and_marsh.shallows"
 audience = ["home:liurnia", "kind:lowly", "kind:wild", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["crab", "shallows", "wading"]
+topics  = ["crab", "shallows", "wading", "giant crab"]
 see     = ["lore.places.limgrave.shore"]
 src     = ["lore-note:beasts.shore_and_marsh.shallows"]
 content = "base"
@@ -19,7 +19,7 @@ text    = "Great crabs keep to the shallows of lakes and shores, and go for whoe
 
   [[entry.part]]
   id      = "octopus"
-  topics  = ["octopus", "beach", "sea cave"]
+  topics  = ["octopus", "beach", "sea cave", "tentacles", "squid"]
   text    = "Fat land octopuses lie on the beaches and in sea caves, slow until something comes near."
 
   # B85: the rooted things.

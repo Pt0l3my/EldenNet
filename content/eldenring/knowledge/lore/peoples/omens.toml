@@ -21,7 +21,7 @@ text    = "Children born with horns are called omens. The horns are cut away soo
   [[entry.part]]
   id      = "hunters"
   audience = ["kind:learned~rumour", "home:leyndell"]
-  topics  = ["omen hunter", "omenkiller", "masked hunter"]
+  topics  = ["omen hunter", "omenkiller", "masked hunter", "cleaver", "horned mask", "grinning mask"]
   text    = "Hunters in grim masks make a trade of killing omens."
 
   # B19: what was done with omens born to the royal house; told as past. Level 2: who they were is level 3 and is not
