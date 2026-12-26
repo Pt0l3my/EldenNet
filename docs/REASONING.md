@@ -26089,6 +26089,7 @@ ARCH §8.4
 - **Chosen**: the tag "AI-Generated Content", the fullest of the three. "AI Assisted" would ask for less and claim less
   than is true, for the code was written with an assistant and the lines are a model's.
 - docs/ops/mirror-page.md holds what to choose on the form and the page's text, a draft for the owner's review.
+- Later (2026-12-26): not needed for now. The owner publishes on GitHub alone (O22's later note).
 
 ### 1829. An internal error in the core stays in its part, and is told
 

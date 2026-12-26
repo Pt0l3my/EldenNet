@@ -2748,7 +2748,7 @@ table.
 | [O19](../DECISIONS.md#o19) | Melina, bosses, invaders | Silent in v1; since O43 and O45, anyone without a profile; Melina has ours since O63 | Decided 2026-11-06; updated 2026-11-07 |
 | [O20](../DECISIONS.md#o20) | NG+ memories | Hidden | Decided 2026-11-06 |
 | [O21](../DECISIONS.md#o21) | Telemetry | Local only, never uploaded | Decided 2026-11-06 |
-| [O22](../DECISIONS.md#o22) | Distribution | GitHub canonical; Nexus mirror with an AI disclosure | Decided 2026-11-06 |
+| [O22](../DECISIONS.md#o22) | Distribution | GitHub canonical, with the AI disclosure; no Nexus mirror for now | Decided 2026-11-06; changed by the owner 2026-12-26 |
 | [O23](../DECISIONS.md#o23) | Generated bark pools in v1.0 | Seeds + pools, gated by X2 | Decided 2026-11-06 |
 | [O24](../DECISIONS.md#o24) | Floating bark labels in v1.0 | Feed + labels, labels once `camera` passes | Decided 2026-11-06 |
 | [O25](../DECISIONS.md#o25) | Overlay library | Dear ImGui 1.93.0 (its DX12 and Win32 backends) and MinHook 1.3.4, pinned, replaced hudhook 0.9.3 on 2026-11-16, for C++; held by GraceUI's host since its G15 (2026-11-08), never unhooked or unloaded while the game runs | Decided 2026-11-06; changed 2026-11-16 |

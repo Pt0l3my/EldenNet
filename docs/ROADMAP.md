@@ -5505,7 +5505,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     2026-12-22): installing, a loader the player already uses, writing content, and what an AI model writes and where a
     line goes, said in First light, About and the README too. Left: the patching guide, from ARCH §6.10 once the read-only round
     that names the statics is its last step. The page for the mirror site (O22) is drafted for the owner's reading
-    (`docs/ops/mirror-page.md`, 2026-12-25, WHY§1828).
+    (`docs/ops/mirror-page.md`, 2026-12-25, WHY§1828); set aside since 2026-12-26, for EldenNet is published
+    on GitHub alone.
     Later (2026-12-25, engine 80729b76, WHY§1917): the patching guide is `docs/ops/patch-drill.md` (S15.1.b), whose last
     step has its tool now: the game's tables alone, packed for a release that is out; Installing tells the player what to
     do with it. Left: the guides read once more before a release.
@@ -5550,9 +5551,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     runs of the question sets. An evening's packed logs give C1's, C3's and C5's figures by themselves from the next
     package on. GraceUI's own criteria are kept in its repository. The day itself is written down in order
     (`docs/ops/release-day.md`), and the programs built twice from one commit are the same byte for byte (WHY§1916).
-- b The owner signs and publishes: GitHub as the canonical source, and a Nexus mirror with the AI disclosure [waiting]
+- b The owner signs and publishes on GitHub, with the AI disclosure [waiting]
   - needs: a
   - refs: O22
+  - gives: the release's page on GitHub and nowhere else for now: the mirror on Nexus Mods was dropped by the owner on
+    2026-12-26 (O22's later note), and its drafted page is kept.
 
 ## S17 After v1.0 [planned]
 

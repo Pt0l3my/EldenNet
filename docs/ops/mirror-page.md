@@ -1,8 +1,12 @@
 # The page on the mirror site
 
-GitHub is where EldenNet is published and signed; Nexus Mods is a mirror, with an AI disclosure (O22). The owner
-publishes both (roadmap S16.3.b). This page holds what the mirror's page needs: the site's rules on AI, the choices to
-make on its form, and the text to paste, which is a draft for the owner's review.
+**Set aside.** EldenNet is published on GitHub alone for now (the owner, 2026-12-26; O22's later note), so nothing here
+is to be done and the owner has nothing to review. It is kept for the day that changes: read the site's rules anew then,
+and hold the text against the release, whose launcher installs EldenNet by itself since O271. The words on what is made
+with AI serve the release's page on GitHub as well.
+
+GitHub is where EldenNet is published and signed; Nexus Mods was to be a mirror, with an AI disclosure (O22). This page
+holds what the mirror's page needs: the site's rules on AI, the choices to make on its form, and the text to paste.
 
 ## The site's rules on AI
 

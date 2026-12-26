@@ -281,6 +281,11 @@ prefix still keeps a rename cheap, should one ever be asked for.
 
 **Decision.** GitHub as the canonical signed source; Nexus mirror with an AI disclosure.
 
+*Later (2026-12-26), decided by the owner:* GitHub alone, for now; no page on Nexus Mods. In the owner's words: "I don't
+plan to publish on nexusmods, will stay on github for now." The AI disclosure stays, on the release's page on GitHub, in
+the README and in the menu. The page drafted for the mirror is kept (`docs/ops/mirror-page.md`), and nothing waits for
+it.
+
 ## O23
 
 **Generated bark pools in v1.0** · *2026-11-06 · Decided by the owner as recommended, with its cut path (process/review.md §4.3, item 10)*
@@ -849,7 +854,7 @@ and clones them from the game's own `.fuz` files, SN00 row 34). What follows fro
   age band.
 - What Min's engine blueprint brings for TTS is adopted then (O53).
 - The mod page states that the voices are AI-generated from the player's own game files, as Nexus Mods' AI disclosure
-  asks.
+  asks. *Later (2026-12-26):* the page on GitHub states it; there is no other for now (O22's later note).
 
 This supersedes DESIGN §1.2's Never entry and ER03's voice-design note.
 

@@ -2,7 +2,8 @@
 
 What is done from "every criterion is met" to a page that players can download from, in order, with whose step it is.
 [release.md](release.md) says how near the criteria are; this page begins where it ends. [patch-drill.md](patch-drill.md)
-is the other day, when the game is patched, and [mirror-page.md](mirror-page.md) holds the mirror's page.
+is the other day, when the game is patched, and [mirror-page.md](mirror-page.md) keeps the page once
+drafted for a mirror, which isn't published for now (O22).
 
 ## Once, before the first release
 
@@ -32,8 +33,7 @@ A fault in steps 2 to 6 is mended in `main`, and the next candidate begins at st
 | 8 | We | `sha256sum EldenNet-0.1.0.zip EldenNet-0.1.0-debug.zip > SHA256SUMS`, and the page's text: what it is, what is new, which game version and GraceUI, what is known not to work, that an AI model writes the lines and AI helped to make it |
 | 9 | The owner | `minisign -Sm SHA256SUMS`, which writes `SHA256SUMS.minisig` |
 | 10 | The owner | The tag `v0.1.0` and the page on GitHub, with four files: the two zips, `SHA256SUMS` and its signature |
-| 11 | The owner | The mirror's page, with the same zip, after a last look at the site's rules ([mirror-page.md](mirror-page.md)) |
-| 12 | We | Download the zip from the page as a player would, and check it by the README's own command |
+| 11 | We | Download the zip from the page as a player would, and check it by the README's own command |
 
 ## 3. The days after
 
@@ -42,7 +42,7 @@ A fault in steps 2 to 6 is mended in `main`, and the next candidate begins at st
   that release alone: each lies beside its program's SHA-256.
 - **A patch of the game.** `tools/release/build.py tables --release v0.1.0` packs new tables without new programs, if the
   day's steps show that they are enough.
-- **A fault that can't wait.** A branch from the tag with the one mend, then steps 2 to 12 as `0.1.1`. What `main` has
+- **A fault that can't wait.** A branch from the tag with the one mend, then steps 2 to 11 as `0.1.1`. What `main` has
   gathered since doesn't go with it.
 - **The two zips and the commit are kept** for as long as anybody may play that release.
 
