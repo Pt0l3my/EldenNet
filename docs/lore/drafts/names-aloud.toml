@@ -8,6 +8,9 @@
 #
 # Names that any voice reads right are left out: Alexander, Edgar, Gideon, Kenneth, Patches, Torrent and the like. The
 # Engine session wants only those that a voice gets wrong, once one has said them (K871.5); this is what to check against.
+#
+# `heard`: in how many of 19,792 stored replies the name stands, whole words only (sheet B128, 2026-12-26). It is no fair
+# sample of play, but it tells what to listen to first.
 schema = 1
 
 # ---- People with a voice ----
@@ -17,258 +20,301 @@ name = "Ranni"
 say  = "RAN-ee"
 ipa  = "ˈræni"
 sure = "likely"
+heard = 37
 
 [[name]]
 name = "Melina"
 say  = "muh-LEE-nuh"
 ipa  = "məˈliːnə"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Blaidd"
 say  = "BLYTHE, as in \"blithe\""
 ipa  = "blaɪð"
 sure = "source"
+heard = 8
 
 [[name]]
 name = "Iji"
 say  = "EE-jee"
 ipa  = "ˈiːdʒi"
 sure = "likely"
+heard = 3
 
 [[name]]
 name = "Seluvis"
 say  = "suh-LOO-viss"
 ipa  = "səˈluːvɪs"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Sellen"
 say  = "SELL-en"
 ipa  = "ˈsɛlən"
 sure = "likely"
+heard = 29
 
 [[name]]
 name = "Varré"
 say  = "vah-RAY"
 ipa  = "vaˈreɪ"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Hewg"
 say  = "HYOOG"
 ipa  = "hjuːɡ"
 sure = "likely"
+heard = 13
 
 [[name]]
 name = "Roderika"
 say  = "rod-uh-REE-kuh"
 ipa  = "ˌrɒdəˈriːkə"
 sure = "likely"
+heard = 9
 
 [[name]]
 name = "Nepheli"
 say  = "NEFF-uh-lee"
 ipa  = "ˈnɛfəli"
 sure = "listen"
+heard = 32
 
 [[name]]
 name = "Loux"
 say  = "LOO"
 ipa  = "luː"
 sure = "listen"
+heard = 22
 
 [[name]]
 name = "Ofnir"
 say  = "OFF-neer"
 ipa  = "ˈɒfnɪə"
 sure = "likely"
+heard = 59
 
 [[name]]
 name = "Fia"
 say  = "FEE-uh"
 ipa  = "ˈfiːə"
 sure = "likely"
+heard = 4
 
 [[name]]
 name = "Rogier"
 say  = "ROH-zhee-ay"
 ipa  = "ˈroʊʒieɪ"
 sure = "listen"
+heard = 6
 
 [[name]]
 name = "Diallos"
 say  = "dye-AL-oss"
 ipa  = "daɪˈæləs"
 sure = "listen"
+heard = 43
 
 [[name]]
 name = "Hoslow"
 say  = "HOZ-loh"
 ipa  = "ˈhɒzloʊ"
 sure = "listen"
+heard = 192
 
 [[name]]
 name = "Bernahl"
 say  = "BUR-nahl"
 ipa  = "ˈbɜːnɑːl"
 sure = "likely"
+heard = 8
 
 [[name]]
 name = "Corhyn"
 say  = "KOR-in"
 ipa  = "ˈkɔːrɪn"
 sure = "likely"
+heard = 20
 
 [[name]]
 name = "Enia"
 say  = "EN-ee-uh"
 ipa  = "ˈɛniə"
 sure = "listen"
+heard = 11
 
 [[name]]
 name = "Gostoc"
 say  = "GOSS-tock"
 ipa  = "ˈɡɒstɒk"
 sure = "likely"
+heard = 7
 
 [[name]]
 name = "Gowry"
 say  = "GOW-ree, \"gow\" as in \"now\""
 ipa  = "ˈɡaʊri"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Millicent"
 say  = "MILL-iss-ent"
 ipa  = "ˈmɪlɪsənt"
 sure = "likely"
+heard = 7
 
 [[name]]
 name = "Gurranq"
 say  = "guh-RANK"
 ipa  = "ɡəˈræŋk"
 sure = "likely"
+heard = 29
 
 [[name]]
 name = "Hyetta"
 say  = "hy-ET-uh"
 ipa  = "haɪˈɛtə"
 sure = "listen"
+heard = 1
 
 [[name]]
 name = "Irina"
 say  = "ih-REE-nuh"
 ipa  = "ɪˈriːnə"
 sure = "likely"
+heard = 5
 
 [[name]]
 name = "Jerren"
 say  = "JERR-en"
 ipa  = "ˈdʒɛrən"
 sure = "likely"
+heard = 3
 
 [[name]]
 name = "Kalé"
 say  = "kah-LAY"
 ipa  = "kɑːˈleɪ"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Latenna"
 say  = "luh-TEN-uh"
 ipa  = "ləˈtɛnə"
 sure = "likely"
+heard = 1
 
 [[name]]
 name = "Albus"
 say  = "AL-bus"
 ipa  = "ˈælbəs"
 sure = "likely"
+heard = 1
 
 [[name]]
 name = "Miriel"
 say  = "MIRR-ee-el"
 ipa  = "ˈmɪriəl"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Pidia"
 say  = "PID-ee-uh"
 ipa  = "ˈpɪdiə"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Rya"
 say  = "RYE-uh"
 ipa  = "ˈraɪə"
 sure = "likely"
+heard = 23
 
 [[name]]
 name = "Zorayas"
 say  = "zoh-RYE-us"
 ipa  = "zɔːˈraɪəs"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Shabriri"
 say  = "shuh-BREER-ee"
 ipa  = "ʃəˈbrɪəri"
 sure = "listen"
+heard = 17
 
 [[name]]
 name = "Tanith"
 say  = "TAN-ith"
 ipa  = "ˈtænɪθ"
 sure = "likely"
+heard = 9
 
 [[name]]
 name = "Thops"
 say  = "THOPS, \"th\" as in \"thin\""
 ipa  = "θɒps"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Yura"
 say  = "YOOR-uh"
 ipa  = "ˈjʊərə"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Eleonora"
 say  = "ell-ee-uh-NOR-uh"
 ipa  = "ˌɛliəˈnɔːrə"
 sure = "likely"
+heard = 11
 
 [[name]]
 name = "Boc"
 say  = "BOCK"
 ipa  = "bɒk"
 sure = "likely"
+heard = 30
 
 [[name]]
 name = "Haight"
 say  = "HATE"
 ipa  = "heɪt"
 sure = "listen"
+heard = 173
 
 [[name]]
 name = "Bairn"
 say  = "BAIRN, as in Scots"
 ipa  = "bɛən"
 sure = "likely"
+heard = 7
 
 [[name]]
 name = "Lanya"
 say  = "LAN-yuh"
 ipa  = "ˈlænjə"
 sure = "listen"
+heard = 58
 
 [[name]]
 name = "Lobo"
 say  = "LOH-boh"
 ipa  = "ˈloʊboʊ"
 sure = "likely"
+heard = 14
 
 # ---- The great and the dead ----
 
@@ -277,258 +323,301 @@ name = "Marika"
 say  = "MARR-ih-kuh"
 ipa  = "ˈmærɪkə"
 sure = "listen"
+heard = 208
 
 [[name]]
 name = "Radagon"
 say  = "RAD-uh-gon"
 ipa  = "ˈrædəɡɒn"
 sure = "likely"
+heard = 87
 
 [[name]]
 name = "Radahn"
 say  = "ruh-DAHN"
 ipa  = "rəˈdɑːn"
 sure = "likely"
+heard = 60
 
 [[name]]
 name = "Rennala"
 say  = "ruh-NAH-luh"
 ipa  = "rəˈnɑːlə"
 sure = "listen"
+heard = 50
 
 [[name]]
 name = "Renna"
 say  = "REN-uh"
 ipa  = "ˈrɛnə"
 sure = "likely"
+heard = 11
 
 [[name]]
 name = "Rykard"
 say  = "RYE-kard"
 ipa  = "ˈraɪkɑːd"
 sure = "likely"
+heard = 40
 
 [[name]]
 name = "Godrick"
 say  = "GOD-rick"
 ipa  = "ˈɡɒdrɪk"
 sure = "likely"
+heard = 85
 
 [[name]]
 name = "Godfrey"
 say  = "GOD-free"
 ipa  = "ˈɡɒdfri"
 sure = "likely"
+heard = 23
 
 [[name]]
 name = "Godwyn"
 say  = "GOD-win"
 ipa  = "ˈɡɒdwɪn"
 sure = "likely"
+heard = 30
 
 [[name]]
 name = "Godefroy"
 say  = "GOD-uh-froy"
 ipa  = "ˈɡɒdəfrɔɪ"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Malenia"
 say  = "muh-LEE-nee-uh"
 ipa  = "məˈliːniə"
 sure = "listen"
+heard = 20
 
 [[name]]
 name = "Miquella"
 say  = "MICK-ell-uh"
 ipa  = "ˈmɪkɛlə"
 sure = "listen"
+heard = 42
 
 [[name]]
 name = "Morgott"
 say  = "MOR-got"
 ipa  = "ˈmɔːɡɒt"
 sure = "likely"
+heard = 40
 
 [[name]]
 name = "Margit"
 say  = "MAR-git, hard g"
 ipa  = "ˈmɑːɡɪt"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Mohg"
 say  = "MOHG"
 ipa  = "moʊɡ"
 sure = "likely"
+heard = 8
 
 [[name]]
 name = "Mohgwyn"
 say  = "MOHG-win"
 ipa  = "ˈmoʊɡwɪn"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Maliketh"
 say  = "MAL-ih-keth"
 ipa  = "ˈmælɪkɛθ"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Trina"
 say  = "TREE-nuh"
 ipa  = "ˈtriːnə"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Loretta"
 say  = "luh-RET-uh"
 ipa  = "ləˈrɛtə"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Darriwil"
 say  = "DARR-ih-will"
 ipa  = "ˈdærɪwɪl"
 sure = "likely"
+heard = 21
 
 [[name]]
 name = "Placidusax"
 say  = "plass-ih-DOO-sax"
 ipa  = "ˌplæsɪˈduːsæks"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Lansseax"
 say  = "LAN-see-ax"
 ipa  = "ˈlænsiæks"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Fortissax"
 say  = "FOR-tiss-ax"
 ipa  = "ˈfɔːtɪsæks"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Agheel"
 say  = "uh-GEEL, hard g"
 ipa  = "əˈɡiːl"
 sure = "listen"
+heard = 28
 
 [[name]]
 name = "Adula"
 say  = "uh-DOO-luh"
 ipa  = "əˈduːlə"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Astel"
 say  = "ASS-tel"
 ipa  = "ˈæstɛl"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Azur"
 say  = "AZH-er"
 ipa  = "ˈæʒə"
 sure = "listen"
+heard = 4
 
 [[name]]
 name = "Lusat"
 say  = "LOO-sat"
 ipa  = "ˈluːsæt"
 sure = "likely"
+heard = 7
 
 [[name]]
 name = "Greyoll"
 say  = "GRAY-ol"
 ipa  = "ˈɡreɪɒl"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Ekzykes"
 say  = "ek-ZYE-keez"
 ipa  = "ɛkˈzaɪkiːz"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Smarag"
 say  = "SMARR-ag"
 ipa  = "ˈsmæræɡ"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Borealis"
 say  = "bor-ee-AL-iss"
 ipa  = "ˌbɔːriˈælɪs"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Theodorix"
 say  = "thee-uh-DOR-icks"
 ipa  = "ˌθiːəˈdɔːrɪks"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Makar"
 say  = "MAH-kar"
 ipa  = "ˈmɑːkɑː"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Elemer"
 say  = "EL-uh-mer"
 ipa  = "ˈɛləmə"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Niall"
 say  = "NYE-ul"
 ipa  = "ˈnaɪəl"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Nerijus"
 say  = "NERR-ih-jus"
 ipa  = "ˈnɛrɪdʒəs"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Vyke"
 say  = "VIKE"
 ipa  = "vaɪk"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Okina"
 say  = "oh-KEE-nuh"
 ipa  = "oʊˈkiːnə"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Alecto"
 say  = "uh-LEK-toh"
 ipa  = "əˈlɛktoʊ"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Tricia"
 say  = "TRISH-uh"
 ipa  = "ˈtrɪʃə"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Miriam"
 say  = "MIRR-ee-um"
 ipa  = "ˈmɪriəm"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Eochaid"
 say  = "YOH-kay"
 ipa  = "ˈjoʊkeɪ"
 sure = "listen"
+heard = 3
 
 # ---- Places ----
 
@@ -537,168 +626,196 @@ name = "Limgrave"
 say  = "LIM-grave"
 ipa  = "ˈlɪmɡreɪv"
 sure = "likely"
+heard = 255
 
 [[name]]
 name = "Liurnia"
 say  = "lee-UR-nee-uh"
 ipa  = "liˈɜːniə"
 sure = "likely"
+heard = 87
 
 [[name]]
 name = "Caelid"
 say  = "KAY-lid"
 ipa  = "ˈkeɪlɪd"
 sure = "likely"
+heard = 98
 
 [[name]]
 name = "Altus"
 say  = "AL-tus"
 ipa  = "ˈæltəs"
 sure = "likely"
+heard = 30
 
 [[name]]
 name = "Leyndell"
 say  = "LAYN-del"
 ipa  = "ˈleɪndɛl"
 sure = "likely"
+heard = 46
 
 [[name]]
 name = "Gelmir"
 say  = "GEL-meer, hard g"
 ipa  = "ˈɡɛlmɪə"
 sure = "listen"
+heard = 57
 
 [[name]]
 name = "Raya Lucaria"
 say  = "RYE-uh loo-KAR-ee-uh"
 ipa  = "ˈraɪə luːˈkɑːriə"
 sure = "listen"
+heard = 63
 
 [[name]]
 name = "Caria"
 say  = "KAR-ee-uh"
 ipa  = "ˈkɑːriə"
 sure = "listen"
+heard = 4
 
 [[name]]
 name = "Carian"
 say  = "KAR-ee-un"
 ipa  = "ˈkɑːriən"
 sure = "listen"
+heard = 43
 
 [[name]]
 name = "Siofra"
 say  = "SHEE-fruh"
 ipa  = "ˈʃiːfrə"
 sure = "source"
+heard = 1
 
 [[name]]
 name = "Ainsel"
 say  = "AYN-sel"
 ipa  = "ˈeɪnsəl"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Nokron"
 say  = "NOCK-ron"
 ipa  = "ˈnɒkrɒn"
 sure = "likely"
+heard = 30
 
 [[name]]
 name = "Nokstella"
 say  = "nock-STEL-uh"
 ipa  = "nɒkˈstɛlə"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Stormveil"
 say  = "STORM-vale"
 ipa  = "ˈstɔːmveɪl"
 sure = "likely"
+heard = 276
 
 [[name]]
 name = "Elleh"
 say  = "ELL-eh"
 ipa  = "ˈɛlə"
 sure = "listen"
+heard = 6
 
 [[name]]
 name = "Irith"
 say  = "EYE-rith"
 ipa  = "ˈaɪrɪθ"
 sure = "listen"
+heard = 3
 
 [[name]]
 name = "Jarburg"
 say  = "JAR-burg"
 ipa  = "ˈdʒɑːbɜːɡ"
 sure = "likely"
+heard = 6
 
 [[name]]
 name = "Sellia"
 say  = "SELL-ee-uh"
 ipa  = "ˈsɛliə"
 sure = "likely"
+heard = 22
 
 [[name]]
 name = "Faroth"
 say  = "FARR-oth"
 ipa  = "ˈfærɒθ"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Dectus"
 say  = "DEK-tus"
 ipa  = "ˈdɛktəs"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Rold"
 say  = "ROHLD"
 ipa  = "roʊld"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Zamor"
 say  = "zuh-MOR"
 ipa  = "zəˈmɔː"
 sure = "listen"
+heard = 20
 
 [[name]]
 name = "Farum Azula"
 say  = "FARR-um az-YOO-luh"
 ipa  = "ˈfærəm æˈzjuːlə"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Haligtree"
 say  = "HAL-ig-tree"
 ipa  = "ˈhælɪɡtriː"
 sure = "likely"
+heard = 102
 
 [[name]]
 name = "Elphael"
 say  = "ELL-fay-el"
 ipa  = "ˈɛlfeɪəl"
 sure = "listen"
+heard = 0
 
 [[name]]
 name = "Ordina"
 say  = "or-DEE-nuh"
 ipa  = "ɔːˈdiːnə"
 sure = "likely"
+heard = 4
 
 [[name]]
 name = "Morne"
 say  = "MORN"
 ipa  = "mɔːn"
 sure = "likely"
+heard = 19
 
 [[name]]
 name = "Dominula"
 say  = "doh-MIN-yoo-luh"
 ipa  = "dəˈmɪnjʊlə"
 sure = "listen"
+heard = 11
 
 # ---- Peoples and things ----
 
@@ -707,57 +824,67 @@ name = "Erdtree"
 say  = "URD-tree"
 ipa  = "ˈɜːdtriː"
 sure = "likely"
+heard = 491
 
 [[name]]
 name = "Elden"
 say  = "EL-den"
 ipa  = "ˈɛldən"
 sure = "likely"
+heard = 216
 
 [[name]]
 name = "Numen"
 say  = "NOO-men"
 ipa  = "ˈnuːmən"
 sure = "listen"
+heard = 5
 
 [[name]]
 name = "Albinauric"
 say  = "al-bih-NAW-rick"
 ipa  = "ˌælbɪˈnɔːrɪk"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Misbegotten"
 say  = "miss-bih-GOT-en"
 ipa  = "ˌmɪsbɪˈɡɒtən"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Evergaol"
 say  = "EV-er-jail"
 ipa  = "ˈɛvədʒeɪl"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Waygate"
 say  = "WAY-gate"
 ipa  = "ˈweɪɡeɪt"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Demigod"
 say  = "DEM-ee-god"
 ipa  = "ˈdɛmiɡɒd"
 sure = "likely"
+heard = 2
 
 [[name]]
 name = "Recusant"
 say  = "REK-yoo-zant"
 ipa  = "ˈrɛkjʊzənt"
 sure = "likely"
+heard = 0
 
 [[name]]
 name = "Aeonia"
 say  = "ee-OH-nee-uh"
 ipa  = "iːˈoʊniə"
 sure = "likely"
+heard = 6
