@@ -1856,6 +1856,7 @@ def updating(needs=()):
 
 
 UPDATEARGS = ["--steam", "{steam}", "--releases-port", "{text_releases_port}"]
+CHECKED = "12000"  # ms until a file is unpacked and checked: near five seconds with a debug build beside other cases
 case("launcher-window-updates", PRESSER + ["500," + "tab," * 12 + "enter,500,tab,tab,tab,enter,4000,escape,500,escape"] +
      HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version),
      check=all_of(window_case(lines=(("LAUNCHER", "releases", {"status": 200, "listed": 2}),
@@ -1870,7 +1871,7 @@ case("launcher-window-updates-offline", PRESSER + ["500," + "tab," * 12 + "enter
                   check_asked(0, answers=False), check_download_is("own")),
      what="the Updates page with GitHub out of reach: the button comes back, the page says so, and the window goes on",
      **updating())
-case("launcher-window-update", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
+case("launcher-window-update", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
      ["--file", "{zip}"], prepare=as_downloaded_with(newer_version, menu=True),
      check=all_of(window_case(lines=(
          ("LAUNCHER", "update", {"file": "newer"}), ("LAUNCHER", "update", {"put": 1}))),
@@ -1878,14 +1879,14 @@ case("launcher-window-update", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2
      what="a newer download's zip: it is checked and unpacked, Update hands over to it, it takes the old one's place once "
           "that has ended, and its window opens; the copies of the game are as they were, and nobody asked GitHub",
      **updating(("graceui", "dashboard")))
-case("launcher-window-update-repair", PRESSER + ["4000,tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
+case("launcher-window-update-repair", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
      ["--file", "{zip}"], prepare=as_downloaded_with(None, menu=True),
      check=all_of(window_case(lines=(
          ("LAUNCHER", "update", {"file": "same"}), ("LAUNCHER", "update", {"put": 1}))),
          lambda r: check_handed_over(r, "repaired"), check_asked(0), check_download_is("other")),
      what="the zip of the version there is, over a folder with a damaged file and one that is gone: Repair puts them back",
      **updating(("graceui", "dashboard")))
-case("launcher-window-update-older", PRESSER + ["4000,escape,500,escape"] + HOMEARGS + UPDATEARGS + ["--file", "{zip}"],
+case("launcher-window-update-older", PRESSER + [CHECKED + ",escape,500,escape"] + HOMEARGS + UPDATEARGS + ["--file", "{zip}"],
      prepare=as_downloaded_with(older_version),
      check=all_of(window_case(lines=(("LAUNCHER", "update", {"file": "older"}),
                                      ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
@@ -15632,7 +15633,10 @@ def launch(args, argv, env, timeout, kill_after=None, settle=False, cwd=None, du
         cmd = argv
     else:
         stop_wineserver(args, env)  # whatever an earlier run left: each run starts with a server of its own
-        cmd = [args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", args.wine] + argv
+        # xvfb-run takes its display away once its command ends, and a program with a window or a console dies of it:
+        # where some are to end by themselves, the server is waited for in there (a mod loader died so, its game held).
+        waits = ["sh", "-c", '"$@"; code=$?; "$0" -w; exit $code', wineserver(args)] if settle else []
+        cmd = [args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24"] + waits + [args.wine] + argv
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
                             start_new_session=not args.native)
     beside = None
