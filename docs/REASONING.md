@@ -2046,6 +2046,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2029 | 2026-12-26 | One person's subtitle can be taken away by the line's own row, and the line keeps its length | FACT | `#takeover` `#voice` |
 | 2030 | 2026-12-26 | A voice file of the player's own must not wait for the game's recordings | METHOD | `#voice` `#pages` |
 | 2031 | 2026-12-26 | The owner's own sentence, read again at the end, held a button nobody had built | METHOD | `#engine` `#voices` |
+| 2032 | 2026-12-26 | A find handed to one session is told to the others at once, or it is mended twice | METHOD | `#process` `#voices` |
+| 2033 | 2026-12-26 | A version that replaces one nobody has played yet carries its open questions | METHOD | `#packages` `#process` |
+| 2034 | 2026-12-26 | What is known at large is told instead of what is heard of the one asked for | FACT | `#knowledge` `#prompt` |
+| 2035 | 2026-12-26 | A place's name is read whole | DECIDED | `#knowledge` `#retrieval` |
 
 ## Entries
 
@@ -28817,3 +28821,48 @@ still names the person or the place.
 - What makes taking files from a folder safe: a file counts only when two looks two seconds apart find it the same, for
   one still being copied grows; EldenNet's own files there are plain numbers, so it never takes what it wrote; the
   original is moved aside and never deleted; and one that can't be used is said once and left alone until it changes.
+
+### 2032. A find handed to one session is told to the others at once, or it is mended twice
+
+`2026-12-26` · METHOD · `#process` `#voices` · refs: WHY§2030, WHY§1076, O277
+
+- Quarry found that the list of the recordings a player has chosen can be written over when it can't be read at the
+  start (a virus scan or an editor holds it for a moment). I said yes to Quarry's mend and told nobody else. Twenty
+  minutes later Support, who had just mended the same fault in the launcher's settings, found it too and wrote a second
+  mend with a case of its own. Both were right; one was put aside.
+- So: a yes to a find goes, in the same minute, to every session that works near the file it is in, with the words "is
+  being mended by". A list of what is claimed isn't enough, for nobody reads it before following a fault from one file
+  into the next.
+- What the two mends have in common is the rule itself: "it isn't there" and "I can't tell" are two answers, and only
+  after the first may a file of the player's be written over. The reading of files stands in one place now
+  (`src/eldennet/win/files.hpp`), with tests that run by themselves on Windows.
+
+### 2033. A version that replaces one nobody has played yet carries its open questions
+
+`2026-12-26` · METHOD · `#packages` `#process` · refs: O265, O277, WHY§2031
+
+- prealpha.16 was nearly ready while prealpha.15 lay unplayed. Two lists one after the other would have asked the owner
+  for two evenings, and the older one's questions (a voice that was missing, scrolling, somebody from afar, words at
+  the head's joint) would have been answered on a version already left behind.
+- So the new list took them in, joined with steps that go to the same place anyway: ten steps in place of eighteen, and
+  the sheet says plainly that the version before can be left out. If an answer comes before the package goes out, its
+  step is taken out again.
+
+### 2034. What is known at large is told instead of what is heard of the one asked for
+
+`2026-12-26` · FACT · `#knowledge` `#prompt` · refs: B154, V78
+
+- Asked what to watch for in a tomb by its name, the smaller model told the general lines on tombs in 3 of 3 replies and
+  nothing of the one named; the larger model told both in 3 of 3. The general lines stood under "You know", the tomb's
+  own line under "You have heard". A line that answers has to stand without better-founded ones on the same matter
+  beside it.
+
+### 2035. A place's name is read whole
+
+`2026-12-26` · DECIDED · `#knowledge` `#retrieval` · refs: B155, V78, WHY§2034
+
+- A name counted for each shorter search word inside it, so that a mine called old brought the other mine of that land,
+  and a named tomb brought all that is told of tombs. For caves, mines, tombs, gaols and ruins the words within a name
+  now count for nothing else, where the speaker can tell of that very place. A line that asks of such places at large as
+  well is left as it was. The first trial took every kind of place and moved 352 of 22,256 test turns; with the closed
+  list it is 9.

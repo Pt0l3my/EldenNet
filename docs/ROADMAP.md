@@ -5716,6 +5716,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2031): each character has the button Open the folder, as the owner had asked, and a sound
     file put there by hand is taken while their page is open. The guide's first form is in, and a player's line is said
     once whoever answers it (Support).
+    Later the same day (WHY§2032, WHY§2033): built whole. No file of the player's is written over or lost when it can't
+    be read or copied in just then (Quarry), GraceUI 0.2.184 is on its main branch and pinned, and prealpha.16 carries
+    it all to the owner, with a step for each part. Left: what the owner finds, a real XWM or FUZ first of all.
 
 ### S17.3 Later [idea]
 
