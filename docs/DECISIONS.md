@@ -607,6 +607,11 @@ converses; one of a voiceless kind never speaks; one of a speaking kind keeps it
 
 **Recorded in.** CLAUDE.md, Owner decisions ("No me3"); applied by the design from the start (DESIGN, header).
 
+*Note (2026-12-26).* EldenNet's launcher recognises it, by the owner's word (O271's later note: "Modengine2 or
+Modengine3"): a profile file near a copy of the game, or Windows' own record of a program for such files. It reads
+names of files, opens nothing of it, and shows the name on the copy's card. The ruling above stands as it is. Whether
+the launcher may start the game through it is O273.
+
 **See also.** O5 (own launcher; me3-native documented for ERSC users).
 
 ## O48
@@ -6573,6 +6578,16 @@ having to set admin rights for the executable." So the launcher starts such a co
 Windows refuses that too, it offers to take the player's own tick off, and only where something else asks for those
 rights does it offer to start as administrator (E16; WHY§1957).
 
+*Note (2026-12-26, later).* **EldenNet is a program of its own, with its place outside the game**, and its window puts it
+into each copy the player picks. **Owner's words:** "I think the best way to go about this would be to install eldenNet
+as a standalone then launch that with an executable. Then EldenNet launches and detects Elden Ring installs, then
+displays them on the launcher and the user can select each to install EldenNet. Like on the images you posted so far,
+EldenNet will be able to detect if an Elden Ring installation has ERSS, Reshade, Modengine2 or Modengine3, other mods
+like Modloader." So each copy's card gets a button (Install, Update, Repair, Remove) and shows the mods found there by
+name (proposal 0020 §8). Launch still installs where the player hasn't. Unpacking the download into `Game` by hand still
+works, and is no longer what the guide tells first. O269's folders in the copy stay as they are, `EldenNet.exe` among
+them, since a mod loader that loads EldenNet itself needs it there.
+
 ## O272
 
 **No test in a modded copy of the game before a working Beta** · *2026-12-26 · Decided by the owner*
@@ -6589,3 +6604,22 @@ clean copy.
 loader: it is built and tried on the stand-in game, and seen in a real modded copy with the Beta.
 
 **Follows from.** O269, O271; WHY§1951, WHY§1958.
+
+## O273
+
+**May the launcher start the game through ModEngine3?** · *2026-12-26 · Open; the recommendation is (b)*
+
+**Question.** The launcher shows the mod loaders it finds in a copy (O271). ModEngine2 it can also start: it runs the
+player's own start file and joins the game that comes up. For ModEngine3 (me3) O47 keeps EldenNet from using anything of
+that project, whose rules allow no work made with AI in it. **Options:** (a) **by name only**: the window shows it, and
+whoever plays with it starts it as today; (b) **the player's own profile too**: under "Start it with" the player picks
+their profile, Windows opens it as a double-click does, and EldenNet joins the game that comes up.
+
+**Recommendation.** (b). EldenNet would hold and call nothing of that project's: Windows opens the player's own file with
+the player's own program, as O47 already lets them list EldenNet in their profile. A player of that loader would
+otherwise get less than one of ModEngine2.
+
+**What each answer changes.** (a): nothing; "Other…" goes on refusing such a file. (b): `may_start` takes a profile file,
+and one more case on the stand-in game; seen in a real copy with the Beta (O272).
+
+**Follows from.** O47, O271.

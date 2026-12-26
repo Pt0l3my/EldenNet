@@ -1965,6 +1965,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1961 | 2026-12-26 | The game's switch may read off for a moment of somebody who stands there | DECIDED | `#presence` `#augur` |
 | 1962 | 2026-12-26 | A word that a record writes and its vocabulary lacks takes the whole line with it | METHOD | `#recordings` `#tests` |
 | 1963 | 2026-12-26 | A check asks for what was promised, not for the way it came | METHOD | `#launcher` `#tests` |
+| 1964 | 2026-12-26 | A mod is told by its file's name, and "none of your other mods" was not true | LIKELY | `#launcher` `#compat` |
 
 ## Entries
 
@@ -27763,3 +27764,20 @@ WHY§1491
   makes, and it looks through the process list besides. The cases demanded that the first had found it. Under load the
   second was there sooner now and then, and two cases were red with the joining in order.
 - Now the first is always asked before the second, and the cases ask only that the game was joined, and before its window.
+
+### 1964. A mod is told by its file's name, and "none of your other mods" was not true
+
+`2026-12-26` · LIKELY · `#launcher` `#compat` · refs: O271, O273, O47, O230, WHY§1951, proposal 0020
+
+- The launcher's window offered "EldenNet alone: none of your other mods" in every copy. FACT, from the owner's own log
+  of a copy with ERSS and ReShade: both were in the game though EldenNet had started it. Their libraries lie in the
+  game's folder under names the game asks Windows for, so they load whoever starts it. The window now says what comes
+  along, and says "alone" only where nothing does.
+- What each mod is told by, and whether it loads by itself, is the table of proposal 0020 §8. FACT for ERSS and ReShade
+  in that one copy. LIKELY for ERSS's older form, Elden Mod Loader, ModEngine2, ModEngine3 and Seamless Co-op: their
+  pages, guides or published source say so, and no real copy with them has been looked at.
+- A settings file or a folder alone is no sign: what a removed mod left behind would be shown as the mod. So each needs
+  its library or its program, ModEngine3's profile files apart.
+- ModEngine3 lies wherever the player put it, so a copy of the game shows nothing of it unless a profile lies near. For
+  Steam's own copy Windows' record of a program for such files counts too; for a copy found elsewhere it would be a
+  guess, so it doesn't.
