@@ -259,6 +259,25 @@ TEST_CASE("launcher.toml: the copies the player knows of, each with what starts 
   CHECK(read_config("copies = 3\n").problems.size() == 1);
 }
 
+TEST_CASE("launcher.toml: the launcher's own look for a new version, its day and what it found") {
+  LauncherConfig c;
+  CHECK(c.look_daily);  // the owner, 2026-12-26: "allow the daily look with a tick to turn off"
+  CHECK(read_config("schema = 3\nnotices_seen = 1\n").config.look_daily);  // a file from before it
+  c.look_daily = false;
+  c.looked_on = "2026-12-26";
+  c.newest_seen = "0.1.0-prealpha.15";
+  const ConfigRead back = read_config(config_text(c));
+  CHECK(back.problems.empty());
+  CHECK(back.config == c);
+  const ConfigRead bad = read_config(
+      "schema = 3\nlook_for_updates = \"pigeon\"\nlooked_on = \"pigeon\"\nnewest_seen = \"pigeon\"\n");
+  CHECK(bad.config.look_daily);
+  CHECK(bad.config.looked_on.empty());
+  CHECK(bad.config.newest_seen.empty());
+  CHECK(bad.problems.size() == 3);
+  for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
+}
+
 TEST_CASE("launcher.toml: a full list of copies lets the oldest go") {
   LauncherConfig c;
   for (std::size_t i = 0; i < kCopiesMost + 2; ++i) c.keep(path_from_utf8(std::to_string(i) + "/fake_game.exe"));

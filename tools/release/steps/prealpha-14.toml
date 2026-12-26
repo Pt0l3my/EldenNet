@@ -1,0 +1,93 @@
+# What to test in 0.1.0-prealpha.14, drawn in the game's own picture (O265). The owner has played prealpha.13's list, so
+# this one asks only for what is new since: the launcher's window (O271), its Updates page (O274) and the icon (O275),
+# the steps under the open menu, the voices that were missing (O270), people who notice, speak and hear from 25 m
+# (WHY 1988), an answer beside a caller who hardly stops (WHY 1991), and the bold words over heads. In a copy of the game
+# without other mods alone (O272). Every step says where, who and the nearest grace, and none takes more than two minutes.
+# ASCII alone.
+schema = 1
+id = "prealpha-14"
+what = "the launcher, its updates, and people farther off"
+
+[[step]]
+title = "The launcher's window"
+where = "You have just used it: you chose your copy of the game without mods, updated EldenNet there, and pressed Launch."
+do = "Did the clean copy's card name no mods of others? Does EldenNet.exe have your icon, in its folder and on the taskbar? If anything was wrong or ugly, write it in a note."
+should = "Yes to both."
+button = "All as it should be"
+minutes = 1
+
+[[step]]
+title = "The Updates page"
+where = "The launcher's window, before you pressed Launch: you opened Updates, dropped the zip file on it and pressed Repair, as the sheet says."
+do = "Did it know the file, close, and come back by itself? If you haven't tried it, skip this step and do it after the game."
+should = "The page called it the version you have. After Repair the window was back within half a minute, and said how it went."
+button = "It came back"
+minutes = 1
+
+[[step]]
+title = "This list, with the menu open"
+where = "Anywhere in the game, or on the title screen."
+do = "Press F5. This list should become a small strip at the foot of the menu, to the right. Then press this step's key while the menu is open."
+should = "You can read the strip, nothing lies over it, and the key works though the menu is open."
+button = "I can read it"
+minutes = 1
+
+[[step]]
+title = "The voices that were missing"
+where = "The title screen, or anywhere quiet: F5, Voice, Voice samples."
+do = "Wait until the list is there, choose Melina, and press Hear at two or three of hers. Then look for Margit and for Malenia, and hear one of each."
+should = "All three are in the list now, and each one you hear is the right voice. If a voice is somebody else's, write down whose page it was on."
+button = "The right voices"
+minutes = 2
+
+[[step]]
+title = "Somebody speaks to you from afar"
+where = "Limgrave, the grace The First Step. The ruined church where Merchant Kale sits is straight ahead, a short walk."
+do = "Walk up to the church, and stop as soon as you see Kale by his fire, about twenty steps off. Keep him in view and wait there for up to twenty seconds."
+should = "He speaks to you, and you hear him from where he sits, a little softer than from near by."
+button = "I heard him from there"
+minutes = 2
+
+[[step]]
+title = "Call somebody from afar"
+where = "The same place, still about twenty steps from Kale, with him in view."
+do = "Press B, type: Kale, what do you sell today? Then press Enter, and stay where you are."
+should = "He answers from where he sits, and you hear him. If he doesn't, say in a note about how many steps away he was."
+button = "He answered from there"
+minutes = 1
+
+[[step]]
+title = "Words in bold, or not"
+where = "Go up to Kale. The switch is in the menu: F5, Settings, Interface, Floating Text in bold. It is off."
+do = "Ask him anything and take a picture while his words are over him. Turn the switch on, ask again, and take another."
+should = "Usual letters in the first picture, bold ones in the second. Leave the switch as you like it."
+button = "I saw both"
+minutes = 2
+
+[[step]]
+title = "Look away while he speaks"
+where = "Beside Kale. Floating Text is on."
+do = "Ask him: Tell me about your travels. While he answers, turn the camera away from him, wait a moment, and turn back."
+should = "Looking away, his words move to the usual subtitle place at the bottom. Turning back, they are over his head again."
+button = "They moved both ways"
+minutes = 1
+
+[[step]]
+title = "Ask Melina something"
+where = "The grace Church of Elleh, a few steps from Kale, with a character who has taken Melina's accord. Stand beside the grace."
+do = "Look away from Kale. Press B, type: Melina, what do you think of this land? Then press Enter."
+should = "She answers in her own voice from the game."
+button = "It was her voice"
+minutes = 2
+
+[[step]]
+title = "An answer while the announcer shouts"
+where = "Caelid, Redmane Castle, the grace Chamber Outside the Plaza, with the character who hasn't fought Radahn yet. The great jar Alexander stands in the plaza."
+do = "Wait until the announcer calls out again. While the game's subtitle is up, press B, type: What do you know about Radahn? Then press Enter. Don't start the fight: later tests need this character before it."
+should = "Alexander answers within a few seconds, though the announcer goes on."
+button = "He answered"
+minutes = 2
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."

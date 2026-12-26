@@ -114,8 +114,9 @@ class FakeIo final : public TaskIo {
 
 // A FakeWorld discovered, its task registered and ticked to Running.
 struct Running {
-  explicit Running(const WorldOptions& o = {}, const TaskOptions& t = {}, const BackendOptions& b = {})
-      : w(o), d(discovered(w)), task(*w.sys, d, io, t, b) {
+  explicit Running(const WorldOptions& o = {}, const TaskOptions& t = {}, const BackendOptions& b = {},
+                   const DiscoveryOptions& found = {})
+      : w(o), d(discovered(w, found)), task(*w.sys, d, io, t, b) {
     REQUIRE(d.ready());
     REQUIRE(install_task(*w.sys, d, task).has_value());
   }

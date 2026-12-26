@@ -50,8 +50,13 @@ struct GraceInstall {
   const char* failed_at = "";           // with Failed: "copy", "check", "rename" (never a path)
 };
 
-// `carried`: the GraceUI folder in EldenNet's download. `folder`: the game's `GraceUI` folder, which may not exist.
-[[nodiscard]] GraceInstall install_graceui(const std::filesystem::path& carried, const std::filesystem::path& folder);
+// The folder is the game's, where other mods may use what lies in it, or the launcher's own, where nobody else does:
+// there the one that came with EldenNet goes in whatever lies there, a link apart (K1033).
+enum class GraceFor : std::uint8_t { Game, Launcher };
+
+// `carried`: the GraceUI folder in EldenNet's download. `folder`: the `GraceUI` folder to fill, which may not exist.
+[[nodiscard]] GraceInstall install_graceui(const std::filesystem::path& carried, const std::filesystem::path& folder,
+                                           GraceFor whose = GraceFor::Game);
 
 // What an install cut short left behind: the old folder back under its name when the new one never got it, `user/`
 // brought across when only that was missing, the half copy removed. True when it changed something.

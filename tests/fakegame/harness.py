@@ -18,6 +18,7 @@ import collections
 import datetime
 import glob
 import hashlib
+import http.server
 import importlib.util
 import json
 import lzma
@@ -37,6 +38,7 @@ import threading
 import tomllib
 import time
 import wave
+import zipfile
 import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
@@ -885,12 +887,12 @@ def answers_of(path):
         return [json.loads(l) for l in f if l.strip()]
 
 
-def steps_home(result, n=1):
-    return os.path.join(result.paths["appdata"], "EldenNet", "steps", "play-harness-%d" % n)
+def steps_home(result, n=1, label="play-harness"):
+    return os.path.join(result.paths["appdata"], "EldenNet", "steps", "%s-%d" % (label, n))
 
 
-def steps_answers(result, n=1):
-    return answers_of(os.path.join(steps_home(result, n), "answers.jsonl"))
+def steps_answers(result, n=1, label="play-harness"):
+    return answers_of(os.path.join(steps_home(result, n, label), "answers.jsonl"))
 
 
 def check_steps(result):
@@ -1578,10 +1580,10 @@ HOMEARGS = ["--"] + IGAME + ["--window"]
 COPIES = ("Invented Install", "Invented Install Two")
 
 
-def as_downloaded(config="", copies=COPIES, menu=False):
+def as_downloaded(config="", copies=COPIES, menu=False, installed=()):
     """A case's prepare: the package's form in a folder of its own, away from the game, with the list of its files; the
     `copies` in a Steam library; `config` in launcher.toml, where a copy's program stands as {copy1} or {copy2}. `menu`:
-    with GraceUI and the dashboard's program too."""
+    with GraceUI and the dashboard's program too. `installed`: the copies (from 1) this EldenNet is in already."""
     def prepare(paths):
         with_steam(paths)
         common = os.path.join(paths["case"], "Library Two", "steamapps", "common")
@@ -1609,10 +1611,13 @@ def as_downloaded(config="", copies=COPIES, menu=False):
                             if not n.endswith("SHA256SUMS")))
         with_saves(paths)
         paths["games"] = [os.path.join(common, name, "Game") for name in COPIES]
+        for n in installed:
+            shutil.copytree(top, paths["games"][n - 1], dirs_exist_ok=True)
         os.makedirs(os.path.join(paths["appdata"], "EldenNet", "config"), exist_ok=True)
         for n, folder in enumerate(paths["games"], 1):
             config_n = json.dumps(windows_path(os.path.join(folder, "eldenring.exe"), os.name == "nt"))
             paths["config"] = paths.get("config", config).replace("{copy%d}" % n, config_n)
+        paths["config"] = paths["config"].replace("{today}", time.strftime("%Y-%m-%d"))
         loader = os.path.join(paths["games"][0], "launchmod_eldenring.bat")
         if "{waits}" in paths["config"]:
             # A mod loader's start file beside the first copy, which only waits.
@@ -1621,7 +1626,9 @@ def as_downloaded(config="", copies=COPIES, menu=False):
                 f.write("@echo off\n.\\waits.exe --idle 15000\n")
             paths["config"] = paths["config"].replace("{waits}", json.dumps(windows_path(loader, os.name == "nt")))
         with open(os.path.join(paths["appdata"], "EldenNet", "config", "launcher.toml"), "w") as f:
-            f.write("schema = 3\nnotices_seen = 1\n" + paths["config"])
+            # The launcher's own look for a new version is off unless a case is about it: no test asks the internet.
+            f.write("schema = 3\nnotices_seen = 1\n" + ("" if "look_for_updates" in paths["config"] else
+                                                       "look_for_updates = false\n") + paths["config"])
         paths.update(installed=os.path.join(top, "EldenNet.exe"), top=top, before=files_under(paths["case"]))
     return prepare
 
@@ -1678,17 +1685,18 @@ def both(*checks):
     return lambda r: [f for c in checks for f in c(r)]
 
 
-case("launcher-window-starts-copy", PRESSER + ["500,down,enter"] + HOMEARGS +
+case("launcher-window-starts-copy", PRESSER + ["500,down,enter,500,tab,enter,6000,down,enter"] + HOMEARGS +
      ["--steam", "{steam}"] + game(frames=600), program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=240,
      env=EN_ENV, prepare=as_downloaded(),
      check=both(window_case(put=(2,), lines=(
-         ("LAUNCHER", "copies", {"found": 2, "ready": 0}), ("LAUNCHER", "launch", {"by": "window", "has": "none"}),
-         ("LAUNCHER", "eldennet", {"step": "installed"}), ("LAUNCHER", "window", {"closed": 1, "at": "game"}),
+         ("LAUNCHER", "copies", {"found": 2, "ready": 0}), ("LAUNCHER", "eldennet", {"step": "installed"}),
+         ("LAUNCHER", "launch", {"by": "window", "has": "same"}), ("LAUNCHER", "eldennet", {"step": "kept"}),
+         ("LAUNCHER", "window", {"closed": 1, "at": "game"}),
          ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("ELDENNET", "init", {"state": "ready"}),
          ("LAUNCHER", "end", {"kind": "clean"}))), remembered(2, False)),
      what="EldenNet.exe in the folder it was unpacked into: its window lists the two copies in Steam's library, the "
-          "player picks the second with the keys alone and starts it, EldenNet is put there and the game runs with it, "
-          "the window goes with the game's own, and the first copy is as it was")
+          "player picks the second with the keys alone; Enter starts nothing while EldenNet isn't in it; the card's button "
+          "puts it there, then the game runs with it, the window goes with the game's own, and the first copy is as it was")
 case("launcher-window-installs", PRESSER + ["500,tab,tab,enter,6000,escape"] + HOMEARGS + ["--steam", "{steam}"],
      program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(put=(1,), lines=(
@@ -1704,6 +1712,283 @@ case("launcher-window-removes", PRESSER + ["500,tab,tab,enter,6000,enter,500,ent
      what="put there by the button and taken out by it again, which asks once more: both copies are as they were")
 
 
+def of_version(data, change):
+    """A program or library of the tests' build that says another version, by its resource's text alone; and that
+    version."""
+    head = "ProductVersion\0".encode("utf-16-le")
+    at = data.index(head) + len(head)
+    while data[at:at + 2] == b"\0\0":
+        at += 2
+    end = data.index(b"\0\0\0", at) + 1
+    was = data[at:end].decode("utf-16-le")
+    now = change(was)
+    assert len(now) == len(was), (was, now)
+    return data[:at] + now.encode("utf-16-le") + data[end:], now
+
+
+class FakeReleases:
+    """GitHub's list of releases stood in for on this PC, with what it was asked. `slow`: it takes the question and
+    answers nothing for longer than the launcher waits."""
+    def __init__(self, releases, slow=False):
+        body, self.asked = json.dumps(releases).encode(), []
+        asked = self.asked
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                asked.append((self.path, dict(self.headers)))
+                if slow:
+                    time.sleep(30)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Set-Cookie", "who=somebody")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+RELEASE_RUNS = {}  # by the case's folder
+
+
+def as_downloaded_with(change, listed=True, menu=False, answers=True, slow=False, config=""):
+    """as_downloaded, with the zip of a download that says another version: {zip}. GitHub's list, on {text_releases_port},
+    names that version, and the zip's sum where it is `listed`; nobody `answers` there where that is False."""
+    def prepare(paths):
+        as_downloaded(config, menu=menu)(paths)
+        other = os.path.join(paths["case"], "Other")
+        shutil.copytree(paths["top"], other)
+        to = change
+        if change is None:  # the same version again, over a folder with a damaged file and one that is gone
+            os.remove(os.path.join(paths["top"], "EldenNet", "eldennet-dashboard.exe"))
+            running = of_version(pathlib.Path(other, "EldenNet.exe").read_bytes(), lambda v: v)[1]
+            to = lambda v: running
+            library = pathlib.Path(paths["top"], "EldenNet", "eldennet.dll")
+            library.write_bytes(of_version(library.read_bytes(), to)[0] + b"damaged")
+        for name in ("EldenNet.exe", os.path.join("EldenNet", "eldennet.dll")):
+            data, paths["other_version"] = of_version(pathlib.Path(other, name).read_bytes(), to)
+            with open(os.path.join(other, name), "wb") as f:
+                f.write(data)
+        with open(os.path.join(other, "EldenNet", "SHA256SUMS"), "w", newline="\n") as f:
+            f.write("".join("%s  %s\n" % (d, n) for n, d in sorted(files_under(other).items())
+                            if not n.endswith("SHA256SUMS")))
+        paths["other"] = files_under(other)
+        zipped = os.path.join(paths["case"], "A download.zip")
+        with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as z:
+            for name in sorted(paths["other"]):
+                z.write(os.path.join(other, name), "EldenNet/" + name)
+        shutil.rmtree(other)
+        with open(zipped, "rb") as f:
+            digest = "sha256:" + (hashlib.sha256(f.read()).hexdigest() if listed else "0" * 64)
+        RELEASE_RUNS[paths["case"]] = FakeReleases([
+            {"tag_name": "v0.0.1", "published_at": "2026-01-02T03:04:05Z", "prerelease": True, "assets": []},
+            {"tag_name": "v" + paths["other_version"], "published_at": "2026-12-26T03:04:05Z", "prerelease": True,
+             "assets": [{"name": "EldenNet.zip", "digest": digest}]}], slow)
+        paths["text_releases_port"] = str(RELEASE_RUNS[paths["case"]].port)
+        if not answers:
+            RELEASE_RUNS[paths["case"]].close()
+        paths["zip"] = zipped
+        paths["before"] = files_under(paths["case"])
+    return prepare
+
+
+def newer_version(v):
+    return v[:2] + "9" + v[3:]
+
+
+def older_version(v):
+    return v[:2] + "0" + v[3:]
+
+
+def check_asked(times, answers=True):
+    """What GitHub is asked, that often: the list, by EldenNet's name, and nothing that tells one PC from another."""
+    def check(r):
+        fake, failures = RELEASE_RUNS.pop(r.paths["case"]), []
+        if answers:
+            fake.close()
+        need(len(fake.asked) == times, "asked %d times" % len(fake.asked), failures)
+        for path, headers in fake.asked:
+            need(path == "/repos/Pt0l3my/EldenNet/releases?per_page=30", "asked for %s" % path, failures)
+            need(headers.get("User-Agent") == "EldenNet", "as %s" % headers.get("User-Agent"), failures)
+            extra = set(headers) - {"Host", "User-Agent", "Accept", "X-GitHub-Api-Version", "Connection", "Pragma",
+                                    "Cache-Control"}
+            need(not extra, "sent beside: %s" % sorted(extra), failures)
+        return failures
+    return check
+
+
+def check_download_is(which):
+    """The folder EldenNet.exe lies in after it: the other download's files, or its own as before; nothing beside them."""
+    def check(r):
+        now, top = files_under(r.paths["top"]), os.path.relpath(r.paths["top"], r.paths["case"]).replace(os.sep, "/")
+        want = r.paths["other"] if which == "other" else {
+            n[len(top) + 1:]: d for n, d in r.paths["before"].items() if n.startswith(top + "/")}
+        failures = []
+        need(now == want, "the download's folder: %s" % sorted(set(now.items()) ^ set(want.items()))[:6], failures)
+        return failures
+    return check
+
+
+def check_handed_over(r, step="updated"):
+    """The new version's own part, from the log on disk, for it writes to no console: it waited for the old one's end, put
+    itself in its place and started what stands there, whose window told of it and cleared the unpacked folder away."""
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "launcher.log"), encoding="utf-8") as f:
+        log = f.read()
+    failures, at = [], 0
+    for want in ("LAUNCHER update put=1 to=" + r.paths["other_version"], "action=update",
+                 "LAUNCHER finish exit=0", "LAUNCHER update ok=1 ended=1 step=" + step,
+                 "LAUNCHER update started=1", "action=start",
+                 "LAUNCHER window ok=1", "LAUNCHER update told=good cleared=1", "LAUNCHER window closed=1 at=player"):
+        found = log.find(want, at)
+        need(found >= 0, "launcher.log has no \"%s\" there" % want, failures)
+        at = max(at, found)
+    return failures
+
+
+def all_of(*checks):
+    return lambda r: [f for c in checks for f in c(r)]
+
+
+def updating(needs=()):
+    return dict(program="{loader}", needs=LOADER_NEEDS + needs, toolchains=("clang-cl",), timeout=180, env=EN_ENV)
+
+
+UPDATEARGS = ["--steam", "{steam}", "--releases-port", "{text_releases_port}"]
+CHECKED = "12000"  # ms until a file is unpacked and checked: near five seconds with a debug build beside other cases
+case("launcher-window-updates", PRESSER + ["500," + "tab," * 12 + "enter,500,tab,tab,tab,enter,4000,escape,500,escape"] +
+     HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "releases", {"status": 200, "listed": 2}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "update"),)), check_asked(1), check_download_is("own")),
+     what="the Updates page by the keys alone: GitHub is asked once, when the button is pressed, and is told nothing but "
+          "EldenNet's name; Escape goes back to the copies, and then closes", **updating())
+case("launcher-window-updates-offline", PRESSER + ["500," + "tab," * 12 + "enter,500,tab,tab,tab,enter,6000,escape,500,escape"] +
+     HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version, answers=False),
+     check=all_of(window_case(lines=(("LAUNCHER", "releases", {"status": 0, "listed": -1}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(0, answers=False), check_download_is("own")),
+     what="the Updates page with GitHub out of reach: the button comes back, the page says so, and the window goes on",
+     **updating())
+DAILY = "look_for_updates = true\n"
+
+
+def check_looked(kept=None, daily=True, newest=True):
+    """What launcher.toml holds after a look: its day, the version it found, and the tick; `kept`: this day still."""
+    def check(r):
+        failures = []
+        with open(os.path.join(r.paths["appdata"], "EldenNet", "config", "launcher.toml"), encoding="utf-8") as f:
+            held = tomllib.loads(f.read())
+        day = held.get("looked_on", "")
+        need(re.fullmatch(r"\d{4}-\d\d-\d\d", day) is not None if kept is None else day == kept, "the day: %r" % day,
+             failures)
+        need(held.get("newest_seen") == (r.paths["other_version"] if newest else None),
+             "the newest seen: %r" % held.get("newest_seen"), failures)
+        need(held.get("look_for_updates") is daily, "the tick: %r" % held.get("look_for_updates"), failures)
+        return failures
+    return check
+
+
+# The page is opened, the tick taken away (the fourth stop behind the button), and the window closed and opened again.
+case("launcher-window-looks-daily", PRESSER + ["4000," + "tab," * 12 + "enter,500,tab,tab,tab,tab,tab,enter,500,escape,500,"
+                                               "escape"] +
+     HOMEARGS + UPDATEARGS, prepare=as_downloaded_with(newer_version, config=DAILY),
+     check=all_of(window_case(lines=(("LAUNCHER", "releases", {"by": "day", "status": 200, "listed": 2}),
+                                     ("LAUNCHER", "updates", {"daily": 0, "kept": 1}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(1), check_looked(daily=False), check_download_is("own")),
+     what="the launcher looks for a new version by itself as its window opens, once, and is told nothing but EldenNet's "
+          "name; the tick on the Updates page takes that away", **updating())
+case("launcher-window-looked-today", PRESSER + ["4000,escape"] + HOMEARGS + UPDATEARGS,
+     prepare=as_downloaded_with(newer_version, config=DAILY + 'looked_on = "{today}"\n'),
+     check=all_of(window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),),
+                              none=(("LAUNCHER", "releases"),)), check_asked(0)),
+     what="a second window on the same day asks nobody", **updating())
+case("launcher-window-looks-beside", PRESSER + ["500,tab,tab,enter,5000,up,enter"] + HOMEARGS + UPDATEARGS +
+     game(frames=600), prepare=as_downloaded_with(newer_version, slow=True, config=DAILY),
+     check=all_of(window_case(put=(1,), lines=(("LAUNCHER", "eldennet", {"step": "installed"}),
+                                               ("LAUNCHER", "launch", {"by": "window", "has": "same"}),
+                                               ("LAUNCHER", "started", {"ok": 1, "inject": 1}),
+                                               ("LAUNCHER", "end", {"kind": "clean"})),
+                                # Had anything waited for GitHub, its answer (none) would stand before the start.
+                                none=(("LAUNCHER", "releases"),)), check_asked(1)),
+     what="GitHub takes the launcher's question and doesn't answer: a copy is installed and the game started meanwhile",
+     **updating())
+case("launcher-window-update", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
+     ["--file", "{zip}"], prepare=as_downloaded_with(newer_version, menu=True),
+     check=all_of(window_case(lines=(
+         ("LAUNCHER", "update", {"file": "newer"}), ("LAUNCHER", "update", {"put": 1}))),
+         check_handed_over, check_asked(0), check_download_is("other")),
+     what="a newer download's zip: it is checked and unpacked, Update hands over to it, it takes the old one's place once "
+          "that has ended, and its window opens; the copies of the game are as they were, and nobody asked GitHub",
+     **updating(("graceui", "dashboard")))
+case("launcher-window-update-repair", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
+     ["--file", "{zip}"], prepare=as_downloaded_with(None, menu=True),
+     check=all_of(window_case(lines=(
+         ("LAUNCHER", "update", {"file": "same"}), ("LAUNCHER", "update", {"put": 1}))),
+         lambda r: check_handed_over(r, "repaired"), check_asked(0), check_download_is("other")),
+     what="the zip of the version there is, over a folder with a damaged file and one that is gone: Repair puts them back",
+     **updating(("graceui", "dashboard")))
+case("launcher-window-update-older", PRESSER + [CHECKED + ",escape,500,escape"] + HOMEARGS + UPDATEARGS + ["--file", "{zip}"],
+     prepare=as_downloaded_with(older_version),
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"file": "older"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                              none=(("LAUNCHER", "releases"),)), check_asked(0), check_download_is("own")),
+     what="an older download's zip: the page says so, and nothing of it stays", **updating())
+
+
+def stopped_part_way(paths):
+    """The download's own folder as an update leaves it that is stopped between its two renames: the old folder EldenNet
+    aside, the player's plugins in it, and the new one beside, half copied."""
+    as_downloaded()(paths)
+    ours = os.path.join(paths["top"], "EldenNet")
+    os.makedirs(os.path.join(ours, "plugins"))
+    with open(os.path.join(ours, "plugins", "mine.toml"), "w") as f:
+        f.write("mine")
+    paths["before"] = files_under(paths["case"])
+    os.rename(ours, ours + ".eldennet-old")
+    os.makedirs(ours + ".eldennet-new")
+    with open(os.path.join(ours + ".eldennet-new", "eldennet.dll"), "wb") as f:
+        f.write(b"half of it")
+
+
+def of_two_versions(paths):
+    """The folder EldenNet of a newer version with the EldenNet.exe of this one: a zip unpacked over the old folder while
+    its program ran, and that one file skipped."""
+    as_downloaded_with(newer_version)(paths)
+    with zipfile.ZipFile(paths["zip"]) as z:
+        for name in z.namelist():
+            if name == "EldenNet/EldenNet.exe":
+                continue
+            with open(os.path.join(paths["top"], *name.split("/")[1:]), "wb") as f:
+                f.write(z.read(name))
+    paths["before"] = files_under(paths["case"])
+
+
+case("launcher-window-update-cut-short", PRESSER + ["3000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     prepare=stopped_part_way,
+     check=all_of(window_case(lines=(("LAUNCHER", "recover", {"eldennet": 1, "graceui": 0, "busy": 0}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))), check_download_is("own")),
+     what="the first start after an update that was stopped between its two renames: the folder EldenNet is back beside "
+          "EldenNet.exe, whole, with the player's plugins, and nothing lies beside it", **updating())
+case("launcher-window-two-versions", PRESSER + ["500,tab,tab,enter,3000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     prepare=of_two_versions,
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"left": "two_versions"}),
+                                     ("LAUNCHER", "eldennet", {"step": "carried_bad"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(0), check_download_is("own")),
+     what="a folder EldenNet of another version than the EldenNet.exe beside it: the window says so, and the button on a "
+          "copy's card puts nothing there", **updating())
+
+
 def menu_ended_first(r):
     """The menu in the browser runs from the copy's own folder: it was told to end, and had ended, before EldenNet was
     taken out. (Windows moves no folder that a program runs in. Wine does, so the order is what there is to see.)"""
@@ -1713,12 +1998,35 @@ def menu_ended_first(r):
     return [] if seen == ["started", "gone", "removed"] else ["the menu and the removal: %s" % seen]
 
 
-case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,6000," + "tab," * 5 +
+case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,6000," + "tab," * 6 +
      "enter,500,enter,5000,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
      needs=LOADER_NEEDS + ("graceui", "dashboard"), toolchains=("clang-cl",), timeout=120,
      env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"),
      prepare=as_downloaded(menu=True), check=both(window_case(left=(2,), none=(("LAUNCHER", "started"),)), menu_ended_first),
      what="EldenNet taken out of a copy while its menu is open in the browser: the menu's program ends first")
+
+
+def menu_ended_with(r):
+    """The menu in the browser runs only while the launcher is open (the owner, 2026-12-26): its program saw the window
+    close, stopped what it served and was gone, with nobody to tell it."""
+    path = os.path.join(r.paths["appdata"], "EldenNet", "logs", "dashboard-program.log")
+    d, failures = Result(0, "", "", False, log_from(path, 0)), []
+    failures += any_line_kv(d, "DASHBOARD", "begin", {"launcher": "1"})
+    need(any(e.get("port") != "0" for e in d.events("DASHBOARD", "served")), "it never served the pages", failures)
+    need([e.get("why") for e in d.events("DASHBOARD", "end")] == ["closed"],
+         "its end: %s" % d.events("DASHBOARD", "end"), failures)
+    failures += any_line_kv(d, "DASHBOARD", "stopped", {"ok": "1"})
+    need(not r.events("LAUNCHER", "dashboard", "asked"), "the launcher asked it to end", failures)
+    return failures
+
+
+case("launcher-window-closes-with-menu", PRESSER + ["500,tab,tab,enter,6000," + "tab," * 8 + "enter,9000,escape"] +
+     HOMEARGS + ["--steam", "{steam}"], program="{loader}", needs=LOADER_NEEDS + ("graceui", "dashboard"),
+     toolchains=("clang-cl",), timeout=120, settle=True,
+     env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"), prepare=as_downloaded(menu=True),
+     check=both(window_case(left=(2,), lines=(("LAUNCHER", "dashboard", {"started": 1}),),
+                            none=(("LAUNCHER", "started"),)), menu_ended_with),
+     what="the launcher's window closed while the menu is open in the browser: the menu's program ends by itself")
 case("launcher-window-closed", PRESSER + ["500,escape"] + HOMEARGS + ["--steam", "{steam}"], program="{loader}",
      needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(lines=(("LAUNCHER", "window", {"closed": 1, "at": "player"}),), none=(("LAUNCHER", "started"),)),
@@ -1727,7 +2035,7 @@ case("launcher-window-no-copy", PRESSER + ["500,enter,500,shut"] + HOMEARGS + ["
      needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(copies=()),
      check=window_case(left=(), lines=(("LAUNCHER", "copies", {"found": 0}),), none=(("LAUNCHER", "started"),)),
      what="no copy of the game to be found: the window says so, Enter starts nothing, and its cross ends it")
-case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,enter"] + HOMEARGS + ["--steam", "{case}/none",
+case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,tab,enter,6000,down,enter"] + HOMEARGS + ["--steam", "{case}/none",
      "--search-root", "{case}"] + game(frames=600), program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",),
      timeout=240, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(put=(2,), lines=(
@@ -1736,7 +2044,7 @@ case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,enter"] + HOM
      what="no copy where Steam says: \"Search this PC\" finds the two, and the second starts")
 case("launcher-window-cancel", PRESSER + ["500,enter,6000,escape,1500,escape"] + HOMEARGS + ["--steam", "{steam}"],
      program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
-     prepare=as_downloaded("game = {copy1}\n[[copies]]\nexe = {copy1}\nstarter = {waits}\n"),
+     prepare=as_downloaded("game = {copy1}\n[[copies]]\nexe = {copy1}\nstarter = {waits}\n", installed=(1,)),
      check=window_case(put=(1,), left=(1, 2), lines=(
          ("LAUNCHER", "launch", {"starter": 1}), ("LAUNCHER", "joined", {"end": "stopped"}),
          ("LAUNCHER", "home", {"code": -1, "open": 1}), ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
@@ -1745,19 +2053,27 @@ case("launcher-window-cancel", PRESSER + ["500,enter,6000,escape,1500,escape"] +
           "second Escape closes it")
 case("launcher-window-crash", PRESSER + ["500,enter,new,1500,escape"] + HOMEARGS + ["--steam", "{steam}"] +
      game("--crash", "av-read", "--crash-at", "400", frames=1200), program="{loader}", needs=LOADER_NEEDS,
-     toolchains=("clang-cl",), timeout=240, env=EN_ENV, prepare=as_downloaded(),
+     toolchains=("clang-cl",), timeout=240, env=EN_ENV, prepare=as_downloaded(installed=(1,)),
      check=window_case(put=(1,), lines=(
          ("LAUNCHER", "end", {"kind": "crash"}), ("LAUNCHER", "home", {"open": 0, "crashed": 1}),
          ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
      what="the game breaks off: the window comes back and says so, and the player closes it")
 case("launcher-window-at-once", ["--no-window"] + IGAME + ["--steam", "{steam}"] + game(frames=600), program="{installed}",
      needs=EN_NEEDS, toolchains=("clang-cl",), timeout=240, env=EN_ENV,
-     prepare=as_downloaded("game = {copy2}\nat_once = true\n"),
-     check=lambda r: (any_line(r, "LAUNCHER", "home", at_once=1) + any_line(r, "LAUNCHER", "eldennet", step="installed") +
+     prepare=as_downloaded("game = {copy2}\nat_once = true\n", installed=(2,)),
+     check=lambda r: (any_line(r, "LAUNCHER", "home", at_once=1) + any_line(r, "LAUNCHER", "eldennet", step="kept") +
                       any_line(r, "LAUNCHER", "started", ok=1, inject=1) + any_line(r, "ELDENNET", "init", state="ready") +
                       ([] if not r.events("LAUNCHER", "window") or all("ok" not in e for e in r.events("LAUNCHER", "window"))
                        else ["a window was shown"]) + ([] if eldennet_in(r, 2) else ["EldenNet isn't in the copy"])),
      what="a copy the player ticked \"start this copy at once\" for: no window, the same start")
+case("launcher-window-at-once-taken-out", PRESSER + ["500,enter,1500,escape"] + ["--", "--no-window"] + IGAME +
+     ["--steam", "{steam}"],
+     program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
+     prepare=as_downloaded("game = {copy2}\nat_once = true\n"),
+     check=window_case(lines=(("LAUNCHER", "home", {"at_once": 1, "has": "none"}),
+                              ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                       none=(("LAUNCHER", "started"), ("LAUNCHER", "eldennet"))),
+     what="the same tick for a copy EldenNet was taken out of since: the window comes, and nothing is put back or started")
 
 
 def chr_sets_confirmed(gal):
@@ -2417,6 +2733,45 @@ def eldennet_version(r):
     if len(said) != 1 or not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", said[0] or ""):
         raise ValueError("the boot line's version: %s" % said)
     return said[0]
+
+
+STEPS_MENU = """schema = 1
+id = "harness-menu"
+what = "the menu open while steps are done"
+
+[[step]]
+title = "Open the menu"
+do = "Press F5 and leave the menu open. Then press Pause."
+button = "It is open"
+minutes = 1
+
+[[step]]
+title = "Look at the foot of the menu"
+do = "The steps stand on the bar at the foot. Press Pause while the menu is still open."
+minutes = 1
+
+[[step]]
+title = "Close the menu"
+do = "Press F5 again. The list is at the top right."
+minutes = 1
+
+[[step]]
+title = "A last look"
+wait = 3
+"""
+
+
+def check_steps_in_picture(r):
+    """A list of steps beside GraceUI: EldenNet draws it in the game's own picture and the launcher's window rests; with
+    the menu open Pause still ends a step, the launcher's own key all along; a picture asked for has the list out of it;
+    and the list goes with its last step."""
+    failures = any_line(r, "LAUNCHER", "mark", hotkey="pause", registered=1) + any_line(r, "ELDENNET", "steps", shown=1)
+    need(not [e for e in r.events("LAUNCHER", "mark") if e.get("released")], "EldenNet took the Pause key", failures)
+    seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
+    need(seen[:1] == ["0"] and "1" in seen, "the list in the picture: %s" % seen, failures)
+    answers = steps_answers(r, label="harness-menu")
+    need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
 
 
 def check_graceui_main(r):
@@ -3484,7 +3839,7 @@ def check_graceui_plain(r):
     version, _ = graceui_version(r)
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main",
                                                      "graceui": version, "view": "ready"}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 5, "italic": 0, "fonts": 1}),
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 7, "italic": 0, "fonts": 1}),
                             ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "files": 2,
                                                    "text": "NotoSans-Regular", "name": "NotoSans-SemiBold",
                                                    "tarnished": "NotoSans-Regular", "ui": "NotoSans-Regular"}),
@@ -4016,11 +4371,11 @@ def check_talk(r, rows=1, files=None, later=0, replies=1):
     version, _ = graceui_version(r)
     # GraceUI's own faces as EldenNet's: EB Garamond and Noto Sans and, where GraceUI's folder has it (0.2.36, D241),
     # EB Garamond Italic for the Tarnished's lines; Noto Sans SemiBold for the box's names (proposal 0012 §3.2); and EB
-    # Garamond again, larger, for Floating Text (O257).
+    # Garamond again, larger, for Floating Text (O257), with its SemiBold at both sizes for floating.bold.
     italic = tuple(int(n) for n in version.split(".")) >= (0, 2, 36)
     # Plain text off (GraceUI's default): the serif's type (O134), its faces named in the log.
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "graceui": version}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 5 if italic else 4,
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 7 if italic else 6,
                                                       "italic": int(italic), "talk": "bound", "chord": "asked",
                                                       "wake": 1}),
                             ("ELDENNET", "faces", {"type": "serif", "text": "EBGaramond-Regular",
@@ -5551,10 +5906,22 @@ VISIT_REPORTS = "840,960,1020,1080,1140,1200,1400,1700"
 VISIT_HINT_PIXELS = 60
 
 
+def checks_of_this_build(paths):
+    """The shipped record of checks under the fake game's own build, as an override."""
+    with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
+        text = f.read()
+    was, now = 'build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'
+    assert text.count(was) == 1 and "observer = { verified = true" in text
+    folder = os.path.join(paths["appdata"], "EldenNet", "overrides", "checks")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
+        f.write(text.replace(was, now))
+
+
 def install_talk_visit(paths):
     install_talk_with(paths, [VISIT_LINE, TALK_REPLY])
     over = os.path.join(paths["appdata"], "EldenNet", "overrides")
-    for folder in ("identity", "personas", "flags", "checks"):
+    for folder in ("identity", "personas", "flags"):
         os.makedirs(os.path.join(over, folder), exist_ok=True)
     with open(os.path.join(over, "identity", "personas.toml"), "w", encoding="utf-8") as f:
         f.write('schema = 1\n\n[[persona]]\nid = "lantern_keeper"\nfile = "personas/lantern_keeper.toml"\n'
@@ -5564,14 +5931,7 @@ def install_talk_visit(paths):
             text = f.read()
         with open(os.path.join(over, *name.split("/")), "w", encoding="utf-8") as f:
             f.write(text + more)
-    # A record of the fake game's own build: the shipped one is of the real game's, which this process is not.
-    with open(source_path("content", "eldenring", "checks", "2.7.2.0-ww.toml"), encoding="utf-8") as f:
-        text = f.read()
-    was, now = 'build = "2.7.2.0-ww"', 'build = "3.14.15.0-ww"'
-    assert text.count(was) == 1 and "observer = { verified = true" in text  # no line unasked without it
-    text = text.replace(was, now)
-    with open(os.path.join(over, "checks", "3.14.15.0-ww.toml"), "w", encoding="utf-8") as f:
-        f.write(text)
+    checks_of_this_build(paths)  # no line unasked without it
 
 
 def check_talk_visit(r):
@@ -6405,7 +6765,7 @@ until devkit.pictures Nothing has been read
 
 # Tools › Game models on the same game: the first model with its tiles, turned by half, a tile of the view gone by, one piece
 # alone, the piece that can't be read, the three models after it, one that lies in no file, one no reader knows and one
-# without a shape; a number the game hasn't; and none without the agreement.
+# without a shape; a number the game hasn't; the first again by its name; and none without the agreement.
 MODELS_PLAY = """watch devkit.models
 watch devkit.model
 until devkit.models Nothing has been read
@@ -6445,6 +6805,8 @@ until devkit.models Number 9999, the whole model
 cmd devkit.model.after {}
 cmd devkit.model {"number":"3001"}
 until devkit.models no character's model under number 3001
+cmd devkit.model {"id":"person/2010/persona.blaidd"}
+until devkit.models "label":"Whose it is","value":"Blaidd"
 cmd devkit.model {"number":"a word"}
 cmd devkit.model {"id":"piece/7"}
 cmd devkit.agree {"on":false}
@@ -6617,17 +6979,27 @@ def check_devkit_page(r):
     need([(n[len("devkit."):], a.get("error", "ok")) for n, a in answers] ==
          [("model", "not_now"), ("agree", "ok"), ("model.before", "not_now"), ("model.after", "ok")] +
          [("model", "ok")] * 4 + [("model", "not_now")] + [("model.after", "ok")] * 3 +
-         [("model.after", "not_now"), ("model", "ok"), ("model", "invalid_value"), ("model", "invalid_value"),
-          ("agree", "ok")], "the models' commands: %s" % answers, failures)
-    need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1) for k in ("ways", "pieces")),
-         "without the agreement: %s" % bodies[-1:], failures)
+         [("model.after", "not_now"), ("model", "ok"), ("model", "ok"), ("model", "invalid_value"),
+          ("model", "invalid_value"), ("agree", "ok")], "the models' commands: %s" % answers, failures)
+    need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1)
+             for k in ("ways", "people", "pieces")), "without the agreement: %s" % bodies[-1:], failures)
+    named = max((b["people"]["rows"] for b in bodies), key=len)  # EldenNet's own, from the content it ships
+    # A stage gives Renna another name: she stands here as on Characters › Named NPCs, by the one of a first meeting.
+    need({"id": "person/2050/persona.ranni", "name": "Renna", "number": "2050"} in named and
+         "Ranni" not in {x["name"] for x in named}, "somebody whose name a stage changes: %s" % named, failures)
+    # Whoever turns into something, or shares a model with another of ours, isn't told of here.
+    need(not {"persona.rya", "persona.sellen", "persona.boc", "persona.albus", "character.pidia"} &
+         {x["id"].split("/")[2] for x in named}, "a model that tells too much: %s" % named, failures)
+    need({"id": "person/2010/persona.blaidd", "name": "Blaidd", "number": "2010"} in named and len(named) > 20 and
+         len({x["id"] for x in named}) == len(named) and [x["name"] for x in named] == sorted(x["name"] for x in named),
+         "the people by name: %s" % named, failures)
     lists = [[(x["piece"], x["triangles"], x["drawn"]) for x in b["pieces"]["rows"]]
              for b in bodies if "Number 2010" in b["sentence"]]
     need(lists and all(x == [("The whole model", "4", "Partly as grey clay"), ("1", "2", "In its colours"),
                              ("2", "Could not be read", "Not drawn"), ("3", "2", "As grey clay")] for x in lists),
          "the model's pieces: %s" % lists[:1], failures)
     facts = [{i["label"]: i["value"] for i in b["items"]} for b in bodies if "Number 2010, the whole" in b["sentence"]]
-    need(facts and facts[0] == {"Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
+    need(facts and facts[0] == {"Whose it is": "Blaidd", "Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
                                 "Triangles": "4", "Pieces": "3", "Turned": "As the file has it",
                                 "Seen from": "The height of its middle", "Number before": "None",
                                 "Number after": "3000"}, "what is said of the model: %s" % facts[:1], failures)
@@ -6644,7 +7016,7 @@ def check_devkit_page(r):
     asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
     need([a for a in asked if a[0] != "tiles"] ==
          [("start", None), ("open", "ok"), ("models", "ok"), ("model", "ok"), ("model", "not_found"),
-          ("model", "malformed"), ("model", "ok"), ("model", "ok"), ("closed", None)] and
+          ("model", "malformed"), ("model", "ok"), ("model", "ok"), ("model", "ok"), ("closed", None)] and
          {a[1] for a in asked if a[0] == "tiles"} == {"ok"}, "the models' log lines: %s" % asked, failures)
 
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
@@ -6667,7 +7039,8 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
           "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
           "the agreement; Game pictures steps from icon to icon over one that can't be read, shows a pack's images one by "
           "one, each tile to the byte, and names none of them in the log; Game models draws an invented model from two "
-          "sides and one piece of it alone, each tile to the byte, and goes on over the ones that can't be read; and "
+          "sides and one piece of it alone, each tile to the byte, goes on over the ones that can't be read, and has "
+          "EldenNet's own people by name; and "
           "what is said of a faulty game, of none and of a reader that is not there")
 
 
@@ -6675,14 +7048,15 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
 # and EldenNet with no game and serves the pages. A second start of it has the first open the browser and ends; a
 # browser of the tests' own reads the pages and the saved character's journey; and it ends by itself once no tab has
 # been on it for a while. Then it is started again, and the launcher asks it to end before it looks at the files of the
-# game it starts; a tab is on that game's dashboard as the game ends, so the launcher starts the program again, and the
-# tab finds the pages at the address it had. A last start of the launcher ends it. No start of it changes a saved file.
+# game it starts; a tab is on that game's dashboard as the game ends, and all the same nothing serves the pages after it
+# (the owner, 2026-12-26). Started by hand, without the launcher's window, it only says where the dashboard is opened. No
+# start of it changes a saved file.
 DASH_IDLE_MS = 6000
 
 
 def dash_program(r, *more):
     """The command line of the dashboard's program, over the case's own files, with no dialog and no browser."""
-    return [r.paths["dashboard"], "--no-dialogs", "--no-browser", "--appdata", r.as_win(r.paths["appdata"]), "--game",
+    return [r.paths["dashboard"], "--alone", "--no-dialogs", "--no-browser", "--appdata", r.as_win(r.paths["appdata"]), "--game",
             r.as_win(r.paths["game"]), "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
 
 
@@ -6725,8 +7099,7 @@ def free_port():
 def beside(r, argv, timeout=100):
     """A second program in the prefix a first one runs in (launch() ends the prefix's programs before its own)."""
     cmd = argv if r.args.native else [r.args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", r.args.wine] + argv
-    # Into a file, not a pipe: the dashboard's program that the launcher starts after a session holds the launcher's
-    # output, and a pipe would only end with it.
+    # Into a file, not a pipe: a program that this one starts holds its output, and a pipe would only end with that.
     with tempfile.TemporaryFile() as out:
         done = subprocess.run(cmd, stdout=out, stderr=subprocess.DEVNULL, env=r.env, timeout=timeout, check=False)
         out.seek(0)
@@ -6800,8 +7173,8 @@ def dash_served(r, d, out):
 
 
 def dash_gives_way(r, d, out):
-    """Beside the next start: the launcher and a game with a tab on its dashboard, then the pages once it has ended, then
-    the launcher once more, with no tab."""
+    """Beside the next start: the launcher and a game with a tab on its dashboard, then the address once it has ended, then
+    a start by hand."""
     port = DASH_PORTS[r.paths["case"]]
     start = lambda frames: [r.paths["launcher"]] + [
         r.as_win(r.paths[a[1:-1]]) if re.fullmatch(r"\{\w+\}", a) else a
@@ -6832,19 +7205,17 @@ def dash_gives_way(r, d, out):
             pass
         session.join(timeout=60)
         out["played"] = played
-        out["again"] = d.wait("begin", after_game=1)
-        deadline, view = time.monotonic() + 60, None
+        out["begun"] = len(d.result().events("DASHBOARD", "begin"))
+        deadline, view = time.monotonic() + 8, None
         while view is None and time.monotonic() < deadline:  # as the page does: it tries the same address again
             try:
-                view = browser.Browser(port, timeout=5)
+                view = browser.Browser(port, timeout=2)
             except (browser.BrowserError, OSError):
                 time.sleep(0.5)
         out["back"] = view is not None
         if view is not None:
-            view.sub("eldennet", "status")
-            out["after"] = view.state("eldennet", "status", timeout=10)
             view.close()
-        out["last"] = beside(r, start(300), 200)
+        out["by_hand"] = beside(r, [a for a in dash_program(r) if a != "--alone"])
     except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
         out["error"] = repr(e)
 
@@ -6912,11 +7283,11 @@ def check_dashboard(r):
     shown = out.get("in_game", {}).get("body") or {}
     need(shown and shown.get("word") != "Game closed", "the game's dashboard was not at the same address: %s" % shown,
          failures)
-    failures += any_line_kv(two, "LAUNCHER", "dashboard", {"started": "1", "tabs": "1"})
-    need(out.get("again") is not None and out.get("back"), "after the session the tab found nothing: %s" % out, failures)
+    need(not two.events("LAUNCHER", "dashboard", "started") and out.get("begun") == 1 and out.get("back") is False,
+         "after the session the dashboard runs: %s" % out, failures)
     need(len(two.events("DASHBOARD", "browser")) == 1, "a browser was opened after the session", failures)
-    need(out.get("last", (None,))[0] == 0 and len(two.events("LAUNCHER", "dashboard", "asked")) == 2,
-         "the last start of the launcher: %s" % (out.get("last"),), failures)
+    need(out.get("by_hand", (None,))[0] == 3, "a start by hand: %s" % (out.get("by_hand"),), failures)
+    failures += any_line_kv(two, "DASHBOARD", "first", {"step": "alone"})
     return failures + store_log_is_clean(one) + store_log_is_clean(two)
 
 
@@ -6929,7 +7300,7 @@ case("launcher-eldennet-graceui-dashboard", LGAME + ["--dll", "{eldennetdll}", "
                                                                              install_dashboard(paths))),
      check=check_dashboard,
      what="eldennet-dashboard.exe: the pages with the game closed, a second start, its tabs counted, its end by itself, "
-          "its end when the launcher starts the game, and its start after a session with a tab open")
+          "its end when the launcher starts the game, no start after a session though a tab was open, and a start by hand")
 
 
 # Settings › General's "EldenNet on" (PAGES §4.5's `enabled`; roadmap S15.2.b), as its help says it: turned off from the
@@ -8745,11 +9116,11 @@ case("launcher-eldennet-graceui-chatbox-link", LGAME + ["--dll", "{eldennetdll}"
           "the box closed by it with its draft kept, and the draft back in the box when it opens again")
 # The chat box among several characters (proposal 0012 §3.3 to §3.5), through GraceUI's test build: the crowd's overrides
 # (tests/scenarios/crowd: the test persona and three more of the tests' own, invented, bound to the fake game's rows at
-# 4, 7 and 10 m, in hearing with --one-block, and 19 m, beyond it) and three scripted replies. B opens the box on the
-# nearest, the Lantern-Keeper; a line and its
-# reply; `@` shows the names in hearing, one clicked and a line sent to it: that character answers, and the box moves to
-# it (the foot's first name another); a third line to the new partner; the wheel over the history scrolls back, and the
-# jump to the latest shows; Esc. Invented words throughout, none of them in the log.
+# 4, 7, 10 and 19 m, all in hearing with --one-block, the last because it is in view and range.talk_m is 25) and three
+# scripted replies. B opens the box on the nearest, the Lantern-Keeper; a line and its reply; `@` shows the names in
+# hearing, one clicked and a line sent to it: that character answers, and the box moves to it (the foot's first name
+# another); a third line to the new partner; the wheel over the history scrolls back, and the jump to the latest shows;
+# Esc. Invented words throughout, none of them in the log.
 # Long enough that the history holds more rows than the box shows, so that the wheel has somewhere to go.
 CROWD_REPLIES = [["Evening. ", "The lamp is lit, and the road beyond it is quiet tonight. ",
                   "Sit if you like; the bench by the wall is dry, and the kettle will be warm before long."],
@@ -8766,13 +9137,13 @@ CROWD_POINTER = ("1540:hit:foot:0,1580:hit:foot:2,1600:hit:foot:3,1940:hit:offer
 CROWD_REPORTS = "1440,1530,1880,2380,2780,2920,3000"
 
 
-def install_crowd(paths, decided=()):
-    """GraceUI's folder; the fake model server with three scripted replies; providers.toml as the talk cases'; the
+def install_crowd(paths, decided=(), replies=CROWD_REPLIES):
+    """GraceUI's folder; the fake model server with the scripted replies; providers.toml as the talk cases'; the
     crowd's overrides; the hits file's path. With `decided` (the fake server's answers to decision calls), the
     `decisions` slot names the provider's model (DESIGN §11.2 would lend it bark_live's, the same, without)."""
     install_graceui(paths)
     server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
-                                    open_models=["invented-lantern-a"], scripted=CROWD_REPLIES, decided=decided)
+                                    open_models=["invented-lantern-a"], scripted=replies, decided=decided)
     TALK_RUNS[paths["case"]] = server
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     with open(os.path.join(cfg, "providers.toml"), "w") as f:
@@ -8811,14 +9182,12 @@ def check_chatbox_crowd(r):
     said = said[:3]
     need(len(said) == 3 and said[0] == [TALK_PROMPT_BIT] and len(said[1]) == 1 and said[1][0] in CROWD_BITS and
          said[2] == said[1], "who was asked: %s" % said, failures)
-    for frame in ("1540", "1580", "1960", "2400", "2800", "2880"):
+    # Four in hearing, at the foot and in `@`'s list: the fourth, 19 m off, is in view and within range.talk_m.
+    for frame in ("1540", "1580", "1600", "1940", "1960", "2400", "2800", "2880"):
         e = steps.get(frame, {})
         need(e.get("ok") == "1", "the pointer's step at %s: %s" % (frame, e), failures)
-    # Three in hearing, at the foot and in `@`'s list: not the fourth bound (19 m, beyond the speech's 16); and the
-    # jump to the latest clicked puts the view at the latest, its mark gone.
-    for frame in ("1600", "1940", "2930"):
-        e = steps.get(frame, {})
-        need(e.get("found") == "0", "the pointer's step at %s found its target: %s" % (frame, e), failures)
+    # The jump to the latest clicked puts the view at the latest, its mark gone.
+    need(steps.get("2930", {}).get("found") == "0", "the jump's mark after the click: %s" % steps.get("2930"), failures)
     rect = lambda f: [int(v) for v in steps.get(f, {}).get("rect", "0,0,0,0").split(",")]
     before, after = rect("1540"), rect("2400")
     need(before[2] - before[0] != after[2] - after[0], "the foot's first name as wide before (%s) as after (%s) the "
@@ -8841,7 +9210,7 @@ case("launcher-eldennet-graceui-chatbox-crowd", LGAME + ["--dll", "{eldennetdll}
           "the wheel scrolling the history back; no chat text in the log")
 # The player's addressee (S13.2.h; NPC §9.2, O97) among the crowd, through GraceUI's test build, with the `decisions`
 # slot on the fake server: B opens the box on the nearest (4 m); a line with no `@` name, which the one at 7 m may also
-# answer (the 10 m one is past the talk key's 8 m, the fourth out of hearing), waits for the decision, which the server
+# answer (the 10 m one and the fourth are past the talk key's 8 m), waits for the decision, which the server
 # answers after 2 s with the 7 m one's label: the box shows the line as its picking row with the listener's dots
 # meanwhile, then retargets with the line to the pick, who answers it; Esc. The call offers two labels, A for the
 # partner, and never a name; nothing of either line in the log.
@@ -8912,10 +9281,10 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
           "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
           "text in the log")
 # The chat box with nobody in it (O255, the owner: "allow text entry without a target"), through GraceUI's test build.
-# The crowd stands from 9 m on (--ring-from 9), past the talk key's 8 m and three of them within the speech's 16 m, with
-# the `decisions` slot on the fake server: B opens the box all the same (`key what=free`), a line sent goes to the one
-# whom the decision picks among the three, and that one answers. The call offers three labels and says how far each
-# stands. The box goes with Enter here, as shipped.
+# The crowd stands from 18 m on (--ring-from 18), past the talk key's 8 m: three of them hear, for they are in view and
+# within range.talk_m's 25 m, and the fourth, at 27, does not. With the `decisions` slot on the fake server: B opens the
+# box all the same (`key what=free`), a line sent goes to the one whom the decision picks among the three, and that one
+# answers. The call offers three labels and says how far each stands. The box goes with Enter here, as shipped.
 FREE_KEYS = "1500:b,1620:return,2300:b,2400:escape"
 FREE_TYPED = "1560:Good evening"
 FREE_DECIDED = [(0.5, "C")]
@@ -8953,7 +9322,7 @@ def check_chatbox_nobody(r):
 
 
 case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--ring-from", "9", "--press-keys", FREE_KEYS, "--type-at", FREE_TYPED,
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "18", "--press-keys", FREE_KEYS, "--type-at", FREE_TYPED,
           "--grace-report", FREE_REPORTS, frames=2520),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -8961,7 +9330,53 @@ case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll
      what="The chat box with nobody in it through GraceUI's test build: B opens it with everyone past the talk key's "
           "reach, a line sent goes to the one the decision picks among the three who hear, and that one answers; no "
           "chat text in the log")
-# And with nobody in hearing (--ring-from 25): the box opens, and the line sent comes back to it, which stays open with
+# Somebody speaks first from afar (the owner, 2026-12-26: "NPCs should be able to see me and greet me from much
+# farther"), through GraceUI's test build: the first of the crowd stands 40 m ahead in the view, and the player runs up
+# to them at 5 m/s, no key pressed. Within range.talk_m's 25 m they speak to the Tarnished, with a greeting or with the
+# matter of their stage: the call says that these are some way off, and the line is on the screen before the last 8 m,
+# not once the player stands beside them.
+# The others circle out of range. The fake game has a record of checks of its own, for without one no line is unasked.
+AFAR_REPLIES = [["You there, on the road! Mind the loose boards."]]
+AFAR_REPORTS = "300,600,900,1200,1500,1800"
+AFAR_MOMENTS = ("The Tarnished has just come into view, some way off.",
+                "The Tarnished is in view, some way off, and there is")
+
+
+def install_afar(paths):
+    install_crowd(paths, replies=AFAR_REPLIES)
+    checks_of_this_build(paths)
+
+
+def check_speaks_from_afar(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "content_load", {"ok": 1, "checks": 1}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    notes = [(e.get("what"), e.get("trigger"), int(e.get("m") or 0)) for e in r.events("ELDENNET", "bark_note")]
+    print("notes: %s; prompts: %d" % (notes, len(prompts)))
+    spoke = {w: [m for what, t, m in notes if what == w and t in ("greet_player", "stage_talk")]
+             for w in ("admitted", "shown")}
+    need(spoke["admitted"] and 15 <= spoke["admitted"][0] <= 25, "a line admitted from afar: %s" % notes, failures)
+    need(spoke["shown"] and 8 < spoke["shown"][0] <= 25, "the line shown from afar: %s" % notes, failures)
+    need(prompts and any(m in prompts[0] for m in AFAR_MOMENTS), "the line's moment, of %d prompts: %s" %
+         (len(prompts), prompts[0][-300:] if prompts else ""), failures)
+    need(not any(e.get("holder") not in (None, "0") for e in r.events("FAKEGAME", "grace")), "input was held", failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need("boards" not in text, "the log holds the line's words", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-speaks-from-afar", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "60", "--comes-near", "40,900,5", "--grace-report",
+          AFAR_REPORTS, frames=2100),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_afar), check=check_speaks_from_afar,
+     what="Somebody in view speaks first to the Tarnished who runs up to them, through GraceUI's test build: asked as one seen "
+          "some way off, and on the screen before the last 8 m, with no key pressed and no word of it in the log")
+# And with nobody in hearing (--ring-from 30): the box opens, and the line sent comes back to it, which stays open with
 # Enter though the shipped box goes then. No model is asked, and nothing is kept.
 ALONE_KEYS = "1500:b,1620:return,1900:escape"
 ALONE_REPORTS = "1440,1530,1760,1960"
@@ -8985,7 +9400,7 @@ def check_chatbox_alone(r):
 
 
 case("launcher-eldennet-graceui-chatbox-alone", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--ring-from", "25", "--press-keys", ALONE_KEYS, "--type-at", FREE_TYPED,
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "30", "--press-keys", ALONE_KEYS, "--type-at", FREE_TYPED,
           "--grace-report", ALONE_REPORTS, frames=2100),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -10067,6 +10482,13 @@ case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"
           "launcher's console hands its ring over")
 
 
+case("launcher-eldennet-graceui-steps", LGAME + ["--dll", "{eldennetdll}", "--steps", "{stepsfile}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", "420:f5,1080:f5", "--system-pause-at", "660,900,1260", frames=1800),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(None, probe=True, then=lambda paths: (install_graceui(paths), with_steps(STEPS_MENU)(paths))),
+     check=check_steps_in_picture, what=" ".join(check_steps_in_picture.__doc__.split()))
+
+
 def check_graceui_by_loader(r):
     version, abi = graceui_version(r)
     return (check_lines(("FAKEGAME", "load", {"which": "first", "moment": "boot", "ok": 1}),
@@ -10755,7 +11177,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 51, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 53, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -11400,7 +11822,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -11535,7 +11957,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -11673,7 +12095,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -11808,7 +12230,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -11963,7 +12385,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -12102,7 +12524,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -12287,7 +12709,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -12454,7 +12876,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -12620,7 +13042,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -12838,7 +13260,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -13240,7 +13662,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -13784,8 +14206,9 @@ def bind_offer(gal):
              'offer_shown = { off = 0x5C, ty = "f32", group = "ui" }\n'
              '\n[class.speech_b]\ncopy_size = 0x150\nstatus = "lead"\n[class.speech_b.fields]\n'
              'at_hand = { off = 0x148, ty = "ptr", group = "ui" }\n'
-             '\n[class.speech]\ncopy_size = 0x30\nstatus = "lead"\n[class.speech.fields]\n'
-             'spoken_to = { off = 0x28, ty = "handle", group = "world" }\n')
+             '\n[class.speech]\ncopy_size = 0x38\nstatus = "lead"\n[class.speech.fields]\n'
+             'spoken_to = { off = 0x28, ty = "handle", group = "world" }\n'
+             'looks_at = { off = 0x30, ty = "handle", group = "world" }\n')
     with open(layout, "w") as f:
         f.write(body)
 
@@ -13860,8 +14283,10 @@ def check_read_events(result):
          by("fade_full_by")[0] == 0 and sum(by("fade_part_by")) == 0,
          "the fade: read %s, at one %s, the offer %s" % (by("fade_read_by"), by("fade_full_by"), by("offer_shown_by")),
          failures)
-    need(by("spoken_read_by")[2] >= 10 and by("spoken_self_by") == by("spoken_read_by") and
-         sum(by("spoken_other_by")) == 0,
+    # (A look between a line's start and the writing of whom it is said to finds nobody there: one in the round at the
+    # most, and never somebody else.)
+    nobody = [r - s for r, s in zip(by("spoken_read_by"), by("spoken_self_by"))]
+    need(by("spoken_read_by")[2] >= 10 and min(nobody) >= 0 and sum(nobody) <= 1 and sum(by("spoken_other_by")) == 0,
          "whom the speaker speaks to: read %s, the main player %s, another %s" % (
              by("spoken_read_by"), by("spoken_self_by"), by("spoken_other_by")), failures)
     # (The reader looks while the fake game runs: a look that falls on a talk's first or last frame may read the
@@ -14599,7 +15024,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 51,
+    need(d["report"] == "lodestar" and d["schema"] == 53,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -15313,7 +15738,10 @@ def launch(args, argv, env, timeout, kill_after=None, settle=False, cwd=None, du
         cmd = argv
     else:
         stop_wineserver(args, env)  # whatever an earlier run left: each run starts with a server of its own
-        cmd = [args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", args.wine] + argv
+        # xvfb-run takes its display away once its command ends, and a program with a window or a console dies of it:
+        # where some are to end by themselves, the server is waited for in there (a mod loader died so, its game held).
+        waits = ["sh", "-c", '"$@"; code=$?; "$0" -w; exit $code', wineserver(args)] if settle else []
+        cmd = [args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24"] + waits + [args.wine] + argv
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=cwd,
                             start_new_session=not args.native)
     beside = None
@@ -16215,7 +16643,9 @@ def cmd_run(args, rerun=False):
     paths.update(dict(kv.split("=", 1) for kv in args.set))
     if os.path.exists(paths["status"]):
         os.remove(paths["status"])
-    as_windows = lambda m: windows_path(paths[m.group(1)], args.native)
+    # A `{text_...}` name stands for a value of the case's own (no path): it is put in as it is.
+    as_windows = lambda m: paths[m.group(1)] if m.group(1).startswith("text_") else windows_path(paths[m.group(1)],
+                                                                                                 args.native)
     if not c.name.startswith(("launcher-", "gal-")):  # those cases make their paths first
         argv = [re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)], c.program)]
         argv += [re.sub(r"\{(\w+)\}", as_windows, a) for a in c.args]
@@ -16249,9 +16679,7 @@ def cmd_run(args, rerun=False):
             return 1
         argv = [re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)], c.program)]
         argv += [re.sub(r"\{(\w+)\}", as_windows, a) for a in c.args]
-    # A `{text_...}` name stands for a value of the case's own (no path): it is put in as it is.
-    env.update({k: re.sub(r"\{(\w+)\}", lambda m: paths[m.group(1)] if m.group(1).startswith("text_") else
-                          as_windows(m), v) for k, v in c.env.items()})
+    env.update({k: re.sub(r"\{(\w+)\}", as_windows, v) for k, v in c.env.items()})
     if c.name.startswith("probe-exe"):
         args.set_paths = paths
         start = time.monotonic()
@@ -16389,11 +16817,13 @@ PACKAGE = read_package()
 # (Package 50's four after the package's own: the proof that a job file does what the compiled job did.)
 READ_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word).decode()
              for name, job, word in PACKAGE.READ_JOBS + PACKAGE.PROOF_JOBS}
+TRIAL_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word, trial=True).decode()
+              for name, job, word in PACKAGE.TRIAL_JOBS}
 
 
 def start_file_line(job, program):
     """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy."""
-    lines = [l.strip() for l in READ_JOBS[job].splitlines() if l.strip().startswith(program + " ")]
+    lines = [l.strip() for l in {**READ_JOBS, **TRIAL_JOBS}[job].splitlines() if l.strip().startswith(program + " ")]
     assert len(lines) == 1, "the start file of %s runs %s %d times" % (job, program, len(lines))
     return lines[0].split(" > ")[0].split()[1:]  # (where it sends what the program prints is the command window's)
 
@@ -16495,7 +16925,9 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p61-people": [1] * 3, "p61-field": [1] * 3,
                 "p62-turn": [1] * 10, "p62-hold": [1] * 7,
                 "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8,
-                "p64-head": [1] * 8, "p64-hold": [1] * 3}
+                "p64-head": [1] * 8, "p64-hold": [1] * 3,
+                "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
+                "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -16579,7 +17011,7 @@ def check_read_job(file, more):
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
         with open(report) as f:
             d = json.load(f)
-        need(d["report"] == "lodestar" and d["schema"] == 51, "the report's kind", failures)
+        need(d["report"] == "lodestar" and d["schema"] == 53, "the report's kind", failures)
         need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
         foes = d.get("foes") or {}
         need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
@@ -17109,15 +17541,16 @@ def job_hands(result, d, foes, pictured, folder):
     return failures
 
 
-def job_spoken(stands, spans):
-    """While someone speaks the talk's record names a character near and a line stands, in the spans told and in no other;
-    and the offer to talk, which the fake game takes away for a talk's length, was read."""
+def job_spoken(stands, spans, line=True):
+    """While someone speaks the talk's record names a character near and a line stands, in the spans told and in no other
+    (`line`: where the job asks for the line's number); and the offer to talk, which the fake game takes away for a talk's
+    length, was read."""
     failures = []
     who = [s for s in stands.get("talk_record.speaker", []) if s[5] == 3 and s[6] in (4, 5)]
     lines = [s for s in stands.get("talk_record.line", []) if s[5] == 3 and s[7] not in (0, 0xFFFFFFFF)]
     need(sorted({s[1] for s in who}) == spans and all(s[6] == 4 for s in who), "whom the speaker's field names: %s" %
          stands.get("talk_record.speaker"), failures)
-    need(sorted({s[1] for s in lines}) == spans, "the lines: %s" % stands.get("talk_record.line"), failures)
+    need(sorted({s[1] for s in lines}) == (spans if line else []), "the lines: %s" % stands.get("talk_record.line"), failures)
     need({s[7] for s in stands.get("speech_a.offer_kind", []) if s[5] == 3} >= {3, 0xFFFFFFFF}, "the offer: %s" %
          stands.get("speech_a.offer_kind"), failures)
     return failures, who
@@ -17247,6 +17680,12 @@ def job_bodies(d, family):
     return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5)}
 
 
+def called_of(by):
+    """The rows of those called to a fight. The stand-in gives them their type early in a frame and leaves them out of its
+    near list at the frame's end: a single look that fell between the two still has them near, and is left out here."""
+    return [r for r in by[4] if r["type"] == 19 and not (r["near"] and r["looks"] == 1)]
+
+
 def job_fall(name, family):
     def judged(result, d, foes, pictured, folder):
         failures, stands = job_fields(d, PACKAGE.read_job(name)[0].decode())
@@ -17270,7 +17709,7 @@ def job_called(result, d, foes, pictured, folder):
     through the slots of the fight's place finds them by their type and follows them; the job's own flags are watched."""
     failures, _ = job_fields(d, PACKAGE.read_job("p61-rogier")[0].decode())
     more, by = job_bodies(d, 0)
-    called = [r for r in by[4] if r["type"] == 19]
+    called = called_of(by)
     need(called and {(r["who"], r["near"], r["kind"], r["dead"]) for r in called} == {(called[0]["who"], 0, 81600, 0)} and
          sum(r["looks"] for r in called) > 50, "who was called: %s" % by[4], failures)
     own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
@@ -17299,13 +17738,40 @@ def job_people(result, d, foes, pictured, folder):
     return failures + job_talk_flags(foes, stands, pictured, asked, [f for f in asked if f // 1000 in (0, 3)], 3746, 3)
 
 
+# The list of lines, where --line-sheet has the fake game keep its numbers; the tables of texts are its own (world.cpp).
+LINE_SHEET = '''
+[talk_words]
+lines = [20]
+answers = [12]
+status = "confirmed"
+[talk_words.sheet]
+slot = 7
+rows = 700
+row_size = 0x10
+type_mark = 0x4CE684F2
+status = "confirmed"
+[talk_words.sheet.fields]
+text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "lead" }
+text_f = { off = 0x0, ty = "i32", status = "lead" }
+voice_f = { off = 0xC, ty = "i32", status = "lead" }
+'''
+
+
+def read_lines_gal(gal):
+    """The foes watch's gal/ with the list of lines beside it."""
+    read_foes_gal(gal)
+    with open(os.path.join(gal, "layouts", "fakegame.toml"), "a") as f:
+        f.write(LINE_SHEET)
+
+
 def job_behind(name, spoken, speakers, presses):
     def judged(result, d, foes, pictured, folder):
         text = PACKAGE.read_job(name)[0].decode()
         failures, stands = job_fields(d, text)
-        more, who = job_spoken(stands, spoken)
+        more, who = job_spoken(stands, spoken, "talk_record.line" in tomllib.loads(text)["seek"]["fields"])
         need(len({s[7] for s in who}) == speakers, "the speakers: %s" % who, failures)
-        asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
+        asked = [f for first, last in tomllib.loads(text)["seek"].get("flags", []) for f in range(first, last + 1)]
         own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
         need(own == asked, "the job's flags: %s" % own, failures)
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
@@ -17316,17 +17782,37 @@ def job_behind(name, spoken, speakers, presses):
     return judged
 
 
+def job_turned(name, spoken, presses):
+    behind = job_behind(name, spoken, 1, presses)
+
+    def judged(result, d, foes, pictured, folder):
+        failures = behind(result, d, foes, pictured, folder)
+        words = d.get("talk_words") or {}
+        need(words.get("words_state") == 2 and words.get("words_ready_looks", 0) > 0, "the proofs: %s" % words, failures)
+        lines = words.get("words_lines", 0)
+        need(lines > 0 and words.get("words_read") == lines and words.get("words_tables") == [20, lines] and
+             not any(words.get("words_" + k) for k in ("lines_more", "no_text", "wordless", "unread", "sheet_miss", "text_miss")),
+             "the lines' words: %s" % words, failures)
+        return failures
+
+    judged.__doc__ = """One person spoken to (package 65): the talk's record names them with a line in the steps that ask for a
+    talk, and nobody in the others; and EldenNet's own reader proves the list of lines and their texts, and finds the
+    words of every line spoken, in counts alone."""
+    return judged
+
+
 def job_festival(result, d, foes, pictured, folder):
-    """A great foe of the open field with two called to the fight (package 63): both stand near before the call, loaded
-    and not switched on; called, they are off the near list and found by their handles; the foe is found by its own after
-    its fall and after its bar has gone; and two are spoken to at the end."""
+    """A great foe of the open field with two called to the fight (package 63): the foe is never on the near list (round
+    53), its bar answers the steps that ask for one all the same, and it is found by its handle, after its fall and after
+    its bar has gone too; the two stand near before the call, loaded and not switched on; called, they are off the near
+    list and found by their handles; and two are spoken to at the end."""
     text = PACKAGE.read_job("p63-radahn")[0].decode()
     failures, stands = job_fields(d, text)
     more, by = job_bodies(d, 1)
     states = [(r["near"], r["dead"], r["health"]) for r in by[1]]
-    need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(1, 0, 2)] and states[-1:] == [(0, 1, 0)] and
+    need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(0, 0, 2)] and states[-1:] == [(0, 1, 0)] and
          by[1][-1]["looks"] > 60, "the foe, whose bar goes three seconds after its fall: %s" % by[1], failures)
-    called = [r for r in by[4] if r["type"] == 19]
+    called = called_of(by)
     need(len({r["who"] for r in called}) == 2 and {(r["near"], r["dead"]) for r in called} == {(0, 0)} and
          sum(r["looks"] for r in called) > 200 and not by[5], "who was called: %s, elsewhere %s" % (by[4], by[5]), failures)
     off = {r[0] for r in rows_by(d["layout_reads"]["leads_rows"], 10) if r[6] == 0}
@@ -17385,20 +17871,38 @@ def job_points(name, presses, sits):
             want = [1600, 850, 1600] if s.slot == 0 and sits else [850] if s.slot == 1 else [1600]
             need([p[1] for p in head.places] == want and [p[1] for p in mark.places] == [h + 100 for h in want],
                  "the head of slot %d: %s, its mark %s" % (s.slot, head.places, mark.places), failures)
+            need(s.poses[-1][0] > f.looks[-1][0] - 2000, "slot %d was let go of at %d of %d ms" % (
+                s.slot, s.poses[-1][0], f.looks[-1][0]), failures)
             need(len(s.poses) > 50 and {p[2] for p in s.poses} == {(0.0, 0.0, 0.0, 1.0)},
                  "the poses of slot %d: %d, turns %s" % (s.slot, len(s.poses), {p[2] for p in s.poses}), failures)
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        if name == "p64-head-v2":
+            # While a walk may still end, the panel says nothing of its step; it never says "Not gathered" of one that did.
+            words = [int(e["word"]) for e in result.events("LAUNCHER", "gathered") if "word" in e]
+            need(words and not any(word >> 2 * i & 3 == 2 for word in words for i in range(presses)),
+                 "a step that was gathered was said not to be: %s" % words, failures)
         print("    points: %s" % ["slot %d: %d objects, %d ways, %d points, walked at %.1f s" % (
             s.slot, s.walked[1], len(s.ways), len(s.points), s.walked[0] / 1000) for s in f.subjects if s.walked])
         return failures + more
 
-    judged.__doc__ = """Where the head is (package 64): of the player and of the three nearest a walk finds the head's
+    judged.__doc__ = """Where the head is (package 64 and its V2): of the player and of the three nearest a walk finds the head's
     joint and the mark over it, by the same way for each, and tells how high they stand%s.""" % (
         ", and that the player sat down and stood up again" if sits else "")
     return judged
 
 
+# (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
+# half a second late, and the fifth falls at 33.7 to 34.3 s of the game: no talk begins there.)
 JOB_CASES = {
+    "p65-miriel": ("5", ["--talk-spans", "14,17,24,27,35,38", "--talk-lines", "--talk-who", "0,0,0", "--voice", "--prompt"],
+                   4300, job_turned("p65-miriel", [2, 3, 5], 6)),
+    "p65-rennala": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,
+                    job_turned("p65-rennala", [2, 3], 4)),
+    "p65-boc": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,
+                job_turned("p65-boc", [2, 3], 4)),
+    # (From the second mark on the third character near is the one at hand, whom the game gives a distance below zero.)
+    "p64-head-v2": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "14,24",
+                       "--prompt", "--prompt-spans", "16,900"], 5700, job_points("p64-head-v2", 8, True)),
     "p64-head": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "14,24"],
                  5700, job_points("p64-head", 8, True)),
     "p64-hold": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901"],
@@ -17408,8 +17912,8 @@ JOB_CASES = {
     # (The fake game has two who speak: the first of them stands for Jerren as well.)
     "p63-castle": ("5", ["--talk-spans", "21,23,26,28,36,38", "--talk-lines", "--talk-who", "0,1,0", "--voice", "--prompt"],
                    5100, job_behind("p63-castle", [2, 3, 5], 2, 6)),
-    # (The first near is the great foe; the sixth and the eighth are called in the fifteenth second.)
-    "p63-radahn": ("5", ["--sets", "2", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
+    # (The first is the great foe, whom the near list never has; the sixth and the eighth are called in the fifteenth second.)
+    "p63-radahn": ("5", ["--sets", "2", "--near-apart", "1", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
                          "--summons-apart", "--near-off", "1,6,0,1,8,0,14,6,1,14,8,1", "--talk-spans", "46,48,51,53",
                          "--talk-lines", "--talk-who", "1,2", "--voice"], 6000, job_festival),
     "p62-turn": ("5", ["--talk-spans", "16,18,21,23,36,38,41,43,56,58,61,63", "--talk-lines", "--talk-who", "0,0,1,1,0,0",
@@ -17493,7 +17997,8 @@ for number, job in enumerate(READ_JOBS, 1):
          start_file_line(job, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
          program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
-         prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_job_file(job)),
+         prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else read_foes_gal,
+                                  then=with_job_file(job)),
          check=check_read_job(job, more),
          what="the package's job %d (%s), by its start file's own line: %s" % (
              number, job, " ".join(more.__doc__.split())))
@@ -18120,6 +18625,259 @@ case("launcher-eldennet-read-own-spoilt", own_job_args(OWN_JOB, frames=1500), ex
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),
      check=check_own_spoilt,
      what="a job file refused by the DLL: " + " ".join(check_own_spoilt.__doc__.split()))
+
+
+# ---- The trials that change something in the game for a moment (O268; docs/ops/spikes/2026-12-25-first-writes.md) ----
+#
+# The DLL of their own package (EN_TRIAL), with the file that writes beside it, over the fake game's own places.
+EN_TRIAL_NEEDS = EN_PICTURE_NEEDS + ("eldennet_trial", "trial_writer")
+
+# A look at the player, a stretch without one, and a second look.
+TRIAL_LOOK = """schema = 1
+id = "own-again"
+what = "the harness's own: a look"
+
+[seek]
+fields = ["speech.looks_at"]
+
+[[step]]
+do = "Stand before somebody"
+detail = "When the game offers a talk, press Pause."
+button = "A talk is offered"
+
+[[step]]
+wait = 10
+title = "They look at you"
+trial = "look"
+mark = true
+
+[[step]]
+wait = 10
+title = "They are left alone"
+mark = true
+
+[[step]]
+wait = 10
+title = "They look at you again"
+trial = "look"
+mark = true
+
+[[step]]
+do = "Walk away"
+detail = "Then press Pause."
+button = "I walked away"
+"""
+
+
+def trial_args(text, *more, frames=2700, word=True):
+    return (LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}", "--read", "--read-job", "{jobfile}",
+                     "--read-job-sha256", sha_of(text)] + (["--allow-write"] if word else []) +
+            ["--read-pace-s", "5"] + PACE_MS +
+            game(*JOB_GAME, *more, "--close-window-at", str(frames), frames=frames + 120))
+
+
+# One of the invented accounts (with_saves): the save there is written over by the fake game (--save-file).
+TRIAL_SAVES = ("EldenRing", "76500000000000042", "ER0000.sl2")
+
+
+def install_trial(text, writer=True, job=None):
+    def then(paths):
+        (with_job_file(job) if job else with_own_job(text))(paths)
+        shutil.copy2(paths["eldennet_trial"], paths["eldennetdll"])
+        if writer:
+            shutil.copy2(paths["trial_writer"], os.path.join(paths["endir"], "eldennet-trial.dll"))
+    return install_eldennet(None, probe=True, gal_change=read_lines_gal, then=then)
+
+
+SPAN_COLUMNS = ("what", "mark", "begun", "ended", "why", "refused", "opened", "lines", "learned", "begun_ms")
+PLACE_COLUMNS = ("span", "place", "end", "open_ms", "writes", "looks", "held", "emptied", "leaving_ms")
+
+
+def trial_report(result, failures, d=None):
+    """The report's two lists of the trials, as rows by their columns' names."""
+    if d is None:
+        with open(os.path.join(job_home(result.paths), "lodestar-found.json")) as f:
+            d = json.load(f)
+    told = d.get("trials") or {}
+    rows = []
+    for key, columns in (("trial_spans", SPAN_COLUMNS), ("trial_places", PLACE_COLUMNS)):
+        flat = told.get(key, [])
+        need(len(flat) % len(columns) == 0, "%s: %d numbers" % (key, len(flat)), failures)
+        rows.append([dict(zip(columns, flat[i:i + len(columns)])) for i in range(0, len(flat), len(columns))])
+    return told, rows[0], rows[1]
+
+
+def check_trial_look(emptied, marks=(1, 3), d=None):
+    def check(result):
+        failures = any_line(result, "ELDENNET", "read", stage="job", read=1, why="none")
+        failures += any_line(result, "ELDENNET", "read", stage="trials", loaded=1, why="none")
+        failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+        told, spans, places = trial_report(result, failures, d)
+        need([(s["what"], s["mark"], s["begun"], s["why"], s["opened"]) for s in spans] == [(0, m, 1, 0, 1) for m in marks],
+             "the two looks: %s" % spans, failures)
+        need([p["span"] for p in places] == [0, 1] and all(p["place"] == 1 for p in places), "their places: %s" % places,
+             failures)
+        # (Where the game empties the word, a frame may now and then come before the next write: a gap of a few frames
+        # within a look is one look.)
+        said, looks = result.events("FAKEGAME", "looks"), []
+        for e in said:
+            if e["on"] == "1" and looks and int(e["frame"]) - int(looks[-1]["frame"]) <= (3 if emptied else 0):
+                looks.pop()
+            else:
+                looks.append(e)
+        need([(e["who"], e["on"]) for e in looks] == [("3", "1"), ("3", "0")] * 2,
+             "who looked, by the game's own word: %s" % [(e["who"], e["on"], e["frame"]) for e in said], failures)
+        for p in places:
+            need(3000 <= p["open_ms"] <= 9000 and p["held"] > 0, "a look's time: %s" % p, failures)
+            if emptied:  # the game empties it in every frame: it is written again each time, and rests by itself at the end
+                need(p["end"] == 3 and p["writes"] > 100 and p["emptied"] > 100 and p["leaving_ms"] < 500,
+                     "a look that the game empties: %s" % p, failures)
+            else:        # the game leaves it: one write, and ours is put back once the time for the game's own has gone by
+                need(p["end"] == 2 and p["writes"] <= 2 and p["emptied"] == 0 and 1500 <= p["leaving_ms"] <= 4000,
+                     "a look that the game leaves: %s" % p, failures)
+        if len(looks) == 4:
+            lasted = [int(looks[i + 1]["frame"]) - int(looks[i]["frame"]) for i in (0, 2)]
+            seen = [int(looks[1]["frames"]), int(looks[3]["frames"]) - int(looks[1]["frames"])]
+            need(all(s >= 0.9 * n for s, n in zip(seen, lasted)), "frames with the look: %s of %s" % (seen, lasted), failures)
+            print("    looks: frames %s of %s; writes %s" % (seen, lasted, [p["writes"] for p in places]))
+        return failures
+    check.__doc__ = """Somebody the game offers a talk with looks at the player for two of a job's waits and not for the
+    one between them, by the game's own word; %s.""" % (
+        "the game empties the word in every frame, and our file writes it again in time for the next" if emptied else
+        "the game leaves the word alone, and our file puts back what stood there")
+    return check
+
+
+def check_trial_refused(result):
+    """A job of the trials with the DLL of every other package: the launcher takes it by the start file's word, the DLL
+    refuses it, and nobody looks at the player."""
+    failures = any_line(result, "LAUNCHER", "job", ok=1)
+    failures += any_line(result, "ELDENNET", "read", stage="job", read=0, why="refused")
+    need(not result.events("FAKEGAME", "looks"), "somebody looked at the player", failures)
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "trials"], "the trials were begun", failures)
+    return failures
+
+
+def check_trial_alone(result):
+    """The trials' DLL without the file that writes beside it: the round reads on, and nothing is tried."""
+    failures = any_line(result, "ELDENNET", "read", stage="trials", loaded=0, why="file")
+    failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    need(not result.events("FAKEGAME", "looks"), "somebody looked at the player", failures)
+    return failures
+
+
+TRIAL_NEAR = ["--prompt", "--prompt-spans", "2,60"]
+for _name, _more in (("emptied", ["--look-emptied"]), ("left", [])):
+    _check = check_trial_look(bool(_more))
+    case("launcher-eldennet-trial-look-" + _name, trial_args(TRIAL_LOOK, *TRIAL_NEAR, *_more),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+         prepare=install_trial(TRIAL_LOOK), check=_check, what="a trial (O268): " + " ".join(_check.__doc__.split()))
+
+
+def job_trial_look(result, d, foes, pictured, folder):
+    """Varre's head: the two looks of the job are begun after their presses, taken once each and let go, and the tape has
+    his speech part."""
+    return check_trial_look(True, marks=(2, 5), d=d)(result)
+
+
+def sheet_changes(result):
+    """How many of the sheet's words were not as the game made them, each time that number changed."""
+    return [int(e["changed"]) for e in result.events("FAKEGAME", "sheet")]
+
+
+def saves_told(folder):
+    with open(os.path.join(folder, "answers.jsonl"), encoding="utf-8") as f:
+        return [a["save"] for a in map(json.loads, f) if a.get("save")]
+
+
+def job_trial_save(words, why, stopped=False):
+    def check(result, d, foes, pictured, folder):
+        failures = []
+        told, spans, places = trial_report(result, failures, d)
+        need(told.get("trial_stopped") is stopped, "stopped by the key: %s" % told.get("trial_stopped"), failures)
+        if stopped:  # a second after the change began, not at the press four seconds later
+            need(all(500 <= p["open_ms"] <= 2500 for p in places), "how long it stood: %s" % places, failures)
+        need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+        need([(s["what"], s["begun"], s["why"], s["opened"]) for s in spans] == [(1, 1, 0, 1)], "the row: %s" % spans, failures)
+        need([(p["place"], p["end"], p["writes"]) for p in places] == [(2, 2, 1)], "its place: %s" % places, failures)
+        need(sheet_changes(result) == [1, 0], "the sheet, by the game: %s" % sheet_changes(result), failures)
+        need([e["last"] for e in result.events("FAKEGAME", "sheet")] == ["1", "0"], "not the list's last row", failures)
+        need([e["ok"] for e in result.events("FAKEGAME", "saved")] == ["1"] * 4, "the game's saves", failures)
+        need(saves_told(folder) == words, "the saves: %s, wanted %s" % (saves_told(folder), words), failures)
+        return failures
+    check.__doc__ = "One number of the list's last line is at none for one rest of four and back after it; " + why
+    return check
+
+
+# Varre's talk: four lines at first, and the last two of them again and again.
+def talk_of(starts):
+    script = []
+    for n, at in enumerate(starts):
+        lines = range(7001, 7005) if n == 0 else range(7003, 7005)
+        script += [(at + i, at + i + 1, line) for i, line in enumerate(lines)]
+    spans = [(script[0][0], script[3][1])] + [(at, at + 2) for at in starts[1:]]
+    return ["--line-sheet", "--talk-lines", "--talk-who", ",".join("0" for _ in spans),
+            "--talk-spans", ",".join("%d,%d" % s for s in spans),
+            "--talk-script", ",".join("%d,%d,%d" % s for s in script)]
+
+
+def job_trial_talk(result, d, foes, pictured, folder):
+    """The same two lines five times: as they are, without their texts, without their voices, without both, and as they
+    are again; by the game's own word at each line. Two rows at a time are open, and none is at the end. The report has
+    how long each line stood, and no number of one."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+    need([(s["what"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
+         [(2, 1, 0, 0, 2, 2), (3, 1, 0, 4, 2, 2), (4, 1, 0, 4, 2, 2), (5, 1, 0, 8, 2, 2), (2, 1, 0, 0, 2, 2)],
+         "the steps: %s" % spans, failures)
+    # How long each line stood, by the press before the step: a second each, one right behind the other.
+    rows = rows_by(told.get("trial_lines", []), 5)
+    need([r[:3] for r in rows] == [[m, n, n] for m in (2, 3, 4, 5, 6) for n in (1, 2)] and
+         all(abs(r[4] - 1000) <= 120 and abs(r[3] - (r[1] - 1) * 1000) <= 120 for r in rows), "how long the lines stood: %s" %
+         rows, failures)
+    said = [(e["text"], e["voice"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1")] * 6 + [("0", "1")] * 2 + [("1", "0")] * 2 + [("0", "0")] * 2 + [("1", "1")] * 2,
+         "the lines as the game had them: %s" % said, failures)
+    changes = sheet_changes(result)
+    need(changes and changes[-1] == 0 and max(changes) == 8, "the sheet, by the game: %s" % changes, failures)
+    need(all(p["end"] == 2 and p["writes"] == 1 for p in places) and len(places) == 16, "the places: %s" % places, failures)
+    return failures
+
+
+TRIAL_REST = ["--line-sheet", "--save-file", "\\".join(("{appdata}",) + TRIAL_SAVES), "--save-rests"]
+TRIAL_RESTS = "5,15,26,36"
+TRIAL_CASES = {
+    "job-look": ("p66-look", "5", TRIAL_NEAR[:1] + ["--prompt-spans", "2,100", "--look-emptied"], 5400, job_trial_look),
+    "job-save": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS], 3900,
+                 job_trial_save(["the same"] * 4, "a save that does not keep the list is the same each time.")),
+    "save-keeps": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps"], 3900,
+                   job_trial_save(["the same", "the same", "not the same", "the same"],
+                                  "a save that keeps the list is another while the line is changed.")),
+    "save-drifts": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-drifts"], 3900,
+                    job_trial_save(["the same", "not the same", "not told", "not told"],
+                                   "a save that is another every time tells nothing, and the second one says so.")),
+    "save-end": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps", "--end-on-change", "60"], 3900,
+                 job_trial_save(["the same", "the same", "not told", "the same"],
+                                "and the End key, struck a second into the change, puts the number back before the rest: "
+                                "that save tells nothing of a change, and the launcher says so.", stopped=True)),
+    "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
+}
+for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
+    case("launcher-eldennet-trial-" + _name,
+         LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+         start_file_line(_job, "eldennet-launcher.exe") + ["--read-pace-s", _pace] + PACE_MS +
+         game(*JOB_GAME, *_happen, "--close-window-at", str(_close_at), frames=_close_at + 120),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
+         prepare=install_trial(None, job=_job), check=check_read_job(_job, _more),
+         what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
+case("launcher-eldennet-trial-refused", trial_args(TRIAL_LOOK, *TRIAL_NEAR, frames=1500), exit=None,
+     program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(TRIAL_LOOK)),
+     check=check_trial_refused, what=" ".join(check_trial_refused.__doc__.split()))
+case("launcher-eldennet-trial-alone", trial_args(TRIAL_LOOK, *TRIAL_NEAR), program="{launcher}", needs=EN_TRIAL_NEEDS,
+     toolchains=("clang-cl",), env=EN_ENV, timeout=200, prepare=install_trial(TRIAL_LOOK, writer=False),
+     check=check_trial_alone, what=" ".join(check_trial_alone.__doc__.split()))
 
 
 def main():

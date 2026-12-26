@@ -157,9 +157,11 @@ class Recorder {
 void log_note(const en::core::BarkNote& n) {
   std::string why = n.why.empty() ? std::string("none") : n.why;
   std::replace(why.begin(), why.end(), ':', '.');  // "gate:scripted" as a word
-  log(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
-          .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
-          .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+  Line l = std::move(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
+                         .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
+                         .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+  if (n.dist_m > 0) l.num("m", static_cast<std::uint64_t>(std::min(n.dist_m, 999.0f)));  // whole metres
+  log(l);
 }
 
 const char* change_word(const en::core::Change& c) {
@@ -249,6 +251,16 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
           .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
           .num("odd_slots", of(st.odd_slots)));
+  // How often the words over somebody's head hung from its own place, and what refused the other looks: a session that
+  // drew none has none.
+  std::uint64_t looks = 0;
+  Line joints("joints");
+  for (std::size_t i = 0; i < en::gal::kJointLooks; ++i) {
+    const std::uint64_t n = of(st.joint_looks[i]);
+    joints.num(en::gal::to_string(static_cast<en::gal::JointLook>(i)), n);
+    looks += n;
+  }
+  if (looks != 0) log(joints);
   return true;
 }
 

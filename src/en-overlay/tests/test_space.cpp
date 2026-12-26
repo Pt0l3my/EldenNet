@@ -827,7 +827,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"chat.stay", false},
                 {"pools.max_jobs_per_session", 0}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
                 {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
-                {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
+                {"range.talk_m", 25}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
                 {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
@@ -835,7 +835,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
+                {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
                 {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
@@ -856,11 +856,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 99);
+  CHECK(s.values().size() == 100);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 99);
+  CHECK(body["description"].size() == 100);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3789,7 +3789,7 @@ TEST_CASE("space: Settings › Interface, the chat box's settings with Reset pla
   CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
         json::array({"chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
   CHECK((*page)["sections"][1]["blocks"][0]["keys"] ==
-        json::array({"features.labels", "floating.size", "floating.height", "floating.name"}));  // the box's focus unmoved
+        json::array({"features.labels", "floating.size", "floating.height", "floating.name", "floating.bold"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
   const json body = s.settings_body();
   for (const json& d : body.at("description")) {

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cmath>
 #include <cstring>
 #include <mutex>
@@ -205,9 +206,13 @@ struct PointsSeek::Impl {
   std::vector<Node> nodes;
   std::vector<Other> others;
   std::vector<std::uint32_t> table;  // the nodes by address, open addressing: a node's number and one, 0 empty
+  int table_shift = 0;               // of an address's product, so that a search may begin anywhere in the table
   std::size_t next = 0, most = kMaxObjects;
   std::uint32_t walk_refused = 0, walk_more = 0;
   bool capped = false;
+  std::uint64_t now_us = 0, walk_ends_us = 0;
+  std::uint32_t walk_looks = 0;
+  Held held;
   // Where a point stood, by its own address: a copy runs on into what lies behind the object it was made of, so one
   // point is met through many. Whose it is, is told when the walk is over.
   std::vector<std::pair<std::uint64_t, std::uint8_t>> places;
@@ -219,7 +224,9 @@ struct PointsSeek::Impl {
 
   explicit Impl(Options options) : o(std::move(options)) {
     buffer.resize(kMaxSpan);
-    table.assign(kMaxObjects * 2, 0);
+    // Twice the most objects at the least, so that a search ends soon however full a walk is.
+    table.assign(std::bit_ceil(std::max({o.objects, o.objects_near, std::size_t{16}}) * 2), 0);
+    table_shift = 64 - std::countr_zero(table.size());
     out.raw("ENPTS\0\0\1", 8);
     out.u32(1);
     out.u32(16);
@@ -316,9 +323,10 @@ struct PointsSeek::Impl {
     }
     learn_class(gt, reader, body);
     seat(0, subject_of(0, body, Near{}));
+    // (The one the game offers a talk with has a distance below zero there: as near as can be. Round 54 let go of him.)
     const auto stands = [&](const Subject& s, float within) {
       return std::any_of(near.begin(), near.end(), [&](const Near& one) {
-        return one.at == s.body && one.handle == s.handle && !one.dead && one.distance >= 0.0f && one.distance <= within;
+        return one.at == s.body && one.handle == s.handle && !one.dead && one.distance <= within;
       });
     };
     for (std::uint8_t k = 1; k < kSlots; ++k) {
@@ -327,7 +335,7 @@ struct PointsSeek::Impl {
     // The nearest who are in no slot yet, for the slots that are free.
     std::vector<const Near*> by;
     for (const Near& one : near) {
-      if (one.at == 0 || one.at == body || one.dead || !(one.distance >= 0.0f && one.distance <= kNearTo)) continue;
+      if (one.at == 0 || one.at == body || one.dead || !(one.distance <= kNearTo)) continue;
       by.push_back(&one);
     }
     std::sort(by.begin(), by.end(), [](const Near* a, const Near* b) { return a->distance < b->distance; });
@@ -347,10 +355,13 @@ struct PointsSeek::Impl {
 
   // The node at `at`, or 0xFFFFFFFF; `made`: it is new.
   std::uint32_t node_of(std::uint64_t at, bool& made) {
-    std::size_t h = static_cast<std::size_t>((at >> 3) * 0x9E37'79B9'7F4A'7C15ull >> 45) % table.size();
-    for (; table[h] != 0; h = (h + 1) % table.size()) {
-      if (nodes[table[h] - 1].at == at) return table[h] - 1;
+    std::size_t h = static_cast<std::size_t>((at >> 3) * 0x9E37'79B9'7F4A'7C15ull >> table_shift);
+    std::uint32_t probes = 0;
+    for (; table[h] != 0; h = (h + 1) & (table.size() - 1), ++probes) {
+      if (nodes[table[h] - 1].at == at) break;
     }
+    f.probes_most = std::max(f.probes_most, probes);
+    if (table[h] != 0) return table[h] - 1;
     if (nodes.size() >= most) {
       capped = true;
       return 0xFFFF'FFFFu;
@@ -367,7 +378,10 @@ struct PointsSeek::Impl {
     others.clear();
     places.clear();
     places_full = false;
-    most = subjects[subject].slot == 0 ? kMaxObjects : kMaxObjectsNear;
+    const bool player = subjects[subject].slot == 0;
+    most = player ? o.objects : o.objects_near;
+    walk_ends_us = now_us + (player ? o.walk_most_us : o.near_most_us);
+    walk_looks = 0;
     std::fill(table.begin(), table.end(), 0);
     next = 0;
     walk_refused = walk_more = 0;
@@ -482,8 +496,9 @@ struct PointsSeek::Impl {
     return all;
   }
 
-  // The walk is over: the ways to the objects that hold a point, and the points, are written.
+  // The walk is over, by itself or by its time: the ways to the objects that hold a point, and the points, are written.
   void end_walk(Subject& s) {
+    const std::uint32_t how = next < nodes.size() ? 2u : capped ? 0u : 1u;
     std::vector<std::uint8_t> wanted(nodes.size(), 0);
     const std::vector<Owned> all = owners();
     for (const Owned& one : all) wanted[one.node] = wanted[one.second] = 1;
@@ -557,7 +572,7 @@ struct PointsSeek::Impl {
     out.u8(s.number);
     out.u32(static_cast<std::uint32_t>(next));
     out.u32(walk_refused);
-    out.u8(capped ? 0 : 1);
+    out.u8(how);
     out.u32(walk_more);
     f.objects += next;
     f.refused += walk_refused;
@@ -568,20 +583,25 @@ struct PointsSeek::Impl {
     for (std::size_t k = 0; k < next; ++k) deepest = std::max<std::uint32_t>(deepest, nodes[k].depth);
     f.walked.insert(f.walked.end(), {s.number, s.slot, s.param, static_cast<std::uint32_t>(next), deepest,
                                      static_cast<std::uint32_t>(s.kept.size()), static_cast<std::uint32_t>(s.points.size()),
-                                     capped ? 0u : 1u});
+                                     how});
     s.walked = true;
     walking = kEmpty;
   }
 
   void walk(const proto::GameThread& gt, GuardedReader& reader) {
     if (walking == kEmpty) {
+      // The player first, then whoever can speak, then the others.
+      const Slot* first = nullptr;
+      const auto turn = [&](const Slot& slot) {
+        const Subject& s = subjects[slot.subject];
+        return s.slot == 0 ? 0 : s.param >= kPeople ? 1 : 2;
+      };
       for (const Slot& slot : slots) {
-        if (slot.subject != kEmpty && !subjects[slot.subject].walked && slot.still >= kStillLooks) {
-          begin_walk(slot.subject);
-          break;
-        }
+        if (slot.subject == kEmpty || subjects[slot.subject].walked || slot.still < kStillLooks) continue;
+        if (first == nullptr || turn(slot) < turn(*first)) first = &slot;
       }
-      if (walking == kEmpty) return;
+      if (first == nullptr) return;
+      begin_walk(first->subject);
     }
     Subject& s = subjects[walking];
     const bool here = std::any_of(slots.begin(), slots.end(), [&](const Slot& x) { return x.subject == walking; });
@@ -590,12 +610,19 @@ struct PointsSeek::Impl {
       // It left before its walk was over: what was found is dropped, and it is walked anew should it come back.
       s.kept.clear();
       s.points.clear();
+      ++f.left;
       walking = kEmpty;
       return;
     }
+    ++walk_looks;
+    if (now_us >= walk_ends_us) {
+      end_walk(s);
+      return;
+    }
     const std::uint64_t began = clock();
+    const std::uint32_t share = s.slot == 0 || s.param >= kPeople ? o.walk_us : o.follow_us;
     for (std::uint32_t done = 0; next < nodes.size(); ++next, ++done) {
-      if (o.clock != nullptr ? done % 16 == 15 && clock() - began >= o.walk_us : done >= kStepObjects) return;
+      if (o.clock != nullptr ? done % 16 == 15 && clock() - began >= share : done >= kStepObjects) return;
       if (reader.spent()) return;
       if (done % 64 == 63) (void)read_pose(gt, reader, s.body, pose);
       visit(gt, reader, static_cast<std::uint32_t>(next), pose.feet);
@@ -605,6 +632,7 @@ struct PointsSeek::Impl {
 
   void follow(const proto::GameThread& gt, GuardedReader& reader) {
     const std::uint64_t began = clock();
+    held = {};
     bool cut = false;
     std::vector<std::pair<std::uint32_t, std::array<std::int16_t, 3>>> moves;
     for (Slot& slot : slots) {
@@ -625,6 +653,8 @@ struct PointsSeek::Impl {
       for (const float v : pose.turn) out.f32(v);
       out.u32(static_cast<std::uint32_t>(pose.animation));
       if (!s.walked || s.kept.empty()) continue;
+      if (s.slot == 0) held.player = true;
+      else if (s.param >= kPeople) held.talker = true;
       moves.clear();
       std::size_t n = 0;
       for (; n < s.kept.size(); ++n, s.next_kept = (s.next_kept + 1) % s.kept.size()) {
@@ -701,6 +731,7 @@ void PointsSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
   Impl& m = *impl_;
   if (m.began_us == 0) m.began_us = now_us;
   m.due_us = now_us + kEveryUs;
+  m.now_us = now_us;
   const std::lock_guard lock(m.mutex);
   if (m.f.bytes + m.out.bytes.size() >= kMaxBytes) {
     m.f.full = true;
@@ -717,10 +748,16 @@ void PointsSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
   m.walk(gt, reader);
 }
 
+PointsSeek::Held PointsSeek::held() const noexcept { return impl_->held; }
+
 PointsFound PointsSeek::found() const {
   const std::lock_guard lock(impl_->mutex);
   PointsFound f = impl_->f;
   f.bytes += impl_->out.bytes.size();
+  if (impl_->walking != kEmpty) {
+    f.under_way = {impl_->walking, static_cast<std::uint32_t>(impl_->next), static_cast<std::uint32_t>(impl_->nodes.size()),
+                   impl_->walk_looks};
+  }
   return f;
 }
 

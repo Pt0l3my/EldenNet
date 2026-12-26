@@ -21,7 +21,7 @@
 //   never committed, and a toast (DESIGN §11.1, §11.2); a lint hit regenerates once, then deflects (§8.4).
 // - **Commit on display** (DESIGN §8.5, NPC §8.7): a reply's first PageShown makes its NpcSaid and each later one grows
 //   it; a page never acknowledged is never committed; acks of the last reply are taken 500 ms after an end.
-// - **Holding** (§5.8): native talk within 20 m (the partner more than 3 m away), or the overlay hidden, holds the
+// - **Holding** (§5.8): native talk near by (the partner more than 3 m away), or the overlay hidden, holds the
 //   unshown pages and pauses their timers; they resume 1.5 s after the native talk or when the overlay shows again,
 //   and are dropped after 10 s (native) or 30 s (hidden).
 // - **Danger** (§5.4): the box closes at once, its draft kept 60 s for the target, "The moment has passed."; pages

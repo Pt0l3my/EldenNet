@@ -469,9 +469,9 @@ blocks = [
 ]
 
 # ---- Tools › Game models, the fourth viewer (O78; proposal 0013 §19): the shape of one character of the player's own copy at
-# a time, by its number, drawn by the reader in its own colours on a square like the pictures', whole or by the piece, from any
-# side. It shows and never exports: the page gets a picture and never a shape, there is no list of the numbers, no copy and
-# no download, and nothing of it in a log or a file (devkit.hpp).
+# a time, by its number or one of EldenNet's names, drawn by the reader in its own colours on a square like the pictures',
+# whole or by the piece, from any side. It shows and never exports: the page gets a picture and never a shape, there is no
+# list of the game's numbers, no copy and no download, and nothing of it in a log or a file (devkit.hpp).
 [[topic]]
 id = "devkit.models"
 shape = "state"
@@ -502,7 +502,7 @@ related = ["tools.devkit", "tools.pictures", "settings.developer"]
 help.purpose = "See the model that a mod, a table or a report names by its number."
 help.steps = [
   "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
-  "Type a character's number and press Show. If your game has no model under it, the page says so. Previous and Next go to the nearest number that has one.",
+  "Press Show beside a name under By name, or type any character's number and press Show there. If your game has no model under it, the page says so. Previous and Next go to the nearest number that has one.",
   "The model is drawn in the game's own colours, standing the way its file has it. A piece whose colours the devkit doesn't find is grey, like clay. Zoom in with the wheel, and drag to move over it.",
   "Turn it with the buttons under the picture, and show one piece alone under Its pieces: a file can hold pieces that the game never shows together.",
   "This page shows the models and never exports them.",
@@ -536,6 +536,12 @@ actions = [
   { id = "before", label = "Previous", command = "devkit.model.before", tone = "secondary" },
   { id = "after", label = "Next", command = "devkit.model.after", tone = "secondary" },
 ]
+
+[[page.sections]]
+id = "people"
+title = "By name"
+description = "EldenNet's characters that have a model of their own, from first to last and shared with nobody. Most of the others share one human body, and what they wear isn't in it."
+blocks = [{ kind = "component", component = "table", topic = "devkit.models", props = { field = "people", empty = "EldenNet's characters with a model of their own appear here." }, row_actions = [{ id = "show", label = "Show", command = "devkit.model", key = "id", tone = "secondary" }] }]
 
 [[page.sections]]
 id = "pieces"

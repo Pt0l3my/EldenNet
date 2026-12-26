@@ -16,6 +16,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
+#include <utility>
+#include <vector>
 
 #include "en/proto/ffi_guard.hpp"
 #include "home_window.hpp"
@@ -247,6 +250,43 @@ struct HomeWindow::Canvas {
     }
   }
 
+  // The program's own icon, in the size nearest to `px` pixels: its picture as the program holds it, a 32-bit bitmap up
+  // to 64 pixels (icon/make.py).
+  bool sign(int px, Com<ID2D1Bitmap>& out) {
+    px = std::min(px, 64);
+    const HINSTANCE self = GetModuleHandleW(nullptr);
+    const auto held = [&](LPCWSTR name, LPCWSTR type) -> std::pair<BYTE*, DWORD> {
+      const HRSRC at = FindResourceW(self, name, type);
+      const HGLOBAL all = at != nullptr ? LoadResource(self, at) : nullptr;
+      return {all != nullptr ? static_cast<BYTE*>(LockResource(all)) : nullptr, SizeofResource(self, at)};
+    };
+    const auto [sizes, sizes_len] = held(MAKEINTRESOURCEW(1), RT_GROUP_ICON);
+    const int which = sizes != nullptr ? LookupIconIdFromDirectoryEx(sizes, TRUE, px, px, LR_DEFAULTCOLOR) : 0;
+    if (which == 0) return false;
+    const auto [data, len] = held(MAKEINTRESOURCEW(which), RT_ICON);
+    BITMAPINFOHEADER head{};
+    if (data == nullptr || len < sizeof head) return false;
+    std::memcpy(&head, data, sizeof head);
+    const auto wide = static_cast<UINT32>(head.biWidth);
+    if (head.biSize != sizeof head || head.biBitCount != 32 || wide == 0 || wide > 64 ||
+        len < sizeof head + std::size_t{wide} * wide * 4) {
+      return false;
+    }
+    // From the bottom line up, and its colours not yet weighed by how much of them is there.
+    std::vector<BYTE> bits(std::size_t{wide} * wide * 4);
+    for (std::size_t y = 0; y < wide; ++y) {
+      const BYTE* const from = data + sizeof head + (wide - 1 - y) * wide * 4;
+      for (std::size_t x = 0; x < std::size_t{wide} * 4; x += 4) {
+        const unsigned there = from[x + 3];
+        for (std::size_t c = 0; c < 3; ++c) bits[y * wide * 4 + x + c] = static_cast<BYTE>(from[x + c] * there / 255);
+        bits[y * wide * 4 + x + 3] = static_cast<BYTE>(there);
+      }
+    }
+    const auto how =
+        D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+    return SUCCEEDED(target->CreateBitmap(D2D1::SizeU(wide, wide), bits.data(), wide * 4, how, out.put()));
+  }
+
   void paint(const Paint& p, ID2D1SolidColorBrush* brush) {
     brush->SetColor(colour(p.ink));
     const Box& b = p.box;
@@ -266,6 +306,18 @@ struct HomeWindow::Canvas {
         target->DrawRoundedRectangle(
             D2D1::RoundedRect(rect({b.x + in, b.y + in, b.w - p.width, b.h - p.width}), p.round, p.round), brush,
             p.width);
+        break;
+      }
+      case Shape::Dashes: {
+        const float in = p.width / 2;
+        Com<ID2D1StrokeStyle> broken;
+        const float steps[] = {7 / p.width, 5 / p.width};
+        const auto how = D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_FLAT, D2D1_CAP_STYLE_FLAT, D2D1_CAP_STYLE_FLAT,
+                                                     D2D1_LINE_JOIN_ROUND, 10, D2D1_DASH_STYLE_CUSTOM, 0);
+        d2d->CreateStrokeStyle(how, steps, 2, broken.put());  // failing, the line is a whole one
+        target->DrawRoundedRectangle(
+            D2D1::RoundedRect(rect({b.x + in, b.y + in, b.w - p.width, b.h - p.width}), p.round, p.round), brush,
+            p.width, broken.get());
         break;
       }
       case Shape::Down:
@@ -302,18 +354,11 @@ struct HomeWindow::Canvas {
       case Shape::Dash:
         line(b.x, b.y + b.h / 2, b.right(), b.y + b.h / 2, p.width);
         break;
-      case Shape::Lozenge: {
-        const float cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-        line(cx, b.y, b.right(), cy, 1.3f);
-        line(b.right(), cy, cx, b.bottom(), 1.3f);
-        line(cx, b.bottom(), b.x, cy, 1.3f);
-        line(b.x, cy, cx, b.y, 1.3f);
-        const float half = b.w * 0.16f;
-        D2D1_MATRIX_3X2_F was{};
-        target->GetTransform(&was);
-        target->SetTransform(D2D1::Matrix3x2F::Rotation(45, D2D1::Point2F(cx, cy)));
-        target->FillRectangle(D2D1::RectF(cx - half, cy - half, cx + half, cy + half), brush);
-        target->SetTransform(was);
+      case Shape::Sign: {
+        Com<ID2D1Bitmap> picture;
+        float dots = 96, across = 96;
+        target->GetDpi(&across, &dots);
+        if (sign(static_cast<int>(std::lround(b.w * dots / 96)), picture)) target->DrawBitmap(picture.get(), rect(b));
         break;
       }
       case Shape::Text: {
@@ -401,6 +446,11 @@ bool HomeWindow::asked_for(Kind k) {
   return true;
 }
 
+std::optional<fs::path> HomeWindow::dropped() {
+  const std::lock_guard lock(mutex_);
+  return std::exchange(dropped_, std::nullopt);
+}
+
 void HomeWindow::forget() {
   const std::lock_guard lock(mutex_);
   asks_.clear();
@@ -453,7 +503,13 @@ void HomeWindow::run() {
   wc.hInstance = self;
   wc.lpszClassName = kClass;
   wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-  wc.hIcon = LoadIconW(self, MAKEINTRESOURCEW(1));
+  // The taskbar's and the task switcher's, each at the size Windows wants there.
+  const auto icon = [&](int width, int height) {
+    return static_cast<HICON>(LoadImageW(self, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(width),
+                                         GetSystemMetrics(height), LR_SHARED));
+  };
+  wc.hIcon = icon(SM_CXICON, SM_CYICON);
+  wc.hIconSm = icon(SM_CXSMICON, SM_CYSMICON);
   RegisterClassExW(&wc);  // a second registration fails harmlessly
   // Its frame is its own (WM_NCCALCSIZE): Windows keeps the shadow, the minimising and the taskbar's button.
   const HWND hwnd =
@@ -470,6 +526,12 @@ void HomeWindow::run() {
   constexpr DWORD kCorners = 33;  // DWMWA_WINDOW_CORNER_PREFERENCE, Windows 11: an older one refuses it, harmlessly
   const DWORD round = 2;
   DwmSetWindowAttribute(hwnd, kCorners, &round, sizeof round);
+  // A file can be let go anywhere on it. Started as administrator it would take none from the desktop, which isn't:
+  // these two messages are let through.
+  constexpr UINT kCopyGlobalData = 0x0049;
+  ChangeWindowMessageFilterEx(hwnd, WM_DROPFILES, MSGFLT_ALLOW, nullptr);
+  ChangeWindowMessageFilterEx(hwnd, kCopyGlobalData, MSGFLT_ALLOW, nullptr);
+  DragAcceptFiles(hwnd, TRUE);
   hwnd_.store(hwnd);
   lay_out(true);
   ShowWindow(hwnd, SW_SHOWNORMAL);
@@ -653,6 +715,25 @@ LRESULT HomeWindow::on(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
       told(c);
       return 0;
     }
+    case WM_DROPFILES: {
+      // SAFETY: the drop's own handle, as documented for this message; finished with below.
+      const HDROP drop = reinterpret_cast<HDROP>(wp);
+      std::wstring name(DragQueryFileW(drop, 0, nullptr, 0), L'\0');
+      const bool named = !name.empty() && DragQueryFileW(drop, 0, name.data(), static_cast<UINT>(name.size() + 1)) != 0;
+      DragFinish(drop);
+      std::optional<Control> c;
+      if (named) {
+        const std::lock_guard lock(mutex_);
+        Look& l = home_.look;
+        if (!l.starting && !l.searching && !l.updates.looking) {
+          l.updates.open = true;
+          dropped_ = fs::path(name);
+          c = Control{Kind::Dropped, 0};
+        }
+      }
+      told(c);
+      return 0;
+    }
     case WM_CLOSE: {
       bool busy = false;
       {
@@ -710,6 +791,20 @@ std::optional<fs::path> pick_starter(HWND owner, const fs::path& near_by) {
   o.nMaxFile = 1024;
   o.lpstrInitialDir = from.c_str();
   o.lpstrTitle = L"What you start this copy with";
+  o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
+  if (!GetOpenFileNameW(&o)) return std::nullopt;
+  return fs::path(file);
+}
+
+std::optional<fs::path> pick_zip(HWND owner) {
+  wchar_t file[1024] = {};
+  OPENFILENAMEW o{};
+  o.lStructSize = sizeof o;
+  o.hwndOwner = owner;
+  o.lpstrFilter = L"EldenNet's zip file\0*.zip\0";
+  o.lpstrFile = file;
+  o.nMaxFile = 1024;
+  o.lpstrTitle = L"The EldenNet you downloaded";
   o.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY;
   if (!GetOpenFileNameW(&o)) return std::nullopt;
   return fs::path(file);

@@ -910,12 +910,12 @@ TEST_CASE("core barks: without the shell's word, or with the pools file missing,
   CHECK(f.notes[0].seed);
 }
 
-TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
+TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, its page once it is ready, a P NpcSaid, no conversation") {
   Field f;
   std::vector<ContentFile> files = content_with_overrides();
   f.start(files);
   REQUIRE(f.core.state().level >= Level::L3);
-  f.keeper = true;  // at 2 m: inside the prepare ring at once
+  f.keeper = true;  // at 2 m: noticed at once
   f.snaps(1);
   REQUIRE(f.requests.size() == 1);
   const proto::RequestId id = f.requests[0].id;
@@ -935,8 +935,7 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
   e.id = id;
   e.chat = proto::ChatResult{};
   (void)f.feed(CoreInput{e});
-  CHECK_FALSE(f.page);
-  f.snaps(6);  // CameNear: within talk_m for 1 s
+  f.snaps(1);
   REQUIRE(f.page);
   CHECK(f.page->id.conv == 0);
   CHECK(f.page->text == "Rest a while by the lamp.");

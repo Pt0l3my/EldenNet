@@ -27,6 +27,29 @@ std::string parse_error(const std::vector<std::string>& args) {
 }
 }  // namespace
 
+TEST_CASE("options: the window's own, and an update's") {
+  const auto one = parse_options(std::vector<std::string>{"--window", "--file", "a.zip", "--releases-port", "8080"});
+  REQUIRE(one.has_value());
+  CHECK(one->action == Action::Start);
+  CHECK(one->window);
+  CHECK(one->file == "a.zip");
+  CHECK(one->releases_port == 8080);
+  const auto two = parse_options(std::vector<std::string>{"--update-to", "a folder", "--after", "4242"});
+  REQUIRE(two.has_value());
+  CHECK(two->action == Action::Update);
+  CHECK(two->update_to == "a folder");
+  CHECK(two->after_pid == 4242);
+  const auto plain = parse_options(std::vector<std::string>{});
+  REQUIRE(plain.has_value());
+  CHECK_FALSE((plain->window || plain->no_window || plain->file || plain->update_to || plain->after_pid != 0));
+  for (const std::vector<std::string>& bad :
+       {std::vector<std::string>{"--file"}, {"--releases-port", "0"}, {"--releases-port", "65536"}, {"--after", "x"},
+        {"--update-to"}, {"--update-to", "a", "--backup-only"}}) {
+    CAPTURE(bad.front());
+    CHECK_FALSE(parse_options(bad).has_value());
+  }
+}
+
 TEST_CASE("options: the defaults start the game, inject when suspended, back up") {
   const Options o = parse_ok({});
   CHECK(o.action == Action::Start);
@@ -256,6 +279,9 @@ TEST_CASE("options: a job file goes with --read and the hash its package names i
   CHECK(parse_error({"--read", "--read-plan", "24"}) ==
         "--read-plan 24 is a job file's: give the file with --read-job");
   CHECK(parse_error({"--read", "--allow-sheet"}) == "--allow-sheet goes with --read-job or --check-job");
+  CHECK_FALSE(o.allow_write);
+  CHECK(parse_ok({"--read", "--read-job=a.toml", "--read-job-sha256=" + hash, "--allow-write"}).allow_write);
+  CHECK(parse_error({"--read", "--allow-write"}) == "--allow-write goes with --read-job or --check-job");
   const Options check = parse_ok({"--check-job", "a.toml", "--allow-sheet"});
   CHECK(check.action == Action::CheckJob);
   CHECK(*check.check_job == "a.toml");

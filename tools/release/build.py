@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Builds EldenNet's own package, the one a player unpacks into the game's folder (O269, proposal 0019; DESIGN §3.2; ARCH
-§2.5, §12.1; the in-game page Installing): EldenNet.exe, which is eldennet-launcher.exe under its installed name; the
-folder EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and
-SHA256SUMS; and the folder GraceUI this EldenNet is pinned to. Nothing else lies at the top. Run it with `python3 -I`, from anywhere:
+"""Builds EldenNet's own package, the one a player unpacks anywhere on the PC (O269 and O271, proposals 0019 and 0020;
+DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing). The zip holds one folder, EldenNet, and in it lies what the
+launcher puts into a game's folder: EldenNet.exe, which is eldennet-launcher.exe under its installed name; a folder
+EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and SHA256SUMS;
+and the folder GraceUI this EldenNet is pinned to. Nothing else lies there. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
@@ -51,7 +52,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
 PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
 STEPS = os.path.join(HERE, "steps")
-HOME = "EldenNet/"  # the folder everything of ours but the one program goes into
+DOWNLOAD = "EldenNet"  # the zip's one folder, so that unpacking it anywhere leaves nothing loose (the owner, 2026-12-26)
+HOME = "EldenNet/"  # in it: the folder everything of ours but the one program goes into
 PROGRAM = "EldenNet.exe"
 TOPS = (PROGRAM, HOME, "GraceUI/")
 # The longest text a step's panel shows of each, as the launcher holds it (`--check-steps` is the whole check).
@@ -179,6 +181,9 @@ def graceui_files(tree, repo=REPO):
     if old:
         raise Refused("GraceUI's folder holds web files of an earlier build, which its page never asks for: %s. Empty the "
                       "folder and build GraceUI again" % old)
+    fonts = [n for n, d in files if n.endswith(".woff2") and d[:4] == b"wOF2"]
+    if len(fonts) < 9:  # its list is made of what its build left there, so a build without them lists none (WHY 1998)
+        raise Refused("GraceUI's folder holds %d of the nine fonts of its browser view (web/assets/*.woff2)" % len(fonts))
     if b"GraceUI_Test_" in dict(files).get("GraceUI/graceui.dll", b"GraceUI_Test_"):
         raise Refused("GraceUI\\graceui.dll is missing or is a test build")
     version, commit = pin(repo)
@@ -319,7 +324,7 @@ def package(kind, build, graceui, engine, out):
         if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
                 shared.PERSONAL.search(data.decode("utf-8")):
             raise Refused("%s holds a path of this PC" % name)
-    return shared.pack(files, None, out, label, sums_in=HOME)
+    return shared.pack(files, DOWNLOAD, out, label, sums_in=HOME)
 
 
 def released_tables(release):

@@ -46,10 +46,29 @@ struct Card {  // a copy of the game
   std::size_t chosen = 0;
   std::string hint;  // beside "Start it with": what to know of the mods
   bool can_start = true;
+  std::string go = "Launch";  // the button at the foot: what it will do with this copy
+};
+
+// The Updates page, which stands where the copies do (O274; proposal 0021).
+struct Updates {
+  bool open = false;
+  std::string grace;  // the GraceUI this EldenNet carries, "0.2.180"
+  // What GitHub has, as far as it was asked.
+  std::string there = "Not looked yet";
+  std::string there_detail;
+  bool looking = false;
+  bool can_open = false;  // a version there has a page of its own
+  bool fresh = false;     // one there is newer than this: a mark beside the page's name
+  bool daily = true;      // the tick: the launcher looks by itself, once a day at most
+  // The file the player gave.
+  std::string file;
+  Tone file_tone = Tone::Plain;
+  std::string go;  // what the button at the foot does with it: "Update", "Repair"; empty where nothing can be done
 };
 
 struct Look {
   std::string version;
+  Updates updates;
   std::vector<Card> cards;
   std::size_t at = 0;  // the chosen copy
   std::string note;    // a sentence over the list: what the search found, what went wrong
@@ -83,6 +102,15 @@ enum class Kind : std::uint8_t {
   AtOnce,
   Launch,
   Cancel,
+  // The Updates page.
+  Updates,
+  Copies,  // back to them
+  LookNow,
+  Daily,
+  OpenRelease,
+  AddFile,
+  PutInPlace,
+  Dropped,  // no control: a file let go over the window
 };
 struct Control {
   Kind kind = Kind::Launch;
@@ -113,17 +141,18 @@ enum class Face : std::uint8_t {
 };
 enum class Align : std::uint8_t { Left, Right, Centre };
 enum class Shape : std::uint8_t {
-  Fill,   // a box, rounded by `round`
-  Frame,  // its edge, `width` thick, inside the box
-  Down,   // a box whose colour goes from `ink` at the top to `ink2` at the bottom
-  Along,  // the same from left to right
-  Text,   // `text` in `face`, cut with an ellipsis where it doesn't fit; `lines` of it at most
-  Ring,   // a circle's edge
-  Disc,   // a whole one
+  Fill,    // a box, rounded by `round`
+  Frame,   // its edge, `width` thick, inside the box
+  Dashes,  // the same, broken: where a file can be dropped
+  Down,    // a box whose colour goes from `ink` at the top to `ink2` at the bottom
+  Along,   // the same from left to right
+  Text,    // `text` in `face`, cut with an ellipsis where it doesn't fit; `lines` of it at most
+  Ring,    // a circle's edge
+  Disc,    // a whole one
   Tick,
   Cross,
   Dash,
-  Lozenge,  // EldenNet's sign
+  Sign,  // EldenNet's own: the program's icon
 };
 struct Paint {
   Shape shape = Shape::Fill;
@@ -199,6 +228,7 @@ class Home {
 
  private:
   std::optional<Control> press(const Control& c);
+  [[nodiscard]] float wants_middle() const;
   static std::optional<Control> at(float x, float y, const View& v);
   void bring(const Control& c, const View& v);
 

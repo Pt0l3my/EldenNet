@@ -289,15 +289,18 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
 
 def voices_alone(work, name, words, bodies, talks, plays):
     """A game with voices alone. `words` are a first number and the texts from there on, `bodies` have an entity, a row and a
-    talk, `talks` a number and the rows that they say, and `plays` are the names of voices of 4 seconds, or their numbers."""
+    talk, `talks` a number and the rows that they say, and `plays` are the names of voices of 4 seconds, or their numbers. The
+    talks below a million lie in the file that is no map's, as in the game."""
     h, lib = helpers("cli_test"), helpers("library_test")
     rng = random.Random(17)
     key = h.pair(rng)
     files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])), ("B.fmg", h.text_table(words[1], words[0]))]),
              "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
                  ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in bodies]),
-             "/script/talk/m12_09_00_00.talkesdbnd.dcx": h.binder(
-                 [("x\\t%09d.esd" % talk, lib.talk_script([([], [lib.says(row) for row in rows_])])) for talk, rows_ in talks]),
+             **{"/script/talk/%s.talkesdbnd.dcx" % at: h.binder(
+                 [("x\\t%09d.esd" % talk, lib.talk_script([([], [lib.says(row) for row in rows_])])) for talk, rows_ in some])
+                for at, some in (("m12_09_00_00", [t for t in talks if t[0] >= 1_000_000]),
+                                 ("m00_00_00_00", [t for t in talks if t[0] < 1_000_000])) if some},
              "/enus/vc123.bnk": lib.sound_bank([(voice, 123_456) for voice in plays]),
              "/enus/wem/12/123456.wem": silence(4)}
     folder = os.path.join(work, name)

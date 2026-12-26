@@ -713,7 +713,8 @@
                 "features.labels",
                 "floating.size",
                 "floating.height",
-                "floating.name"
+                "floating.name",
+                "floating.bold"
               ]
             }
           ]

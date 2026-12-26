@@ -29,6 +29,7 @@
 #include "en/launcher/steam.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/launcher/texts.hpp"
+#include "en/proto/steps_view.hpp"
 #include "en/proto/watch.hpp"
 
 namespace en::launcher::win {
@@ -76,6 +77,8 @@ struct ShotTaken {
 };
 // The game's window is the one in front and not minimised: the only time a picture is taken.
 [[nodiscard]] bool window_in_front(HWND game);
+// The program whose window is in front; 0 where Windows names none at the moment.
+[[nodiscard]] DWORD process_in_front();
 // Whether another window lies over the inside of the game's (shot_cover, on every top-level window above the game's
 // in the system's order). `left_out`: the launcher's own panel, where the system agreed to leave it out of copies
 // of the screen; null where it did not. A game's window that cannot be found in that order counts as covered.
@@ -129,9 +132,9 @@ struct Paths {
 // Whether the program lies in the game's folder, where a player's start belongs (O269; place.hpp). False: E15 was told,
 // nothing goes on and no file is left. A start whose --game or --steam points it elsewhere isn't asked.
 [[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
-void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
+bool write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
-void save_config(const Paths& p, const LauncherConfig& c);
+bool save_config(const Paths& p, const LauncherConfig& c);  // false: it isn't kept
 
 struct GameAsk {
   std::optional<std::string> game;   // --game: the executable, or a folder holding it
@@ -161,9 +164,10 @@ void put_graceui(const fs::path& carried, const fs::path& into, bool tells = tru
 
 [[nodiscard]] std::optional<fs::path> appdata_folder();
 [[nodiscard]] std::optional<fs::path> steam_folder();  // the registry's Steam path
-[[nodiscard]] bool knows_profiles();  // whether Windows has a program for ModEngine3's profile files (mods.hpp)
 [[nodiscard]] bool steam_running(const std::vector<ProcessEntry>& processes);
 [[nodiscard]] std::vector<ProcessEntry> list_processes();
+// The file a process runs, where Windows tells it: a process of an administrator's tells nobody else.
+[[nodiscard]] std::optional<fs::path> file_of(DWORD pid);
 // The game's modules by file name; empty when the process cannot be listed (yet).
 [[nodiscard]] std::vector<std::string> list_modules(DWORD pid);
 [[nodiscard]] bool module_loaded(DWORD pid, const fs::path& dll);
@@ -233,14 +237,12 @@ struct Injected {
 
 // Asks it to end, if it runs, and waits for it, kDashAskMs at most.
 void end_dashboard();
-// Starts it after a session whose game had a browser tab on its dashboard (dash_after).
-void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development);
-// Starts it because the player asked for it, in the launcher's window. False: it isn't there or didn't start.
+// Starts it because the player asked for it, in the launcher's window; it ends with this process at the latest. False: it
+// isn't there or didn't start.
 bool open_dashboard(const Paths& p, const Options& o);
 // What a running game's watch block says of its dashboard, read and never written; nothing without a block.
 struct GameDashboard {
   std::uint32_t port = 0;  // 0 while it is not served
-  std::uint32_t tabs = 0;
   bool inactive = false;   // EldenNet has stopped itself in that game
 };
 [[nodiscard]] std::optional<GameDashboard> game_dashboard(DWORD pid);
@@ -267,6 +269,23 @@ class WatchBlock {
   HANDLE ack_ = nullptr;
   proto::watch::Block* block_ = nullptr;
   bool created_ = false;
+};
+
+// The section in which a package's steps go into the game's own picture (en-proto's steps_view.hpp; WHY§1984): made
+// before EldenNet is put into the game, where this start runs a list, and gone with the launcher.
+class StepsShare {
+ public:
+  static std::optional<StepsShare> make(DWORD pid);
+  StepsShare(StepsShare&& o) noexcept;
+  StepsShare& operator=(StepsShare&&) = delete;
+  StepsShare(const StepsShare&) = delete;
+  ~StepsShare();
+  [[nodiscard]] proto::steps::Share& share() const { return *share_; }
+
+ private:
+  StepsShare() = default;
+  HANDLE mapping_ = nullptr;
+  proto::steps::Share* share_ = nullptr;
 };
 
 // The tester's panel (panel.cpp): a window of the launcher's own that lists a round's tasks, on top of the game's
@@ -306,6 +325,10 @@ class TaskPanel {
   };
   [[nodiscard]] Stands stands(DWORD game_pid) const noexcept;
   void raise() noexcept;  // on top again, whatever its text does
+  // Out of sight while the game's own picture has the list (and back at once where it has it no more); it goes on
+  // taking what it is to show.
+  void rest(bool on) noexcept;
+  [[nodiscard]] bool resting() const noexcept { return resting_; }
 
   // For the window's own procedure.
   void paint(HDC dc);
@@ -318,6 +341,7 @@ class TaskPanel {
   int layout(HDC measure, HDC draw);
 
   HWND hwnd_ = nullptr;
+  bool resting_ = false;
   HFONT title_font_ = nullptr;
   HFONT text_font_ = nullptr;
   int dpi_ = 96;
@@ -385,9 +409,12 @@ struct WatchPlan {
   const gal::job::StepsFile* steps = nullptr;
   std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
   ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
+  proto::steps::Share* steps_share = nullptr;  // the way of its words into the game's picture; none: the panel alone
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;
+  // Where the game's saves are, for a job of the trials whose steps compare them (save_compare.hpp): read there alone.
+  std::optional<fs::path> compare_saves;
   proto::watch::Spike spike = proto::watch::Spike::None;
   // A run with a folder of its own (spikes.hpp): the folder, where the launcher says whether the panel was shown. An S0
   // run (s0.hpp): eldennet.dll's report of it there, the S0 kind's tasks for this run of the launcher's runs; a run of

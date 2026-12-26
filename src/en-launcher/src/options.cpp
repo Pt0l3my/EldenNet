@@ -144,6 +144,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       }
     } else if (arg == "--allow-sheet") {
       if ((ok = flag())) o.allow_sheet = true;
+    } else if (arg == "--allow-write") {
+      if ((ok = flag())) o.allow_write = true;
     } else if (arg == "--check-job") {
       if ((ok = need())) {
         o.check_job = v;
@@ -192,6 +194,27 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       if ((ok = flag())) o.no_window = true;
     } else if (arg == "--search-root") {
       if ((ok = need())) o.search_root = std::string(v);
+    } else if (arg == "--file") {
+      if ((ok = need())) o.file = std::string(v);
+    } else if (arg == "--releases-port") {
+      if ((ok = need())) {
+        if (const auto n = number(v, 1, 65535))
+          o.releases_port = *n;
+        else
+          ok = proto::Unexpected{std::string("--releases-port is 1 to 65535")};
+      }
+    } else if (arg == "--update-to") {
+      if ((ok = need())) {
+        o.update_to = std::string(v);
+        set_action(Action::Update);
+      }
+    } else if (arg == "--after") {
+      if ((ok = need())) {
+        if (const auto n = number(v, 1, 0xFFFFFFFFu))
+          o.after_pid = *n;
+        else
+          ok = proto::Unexpected{std::string("--after is a process's number")};
+      }
     } else if (arg == "--no-dialogs") {
       if ((ok = flag())) o.no_dialogs = true;
     } else if (arg == "--yes") {
@@ -322,6 +345,9 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   if (o.allow_sheet && !o.read_job && !o.check_job) {
     return proto::Unexpected{std::string("--allow-sheet goes with --read-job or --check-job")};
   }
+  if (o.allow_write && !o.read_job && !o.check_job) {
+    return proto::Unexpected{std::string("--allow-write goes with --read-job or --check-job")};
+  }
   if (o.read_pace_ms != 0 && o.read_pace_s == 0) {
     return proto::Unexpected{std::string("--read-pace-ms goes with --read-pace-s")};
   }
@@ -362,7 +388,8 @@ std::string usage_text() {
          "                       12 the narrow tape, 13 the speaker's tape, 14 the lines, 15 the body,\n"
          "                       16 the reader, 17 the events, 18 the families, 19 the foes)\n"
          "  --read-job FILE      with --read: a focused job from its file, by the hash its package gives\n"
-         "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet\n"
+         "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet,\n"
+         "                       --allow-write where it is one of the trials that change something in the game\n"
          "  --check-job FILE     read a job file, say what it asks for or why it is refused, and exit\n"
          "  --steps FILE         beside a plain start: a package's list of steps for its tester, on the same panel;\n"
          "                       each start's answers go to steps\\<id>-<n>; a list left with steps to do goes on at\n"
@@ -379,6 +406,10 @@ std::string usage_text() {
          "  --window             the window of a start without options, beside any of these (--search-root DIR: its\n"
          "                       \"Search this PC\" looks through that folder alone); --no-window: the copy it\n"
          "                       remembers, without it\n"
+         "  --file FILE          with --window: its Updates page, with this zip file taken (--releases-port N: that page\n"
+         "                       asks this PC's port N in GitHub's place)\n"
+         "  --update-to DIR --after PID   an unpacked new version puts itself in the place of the one in DIR, once that\n"
+         "                       process has ended; the Updates page starts it\n"
          "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR\n"
          "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 27 the errors E01 to E17\n";
 }

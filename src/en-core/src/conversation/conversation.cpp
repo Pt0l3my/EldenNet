@@ -2641,9 +2641,12 @@ struct Conversation::Impl {
     }
   }
 
-  // §5.8: native talk within 20 m (not the partner's) or the overlay hidden hold what is not yet shown.
+  // §5.8: native talk near by, the partner's own at any distance, or the overlay hidden hold what is not yet shown. A
+  // line somebody calls out from beyond 8 m doesn't: at the festival such calls hardly stop, and the reply was held
+  // until it was dropped (the owner's play of 2026-12-26).
   void hold() {
-    const bool native = around.native;
+    const bool native = around.native_near ||
+                        (around.native && around.native_by && *around.native_by == conv->handle);
     const bool hidden = around.hidden || (in != nullptr && in->world.pages_held);
     if (conv->hold == Hold::None) {
       if (!pacing() || (!native && !hidden)) return;

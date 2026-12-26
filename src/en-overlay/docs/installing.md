@@ -6,13 +6,13 @@ on-screen layer it draws through.
 
 ## What is in the download
 
-One program and two folders, which EldenNet puts into the game's own folder itself:
+One folder, `EldenNet`. It holds one program and two folders, which EldenNet puts into the game's own folder itself:
 
 - `EldenNet.exe`: the launcher, which starts the game offline and loads EldenNet into it.
 - The `EldenNet` folder: everything else of EldenNet's.
 - The `GraceUI` folder: the GraceUI release this version of EldenNet was built with.
 
-In the `EldenNet` folder:
+In that inner `EldenNet` folder:
 
 - `EldenNet/eldennet.dll`: EldenNet itself.
 - `EldenNet/eldennet-dashboard.exe`: the menu in your browser while the game is closed.
@@ -23,19 +23,19 @@ In the `EldenNet` folder:
 
 ## Installing
 
-1. Unpack the whole download into a folder of your own, outside the game's folder, and keep it: it is where you start
+1. Unpack the download where you like, outside the game's folder, and keep the folder it holds: it is where you start
    EldenNet from. `EldenNet.exe` and the folders `EldenNet` and `GraceUI` stay beside each other.
 2. Start Steam, then run `EldenNet.exe`. Its window lists the copies of the game in your Steam libraries.
 3. Press **Install EldenNet** on the card of each copy you want to play with it. EldenNet puts itself into that copy's
    folder, called `<game folder>` here.
-4. Choose the copy to play now, and press **Launch**. EldenNet copies your saves, and starts the game. Launch also
-   installs, where you haven't yet.
+4. Choose the copy to play now, and press **Launch**. EldenNet copies your saves, and starts the game. Launch stays
+   grey for a copy EldenNet isn't in yet.
 
 From then on `EldenNet.exe` also lies in `<game folder>`, beside `eldenring.exe`: you can start that copy from there
 too.
 
-You can also unpack the download into `<game folder>` by hand. In Steam, right-click the game, choose Manage, then
-Browse local files, and open its `Game` folder.
+You can also copy what lies in the download's folder into `<game folder>` by hand. In Steam, right-click the game,
+choose Manage, then Browse local files, and open its `Game` folder.
 
 EldenNet keeps your settings, keys, memories, logs and save backups in `%APPDATA%\EldenNet`, which it makes itself the
 first time it runs. They stay there when you update EldenNet or remove the game.
@@ -53,7 +53,7 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
   started last is chosen. **Search this PC** looks for more on this PC's drives, and only when you press it. **Add a
   folder…** takes one the search didn't reach.
 - **The mods found in each copy**, by name, such as ReShade or ModEngine2. EldenNet knows them by the names of their
-  files, and neither opens nor changes any of them.
+  files, and neither opens nor changes any of them. A GraceUI that lies there is named with its version.
 - **The button on a copy's card**: **Install EldenNet**, **Update**, **Repair** or **Remove**, whichever fits.
 - **Start it with**: EldenNet, or a mod loader you already use and EldenNet. A mod that the game takes in by itself
   comes along in either case, and the window says so:
@@ -62,12 +62,12 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
   EldenNet's logs, and the note that came with the download.
 - **Next time, start this copy at once**: tick it to skip the window. Hold **Shift** as you run `EldenNet.exe` to see it
   again.
-- **Launch**, or the **Enter** key. The window goes when the game shows its own, and comes back should the game break
-  off.
+- **Launch**, or the **Enter** key: **Update and launch** where the copy holds an older EldenNet. The window goes when
+  the game shows its own, and comes back should the game break off.
 
 What it knows of your copies stays on this PC, in `launcher.toml`. After **Launch**, it:
 
-1. puts EldenNet into that copy, where it isn't yet or is an older one;
+1. puts this download's EldenNet and GraceUI into that copy where those there are older or damaged; newer ones stay;
 2. shows its notices the first time (tick **Don't show again** once you have read them);
 3. checks that it knows the game's build, and asks before it goes on if it does not;
 4. checks that Steam runs, that Easy Anti-Cheat and the game do not, and that `eldennet.dll` is EldenNet's;
@@ -95,23 +95,23 @@ Each problem the launcher reports has its own code, such as E05:
 
 ## The menu with the game closed
 
-Run `eldennet-dashboard.exe` in the `EldenNet` folder while the game is closed. It opens the menu in your browser, at
-the address it has while you play, and shows what EldenNet saved: your characters' memories, conversations and
+Start `EldenNet.exe` and press **Dashboard** in its window. The menu opens in your browser, at the address it has while
+you play, and shows what EldenNet saved: your characters' memories, conversations and
 journeys, your notes, your settings and these guides. On Journey, Named NPCs and the pages of History, choose in the
 header whose you look at.
 
 - What you change there applies the next time you play. What needs the running game is left out.
-- It has no window of its own. It ends ten minutes after you close its last tab, or at once when you start the game.
-- If the menu was open in your browser when you stopped playing, the launcher starts it for you, so that the tab goes on
-  working.
+- A small program without a window, `eldennet-dashboard.exe`, serves it. That ends when you close EldenNet's window or
+  start the game, or half a minute after you close the menu's last tab. Nothing of EldenNet runs after that.
+- A tab left open from the game works again once you press Dashboard.
 - It answers on this PC only, and calls a model only when you ask for it, with Try every job or for a profile draft. It
   asks your services and servers which models they have while AI › Models and servers is open.
 
 With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
 Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, Tools ›
 Game map shows its whole map, Tools › Game pictures shows an item's icon by its number, and Tools › Game models shows
-the shape of a character by its number. They never change the game, and start only once you have agreed to their safe
-use.
+a character by name or number, in the game's own colours. They never change the game, and start only once you have
+agreed to their safe use.
 
 ## With a mod loader you already use
 
@@ -126,9 +126,10 @@ EldenNet needs no loader. If you play with one, EldenNet can start it for you an
 The start file must leave Easy Anti-Cheat off, as those of mod loaders do. If no game comes, or another copy than the
 one you chose, EldenNet says so: [E17](doc:troubleshooting#E17: your mod loader did not bring the game you chose).
 
-Your loader can also load EldenNet by itself, whichever way you start it. Unpack the download into `<game folder>`, the
-folder of the copy that the loader starts, and have it load `EldenNet\eldennet.dll` from there. ModEngine2 loads what
-its configuration file lists under `external_dlls`: add the file in single quotes, after what is there already:
+Your loader can also load EldenNet by itself, whichever way you start it. Press **Install EldenNet** on the card of the
+copy that the loader starts, and have the loader take `EldenNet\eldennet.dll` from that copy's `<game folder>`.
+ModEngine2 loads what its configuration file lists under `external_dlls`: add the file in single quotes, after what is
+there already:
 
 ```
 external_dlls = ['<what you have there>', '<game folder>\EldenNet\eldennet.dll']
@@ -141,10 +142,22 @@ Started so, System › Status › Compatibility reads "Started by another loader
 
 ## Updating EldenNet
 
-Close the game, unpack the new download into a folder of your own, and run its `EldenNet.exe`. A copy with an older
-EldenNet says so on its card: press **Update** there, or just **Launch**. The folder of the version before can go then.
+1. Close the game, run `EldenNet.exe` and open **Updates**, among the words at the top of its window.
+2. The page says which version is on GitHub: the launcher looks once a day, as its window opens, and marks **Updates**
+   with a dot when there is a new one. To look at once, press **Look for a new version**. **Open its page** opens
+   GitHub in your browser, where you download the version's zip file.
+3. Drop the zip file on the window, or press **Add file…** and choose it. EldenNet unpacks it beside `EldenNet.exe`,
+   checks every file, and says whether it is newer than yours and whether it is the file published on GitHub.
+4. Press **Update**. EldenNet closes, puts the new version in its place and opens again.
+5. A copy of the game with an older EldenNet says so on its card: press **Update** there, or **Update and launch**.
+
+With the version you have, the button says **Repair**: it mends damaged files. An older version isn't put over a newer
+one: to go back to it, unpack it into a folder of its own.
 Your settings, keys, memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so
 they stay as they are.
+
+By hand it goes too: close the game, delete the folder of the version before, unpack the new download, and run its
+`EldenNet.exe`.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
 EldenNet then stays inactive until an update adds that build. The game itself runs as usual. Such an update may be new
@@ -153,8 +166,8 @@ folder `gal` in `<game folder>\EldenNet` and put the new one in its place.
 
 ## Updating GraceUI
 
-GraceUI is a mod of its own, with its own releases, and each EldenNet release carries the GraceUI it was built with, so
-unpacking an EldenNet update brings both up to date.
+GraceUI is a mod of its own, with its own releases, and each EldenNet release carries the GraceUI it was built with.
+Updating EldenNet in a copy of the game updates an older GraceUI there too, and keeps its settings. A newer one stays.
 
 To put another GraceUI in place yourself:
 
@@ -172,11 +185,11 @@ browser.
 
 ## Removing EldenNet
 
-1. Close the game, and run the `EldenNet.exe` in your own folder.
+1. Close the game, and run `EldenNet.exe` in the folder you unpacked.
 2. Press **Remove** on the copy's card, and once more when it asks. That takes `EldenNet.exe` and the `EldenNet` folder
    out of `<game folder>`, all but your plugins. The `GraceUI` folder stays, for another mod may use it: delete it if
    none does. By hand, deleting them does the same.
-3. Delete your own folder, once no copy needs it.
+3. Delete the folder you unpacked, once no copy needs it.
 4. `%APPDATA%\EldenNet` holds your settings, keys, memories, notes, logs, crash records and save backups. Copy out any
    save backup you want to keep, then delete it too to remove everything.
 

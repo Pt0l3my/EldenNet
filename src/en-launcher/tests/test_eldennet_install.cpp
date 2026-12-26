@@ -196,11 +196,38 @@ TEST_CASE("started from the very copy, from a build's folder and from a damaged 
 
   Pc program;
   write_file(program.top / "EldenNet.exe", "0.2.0 cut sho");
-  const HomeInstall p = program.run();
-  CHECK(p.step == HomeStep::Failed);
-  CHECK(std::string(p.failed_at) == "program");
-  CHECK(eldennet_install_text(p).find("the new one") != std::string::npos);  // the folder was exchanged
+  CHECK(program.run().step == HomeStep::CarriedBad);
+  CHECK_FALSE(fs::exists(program.home));
   CHECK_FALSE(fs::exists(program.game / "EldenNet.exe"));
+}
+
+TEST_CASE("no copy is left with a folder and a program of two versions") {
+  // The new folder with the program of the version before: a zip unpacked over the old folder while that one ran.
+  Pc two;
+  write_file(two.top / "EldenNet.exe", "0.1.0-prealpha.12 program");
+  CHECK(of_two_versions(two.top));
+  release(two.game, kOld);
+  CHECK_FALSE(of_two_versions(two.game));
+  CHECK(two.run().step == HomeStep::CarriedBad);
+  CHECK(read_file(two.home / "eldennet.dll") == "0.1.0-prealpha.12 dll");
+  CHECK(read_file(two.game / "EldenNet.exe") == "0.1.0-prealpha.12 program");
+
+  // The copy's program still runs, which can't be written to. (Neither can a folder of that name.)
+  Pc runs;
+  release(runs.game, kOld);
+  fs::remove(runs.game / "EldenNet.exe");
+  fs::create_directories(runs.game / "EldenNet.exe");
+  const HomeInstall r = install_eldennet(runs.top, runs.game, [&](const fs::path& f) {
+    return f == runs.game / "EldenNet.exe" ? std::optional<std::string>("0.1.0") : said_version(f);
+  });
+  CHECK(r.step == HomeStep::Failed);
+  CHECK(std::string(r.failed_at) == "in_use");
+  CHECK(eldennet_install_text(r).find("nothing was changed") != std::string::npos);
+  CHECK(read_file(runs.home / "eldennet.dll") == "0.1.0-prealpha.12 dll");
+
+  Pc bare;  // a build's own folder has no list to differ from
+  fs::remove(bare.top / "EldenNet" / "SHA256SUMS");
+  CHECK_FALSE(of_two_versions(bare.top));
 }
 
 TEST_CASE("taken out of a copy again: its own files alone, and nothing where it isn't EldenNet's") {
@@ -263,6 +290,48 @@ TEST_CASE("an exchange cut short is finished or taken back by the next start") {
   CHECK_FALSE(fs::exists(pc.game / kHomeAside));
 }
 
+TEST_CASE("an update of the launcher's own folder that was cut short is put right by its next start") {
+  const auto stopped = [](Pc& pc) {
+    release(pc.game, kOld);
+    write_file(pc.home / "plugins" / "plugin.toml", "theirs");
+    CHECK_FALSE(left_part_way(pc.game));
+    CHECK_FALSE(recover_eldennet(pc.game));
+    fs::rename(pc.home, pc.game / kHomeAside);
+  };
+  const auto clean = [](const Pc& pc) {
+    CHECK_FALSE(left_part_way(pc.game));
+    CHECK(read_file(pc.home / "plugins" / "plugin.toml") == "theirs");
+  };
+  // Between the two renames: the old one comes back, whole.
+  Pc between;
+  stopped(between);
+  release(between.dir.path() / "half", kNew);
+  fs::rename(between.dir.path() / "half" / "EldenNet", between.game / kHomeIncoming);
+  CHECK(left_part_way(between.game));
+  CHECK(recover_eldennet(between.game));
+  clean(between);
+  CHECK(read_file(between.home / "eldennet.dll") == "0.1.0-prealpha.12 dll");
+  CHECK_FALSE(of_two_versions(between.game));
+
+  // The new folder in its place, the player's not across yet, and the new program half copied.
+  Pc after;
+  stopped(after);
+  release(after.dir.path() / "half", kNew);
+  fs::rename(after.dir.path() / "half" / "EldenNet", after.home);
+  write_file(after.game / "EldenNet.exe.eldennet-new", "0.2.0 pro");
+  CHECK(recover_eldennet(after.game));
+  clean(after);
+  CHECK(read_file(after.home / "eldennet.dll") == "0.2.0 dll");
+  CHECK(of_two_versions(after.game));  // for the window to say: the program is the one before
+
+  // What is the player's alone, left beside by an update that went well, is no such thing to do.
+  Pc theirs;
+  release(theirs.game, kOld);
+  write_file(theirs.game / kHomeAside / "note.txt", "somebody's");
+  CHECK_FALSE(recover_eldennet(theirs.game));
+  CHECK(read_file(theirs.game / kHomeAside / "note.txt") == "somebody's");
+}
+
 TEST_CASE("SHA256SUMS: names below the top alone, and nothing of a list that isn't one") {
   const std::string sum(64, 'a');
   const auto one = read_sums(sum + "  EldenNet/gal/a.toml\r\n\n");
@@ -304,6 +373,10 @@ TEST_CASE("versions: numbers by their size, a word before the version it leads t
     CAPTURE(no);
     CHECK_FALSE(compare_versions(no, "1.0.0").has_value());
   }
+  // A developer's own label is the same version as itself, whatever its word.
+  CHECK(compare_versions("0.1.0-devkit.12", "0.1.0-devkit.12") == 0);
+  CHECK_FALSE(compare_versions("0.1.0-devkit.12", "0.1.0-devkit.13").has_value());
+  CHECK_FALSE(compare_versions("", "").has_value());
 }
 
 TEST_CASE("the version of a program of ours is its ProductVersion, and nobody else's is read") {

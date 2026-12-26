@@ -1,0 +1,60 @@
+# Package 65's second job: the same order on somebody who sits (O261; see p65-miriel). By her script (Quarry's list) the
+# order comes with no animation at all, and after an entry of her list. So she shows whether a body that sits is turned
+# by it, and how. Reading alone. Places: the players' wiki, read 2026-12-26.
+schema = 1
+id = "p65-rennala"
+what = "Rennala after her fight: does her body turn"
+
+[seek]
+fields = ["talk_record.speaker", "talk_record.last_speaker", "speech_a.offer_kind", "menus.subtitle_talk",
+          "menus.screen_state", "menus.open_kinds", "animation.number"]
+talk_words = true
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at Raya Lucaria Grand Library"
+detail = "ABOUT 5 MINUTES, no fight. WHO: a character who HAS BEATEN Rennala, Queen of the Full Moon. WHERE: the grace Raya Lucaria Grand Library, in the great round room of the Academy of Raya Lucaria, in the middle of Liurnia. When you can move at the grace, press Pause."
+button = "I am in the Grand Library"
+expect = ["looks"]
+
+[[step]]
+do = "Stand behind Rennala, without talking"
+detail = "WHO: Rennala, the queen with the tall hat, who holds the amber egg. WHERE: in the middle of the round room. Go to her BACK, as close as the game still offers the talk, NO TALK KEY, her whole body in view, and press Pause. Is no talk offered there? Then stand at her side, as far back as it is."
+button = "I am behind Rennala"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Rennala, still"
+
+[[step]]
+do = "Open the SECOND entry of her list, and leave it"
+detail = "Press the talk key and keep your feet still. When her list opens, choose its SECOND entry, change NOTHING there, and go back out of it. Then close the list. Watch her body all the while: does it turn to you? When you can move, press Pause."
+button = "I left her list"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still: does she turn back?"
+
+[[step]]
+do = "Open the FIRST entry of her list, and leave it"
+detail = "Go to her SIDE, one step away, and press the talk key. Choose the FIRST entry. If a question comes whether you want to be born anew, say NO, and leave without confirming anything: nothing of your character is to change. When you can move, press Pause."
+button = "I left her list again"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still beside Rennala"

@@ -9,6 +9,7 @@
 
 #include "en/launcher/copies.hpp"
 #include "en/launcher/home.hpp"
+#include "en/launcher/update.hpp"
 #include "support.hpp"
 
 namespace fs = std::filesystem;
@@ -151,9 +152,9 @@ TEST_CASE("the window by the keyboard alone: Enter launches, the arrows choose, 
   CHECK(s.key(Key::Down) == Control{Kind::Copy, 1});
   CHECK(h.look.at == 1);
   CHECK_FALSE(s.key(Key::Down).has_value());
-  // Tab: the chosen copy, its way, Other, Search, Add, the tick, Launch, the four links, and round again.
-  const Kind order[] = {Kind::Choice,    Kind::Other, Kind::Search, Kind::Add,  Kind::AtOnce, Kind::Launch,
-                        Kind::Dashboard, Kind::Saves, Kind::Logs,   Kind::Help, Kind::Copy};
+  // Tab: the chosen copy, its way, Other, Search, Add, the tick, Launch, the five links, and round again.
+  const Kind order[] = {Kind::Choice,    Kind::Other, Kind::Search,  Kind::Add,  Kind::AtOnce, Kind::Launch,
+                        Kind::Dashboard, Kind::Saves, Kind::Logs, Kind::Updates, Kind::Help, Kind::Copy};
   for (const Kind k : order) {
     s.key(Key::Next);
     REQUIRE(h.focus().has_value());
@@ -211,6 +212,112 @@ TEST_CASE("the window during a start: nothing but Cancel, and that only while it
   s.now();
   CHECK_FALSE(s.has(Kind::Cancel));
   CHECK_FALSE(s.key(Key::Escape).has_value());
+}
+
+TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or added, and the way back") {
+  Home h = two();
+  h.look.updates.grace = "0.2.180";
+  Seen s{h};
+  CHECK_FALSE(s.has(Kind::AddFile));
+  CHECK(s.click(Kind::Updates) == Control{Kind::Updates, 0});
+  picture(h, "updates");
+  CHECK(s.says("EldenNet 0.1.0-prealpha.13"));
+  CHECK(s.says("It carries GraceUI 0.2.180."));
+  CHECK(s.says("Not looked yet"));
+  CHECK(s.says("Drop EldenNet's zip file here"));
+  for (const Kind k : {Kind::Copy, Kind::Launch, Kind::Search, Kind::AtOnce, Kind::PutInPlace, Kind::OpenRelease}) {
+    CHECK_FALSE(s.has(k));
+  }
+  CHECK_FALSE(s.click(Kind::Updates).has_value());  // it is open already
+  CHECK(s.click(Kind::LookNow) == Control{Kind::LookNow, 0});
+  CHECK(s.click(Kind::AddFile) == Control{Kind::AddFile, 0});
+
+  // The tick: the launcher looks by itself, once a day, until the player takes it away.
+  CHECK(s.says("Look for a new version by itself, once a day"));
+  CHECK(h.look.updates.daily);
+  CHECK(s.click(Kind::Daily) == Control{Kind::Daily, 0});
+  CHECK_FALSE(h.look.updates.daily);
+  s.click(Kind::Daily);
+  CHECK(h.look.updates.daily);
+
+  // While GitHub is asked only its button waits: a file can be given, and the way back is open.
+  h.look.updates.looking = true;
+  s.now();
+  CHECK_FALSE(s.has(Kind::LookNow));
+  for (const Kind k : {Kind::Copies, Kind::AddFile, Kind::Daily}) CHECK(s.has(k));
+  h.look.updates.looking = false;
+  h.look.updates.there = "EldenNet 0.1.0-prealpha.14";
+  h.look.updates.there_detail = "Published on 27 December 2026. A test version.";
+  h.look.updates.can_open = true;
+  h.look.updates.file = std::string(
+      "EldenNet 0.1.0-prealpha.14, newer than yours. It isn't a file published on GitHub: use it only if you know who "
+      "gave it to you.");
+  h.look.updates.file_tone = Tone::Good;
+  h.look.updates.go = "Update";
+  s.now();
+  picture(h, "updates-file");
+  update::Given same;  // the longest that is said before GitHub was asked
+  same.verdict = update::Verdict::Same;
+  same.version = "0.1.0-prealpha.14";
+  CHECK(wide(Face::Small, update::text(same, same.version, nullptr)) <= 2 * (kWidth - 2 * 32 - 80));
+  CHECK(s.click(Kind::OpenRelease) == Control{Kind::OpenRelease, 0});
+  CHECK(s.click(Kind::PutInPlace) == Control{Kind::PutInPlace, 0});
+
+  // Every text has its room, and every place lies in the window.
+  for (const Place& p : s.v.places) CHECK((p.box.x >= 0 && p.box.right() <= s.v.width && p.box.bottom() <= s.v.height));
+  for (const Paint& p : s.v.paints) {
+    if (p.shape != Shape::Text) continue;
+    CAPTURE(p.text);
+    CHECK(wide(p.face, p.text) <= p.box.w * static_cast<float>(p.lines) + 1);
+  }
+
+  // The keyboard: Tab begins at the file, Enter never launches from here, the arrows choose no copy behind the page.
+  CHECK_FALSE(s.key(Key::Enter).has_value());
+  CHECK_FALSE(s.key(Key::Down).has_value());
+  CHECK(h.look.at == 0);
+  CHECK_FALSE(s.key(Key::Next).has_value());
+  CHECK(h.focus() == Control{Kind::AddFile, 0});
+  s.key(Key::Next);
+  CHECK(h.focus() == Control{Kind::PutInPlace, 0});
+  CHECK(s.key(Key::Enter) == Control{Kind::PutInPlace, 0});
+
+  // The file is read, or put in place.
+  h.look.starting = true;
+  h.look.doing = "Checking the file\u2026";
+  h.look.part = 0.4f;
+  s.now();
+  picture(h, "updates-busy");
+  CHECK(s.says("Checking the file"));
+  for (const Kind k : {Kind::PutInPlace, Kind::AddFile, Kind::Cancel, Kind::LookNow}) CHECK_FALSE(s.has(k));
+  h.look.starting = false;
+
+  CHECK(s.now().key(Key::Escape) == Control{Kind::Copies, 0});
+  CHECK(s.has(Kind::Launch));
+  CHECK(s.key(Key::Escape) == Control{Kind::Close, 0});
+  // It doesn't open over a search or a start.
+  h.look.searching = true;
+  CHECK_FALSE(s.now().click(Kind::Updates).has_value());
+  CHECK_FALSE(h.look.updates.open);
+}
+
+TEST_CASE("a newer version is out: a mark at the page's name and a sentence over the copies") {
+  Home h = two();
+  Seen s{h};
+  const auto marks = [&] {
+    return std::count_if(s.v.paints.begin(), s.v.paints.end(),
+                         [](const Paint& p) { return p.shape == Shape::Disc && p.box.y < 130 && p.box.x > 400; });
+  };
+  const auto before = marks();
+  h.look.updates.fresh = true;
+  h.look.note = update::is_out("0.1.0-prealpha.15");
+  h.look.note_tone = Tone::Good;
+  s.now();
+  picture(h, "newer-out");
+  CHECK(marks() == before + 1);
+  CHECK(s.says("EldenNet 0.1.0-prealpha.15 is out. Updates, at the top, shows it."));
+  CHECK(s.has(Kind::Launch));  // nothing waits for it
+  s.click(Kind::Updates);
+  CHECK(marks() == before + 1);  // and it stays while the page is open
 }
 
 TEST_CASE("the window with nothing found, while it searches, without Steam and with a copy that can't be started") {
@@ -353,7 +460,8 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   c = card_of(f);
   CHECK(c.name == "ELDEN RING, from Steam");
   CHECK(c.state == "EldenNet isn't in this copy yet");
-  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Install it, or just press Launch");
+  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Install it first");
+  CHECK_FALSE(c.can_start);  // Launch starts the game with EldenNet: nothing to start yet
 
   f.starters.push_back(Starter{"launch.bat", {}, "ModEngine2", "config_mine.toml"});
   f.starters.push_back(Starter{"my own start.cmd", {}, "", ""});
@@ -390,7 +498,10 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   CHECK(card_of(m).choices[0].title == "EldenNet alone");
 
   CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).detail == "Game 2.7.2.0 \u00b7 Launch updates it");
+  CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).go == "Update and launch");
   CHECK(card_of(facts(HasEldenNet::Older)).state == "EldenNet is damaged here");
+  CHECK(card_of(facts(HasEldenNet::Older)).go == "Repair and launch");
+  CHECK(card_of(facts(HasEldenNet::Same)).go == "Launch");
   CHECK(card_of(facts(HasEldenNet::Newer, "1.0.0")).detail == "Game 2.7.2.0 \u00b7 Launch starts that one");
   CHECK_FALSE(card_of(facts(HasEldenNet::Stranger)).can_start);
   f = facts(HasEldenNet::Same);
@@ -403,6 +514,25 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   CHECK(card_of(f).act == Act::Remove);
   f.has = HasEldenNet::None;
   CHECK(card_of(f).act == Act::None);
+}
+
+TEST_CASE("a copy's card names the GraceUI that lies there, and what becomes of it") {
+  CopyFacts f = facts(HasEldenNet::None);
+  f.grace = {0, 2, 176};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.176"});  // no download around this program
+  f.grace_ours = {0, 2, 179};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.176, older"});
+  f.has = HasEldenNet::Older;
+  f.version = "0.1.0-prealpha.12";
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 Launch updates both");
+  f.has = HasEldenNet::Same;
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 Launch updates GraceUI");
+  f.grace = {0, 2, 179};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.179"});
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+  f.grace = {0, 3, 0};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.3.0, newer"});
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
 }
 
 TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start the player chose") {
@@ -419,7 +549,7 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   };
   const CopySetting* none = nullptr;
   const auto read = [&](const CopySetting* setting = nullptr) {
-    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(), false,
+    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(),
                      version);
   };
   CHECK(read(none).has == HasEldenNet::None);
@@ -439,7 +569,7 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   CHECK(read().has == HasEldenNet::Older);
   write_file(game / "EldenNet.exe", "somebody else's");
   CHECK(read().has == HasEldenNet::Stranger);
-  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(), false,
+  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(),
                   version)
             .has == HasEldenNet::Own);
 

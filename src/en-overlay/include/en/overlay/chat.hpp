@@ -43,6 +43,7 @@
 
 #include "en/overlay/barks.hpp"
 #include "en/overlay/floating.hpp"
+#include "en/overlay/steps.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/ui.hpp"
 #include "graceui_sys.hpp"
@@ -101,6 +102,7 @@ class Editor {
 struct SurfacesReport {
   const char* state = "off";  // "ready", "no_caps", "texture", "hotkey"
   std::uint32_t faces = 0;    // EldenNet's faces registered (0 to 5)
+  std::uint32_t edges = 0;    // those of them asked for with a soft edge (GraceUI 0.2.181 on)
   bool italic = false;        // the italic among them (GraceUI's folder has it from 0.2.36)
   GraceUiStatus face_status = GRACEUI_NOT_YET;  // the last register_face's answer (too_late after GraceUI's warm-up)
   std::uint32_t files = 0;    // font files read, of those the type names (one file serves two roles in Plain text)
@@ -248,6 +250,11 @@ class Surfaces {
   }
   [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
   [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
+  // A package's test steps in the picture (steps.hpp), after each show: read from the launcher's section, drawn when
+  // they, the menu or the display changed, and gone when the list is, or the launcher. `mono`: the section's clock.
+  void show_steps(proto::steps::Share& share, std::uint64_t now, std::uint64_t mono);
+  [[nodiscard]] bool steps_shown() const noexcept { return steps_.shown; }
+  [[nodiscard]] std::uint64_t steps_panel() const noexcept { return steps_.id; }  // for the tests: 0 before its first
 
  private:
   Surfaces(const graceui::Api& api, GraceUiConsumer me);
@@ -328,9 +335,12 @@ class Surfaces {
   std::uint32_t name_face_ = 0;    // 0: none (the serif's type), and the name line is the text's
   std::uint32_t label_face_ = 0;   // the box's names (proposal 0012 §3.2); 0: the ui's
   std::uint32_t large_face_ = 0;   // Floating Text's larger sizes (O257); 0: the text's, drawn larger
+  std::uint32_t bold_face_ = 0;    // Floating Text in bold; 0: the text's
+  std::uint32_t bold_large_face_ = 0;
   surfaces::Faces faces_;
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;
+  bool edges_ = false;  // GraceUI bakes soft edges (its cap "face-edges")
   bool plain_now_ = false;
   std::uint32_t plain_changes_ = 0;
   std::uint32_t talk_ = 0;
@@ -362,6 +372,15 @@ class Surfaces {
   std::uint64_t over_wait_ = 0;            // the first sheet not yet drawn, and when it was given
   std::uint64_t over_since_ = 0;
   std::uint64_t page_seq_ = 0;  // the first sheet with the page up, until a frame has shown it
+  // The test steps: GraceUI may call the teller for as long as it may the follower.
+  Panel steps_;
+  std::unique_ptr<steps::Teller> teller_;
+  bool steps_refused_ = false;  // GraceUI took no panel or no callback for them: the launcher's window stays
+  std::uint32_t steps_turn_ = 0;
+  proto::steps::View steps_view_;
+  bool steps_due_ = false;
+  bool steps_menu_ = false;
+  std::uint32_t steps_glyphs_ = 0;  // the faces' generation its last list was laid out with
   std::optional<proto::PageId> page_seen_;
   proto::PageKind page_seen_kind_ = proto::PageKind::Speech;
   Panel page_;

@@ -32,7 +32,7 @@ struct SumLine {
 
 // Which of two versions is the later one: below 0 the first is older, 0 the same, above 0 newer. X.Y.Z comes after
 // X.Y.Z with a word (spike, lodestar, prealpha, alpha, beta, rc, in this order, each with its number). Nothing for
-// another form: whoever can't tell replaces nothing.
+// another form but its very equal: whoever can't tell replaces nothing.
 [[nodiscard]] std::optional<int> compare_versions(std::string_view a, std::string_view b);
 
 enum class HomeStep : std::uint8_t {
@@ -60,7 +60,9 @@ struct HomeInstall {
   std::string from;            // the version replaced or kept, where it was told
   std::string to;              // the carried one's
   std::string aside;           // files that were not EldenNet's are left in this folder, beside it
-  const char* failed_at = "";  // with Failed: "copy", "check", "rename", "program" (never a path)
+  // With Failed: "in_use" (its EldenNet.exe runs: nothing was touched), "copy", "check", "rename", "program" (the folder
+  // is the new one, EldenNet.exe the old). Never a path.
+  const char* failed_at = "";
 };
 
 // The version a program or library of ours says of itself: its ProductVersion, where its ProductName is EldenNet.
@@ -70,6 +72,15 @@ struct HomeInstall {
 using VersionOf = std::function<std::optional<std::string>(const std::filesystem::path&)>;
 [[nodiscard]] HomeInstall install_eldennet(const std::filesystem::path& top, const std::filesystem::path& game_dir,
                                            const VersionOf& version_of = our_version);
+
+// EldenNet's folder beside `top`'s own EldenNet.exe, where an update was stopped part way (proposal 0021 §5): the
+// program there does this at its start, for `install_eldennet` leaves its own folder alone. `left_part_way` only looks,
+// at GraceUI's folder too; `recover_eldennet` finishes the exchange or takes it back, and is true when it did something.
+[[nodiscard]] bool left_part_way(const std::filesystem::path& top);
+bool recover_eldennet(const std::filesystem::path& top);
+// EldenNet.exe isn't the one that the list in the folder beside it names: that folder is of another version, as after an
+// update stopped before its last step, or a zip unpacked over the old folder while the program ran.
+[[nodiscard]] bool of_two_versions(const std::filesystem::path& top);
 
 // The sentence the player reads: after a change, and where nothing could be put there. Empty for the others.
 [[nodiscard]] std::string eldennet_install_text(const HomeInstall& r);

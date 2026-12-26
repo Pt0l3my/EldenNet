@@ -183,11 +183,11 @@ surfaces::EditView Editor::view() const noexcept {
 Surfaces::Surfaces(const graceui::Api& api, GraceUiConsumer me) : api_(api), me_(me) {}
 
 Surfaces::~Surfaces() {
-  if (!follower_) return;
-  // GraceUI lets go of the callback, and only then of what it draws from; where it doesn't answer so, that stays.
+  // GraceUI lets go of a callback, and only then of what it draws from; where it doesn't answer so, that stays.
   GraceUiPresentHook none{};
   none.size = sizeof none;
-  if (api_.table()->set_on_present(me_, over_.id, &none) != GRACEUI_OK) (void)follower_.release();
+  if (follower_ && api_.table()->set_on_present(me_, over_.id, &none) != GRACEUI_OK) (void)follower_.release();
+  if (teller_ && api_.table()->set_on_present(me_, steps_.id, &none) != GRACEUI_OK) (void)teller_.release();
 }
 
 std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsumer me, const Fonts& fonts,
@@ -225,6 +225,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   s->plain_now_ = s->type_ == surfaces::Type::Plain;
   report.plain_cap = s->plain_cap_;
   report.type = s->type_;
+  s->edges_ = api.has_cap(GRACEUI_CAP_FACE_EDGES);
   std::string_view last_file;
   std::string bytes;  // the last file read: Plain text's Noto Sans Regular serves the text and the ui
   for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -233,27 +234,34 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
       last_file = f.file;
       if (!bytes.empty()) ++report.files;
     }
-    std::uint32_t& id = f.role == surfaces::Role::Text     ? s->text_face_
-                        : f.role == surfaces::Role::Ui     ? s->ui_face_
-                        : f.role == surfaces::Role::Italic ? s->italic_face_
-                        : f.role == surfaces::Role::Label  ? s->label_face_
-                        : f.role == surfaces::Role::Large  ? s->large_face_
-                                                           : s->name_face_;
+    std::uint32_t& id = f.role == surfaces::Role::Text        ? s->text_face_
+                        : f.role == surfaces::Role::Ui        ? s->ui_face_
+                        : f.role == surfaces::Role::Italic    ? s->italic_face_
+                        : f.role == surfaces::Role::Label     ? s->label_face_
+                        : f.role == surfaces::Role::Large     ? s->large_face_
+                        : f.role == surfaces::Role::Bold      ? s->bold_face_
+                        : f.role == surfaces::Role::BoldLarge ? s->bold_large_face_
+                                                              : s->name_face_;
     if (bytes.empty()) continue;
     GraceUiFaceDesc d{};
     d.size = sizeof d;
     d.pixel_height = static_cast<std::uint32_t>(f.px);
     d.data = bytes.data();
     d.data_length = bytes.size();
-    d.flags = GRACEUI_FACE_SCALED;
+    // What stands over people's heads is baked with a soft edge too, where GraceUI has them (D491).
+    const bool edge = s->edges_ && (f.role == surfaces::Role::Text || f.role == surfaces::Role::Name ||
+                                    f.role == surfaces::Role::Large || f.role == surfaces::Role::Bold ||
+                                    f.role == surfaces::Role::BoldLarge);
+    d.flags = GRACEUI_FACE_SCALED | (edge ? GRACEUI_FACE_EDGE : 0u);
     report.face_status = api.register_face(me, d, id);
     if (report.face_status == GRACEUI_OK && id != 0) {
       ++report.faces;
+      if (edge) ++report.edges;
     } else {
       id = 0;
     }
   }
-  static_assert(GRACEUI_FACES_ELDENNET >= 5, "the surfaces' five faces are within what GraceUI gives EldenNet (D139)");
+  static_assert(GRACEUI_FACES_ELDENNET >= 7, "the surfaces' seven faces are within what GraceUI gives EldenNet (D139)");
   report.italic = s->italic_face_ != 0;
   const auto file_of = [&](surfaces::Role role) -> std::string_view {
     for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -1595,10 +1603,24 @@ bool Surfaces::faces() {
     return id != 0 && api_.glyph_table(me_, id, t) == GRACEUI_OK && t.glyph_count != 0 ? surfaces::Face::of(t)
                                                                                        : surfaces::Face{};
   };
+  // The soft edges of what stands over people's heads: refused where GraceUI's atlas had no room for a face's.
+  const auto with_edges = [&](std::uint32_t id, surfaces::Face& face) {
+    GraceUiGlyphTable t{};
+    if (edges_ && id != 0 && face.id == id && api_.glyph_table(me_, GRACEUI_FACE_EDGES_OF(id), t) == GRACEUI_OK) {
+      face = face.edged(t);
+    }
+  };
   faces_.italic = own(italic_face_);
   faces_.name = own(name_face_);
   faces_.label = own(label_face_);
   faces_.large = own(large_face_);
+  faces_.bold = own(bold_face_);
+  faces_.bold_large = own(bold_large_face_);
+  with_edges(text_face_, faces_.text);
+  with_edges(name_face_, faces_.name);
+  with_edges(large_face_, faces_.large);
+  with_edges(bold_face_, faces_.bold);
+  with_edges(bold_large_face_, faces_.bold_large);
   return text && ui && faces_.usable();
 }
 
@@ -1714,6 +1736,64 @@ bool Surfaces::over_panel() {
   return true;
 }
 
+void Surfaces::show_steps(proto::steps::Share& share, std::uint64_t now, std::uint64_t mono) {
+  namespace st = proto::steps;
+  if (const std::optional<std::string> text = st::take(share, steps_turn_)) {
+    steps_view_ = st::from_text(*text);
+    steps_due_ = true;
+  }
+  const GraceUiApi1* t = api_.table();
+  if (steps_refused_ || !bounds_cap_ || !api_.has_cap(GRACEUI_CAP_ON_PRESENT) ||
+      !GRACEUI_API1_COVERS(t, set_on_present) || !display_.known()) {
+    return;
+  }
+  if (steps_view_.empty() || mono > share.beat_ms.load(std::memory_order_relaxed) + st::kQuietMs) {
+    if (steps_.shown) steps_due_ = true;  // back again, it is drawn anew
+    hide(steps_);
+    return;
+  }
+  if (!faces()) return;
+  const GraceUiPanelDesc want = steps::steps_panel(display_);
+  if (steps_.id == 0) {
+    Panel made;
+    made.desc = want;
+    if (api_.create_panel(me_, made.desc, made.id) != GRACEUI_OK) {
+      ++counts_.refused;
+      steps_refused_ = true;
+      return;
+    }
+    auto teller = std::make_unique<steps::Teller>(share, white_);
+    GraceUiPresentHook hook{};
+    hook.size = sizeof hook;
+    hook.vertex_capacity = 3;
+    hook.index_capacity = 3;
+    hook.command_capacity = 1;
+    hook.callback = &steps::Teller::on_present;
+    hook.user = teller.get();
+    if (t->set_on_present(me_, made.id, &hook) != GRACEUI_OK) {
+      ++counts_.refused;
+      steps_refused_ = true;
+      return;
+    }
+    teller_ = std::move(teller);
+    steps_ = std::move(made);
+    steps_due_ = true;
+  } else if (want.width != steps_.desc.width || want.height != steps_.desc.height || want.y != steps_.desc.y) {
+    if (!resize(steps_, want)) return;
+    steps_due_ = true;
+  }
+  const bool menu = teller_->menu();
+  const std::uint32_t glyphs = faces_.ui.generation;
+  if (menu != steps_menu_ || glyphs != steps_glyphs_) steps_due_ = true;
+  if (!steps_due_ || !due(steps_, now)) return;
+  steps_.painter.reset(steps_.desc.width, steps_.desc.height, white_, 0.5f, 0.5f);
+  (void)steps::paint_steps(steps_.painter, faces_, display_, steps_view_, menu);
+  if (!submit(steps_, now, false)) return;
+  steps_menu_ = menu;
+  steps_glyphs_ = glyphs;
+  steps_due_ = false;
+}
+
 bool Surfaces::over_works(std::uint64_t now) {
   if (!over_panel()) return false;
   if (over_wait_ != 0 && follower_->drawn() >= over_wait_) {
@@ -1752,6 +1832,7 @@ void Surfaces::show_over(std::uint64_t now) {
                   d.page.id.index;
         item.body = d.page.body;
         item.lift_m = floating::lift(floating_, floating::tall_of(tall_, d.page.body));
+        item.lift_joint_m = floating::lift_over_joint(floating_);
         item.alpha = d.alpha * head;
         for (const surfaces::LowerThird::Drawn& n : next) {
           if (n.page.id == d.page.id && n.page.kind == d.page.kind) item.alpha_next = n.alpha * head_later;
@@ -1761,7 +1842,8 @@ void Surfaces::show_over(std::uint64_t now) {
                 ? floating::even_lines(surfaces::decode(d.page.text), floating::kChars, floating::kPageLines)
                 : std::vector<std::u32string>{std::u32string(1, U'…')};
         (void)writer_.add(sheet, faces_, item, rows,
-                          floating_.name ? surfaces::decode(surfaces::upper(d.page.speaker)) : std::u32string(), px);
+                          floating_.name ? surfaces::decode(surfaces::upper(d.page.speaker)) : std::u32string(), px,
+                          floating_.bold);
       }
     }
     if (!over_stopped_) stage_.over_heads(writer_, sheet, faces_, display_, now);

@@ -1612,7 +1612,8 @@ struct SmallFound {
 // The points that move with a body (the head's job; Engine's K915; lodestar_trial.hpp's PointsSeek). What the walks
 // found and what the file beside this report holds; the points themselves are in the file alone.
 //   walked: rows of 8: the subject, its slot (0 the player), its kind, the objects read, the deepest step, the objects
-//     kept, the points in them, and whether the walk was whole (1) or stopped at its cap (0).
+//     kept, the points in them, and how the walk ended (0 its room for objects was full, 1 whole, 2 its time was up).
+//   under_way: the walk that was not over: its subject, the objects read, those met, and its looks (nothing: none was).
 struct PointsFound {
   std::uint32_t looks = 0, subjects = 0, subjects_more = 0;  // looks; bodies followed; and those beyond the room for them
   std::uint64_t objects = 0, refused = 0;                    // objects read by the walks; and addresses that did not read
@@ -1620,8 +1621,45 @@ struct PointsFound {
   std::uint64_t changes = 0, bytes = 0;                      // a point's new places written; the file's bytes
   std::uint32_t breaks = 0;                                  // steps of a way that led elsewhere later on
   std::uint32_t turns_cut = 0;                               // looks whose time did not reach every kept object
+  std::uint32_t left = 0;                                    // walks given up, as the body had gone
+  std::uint32_t probes_most = 0;                             // the longest search of a walk's table for one address
   bool full = false;                                         // the file's cap was met
-  std::vector<std::uint32_t> walked;
+  std::vector<std::uint32_t> walked, under_way;
+};
+
+// The proof of the talk's words by EldenNet's own reader (lodestar_trial.hpp's WordsProof): counts alone. No number of a
+// line or of a text, and no word.
+//   state: ErBackend::TalkWordsSeen's (0 unasked, 1 proving, 2 ready, 3 off), with what failed: the sheet's ParamMiss,
+//     or a table's TextMiss and its number.
+//   read, no_text, wordless, unread: the lines asked for by their answer: words found; no row, or a row without a text;
+//     a text's number that none of the tables has; what could not be read.
+//   tables: pairs of a table's number and the lines whose words stood in it.
+struct WordsFound {
+  std::uint32_t looks = 0, ready_looks = 0;  // looks; and those until the proofs had their answer
+  std::uint32_t state = 0, sheet_miss = 0, text_miss = 0, table = 0;
+  std::uint32_t lines = 0, lines_more = 0;   // lines heard, each once; and those past the room for them
+  std::uint32_t read = 0, no_text = 0, wordless = 0, unread = 0, units_most = 0;
+  std::vector<std::uint32_t> tables;
+};
+
+// The trials that change something in the game for a moment (O268; en-trial): counts and times alone, with no address,
+// no handle and no number of a line.
+//   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
+//     3 its texts, 4 its voices, 5 both), its press, whether it began and ended, why it ended early (Director::Why),
+//     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
+//     and when after its press it began.
+//   places: rows of kPlaceColumns, a place taken each: its span's row, the place's kind, how it ended (End), how long
+//     it was open in ms, our writes, the file's looks at it, those that found ours, those that found it emptied by the
+//     game, and, of a look, how long it took to empty itself after our last word.
+//   lines: rows of kLineColumns, a line spoken in a step of the talk's each, never by its number: the press before it,
+//     which it is of the lines since that press (from 1), its place in the talk learned (from 1; 0 for another), when it
+//     began after the first one there, and how long it stood, in ms.
+struct TrialsFound {
+  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5;
+  std::uint32_t looks = 0;
+  bool stopped = false;  // the tester's key
+  std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
+  std::vector<std::uint32_t> spans, places, lines;
 };
 
 struct TapeFound {
@@ -1782,6 +1820,8 @@ struct Found {
   std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
   std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
   std::optional<PointsFound> points;  // the points that move with a body (the head's job)
+  std::optional<TrialsFound> trials;  // the trials that write (O268)
+  std::optional<WordsFound> words;    // the talk's words, proved by EldenNet's own reader
   std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
   std::optional<StoresFound> stores;  // and what EldenNet's own reader made of the two stores of tables (package 52)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout

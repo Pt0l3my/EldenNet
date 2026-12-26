@@ -141,7 +141,7 @@ void set_job(Block& b, const Job& job) noexcept {
   std::copy_n(job.id.data(), n, b.probe_job_id.data());
   b.probe_job_sha256 = job.sha256;
   b.probe_job_again.store(job.again, std::memory_order_relaxed);
-  b.probe_job_sheet.store(job.sheet ? 1 : 0, std::memory_order_relaxed);
+  b.probe_job_sheet.store((job.sheet ? 1u : 0u) | (job.write ? 2u : 0u), std::memory_order_relaxed);
   b.probe_job_sum.store(job.sum, std::memory_order_release);
 }
 
@@ -149,7 +149,9 @@ Job job_of(const Block& b) noexcept {
   Job job;
   job.sum = b.probe_job_sum.load(std::memory_order_acquire);
   job.again = b.probe_job_again.load(std::memory_order_relaxed);
-  job.sheet = b.probe_job_sheet.load(std::memory_order_relaxed) != 0;
+  const std::uint32_t words = b.probe_job_sheet.load(std::memory_order_relaxed);
+  job.sheet = (words & 1u) != 0;
+  job.write = (words & 2u) != 0;
   const auto end = std::find(b.probe_job_id.begin(), b.probe_job_id.end(), '\0');
   job.id = std::string_view(b.probe_job_id.data(), static_cast<std::size_t>(end - b.probe_job_id.begin()));
   job.sha256 = b.probe_job_sha256;

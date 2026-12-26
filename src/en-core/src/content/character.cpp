@@ -124,9 +124,10 @@ constexpr std::array<Field, 8> kBinding = {
     text("note", 0, 200),
 };
 constexpr Spec kBindingSpec{kBinding};
-constexpr std::array<Field, 6> kRow = {
+constexpr std::array<Field, 7> kRow = {
     required(text("id", 0, 32)), required(text("file", 0, 96)), tables("bindings", 0, 32, &kBindingSpec),
     boolean("enabled"),          boolean("test_only"),          boolean("boss"),
+    integers("voice_rows", 8, 1, 0xFFFFFFFF),
 };
 constexpr Spec kRowSpec{kRow};
 constexpr std::array<Field, 2> kIndex = {required(integer("schema", 1, 1)), tables("character", 0, 0, &kRowSpec)};
@@ -168,6 +169,9 @@ void read_character_index(const ContentFile& file, std::vector<PersonaRow>& rows
     r.enabled = t["enabled"].value_or(true);
     r.test_only = t["test_only"].value_or(false);
     r.boss = t["boss"].value_or(false);
+    if (const auto* own = t["voice_rows"].as_array()) {
+      for (const toml::node& v : *own) r.voice_rows.push_back(static_cast<std::uint32_t>(v.value_or(std::int64_t{0})));
+    }
     if (!is_slug(r.id, 32)) errors.add(file.path, r.line, "character.id: must be a slug of at most 32 characters");
     // The id is the memory key, and world(), stage() and the pages name profiles by it: one profile's alone.
     if (std::any_of(rows.begin(), rows.end(), [&](const PersonaRow& x) { return x.id == r.id; })) {

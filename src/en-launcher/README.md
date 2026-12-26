@@ -175,17 +175,18 @@ part is `src/dash/main.cpp` with the launcher's own `win/` files.
 
 - **One at a time.** A second start asks the first to open the browser, and ends. While the game runs with EldenNet
   in it, a start opens the game's own dashboard; with the game but no EldenNet, it says so.
-- **Its end.** Ten minutes after the last tab closed, or at once when the game starts: the address and the files are
-  the game's then. EldenNet has 5 s to close its files. The launcher asks it to end before the pre-flight, and waits up
-  to 3 s, since it holds `graceui.dll`, which the pre-flight may replace.
-- **After a session** the launcher starts it with `--after-game` if a browser tab was open on the game's dashboard
-  (`dash_tabs` of the watch block), so that the tab goes on working; no browser is opened then.
+- **Its end.** Half a minute after the last tab closed (two minutes for the first one to come), or at once when the game
+  starts: the address and the files are the game's then. EldenNet has 5 s to close its files. The launcher asks it to end
+  before the pre-flight, and waits up to 3 s, since it holds `graceui.dll`, which the pre-flight may replace.
+- **Only with the launcher** (the owner, 2026-12-26). The launcher's window starts it, with `--launcher PID`, and it ends
+  as that process does, however it ends. Started by hand it says where the dashboard is opened, and nothing starts it
+  after a session.
 - **What it says.** One dialog for what stands in the way (no game folder, no GraceUI, another program at the address),
   in `dash_text`'s words. Its log is `dashboard-program.log`; EldenNet's own there is `dashboard.log`.
 
 ```text
 eldennet-dashboard [--game PATH] [--dll PATH] [--steam DIR] [--appdata DIR]
-tests: [--no-dialogs] [--no-browser] [--idle-ms N]    the launcher's: [--after-game]
+tests: [--no-dialogs] [--no-browser] [--idle-ms N] [--alone]    the launcher's: [--launcher PID]
 ```
 
 Exit codes: 0 done, 2 a usage error, 3 it could not serve.

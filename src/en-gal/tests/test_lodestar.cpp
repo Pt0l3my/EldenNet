@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 51") != std::string::npos);
+  CHECK(text->find("\"schema\": 53") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -788,6 +788,26 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       with.tables.reset();
       with.small.reset();
 
+      // The trials that change something for a moment (O268): counts alone.
+      lodestar::TrialsFound trials;
+      trials.looks = 1200;
+      trials.stopped = true;
+      trials.sheet = 2;
+      trials.spans = {0, 1, 1, 1, 0, 0, 1, 0, 0, 15'040};
+      trials.places = {0, 1, 3, 10'001, 9'400, 9'990, 12, 9'978, 40};
+      trials.lines = {2, 1, 1, 0, 2'480, 2, 2, 2, 2'500, 3'110};
+      with.trials = trials;
+      const auto tried = lodestar::write_report(with);
+      REQUIRE(tried.has_value());
+      for (const std::string_view word :
+           {"\"trials\"", "\"trial_looks\": 1200", "\"trial_stopped\": true", "\"trial_sheet\": 2",
+            "\"trial_spans\": [0, 1, 1, 1, 0, 0, 1, 0, 0, 15040]",
+            "\"trial_places\": [0, 1, 3, 10001, 9400, 9990, 12, 9978, 40]",
+            "\"trial_lines\": [2, 1, 1, 0, 2480, 2, 2, 2, 2500, 3110]"}) {
+        CAPTURE(word);
+        CHECK(tried->find(word) != std::string::npos);
+      }
+      with.trials.reset();
       // The points that move with a body (package 64): counts alone.
       lodestar::PointsFound points;
       points.looks = 900;
@@ -797,17 +817,43 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       points.changes = 5'000;
       points.breaks = 3;
       points.walked = {0, 0, 7, 60'000, 6, 12, 30, 1};
+      points.left = 2;
+      points.probes_most = 9;
+      points.under_way = {1, 400, 9'000, 7};
       with.points = points;
       const auto moving = lodestar::write_report(with);
       REQUIRE(moving.has_value());
       for (const std::string_view word :
            {"\"point_looks\": 900", "\"point_subjects\": 2", "\"point_objects\": 70000", "\"points_held\": 41",
             "\"point_changes\": 5000", "\"point_breaks\": 3", "\"point_full\": false",
-            "\"point_walks\": [0, 0, 7, 60000, 6, 12, 30, 1]"}) {
+            "\"point_walks\": [0, 0, 7, 60000, 6, 12, 30, 1]", "\"point_left\": 2", "\"point_probes_most\": 9",
+            "\"point_under_way\": [1, 400, 9000, 7]"}) {
         CAPTURE(word);
         CHECK(moving->find(word) != std::string::npos);
       }
       with.points.reset();
+      // The talk's words as EldenNet's own reader proved them (package 65): counts alone.
+      lodestar::WordsFound words;
+      words.looks = 800;
+      words.ready_looks = 12;
+      words.state = 2;
+      words.lines = 9;
+      words.read = 7;
+      words.no_text = 1;
+      words.wordless = 1;
+      words.units_most = 88;
+      words.tables = {360, 7};
+      with.words = words;
+      const auto told = lodestar::write_report(with);
+      REQUIRE(told.has_value());
+      for (const std::string_view word :
+           {"\"talk_words\"", "\"words_looks\": 800", "\"words_ready_looks\": 12", "\"words_state\": 2", "\"words_lines\": 9",
+            "\"words_read\": 7", "\"words_no_text\": 1", "\"words_wordless\": 1", "\"words_unread\": 0",
+            "\"words_units_most\": 88", "\"words_tables\": [360, 7]"}) {
+        CAPTURE(word);
+        CHECK(told->find(word) != std::string::npos);
+      }
+      with.words.reset();
     }
 
     // Every row filled, every number at its longest.
@@ -912,7 +958,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 51);
+  CHECK(v.schema == 53);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

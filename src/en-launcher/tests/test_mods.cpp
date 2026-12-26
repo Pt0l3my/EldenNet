@@ -21,9 +21,9 @@ struct Pc {
   fs::path game = install / "Game";
   Pc() { write_file(game / "eldenring.exe", "the game"); }
   void put(const std::string& name) const { write_file(game / path_from_utf8(name), "x"); }
-  std::string found(FoundBy by = FoundBy::Library, bool profiles = false) const {
+  std::string found(FoundBy by = FoundBy::Library) const {
     const Copy c{game / "eldenring.exe", by};
-    return to_log(find_mods(c, find_starters(c.exe), profiles));
+    return to_log(find_mods(c, find_starters(c.exe)));
   }
 };
 
@@ -77,10 +77,10 @@ TEST_CASE("the mod loaders: Elden Mod Loader, ModEngine2 and ModEngine3") {
   CHECK(profile.found() == "modengine3");
   write_file(beside.install / "profiles" / "mine.ME3", "x");
   CHECK(beside.found() == "modengine3");
-  // On this PC with its profiles elsewhere: it starts Steam's own copy.
-  CHECK(steam.found(FoundBy::Steam, true) == "modengine3");
-  CHECK(steam.found(FoundBy::Steam, false) == "none");
-  CHECK(steam.found(FoundBy::Search, true) == "none");
+  // Steam's own copy with no profile near it: none, whatever else is on this PC (the owner's, 2026-12-26).
+  steam.put("GraceUI/graceui.toml");
+  steam.put("crashdumps/one.dmp");
+  CHECK(steam.found(FoundBy::Steam) == "none");
 }
 
 TEST_CASE("Seamless Co-op, and a library nobody known explains") {

@@ -1,7 +1,7 @@
 # en-overlay: EldenNet's display layer through GraceUI (part 12; ARCH §2.2, §2.3; GraceUI G15, D131 to D156). Two parts:
 # - portable, in every build (tested on Linux too): the F11 view's lines (view.hpp), the world-state claims
 #   (world.hpp), the conversation's surfaces laid out as draw lists (surfaces.hpp), the feed and the labels
-#   (barks.hpp), Floating Text (floating.hpp) and EldenNet's space (space.hpp:
+#   (barks.hpp), Floating Text (floating.hpp), a package's test steps (steps.hpp) and EldenNet's space (space.hpp:
 #   its pages, generated from pages/space.toml into src/space_data.cpp by tools/pages/build.py, its topics and its one
 #   command path; characters.hpp, the Characters pages and the profile editor; docs.hpp, Docs' documents, converted from
 #   docs/ into src/docs_data.cpp by tools/docs/build.py; workshop.hpp, Tools › Workshop; payloads.hpp, AI ›
@@ -15,6 +15,7 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/described.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/floating.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/steps.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/voice.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/samples.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/encyclopedia.cpp
@@ -75,7 +76,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_page.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_monitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_floating.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_floating.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steps.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_saved.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_voice_page.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_samples_page.cpp

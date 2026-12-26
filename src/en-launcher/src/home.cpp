@@ -2,7 +2,9 @@
 #include "en/launcher/home.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
+#include <initializer_list>
 #include <utility>
 
 namespace en::launcher::home {
@@ -108,11 +110,11 @@ const char* no_copy_text() {
 
 }  // namespace
 
-float Home::wants() const {
-  const float list =
-      std::clamp(cards_height(look) + 26.0f + note_height(look) + (kListTop - kHeadBottom), kListLeast, kListMost);
-  return kHeadBottom + list + kFoot;
+float Home::wants_middle() const {
+  if (look.updates.open) return kListLeast;
+  return std::clamp(cards_height(look) + 26.0f + note_height(look) + (kListTop - kHeadBottom), kListLeast, kListMost);
 }
+float Home::wants() const { return kHeadBottom + wants_middle() + kFoot; }
 
 // A folder's path within `room`: its beginning and as much of its end as fits, for copies differ at the end.
 static std::string short_path(const std::string& path, float room, const Drawer& d) {
@@ -139,8 +141,8 @@ View Home::view(float height, const Measure& measure) const {
   // The caption.
   d.fill({0, 0, kWidth, height}, kGround1);
   d.fill({0, 0, kWidth, kCaption}, kGround0);
-  d.add(Shape::Lozenge, {14, 11, 12, 12}, kGold);
-  d.text({35, 0, 300, kCaption}, Face::Caption, kMute, "EldenNet");
+  d.add(Shape::Sign, {12, 9, 16, 16}, kGold);
+  d.text({36, 0, 300, kCaption}, Face::Caption, kMute, "EldenNet");
   const Box minimise{kWidth - 92, 0, 46, kCaption};
   const Box close{kWidth - 46, 0, 46, kCaption};
   if (over(Kind::Minimise)) d.fill(minimise, kGround4);
@@ -159,15 +161,23 @@ View Home::view(float height, const Measure& measure) const {
   const struct {
     Kind kind;
     const char* text;
-  } links[] = {{Kind::Dashboard, "DASHBOARD"}, {Kind::Saves, "SAVES"}, {Kind::Logs, "LOGS"}, {Kind::Help, "HELP"}};
+  } links[] = {{Kind::Dashboard, "DASHBOARD"},
+               {Kind::Saves, "SAVES"},
+               {Kind::Logs, "LOGS"},
+               {Kind::Updates, "UPDATES"},
+               {Kind::Help, "HELP"}};
   float x = kRight;
   std::vector<Place> nav;
-  for (int i = 3; i >= 0; --i) {
+  for (int i = 4; i >= 0; --i) {
     const float w = d.wide(Face::Nav, links[i].text);
     x -= w;
     const Box b{x - 6, kHeadTop + 30, w + 12, 26};
-    d.text({x, kHeadTop + 33, w + 4, 20}, Face::Nav, over(links[i].kind) || here(links[i].kind) ? kGoldHi : kMute,
+    d.text({x, kHeadTop + 33, w + 4, 20}, Face::Nav,
+           over(links[i].kind) || here(links[i].kind)            ? kGoldHi
+           : links[i].kind == Kind::Updates && look.updates.open ? kGold
+                                                                 : kMute,
            links[i].text);
+    if (links[i].kind == Kind::Updates && look.updates.fresh) d.add(Shape::Disc, {b.right() - 3, b.y + 1, 7, 7}, kGoldHi);
     if (here(links[i].kind)) focus_ring(d, b, 3);
     nav.push_back({{links[i].kind, 0}, b});
     x -= 26;
@@ -177,14 +187,146 @@ View Home::view(float height, const Measure& measure) const {
     p.ink2 = with(kGold, 0x00);
   }
 
-  // The list's head.
-  d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, "YOUR COPIES OF ELDEN RING");
   const auto button = [&](Kind k, Box b, const std::string& text, bool on = true) {
     d.fill(b, over(k) && on ? kGround4 : kGround2, 4);
     d.frame(b, on ? kEdge : with(kEdge, 0x55), 4);
     d.text(b, Face::Button, on ? kBody : kFaint, text, Align::Centre);
     if (on && here(k)) focus_ring(d, b, 4);
   };
+  const float foot_top = height - kFoot;
+  const auto foot = [&] {
+    d.fill({0, foot_top, kWidth, kFoot}, kGround0);
+    d.fill({0, foot_top, kWidth, 1}, kRule);
+  };
+  const Box go{kRight - 226, foot_top + 25, 226, 58};
+  const auto go_button = [&](Kind k, bool can, const std::string& says) {
+    if (can) {
+      Paint& p = d.add(Shape::Down, go, over(k) ? 0xFFE3C579 : 0xFFD6B469);
+      p.ink2 = over(k) ? kGold : 0xFFBE9A4C;
+      p.round = 5;
+    } else {
+      d.fill(go, kGround3, 5);
+    }
+    d.frame(go, can ? kGoldDeep : with(kEdge, 0x55), 5);
+    // A longer word in the names' face, where the big one has no room for it.
+    const Face face = d.wide(Face::Launch, says) <= go.w - 24 ? Face::Launch : Face::Name;
+    d.text(go, face, can ? kOnGold : kFaint, says, Align::Centre);
+    if (can && here(k)) focus_ring(d, go, 5);
+  };
+  const auto fact = [&](float at, bool good, const std::string& text) {
+    if (good) {
+      d.add(Shape::Tick, {kSide, at + 4, 13, 13}, kMoss).width = 2;
+    } else {
+      d.add(Shape::Dash, {kSide + 1, at + 5, 11, 11}, kEmber).width = 2;
+    }
+    d.text({kSide + 22, at, 560, 22}, Face::Small, good ? kMute : kEmber, text);
+  };
+  const Box tick_row{kSide - 4, foot_top + 66, 370, 28};
+  const auto tick = [&](Kind k, bool on, const std::string& text) {
+    const Box b{kSide, foot_top + 72, 16, 16};
+    d.fill(b, kWell, 3);
+    d.frame(b, over(k) ? kGoldHi : kEdge, 3);
+    if (on) d.add(Shape::Tick, {b.x + 2, b.y + 2, 12, 12}, kGoldHi).width = 2;
+    d.text({kSide + 25, foot_top + 69, 341, 22}, Face::Small, kBody, text);
+    if (here(k)) focus_ring(d, tick_row, 3);
+  };
+  const auto doing = [&] {
+    const float bar = go.x - kSide - 30;
+    d.text({kSide, foot_top + 28, bar, 24}, Face::Strong, kBody, look.doing);
+    d.fill({kSide, foot_top + 62, bar, 3}, kWell, 1.5f);
+    d.fill({kSide, foot_top + 62, bar * std::clamp(look.part, 0.02f, 1.0f), 3}, kGold, 1.5f);
+    if (look.can_cancel) {
+      d.fill(go, over(Kind::Cancel) ? kGround4 : kGround3, 5);
+      d.frame(go, with(kEdge, 0x88), 5);
+      d.text(go, Face::Strong, kBody, "Cancel", Align::Centre);
+      if (here(Kind::Cancel)) focus_ring(d, go, 5);
+    }
+  };
+  // The order of the Tab key ends the same on both pages.
+  const auto close_up = [&] {
+    for (auto it = nav.rbegin(); it != nav.rend(); ++it) v.places.push_back(*it);
+    d.place(Kind::Minimise, minimise);
+    d.place(Kind::Close, close);
+  };
+
+  if (look.updates.open) {
+    const Updates& u = look.updates;
+    const bool calm = !busy;
+    const bool may_look = calm && !u.looking;  // GitHub is asked beside the window, and the rest goes on meanwhile
+    d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, "UPDATES");
+    const std::string back = "Back to your copies";
+    const float back_w = d.wide(Face::Button, back) + 30;
+    const Box back_box{kRight - back_w, kListHead, back_w, 32};
+    button(Kind::Copies, back_box, back, calm);
+
+    // What is here, and what GitHub has.
+    const float half = (kRight - kSide - kCardGap) / 2;
+    const Box yours{kSide, kListTop, half, 138};
+    const Box there{yours.right() + kCardGap, kListTop, half, 138};
+    for (const Box& b : {yours, there}) {
+      d.fill(b, kGround2, 6);
+      d.frame(b, kRule, 6);
+    }
+    d.text({yours.x + 20, yours.y + 14, half - 40, 20}, Face::Label, kMute, "Yours");
+    d.text({yours.x + 20, yours.y + 36, half - 40, 28}, Face::Name, kHi, "EldenNet " + look.version);
+    if (!u.grace.empty()) {
+      d.text({yours.x + 20, yours.y + 64, half - 40, 20}, Face::Small, kMute, "It carries GraceUI " + u.grace + ".");
+    }
+    d.text({there.x + 20, there.y + 14, half - 40, 20}, Face::Label, kMute, "On GitHub");
+    d.text({there.x + 20, there.y + 36, half - 40, 28}, Face::Name, kHi, u.there);
+    d.text({there.x + 20, there.y + 64, half - 40, 20}, Face::Small, kMute, u.there_detail);
+    const std::string look_now = u.looking ? "Looking\u2026" : "Look for a new version";
+    const Box look_box{there.x + 20, there.y + 94, d.wide(Face::Button, look_now) + 30, 30};
+    button(Kind::LookNow, look_box, look_now, may_look);
+    const std::string page = "Open its page";
+    const Box page_box{look_box.right() + 10, look_box.y, d.wide(Face::Button, page) + 30, 30};
+    if (u.can_open) button(Kind::OpenRelease, page_box, page, calm);
+
+    // The file: dropped anywhere on the window, or shown by hand.
+    const float zone_top = yours.bottom() + kCardGap;
+    const Box zone{kSide, zone_top, kRight - kSide, foot_top - 16 - zone_top};
+    d.fill(zone, kGround0, 6);
+    {
+      Paint& p = d.add(Shape::Dashes, zone, kEdge);
+      p.round = 6;
+      p.width = 1.5f;
+    }
+    const bool told = !u.file.empty();
+    const float line = zone.y + (told ? 22.0f : 44.0f);
+    d.text({zone.x + 20, line, zone.w - 40, 28}, Face::Name, kHi, "Drop EldenNet's zip file here", Align::Centre);
+    const std::string add = "Add file\u2026";
+    const float add_w = d.wide(Face::Button, add) + 40;
+    const Box add_box{zone.x + (zone.w - add_w) / 2, line + 40, add_w, 32};
+    button(Kind::AddFile, add_box, add, calm);
+    if (told) {
+      d.text({zone.x + 40, line + 86, zone.w - 80, 38}, Face::Small, of(u.file_tone), u.file, Align::Centre, 2);
+    }
+
+    foot();
+    if (busy) {
+      doing();
+      if (look.can_cancel) d.place(Kind::Cancel, go);
+    } else {
+      fact(foot_top + 18, true, "Your settings, memories and saves stay as they are");
+      fact(foot_top + 40, true, "Each copy of the game gets the new version when you next launch it");
+      tick(Kind::Daily, u.daily, "Look for a new version by itself, once a day");
+      const bool can = calm && !u.go.empty();
+      go_button(Kind::PutInPlace, can, u.go.empty() ? "Update" : u.go);
+      if (calm) {
+        d.place(Kind::AddFile, add_box);
+        if (can) d.place(Kind::PutInPlace, go);
+        if (may_look) d.place(Kind::LookNow, look_box);
+        if (u.can_open) d.place(Kind::OpenRelease, page_box);
+        d.place(Kind::Daily, tick_row);
+        d.place(Kind::Copies, back_box);
+      }
+    }
+    close_up();
+    return v;
+  }
+
+  // The list's head.
+  d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, "YOUR COPIES OF ELDEN RING");
   const std::string search = look.searching ? "Stop searching" : "Search this PC";
   const std::string add = "Add a folder\u2026";
   const float add_w = d.wide(Face::Button, add) + 30;
@@ -195,7 +337,6 @@ View Home::view(float height, const Measure& measure) const {
   button(Kind::Add, add_box, add, !busy && !look.searching);
 
   // The copies.
-  const float foot_top = height - kFoot;
   float top = kListTop;
   if (!look.note.empty()) {
     d.text({kSide, top, kRight - kSide, 38}, Face::Small, of(look.note_tone), look.note, Align::Left, 2);
@@ -233,12 +374,26 @@ View Home::view(float height, const Measure& measure) const {
     if (c.act != Act::None) {
       const bool sure = c.act == Act::Remove && look.sure == i;
       const bool wanted = c.act != Act::Remove && !busy;
+      // The one way forward while Launch has nothing to start: gold as Launch is.
+      const bool first = c.act == Act::Install && on && !busy;
       const std::string says = act_text(c.act, sure);
       const float w = d.wide(Face::Button, says) + 28;
       const Box o{b.right() - 20 - w, b.y + 70, w, 30};
-      d.fill(o, over(Kind::Act, i) && !busy ? kGround4 : kGround1, 4);
+      if (first) {
+        Paint& p = d.add(Shape::Down, o, over(Kind::Act, i) ? 0xFFE3C579 : 0xFFD6B469);
+        p.ink2 = over(Kind::Act, i) ? kGold : 0xFFBE9A4C;
+        p.round = 4;
+      } else {
+        d.fill(o, over(Kind::Act, i) && !busy ? kGround4 : kGround1, 4);
+      }
       d.frame(o, busy ? with(kEdge, 0x55) : sure ? kEmber : wanted ? kGold : with(kEdge, 0x88), 4);
-      d.text(o, Face::Button, busy ? kFaint : sure ? kEmber : wanted ? kGoldHi : kMute, says, Align::Centre);
+      d.text(o, Face::Button,
+             busy     ? kFaint
+             : sure   ? kEmber
+             : first  ? kOnGold
+             : wanted ? kGoldHi
+                      : kMute,
+             says, Align::Centre);
       if (here(Kind::Act, i) && !busy) focus_ring(d, o, 4);
       if (!busy) list.push_back({{Kind::Act, i}, o});
       mods_end = o.x - 14;
@@ -293,49 +448,15 @@ View Home::view(float height, const Measure& measure) const {
   d.in_list = false;
 
   // The foot.
-  d.fill({0, foot_top, kWidth, kFoot}, kGround0);
-  d.fill({0, foot_top, kWidth, 1}, kRule);
-  const Box go{kRight - 226, foot_top + 25, 226, 58};
-  const Box once{kSide - 4, foot_top + 66, 330, 28};
+  foot();
   const bool can = !busy && look.at < look.cards.size() && look.cards[look.at].can_start;
   if (busy) {
-    d.text({kSide, foot_top + 28, go.x - kSide - 30, 24}, Face::Strong, kBody, look.doing);
-    const float bar = go.x - kSide - 30;
-    d.fill({kSide, foot_top + 62, bar, 3}, kWell, 1.5f);
-    d.fill({kSide, foot_top + 62, bar * std::clamp(look.part, 0.02f, 1.0f), 3}, kGold, 1.5f);
-    if (look.can_cancel) {
-      d.fill(go, over(Kind::Cancel) ? kGround4 : kGround3, 5);
-      d.frame(go, with(kEdge, 0x88), 5);
-      d.text(go, Face::Strong, kBody, "Cancel", Align::Centre);
-      if (here(Kind::Cancel)) focus_ring(d, go, 5);
-    }
+    doing();
   } else {
-    const auto fact = [&](float at, bool good, const std::string& text) {
-      if (good) {
-        d.add(Shape::Tick, {kSide, at + 4, 13, 13}, kMoss).width = 2;
-      } else {
-        d.add(Shape::Dash, {kSide + 1, at + 5, 11, 11}, kEmber).width = 2;
-      }
-      d.text({kSide + 22, at, 480, 22}, Face::Small, good ? kMute : kEmber, text);
-    };
     fact(foot_top + 18, look.steam, look.steam ? "Steam is running" : "Steam isn't running: start it first");
     fact(foot_top + 40, true, "Your saves are copied before every start");
-    const Box tick{kSide, foot_top + 72, 16, 16};
-    d.fill(tick, kWell, 3);
-    d.frame(tick, over(Kind::AtOnce) ? kGoldHi : kEdge, 3);
-    if (look.at_once) d.add(Shape::Tick, {tick.x + 2, tick.y + 2, 12, 12}, kGoldHi).width = 2;
-    d.text({kSide + 25, foot_top + 69, 320, 22}, Face::Small, kBody, "Next time, start this copy at once");
-    if (here(Kind::AtOnce)) focus_ring(d, once, 3);
-    if (can) {
-      Paint& p = d.add(Shape::Down, go, over(Kind::Launch) ? 0xFFE3C579 : 0xFFD6B469);
-      p.ink2 = over(Kind::Launch) ? kGold : 0xFFBE9A4C;
-      p.round = 5;
-    } else {
-      d.fill(go, kGround3, 5);
-    }
-    d.frame(go, can ? kGoldDeep : with(kEdge, 0x55), 5);
-    d.text(go, Face::Launch, can ? kOnGold : kFaint, "Launch", Align::Centre);
-    if (can && here(Kind::Launch)) focus_ring(d, go, 5);
+    tick(Kind::AtOnce, look.at_once, "Next time, start this copy at once");
+    go_button(Kind::Launch, can, look.at < look.cards.size() ? look.cards[look.at].go : std::string("Launch"));
   }
 
   // The order of the Tab key: the way a start takes, then the rest.
@@ -345,12 +466,10 @@ View Home::view(float height, const Measure& measure) const {
   } else {
     d.place(Kind::Search, search_box);
     if (!look.searching) d.place(Kind::Add, add_box);
-    d.place(Kind::AtOnce, once);
+    d.place(Kind::AtOnce, tick_row);
     if (can) d.place(Kind::Launch, go);
   }
-  for (auto it = nav.rbegin(); it != nav.rend(); ++it) v.places.push_back(*it);
-  d.place(Kind::Minimise, minimise);
-  d.place(Kind::Close, close);
+  close_up();
   return v;
 }
 
@@ -376,6 +495,16 @@ std::optional<Control> Home::press(const Control& c) {
       return c;
     case Kind::AtOnce:
       look.at_once = !look.at_once;
+      return c;
+    case Kind::Daily:
+      look.updates.daily = !look.updates.daily;
+      return c;
+    case Kind::Updates:
+      if (look.updates.open || look.searching || look.starting) return std::nullopt;
+      look.updates.open = true;
+      return c;
+    case Kind::Copies:
+      look.updates.open = false;
       return c;
     default:
       return c;
@@ -435,6 +564,7 @@ std::optional<Control> Home::key(Key k, const View& v) {
     case Key::Escape:
       if (look.starting) return look.can_cancel ? std::optional<Control>({Kind::Cancel, 0}) : std::nullopt;
       if (look.searching) return Control{Kind::Search, 0};
+      if (look.updates.open) return press({Kind::Copies, 0});
       return Control{Kind::Close, 0};
     case Key::PageUp:
       scroll(-0.8f * v.list.h, v);
@@ -449,7 +579,8 @@ std::optional<Control> Home::key(Key k, const View& v) {
         return on_it ? focus_ : std::nullopt;
       }
       // Enter starts the chosen copy from wherever the keyboard is in the list, as the button would.
-      const bool in_list = !focus_ || focus_->kind == Kind::Copy || focus_->kind == Kind::Choice;
+      const bool in_list =
+          !look.updates.open && (!focus_ || focus_->kind == Kind::Copy || focus_->kind == Kind::Choice);
       if (k == Key::Enter && in_list) {
         const bool can = look.at < look.cards.size() && look.cards[look.at].can_start;
         return can ? std::optional<Control>({Kind::Launch, 0}) : std::nullopt;
@@ -460,7 +591,7 @@ std::optional<Control> Home::key(Key k, const View& v) {
     default:
       break;
   }
-  if (look.starting || look.cards.empty()) return std::nullopt;
+  if (look.starting || look.updates.open || look.cards.empty()) return std::nullopt;
   // The arrows: up and down among the copies, left and right among the ways to start the chosen one.
   const bool sideways = k == Key::Left || k == Key::Right;
   if (sideways) {
@@ -597,6 +728,12 @@ std::string to_svg(const View& v) {
             x + double(p.width) / 2, y + double(p.width) / 2, w - double(p.width), h - double(p.width), double(p.round),
             ink.c_str(), double(p.width));
         break;
+      case Shape::Dashes:
+        put("<rect x=\"%g\" y=\"%g\" width=\"%g\" height=\"%g\" rx=\"%g\" fill=\"none\" stroke=\"%s\" "
+            "stroke-width=\"%g\" stroke-dasharray=\"7 5\"/>",
+            x + double(p.width) / 2, y + double(p.width) / 2, w - double(p.width), h - double(p.width), double(p.round),
+            ink.c_str(), double(p.width));
+        break;
       case Shape::Down:
       case Shape::Along:
         ++shades;
@@ -625,11 +762,16 @@ std::string to_svg(const View& v) {
         put("<path d=\"M%g %gL%g %g\" stroke=\"%s\" stroke-width=\"%g\"/>", x, y + h / 2, x + w, y + h / 2, ink.c_str(),
             double(p.width));
         break;
-      case Shape::Lozenge:
-        put("<path d=\"M%g %gL%g %gL%g %gL%g %gZ\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.3\"/>", x + w / 2, y,
-            x + w, y + h / 2, x + w / 2, y + h, x, y + h / 2, ink.c_str());
-        put("<path d=\"M%g %gL%g %gL%g %gL%g %gZ\" fill=\"%s\"/>", x + w / 2, y + h * 0.28, x + w * 0.72, y + h / 2,
-            x + w / 2, y + h * 0.72, x + w * 0.28, y + h / 2, ink.c_str());
+      case Shape::Sign:  // its strokes alone (icon/draw.js)
+        for (const auto& [x1, y1, x2, y2] : std::initializer_list<std::array<double, 4>>{{0, -1, 0, 1},
+                                                                                         {0, -0.8, 0.94, 0.8},
+                                                                                         {0.94, -1, 0.94, 1},
+                                                                                         {-0.98, -0.62, 0, -0.86},
+                                                                                         {-0.9, 0.14, 0, -0.07},
+                                                                                         {-0.98, 0.92, 0, 0.7}}) {
+          put("<path d=\"M%g %gL%g %g\" stroke=\"%s\"/>", x + w * (0.5 + 0.365 * x1), y + h * (0.5 + 0.365 * y1),
+              x + w * (0.5 + 0.365 * x2), y + h * (0.5 + 0.365 * y2), ink.c_str());
+        }
         break;
       case Shape::Text: {
         const FaceLook f = svg_face(p.face);

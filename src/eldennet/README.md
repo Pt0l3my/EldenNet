@@ -358,7 +358,7 @@ ours.
 schema = 2
 enabled = true                                  # false: Off, T1 ends at once
 features = { chat = true, self_awareness = true }   # and ARCH §11.5's seven others; v0.2 acts on these two
-range = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }
+range = { talk_m = 25.0, hear_m = 20.0, fight_m = 40.0 }
 debug = { panel = false, record_sessions = false, log_level = "info",   # panel: F11's view; log_level: error .. debug
           game_talk = "off" }                   # the game's own talk in the person's words (O267): "dry" makes and
                                                 # counts them for the log alone; "after" and "over" say them too
@@ -373,7 +373,7 @@ probe = { round = "read", settle_s = 10,
 
 Strict: a key no schema defines, a value of the wrong type or out of range refuses the whole file, and the defaults
 are used, with each problem's place in the log (never a value). `features` (ARCH §11.5's nine switches) and `range`
-(`talk_m` 3 to 16, `hear_m` 8 to 30, `fight_m` 10 to 40, a whole number or not; en-core's `behaviour.hpp`) are read
+(`talk_m` 3 to 30, `hear_m` 8 to 30, `fight_m` 10 to 40, a whole number or not; en-core's `behaviour.hpp`) are read
 since the first conversation's polish (WHY§476): T6 hands them to `Core::set_behaviour` as it makes the core (`behaviour
 from=settings ok=1`), and a pages' change of one of their keys at the next step, on the behaviour the core holds
 (`setting key=… effect=next_step`, then `behaviour from=pages ok=…`), written to settings.toml with the session's other

@@ -30,7 +30,7 @@ struct CheckedJob {
 // `want`: the hash the start file carries, or nothing where there is none (--check-job alone). The error is for the
 // tester's console: each problem on a line of its own, the file's line and the rule, and no value of it.
 [[nodiscard]] proto::Expected<CheckedJob, std::string> check_job(std::string_view text, std::string_view want,
-                                                                 bool allow_sheet);
+                                                                 const gal::job::ReadOptions& words);
 
 struct JobRun {
   std::uint32_t again = 0;       // 0: the job's first run

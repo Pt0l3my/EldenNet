@@ -10,6 +10,7 @@
 
 #include "en/gal/job_file.hpp"
 #include "en/launcher/tasks.hpp"
+#include "en/proto/steps_view.hpp"
 
 namespace en::launcher {
 
@@ -29,7 +30,7 @@ struct ListStart {
 [[nodiscard]] std::string answers_begin_line(std::string_view id, std::size_t steps, std::uint64_t ms,
                                              const ListStart& start = {});
 [[nodiscard]] std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by,
-                                      std::uint64_t ms);
+                                      std::uint64_t ms, std::string_view save = {});
 // The run's last line: how many steps were done when the game ended, and how it ended (the launcher's word for it).
 [[nodiscard]] std::string answers_end_line(std::size_t done, std::size_t of, bool crashed, std::uint64_t ms);
 
@@ -57,6 +58,11 @@ struct MoreButton {
 // What stands under a row: of the step under way its text; of a done one what was said of it, by the tester or the
 // round; of a later one nothing, since the panel shows one step at a time.
 [[nodiscard]] std::string row_text(const TaskRow& row);
+// The panel's words for the game's own picture (steps_view.hpp; WHY§1984), where nothing can be clicked: each key by its
+// name, and only a key that is the launcher's. Empty while the Pause key is not: the panel's button is then the one way
+// to confirm a step, so the panel stays.
+[[nodiscard]] proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view footer, bool pause,
+                                            const MoreKeys& more, std::string note);
 
 // The tests' hand (ELDENNET_TEST_ANSWERS), which no keyboard reaches under Wine: "2=wrong|3=skip|4=picture", each part
 // once, as its step is under way. Text of another form gives no part.

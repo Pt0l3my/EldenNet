@@ -184,14 +184,25 @@ bool TaskPanel::open(HWND beside) {
 void TaskPanel::close() {
   if (hwnd_ != nullptr) DestroyWindow(hwnd_);
   hwnd_ = nullptr;
+  resting_ = false;
   if (title_font_ != nullptr) DeleteObject(title_font_);
   if (text_font_ != nullptr) DeleteObject(text_font_);
   title_font_ = nullptr;
   text_font_ = nullptr;
 }
 
+void TaskPanel::rest(bool on) noexcept {
+  if (hwnd_ == nullptr || on == resting_) return;
+  resting_ = on;
+  if (on) {
+    ShowWindow(hwnd_, SW_HIDE);
+  } else {
+    raise();
+  }
+}
+
 void TaskPanel::raise() noexcept {
-  if (hwnd_ == nullptr) return;
+  if (hwnd_ == nullptr || resting_) return;
   SetWindowPos(hwnd_, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
 }
 

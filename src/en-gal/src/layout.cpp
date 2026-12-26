@@ -423,14 +423,15 @@ std::vector<FieldLayout> read_fields(const toml::table& t, const std::string& pa
     std::optional<FieldLayout> field = read_field(*ft, std::string(key.str()), at, errors, param);
     if (!field) continue;
     if (field->is_far) {
-      // Read by a copy of its own: a type of a few bytes, or a short array, anywhere in the first MiB of its object.
-      const bool small = field->type != FieldType::Utf16 && field->type != FieldType::Mat4f &&
-                         field->type != FieldType::DlMap && field->size != 0 &&
-                         field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes);
+      // Read by a copy of its own: a type of a few bytes, sixteen floats, or a short array, anywhere in the first MiB of
+      // its object.
+      const bool small = field->type != FieldType::Utf16 && field->type != FieldType::DlMap && field->size != 0 &&
+                         (field->type == FieldType::Mat4f ||
+                          field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes));
       if (!small) {
         errors.add(at + ".far",
-                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, dlvector and an "
-                   "array of at most 1024 bytes");
+                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, mat4f, dlvector and "
+                   "an array of at most 1024 bytes");
         continue;
       }
       if (std::uint64_t{field->off} + field->size > kMaxFarOffset) {

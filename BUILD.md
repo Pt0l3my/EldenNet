@@ -76,14 +76,15 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at c51ac52 (GraceUI 0.2.179, protocol 1.39, ABI 1.24). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, c51ac52 (GraceUI 0.2.179, protocol 1.39, ABI 1.24),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 521d6fa (GraceUI 0.2.181, protocol 1.39, ABI 1.25). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 521d6fa (GraceUI 0.2.181, protocol 1.39, ABI 1.25),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
 invitation), 1.22's browser view with no game (D408, the dashboard with the game closed), 1.23's kept picture in a panel
-(D434, the portrait beside the box), 1.8's callback for each frame (D259, Floating Text) and 1.24's file for the browser
-(D464, the logs in one file), likewise, so EldenNet connects at ABI 1.24 and still works with
+(D434, the portrait beside the box), 1.8's callback for each frame (D259, Floating Text), 1.24's file for the browser
+(D464, the logs in one file) and 1.25's soft edges (D491, Floating Text), likewise, so EldenNet connects at ABI 1.25 and
+still works with
 its floor, and a space with no maps registers as before. It uses none of their uploads,
 set_hotkey_enabled, page keys, 0.2.129's desktop of windows (ABI 1.16) or 1.18's capture bytes
 (D373). graceui_sys.h is unchanged
@@ -204,7 +205,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (c51ac52, GraceUI 0.2.179; third_party/graceui-sys holds its ABI 1.24 headers), so the space and the
+  (521d6fa, GraceUI 0.2.181; third_party/graceui-sys holds its ABI 1.25 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.39's since System › Logs hands the browser every log in one file
   (GraceUI D464), after 1.38's, by which a job's model name shows its default title, faint, while it is empty (GraceUI
@@ -284,9 +285,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at c51ac52>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 521d6fa>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at c51ac52>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 521d6fa>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
@@ -557,7 +558,7 @@ holds them, started from the package's folder; GraceUI's own harness cases on th
 
 `tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, the dashboard program,
 `eldennet.dll`, gal/, the pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`,
-in one folder, `EldenNet`.
+in one folder, `EldenNet`, laid out as they go into a game's folder.
 
 ```sh
 cmake -S . -B build-cl-rel -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
@@ -575,7 +576,7 @@ whole; it is never shipped to players. `-DEN_GAME_TALK=dry` beside it makes the 
 and only logs what would have been said (O267); its README.txt says so, and a player's package is refused with it. The
 script's own notes list what else it refuses, and `en_release_package_tests`
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
-case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
+case started from what the unzipped folder holds, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
 `build.py debug --build build-cl-rel --out EldenNet-0.1.0-debug.zip` packs the programs' debug files, each held to its
 program. They stay beside the release and out of the player's package: with them the places that a player's crash report

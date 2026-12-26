@@ -100,7 +100,7 @@ const char* name_of(Mod m) noexcept {
   return "";
 }
 
-ModsFound find_mods(const Copy& copy, const std::vector<Starter>& starters, bool profiles_on_pc) {
+ModsFound find_mods(const Copy& copy, const std::vector<Starter>& starters) {
   ModsFound out;
   const fs::path game = copy.exe.parent_path();
   const Names here = names_in(game);
@@ -117,8 +117,9 @@ ModsFound find_mods(const Copy& copy, const std::vector<Starter>& starters, bool
   const bool coop =
       here.file("ersc_launcher.exe") || (here.folder("seamlesscoop") && below(game, "seamlesscoop").file("ersc.dll"));
 
-  // A profile lies where the player put it: in the copy, beside it, or a folder further down.
-  bool profile = here.ends(".me3") || (copy.by == FoundBy::Steam && profiles_on_pc);
+  // A profile lies where the player put it: in the copy, beside it, or a folder further down. Its program being on this PC
+  // says nothing of this copy, and is not asked for (the owner's copy without it wore its name, 2026-12-26).
+  bool profile = here.ends(".me3");
   const fs::path above = game.parent_path();
   for (const fs::path& in : {game, above}) {
     if (profile || in.empty() || in == in.root_path()) continue;

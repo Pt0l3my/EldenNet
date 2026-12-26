@@ -100,7 +100,10 @@ class Package(unittest.TestCase):
         folder = os.path.join(self.grace, "GraceUI")
         shutil.rmtree(folder, ignore_errors=True)
         files = {"graceui.dll": dll, "LICENSE.txt": b"A licence.\n",
-                 "web/index.html": b'<!doctype html><script src="/assets/index-Ab1.js"></script>\n',
+                 "web/index.html": b'<!doctype html><script src="/assets/index-Ab1.js"></script>\n'
+                                   b'<link rel="stylesheet" href="/assets/style-Ef3.css">\n',
+                 "web/assets/style-Ef3.css": b"".join(b"url(/assets/face-%d.woff2)\n" % i for i in range(9)),
+                 **{"web/assets/face-%d.woff2" % i: b"wOF2%d" % i for i in range(9)},
                  "web/assets/index-Ab1.js": b'import("./map-Cd2.js")\n', "web/assets/map-Cd2.js": b"0\n", **(more or {})}
         for name, data in files.items():
             write(os.path.join(folder, *name.split("/")), data)
@@ -131,7 +134,10 @@ class Package(unittest.TestCase):
                                        r"lint --knowledge \S+eldenring --states \S+flagstates --release\n$")
         with zipfile.ZipFile(self.out) as z:
             files = {n: z.read(n) for n in z.namelist()}
-        # Unpacked into the game's folder, it adds one program and two folders (O269), and no file of the player's own.
+        # The zip holds one folder, so that unpacking it anywhere leaves nothing loose (the owner, 2026-12-26).
+        self.assertEqual({n.split("/")[0] for n in files}, {"EldenNet"})
+        files = {n[len("EldenNet/"):]: d for n, d in files.items()}
+        # What lies in it goes into the game's folder: one program and two folders (O269), no file of the player's own.
         self.assertEqual({n.split("/")[0] for n in files}, {"EldenNet.exe", "EldenNet", "GraceUI"})
         self.assertEqual([n for n in files if n.split("/")[1:2] == ["user"]], [])
         self.assertTrue({"EldenNet.exe", "GraceUI/graceui.dll", "GraceUI/graceui.toml"} | {"EldenNet/" + n for n in (
@@ -175,16 +181,16 @@ class Package(unittest.TestCase):
         self.assertNotIn("--release", asked)
         self.assertNotIn("--knowledge", asked)
         with zipfile.ZipFile(self.out) as z:
-            self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/README.txt"))
-            self.assertIn(b"Ring the bell", z.read("EldenNet/steps.toml"))
-            self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/eldennet.dll"))
+            self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/EldenNet/README.txt"))
+            self.assertIn(b"Ring the bell", z.read("EldenNet/EldenNet/steps.toml"))
+            self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/EldenNet/eldennet.dll"))
 
     def test_a_package_that_only_logs_the_games_talk_says_so(self):
         for talk, said in (("off", False), ("dry", True)):
             self.eldennet("play", "0.1.0-prealpha.3", EN_GAME_TALK=talk)
             self.assertEqual(self.run_build("play")[0], 0)
             with zipfile.ZipFile(self.out) as z:
-                self.assertEqual(b"ONE THING RUNS OUT OF SIGHT" in z.read("EldenNet/README.txt"), said)
+                self.assertEqual(b"ONE THING RUNS OUT OF SIGHT" in z.read("EldenNet/EldenNet/README.txt"), said)
 
     def test_what_to_test_is_of_this_build_and_short(self):
         self.eldennet("play", "0.1.0-prealpha.4")
@@ -261,6 +267,8 @@ class Package(unittest.TestCase):
         self.graceui()
         write(os.path.join(self.grace, "GraceUI", "web", "index.html"), b"changed")
         self.refused("is not the file")
+        self.graceui(more={"web/assets/face-4.woff2": b"<!doctype html>"})
+        self.refused("GraceUI's folder holds 8 of the nine fonts of its browser view")
         self.graceui(more={"web/assets/index-Zz9.js": b"an older page\n"})
         self.refused("earlier build, which its page never asks for: ['GraceUI/web/assets/index-Zz9.js']")
         self.graceui()

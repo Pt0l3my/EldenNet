@@ -409,7 +409,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 99
+  All 100
   As shipped
   Content
   Included
@@ -885,7 +885,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 99
+  All 100
   As shipped
   Content
   Included
@@ -1363,7 +1363,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 99
+  All 100
   As shipped
   Content
   Included
@@ -1598,6 +1598,8 @@ page tools.models:
   Seen from higher up 15 degrees Turn
   Seen from lower down 15 degrees Turn
   Back to how it stood first As the file has it Turn
+  Whose it is
+  Old Bram
   Size of the whole
   1.20 m across, 2.05 m high, 0.80 m from front to back
   Triangles
@@ -1614,6 +1616,13 @@ page tools.models:
   60
   Number
   Show
+  BY NAME
+  EldenNet's characters that have a model of their own, from first to last and shared with nobody. Most of the others share one human body, and what they wear isn't in it.
+  Name Number
+  Actions
+  Old Bram 50 Show
+  Ysolde 61 Show
+  Ysolde 62 Show
   ITS PIECES
   Piece Triangles Drawn
   Actions

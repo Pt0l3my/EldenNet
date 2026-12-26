@@ -62,7 +62,7 @@ class Subject:
         self.points = []
         self.poses = []     # (ms, feet, turn, animation)
         self.broken = []    # (ms, node, parent, word)
-        self.walked = None  # (ms, objects, refused, whole, beyond the cap)
+        self.walked = None  # (ms, objects, refused, 1 whole or 0 its room was full or 2 its time was up, beyond the cap)
 
     def way(self, node):
         words, seen = [], set()
@@ -176,7 +176,7 @@ class File:
             s.broken.append((ms, node, parent, word))
         elif kind == WALKED:
             objects, refused, whole, more = self.take("<IIBI")
-            self.need(s.walked is None and whole in (0, 1), "a walk")
+            self.need(s.walked is None and whole in (0, 1, 2), "a walk")
             s.walked = (ms, objects, refused, whole, more)
         else:
             self.need(False, "a record of no kind")
@@ -221,7 +221,7 @@ def main(argv):
             print("  body %d slot %d kind %d: %s, %d ways, %d points, %d moves, %d broken" % (
                 s.number, s.slot, s.kind,
                 "walked at %.1fs, %d objects, %d refused, %s, %d beyond" % (
-                    w[0] / 1000, w[1], w[2], "whole" if w[3] else "stopped", w[4]) if w else "not walked",
+                    w[0] / 1000, w[1], w[2], ("stopped at its room", "whole", "stopped by its time")[w[3]], w[4]) if w else "not walked",
                 len(s.ways), len(s.points), sum(len(p.times) for p in s.points), len(s.broken)))
         return 0
     spans = [int(float(v) * 1000) for v in argv[3:7]]

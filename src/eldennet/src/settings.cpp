@@ -309,7 +309,7 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// floating (O257): Floating Text's size, height and names.
+// floating (O257): Floating Text's size, height, names and boldness.
 void read_floating(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
@@ -320,6 +320,8 @@ void read_floating(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.number(v, where, kFloatingHeight)) s.floating.height = *n;
     } else if (key == "name") {
       if (const auto b = r.boolean(v, where)) s.floating.name = *b;
+    } else if (key == "bold") {
+      if (const auto b = r.boolean(v, where)) s.floating.bold = *b;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -778,6 +780,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   height.number = std::round(static_cast<double>(s.floating.height) * 1e4) / 1e4;  // as the page's steps have it
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
+  flag("floating.bold", s.floating.bold);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);

@@ -40,6 +40,8 @@ TEST_CASE("the panel asks about a step that was not gathered, once, and the late
   CHECK(book.asking() == 0);
   CHECK(note_line(book, true) == "To write a note: press Scroll Lock, or click here.");
   CHECK(note_line(book, false) == "To write a note: click here.");
+  CHECK(note_line(book, true, false) == "To write a note: press Scroll Lock.");  // in the game's own picture
+  CHECK(note_line(book, false, false).empty());
   CHECK((note_line(book, true) + list_note_text()).find("click here. Your notes and pictures stay on this PC.") != std::string::npos);
 
   rows[2].gathered = w::kNotGathered;

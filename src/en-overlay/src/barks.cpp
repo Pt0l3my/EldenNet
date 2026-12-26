@@ -214,7 +214,7 @@ void Stage::arrive(const proto::BarkView& v, const Display& d, const Faces& f, s
   l.arrived = now;
   l.label_rows = floating::even_lines(surfaces::decode(v.text), kLabelChars, kLabelLines);
   for (std::size_t i = 0; i < l.label_rows.size() && i < kLabelLines; ++i) {
-    l.row_w1[i] = measure(f.text, 1.0f, l.label_rows[i]);
+    l.row_w1[i] = measure(f.over_head(1.0f, style_.bold), 1.0f, l.label_rows[i]);
   }
   const std::u32string name = surfaces::decode(v.name);
   l.chevron_left = std::u32string(1, kChevronLeft);
@@ -283,7 +283,8 @@ void Stage::follow(Line& l, const Camera& camera, const Display& d, std::uint64_
     gone();
     return;
   }
-  const Projection pr = in_sight(*camera.feed, head->pos, lift_of(l.view.speaker), aspect_of(d, camera));
+  const floating::Hung at = hung_of(*head);
+  const Projection pr = in_sight(*camera.feed, at.from, at.lift_m, aspect_of(d, camera));
   // The switch between on and off screen holds for 150 ms first; a new place, never a slide across the screen.
   if (pr.on_screen != l.on_screen) {
     if (!l.switch_since) l.switch_since = now;
@@ -369,7 +370,8 @@ void Stage::update(std::span<const proto::BarkView> barks, const Camera& camera,
         } else if (const proto::Head* head = head_of(camera, l.view.speaker); head == nullptr || !head->present) {
           if (now >= l.arrived + kHeadWaitMs) l.mode = Mode::Feed;  // no head came: the feed line alone
         } else {
-          const Projection pr = in_sight(*camera.feed, head->pos, lift_of(l.view.speaker), aspect_of(d, camera));
+          const floating::Hung at = hung_of(*head);
+          const Projection pr = in_sight(*camera.feed, at.from, at.lift_m, aspect_of(d, camera));
           if (!pr.on_screen && pr.dist_m > kChevronM) {
             drop(i, proto::BarkDrop::Offscreen);  // nobody in sight to say it (NPC §10.3)
             continue;
@@ -481,12 +483,13 @@ void Stage::over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces&
     item.id = std::uint64_t{l.view.id} + 1;  // never 0; a page's have the top bit (chat.cpp)
     item.group = l.view.id + 1;
     item.body = l.view.speaker;
-    item.lift_m = lift_of(l.view.speaker);
+    item.lift_m = floating::lift(style_, floating::tall_of(tall_, l.view.speaker));
+    item.lift_joint_m = floating::lift_over_joint(style_);
     item.alpha = pl.alpha;
     item.alpha_next = label_alpha(l, now + surfaces::kSubmitEveryMs) *
                       kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)].opacity;
     (void)w.add(sheet, f, item, l.label_rows, style_.name ? surfaces::decode(l.view.name) : std::u32string(),
-                floating::text_px(d, style_, 1.0f));
+                floating::text_px(d, style_, 1.0f), style_.bold);
   }
 }
 
@@ -510,8 +513,8 @@ void Stage::paint(Painter& p, const Faces& f, const Display& d, std::uint64_t no
     const float centre = (pl.x0 + pl.x1) / 2.0f;
     for (std::size_t r = 0; r < l.label_rows.size() && r < kLabelLines; ++r) {
       const float x = std::floor(centre - l.row_w1[r] * pl.px / 2.0f);
-      p.text(f.at(pl.px), pl.px, x + shadow, y + shadow, l.label_rows[r], faded(kShadow, pl.alpha));
-      p.text(f.at(pl.px), pl.px, x, y, l.label_rows[r], faded(kTextInk, pl.alpha));
+      p.text(f.over_head(pl.px, style_.bold), pl.px, x + shadow, y + shadow, l.label_rows[r], faded(kShadow, pl.alpha));
+      p.text(f.over_head(pl.px, style_.bold), pl.px, x, y, l.label_rows[r], faded(kTextInk, pl.alpha));
       y += lh(pl.px);
     }
   }

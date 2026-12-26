@@ -86,6 +86,7 @@ struct FloatingSettings {
   std::uint32_t size = 100;  // floating.size: per cent
   float height = 0.0f;       // floating.height: metres above or below the usual place
   bool name = false;         // floating.name: the speaker's name over what they say
+  bool bold = false;         // floating.bold: in bold
 
   friend bool operator==(const FloatingSettings&, const FloatingSettings&) = default;
 };

@@ -17,7 +17,7 @@ server nothing is sent and nobody speaks.
 2. Press F5 and open Voice › Text-to-speech. Type the server's address as its window shows it, with its port.
 3. Wait some seconds. Your game's recordings are read once for each version of the game, and the page says when they are
    there.
-4. Press **Try it**. You hear one sentence, or the page says what is in the way.
+4. Press **Try it**. You hear one sentence in one of the voices there are, or the page says what is in the way.
 5. That is all. The next answer is heard from where its speaker stands. **Spoken voices** turns them off again.
 
 ## Voices from your game

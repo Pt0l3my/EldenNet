@@ -39,6 +39,22 @@ std::vector<MapId> every_map() {
   return out;
 }
 
+// Every number that a file of talks can have: every map's, then those that no map has. One of these holds the talks that
+// many maps share, such as that of the sites of grace, and of somebody who speaks only there (0013 §17.7): the areas
+// that no map has, by their blocks, and of the first of them every number.
+std::vector<MapId> every_talks_file() {
+  std::vector<MapId> out = every_map();
+  out.reserve(out.size() + 14'799);
+  for (std::uint8_t row = 0; row < 100; ++row) {
+    for (std::uint8_t last = 0; last < 100; ++last) out.push_back({0, 0, row, last});
+  }
+  for (std::uint8_t area = 0; area < 100; ++area) {
+    if (area >= 10 && area <= 61) continue;  // the maps' own
+    for (std::uint8_t block = area == 0 ? 1 : 0; block < 100; ++block) out.push_back({area, block, 0, 0});
+  }
+  return out;
+}
+
 // The larger squares that hold one of the open worlds'.
 std::vector<MapId> over(MapId map) {
   std::vector<MapId> out;
@@ -122,7 +138,7 @@ proto::Expected<const Talk*, Fault> TalkScripts::script(const GameFiles& files, 
     return found();
   }
   if (near && look_near(files, *near, talk)) return found();
-  if (maps_.empty()) maps_ = every_map();
+  if (maps_.empty()) maps_ = every_talks_file();
   while (next_ < maps_.size()) {
     const MapId map = maps_[next_++];
     if (!looked_.contains(number(map)) && look(files, map, talk)) return found();
@@ -131,7 +147,7 @@ proto::Expected<const Talk*, Fault> TalkScripts::script(const GameFiles& files, 
 }
 
 std::uint32_t TalkScripts::each(const GameFiles& files, const std::function<void(std::uint32_t, const Talk&)>& take) {
-  if (maps_.empty()) maps_ = every_map();
+  if (maps_.empty()) maps_ = every_talks_file();
   std::set<std::uint32_t> seen;
   std::uint32_t unread = 0;
   const std::uint32_t before = unread_binders_;

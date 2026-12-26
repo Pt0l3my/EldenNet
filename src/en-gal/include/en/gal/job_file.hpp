@@ -91,6 +91,8 @@ enum class Expect : std::uint8_t {
   Field,    // a field of [seek] fields changed during the step, or a little after its press
   Struck,   // someone near lost health and lived on
   Fewer,    // the job's list of goods holds fewer of an item than a look before
+  Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
+  Talker,   // likewise somebody near who can speak ("points:talker")
 };
 struct Ask {
   Expect what = Expect::Looks;
@@ -99,12 +101,23 @@ struct Ask {
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
+// What a step of a trial changes in the running game while it lasts (O268; src/en-trial): a person's look at the
+// Tarnished; the last row of the game's list of lines with no number for its text; or a talk already heard, first
+// learned as it is, then with its lines' texts, voices or both at none.
+enum class Trial : std::uint8_t { None, Look, Row, Learn, Text, Voice, Both };
+// What the launcher does with the save that the game writes during a step (save_compare.hpp): keeps it as the first,
+// or compares it with the first, while nothing is changed ("again"), while a row is ("changed") and after it ("back").
+enum class SaveLook : std::uint8_t { None, First, Again, Changed, Back };
+inline constexpr std::uint32_t kMaxLookS = 10;  // a look's step, in seconds: the owner's yes is for ten
+
 struct Step {
   bool wait = false;          // a timed step; otherwise the tester's, confirmed by a press
   std::uint32_t seconds = 0;  // of a wait
   bool mark = false;          // its end is a mark: always the tester's steps', a wait's where the file says so
   std::string title, detail, button;
   std::vector<Ask> expect;    // of a step with a mark only
+  Trial trial = Trial::None;
+  SaveLook save = SaveLook::None;
   friend bool operator==(const Step&, const Step&) = default;
 };
 
@@ -140,15 +153,20 @@ struct JobFile {
   // [seek] points: the points that move with the player's body and with those nearest, and the ways to them
   // (lodestar_trial.hpp's PointsSeek). It needs a [[watch]]: the tape is what says that a step was looked at.
   bool points = false;
+  // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
+  // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
+  bool talk_words = false;
   std::vector<Watch> watches;
   std::vector<Step> steps;
   std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty
   [[nodiscard]] std::uint32_t marks() const noexcept;
   [[nodiscard]] bool needs_word() const noexcept;  // a label the owner's word is needed for
+  [[nodiscard]] bool writes() const noexcept;      // a step with a trial, or with a save to compare
 };
 
 struct ReadOptions {
   bool allow_sheet = false;  // the start file carries --allow-sheet: the owner's word for this package
+  bool allow_write = false;  // --allow-write: their word for the trials' three changes, and for the compare (O268)
 };
 
 [[nodiscard]] proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const ReadOptions& options = {});

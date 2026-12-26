@@ -301,10 +301,10 @@ segment ink.mute     1843, 864    4x4    w2 clip1 ^
 segment ink.mute     1847, 864    4x4    r1 w2 clip1 v
 line    rule          365, 891 1490x1    clip1
 text    ink.hi        365, 907  159x28   clip1 glyphs 16 "Greeting distance"
-text    ink.body     1796, 909   44x25   clip1 glyphs 4 "8.0 m"
+text    ink.body     1788, 909   52x25   clip1 glyphs 5 "25.0 m"
 fill    ground.well  1520, 919  240x5    r2 clip1
-fill    gold         1520, 919   92x5    r2 clip1
-circle  gold.hi      1603, 912   18x18   clip1
+fill    gold         1520, 919  196x5    r2 clip1
+circle  gold.hi      1707, 912   18x18   clip1
 line    rule          365, 951 1490x1    clip1
 text    ink.hi        365, 967  150x28   clip1 glyphs 15 "Hearing distance"
 text    ink.body     1805, 969   35x25   clip1 glyphs 3 "20 m"
@@ -369,4 +369,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 396  356x41   r5 w3 clip1
-# 345 items, 10240 vertices, 35046 indices, 4 commands; check_draw_list: passes
+# 345 items, 10244 vertices, 35052 indices, 4 commands; check_draw_list: passes

@@ -113,7 +113,7 @@ inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     // v0.3: the persona a native talk is with, the nearest within 3 m while the popup's talk id, the talk camera or the
     // HUD's pop-up menu is up (DESIGN §6.5; S3 picks the signals), for the P NativeTalkStarted and Ended with it.
     {SignalId::TalkingWith, "talking_with", SignalType::Bool, kChr, true},
-    // S14.3.a: how many met personas' last-seen points have come due, the Tarnished within range.talk_m of one, in its
+    // S14.3.a: how many met personas' last-seen points have come due, the Tarnished within kAwayNearM of one, in its
     // block, for 1 s without perceiving its persona (DESIGN §6.5; MEM §2.2), for PersonaAway's count_increment.
     {SignalId::AwayDue, "away_due", SignalType::Integer, kWorld, true},
     // The id of the line the game's own talk is speaking, from its talk record (ui.talk_line; WHY§1306, WHY§1309):

@@ -17,6 +17,8 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/release_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui_install.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/eldennet_install.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/zip.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/update.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/vdf.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steam.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/installs.cpp
@@ -36,6 +38,7 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/shots.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/notes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/answers.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/save_compare.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
@@ -54,18 +57,20 @@ if(WIN32)
   # (/MANIFESTINPUT) rewrote its trustInfo with namespaced attributes (ms_asmv1:level), which Windows refuses with a
   # side-by-side error while Wine accepts them; so lld-link makes no manifest of its own (/MANIFEST:NO).
   set(EN_LAUNCHER_MANIFEST ${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.manifest)
+  set(EN_LAUNCHER_ICON ${CMAKE_CURRENT_SOURCE_DIR}/icon/eldennet.ico)
   set(EN_LAUNCHER_MANIFEST_RC "1 24 \"${EN_LAUNCHER_MANIFEST}\"")
   set(_en_manifest_source "")
   set(EN_PROGRAM eldennet-launcher)
   set(EN_PROGRAM_FILE EldenNet.exe)  # what a package calls it (O269)
   set(EN_PROGRAM_IS "EldenNet launcher and crash watcher")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc @ONLY)
-  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
+  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc APPEND PROPERTY OBJECT_DEPENDS
+    ${EN_LAUNCHER_MANIFEST} ${EN_LAUNCHER_ICON})
   add_executable(eldennet-launcher WIN32 ${EN_LAUNCHER_WIN_SOURCES} ${CMAKE_CURRENT_BINARY_DIR}/launcher.rc
     ${_en_manifest_source})
   # The report's vocabulary, with which the launcher lints the read-only round's report after its session (--read), is
   # en-gal's offline part's (lodestar.hpp), which en_launcher_core brings.
-  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi)
+  target_link_libraries(eldennet-launcher PRIVATE en_launcher_core comdlg32 shell32 ole32 advapi32 iphlpapi d2d1 dwrite dwmapi winhttp)
   # The foes watch's pictures of the game's window (plan 19; the owner's O221, Engine's K264): compiled only into the
   # launcher of a tree with the probe option on, so that no release launcher can take a picture. The test below holds
   # either launcher to it by its imports.
@@ -92,7 +97,8 @@ if(WIN32)
   set(EN_PROGRAM_FILE eldennet-dashboard.exe)
   set(EN_PROGRAM_IS "EldenNet's dashboard, with the game closed")
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/win/launcher.rc.in ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc @ONLY)
-  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc APPEND PROPERTY OBJECT_DEPENDS ${EN_LAUNCHER_MANIFEST})
+  set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/dashboard.rc APPEND PROPERTY OBJECT_DEPENDS
+    ${EN_LAUNCHER_MANIFEST} ${EN_LAUNCHER_ICON})
   set(_en_shared ${EN_LAUNCHER_WIN_SOURCES})
   list(FILTER _en_shared INCLUDE REGEX "/src/win/(dashboard|dialogs|game|out|sys)\\.cpp$")
   add_executable(eldennet-dashboard WIN32 ${CMAKE_CURRENT_SOURCE_DIR}/src/dash/main.cpp ${_en_shared}

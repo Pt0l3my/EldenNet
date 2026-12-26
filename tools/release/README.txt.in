@@ -30,8 +30,8 @@ costs a few answers.
 {{/dry}}
 INSTALL
 
-1. Unpack this whole download into a folder of your own, outside the game's.
-   Keep it: it is where you start EldenNet from.
+1. Unpack this whole download outside the game's folder. It holds one folder,
+   EldenNet. Keep it: it is where you start EldenNet from.
 2. Start Steam. Do not start the game.
 3. Run EldenNet.exe. Its window lists the copies of ELDEN RING on this PC, and
    the mods found in each. Press "Install EldenNet" on the ones to play with
@@ -53,6 +53,9 @@ GOOD TO KNOW
 
 - What you type to a character, and what EldenNet knows of the moment, goes to
   the provider you choose and to nobody else. The menu's Docs say exactly what.
+- Once a day at most, as its window opens, EldenNet.exe asks GitHub whether
+  there is a new version, and says nothing of you or this PC. A tick on its
+  Updates page turns that off.
 - What the characters say is written by an AI model. It can be wrong or strange.
 - Never take a save you played with mods into online play. To play online again,
   start the game from Steam as usual.
@@ -65,8 +68,8 @@ GOOD TO KNOW
   copy's card; delete the folder GraceUI there if no other mod uses it. To
   remove everything, delete %APPDATA%\EldenNet too.
 
-To read or change things while the game is closed, run eldennet-dashboard.exe in
-the folder EldenNet: it opens the same menu in your browser.
+To read or change things while the game is closed, press Dashboard in the window
+of EldenNet.exe: the same menu opens in your browser.
 
 The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
 troubleshooting. Every message of the launcher has a code, such as E05, which

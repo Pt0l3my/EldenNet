@@ -116,11 +116,6 @@ std::vector<fs::path> fixed_drives() {
   return out;
 }
 
-bool knows_profiles() {
-  const auto kind = reg_string(HKEY_CLASSES_ROOT, L".me3", nullptr);
-  return kind && !kind->empty();
-}
-
 std::optional<fs::path> steam_folder() {
   if (auto p = reg_string(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath")) return fs::path(*p);
   if (auto p = reg_string(HKEY_LOCAL_MACHINE, L"SOFTWARE\\WOW6432Node\\Valve\\Steam", L"InstallPath")) {
@@ -133,6 +128,18 @@ bool steam_running(const std::vector<ProcessEntry>& processes) {
   if (running(processes, "steam.exe")) return true;
   const auto pid = reg_dword(HKEY_CURRENT_USER, L"Software\\Valve\\Steam\\ActiveProcess", L"pid");
   return pid && *pid != 0 && alive(*pid);
+}
+
+std::optional<fs::path> file_of(DWORD pid) {
+  const HANDLE h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+  if (h == nullptr) return std::nullopt;
+  std::wstring path(32768, L'\0');
+  DWORD n = static_cast<DWORD>(path.size());
+  const BOOL ok = QueryFullProcessImageNameW(h, 0, path.data(), &n);
+  CloseHandle(h);
+  if (!ok) return std::nullopt;
+  path.resize(n);
+  return fs::path(path);
 }
 
 std::vector<ProcessEntry> list_processes() {

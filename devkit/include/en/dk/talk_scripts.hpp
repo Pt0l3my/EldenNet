@@ -29,8 +29,9 @@ class TalkScripts {
  public:
   // The script with this number, which stays until the next call. A script lies with some map or other, and which it is
   // only the binders tell: `near` is looked at first, then its area's first number, the larger squares over it and, below
-  // the open worlds, its area's other blocks, and then one number of a map after the other until the talk is found. So a
-  // talk that has no script takes a look at all 32,216 of them, once: call Install::keep_rows() before the first.
+  // the open worlds, its area's other blocks, and then one number of a map after the other until the talk is found, and
+  // after the maps' the numbers that no map has, where the talks lie that many maps share. So a talk that has no script
+  // takes a look at all 47,015 of them, once: call Install::keep_rows() before the first.
   // Faults: NotFound, when no binder has it and all could be read; else what kept one from being read; those of Talk::open.
   [[nodiscard]] proto::Expected<const Talk*, Fault> script(const GameFiles& files, std::uint32_t talk,
                                                            std::optional<MapId> near = std::nullopt);
@@ -54,7 +55,7 @@ class TalkScripts {
   bool look_near(const GameFiles& files, MapId map, std::uint32_t talk);
   void keep(std::vector<std::byte> binder, std::size_t file, std::uint32_t talk);
 
-  std::vector<MapId> maps_;  // all, once they are needed
+  std::vector<MapId> maps_;  // all, and the numbers that no map has, once they are needed
   std::size_t next_ = 0;     // of `maps_`, the first that wasn't looked at in its turn
   std::set<std::uint32_t> looked_;  // those that were, out of their turn
   std::map<std::uint32_t, Place> places_;
