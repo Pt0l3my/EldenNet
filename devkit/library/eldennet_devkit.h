@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 19u
+#define EN_DK_ABI 20u
 
 #ifdef __cplusplus
 extern "C" {
@@ -555,7 +555,23 @@ enum {
   EN_DK_TALLY_ALIKE = 54,   /* of: a person's number, as EN_DK_TALLY_ENOUGH; n: voices with a recording that their rows have, those
                                that begin as one of their talks does, that share a digit more, different beginnings, speakers
                                that their talks lead to, these's recordings longer than 3 s and shorter than 10 */
-  EN_DK_TALLY_TOOK = 55     /* n: milliseconds for the banks, the texts, the recordings' heads, the maps */
+  EN_DK_TALLY_TOOK = 55,    /* n: milliseconds for the banks, the texts, the recordings' heads, the maps, the names */
+  /* Why numbers have no voice. A set is a table of the talk texts, whose numbers with a text count, or 0 for the talk sheet's
+   * voices; an event counts when it plays a recording. */
+  EN_DK_TALLY_DIGITS = 56,  /* of: a set, how many digits a number has, the first of them; n: numbers with an event, without */
+  EN_DK_TALLY_HELD = 57,    /* of: an archive; n: banks, events, of them those that a number of a set leads to, banks whose own
+                               number is the first three digits of a number with an event, and of one without */
+  EN_DK_TALLY_STANDS = 58,  /* of: how a row's number stands to its first voice's: 0 the same, 1 a tenth, 2 all its digits but
+                               the last, 3 but the last of each, 4 the same three to begin with, 5 none of these; n: rows
+                               whose voice has an event, others */
+  EN_DK_TALLY_NAMED = 59    /* of: 1, a set, what was taken off the events' hashes (en/dk/voice_name_count.hpp); n: numbers without an event, how many
+                               agree upon one beginning, upon the next, which of our guesses that is, 0 for none
+                               of: 2, a set, a letter behind "Play_"; n: numbers tried, how many have an event with one and the
+                               same ending, with the next, the ending's length
+                               of: 3, how many digits; n: beginnings of three digits, numbers with them that have an event as
+                               "Play_v", how many chance would have, beginnings with far more, the numbers of these
+                               of: 4, how many digits; n: the last again, and of these, how many share all but the last digit
+                               with a number that has no event, but the last two, but the last three, and the last six */
 };
 
 /* A row of the talk sheet with its two voices, 0 or less for none. */

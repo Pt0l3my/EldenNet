@@ -11,6 +11,7 @@
 #include "en/dk/fault.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/install.hpp"
+#include "en/dk/voice_name_count.hpp"
 #include "en/dk/voice_people.hpp"
 #include "en/proto/expected.hpp"
 
@@ -53,7 +54,9 @@ struct SpeakerCount {
   Sheet sheet;
   Speakers speakers;
   std::vector<Person> people;  // as they were asked after
-  std::array<std::uint32_t, 4> took{};  // milliseconds: the banks, the texts' numbers, the recordings' heads, the maps
+  VoiceNameCount names;                 // why numbers have no voice
+  // Milliseconds: the banks, the texts' numbers, the recordings' heads, the maps, the names.
+  std::array<std::uint32_t, 5> took{};
 };
 
 // Faults: NotFound, when there is no bank or no table of the kind; those of reading the texts, and of a look-up.

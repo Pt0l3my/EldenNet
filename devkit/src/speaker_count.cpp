@@ -90,6 +90,19 @@ proto::Expected<SpeakerCount, Fault> count_speakers(const Install& game, const G
   people->stand(bodies.bodies);
   out.took[3] = clock.lap();
 
+  std::vector<VoiceNameAsk::Texts> texted;
+  for (std::size_t i = 0; i < texts->tables.size(); ++i) {
+    const auto& table = texts->tables[i];
+    if (!table) continue;
+    VoiceNameAsk::Texts& t = texted.emplace_back();
+    t.table = kSpokenTables[i];
+    table->each([&](std::int32_t n) {
+      if (table->has(n) == TextTable::Has::Text) t.numbers.push_back(n);
+    });
+  }
+  out.names = count_voice_names(*banks, {.texts = texted, .rows = ask.rows});
+  out.took[4] = clock.lap();
+
   const std::set<std::int32_t> found = voices_of(people->sayings());
   for (std::size_t i = 0; i < out.tables.size(); ++i) {
     SpeakerCount::Table& t = out.tables[i];

@@ -601,14 +601,15 @@ def named_hash(name):
 
 
 def sound_bank(lines):
-    """A bank of voices: for each (voice, recording) an event, what it does, and the sound that lies in a file of its own."""
+    """A bank of voices: for each (voice, recording) an event, what it does, and the sound that lies in a file of its own. A
+    name in the voice's place is the event's own."""
     entries = b""
     for i, (voice, recording) in enumerate(lines):
         n = 5_000 + 10 * i
         for kind, content in (
                 (2, struct.pack("<IIBIIB", n, 0x40001, 2, recording, 1_234, 1) + bytes(3) + bytes(17)),
                 (3, struct.pack("<IHI", n + 1, 0x403, n) + bytes(5)),
-                (4, struct.pack("<IBI", named_hash("Play_v%09d" % voice), 1, n + 1))):
+                (4, struct.pack("<IBI", named_hash(voice if isinstance(voice, str) else "Play_v%09d" % voice), 1, n + 1))):
             entries += struct.pack("<BI", kind, len(content)) + content
     parts = ((b"BKHD", struct.pack("<II", 135, 77) + bytes(12)), (b"HIRC", struct.pack("<I", 3 * len(lines)) + entries))
     return b"".join(name + struct.pack("<I", len(content)) + content for name, content in parts)
@@ -623,7 +624,7 @@ def recording(seconds, channels=1):
     return b"RIFF" + struct.pack("<I", len(inner)) + inner
 
 
-VOICE_FILES = {"/enus/vc123.bnk": sound_bank([(5_000, 123_456), (5_001, 654_321), (5_010, 777_777)]),
+VOICE_FILES = {"/enus/vc123.bnk": sound_bank([(5_000, 123_456), (5_001, 654_321), (5_010, 777_777), ("Rustle_7", 654_321)]),
                "/enus/wem/12/123456.wem": recording(6), "/enus/wem/65/654321.wem": recording(2, 2)}
 
 
@@ -647,7 +648,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 19 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 20 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -1067,7 +1068,7 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "6fe31421628229e7"), "speakers": (6, "a5394634672ebfe2"),
+COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "e9bad1a4d171b212"), "speakers": (122, "757936e0fd4a3910"),
            "models": (6, "9b8f93e215c05691")}
 
 
@@ -1179,7 +1180,7 @@ def counts(lib, game, check):
         r for r in rows for n in r[1] if n in {*range(5_000, 5_020), 777, *TEXTS} or n >= 712_000_000])
 
     got, rows, _ = tallies(lib, game, "voices", maps, people=people)
-    want = [(20, (), (1,)), (21, (), (1,)), (22, (135,), (1, 9, 3, 3)), (23, (), (1, 2)), (24, (), (3, 0, 0, 3, 1)),
+    want = [(20, (), (1,)), (21, (), (1,)), (22, (135,), (1, 12, 4, 4)), (23, (), (1, 2)), (24, (), (3, 0, 0, 3, 1)),
             (25, (), (2,)), (26, (0xFFFF, 1, 48_000), (1,)), (26, (0xFFFF, 2, 48_000), (1,)), (27, (), (1,)), (27, (2,), (1,)),
             (28, (MALFORMED,), (2,)), (29, (), (3, 3, 3, 2, 2, 1)), (29, (1,), (2, 1, 1, 1, 1, 1)),
             (30, (7,), (2,)), (30, (8,), (1,)), (30, (9,), ()), (30, (10,), ())]
@@ -1190,8 +1191,15 @@ def counts(lib, game, check):
     got, rows, _ = tallies(lib, game, "speakers", maps, people=people)
     # 5000 alone has a recording of one channel; CAVE_FILES has a body with the talk 1, which begins like it, and like 5.
     want = [(50, (1,), (4, 4, 2, 1)), (51, (), (4, 3, 1, 1)), (52, (), (1, 1, 1, 1, 0, 1)), (53, (), (1, 1, 6, 3)),
-            (54, (7,), (1, 0, 0, 1)), (54, (8,), ()), (54, (9,), ()), (54, (10,), (0, 0, 0, 0, 1, 1)), (55, (), ())]
-    check("counts speakers: %d %s" % (got, rows), got == OK and rows == want)
+            (54, (7,), (1, 0, 0, 1)), (54, (8,), ()), (54, (9,), ()), (54, (10,), (0, 0, 0, 0, 1, 1)), (55, (), ()),
+            (56, (0, 4, 5), (3, 1)), (56, (1, 4, 5), (2, 2)), (57, (), (1, 4, 3)), (58, (), (3,))]
+    check("counts speakers: %d %s" % (got, rows[:len(want)]), got == OK and rows[:len(want)] == want)
+    # Of the bank's four events nobody asks for one, by whose hash the names of the two and the one voices without an event are
+    # looked for: with one event no two of its beginnings agree.
+    ways = {way: [(of[1:], n) for what, of, n in rows[len(want):] if what == 59 and of[0] == way] for way in (1, 2, 3, 4)}
+    check("looks for names: %s" % {w: (len(r), r[:2]) for w, r in ways.items()},
+          [len(ways[w]) for w in ways] == [54, 52, 3, 3] and sum(map(len, ways.values())) == len(rows) - len(want) and
+          ways[1][:2] == [((1,), (2, 1, 1)), ((1, 1), (2, 1, 1))] and ways[3][0] == ((8,), (1,)) and ways[4][1] == ((9,), ()))
     got, rows, _ = tallies(lib, game, "models")
     check("counts models: %d %s" % (got, rows), got == OK and rows == [
         (40, (), (2, 2, 1)), (41, (), (4, 2, 4, 2)), (42, (), (1,)), (43, (0, MALFORMED), (1,)), (44, (), (1, 1, 0, 0, 1)),
@@ -1433,7 +1441,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 19 label 0."))
+            check("loads", lines[0].startswith("abi 20 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want

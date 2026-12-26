@@ -353,6 +353,31 @@ std::int32_t count_voices_for(const Install& game, const GameFiles& files, const
   return give.done();
 }
 
+namespace {
+void names_told(const VoiceNameCount& c, Giver& give) {
+  const auto small = [](std::uint32_t n) { return static_cast<std::int32_t>(n); };
+  for (const VoiceNameCount::Numbers& n : c.numbers) {
+    give({EN_DK_TALLY_DIGITS, {n.set, small(n.digits), small(n.first)}, {n.with, n.without}});
+  }
+  for (const VoiceNameCount::Archive& a : c.archives) {
+    give({EN_DK_TALLY_HELD, {small(a.archive)}, {a.banks, a.events, a.reached, a.of_reached, a.of_missing}});
+  }
+  for (const VoiceNameCount::Rows& r : c.rows) {
+    give({EN_DK_TALLY_STANDS, {static_cast<std::int32_t>(r.row)}, {r.with, r.without}});
+  }
+  for (const VoiceNameCount::Beginning& b : c.beginnings) {
+    give({EN_DK_TALLY_NAMED, {1, b.set, small(b.rest)}, {b.tried, b.most, b.second, b.guessed}});
+  }
+  for (const VoiceNameCount::Ending& e : c.endings) {
+    give({EN_DK_TALLY_NAMED, {2, e.set, small(e.letter)}, {e.tried, e.most, e.second, e.length}});
+  }
+  for (const VoiceNameCount::Every& e : c.every) {
+    give({EN_DK_TALLY_NAMED, {3, small(e.digits)}, {e.beginnings, e.hits, e.chance, e.dense, e.inside}});
+    give({EN_DK_TALLY_NAMED, {4, small(e.digits)}, {e.inside, e.near[0], e.near[1], e.near[2], e.near[3]}});
+  }
+}
+}  // namespace
+
 std::int32_t count_speakers_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
                                 en_dk_take_tally take, void* context) {
   const std::vector<VoicedRow> rows = voiced_rows(ask);
@@ -374,7 +399,8 @@ std::int32_t count_speakers_for(const Install& game, const GameFiles& files, con
     const SpeakerCount::Person& p = c.people[i];
     give({EN_DK_TALLY_ALIKE, {named(speaking.persons[i])}, {p.voices, p.alike, p.closer, p.beginnings, p.speakers, p.fitting}});
   }
-  give({EN_DK_TALLY_TOOK, {}, {c.took[0], c.took[1], c.took[2], c.took[3]}});
+  give({EN_DK_TALLY_TOOK, {}, {c.took[0], c.took[1], c.took[2], c.took[3], c.took[4]}});
+  names_told(c.names, give);
   return give.done();
 }
 
