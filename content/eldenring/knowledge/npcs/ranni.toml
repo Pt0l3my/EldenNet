@@ -175,3 +175,12 @@ spoiler   = 1
 certainty = "fact"
 lexicon   = ["Rennala", "Radagon", "Carian"]
 text      = "Your mother is Rennala, queen of the Carian house, and your father was Radagon, who left her."
+
+[[segment]]
+id        = "me_brothers"
+when      = ["since('in_tower')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Rennala", "Radagon", "Radahn", "Rykard"]
+text      = "Rennala and Radagon had three children: Radahn, the general, Rykard, and you."

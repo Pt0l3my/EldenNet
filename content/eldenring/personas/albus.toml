@@ -65,6 +65,9 @@ news = "close"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 ground = []                         # he has not left his village: nothing of the country beyond it
 
+[[belongs.tie]]                     # the country his village lies in (B120)
+to = "lore.places.liurnia.lake_country#base"
+
 [[belongs.tie]]                     # his village, and its fate, as one who lived through it
 to = "lore.places.liurnia.albinauric_village"
 

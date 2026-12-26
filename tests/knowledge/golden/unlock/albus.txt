@@ -60,6 +60,8 @@ known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 known topic fact s0 text lore.places.liurnia.albinauric_village#fate
@@ -130,8 +132,6 @@ known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-known topic rumour s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
     An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
 known topic rumour s0 text lore.places.raya_lucaria.academy

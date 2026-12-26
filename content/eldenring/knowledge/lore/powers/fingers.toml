@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.fingers.two_fingers"
-audience = ["kind:guided", "kind:tarnished", "heard"]
+audience = ["kind:guided", "kind:tarnished", "home:roundtable", "faction:roundtable", "heard"]
 subjects = ["npc:enia", "region:roundtable"]
 when    = ["true"]
 spoiler = 0

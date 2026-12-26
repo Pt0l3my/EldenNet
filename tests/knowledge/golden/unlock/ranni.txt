@@ -64,6 +64,8 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
 known topic fact s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
+known topic fact s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -125,6 +127,8 @@ known topic fact s0 text lore.places.liurnia.lake_country#academy
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
+known topic fact s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -201,8 +205,6 @@ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-known topic rumour s0 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
@@ -236,8 +238,6 @@ known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-known topic rumour s0 v0 lore.places.volcano_manor.house#judge
-    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.
@@ -259,37 +259,37 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == ranni @ after_mohg
 = as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s1 v1 lore.powers.grace.road#on
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 
 == ranni @ after_morgott
 = as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s1 v1 lore.powers.grace.road#on
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 
 == ranni @ after_radahn
 = as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s1 v1 lore.powers.grace.road#on
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 
 == ranni @ after_rykard
 = as @ after_godrick
@@ -303,9 +303,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == ranni @ ashen
 = as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -315,8 +317,6 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 
 == ranni @ capital_reached
 = as @ after_godrick
@@ -330,9 +330,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == ranni @ erdtree_burned
 = as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -342,8 +344,6 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 
 == ranni @ festival
 = as @ after_godrick
@@ -389,9 +389,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == ranni @ late_on
 = as @ after_godrick
+- known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
-- known topic rumour s0 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -401,8 +403,6 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
-+ known topic rumour s1 v2 lore.figures.redmane.radahn#general
-    Radahn, the general who was said to hold the stars still, is dead.
 
 == ranni @ midway
 = as @ after_godrick
@@ -421,6 +421,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     tell them where, and not why.
 + known asked fact s1 text me_family
     Your mother is Rennala, queen of the Carian house, and your father was Radagon, who left her.
++ known asked fact s1 text me_brothers
+    Rennala and Radagon had three children: Radahn, the general, Rykard, and you.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -435,6 +437,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic fact s2 text lore.figures.carian.rennala#three
+    Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
 + known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s0 text lore.history.shattering.sieges

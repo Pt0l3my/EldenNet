@@ -1213,6 +1213,8 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     to guide her to a far light.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.carian.rennala#three
+    Rennala and Radagon had three children: Radahn, the general, Rykard and Ranni.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
     careful.

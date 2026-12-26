@@ -108,6 +108,12 @@ without = ["lore.peoples.ancients.night_folk#offence"]   # she knows better (B68
 [[belongs.tie]]
 to = "lore.places.limgrave.church"
 
+[[belongs.tie]]                     # her brothers (B120)
+to = "lore.figures.redmane.radahn#general"
+
+[[belongs.tie]]
+to = "lore.places.volcano_manor.house#judge"
+
 [[belongs.tie]]                     # her father, and the powers that chose her: no hearsay to her (B119)
 to = "lore.figures.golden_lineage.radagon#base"
 [[belongs.tie]]
