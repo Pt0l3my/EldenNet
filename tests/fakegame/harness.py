@@ -5907,7 +5907,7 @@ OWN_FILE_LIST = {"schema": 1, "people": {
         {"number": number, "length_ms": 11600, "part": 0,
          "parts": [{"from_ms": 4600, "to_ms": 11600, "words": "Marsh."}]}]}
     for who, number in (("one", 1), ("two", 1), ("three", 2))}}
-OWN_FILE_LATER = '{"schema": 2, "people": {"reader_three": {"voices": [2]}}}'
+OWN_FILE_LATER = '{"schema": 3, "people": {"reader_three": {"voices": [2]}}}'
 OWN_FILE_NO_SOUND = b"RIFF, and no sound at all"
 OWN_FILE_SEEN = {}
 
@@ -5971,22 +5971,27 @@ def check_own_voices(r):
     names = ["files.json", "reader_three/2.wav", "reader_two/1.wav"]
     need(sorted(before) == names, "the folder after the first start: %s" % sorted(before), failures)
     need(before.get("reader_two/1.wav") == OWN_FILE_NO_SOUND, "the file that is no sound isn't as it was", failures)
-    kept = json.loads(before.get("files.json", b"{}")).get("people", {})
-    need(sorted(kept) == ["reader_three", "reader_two"] and
-         all(kept[who] == OWN_FILE_LIST["people"][who] for who in kept),
-         "the list after the first start: %s" % kept, failures)
+    # The former list, a file under each character, read over into the one collection: whose file it was speaks for them,
+    # called by their id, and lies where it lay.
+    now = json.loads(before.get("files.json", b"{}"))
+    files = {f["number"]: (f["name"], f["at"]) for f in now.get("files", [])}
+    kept = {who: (one.get("on"), files.get(one.get("use"))) for who, one in now.get("people", {}).items()}
+    need(now.get("schema") == 2 and len(files) == 2 and
+         kept == {"reader_two": (True, ("Reader two", "reader_two/1.wav")),
+                  "reader_three": (True, ("Reader three", "reader_three/2.wav"))},
+         "the list after the first start: %s" % now, failures)
     need(sorted(after) == ["files.old.json"] + names[1:],
          "the folder after the second start: %s" % sorted(after), failures)
     need(after.get("files.old.json", b"").decode() == OWN_FILE_LATER, "the later list isn't as it was", failures)
     need(all(before.get(name) == after.get(name) for name in names[1:]), "a sound file was changed", failures)
     first, second = r.runs[0], r.runs[1]
-    failures += any_line(first, "ELDENNET", "own_voices", people=3, files=3, used=3)
+    failures += any_line(first, "ELDENNET", "own_voices", people=3, files=3, on=3)
     unread = sorted(e.get("gone", "") for e in first.events("ELDENNET", "own_voice_unread"))
     need(unread == ["0", "1"], "the files that couldn't be read: %s" % unread, failures)
     tries = first.events("ELDENNET", "own_voices_kept")  # the log has those alone that failed
     need(1 <= len(tries) <= 3, "the list's writing: %s" % tries, failures)
     failures += any_line(second, "ELDENNET", "own_voices_list", aside=1)
-    failures += any_line(second, "ELDENNET", "own_voices", people=0, files=0, used=0)
+    failures += any_line(second, "ELDENNET", "own_voices", people=0, files=0, on=0)
     need(not second.events("ELDENNET", "own_voices_kept"), "the second start wrote something", failures)
     text = "\n".join(l for run in r.runs for l in run.lines if l.startswith("ELDENNET "))
     need("reader_" not in text and "Marsh" not in text, "the log says whose a file is", failures)
