@@ -2036,6 +2036,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2021 | 2026-12-26 | A change of who has a voice runs the case where everybody speaks | METHOD | `#voices` `#tests` |
 | 2022 | 2026-12-26 | The player's own line is a page that nobody sees | FACT | `#voices` `#conversation` |
 | 2023 | 2026-12-26 | A talk's line keeps its length with the voices at nothing, and loses it without its numbers | FACT | `#talk` `#takeover` |
+| 2024 | 2026-12-26 | A description set before "you" is read as somebody else | FACT | `#content` `#prompt` |
+| 2025 | 2026-12-26 | A sound or a gesture on a card is said aloud | FACT | `#voice` `#prompt` |
+| 2026 | 2026-12-26 | Taking the sound off a card takes it out of the replies | FACT | `#voice` `#prompt` |
+| 2027 | 2026-12-26 | One place as an entry's own text answers for its whole land | FACT | `#retrieval` `#content` |
+| 2028 | 2026-12-26 | New lines weaken old ones that share a rare word | FACT | `#retrieval` `#method` |
+| 2029 | 2026-12-26 | One person's subtitle can be taken away by the line's own row, and the line keeps its length | FACT | `#takeover` `#voice` |
+| 2030 | 2026-12-26 | A voice file of the player's own must not wait for the game's recordings | METHOD | `#voice` `#pages` |
 
 ## Entries
 
@@ -28592,6 +28599,8 @@ from a certain step on: from then on the library never told them anything, whate
 showed it, for a missing line looks like a person who does not know. It was found by a reader who asked when the list
 can be empty. The lint counts them now (KN21): a character's `knows` and `knows_when` are at most six together. The
 same empty list was read at its end and stopped the process.
+- Later (2026-12-26, V76): with six standing lines in the place of ten, what is near her was told in 56 of 56 replies on
+  two models, against 4 before and 10 doubtful.
 
 ### 2017. Blind lines say how often a word list is right, and a reader who tries to trip it says why it is wrong
 
@@ -28679,6 +28688,76 @@ still names the person or the place.
   rule put the rows back. It no longer matters.
 - The word that turns a standing person's head takes, and nothing is seen of it: the people tried follow the player with
   their eyes by themselves, up to about 90 degrees from their front.
-- Later (the same day): the owner means single people, and no setting touched. So the row's ways come first after all: the
-  text at none alone, and the voice led to a silent recording; neither is measured. The fourth and fifth points above
-  hold for the way by the loudness only, and that way is the last resort.
+- Later (the same day): the owner means single people, and no setting touched. So the row's ways come first after all:
+  the text at none alone, and the voice led to a silent recording; neither is measured. The fourth and fifth points
+  above hold for the way by the loudness only, and that way is the last resort.
+
+### 2024. A description set before "you" is read as somebody else
+
+`2026-12-26` · FACT · `#content` `#prompt` · refs: B149, V76
+
+- "A wandering girl, you met the full moon" saves two words, and the smaller model read it as two people: in 3 of 8
+  replies some girl had brought the moon to the speaker, and 2 more were doubtful. The larger model never did. The line
+  now begins "As a wandering girl you met". No other line of the characters is built that way.
+
+### 2025. A sound or a gesture on a card is said aloud
+
+`2026-12-26` · FACT · `#voice` `#prompt` · refs: V15, B128, V76
+
+- "Her sentences end in a murmur" made the larger model end 45 of 160 replies with the word "murmur", which a voice
+  would read out. "She only holds it closer", given as her answer to a question, was told in the third person in 3 of 32
+  replies. A card says how the sentences run and what is said; what cannot be spoken is not an answer. Of 6,473 replies
+  of many people nobody else ended so.
+
+### 2026. Taking the sound off a card takes it out of the replies
+
+`2026-12-26` · FACT · `#voice` `#prompt` · refs: V76, V77
+
+- The same questions with the same seeds: with "in a murmur" on the card 25 of the larger model's 80 replies ended in
+  that word, with "Her sentences trail away" none did. Replies that ended in a hum fell from 17 to none in the same
+  step. The smaller model had neither fault.
+
+### 2027. One place as an entry's own text answers for its whole land
+
+`2026-12-26` · FACT · `#retrieval` `#content` · refs: B145, B154
+
+- A part takes over its entry's search words. With one cave as the text of the entry on a land's caves, asking for that
+  cave brought every cave of the land at the same score. Where an entry is a list of named things, it has no text of its
+  own and its search words are the list's ("caves of" and the land's name).
+
+### 2028. New lines weaken old ones that share a rare word
+
+`2026-12-26` · FACT · `#retrieval` `#method` · refs: B143, B154
+
+- The search by description counts a word for less, the more lines hold it. Three new lines on caves with "sick" in them
+  took the line on a sick girl from the one person who asks after her, though none of the three was picked. So a batch
+  is compared on all test lines before and after, and the lines that went missing are read, not only those that came.
+
+### 2029. One person's subtitle can be taken away by the line's own row, and the line keeps its length
+
+`2026-12-26` · FACT · `#takeover` `#voice` · refs: O267, O268, WHY§2023, docs/proposals/0018-the-games-talk-taken-over.md
+
+- Lodestar's trial with the owner, one person's talk, three times with one result: with the numbers of the text at none
+  before each line begins, the voice is heard, no text is seen, and three lines kept their lengths within 0.04 s. At the
+  next hearing the text was back, and all 24 places had been put back.
+- With the voice's numbers at none by themselves the game skips the line, its text too, after 0.03 s. So a line's length
+  comes from its voice, and the voice can't simply be left out.
+- What is left for one person's voice, in this order: a number that no recording has, a silent recording that is long
+  enough, the loudness of all voices while that person speaks. The first writes a value of a new kind, so the owner is
+  asked before it is tried.
+- The trial's program changed two rows at a time, so the third line was heard and read all the same. The takeover must
+  change every line it knows before the talk begins.
+
+### 2030. A voice file of the player's own must not wait for the game's recordings
+
+`2026-12-26` · METHOD · `#voice` `#pages` · refs: O277, WHY§1883, docs/proposals/0022-voices-of-the-players-own.md
+
+- The first run of the whole way (browser, drop zone, reader, judge, file, answer) stopped at its first step: the list on
+  Voice samples held the player alone. It showed a character only once the game's recordings had been read, and in that
+  run there were none to read. Every unit test had passed, for each began with a list that was there.
+- So with a game that can't be read, those who need a file most could not have been given one. Everybody EldenNet speaks
+  for stands in the list now; of whom nothing is known yet it says "Not read yet".
+- Two readings of the same branch by peers, one hour later, found two ways to lose a player's file for good: one that
+  can't be opened for a moment was taken for gone and deleted, and a list that can't be read counted as empty and was
+  written over. Neither shows in a test that only does what the page offers. A file of the player's is deleted by their
+  own Remove alone.

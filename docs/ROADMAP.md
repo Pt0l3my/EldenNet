@@ -4030,9 +4030,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, engine edb38015, WHY§1927): the log holds what the game said against the lines that had been
     named, where a script stays and what it asks there, and why nothing was named. The next package with it shows by
     the first talk whether the reading is right.
-    Later (2026-12-26, WHY§2023): the owner's trial: with text and voice both at none a line lasts no time. Next, for one
-    person alone as the owner wants it: the text at none by itself, and the voice led to a silent recording. The loudness
-    of all voices, which keeps each line's length, is what is left if these fail.
+    Later (2026-12-26, WHY§2023): the owner's trial: with text and voice both at none a line lasts no time. Next, for
+    one person alone as the owner wants it: the text at none by itself, and the voice led to a silent recording. The
+    loudness of all voices, which keeps each line's length, is what is left if these fail.
+    Later the same day (WHY§2029): one person's subtitle can go by the row alone, with the voice heard and the lines'
+    lengths kept. Their voice can't be left out, for a line lasts as long as its voice; a number that no recording has
+    is tried next, once the owner has said yes to it.
+    The sheet of the game's lines is confirmed the same day for the layout: 20 lines met, 20 read by EldenNet's own
+    reader, and the two numbers of a line shown by what the game did without them. Nobody has read a list's answer yet.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5700,6 +5705,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2022): the folder, the choice of the best stretch, the page and the player's spoken line are
     written, with their tests. Left: reading the files in the reader's own program, and the drop zone, which waits for
     GraceUI 0.2.184.
+    Later the same day (WHY§2030): the whole way runs in the stand-in game, from the browser's drop zone to the voice in
+    use, for a character and for the player. Left: a file that can't be opened for a moment is never lost (Quarry), the
+    guide (Support), GraceUI 0.2.184 on its main branch, and Windows' own decoder with a real XWM or FUZ, which only
+    play can show.
 
 ### S17.3 Later [idea]
 
