@@ -5482,6 +5482,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     asked again with words of their own for not knowing: Albus is better for it, and Gurranq growls as before.
     And the memory that rose by some 2 MB an hour in the long play is not EldenNet's: counted block by block, its own
     stays the same.
+    Later the same day (WHY§1932 to WHY§1936, WHY§1938): 49 fuzzers now, one for each reader of what comes from outside:
+    GitHub's list, a speech or a model server's answers, `launcher.toml`, `graceui.toml`, the player's own sound files
+    and the lists of whose voice is which. And the places that read a file of the player's and may write it later were
+    gone through: none writes over one that it couldn't read.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
     Later the same day (WHY§1932 to WHY§1934): random input for what had none yet, whatever answers as a speech or a

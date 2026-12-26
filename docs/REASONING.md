@@ -27353,6 +27353,9 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   0.1.0-prealpha.15's commit, a test build, came out the same, byte for byte, from two builds at the fixed place. The
   package itself had been built in another folder, so its sums could not be held against them. From prealpha.16 on a
   package is packed from the tree that `reproduce.py build` leaves, and its sums are held against a second build.
+- Later the same day: that comparison held the release's `eldennet.dll` and not the test build's, which is a target of its
+  own and is what a test package carries. `--probe` builds that one in the release's place now, and names it
+  `probe/eldennet.dll`, so that neither is taken for the other.
 
 ### 1917. A patch day's release could not be packed: the game's tables alone, held to the release they are for by its own reader
 
