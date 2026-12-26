@@ -225,13 +225,18 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
     return r->messages.back().joined().find("courtesy") != std::string::npos;
   };
   for (const char* line : {"Hello.", "Good evening, Ysolde.", "hey there", "Thank you very much, my friend.",
-                           "Farewell for now.", "Well met!", "See you soon.", "Good night"}) {
+                           "Farewell for now.", "Well met!", "See you soon.", "Good night", "I should be going.",
+                           "I must be off now. Farewell, Ysolde.", "I'll be on my way, then.", "I have to go.",
+                           "Until we meet again.", "Thank you. I'd better be going.", "I will go now.",
+                           "It's time to go, my friend.", "I'll leave you to it"}) {
     CAPTURE(line);
     CHECK(courtesy({line}));
   }
   for (const char* line : {"Hello again, do you remember me?", "Thanks for the bow.", "Good.", "So be it then.",
                            "Good evening. I am back from the ford.", "You.", "Farewell, and mind the ford you spoke of.",
-                           "Hello, 3 times now.", "Hello Ysolde, hello, hello, my good old friend, hello."}) {
+                           "Hello, 3 times now.", "Hello Ysolde, hello, hello, my good old friend, hello.",
+                           "I must go to the castle.", "I will go.", "I should leave the ring with you.",
+                           "Must I be going?", "I'll be off to the ford.", "I must go on. Tell me of the ford."}) {
     CAPTURE(line);
     CHECK_FALSE(courtesy({line}));
   }
