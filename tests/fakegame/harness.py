@@ -17778,9 +17778,8 @@ def job_trial_hush(result, d, foes, pictured, folder):
          "the steps: %s" % spans, failures)
     rows = rows_by(told.get("trial_lines", []), 5)
     need([r[:3] for r in rows] == [[m, n, n] for m in (2, 3, 4, 5, 6) for n in (1, 2)], "the lines: %s" % rows, failures)
-    # The other body's voice: by the places the report counts (four a step, then eight) and the unit suite's numbers.
-    said = [(e["text"], e["voice"]) for e in result.events("FAKEGAME", "spoken")]
-    need(said == [("1", "1")] * 6 + [("1", "2")] * 4 + [("0", "2")] * 2 + [("1", "1")] * 2,
+    said = [(e["text"], e["voice"], e["other"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1", "1")] * 6 + [("1", "2", "2")] * 4 + [("0", "2", "2")] * 2 + [("1", "1", "1")] * 2,
          "the lines as the game had them: %s" % said, failures)
     changes = sheet_changes(result)
     need(changes and changes[-1] == 0 and max(changes) == 8, "the sheet, by the game: %s" % changes, failures)
