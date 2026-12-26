@@ -4907,6 +4907,7 @@ def check_talk_aloud(r):
     made = r.events("ELDENNET", "voice_line")
     need([e.get("letters") for e in made] == [str(len(p)) for p in reply] and not any(e.get("failed") for e in made),
          "the sentences made: %s" % made, failures)
+    need(all(e.get("of") == "file" for e in made), "not all were asked for in the player's own recording: %s" % made, failures)
     # The pages keep the voice's time: the first page up once its sentence is made, the next once both of its sentences
     # are said, which takes longer than to read them.
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]

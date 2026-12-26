@@ -35,7 +35,8 @@ void Voices::use(Cast cast) {
     p.sound = {};
   }
   if (trial_.at == Trial::At::Running) {
-    trial_ = {Trial::At::Done, std::move(trial_.persona), {Fault::Stopped, 0, 0, 0, trial_letters_}, OutputState::Idle};
+    trial_asked_.fault = Fault::Stopped;
+    trial_ = {Trial::At::Done, std::move(trial_.persona), trial_asked_, OutputState::Idle};
     trial_job_ = 0;
   }
   failures_ = 0;
@@ -76,6 +77,18 @@ Line Voices::line_of(const std::string& persona, std::string text) const {
   return l;
 }
 
+SpeechNote Voices::note_of(const Line& l) const {
+  SpeechNote n;
+  n.letters = l.text.size();
+  if (l.sample) {
+    n.of = l.sample == cast_.everyone ? Of::Everyone : l.sample->from_game ? Of::Game : Of::File;
+    n.sample_ms = l.sample->length_ms;
+  } else if (!l.voice.empty()) {
+    n.of = Of::Named;
+  }
+  return n;
+}
+
 void Voices::silence(Speaker& s) {
   mixer_->stop(s.channel);
   s.channel = ++channels_;  // what fades takes no more
@@ -96,10 +109,9 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         Piece p;
         p.state.id = o.id;
         p.voice = o.voice;
-        std::string text = as_said(to_say(o.text), cast_.names);
-        p.letters = text.size();
-        if (!text.empty() && cast_.on && !cast_.server.base.empty())
-          p.job = speech_.ask(line_of(o.persona, std::move(text)));
+        Line line = line_of(o.persona, as_said(to_say(o.text), cast_.names));
+        p.asked = note_of(line);
+        if (!line.text.empty() && cast_.on && !cast_.server.base.empty()) p.job = speech_.ask(std::move(line));
         if (p.job == 0) p.state.at = At::Failed;  // nothing to say, or nobody to say it
         pieces_.push_back(std::move(p));
         break;
@@ -148,6 +160,17 @@ void Voices::forget_all() {
   speakers_.clear();
 }
 
+std::string_view of_name(Of of) noexcept {
+  switch (of) {
+    case Of::Any: return "any";
+    case Of::File: return "file";
+    case Of::Game: return "game";
+    case Of::Everyone: return "everyone";
+    case Of::Named: return "named";
+  }
+  return "any";
+}
+
 // Whether a sentence's sound is far longer than anybody would take over it: some models run on when they miss the
 // sentence's end (WHY§1878), and a minute of breath under one line is worse than the line alone.
 bool ran_on(std::uint32_t length_ms, std::size_t letters) noexcept {
@@ -167,15 +190,18 @@ void Voices::judge(Fault fault) {
 }
 
 void Voices::took(Made& made) {
+  const auto told = [&](SpeechNote note) {
+    note.fault = made.reply.fault;
+    note.status = made.reply.status;
+    note.took_ms = static_cast<std::uint32_t>(made.reply.took.count());
+    note.length_ms = ms_of(made.reply.sound.seconds());
+    if (note.fault == Fault::None && ran_on(note.length_ms, note.letters)) note.fault = Fault::TooLarge;
+    return note;
+  };
   SpeechNote note;
-  note.fault = made.reply.fault;
-  note.status = made.reply.status;
-  note.took_ms = static_cast<std::uint32_t>(made.reply.took.count());
-  note.length_ms = ms_of(made.reply.sound.seconds());
   if (made.job == trial_job_ && trial_job_ != 0) {
     trial_job_ = 0;
-    note.letters = trial_letters_;
-    if (note.fault == Fault::None && ran_on(note.length_ms, note.letters)) note.fault = Fault::TooLarge;
+    note = told(trial_asked_);
     trial_.at = Trial::At::Done;
     trial_.note = note;
     if (note.fault == Fault::None) {
@@ -188,8 +214,7 @@ void Voices::took(Made& made) {
     const auto it = std::find_if(pieces_.begin(), pieces_.end(), [&](const Piece& p) { return p.job == made.job; });
     if (it == pieces_.end()) return;
     it->job = 0;
-    note.letters = it->letters;
-    if (note.fault == Fault::None && ran_on(note.length_ms, note.letters)) note.fault = Fault::TooLarge;
+    note = told(it->asked);
     if (note.fault == Fault::None) {
       it->state.at = At::Ready;
       it->state.length_ms = note.length_ms;
@@ -249,12 +274,15 @@ void Voices::try_it(std::string_view text, std::string_view persona) {
   std::string say = as_said(to_say(text), cast_.names);
   trial_ = {};
   trial_.persona = persona;
-  trial_letters_ = say.size();
   Line l = line_of(std::string(persona), std::move(say));
   if (persona.empty() && !l.sample && l.voice.empty() && !cast_.samples.empty()) l.sample = cast_.samples.begin()->second;
+  trial_asked_ = note_of(l);
   trial_job_ = cast_.server.base.empty() ? 0 : speech_.ask(std::move(l));
   trial_.at = trial_job_ == 0 ? Trial::At::Done : Trial::At::Running;
-  if (trial_job_ == 0) trial_.note = {Fault::Address, 0, 0, 0, trial_letters_};
+  if (trial_job_ == 0) {
+    trial_.note = trial_asked_;
+    trial_.note.fault = Fault::Address;
+  }
 }
 
 void Voices::play(Sound sound) {

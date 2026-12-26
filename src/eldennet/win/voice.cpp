@@ -178,7 +178,12 @@ void give(Shell& s, VoiceRun& v) {
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
     if (n.fault == ev::Fault::None) {
-      log(Line("voice_line").num("took_ms", n.took_ms).num("length_ms", n.length_ms).num("letters", n.letters));
+      log(Line("voice_line")
+              .num("took_ms", n.took_ms)
+              .num("length_ms", n.length_ms)
+              .num("letters", n.letters)
+              .word("of", ev::of_name(n.of))
+              .num("sample_ms", n.sample_ms));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
       std::vector<std::uint32_t> sorted = v.took;
@@ -191,7 +196,9 @@ void notes(VoiceRun& v) {
               .word("failed", ev::fault_name(n.fault))
               .num("status", static_cast<std::uint64_t>(std::max(n.status, 0)))
               .num("took_ms", n.took_ms)
-              .num("letters", n.letters),
+              .num("letters", n.letters)
+              .word("of", ev::of_name(n.of))
+              .num("sample_ms", n.sample_ms),
           LogLevel::Warn);
       v.facts.trouble = trouble_of(n.fault);
     }

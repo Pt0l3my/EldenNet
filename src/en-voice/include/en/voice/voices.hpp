@@ -43,12 +43,19 @@ struct Cast {
 [[nodiscard]] std::string to_say(std::string_view text);
 
 // One sentence of the server's, for the log: numbers alone.
+// Whose voice a sentence was asked for in: a recording the player put there, one from their game, the one for everybody
+// without their own, a voice of the server's by its name, or whatever the server has.
+enum class Of : std::uint8_t { Any, File, Game, Everyone, Named };
+[[nodiscard]] std::string_view of_name(Of of) noexcept;
+
 struct SpeechNote {
   Fault fault = Fault::None;
   int status = 0;
   std::uint32_t took_ms = 0;
   std::uint32_t length_ms = 0;
   std::size_t letters = 0;
+  Of of = Of::Any;
+  std::uint32_t sample_ms = 0;  // how long the recording handed over is
 };
 
 // The player's own try of the server, from the settings' page.
@@ -107,7 +114,7 @@ class Voices {
     proto::SpeechState state;
     proto::SpeechId voice = 0;
     std::uint64_t job = 0;  // 0: not with the server
-    std::size_t letters = 0;
+    SpeechNote asked;  // its letters, and whose voice it was asked for in
     Sound sound;
     bool dropped = false;
   };
@@ -121,6 +128,7 @@ class Voices {
   [[nodiscard]] Speaker& speaker(proto::SpeechId voice);
   [[nodiscard]] Piece* piece(proto::SpeechId id);
   [[nodiscard]] Line line_of(const std::string& persona, std::string text) const;
+  [[nodiscard]] SpeechNote note_of(const Line& l) const;
   void silence(Speaker& s);
   void took(Made& made);
   void judge(Fault fault);
@@ -138,7 +146,7 @@ class Voices {
   std::vector<SpeechNote> notes_;
   Trial trial_;
   std::uint64_t trial_job_ = 0;
-  std::size_t trial_letters_ = 0;
+  SpeechNote trial_asked_;
   int failures_ = 0;
   std::uint64_t rest_until_ = 0;
   std::uint64_t ms_ = 0;

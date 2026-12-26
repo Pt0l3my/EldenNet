@@ -117,6 +117,8 @@ TEST_CASE("voices: a sentence is made, waits for its Play, sounds and is done; t
   REQUIRE(notes.size() == 2);
   CHECK(notes[0].fault == Fault::None);
   CHECK(notes[0].letters == 17);
+  CHECK(notes[0].of == Of::File);
+  CHECK(notes[0].sample_ms >= 3000);
   CHECK(s.voices.notes().empty());
 }
 
@@ -225,7 +227,7 @@ TEST_CASE("voices: a try as a character is made from their sample, and as nobody
   Stage s;
   Cast c = s.cast();
   c.on = false;  // the page tries with the switch off too
-  c.samples["miller"] = make_sample(write_wav(tone(5)), "Another's words.");
+  c.samples["miller"] = make_sample(write_wav(tone(5)), "Another's words.", true);
   s.voices.use(c);
   const auto said_with = [&](std::string_view as) {
     s.voices.try_it("This is a try.", as);
@@ -245,6 +247,42 @@ TEST_CASE("voices: a try as a character is made from their sample, and as nobody
   CHECK(miller.dump().find("Another's words.") != std::string::npos);
   CHECK(wren.dump().find("The words of it.") != std::string::npos);
   CHECK(nobody == miller);
+}
+
+TEST_CASE("voices: a line tells whose voice it was asked for in, so that a log shows which recordings a server refuses") {
+  const auto tried = [](auto&& change, std::string_view as) {
+    Stage s;
+    Cast c = s.cast();
+    change(c);
+    s.voices.use(c);
+    s.voices.try_it("This is a try.", as);
+    return s.voices.trial().at == Trial::At::Done ? s.voices.trial().note : [&] {
+      for (int i = 0; i < 800 && s.voices.trial().at == Trial::At::Running; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        s.voices.poll(s.ms());
+      }
+      return s.voices.trial().note;
+    }();
+  };
+  const auto game = [](Cast& c) { c.samples["wren"] = make_sample(write_wav(tone(5)), "Its words.", true); };
+  CHECK(tried([](Cast&) {}, "wren").of == Of::File);
+  const SpeechNote taken = tried(game, "wren");
+  CHECK(taken.of == Of::Game);
+  CHECK(taken.sample_ms == 5000);
+  const SpeechNote unsent = tried(
+      [&](Cast& c) {
+        game(c);
+        c.server.base.clear();
+      },
+      "wren");
+  CHECK(unsent.fault == Fault::Address);
+  CHECK(unsent.of == Of::Game);
+  CHECK(tried([](Cast& c) { c.everyone = make_sample(write_wav(tone(4)), "For all."); }, "miller").of == Of::Everyone);
+  const auto named = [](Cast& c) { c.samples.clear(), c.everyone_voice = "narrator"; };
+  CHECK(tried(named, "miller").of == Of::Named);
+  CHECK(tried(named, "miller").sample_ms == 0);
+  CHECK(tried([](Cast& c) { c.samples.clear(); }, "miller").of == Of::Any);
+  CHECK(of_name(Of::Game) == "game");
 }
 
 TEST_CASE("voices: the player's own try says one sentence and tells how it went") {
