@@ -159,8 +159,10 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
 
   using en::shell::Recordings;
   Recordings& reader = recordings(s);
-  for (Recordings::Heard& h : reader.take_heard()) {
-    if (!r.asked || h.ref != *r.asked) continue;
+  std::vector<Recordings::Heard> heard;  // taken only while an answer is owed here: else it is somebody else's
+  if (r.asked) heard = reader.take_heard();
+  for (Recordings::Heard& h : heard) {
+    if (h.ref != r.asked) continue;
     r.asked.reset();
     if (const auto* word = std::get_if<std::string_view>(&h.what)) {
       if (r.ask.what == Ask::What::Sound && *word == "none") {

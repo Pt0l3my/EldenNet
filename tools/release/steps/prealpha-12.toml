@@ -1,0 +1,82 @@
+# What to test in 0.1.0-prealpha.12, shown over the game by the launcher's panel (O265): each character's own voice out of
+# the player's game (O270), and the words over those who sit, stand or tower (O257). Every step says where, who and the
+# nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-12"
+what = "their own voices, from your game"
+
+[[step]]
+title = "Take your own recording out"
+where = "The title screen, before you load your character. Your speech server is running."
+do = "Press F5 and open Voice, Text-to-speech. Under Recordings press Open the folder. Move kale.wav out of it, and everyone.wav if you have one. Your own files go before the game's, so he would keep the old voice."
+should = "The folder holds no recording of yours any more. The folder game in it is EldenNet's: leave that one."
+button = "They are out"
+minutes = 1
+
+[[step]]
+title = "See whose voices your game has"
+where = "Still the title screen: F5, Voice, Voice samples."
+do = "Wait until the list is there, and look for Merchant Kale in it."
+should = "Within half a minute a list of names, each with a number of recordings. Kale's line says how long the one in use is."
+button = "Kale is listed"
+minutes = 2
+
+[[step]]
+title = "Listen to three of Kale's"
+where = "The same page: F5, Voice, Voice samples."
+do = "Choose Merchant Kale in the list. Press Hear at the one marked In use, and at two others."
+should = "Each one is his voice from the game, with the words that stand beside it. A long list may take a few seconds to open."
+button = "I heard him"
+minutes = 2
+
+[[step]]
+title = "Ask Kale something"
+where = "Load your character. Limgrave, the grace Church of Elleh. Merchant Kale sits by his fire inside the ruined church, a few steps from the grace."
+do = "Stand three steps from him. Press B, type: What do you know of Stormveil Castle? Then press Enter."
+should = "He answers in his own voice, the one you know from the game. If he sounds rushed or odd, write it in a note."
+button = "It was his voice"
+minutes = 2
+
+[[step]]
+title = "Look where his words stand"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Ask him anything again. While his words are over him, take a picture with this panel's key."
+should = "The words stand close above his hat, not high up in the air."
+button = "Close above him"
+minutes = 1
+
+[[step]]
+title = "Give Kale another recording"
+where = "The same place. F5, Voice, Voice samples, Merchant Kale."
+do = "Press Use at another recording, one of 6 to 10 seconds in a calm voice. Close the menu with F5 and ask him something."
+should = "The page marks the new one as in use, chosen by you. His next answer sounds like that recording."
+button = "It changed"
+minutes = 2
+
+[[step]]
+title = "Ask somebody else"
+where = "Limgrave, the grace Stormhill Shack. Roderika sits inside the hut by the road. If she isn't there any more: Roundtable Hold, the grace Table of Lost Grace, by the fire."
+do = "Stand in front of her. Press B, type: Are you all right? Then press Enter. Take a picture while her words are over her."
+should = "She answers in her own voice, and her words stand close above her head. You never chose anything for her."
+button = "It was her voice"
+minutes = 2
+
+[[step]]
+title = "Somebody of ordinary height who stands"
+where = "Limgrave, the grace The First Step. White Mask Varre stands beside the grace. If he is gone in your game: Sir Gideon in his study, Roundtable Hold, the grace Table of Lost Grace."
+do = "Stand in front of him. Press B, ask him anything, and press Enter. Take a picture while his words are over him."
+should = "His words stand a hand above his head, and he speaks in his own voice."
+button = "Just above his head"
+minutes = 2
+
+[[step]]
+title = "Somebody very tall"
+where = "North-west Liurnia, the grace Road to the Manor. War Counselor Iji, a giant smith, sits by the road beside the grace. Skip this one if you haven't been there."
+do = "Stand ten steps from him, so that you see his head. Press B, ask him anything, and press Enter. Take a picture while his words are over him."
+should = "His words stand above his head, not in front of his chest."
+button = "Above his head"
+minutes = 2
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."

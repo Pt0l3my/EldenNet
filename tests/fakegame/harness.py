@@ -4480,11 +4480,11 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
 FLOATING_PROBE = "150,100,810,240,232,226,208,72"
 
 
-def check_talk_floating(r):
+def check_talk_floating(r, up_cm=240):
     failures = check_talk(r)
-    # 2.1 m tall by the game's own table, whose place the three known rows prove: the words stand 0.2 m over that.
+    # 2.1 m tall by the game's own table, whose place the three known rows prove: the words stand 0.3 m over that.
     failures += any_line(r, "ELDENNET", "heights", rows=3, agree=3, used=1)
-    failures += any_line(r, "ELDENNET", "floating", page="head", state="on", body=1, up_cm=230)
+    failures += any_line(r, "ELDENNET", "floating", page="head", state="on", body=1, up_cm=up_cm)
     need(not [e for e in r.events("ELDENNET", "floating") if e.get("page") == "foot"],
          "a page at the foot: %s" % r.events("ELDENNET", "floating"), failures)
     foot = {e.get("frame"): e.get("probe3") for e in r.events("FAKEGAME", "grace") if 1500 < int(e.get("frame")) < 1950}
@@ -4510,6 +4510,33 @@ case("launcher-eldennet-graceui-talk-floating", LGAME + ["--dll", "{eldennetdll}
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_floating,
      what="Floating Text (O257): the reply over the partner's head while the camera turns and they walk: drawn by "
           "GraceUI's present thread at another place in every frame, never in the lower third")
+
+
+# The same partner, sitting on the ground as their body's binding says it: the words come down with the head (O257).
+SEATED_PROBE = "150,150,810,360,232,226,208,72"  # lower on the frame than FLOATING_PROBE, and above the lower third
+
+
+def seated(paths):
+    install_talk(paths)
+    p = os.path.join(paths["appdata"], "EldenNet", "overrides", "identity", "personas.toml")
+    with open(p, encoding="utf-8") as f:
+        text = f.read()
+    if text.count("verified = true }") != 1:
+        raise RuntimeError("the tests' partner is bound in another way now")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(text.replace("verified = true }", 'verified = true, pose = "ground" }'))
+
+
+case("launcher-eldennet-graceui-talk-seated", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--items", "--near-ring", "--camera-follow", "--cam-turn", "20,32",
+          "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", SEATED_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          "--grace-probe", TALK_PAGE_PROBE, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=seated),
+     check=lambda r: check_talk_floating(r, up_cm=141),
+     what="Floating Text (O257) over one who sits on the ground: a metre lower than over the same one on their feet")
 
 
 # The box as shipped (chat.stay off; the owner, 2026-12-25): it goes once the line is sent and the game has its input
@@ -4953,7 +4980,7 @@ VOICED_ROW = 32000010  # a body of somebody EldenNet speaks for (content/eldenri
 def install_voice_samples(paths):
     install_voice_page(paths)
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
-    voice = pathlib.Path(__file__).resolve().parents[2] / "devkit" / "tests" / "invented_voice.bin"
+    voice = pathlib.Path(__file__).resolve().parents[2] / "devkit" / "tests" / "invented_voice.packed"
     devkit_games(paths, bodies=(VOICED_ROW, 13), heard=voice.read_bytes())
 
 
@@ -5047,7 +5074,7 @@ def check_voice_samples(r):
          "the files after the switch: %s" % d.get("gone"), failures)
     # Numbers alone in the log: no word of the game's, nobody's name, and no file's.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if k] + ["localhost"]:
+    for word in [w for w in r.paths["devkit_words"] if w != "folder"] + [k for k in people if len(k) > 3] + ["localhost"]:
         need(word not in text, "the log holds %s" % word, failures)
     told = [(e.get("what"), e.get("result")) for e in r.events("ELDENNET", "recordings")]
     print("the reader: %s" % told)

@@ -606,7 +606,8 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
         w.map = {static_cast<std::uint8_t>(*aa), static_cast<std::uint8_t>(*bb)};
       }
       w.place = static_cast<std::uint32_t>(*n);
-      w.area = of ? std::optional<std::uint32_t>(static_cast<std::uint32_t>(*of)) : std::nullopt;
+      w.area.reset();
+      if (of) w.area = static_cast<std::uint32_t>(*of);
     } else w.banner = static_cast<std::uint16_t>(*n);
     return std::nullopt;
   }
