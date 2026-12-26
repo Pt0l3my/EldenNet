@@ -470,6 +470,7 @@ are shown directly, never prompted.
 | `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7); KN8 knows its words (O196) |
 | `tags` | `{race, faction}`, words | each a word of `identity/types.toml`'s `[tags]` (≤ 32 chars), optional | code only | O193: the type catalogue's words (§1.4), so the settings page can group named characters with the types; never rendered. Written as a stranger would see it, as `public.what_they_are` is, since a page that groups by it shows it |
 | `young` | bool | optional, false | block 3 | 2026-12-22 (WHY§1475): a child, or one who speaks as a child: one line keeps courting and the body out of its talk. Not in the player's layer |
+| `does` | [`go \| heal \| hold \| lend`] | ≤ 4, optional, none; a stage sets it anew under `[stages.self]` | block 11 (left out there) | 2026-12-26 (WHY§2009): the deeds the game itself has it do for the Tarnished. A line that asks for any other of the four gets a sentence on what they do instead |
 | `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
 | `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
@@ -2301,6 +2302,12 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 *Since 2026-12-25 (O181's note; WHY§1870):* the Recall ask is in few words: one line, "Recall:" and the few words above that answer this, or "Recall: nothing"; after it only the spoken words. It takes about 35 tokens in place of 56.
 
 *Since 2026-12-25 (WHY§1872):* a player who speaks of ending or hurting themselves is answered in earnest. Block 1 holds a sentence that this comes before all else; and where a line since the persona's last answer says it plainly in English (`speaks_of_own_harm`), block 11 gives a task of its own in place of everything it holds otherwise: no wit, trade or riddles, they want the player to live, and they send them to someone who can sit with them.
+
+*Since 2026-12-26 (Lore's B148; WHY§2009, WHY§2010):* nobody in a talk can come along, lead the way, heal, embrace or
+lend, and models say that they do. Where the newest line that asks for one of these is found (`asked_deed`: English
+signs, which rather miss a line than take one wrongly), block 11 says on that turn alone, right before "Answer as", what
+the person does instead; there are four sentences, one for each kind, and 50 tokens of room. What the player wrote goes
+into the prompt as always; only the kind chooses the sentence. A deed of the persona's `does` gets none.
 
 *Since 2026-12-25 (the owner's reading of the prompts; MEM §5.5):* block 7 gives the stage's mood as "You feel …" in a
 talk's first exchange and as "When this talk began you felt …" from the second on, so that what was said since
