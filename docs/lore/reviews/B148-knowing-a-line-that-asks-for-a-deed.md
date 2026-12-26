@@ -58,3 +58,35 @@ What they say then is as today: nobody has tested it, for it is no worse than it
 ## Boc's card
 
 V74's bar 7 holds, so the second card is in: until his things are back he can mend nothing, and says so.
+
+## Read again by Quarry, and mended (B150, 2026-12-26)
+
+Quarry ran the signs over 1,610 lines that the Tarnished says in our tests (34 taken, and all 34 ask for that deed) and
+over some 290 of its own, made to trip them. It named 13 lines of ordinary talk that were taken, three askings that got
+the wrong deed, and six that went through. It also found that the file did not compile for Windows.
+
+I then wrote 54 sayings and 24 askings of the same kinds before touching the list: 26 of the 54 were taken, and 10 of
+the 24 found. So the list was mended by cause and not by line:
+
+| Cause | Mend |
+|---|---|
+| "Take", "get", "look" with any part of the body was *heal* ("Take my hand", "Get off my back") | Those verbs want a wound; "look at my arm" stands by itself; "take my hand" is *hold* |
+| "Why don't you", "How about you" could never match, for the piece was dropped as a question first | Both open the piece now, and so do "Do you want to", "Are you willing to", "Why not", "How about" |
+| What is the Tarnished's own is asked back ("Give me my sword") | No lending |
+| What one gives of oneself ("your silence", "your best", "Spare me your lies") | A list of its own, right after "your" |
+| Sayings that begin as an asking does ("Bring me up to speed", "Hold your head high", "Let me sleep on it") | A short list for each kind |
+| "I have your ring" was a wish to keep it | Only after "if" or "I would like to" |
+
+"Watch my back" is the thirteenth. It stays an asking to come along, for that is what it asks.
+
+| | Before | After |
+|---|---|---|
+| Quarry's lines: askings right, of 9 | 0 | 9 |
+| Quarry's lines: ordinary talk taken, of 12 | 12 | 0 |
+| My askings right, of 24 | 10 | 24 |
+| My sayings taken, of 54 | 26 | 0 |
+| The four earlier sets: found, of 420 | 370 | 370 |
+| The four earlier sets: ordinary talk taken, of 700 | 0 | 0 |
+
+**These lines had all been read when the list was mended,** so the last column says that nothing broke, and not how
+well it does on new ones. For that Quarry is asked to try it once more with lines I have not seen.

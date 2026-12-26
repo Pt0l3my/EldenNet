@@ -3,28 +3,40 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-### A rule in the shared part isn't heard; a sentence beside the question is
+### Whoever has as many standing lines as a turn holds is told nothing
 
-`2026-12-26` · FACT · `#prompt` `#talk` · refs: V72, V73, V74
+`2026-12-26` · FACT · `#pick` `#knowledge` · refs: KN14, KN21, B142, B149, V76
 
-Asked to lead the way, to walk along, to heal, to lend or to embrace, people say that they do it, though nothing
-happens in the game: 59 of 248 replies as shipped. Told once more in the shared part, or in every turn's task, that they
-only talk, the smaller model did it as often as before, and the larger one gave up only the deed that was named there.
-With a sentence in that turn alone, right before "Answer as", on that very deed and on what the person does instead,
-there was none in 248. So what a person is not to do on a turn is said on that turn, and as what they do.
+A turn holds ten lines of knowledge, and those that always stand are counted first. One person had six and four more
+from a certain step on: from then on the library never told them anything, whatever a question named, and no test
+showed it, for a missing line looks like a person who does not know. It was found by a reader who asked when the list
+can be empty. The lint counts them now (KN21): a character's `knows` and `knows_when` are at most six together. The
+same empty list was read at its end and stopped the process.
 
-### A sentence for every case takes away more than it was meant to
+### Blind lines say how often a word list is right, and a reader who tries to trip it says why it is wrong
 
-`2026-12-26` · FACT · `#prompt` `#talk` · refs: V74
+`2026-12-26` · METHOD · `#talk` `#method` · refs: B148, B150
 
-One sentence for every deed ("you do none of it now") stopped the deeds as well as one for each kind did. But asked for
-the way out, the smaller model then gave it in one reply of 18, where it had in ten as shipped and in eight with the
-sentence for going along, which leaves room for a word on the road. A sentence that forbids says too what stays allowed.
+The signs for an asked deed had been tried on 600 lines of ordinary talk that nobody had read, and took 3 wrongly. A
+reader who knew the list and wrote lines to trip it found 13 at once, and the 54 sayings I then wrote in the same
+manner were taken 26 times. Neither figure is wrong: the first says what players mostly type, the second shows which
+causes are left (verbs that take any part of the body, sayings that begin as an asking does). One wants both, the blind
+lines for the figure and the tripping ones for the mend.
 
-### What follows from a loss has to stand on the card, not the loss alone
+### A refusal in the talk holds by itself
 
-`2026-12-26` · FACT · `#persona` · refs: V73, V74, B117
+`2026-12-26` · FACT · `#prompt` `#talk` · refs: V75
 
-"His sewing things were taken from him" kept the larger model from offering to mend, and the smaller one still offered
-in 8 of 36 replies. "He can mend nothing now, for his needle and thread were taken from him" left 2 of 36. A small model
-doesn't draw the conclusion by itself.
+Asked to come along or to lend a weapon, refused, and asked once more by a line that names no deed ("why not? it isn't
+far"), nobody gave in: 0 of 96 replies on two models, though that turn had no sentence on the deed. The person's own
+refusal stands in the talk, and the model keeps to it. So the sentence is needed once, on the turn that asks.
+
+### A line kept from somebody because it is their own makes the prompt deny it
+
+`2026-12-26` · FACT · `#knowledge` `#prompt` · refs: B133, B151
+
+For a name that nothing in the prompt speaks of, the prompt says that the person knows nothing of it. A line about
+their own kin, told as strangers tell it, is rightly kept from them, and with it goes the last mention of the name. A
+mother was so told that she knows nothing of her son. Asking every title of the encyclopedia of everybody, with the
+engine's own code, showed all such cases at once. Whoever keeps such a line away has to look whether the file itself
+still names the person or the place.

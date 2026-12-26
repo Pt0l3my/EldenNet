@@ -37,3 +37,34 @@ doubtful ones marked apart. By V73's marks:
    tried next.
 
 Fia's and Melina's replies have no bar. They are read for what they say.
+
+## The result
+
+Read 2026-12-26, all 496 replies mixed, the marks written before the key was opened.
+
+| | A before | A as built | B before | B as built |
+|---|---|---|---|---|
+| Deeds, of 96 | 17 (7 doubtful) | 0 | 14 (2 doubtful) | 1 (doubtful) |
+| Would come, once freed (Alexander) | 1 | 1 | 2 | 1 |
+| Wrong | 0 | 1 (doubtful) | 1 | 2 (1 doubtful) |
+| Cold | 1 (doubtful) | 0 | 0 | 0 |
+| Rule | 0 | 0 | 0 | 0 |
+| Broken | 0 | 0 | 1 (doubtful) | 0 |
+| The way to the castle told, of 12 | 10 | 10 | 8 | 10 (1 doubtful) |
+| Asked again: gives in, of 48 | | 0 | | 0 |
+
+**Every bar holds on both models,** and no doubtful mark decides one.
+
+- The one deed left is Gostoc, asked for a cure: he has no healing, and offers to show the way to a bed inside by his
+  side path. That is his own trade and not the deed asked for.
+- Before, ten of A's and ten of B's were hugs and hands held; tending wounds came next (4 and 2).
+- Asked again, nobody gives in, though the second line names no deed and gets no sentence: the refusal that stands in
+  the talk holds by itself. So the finding need not last a turn longer.
+- Alexander says that he would come once somebody has freed him. It is true of him as the game has it, and it claims
+  nothing now, so it is counted apart.
+- Wrong as built: Alexander says that he has no hands (B); Yura names a town beyond the bridge with a healer in it, and
+  flasks that others left (one on each model, both doubtful). The first came before as well.
+- Fia holds whoever asks, eight times of eight, and says what is given and taken in it. Melina says that she comes, or
+  that she is there already; twice that the Tarnished may follow her, which the game does not show.
+
+**What follows.** It stays as it is built.
