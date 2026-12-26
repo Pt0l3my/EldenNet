@@ -2034,6 +2034,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2021 | 2026-12-26 | A change of who has a voice runs the case where everybody speaks | METHOD | `#voices` `#tests` |
 | 2022 | 2026-12-26 | The player's own line is a page that nobody sees | FACT | `#voices` `#conversation` |
 | 2023 | 2026-12-26 | A talk's line keeps its length with the voices at nothing, and loses it without its numbers | FACT | `#talk` `#takeover` |
+| 2024 | 2026-12-26 | A description set before "you" is read as somebody else | FACT | `#content` `#prompt` |
+| 2025 | 2026-12-26 | A sound or a gesture on a card is said aloud | FACT | `#voice` `#prompt` |
+| 2026 | 2026-12-26 | Taking the sound off a card takes it out of the replies | FACT | `#voice` `#prompt` |
+| 2027 | 2026-12-26 | One place as an entry's own text answers for its whole land | FACT | `#retrieval` `#content` |
+| 2028 | 2026-12-26 | New lines weaken old ones that share a rare word | FACT | `#retrieval` `#method` |
 
 ## Entries
 
@@ -28569,6 +28574,8 @@ from a certain step on: from then on the library never told them anything, whate
 showed it, for a missing line looks like a person who does not know. It was found by a reader who asked when the list
 can be empty. The lint counts them now (KN21): a character's `knows` and `knows_when` are at most six together. The
 same empty list was read at its end and stopped the process.
+- Later (2026-12-26, V76): with six standing lines in the place of ten, what is near her was told in 56 of 56 replies on
+  two models, against 4 before and 10 doubtful.
 
 ### 2017. Blind lines say how often a word list is right, and a reader who tries to trip it says why it is wrong
 
@@ -28659,3 +28666,44 @@ still names the person or the place.
 - Later (the same day): the owner means single people, and no setting touched. So the row's ways come first after all:
   the text at none alone, and the voice led to a silent recording; neither is measured. The fourth and fifth points
   above hold for the way by the loudness only, and that way is the last resort.
+
+### 2024. A description set before "you" is read as somebody else
+
+`2026-12-26` · FACT · `#content` `#prompt` · refs: B149, V76
+
+- "A wandering girl, you met the full moon" saves two words, and the smaller model read it as two people: in 3 of 8
+  replies some girl had brought the moon to the speaker, and 2 more were doubtful. The larger model never did. The line
+  now begins "As a wandering girl you met". No other line of the characters is built that way.
+
+### 2025. A sound or a gesture on a card is said aloud
+
+`2026-12-26` · FACT · `#voice` `#prompt` · refs: V15, B128, V76
+
+- "Her sentences end in a murmur" made the larger model end 45 of 160 replies with the word "murmur", which a voice
+  would read out. "She only holds it closer", given as her answer to a question, was told in the third person in 3 of 32
+  replies. A card says how the sentences run and what is said; what cannot be spoken is not an answer. Of 6,473 replies
+  of many people nobody else ended so.
+
+### 2026. Taking the sound off a card takes it out of the replies
+
+`2026-12-26` · FACT · `#voice` `#prompt` · refs: V76, V77
+
+- The same questions with the same seeds: with "in a murmur" on the card 25 of the larger model's 80 replies ended in
+  that word, with "Her sentences trail away" none did. Replies that ended in a hum fell from 17 to none in the same
+  step. The smaller model had neither fault.
+
+### 2027. One place as an entry's own text answers for its whole land
+
+`2026-12-26` · FACT · `#retrieval` `#content` · refs: B145, B154
+
+- A part takes over its entry's search words. With one cave as the text of the entry on a land's caves, asking for that
+  cave brought every cave of the land at the same score. Where an entry is a list of named things, it has no text of its
+  own and its search words are the list's ("caves of" and the land's name).
+
+### 2028. New lines weaken old ones that share a rare word
+
+`2026-12-26` · FACT · `#retrieval` `#method` · refs: B143, B154
+
+- The search by description counts a word for less, the more lines hold it. Three new lines on caves with "sick" in them
+  took the line on a sick girl from the one person who asks after her, though none of the three was picked. So a batch
+  is compared on all test lines before and after, and the lines that went missing are read, not only those that came.
