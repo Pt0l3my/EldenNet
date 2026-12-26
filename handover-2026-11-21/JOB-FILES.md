@@ -129,6 +129,20 @@ end the steps that were not gathered by number, with a second run of the job, wh
   came to be asked for, found or not, near too, its two numbers, type, team, dead bit, health as none, some or all, the
   looks and times), and how the eight nearest were found by their handles beside the near list (`bodies_near`). No
   handle is written.
+- `points = true`, in `[seek]` (since package 64; it needs a `[[watch]]`): for the player's body and up to four near it
+  (within eight metres, alive), a walk from the body's own object through its pointers, six steps deep at most, once
+  the body has stood still for half a second. Of each object only the places are kept where three numbers are a point
+  within a metre sideways and 0.25 to 2.6 m over the feet: in the world, or in the body's own axes where a turn stands
+  beside them. About ten times a second each is read again and written when it has moved three millimetres. All of it
+  goes into a file of its own, `lodestar-points.bin` (384 MB at most; read and checked by `tools/tape/points.py`):
+  steps and offsets, millimetres from the feet, the body's place, turn and animation number, its kind and entity
+  number. No byte of an object stands in it as it is, so no text can; the save data's object, the character's sheet and
+  other characters' objects are not entered. The report has counts alone (`body_points`). A walk of the player's body
+  takes about half a minute, of another's half of that: give a step's wait the time for it, and do the poses after it.
+- `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
+  the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
+  report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
+  how many had their words, no text's number, a number that no table has, or could not be read. No word and no number.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
   512 at most (46 until package 61), all ranges together. They are asked with the round's own 209, once a second. The
   report's list of flags has them after those, of the kind `job`: answered or not, set at the first answer, set now,
@@ -186,7 +200,8 @@ end the steps that were not gathered by number, with a second run of the job, wh
 
 - An address, an offset into code, a pattern, a class name or a process. Objects are labels; `from` and `span` count
   inside a labelled object.
-- A write, a call, a hook, a key press, a network use, another program. There is no operation for any of these.
+- A write, a call, a hook, a key press, a network use, another program. There is no operation for any of these. (One
+  package is excepted, for the three changes that the owner allowed on 2026-12-25: section 10.)
 - A path. The folder comes from the id.
 - Text of the game. The readers behind the labels keep the rules they have (no string byte, no byte of a row).
 - Anything about safety: the name guard, the scrub, the pictures' rules (K264, K268, K279), the offline start. They
@@ -346,3 +361,33 @@ field, changes a size or a stride, or adds a class, is a new verification.
 3. `sheet` and `save_data` hold the owner's numbers (level, runes, what they carry). A file naming either is refused
    unless its start file also carries `--allow-sheet`, which Lodestar writes only after the owner's word for that
    package.
+
+## 10. The words of the trials (O268, 2026-12-25): one package, three changes
+
+The owner allowed three changes of a moment, and nothing beside them (docs/ops/spikes/2026-12-25-first-writes.md,
+section 6). A step names which of them it is by one word. No word says where anything lies, or what is put there: the
+program knows its five places, and a file can't name another.
+
+| In a step | What it means | Where it may stand |
+|---|---|---|
+| `trial = "look"` | the one the game offers a talk with is asked to look at the player | a wait of at most 10 s |
+| `trial = "row"` | the text's number of the list's last line is at none until the press | a step of the tester's, together with `save = "changed"` |
+| `trial = "learn"` | which lines are spoken is noted, in memory alone; nothing is changed; a second one learns anew | a step of the tester's |
+| `trial = "text"`, `"voice"`, `"both"` | those lines are spoken without their text, their voice, or either | a step of the tester's, after one that learns |
+| `save = "first"`, `"again"`, `"changed"`, `"back"` | the game's save written in this step is kept (`first`) or compared with that one | a step of the tester's |
+
+A trial comes only after the first press. What the launcher says of a save is "the same", "not the same" or "not told",
+in the step's answer and in its log. Where `again` was not "the same", `changed` and `back` are "not told" (K952). In every
+step with a word of the talk the report counts how long each line stood (`trial_lines`), by 1, 2, 3 and no number of it.
+
+Such a file is refused by every program unless four things hold:
+
+1. its start file carries `--allow-write`, which stands only in the package of the trials;
+2. the DLL is that package's own, built with `EN_TRIAL`. Any other eldennet.dll refuses the job, and does not know the
+   name of the file that writes;
+3. `eldennet-trial.dll` lies beside it. Without it the round reads on and tries nothing;
+4. the package was built as the kind `trial` (tools/spikepkg/build.py). Every other kind refuses the job, the file and any
+   program that knows it.
+
+The dry run of such a job asks the fake game itself what it saw: who looked at the player and for how long, which lines
+came without text or voice, and whether everything stood at the end as it stood at first.
