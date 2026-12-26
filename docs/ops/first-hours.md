@@ -4,11 +4,15 @@ A sheet for the first build that talks, in the order you meet things. It says wh
 do, what should happen, and what is worth writing down. Nothing here needs more than a keyboard and a mouse. What can be
 tested without the game is tested; this is the rest, which only the real game can show.
 
-It comes as `EldenNet-Play.zip`, with its own README on how to install it. This is the sixth build you get
-(0.1.0-play.7; **System › Status** shows the version). Delete the old EldenNet folder and unpack this one in its place:
-your settings, memories and logs lie elsewhere and stay, and the launcher puts the newer GraceUI into the game's folder.
+It was written for the first builds, the last time for 0.1.0-play.7. Since 0.1.0-prealpha.8 every package brings a short
+sheet of its own and shows its steps over the game, and those come first where they differ. What stays true here is who
+to go to, how to get there and what should happen. **System › Status** shows the version you play.
 
-**What is new in this one, all from your own evening with play.6:**
+**Installing, since 0.1.0-prealpha.12:** unpack the package into the game's folder `Game`, so that `EldenNet.exe` lies
+beside `eldenring.exe` with the folders `EldenNet` and `GraceUI`, and start `EldenNet.exe`. Your settings, memories,
+voices and logs stay in `%APPDATA%\EldenNet`.
+
+**What was new in 0.1.0-play.7, all from your own evening with play.6:**
 
 - **B and Tab are the game's again wherever you don't walk about.** A new character's name can have a B in it. EldenNet
   has its keys only in the world; on the name screen, in the game's menus, on the map, in shops and while it loads the
@@ -28,15 +32,18 @@ still have to read from your game who is asleep. The characters only talk; they 
 
 ## Before you start
 
-- **Leave ERSS off (upscaling and frame generation) while you test.** The menu's program no longer crashes the game
-  beside it, as you found, but its menu doesn't show there yet. The mend for that is being built.
+- **Beside ERSS (upscaling and frame generation).** GraceUI 0.2.176 has shown its menu beside it on your PC, frame
+  generation and HDR included (2026-12-26). EldenNet's own chat box and subtitles beside it are still to be seen there.
+  Where ModEngine2 loads ERSS, unpack EldenNet into the `Game` folder of the copy that ModEngine2 starts, add
+  `EldenNet\eldennet.dll` there as a second entry of `external_dlls`, and start the game as you do today: EldenNet starts
+  its own watcher. Copy your saves first, for only a start by `EldenNet.exe` keeps copies of them.
 - Play on your own saves. EldenNet writes nothing into the game or a save, and its launcher keeps copies of the last ten.
 - A new character shows the most: people greet a stranger there. A character far into the game shows whether they know
   how the land stands. One evening with each is better than two with one.
 - Write one line per thing that struck you, with the time on the clock. The time is enough for us to find the rest.
-- If the chat box and the subtitles look pale, with grey words on a milky ground: press F5, open GraceUI's own page
-  **Menu**, section **Screen**, and set **HDR** to **Off**. GraceUI takes the picture for HDR where it isn't; the next
-  GraceUI asks the game itself.
+- GraceUI asks the game itself whether its picture is HDR. If the menu, the chat box and the subtitles still look wrong:
+  press F5, open GraceUI's own page **Menu**, section **Screen**, and set **HDR** to **Off** when they look faded or
+  washed out, and to **On** when they glare.
 - To send it back: **Tools › Bug report** makes the report. Its page says what is in it before you save it.
 - To send the logs too: **System › Logs › Open the logs folder**, and send `eldennet.log` and `launcher.log`. Without the
   menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. They hold no key and nothing that

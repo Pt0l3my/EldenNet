@@ -914,8 +914,9 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - gives: 0014 step 6, with Quarry; each tool its own piece.
     Built by Quarry (0013 §13; in feat/engine at 7d301d85): the self-test (Tools › Devkit), one text by its table and
     number (Game texts) and the three maps (Game map). The images' viewer on 2026-12-24 (Game pictures: 0013 §18, the
-    reader by Quarry, the page by Engine Support; engine 2d7b0afb): an item's icon by its number. Left: a content plugin
-    against the game's ids once there are content plugins, and the models last.
+    reader by Quarry, the page by Engine Support; engine 2d7b0afb): an item's icon by its number. The models'
+    viewer is begun on 2026-12-26 with the owner's yes (O78's note; Quarry builds both halves). Left after it: a content
+    plugin against the game's ids once there are content plugins.
 
 ### S7.13 Spoilers by grounding alone (O86)
 

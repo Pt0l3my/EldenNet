@@ -39,7 +39,7 @@ const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, serv
     page.on("dialog", (d) => d.accept());
     await page.goto(st.url);
     await page.waitForFunction(() => ST && ST.servers && ST.servers.filter((s) => s.up).length >= 4, null, { timeout: 15000 });
-    for (const [name, n] of [["lamps", 120], ["ferries", 40], ["mills", 3]]) {
+    for (const [name, n] of [["lamps", 120], ["ferries", 160], ["mills", 3]]) {
       await page.evaluate(([f, text]) => {
         const dt = new DataTransfer();
         dt.items.add(new File([text], f));

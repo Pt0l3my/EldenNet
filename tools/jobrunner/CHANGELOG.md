@@ -1,7 +1,19 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.12.0.0.
+it as 1.12.1.0.
+
+## 1.12.1 - 2026-12-26
+
+The page stays where you put it.
+
+- With **Running now** in sight and its log full, the page kept jumping upwards while a job ran. Each new run drops the
+  oldest one from the log, and the browser took that for a change of the page above what you read. It no longer does.
+- While you are scrolled up in Running now, nothing slides away under your eyes: the page holds on to up to 2,000 older
+  runs until you jump to the newest. A click on one that the tool itself no longer keeps says where to find it.
+- A server taken out of Settings could come back for up to ten seconds, and be given a run, when the save fell into the
+  moment the tool reads its servers again. The two wait for each other now.
+- A server card with a long name no longer grows and shrinks by a line with every request.
 
 ## 1.12 - 2026-12-25
 
