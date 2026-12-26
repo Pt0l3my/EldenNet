@@ -15,7 +15,7 @@ enum class Mod : std::uint8_t {
   Erss,          // ERSS.dll, or ERSS-FG.dll of its older form
   ReShade,       // reshade64.dll, or its settings or shaders beside a library that loads it
   ModEngine2,    // its launcher, or a start file that runs it
-  ModEngine3,    // a .me3 profile near the copy, or its program on this PC, which starts Steam's own copy (LIKELY)
+  ModEngine3,    // a .me3 profile in the copy or near it; never its program being on this PC
   ModLoader,     // Elden Mod Loader: dinput8.dll with its settings, or with libraries in the folder "mods"
   SeamlessCoop,  // ersc_launcher.exe, or SeamlessCoop\ersc.dll
 };
@@ -31,8 +31,8 @@ struct ModsFound {
   std::vector<std::string> others;  // libraries of Windows' names in the game's folder that none of the known explains
 };
 
-// `starters`: what find_starters found for this copy. `profiles_on_pc`: Windows knows a program for .me3 files.
-[[nodiscard]] ModsFound find_mods(const Copy& copy, const std::vector<Starter>& starters, bool profiles_on_pc);
+// `starters`: what find_starters found for this copy.
+[[nodiscard]] ModsFound find_mods(const Copy& copy, const std::vector<Starter>& starters);
 
 // The mods that come along with every start, for a sentence: "ERSS and ReShade"; empty when there are none.
 [[nodiscard]] std::string coming_along(const ModsFound& m);

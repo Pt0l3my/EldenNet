@@ -233,12 +233,21 @@ View Home::view(float height, const Measure& measure) const {
     if (c.act != Act::None) {
       const bool sure = c.act == Act::Remove && look.sure == i;
       const bool wanted = c.act != Act::Remove && !busy;
+      // The one way forward while Launch has nothing to start: gold as Launch is.
+      const bool first = c.act == Act::Install && on && !busy;
       const std::string says = act_text(c.act, sure);
       const float w = d.wide(Face::Button, says) + 28;
       const Box o{b.right() - 20 - w, b.y + 70, w, 30};
-      d.fill(o, over(Kind::Act, i) && !busy ? kGround4 : kGround1, 4);
+      if (first) {
+        Paint& p = d.add(Shape::Down, o, over(Kind::Act, i) ? 0xFFE3C579 : 0xFFD6B469);
+        p.ink2 = over(Kind::Act, i) ? kGold : 0xFFBE9A4C;
+        p.round = 4;
+      } else {
+        d.fill(o, over(Kind::Act, i) && !busy ? kGround4 : kGround1, 4);
+      }
       d.frame(o, busy ? with(kEdge, 0x55) : sure ? kEmber : wanted ? kGold : with(kEdge, 0x88), 4);
-      d.text(o, Face::Button, busy ? kFaint : sure ? kEmber : wanted ? kGoldHi : kMute, says, Align::Centre);
+      d.text(o, Face::Button, busy ? kFaint : sure ? kEmber : first ? kOnGold : wanted ? kGoldHi : kMute, says,
+             Align::Centre);
       if (here(Kind::Act, i) && !busy) focus_ring(d, o, 4);
       if (!busy) list.push_back({{Kind::Act, i}, o});
       mods_end = o.x - 14;
@@ -334,7 +343,10 @@ View Home::view(float height, const Measure& measure) const {
       d.fill(go, kGround3, 5);
     }
     d.frame(go, can ? kGoldDeep : with(kEdge, 0x55), 5);
-    d.text(go, Face::Launch, can ? kOnGold : kFaint, "Launch", Align::Centre);
+    const std::string says = look.at < look.cards.size() ? look.cards[look.at].go : std::string("Launch");
+    // A longer word in the names' face, where the big one has no room for it.
+    const Face face = d.wide(Face::Launch, says) <= go.w - 24 ? Face::Launch : Face::Name;
+    d.text(go, face, can ? kOnGold : kFaint, says, Align::Centre);
     if (can && here(Kind::Launch)) focus_ring(d, go, 5);
   }
 

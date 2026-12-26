@@ -1578,10 +1578,10 @@ HOMEARGS = ["--"] + IGAME + ["--window"]
 COPIES = ("Invented Install", "Invented Install Two")
 
 
-def as_downloaded(config="", copies=COPIES, menu=False):
+def as_downloaded(config="", copies=COPIES, menu=False, installed=()):
     """A case's prepare: the package's form in a folder of its own, away from the game, with the list of its files; the
     `copies` in a Steam library; `config` in launcher.toml, where a copy's program stands as {copy1} or {copy2}. `menu`:
-    with GraceUI and the dashboard's program too."""
+    with GraceUI and the dashboard's program too. `installed`: the copies (from 1) this EldenNet is in already."""
     def prepare(paths):
         with_steam(paths)
         common = os.path.join(paths["case"], "Library Two", "steamapps", "common")
@@ -1609,6 +1609,8 @@ def as_downloaded(config="", copies=COPIES, menu=False):
                             if not n.endswith("SHA256SUMS")))
         with_saves(paths)
         paths["games"] = [os.path.join(common, name, "Game") for name in COPIES]
+        for n in installed:
+            shutil.copytree(top, paths["games"][n - 1], dirs_exist_ok=True)
         os.makedirs(os.path.join(paths["appdata"], "EldenNet", "config"), exist_ok=True)
         for n, folder in enumerate(paths["games"], 1):
             config_n = json.dumps(windows_path(os.path.join(folder, "eldenring.exe"), os.name == "nt"))
@@ -1678,17 +1680,18 @@ def both(*checks):
     return lambda r: [f for c in checks for f in c(r)]
 
 
-case("launcher-window-starts-copy", PRESSER + ["500,down,enter"] + HOMEARGS +
+case("launcher-window-starts-copy", PRESSER + ["500,down,enter,500,tab,enter,6000,down,enter"] + HOMEARGS +
      ["--steam", "{steam}"] + game(frames=600), program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=240,
      env=EN_ENV, prepare=as_downloaded(),
      check=both(window_case(put=(2,), lines=(
-         ("LAUNCHER", "copies", {"found": 2, "ready": 0}), ("LAUNCHER", "launch", {"by": "window", "has": "none"}),
-         ("LAUNCHER", "eldennet", {"step": "installed"}), ("LAUNCHER", "window", {"closed": 1, "at": "game"}),
+         ("LAUNCHER", "copies", {"found": 2, "ready": 0}), ("LAUNCHER", "eldennet", {"step": "installed"}),
+         ("LAUNCHER", "launch", {"by": "window", "has": "same"}), ("LAUNCHER", "eldennet", {"step": "kept"}),
+         ("LAUNCHER", "window", {"closed": 1, "at": "game"}),
          ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("ELDENNET", "init", {"state": "ready"}),
          ("LAUNCHER", "end", {"kind": "clean"}))), remembered(2, False)),
      what="EldenNet.exe in the folder it was unpacked into: its window lists the two copies in Steam's library, the "
-          "player picks the second with the keys alone and starts it, EldenNet is put there and the game runs with it, "
-          "the window goes with the game's own, and the first copy is as it was")
+          "player picks the second with the keys alone; Enter starts nothing while EldenNet isn't in it; the card's button "
+          "puts it there, then the game runs with it, the window goes with the game's own, and the first copy is as it was")
 case("launcher-window-installs", PRESSER + ["500,tab,tab,enter,6000,escape"] + HOMEARGS + ["--steam", "{steam}"],
      program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(put=(1,), lines=(
@@ -1727,7 +1730,7 @@ case("launcher-window-no-copy", PRESSER + ["500,enter,500,shut"] + HOMEARGS + ["
      needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV, prepare=as_downloaded(copies=()),
      check=window_case(left=(), lines=(("LAUNCHER", "copies", {"found": 0}),), none=(("LAUNCHER", "started"),)),
      what="no copy of the game to be found: the window says so, Enter starts nothing, and its cross ends it")
-case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,enter"] + HOMEARGS + ["--steam", "{case}/none",
+case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,tab,enter,6000,down,enter"] + HOMEARGS + ["--steam", "{case}/none",
      "--search-root", "{case}"] + game(frames=600), program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",),
      timeout=240, env=EN_ENV, prepare=as_downloaded(),
      check=window_case(put=(2,), lines=(
@@ -1736,7 +1739,7 @@ case("launcher-window-search", PRESSER + ["500,tab,enter,3000,down,enter"] + HOM
      what="no copy where Steam says: \"Search this PC\" finds the two, and the second starts")
 case("launcher-window-cancel", PRESSER + ["500,enter,6000,escape,1500,escape"] + HOMEARGS + ["--steam", "{steam}"],
      program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
-     prepare=as_downloaded("game = {copy1}\n[[copies]]\nexe = {copy1}\nstarter = {waits}\n"),
+     prepare=as_downloaded("game = {copy1}\n[[copies]]\nexe = {copy1}\nstarter = {waits}\n", installed=(1,)),
      check=window_case(put=(1,), left=(1, 2), lines=(
          ("LAUNCHER", "launch", {"starter": 1}), ("LAUNCHER", "joined", {"end": "stopped"}),
          ("LAUNCHER", "home", {"code": -1, "open": 1}), ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
@@ -1745,19 +1748,26 @@ case("launcher-window-cancel", PRESSER + ["500,enter,6000,escape,1500,escape"] +
           "second Escape closes it")
 case("launcher-window-crash", PRESSER + ["500,enter,new,1500,escape"] + HOMEARGS + ["--steam", "{steam}"] +
      game("--crash", "av-read", "--crash-at", "400", frames=1200), program="{loader}", needs=LOADER_NEEDS,
-     toolchains=("clang-cl",), timeout=240, env=EN_ENV, prepare=as_downloaded(),
+     toolchains=("clang-cl",), timeout=240, env=EN_ENV, prepare=as_downloaded(installed=(1,)),
      check=window_case(put=(1,), lines=(
          ("LAUNCHER", "end", {"kind": "crash"}), ("LAUNCHER", "home", {"open": 0, "crashed": 1}),
          ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
      what="the game breaks off: the window comes back and says so, and the player closes it")
 case("launcher-window-at-once", ["--no-window"] + IGAME + ["--steam", "{steam}"] + game(frames=600), program="{installed}",
      needs=EN_NEEDS, toolchains=("clang-cl",), timeout=240, env=EN_ENV,
-     prepare=as_downloaded("game = {copy2}\nat_once = true\n"),
-     check=lambda r: (any_line(r, "LAUNCHER", "home", at_once=1) + any_line(r, "LAUNCHER", "eldennet", step="installed") +
+     prepare=as_downloaded("game = {copy2}\nat_once = true\n", installed=(2,)),
+     check=lambda r: (any_line(r, "LAUNCHER", "home", at_once=1) + any_line(r, "LAUNCHER", "eldennet", step="kept") +
                       any_line(r, "LAUNCHER", "started", ok=1, inject=1) + any_line(r, "ELDENNET", "init", state="ready") +
                       ([] if not r.events("LAUNCHER", "window") or all("ok" not in e for e in r.events("LAUNCHER", "window"))
                        else ["a window was shown"]) + ([] if eldennet_in(r, 2) else ["EldenNet isn't in the copy"])),
      what="a copy the player ticked \"start this copy at once\" for: no window, the same start")
+case("launcher-window-at-once-taken-out", PRESSER + ["500,enter,1500,escape"] + ["--"] + IGAME + ["--steam", "{steam}"],
+     program="{loader}", needs=LOADER_NEEDS, toolchains=("clang-cl",), timeout=120, env=EN_ENV,
+     prepare=as_downloaded("game = {copy2}\nat_once = true\n"),
+     check=window_case(lines=(("LAUNCHER", "home", {"at_once": 1, "has": "none"}),
+                              ("LAUNCHER", "window", {"closed": 1, "at": "player"})),
+                       none=(("LAUNCHER", "started"), ("LAUNCHER", "eldennet"))),
+     what="the same tick for a copy EldenNet was taken out of since: the window comes, and nothing is put back or started")
 
 
 def chr_sets_confirmed(gal):

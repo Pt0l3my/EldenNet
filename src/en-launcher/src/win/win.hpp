@@ -161,7 +161,6 @@ void put_graceui(const fs::path& carried, const fs::path& into, bool tells = tru
 
 [[nodiscard]] std::optional<fs::path> appdata_folder();
 [[nodiscard]] std::optional<fs::path> steam_folder();  // the registry's Steam path
-[[nodiscard]] bool knows_profiles();  // whether Windows has a program for ModEngine3's profile files (mods.hpp)
 [[nodiscard]] bool steam_running(const std::vector<ProcessEntry>& processes);
 [[nodiscard]] std::vector<ProcessEntry> list_processes();
 // The game's modules by file name; empty when the process cannot be listed (yet).

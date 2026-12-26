@@ -28,8 +28,8 @@ In that inner `EldenNet` folder:
 2. Start Steam, then run `EldenNet.exe`. Its window lists the copies of the game in your Steam libraries.
 3. Press **Install EldenNet** on the card of each copy you want to play with it. EldenNet puts itself into that copy's
    folder, called `<game folder>` here.
-4. Choose the copy to play now, and press **Launch**. EldenNet copies your saves, and starts the game. Launch also
-   installs, where you haven't yet.
+4. Choose the copy to play now, and press **Launch**. EldenNet copies your saves, and starts the game. Launch stays
+   grey for a copy EldenNet isn't in yet.
 
 From then on `EldenNet.exe` also lies in `<game folder>`, beside `eldenring.exe`: you can start that copy from there
 too.
@@ -53,7 +53,7 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
   started last is chosen. **Search this PC** looks for more on this PC's drives, and only when you press it. **Add a
   folder…** takes one the search didn't reach.
 - **The mods found in each copy**, by name, such as ReShade or ModEngine2. EldenNet knows them by the names of their
-  files, and neither opens nor changes any of them.
+  files, and neither opens nor changes any of them. A GraceUI that lies there is named with its version.
 - **The button on a copy's card**: **Install EldenNet**, **Update**, **Repair** or **Remove**, whichever fits.
 - **Start it with**: EldenNet, or a mod loader you already use and EldenNet. A mod that the game takes in by itself
   comes along in either case, and the window says so:
@@ -62,12 +62,12 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
   EldenNet's logs, and the note that came with the download.
 - **Next time, start this copy at once**: tick it to skip the window. Hold **Shift** as you run `EldenNet.exe` to see it
   again.
-- **Launch**, or the **Enter** key. The window goes when the game shows its own, and comes back should the game break
-  off.
+- **Launch**, or the **Enter** key: **Update and launch** where the copy holds an older EldenNet. The window goes when
+  the game shows its own, and comes back should the game break off.
 
 What it knows of your copies stays on this PC, in `launcher.toml`. After **Launch**, it:
 
-1. puts EldenNet into that copy, where it isn't yet or is an older one;
+1. puts this download's EldenNet and GraceUI into that copy where those there are older or damaged; newer ones stay;
 2. shows its notices the first time (tick **Don't show again** once you have read them);
 3. checks that it knows the game's build, and asks before it goes on if it does not;
 4. checks that Steam runs, that Easy Anti-Cheat and the game do not, and that `eldennet.dll` is EldenNet's;
@@ -143,7 +143,7 @@ Started so, System › Status › Compatibility reads "Started by another loader
 ## Updating EldenNet
 
 Close the game, delete the folder of the version before, unpack the new download, and run its `EldenNet.exe`. A copy
-with an older EldenNet says so on its card: press **Update** there, or just **Launch**.
+with an older EldenNet says so on its card: press **Update** there, or **Update and launch**.
 Your settings, keys, memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so
 they stay as they are.
 
@@ -154,8 +154,8 @@ folder `gal` in `<game folder>\EldenNet` and put the new one in its place.
 
 ## Updating GraceUI
 
-GraceUI is a mod of its own, with its own releases, and each EldenNet release carries the GraceUI it was built with, so
-unpacking an EldenNet update brings both up to date.
+GraceUI is a mod of its own, with its own releases, and each EldenNet release carries the GraceUI it was built with.
+Updating EldenNet in a copy of the game updates an older GraceUI there too, and keeps its settings. A newer one stays.
 
 To put another GraceUI in place yourself:
 

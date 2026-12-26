@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <system_error>
 
+#include "en/launcher/graceui.hpp"
 #include "en/launcher/place.hpp"
 #include "en/launcher/release_folder.hpp"
 
@@ -30,6 +31,12 @@ HasEldenNet eldennet_in(const fs::path& dir, const fs::path& top, const std::str
   return *order > 0 ? HasEldenNet::Newer : *order < 0 ? HasEldenNet::Older : HasEldenNet::Same;
 }
 
+std::optional<CopyFacts::GraceVersion> grace_in(const fs::path& dir) {
+  const auto listed = read_graceui_manifest(dir / "GraceUI" / "graceui.toml");
+  if (!listed) return std::nullopt;
+  return listed->version;
+}
+
 std::string starter_name(const Starter& s) { return s.name.empty() ? path_to_utf8(s.file.filename()) : s.name; }
 
 }  // namespace
@@ -52,6 +59,15 @@ const char* to_string(HasEldenNet h) noexcept {
   return "none";
 }
 
+std::string to_text(const CopyFacts::GraceVersion& v) {
+  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
+}
+
+bool has_eldennet(const fs::path& exe, const fs::path& top, const VersionOf& version_of) {
+  std::string has;
+  return eldennet_in(exe.parent_path(), top, "0.0.0", version_of, has) != HasEldenNet::None;
+}
+
 void take_starter(CopyFacts& f, Starter s) {
   const auto same = [&](const Starter& o) { return o.file == s.file && o.args == s.args; };
   const auto it = std::find_if(f.starters.begin(), f.starters.end(), same);
@@ -65,15 +81,16 @@ void take_starter(CopyFacts& f, Starter s) {
 }
 
 CopyFacts read_copy(const Copy& copy, const fs::path& top, const std::string& version, const fs::path& builds_toml,
-                    const CopySetting* setting, const GameSpec& game, bool profiles_on_pc,
-                    const VersionOf& version_of) {
+                    const CopySetting* setting, const GameSpec& game, const VersionOf& version_of) {
   CopyFacts f;
   f.exe = copy.exe;
   f.by = copy.by;
   f.gate = gate_game(copy.exe, builds_toml);
   f.has = eldennet_in(copy.exe.parent_path(), top, version, version_of, f.version);
   f.starters = find_starters(copy.exe);
-  f.mods = find_mods(copy, f.starters, profiles_on_pc);
+  f.mods = find_mods(copy, f.starters);
+  f.grace = grace_in(copy.exe.parent_path());
+  f.grace_ours = grace_in(top);
   std::error_code ec;
   if (setting != nullptr && setting->starter && may_start(setting->starter->file, game) &&
       fs::is_regular_file(setting->starter->file, ec)) {
@@ -96,6 +113,10 @@ home::Card card_of(const CopyFacts& f) {
   c.path = path_to_utf8(dir);
   for (const Mod m : f.mods.known) c.mods.emplace_back(name_of(m));
   c.mods.insert(c.mods.end(), f.mods.others.begin(), f.mods.others.end());
+  if (f.grace) {
+    const bool newer = f.grace_ours && *f.grace > *f.grace_ours;
+    c.mods.push_back("GraceUI " + to_text(*f.grace) + (f.grace_older() ? ", older" : newer ? ", newer" : ""));
+  }
   if (std::find(f.mods.known.begin(), f.mods.known.end(), Mod::SeamlessCoop) != f.mods.known.end()) {
     c.hint = "EldenNet stays off while Seamless Co-op runs";
   }
@@ -124,17 +145,20 @@ home::Card card_of(const CopyFacts& f) {
   switch (f.has) {
     case HasEldenNet::Own:
     case HasEldenNet::Same:
-      says(home::Tone::Good, "Ready", "EldenNet up to date");
+      says(home::Tone::Good, "Ready", f.grace_older() ? "Launch updates GraceUI" : "EldenNet up to date");
       if (f.has == HasEldenNet::Same) c.act = home::Act::Remove;
       break;
     case HasEldenNet::None:
-      says(home::Tone::Attention, "EldenNet isn't in this copy yet", "Install it, or just press Launch");
+      // Launch starts the game with EldenNet, so there is nothing for it to do yet (the owner, 2026-12-26).
+      says(home::Tone::Attention, "EldenNet isn't in this copy yet", "Install it first");
       c.act = home::Act::Install;
+      c.can_start = false;
       break;
     case HasEldenNet::Older:
       says(home::Tone::Attention, f.version.empty() ? "EldenNet is damaged here" : "EldenNet is older here",
-           f.version.empty() ? "Launch puts it right" : "Launch updates it");
+           f.version.empty() ? "Launch puts it right" : f.grace_older() ? "Launch updates both" : "Launch updates it");
       c.act = f.version.empty() ? home::Act::Repair : home::Act::Update;
+      c.go = f.version.empty() ? "Repair and launch" : "Update and launch";
       break;
     case HasEldenNet::Newer:
       says(home::Tone::Good, "A newer EldenNet is in this copy", "Launch starts that one");

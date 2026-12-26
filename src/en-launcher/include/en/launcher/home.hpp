@@ -46,6 +46,7 @@ struct Card {  // a copy of the game
   std::size_t chosen = 0;
   std::string hint;  // beside "Start it with": what to know of the mods
   bool can_start = true;
+  std::string go = "Launch";  // the button at the foot: what it will do with this copy
 };
 
 struct Look {

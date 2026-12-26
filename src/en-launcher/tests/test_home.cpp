@@ -353,7 +353,8 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   c = card_of(f);
   CHECK(c.name == "ELDEN RING, from Steam");
   CHECK(c.state == "EldenNet isn't in this copy yet");
-  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Install it, or just press Launch");
+  CHECK(c.detail == "Game 2.7.2.0 \u00b7 Install it first");
+  CHECK_FALSE(c.can_start);  // Launch starts the game with EldenNet: nothing to start yet
 
   f.starters.push_back(Starter{"launch.bat", {}, "ModEngine2", "config_mine.toml"});
   f.starters.push_back(Starter{"my own start.cmd", {}, "", ""});
@@ -390,7 +391,10 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   CHECK(card_of(m).choices[0].title == "EldenNet alone");
 
   CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).detail == "Game 2.7.2.0 \u00b7 Launch updates it");
+  CHECK(card_of(facts(HasEldenNet::Older, "0.1.0-prealpha.12")).go == "Update and launch");
   CHECK(card_of(facts(HasEldenNet::Older)).state == "EldenNet is damaged here");
+  CHECK(card_of(facts(HasEldenNet::Older)).go == "Repair and launch");
+  CHECK(card_of(facts(HasEldenNet::Same)).go == "Launch");
   CHECK(card_of(facts(HasEldenNet::Newer, "1.0.0")).detail == "Game 2.7.2.0 \u00b7 Launch starts that one");
   CHECK_FALSE(card_of(facts(HasEldenNet::Stranger)).can_start);
   f = facts(HasEldenNet::Same);
@@ -403,6 +407,25 @@ TEST_CASE("a copy's card: its name, what it holds and what Launch will do") {
   CHECK(card_of(f).act == Act::Remove);
   f.has = HasEldenNet::None;
   CHECK(card_of(f).act == Act::None);
+}
+
+TEST_CASE("a copy's card names the GraceUI that lies there, and what becomes of it") {
+  CopyFacts f = facts(HasEldenNet::None);
+  f.grace = {0, 2, 176};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.176"});  // no download around this program
+  f.grace_ours = {0, 2, 179};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.176, older"});
+  f.has = HasEldenNet::Older;
+  f.version = "0.1.0-prealpha.12";
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 Launch updates both");
+  f.has = HasEldenNet::Same;
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 Launch updates GraceUI");
+  f.grace = {0, 2, 179};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.2.179"});
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
+  f.grace = {0, 3, 0};
+  CHECK(card_of(f).mods == std::vector<std::string>{"GraceUI 0.3.0, newer"});
+  CHECK(card_of(f).detail == "Game 2.7.2.0 \u00b7 EldenNet up to date");
 }
 
 TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start the player chose") {
@@ -419,7 +442,7 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   };
   const CopySetting* none = nullptr;
   const auto read = [&](const CopySetting* setting = nullptr) {
-    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(), false,
+    return read_copy(Copy{exe, FoundBy::Library}, top, "0.2.0", t.path() / "builds.toml", setting, elden_ring(),
                      version);
   };
   CHECK(read(none).has == HasEldenNet::None);
@@ -439,7 +462,7 @@ TEST_CASE("a copy read from its folder: which EldenNet lies there, and the start
   CHECK(read().has == HasEldenNet::Older);
   write_file(game / "EldenNet.exe", "somebody else's");
   CHECK(read().has == HasEldenNet::Stranger);
-  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(), false,
+  CHECK(read_copy(Copy{exe, FoundBy::Beside}, game, "0.2.0", t.path() / "builds.toml", nullptr, elden_ring(),
                   version)
             .has == HasEldenNet::Own);
 

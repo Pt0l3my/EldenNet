@@ -1015,13 +1015,12 @@ class Copies {
 
  private:
   [[nodiscard]] CopyFacts facts(const Copy& f) const {
-    return read_copy(f, c_.p.exe_dir, carried_, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game,
-                     profiles_);
+    return read_copy(f, c_.p.exe_dir, carried_, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game);
   }
   // Which it is in the list, what it holds, and its mods by our own words for them: never its place.
   static void say_copy(std::size_t i, const CopyFacts& f) {
-    say("copy n=%zu by=%s has=%s starters=%zu mods=%s", i + 1, to_string(f.by), to_string(f.has), f.starters.size(),
-        to_log(f.mods).c_str());
+    say("copy n=%zu by=%s has=%s starters=%zu mods=%s graceui=%s", i + 1, to_string(f.by), to_string(f.has),
+        f.starters.size(), to_log(f.mods).c_str(), f.grace ? to_text(*f.grace).c_str() : "none");
   }
 
   Ctx& c_;
@@ -1029,7 +1028,6 @@ class Copies {
   // The EldenNet this download holds, by its own word: the one a copy is measured by, and the one Install puts there.
   const std::string carried_ =
       our_version(c_.p.exe_dir / kHomeName / L"eldennet.dll").value_or(EN_LAUNCHER_VERSION);
-  const bool profiles_ = knows_profiles();
   std::vector<CopyFacts> copies_;
 };
 
@@ -1284,6 +1282,12 @@ int do_home(Ctx& c, std::string note) {
 int do_remembered(Ctx& c) {
   const auto exe = resolve_game_path(*c.cfg.game, c.game);
   if (!exe) return do_home(c, "The copy of the game that was started last isn't there any more.");
+  // Taken out of it since: nothing goes back in without the player's word. A build's own program has none to put there.
+  std::error_code ec;
+  if (fs::exists(c.p.exe_dir / kHomeName / kSumsFile, ec) && !has_eldennet(*exe, c.p.exe_dir)) {
+    say("home at_once=1 has=none");
+    return do_home(c, "EldenNet isn't in the copy that was started last any more. Install it there, then press Launch.");
+  }
   if (const std::string problem = put_eldennet(c, *exe); !problem.empty()) return do_home(c, problem);
   c.chosen = *exe;
   return do_start(c);

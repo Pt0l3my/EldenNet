@@ -1,7 +1,9 @@
 #pragma once
 // What the window says of each copy of the game (O271; proposal 0020 §2): read once as the window opens and again after
 // a change, and turned into its card. Paths are shown to the player and never written to a log.
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -36,15 +38,22 @@ struct CopyFacts {
   std::vector<Starter> starters;  // the player's own ways to start it: the remembered one first where it is another
   std::size_t chosen = 0;         // 0: EldenNet alone; n: starters[n - 1]
   ModsFound mods;
+  // GraceUI by the lists in the two folders: the one lying there, and the one this download holds.
+  using GraceVersion = std::array<std::uint16_t, 3>;
+  std::optional<GraceVersion> grace;
+  std::optional<GraceVersion> grace_ours;
+  [[nodiscard]] bool grace_older() const { return grace && grace_ours && *grace < *grace_ours; }
 };
 inline constexpr std::size_t kStartersShown = 3;
+[[nodiscard]] std::string to_text(const CopyFacts::GraceVersion& v);  // "0.2.179"
 
 // `top`: the folder EldenNet.exe was started from; `version`: its own. `setting`: what launcher.toml keeps of the copy.
-// `profiles_on_pc`: Windows knows a program for ModEngine3's profiles (mods.hpp).
 [[nodiscard]] CopyFacts read_copy(const Copy& copy, const std::filesystem::path& top, const std::string& version,
                                   const std::filesystem::path& builds_toml, const CopySetting* setting,
-                                  const GameSpec& game, bool profiles_on_pc = false,
-                                  const VersionOf& version_of = our_version);
+                                  const GameSpec& game, const VersionOf& version_of = our_version);
+// Whether EldenNet, whole or damaged, lies in the copy a player's own start of this download would go to.
+[[nodiscard]] bool has_eldennet(const std::filesystem::path& exe, const std::filesystem::path& top,
+                                const VersionOf& version_of = our_version);
 
 [[nodiscard]] home::Card card_of(const CopyFacts& f);
 
