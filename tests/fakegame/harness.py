@@ -6071,10 +6071,23 @@ def browse_voice_files(paths, out):
             time.sleep(0.2)
         with open(os.path.join(theirs, "taken", "An invented line.wav"), "rb") as f:
             out["put_same"] = f.read() == good
+        # A file of the player's own that is called as EldenNet's next one would be: neither goes over the other.
+        out["next_name"] = "%d.wav" % (int(re.search(r"File (\d+)", out["put_words"]).group(1)) + 1)
+        with open(os.path.join(theirs, out["next_name"]), "wb") as f:
+            f.write(good + bytes(2))
+        view.wait(E, person, timeout=40, want=lambda b: words(b).startswith("From the folder") and
+                  words(b) != out["put_words"])
+        aside = os.path.join(theirs, "taken", out["next_name"])
+        for _ in range(50):
+            if os.path.exists(aside):
+                break
+            time.sleep(0.2)
+        with open(aside, "rb") as f:
+            out["next_same"] = f.read() == good + bytes(2)
         with open(os.path.join(theirs, "no sound.mp3"), "wb") as f:
             f.write(b"Invented words, and no sound at all. " * 40)
-        out["put_bad"] = words(view.wait(E, person, lambda b: words(b).startswith("From the folder") and
-                                         words(b) != out["put_words"], timeout=40))
+        out["put_bad"] = words(view.wait(E, person, lambda b: "sound file" in words(b) and
+                                         words(b).startswith("From the folder"), timeout=40))
         time.sleep(5)  # two more looks: it is left alone
         out["put_left"] = [n.split("/", 1)[1] for n in kept() if n.startswith(who + "/")]
         out["who"] = who
@@ -6124,17 +6137,21 @@ def check_voice_files(r):
     now = sorted(["notes.txt", "taken/An invented line.wav"] + (["%s.wav" % put.group(1)] if put else []))
     need(sorted(d.get("put_kept") or []) == now and d.get("put_same") is True, "what stands in the folder", failures)
     need("no sound file" in (d.get("put_bad") or ""), "the folder's words for no sound", failures)
-    need(sorted(d.get("put_left") or []) == sorted(now + ["no sound.mp3"]), "what is left there", failures)
+    number = int(put.group(1)) if put else 0
+    need(d.get("next_name") == "%d.wav" % (number + 1) and d.get("next_same") is True,
+         "a file of the player's called %s" % d.get("next_name"), failures)
+    now += ["%d.wav" % (number + 2), "taken/%d.wav" % (number + 1), "no sound.mp3"]
+    need(sorted(d.get("put_left") or []) == sorted(now), "what is left there", failures)
     took = [(e.get("taken"), e.get("again")) for e in r.events("ELDENNET", "own_voice_put_in")]
-    need(took == [("1", "0"), ("0", "0")], "the folder's lines in the log: %s" % took, failures)
+    need(took == [("1", "0")] * 2 + [("0", "0")], "the folder's lines in the log: %s" % took, failures)
     # Numbers and our own ids alone in the log: nothing of a file's words, no path, no address.
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for word in ("Invented", "invented", "no sound", "localhost", "1.wav", ":%d" % server.port):
+    for word in ("Invented", "invented", "no sound", "localhost", ".wav", ":%d" % server.port):
         need(word not in text, "the log holds %s" % word, failures)
     read = [(e.get("kind"), e.get("result")) for e in r.events("ELDENNET", "recordings") if e.get("what") == "file"]
     wrote = [(e.get("wrote"), e.get("gone"), e.get("failed")) for e in r.events("ELDENNET", "own_voices_kept")]
     print("the reader: %s; written: %s" % (read, wrote))
-    need(len(read) == 6 and [k for k, _ in read].count("wav") == 4, "what the reader read: %s" % read, failures)
+    need(len(read) == 7 and [k for k, _ in read].count("wav") == 5, "what the reader read: %s" % read, failures)
     need(wrote and all(w[2] == "0" for w in wrote), "what was written: %s" % wrote, failures)
     return failures + en_log_is_clean(r)
 

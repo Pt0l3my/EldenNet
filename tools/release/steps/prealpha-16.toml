@@ -10,7 +10,7 @@ what = "voice files of your own"
 title = "Give Kale a voice of your own"
 where = "Anywhere. Have a WAV or MP3 at hand in which one person speaks for ten seconds or more, without music."
 do = "Press F5, then Open in browser at the top. There: Voice, Voice samples, Merchant Kale. Drop the file under Your own voice files, or choose it with Add file."
-should = "The page says that File 1 is his voice from now on. Hear plays its best few seconds, on this PC."
+should = "The page says: File 1 is their voice from now on. Hear plays its best few seconds, on this PC."
 button = "It was taken"
 minutes = 2
 
@@ -23,11 +23,11 @@ button = "It was that voice"
 minutes = 2
 
 [[step]]
-title = "A file from another game"
-where = "The browser page again, Merchant Kale."
-do = "Drop an XWM or a FUZ file there, a spoken line of three seconds or more. Press Hear at the new file. No such file at hand? Skip this step."
-should = "It is taken as File 2, and Hear plays it as it should sound. If not, write in the note what the page says."
-button = "It sounds right"
+title = "A file put into his folder"
+where = "The menu in the game: F5, Voice, Voice samples, Merchant Kale. Leave that page open."
+do = "Press Open the folder. Copy a spoken line into the folder that opens, an XWM or a FUZ from another game if you have one, else a WAV or MP3. Then press Hear at the new file."
+should = "In a few seconds the page says: From the folder: File 2 is their voice from now on. It sounds as it should, and your copy now lies in the folder called taken. If not, write what the page says."
+button = "It was taken"
 minutes = 2
 
 [[step]]
