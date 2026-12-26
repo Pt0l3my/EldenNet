@@ -21,3 +21,20 @@ For `knowledge/lore/customs/war.toml` (B9). General knowledge of the first roads
 **B49 (2026-12-23), `hosts_at_war#surgeons`** [W, the page on the white mask]: war surgeons wore white masks, and
 ended the lives of those they could not save. Leaves out who wears the masks today and for whom: that is the blood
 lord's matter.
+
+### fighting: how folk fight (B144, 2026-12-26)
+- **Held to be so:**
+  - [W, the pages on stance, shields, strength, load, stealth] A braced foe is thrown off balance by heavy strokes and
+    leaping ones, not by quick cuts, and stands open for a moment.
+  - A good metal shield stops a blade outright, one of wood or hide lets some through, and each blow taken on it tires
+    its bearer.
+  - Heavy plate protects and slows. Both hands on a weapon make up for a want of strength.
+  - From the saddle one can strike and be gone; whoever loses the steed lies on the ground for a moment.
+  - Someone crouching, in tall grass, from behind, by night or in rain is seen later or not at all, and a stroke in the
+    back counts for more.
+- **Who would know it, and from when:** whoever fights, hunts, makes arms or trades in them, and folk by hearsay; from
+  the start.
+- **Versions:** none.
+- **Leaves out:** every number, every button, and the names of the arts.
+- **Test questions:** how to beat somebody in plate; what a shield is good for; how to get past a camp.
+- **Lexicon:** none.

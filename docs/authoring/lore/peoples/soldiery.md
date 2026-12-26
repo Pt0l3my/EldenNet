@@ -88,3 +88,15 @@ Later (2026-12-23, K451): `helmed` is found by the helm alone. "Madman" is what 
 - **Versions:** none.
 - **Leaves out:** who set them to watch; the place in the far north-east.
 - **Test questions:** who the small men with the saws are.
+
+### up_again: soldiers who stand at their posts again (B144, 2026-12-26)
+- **Held to be so:**
+  - [seen in play] The common soldiers whom a Tarnished has struck down are at their posts again after a rest.
+  - The reason is told as what folk make of it, and rests on `history/shattering`'s line that nobody dies as they
+    should any more.
+- **Who would know it, and from when:** everybody by the road, from the start.
+- **Versions:** none.
+- **Leaves out:** that a rest at grace brings them back, the great foes, who do not come back, and why death went
+  wrong.
+- **Test questions:** why the soldiers are back.
+- **Lexicon:** none.

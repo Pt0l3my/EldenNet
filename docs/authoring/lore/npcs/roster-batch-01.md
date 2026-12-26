@@ -68,6 +68,8 @@ Rennala's calm, and what she offers after it, stand behind her fall.
   her daughter Ranni as to a small child; Ranni is named aloud in the second part of the fight.
 - **Leaves out:** that the academy shut her in, and her two sons. Whether she moves when the academy changes
   hands: our sources were not read as clear on it; for the alpha list.
+- **Since 2026-12-26 (B151):** her two sons stand in her line beside Ranni, by name, for otherwise the prompt told her
+  that she knows nothing of them. That they are hers and Radagon's: [W s1, the page on her, the great rune of Radahn].
 - **Test questions from:** who gave her what she holds; who her husband became; who fought in her place.
 
 ### devin
