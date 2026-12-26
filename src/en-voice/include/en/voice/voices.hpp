@@ -37,8 +37,9 @@ struct Cast {
   std::vector<Said> names;  // how names are said
 };
 
-// What a sentence is for a voice: without quotation marks and asterisks, a dash as the pause it stands for. Empty when
-// nothing in it can be said ("...").
+// What a sentence is for a voice (said.cpp): without quotation marks and asterisks, a dash as the pause it stands for, dots
+// only where they are one; no growl without a vowel, and no word in capitals, for both would be spelled. The subtitle
+// keeps what was written. Empty when nothing in it can be said ("...", "Hnngh!").
 [[nodiscard]] std::string to_say(std::string_view text);
 
 // One sentence of the server's, for the log: numbers alone.

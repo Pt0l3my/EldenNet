@@ -71,6 +71,18 @@ TEST_CASE("voices: what is said is the sentence without its quotation marks, a d
   CHECK(to_say("").empty());
 }
 
+TEST_CASE("voices: dots are a pause, and what a voice would spell is said or left out") {
+  CHECK(to_say("No. ...The ford is shut.") == "No. The ford is shut.");  // two sentences in one request
+  CHECK(to_say("wait..., come") == "wait, come");
+  CHECK(to_say("Off my ground, grr!") == "Off my ground!");
+  CHECK(to_say("Grrr. Tch. Come, then.") == "Come, then.");
+  CHECK(to_say("He gave a grrr of his own.") == "He gave a grrr of his own.");  // a word of the sentence
+  CHECK(to_say("DON'T. I'M COLD.") == "Don't. I'm cold.");
+  CHECK(to_say("I, D, and a friend") == "I, D, and a friend");
+  CHECK(to_say("Kal\xC3\xA9, MIND the step") == "Kal\xC3\xA9, mind the step");
+  CHECK(to_say("Hnngh!").empty());
+}
+
 TEST_CASE("voices: a sentence is made, waits for its Play, sounds and is done; those after it follow") {
   Stage s;
   s.server.reads = "voice_ref";

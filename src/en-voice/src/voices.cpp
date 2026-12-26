@@ -12,56 +12,7 @@ namespace {
 
 std::uint32_t ms_of(double seconds) { return static_cast<std::uint32_t>(std::max(0.0, seconds) * 1000.0 + 0.5); }
 
-struct Swap {
-  std::string_view from, to;
-};
-constexpr Swap kSwaps[] = {
-    {"\"", ""},
-    {"*", ""},
-    {"\xE2\x80\x9C", ""},
-    {"\xE2\x80\x9D", ""},
-    {"\xE2\x80\x99", "'"},
-    {"\xE2\x80\x98", ""},
-    {"\xE2\x80\xA6", "..."},
-    {"\xE2\x80\x94", ", "},
-    {"\xE2\x80\x93", ", "},
-    {" - ", ", "},
-    {"--", ", "},
-};
-
-bool sayable(unsigned char c) {
-  return (c | 0x20) >= 'a' && (c | 0x20) <= 'z' ? true : (c >= '0' && c <= '9') || c >= 0x80;
-}
-
 }  // namespace
-
-std::string to_say(std::string_view text) {
-  std::string out;
-  for (std::size_t i = 0; i < text.size();) {
-    const auto it = std::find_if(std::begin(kSwaps), std::end(kSwaps),
-                                 [&](const Swap& s) { return text.substr(i).starts_with(s.from); });
-    if (it == std::end(kSwaps)) {
-      out += text[i++];
-      continue;
-    }
-    i += it->from.size();
-    if (it->to == ", ") {  // a pause: none before the first word, nor beside another mark
-      while (!out.empty() && out.back() == ' ') out.pop_back();
-      if (out.empty()) continue;
-      out += std::string_view(",.;:!?").find(out.back()) == std::string_view::npos ? ", " : " ";
-    } else {
-      out += it->to;
-    }
-  }
-  std::string one;  // single spaces, none at the ends
-  for (const char c : out) {
-    if (c == ' ' && (one.empty() || one.back() == ' ')) continue;
-    one += c;
-  }
-  while (!one.empty() && (one.back() == ' ' || one.back() == ',')) one.pop_back();
-  if (std::none_of(one.begin(), one.end(), [](char c) { return sayable(static_cast<unsigned char>(c)); })) return {};
-  return one;
-}
 
 Voices::Voices(std::shared_ptr<llm::TransportFactory> transport, std::shared_ptr<llm::Clock> clock)
     : speech_(std::move(transport), std::move(clock)), mixer_(std::make_shared<Mixer>()), output_(mixer_) {}

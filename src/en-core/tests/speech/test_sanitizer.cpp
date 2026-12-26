@@ -99,6 +99,22 @@ std::uint32_t removed(const Run& r, Removed what) {
 
 }  // namespace
 
+TEST_CASE("step 6: a direction written as a sentence of its own is no speech, and goes from the subtitle too") {
+  const Run r = whole("Growl. Leave this hall.");
+  CHECK(texts(r) == V{"Leave this hall."});
+  CHECK(removed(r, Removed::Narration) == 6);
+  for (const char* gone : {"A sigh.", "A long sigh...", "Chuckles softly.", "SIGHS.", "A deep bow.", "Hiss!"}) {
+    CAPTURE(gone);
+    CHECK(whole(gone).sentences.empty());
+    CHECK(bytewise(gone).sentences.empty());
+  }
+  for (const char* kept : {"Bow!", "Pause!", "Sigh all you like.", "A bow and three arrows.", "Laughs are cheap.",
+                           "A soldier's sigh.", "Gasps, and then nothing.", "Growl, dog!", "A low, long sigh."}) {
+    CAPTURE(kept);
+    CHECK(texts(whole(kept)) == V{kept});
+  }
+}
+
 TEST_CASE("step 7: sentences end at a terminator run and closing quotes before white space or the stream's end") {
   CHECK(texts(whole("The ford is low. Cross at dawn! Will you? Good.")) ==
         V{"The ford is low.", "Cross at dawn!", "Will you?", "Good."});
