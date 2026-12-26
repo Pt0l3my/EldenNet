@@ -323,6 +323,7 @@ TEST_CASE("launcher.toml: what couldn't be read is never written over as if it h
   CHECK(vast.problems.size() == 1);
   CHECK(may_write_config(file, vast.config));
   CHECK(std::filesystem::file_size(old) == kConfigMost + 1);
+  CHECK_FALSE(std::filesystem::exists(dir.path() / "launcher.old.toml.part"));
 
   // Read: it may be written, and nothing is laid beside it.
   std::filesystem::remove(old);
