@@ -3032,3 +3032,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **A fuzz target behind a checksum tests nothing but the checksum.** An Ogg's page with one changed bit is thrown away, so the target gives each page the sum it should have first. 220,000 runs with the sanitizers then found nothing, but for one harmless line in libogg at an empty buffer, which is no longer reached.
 - **The neighbour's target found what mine didn't.** Run again after the decoder had moved, the one over the game's own recordings met a head with 33 million samples a second: the limit of 60 s was counted at that rate, and room for 2.7 GB was asked for before the first packet. The program's memory limit made a fault of it, so nothing else came of it. A limit that is counted in a number out of the file needs a limit on that number first.
 - **The voices' count:** the owner's log has 97 people with 8,867 recordings, each counted once now. y1.173 had reckoned some 8,770 different ones, before the reader followed the rows that scripts name (up to 128 more, y1.180). The two meet. Melina has her own voice, heard by the owner.
+
+### y1.188 A line lives as long as its sound, and the voices' banks hold sounds that are no recording
+
+`2026-12-26` · FACT for the counts and for Lodestar's round, LIKELY for the silence · `#devkit` `#voices` `#talk` · refs: O267, proposal 0018, y1.183, Lodestar's package 67 (54), `en-0111`
+
+- **The third way of y1.183 is answered, by Lodestar in the game:** a voice's number that no sound has doesn't hold the line. The game goes on at once, as with no number. And a number that looks free needn't be: one of nine nines played an effect of 7.8 s, and the line stood as long. I had called it LIKELY free.
+- **So a line lasts exactly as long as the sound its number leads to.** What could silence it and hold it is a sound that is there, is silent and is long enough.
+- **Such sounds LIKELY are there.** Of the 11,577 sounds in the voices' banks 72 are no recording: they are made as they play. A maker of silence is one such kind, a maker of tones another; which these are wasn't counted. And 27 rows of the talk sheet lead to a sound's entry with no recording behind it, by the ordinary rule for a voice's name.
+- **What isn't known:** the kind, the lengths, and in how many banks they lie. LIKELY each lies in its own map's bank, and is of use beside that speaker alone. A count of these would be a new question to the owner. It waits: the voices' loudness, which Lodestar has found as one number, comes first.
