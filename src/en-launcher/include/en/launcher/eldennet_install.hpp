@@ -1,0 +1,77 @@
+#pragma once
+// EldenNet put into the copy of the game the player chose (O271; proposal 0020 §5), from the one EldenNet.exe was
+// started from: into a copy that has none, over an older one, and over a damaged one of the same version. Never over a
+// newer one: then that copy's own EldenNet.exe is the one to start. The folder `EldenNet` goes as a whole
+// (release_folder.hpp), each file checked against SHA256SUMS; `EldenNet\plugins`, which is the player's, goes across.
+// `EldenNet.exe` beside it comes last, since a mod loader's start needs it there as the watcher.
+#include <array>
+#include <cstdint>
+#include <filesystem>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace en::launcher {
+
+inline constexpr const char* kHomeAside = "EldenNet.eldennet-old";
+inline constexpr const char* kHomeIncoming = "EldenNet.eldennet-new";
+inline constexpr const char* kHomeKeeps = "plugins";
+inline constexpr const char* kSumsFile = "SHA256SUMS";
+inline constexpr const char* kProgramFile = "EldenNet.exe";
+
+// SHA256SUMS: a line for each file of the download, its sum and its name from the download's top, with '/'.
+struct SumLine {
+  std::array<std::uint8_t, 32> sha256{};
+  std::string name;
+  friend bool operator==(const SumLine&, const SumLine&) = default;
+};
+// Nothing when a line isn't one, a name leads anywhere else than below the top, or there are more than 4,096.
+[[nodiscard]] std::optional<std::vector<SumLine>> read_sums(std::string_view text);
+
+// Which of two versions is the later one: below 0 the first is older, 0 the same, above 0 newer. X.Y.Z comes after
+// X.Y.Z with a word (spike, lodestar, prealpha, alpha, beta, rc, in this order, each with its number). Nothing for
+// another form: whoever can't tell replaces nothing.
+[[nodiscard]] std::optional<int> compare_versions(std::string_view a, std::string_view b);
+
+enum class HomeStep : std::uint8_t {
+  Own,          // EldenNet.exe was started from this very copy
+  NotCarried,   // no download's form around EldenNet.exe: a build's folder
+  CarriedBad,   // the download this EldenNet.exe lies in is damaged
+  Kept,         // the same one is there already, whole
+  Installed,    // there was none
+  Updated,      // over an older one
+  Repaired,     // over a damaged one of the same version, or another build of it
+  KeptNewer,    // a newer one is there: its own EldenNet.exe is to be started
+  KeptUnknown,  // files are there and no version can be told, or EldenNet.exe is somebody else's
+  KeptLink,     // the copy's EldenNet folder is a link
+  Failed,       // copying or renaming failed: what was there is there again
+};
+[[nodiscard]] const char* to_string(HomeStep s) noexcept;  // "own", "not_carried", …
+// Whether the copy has a sound EldenNet of this version now.
+[[nodiscard]] constexpr bool in_place(HomeStep s) noexcept {
+  return s == HomeStep::Own || s == HomeStep::Kept || s == HomeStep::Installed || s == HomeStep::Updated ||
+         s == HomeStep::Repaired;
+}
+
+struct HomeInstall {
+  HomeStep step = HomeStep::NotCarried;
+  std::string from;            // the version replaced or kept, where it was told
+  std::string to;              // the carried one's
+  std::string aside;           // files that were not EldenNet's are left in this folder, beside it
+  const char* failed_at = "";  // with Failed: "copy", "check", "rename", "program" (never a path)
+};
+
+// The version a program or library of ours says of itself: its ProductVersion, where its ProductName is EldenNet.
+[[nodiscard]] std::optional<std::string> our_version(const std::filesystem::path& file);
+
+// `top`: the folder EldenNet.exe lies in. `game_dir`: the chosen copy's Game folder. `version_of` for the tests.
+using VersionOf = std::function<std::optional<std::string>(const std::filesystem::path&)>;
+[[nodiscard]] HomeInstall install_eldennet(const std::filesystem::path& top, const std::filesystem::path& game_dir,
+                                           const VersionOf& version_of = our_version);
+
+// The sentence the player reads: after a change, and where nothing could be put there. Empty for the others.
+[[nodiscard]] std::string eldennet_install_text(const HomeInstall& r);
+
+}  // namespace en::launcher
