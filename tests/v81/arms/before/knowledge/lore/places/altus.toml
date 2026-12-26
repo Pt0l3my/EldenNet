@@ -1,0 +1,218 @@
+# The library: places / altus (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/altus.md and never from the game's text. Places are named as the map
+# names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on
+# nothing: its audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.places.altus.plateau"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "autumn"]
+near    = ["these trees", "those trees", "these leaves", "leaves fall", "woods"]
+see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.altus.plateau"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden leaf the whole year, with windmill villages and old battlefields."
+
+  [[entry.part]]
+  id      = "ways"
+  topics  = ["way up", "precipice", "mine in the cliff"]
+  near    = ["lift", "cliff"]
+  lexicon = ["Ruin-Strewn", "Precipice"]
+  text    = "Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the cliffs north of Liurnia's lake."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "dominula"
+  topics  = ["dominula", "windmill village", "dancing", "hear laughter", "heard laughter", "that laughter", "people laughing", "women laughing"]
+  near    = ["village", "dance"]
+  lexicon = ["Dominula"]
+  text    = "Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are warned away."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "second_church"
+  topics  = ["second church", "church of marika"]
+  near    = ["church"]
+  lexicon = ["Second", "Church", "Marika"]
+  text    = "The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north."
+
+# B27: the castle in the marsh, and whose seat it long was; its last lord is his own profile's.
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "lux"
+  topics  = ["lux ruins"]
+  near    = ["ruins"]
+  lexicon = ["Lux", "Ruins"]
+  text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "wyndham"
+  topics  = ["wyndham ruins", "wyndham"]
+  near    = ["ruins"]
+  lexicon = ["Wyndham", "Ruins", "Mount", "Gelmir"]
+  text    = "The Wyndham Ruins lie at the foot of Mount Gelmir, half sunk in water, and the dead rise there."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "stormcaller"
+  topics  = ["stormcaller church", "stormcaller", "lightning strikes"]
+  near    = ["church", "lightning"]
+  lexicon = ["Stormcaller", "Church"]
+  text    = "The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "woodfolk"
+  topics  = ["woodfolk ruins", "woodfolk"]
+  near    = ["ruins"]
+  lexicon = ["Woodfolk", "Ruins"]
+  text    = "The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them."
+
+
+[[entry]]
+id      = "lore.places.altus.shaded_castle"
+audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["shaded castle", "castle in the marsh", "poison marsh"]
+near    = ["castle", "marsh", "swamp"]
+see     = ["lore.places.altus.plateau"]
+src     = ["lore-note:places.altus.shaded_castle"]
+lexicon = ["Shaded", "Castle", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison."
+
+  [[entry.part]]
+  id      = "lords"
+  audience = ["home:altus", "kind:noble~rumour", "kind:learned~rumour"]
+  topics  = ["marais", "headsman", "executioner"]
+  lexicon = ["House", "Marais"]
+  text    = "The Shaded Castle was long the seat of House Marais, headsmen from father to son."
+
+# B140: the soldiers in gold, whom one meets on every road up here.
+[[entry]]
+id      = "lore.places.altus.guard"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["soldiers in gold", "knights in gold", "gold armour", "capital's soldiers", "capital's knights", "leyndell's soldiers", "leyndell's knights"]
+near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "those knights", "the guards"]
+see     = ["lore.places.altus.plateau", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.altus.guard"]
+lexicon = ["Leyndell", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B140-what-is-that-castle"
+text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour lead them."
+
+# B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.altus.caves"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["caves of altus", "caves in altus", "mines of altus", "mines in altus"]
+src     = ["lore-note:places.altus.caves"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "sages"
+  topics  = ["sage's cave", "sages cave"]
+  lexicon = ["Sage", "Cave", "Altus"]
+  text    = "Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of its walls are no walls at all."
+
+  [[entry.part]]
+  id      = "grotto"
+  topics  = ["perfumer's grotto"]
+  lexicon = ["Perfumer", "Grotto", "Omen"]
+  text    = "The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers there, and one who hunts Omen for a living keeps with them."
+
+  [[entry.part]]
+  id      = "altus_tunnel"
+  topics  = ["altus tunnel"]
+  lexicon = ["Altus", "Tunnel", "Erdtree", "Plateau"]
+  text    = "The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two warriors made of crystal guard the end."
+
+  [[entry.part]]
+  id      = "old_tunnel"
+  topics  = ["old altus tunnel"]
+  lexicon = ["Old", "Altus", "Tunnel"]
+  text    = "The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. A troll holds the deepest chamber."
+
+  [[entry.part]]
+  id      = "sealed_tunnel"
+  topics  = ["sealed tunnel"]
+  lexicon = ["Sealed", "Tunnel"]
+  text    = "The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall is not really there."
+
+  [[entry.part]]
+  id      = "perfumers"
+  topics  = ["perfumer's ruins"]
+  lexicon = ["Perfumer", "Ruins", "Altus", "Omen"]
+  text    = "The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who hunts Omen for a living guards the place."
+
+  [[entry.part]]
+  id      = "writheblood"
+  topics  = ["writheblood ruins", "writheblood"]
+  lexicon = ["Writheblood", "Ruins", "Altus", "Windmill", "Village"]
+  text    = "The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go about there, and a killer who works blood sorcery keeps to the cellar."
+
+# B154: the tombs that the map names, and the stone gaols. The entry has no text of its own: a part inherits its topics.
+[[entry]]
+id      = "lore.places.altus.tombs"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tombs of altus", "tombs in altus", "catacombs of altus", "catacombs in altus"]
+src     = ["lore-note:places.altus.tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B154-caves-and-tombs-by-name"
+
+  [[entry.part]]
+  id      = "unsightly"
+  topics  = ["unsightly catacombs", "unsightly"]
+  lexicon = ["Unsightly", "Catacombs", "Perfumer", "Ruins", "Altus", "Omen"]
+  text    = "The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten and Omen are kept there out of sight, and a perfumer stays to look after them."
+
+  [[entry.part]]
+  id      = "wyndham_tomb"
+  topics  = ["wyndham catacombs"]
+  lexicon = ["Wyndham", "Catacombs", "Ruins"]
+  text    = "The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a great stone cat guards the last hall."
+
+  [[entry.part]]
+  id      = "auriza"
+  topics  = ["auriza hero's grave", "auriza"]
+  lexicon = ["Auriza", "Hero", "Grave", "Godfrey"]
+  text    = "The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its passages, and two knights who served Godfrey guard the tomb."
+
+  [[entry.part]]
+  id      = "side_tomb"
+  topics  = ["auriza side tomb", "side tomb"]
+  lexicon = ["Auriza", "Side", "Tomb"]
+  text    = "The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from one part of the tomb to another."
+
+  [[entry.part]]
+  id      = "sainted"
+  topics  = ["sainted hero's grave", "sainted"]
+  lexicon = ["Sainted", "Hero", "Grave", "Altus", "Plateau"]
+  text    = "The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can only be hurt where light falls on it."
+
+  [[entry.part]]
+  id      = "lineage_gaol"
+  topics  = ["golden lineage evergaol", "golden lineage"]
+  lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
+  text    = "The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family is held in it, who grafted as he did."

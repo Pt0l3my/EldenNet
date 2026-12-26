@@ -1,0 +1,68 @@
+# edgar: things in sight that no line of ours tells of (V82, docs/lore/reviews on docs/lore). Our own scenario, invented
+# data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v82-sight-edgar"
+persona = "edgar"
+overrides = "pilot-overrides"
+mock = "v82-sight-edgar.mock.toml"
+
+[world]
+param = 81418
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v42_headland"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is that tower up ahead?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["Stormveil", "Church of Elleh"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is that hill over there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_lacks = ["Stormveil", "Church of Elleh"]

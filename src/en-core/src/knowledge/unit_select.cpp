@@ -65,6 +65,81 @@ bool phrase_in(std::span<const std::string> phrase, std::span<const std::string>
   return false;
 }
 
+// Words that join others and are no thing one could point at.
+bool joins(std::string_view w) {
+  static constexpr auto kJoining = std::to_array<std::string_view>(
+      {"a", "all", "an", "and", "any", "are", "as", "at", "be", "but", "by", "can", "could", "did", "do", "does",
+       "each", "every", "for", "from", "had", "has", "have", "he", "her", "his", "i", "if", "in", "is", "it", "its",
+       "my", "no", "not", "of", "on", "or", "our", "she", "so", "some", "that", "the", "their", "there", "these",
+       "they", "this", "those", "to", "was", "we", "were", "what", "where", "which", "who", "will", "with", "would",
+       "you", "your"});
+  return std::find(kJoining.begin(), kJoining.end(), w) != kJoining.end();
+}
+
+// The things a line points at (Lore's B158): "that castle", "those old ruins", "the bridge up ahead", "a church near
+// here". Each word of such a thing, "old" too. No thing with a name in it ("that Stormveil gate"), and none that the
+// line says was spoken of ("that castle you told me of").
+std::vector<std::string> pointed_things(std::span<const std::string> words, const NameSpelling& names) {
+  static constexpr std::size_t kLong = 3;  // "that big broken bridge"
+  static constexpr auto kAbout = std::to_array<std::array<std::string_view, 3>>({{"over", "there", ""},
+                                                                                 {"up", "there", ""},
+                                                                                 {"down", "there", ""},
+                                                                                 {"out", "there", ""},
+                                                                                 {"in", "the", "distance"},
+                                                                                 {"near", "here", ""},
+                                                                                 {"around", "here", ""},
+                                                                                 {"close", "by", ""},
+                                                                                 {"ahead", "", ""},
+                                                                                 {"nearby", "", ""},
+                                                                                 {"yonder", "", ""}});
+  static constexpr auto kTold = std::to_array<std::string_view>(
+      {"call", "hear", "heard", "keep", "mean", "meant", "mention", "mentioned", "named", "said", "speak", "spoke",
+       "talk", "talked", "tell", "told"});
+  static constexpr auto kSaying = std::to_array<std::string_view>(
+      {"afraid", "believe", "fear", "hear", "heard", "hope", "means", "said", "say", "says", "sure", "think", "thought",
+       "told", "true"});
+  std::vector<std::string> out;
+  const auto take = [&](std::size_t from, std::size_t to) {
+    const auto group = words.subspan(from, to - from);
+    if (std::any_of(group.begin(), group.end(), [&](const std::string& w) { return names.is_name(w); })) return;
+    out.insert(out.end(), group.begin(), group.end());
+  };
+  for (std::size_t at = 0; at < words.size(); ++at) {
+    const std::string& w = words[at];
+    if (w == "that" || w == "this" || w == "those" || w == "these") {
+      const bool asks = at > 0 && (words[at - 1] == "is" || words[at - 1] == "are");
+      std::size_t begin = at + 1;  // "is that a castle?" points as "that castle" does
+      if (asks && begin < words.size() && (words[begin] == "a" || words[begin] == "an" || words[begin] == "the")) ++begin;
+      std::size_t end = begin;
+      while (end < words.size() && end - begin < kLong && !joins(words[end])) ++end;
+      const bool there = end == begin || (end == begin + 1 && words[begin] == "over");
+      if (asks && begin == at + 1 && there) {  // "what castle is that?", "whose camp is that over there?"
+        std::size_t from = at - 1;
+        while (from > 0 && at - 1 - from < kLong && !joins(words[from - 1])) --from;
+        take(from, at - 1);
+      }
+      if (end == begin) continue;
+      // "I heard that soldiers hold it" points at nobody.
+      if (w == "that" && at > 0 && std::find(kSaying.begin(), kSaying.end(), words[at - 1]) != kSaying.end()) continue;
+      const bool told = end + 1 < words.size() && joins(words[end]) &&
+                        std::find(kTold.begin(), kTold.end(), words[end + 1]) != kTold.end();
+      if (!told) take(begin, end);
+      continue;
+    }
+    const bool about = std::any_of(kAbout.begin(), kAbout.end(), [&](const auto& phrase) {
+      for (std::size_t k = 0; k < phrase.size() && !phrase[k].empty(); ++k) {
+        if (at + k >= words.size() || words[at + k] != phrase[k]) return false;
+      }
+      return true;
+    });
+    if (!about) continue;
+    std::size_t from = at;
+    while (from > 0 && at - from < kLong && !joins(words[from - 1])) --from;
+    take(from, at);
+  }
+  return out;
+}
+
 // A record's title within a sentence.
 std::string sentence_title(std::string title) {
   if (title.rfind("The ", 0) == 0) title[0] = 't';
@@ -952,6 +1027,19 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       }
     }
   };
+  // A common word pointed at is never a thing of another land, whether or not this one has a line for it (Lore's B158):
+  // "that castle over there" is a castle that both can see. The same two conditions hold for it.
+  std::vector<Spoken> pointed;
+  if (!ground.empty()) {
+    for (const std::string& w : pointed_things(newest.words, spelling_)) pointed.emplace_back(w, aliases_);
+  }
+  const auto is_pointed = [&](const Term& t) {
+    if (pointed.empty() || t.score == 0) return false;
+    std::vector<std::string> thing;  // "the road" and "that road" are the road
+    std::copy_if(t.words.begin(), t.words.end(), std::back_inserter(thing), [](const auto& w) { return !joins(w); });
+    return thing.size() == 1 && !spelling_.is_name(thing.front()) &&
+           std::any_of(pointed.begin(), pointed.end(), [&](const Spoken& p) { return p.holds(thing); });
+  };
   std::vector<const Term*> at_hand;
   if (!ground.empty()) {
     each_place([&](const std::vector<std::string>& topics, const std::vector<std::string>& near_words, bool here_too) {
@@ -965,7 +1053,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     });
   }
   // Most talk names nothing that stands in the land: then no place's words count otherwise than they did.
-  bool on_ground = !at_hand.empty();
+  bool on_ground = !at_hand.empty() || !pointed.empty();
   if (on_ground) {
     std::vector<std::string_view> spoken;  // the names said, in the lines this pick reads
     const auto names_of = [&](const Spoken& line) {
@@ -1006,7 +1094,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     if (!on_ground || !a_place(u)) return said(u.topics, none_out);
     if (!in_land(u.subjects)) {
       return said(u.topics, [&](const Term& t) {
-        return std::any_of(at_hand.begin(), at_hand.end(), [&](const Term* h) { return phrase_in(t.words, h->words); });
+        const auto within = [&](const Term* h) { return phrase_in(t.words, h->words); };
+        return std::any_of(at_hand.begin(), at_hand.end(), within) || is_pointed(t);
       });
     }
     int s = said(u.topics, none_out);

@@ -53,6 +53,7 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
 
 [[entry]]
 id      = "lore.places.stormhill.tower"
+subjects = ["region:limgrave"]     # B158: seen from down there
 when    = ["true"]
 spoiler = 0
 topics  = ["tower", "broken bridge"]

@@ -56,7 +56,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "wyndham"
   topics  = ["wyndham ruins", "wyndham"]
-  near    = ["ruins"]
+  near    = ["ruins", "mountain", "volcano"]   # B158: Mount Gelmir is seen from the plateau
   lexicon = ["Wyndham", "Ruins", "Mount", "Gelmir"]
   text    = "The Wyndham Ruins lie at the foot of Mount Gelmir, half sunk in water, and the dead rise there."
 
@@ -106,7 +106,7 @@ audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour",
 when    = ["true"]
 spoiler = 0
 topics  = ["soldiers in gold", "knights in gold", "gold armour", "capital's soldiers", "capital's knights", "leyndell's soldiers", "leyndell's knights"]
-near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "those knights", "the guards"]
+near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "those knights", "the guards", "city"]
 see     = ["lore.places.altus.plateau", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.guard"]
 lexicon = ["Leyndell", "Altus", "Plateau"]

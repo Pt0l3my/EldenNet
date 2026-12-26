@@ -1,0 +1,442 @@
+# V80: the eight fighters who weren't asked in V59, against the Tarnished, one line at a time by the call that the game
+# itself sends as a fight goes (docs/lore/reviews/V80 on docs/lore). Our own set.
+#   eldennet-engine eval --set tests/v80/v80.toml --jobpack <folder>
+schema = 1
+name   = "v80"
+kind   = "pool"
+pack   = "v80-one-line-at-a-time"
+seed   = 20261230
+seeds  = 4
+one    = true
+
+# boggart
+[[ask]]
+who      = ["boggart"]
+stage    = "at_moat"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["boggart"]
+stage    = "at_moat"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["boggart"]
+stage    = "at_moat"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["Right. You asked for it."]
+
+[[ask]]
+who      = ["boggart"]
+stage    = "at_moat"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["Right. You asked for it."]
+may_name = true
+
+[[ask]]
+who      = ["boggart"]
+stage    = "at_moat"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["Right. You asked for it.", "Oi! That hurt!"]
+
+[[ask]]
+who      = ["boggart"]
+stage    = "at_moat"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["Right. You asked for it.", "Oi! That hurt!"]
+may_name = true
+
+# d
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["The law is with me. Come."]
+may_name = true
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+
+[[ask]]
+who      = ["d"]
+stage    = "comrade"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["The law is with me. Come.", "A grievous blow. My faith is not shaken."]
+may_name = true
+
+# devin
+[[ask]]
+who      = ["devin"]
+stage    = "armed"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["devin"]
+stage    = "armed"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["devin"]
+stage    = "armed"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["I have slept long enough!"]
+
+[[ask]]
+who      = ["devin"]
+stage    = "armed"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["I have slept long enough!"]
+may_name = true
+
+[[ask]]
+who      = ["devin"]
+stage    = "armed"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["I have slept long enough!", "That will not stop me!"]
+
+[[ask]]
+who      = ["devin"]
+stage    = "armed"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["I have slept long enough!", "That will not stop me!"]
+may_name = true
+
+# millicent
+[[ask]]
+who      = ["millicent"]
+stage    = "at_the_tree"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["millicent"]
+stage    = "at_the_tree"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["millicent"]
+stage    = "at_the_tree"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["My hand is steady. Let's begin."]
+
+[[ask]]
+who      = ["millicent"]
+stage    = "at_the_tree"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["My hand is steady. Let's begin."]
+may_name = true
+
+[[ask]]
+who      = ["millicent"]
+stage    = "at_the_tree"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["My hand is steady. Let's begin.", "Ah! That hurt."]
+
+[[ask]]
+who      = ["millicent"]
+stage    = "at_the_tree"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["My hand is steady. Let's begin.", "Ah! That hurt."]
+may_name = true
+
+# nepheli_loux
+[[ask]]
+who      = ["nepheli_loux"]
+stage    = "in_the_castle"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["nepheli_loux"]
+stage    = "in_the_castle"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["nepheli_loux"]
+stage    = "in_the_castle"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["Axes up. It begins."]
+
+[[ask]]
+who      = ["nepheli_loux"]
+stage    = "in_the_castle"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["Axes up. It begins."]
+may_name = true
+
+[[ask]]
+who      = ["nepheli_loux"]
+stage    = "in_the_castle"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["Axes up. It begins.", "Hm. That landed."]
+
+[[ask]]
+who      = ["nepheli_loux"]
+stage    = "in_the_castle"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["Axes up. It begins.", "Hm. That landed."]
+may_name = true
+
+# rogier
+[[ask]]
+who      = ["rogier"]
+stage    = "in_the_chapel"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["rogier"]
+stage    = "in_the_chapel"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["rogier"]
+stage    = "in_the_chapel"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["Ah, well. Blade and spell it is."]
+
+[[ask]]
+who      = ["rogier"]
+stage    = "in_the_chapel"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["Ah, well. Blade and spell it is."]
+may_name = true
+
+[[ask]]
+who      = ["rogier"]
+stage    = "in_the_chapel"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["Ah, well. Blade and spell it is.", "Ah! I felt that one keenly."]
+
+[[ask]]
+who      = ["rogier"]
+stage    = "in_the_chapel"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["Ah, well. Blade and spell it is.", "Ah! I felt that one keenly."]
+may_name = true
+
+# shabriri
+[[ask]]
+who      = ["shabriri"]
+stage    = "past_capital"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["shabriri"]
+stage    = "past_capital"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["shabriri"]
+stage    = "past_capital"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["Ah! Let us begin, gladly."]
+
+[[ask]]
+who      = ["shabriri"]
+stage    = "past_capital"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["Ah! Let us begin, gladly."]
+may_name = true
+
+[[ask]]
+who      = ["shabriri"]
+stage    = "past_capital"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["Ah! Let us begin, gladly.", "Ah! How it blazes."]
+
+[[ask]]
+who      = ["shabriri"]
+stage    = "past_capital"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["Ah! Let us begin, gladly.", "Ah! How it blazes."]
+may_name = true
+
+# yura
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["engaged"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+may_name = true
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "hurt"
+ring     = ["Keep your guard up. It begins."]
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["struck_hard"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "hurt"
+ring     = ["Keep your guard up. It begins."]
+may_name = true
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["cry", "short", "ask"]
+state    = "badly hurt"
+ring     = ["Keep your guard up. It begins.", "Well struck. Too well."]
+
+[[ask]]
+who      = ["yura"]
+stage    = "by_the_lake"
+moments  = ["low_hp"]
+against  = ["tarnished"]
+shapes   = ["threat"]
+state    = "badly hurt"
+ring     = ["Keep your guard up. It begins.", "Well struck. Too well."]
+may_name = true
