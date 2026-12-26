@@ -2068,6 +2068,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2051 | 2026-12-26 | A second note is told from an answer by the line after it | FACT | `#speech` `#prompt` |
 | 2052 | 2026-12-26 | What was read once about a body stays with it for some seconds | FACT | `#floating` `#gal` |
 | 2053 | 2026-12-26 | A line of the game's lives exactly as long as the sound its number leads to | FACT | `#takeover` `#game` |
+| 2054 | 2026-12-26 | Of two names nearly alike, the smaller model takes one and the other's place | FACT | `#content` |
+| 2055 | 2026-12-26 | One look at the game in seventy misses somebody who stands there | FACT | `#reader` `#talk` |
 
 ## Entries
 
@@ -29043,6 +29045,10 @@ still names the person or the place.
 - Later (2026-12-26, V84): told that "the Tarnished, a living warrior, has just struck the speaker, who had no
   quarrel with them", the larger model has the fault in 5 of 96 lines of the one and in none of the other, the smaller
   in none. The first bar was 4 of 96, so it is missed by one line. All five are questions.
+- Later (2026-12-26, V85): asked for "one short question about that blow" and not for "one short question", the one
+  who hunts the dead asks whether the foe is dead in 0 and 2 of 60 questions, where it was 3 and 12. But in 6 and 3
+  more they wonder whether the blow came from a living hand. A question brings out what the card tells of, whatever it
+  is asked about.
 
 ### 2048. With nothing to tell of a thing in sight, one model says so and the other tells a tale
 
@@ -29104,3 +29110,29 @@ still names the person or the place.
   Whether one of them is silent isn't counted yet.
 - (DECIDED) The count comes first. The one number for all voices is touched only if there is no silent sound, and then
   only with the owner's word, for it would quiet everybody near for as long as the line stands.
+
+### 2054. Of two names nearly alike, the smaller model takes one and the other's place
+
+`2026-12-26` · FACT · `#content` · refs: V84, V85, V86
+
+- (FACT) Two lines side by side told of two mines whose names differ by one word. With the name first, the smaller
+  model gave one the place or the guard of the other in 24 of 50 replies, the larger in 5. With the place first neither
+  did.
+- (FACT) The place first has its price: the name is left out more often, in 6 and 18 of 50 replies, where it was 0 and
+  6.
+- (METHOD) V86 tries the place first with the name made stronger.
+
+### 2055. One look at the game in seventy misses somebody who stands there
+
+`2026-12-26` · FACT · `#reader` `#talk` · refs: WHY§2052, S13.2.s
+
+- (FACT) Counted by Lodestar on ten recordings of play: in 100 of 6,707 looks (1.5 %) somebody was missing who stood in
+  the look before and in the one after it, and in 68 of them everybody was. In 31 the game's list of who is near was
+  out of its order, with somebody beyond 40 m first. Our walk ends at the first one beyond 40 m, for the list is told
+  nearest first, so nobody after them was seen, and no count told of it.
+- (LIKELY) The game fills and sorts the list anew while our thread reads it. This is why a giant's words fell to an
+  ordinary person's height for a moment (WHY 2052): not his height was gone, but he himself.
+- (FACT, by Quarry's reading) What goes by one look alone: a talk key pressed in that moment finds nobody, and the three
+  seconds since somebody came near begin anew. A conversation holds its partner for two seconds and loses nothing.
+- (DECIDED) Quarry's mend is taken after 0.1.0-prealpha.17: the whole copied list is sorted by us, and whoever was on it
+  up to 300 ms ago is looked at once more where they stood. A stand-in case presses the talk key in such a look.
