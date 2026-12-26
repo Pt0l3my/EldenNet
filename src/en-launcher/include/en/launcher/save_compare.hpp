@@ -5,7 +5,8 @@
 //
 // Pure, and by the bytes alone: the sealed copy is found as the longest stretch of a save in which every value of a
 // byte comes about as often as any other, as only sealed or packed bytes do. A character's own part never looks so
-// for long. So nothing about the file's layout has to be known or right.
+// for long. So nothing about the file's layout has to be known or right. Where no stretch is long enough, or two are
+// alike, the sealed blocks are held against each other one by one, wherever they lie.
 #pragma once
 
 #include <cstddef>
@@ -38,6 +39,14 @@ struct Longest {
 };
 [[nodiscard]] Longest longest_sealed(std::span<const std::byte> save) noexcept;
 
+// The same by blocks: how many of a save's look sealed, how many of all differ between the two, and how many of those
+// look sealed in both.
+struct BlocksApart {
+  std::size_t sealed = 0, apart = 0, apart_sealed = 0;
+  friend constexpr bool operator==(const BlocksApart&, const BlocksApart&) = default;
+};
+[[nodiscard]] BlocksApart blocks_apart(std::span<const std::byte> before, std::span<const std::byte> after) noexcept;
+
 enum class SavesTold : std::uint8_t { Same, NotTheSame, NotTold };
 [[nodiscard]] SavesTold compare_sealed(std::span<const std::byte> before, std::span<const std::byte> after) noexcept;
 // "the same", "not the same", "not told": all that a report, a log or the console ever says of it.
@@ -53,6 +62,9 @@ struct SaveFacts {
   std::size_t sealed_kb = 0;    // the longest sealed stretch of the step's save
   bool twice = false;           // and another one as long
   bool moved = false;           // it lies elsewhere than the first save's
+  bool unseen = false;          // its time did not move: found by its bytes as the step ended
+  std::uint32_t failed = 0;     // times that a written one could not be read
+  BlocksApart blocks;           // against the first (of the first: its sealed ones alone)
 };
 
 // The saves of a trial's steps, as the launcher watches them while the game runs. A step that asks for one begins with
@@ -73,6 +85,9 @@ class SaveWatch {
   [[nodiscard]] bool saved() const noexcept { return saved_; }  // the game wrote one in the last step
   [[nodiscard]] std::uint64_t saved_ms() const noexcept { return saved_ms_; }  // when the step's save was first seen
   [[nodiscard]] const SaveFacts& facts() const noexcept { return facts_; }     // of the last step that ended
+  // While a step is open: whether a save of it has been seen and read.
+  [[nodiscard]] bool open() const noexcept { return open_; }
+  [[nodiscard]] bool have() const noexcept { return have_; }
 
  private:
   struct File {
@@ -81,6 +96,7 @@ class SaveWatch {
     std::uintmax_t size = 0;
     std::uint64_t since_ms = 0;
     bool fresh = false;  // written in this step and not read yet
+    std::uint64_t mark = 0;  // of its bytes as the step began
   };
   void look(std::uint64_t now_ms, bool begins);
   bool read(File& file);
@@ -90,6 +106,8 @@ class SaveWatch {
   std::vector<File> files_;
   std::vector<std::byte> first_, last_;
   std::uint64_t next_ms_ = 0;
+  std::uint64_t begun_ms_ = 0;
+  std::uint32_t failed_ = 0;
   bool open_ = false, saved_ = false, have_ = false;
   SaveFacts facts_;
 };
@@ -112,6 +130,8 @@ class StepSaves {
   // Whether EldenNet says that a change stands in the game (watch.hpp's change_stands), at each of the launcher's turns.
   void change(bool stands, std::uint64_t now_ms) noexcept;
   void poll(std::uint64_t now_ms) { watch_.poll(now_ms); }
+  // The panel's last line while a step waits for a save: whether the game has written it. Empty at any other step.
+  [[nodiscard]] std::string_view line() const noexcept;
   // It ends: the word for the answers, or none where the step asks for no save.
   [[nodiscard]] std::string_view ends(std::size_t task, std::uint64_t now_ms);
   // Why, of the step that ended last with a word; and whether its change stood as the game saved (true where the step

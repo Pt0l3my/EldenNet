@@ -51,8 +51,35 @@ TEST_CASE("a save without a long sealed stretch, with two alike, or too large is
   CHECK(find_sealed(two).has_value());
   seal(two, 4 * kMiB, 1 * kMiB, 3);
   CHECK_FALSE(find_sealed(two).has_value());
-  CHECK(compare_sealed(two, two) == SavesTold::NotTold);
   CHECK(compare_sealed(a_save(), Bytes(8 * kMiB)) == SavesTold::NotTold);
+}
+
+TEST_CASE("where no stretch stands out, the sealed blocks are held against each other wherever they lie") {
+  Bytes two(6 * kMiB);
+  seal(two, 1 * kMiB, 1 * kMiB, 2);
+  seal(two, 4 * kMiB, 1 * kMiB, 3);
+  CHECK(compare_sealed(two, two) == SavesTold::Same);
+  CHECK(blocks_apart(two, two) == BlocksApart{512, 0, 0});
+  Bytes other = two;
+  other[100] = std::byte{7};  // a character's own
+  CHECK(compare_sealed(two, other) == SavesTold::Same);
+  CHECK(blocks_apart(two, other) == BlocksApart{512, 1, 0});
+  other[4 * kMiB + 5000] ^= std::byte{1};
+  CHECK(compare_sealed(two, other) == SavesTold::NotTheSame);
+  CHECK(blocks_apart(two, other) == BlocksApart{512, 2, 1});
+  // Too few of them to be the sheets, not as many as before, or a file of another size: no answer.
+  Bytes few(6 * kMiB);
+  for (std::size_t i = 0; i < 100; ++i) seal(few, i * 3 * kSealedBlock, kSealedBlock, static_cast<std::uint32_t>(i));
+  CHECK(compare_sealed(few, few) == SavesTold::NotTold);
+  Bytes scattered(6 * kMiB);
+  for (std::size_t i = 0; i < 200; ++i) {
+    seal(scattered, i * 3 * kSealedBlock, kSealedBlock, static_cast<std::uint32_t>(i));
+  }
+  CHECK(compare_sealed(scattered, scattered) == SavesTold::Same);
+  Bytes less = scattered;
+  std::fill_n(less.begin(), kSealedBlock, std::byte{0});
+  CHECK(compare_sealed(scattered, less) == SavesTold::NotTold);
+  CHECK(compare_sealed(scattered, Bytes(scattered.begin(), scattered.end() - 1)) == SavesTold::NotTold);
 }
 
 TEST_CASE("the same while only the characters' parts differ, not the same once one bit of the copy does") {
@@ -147,6 +174,60 @@ TEST_CASE("a step's save is the last one the game writes in it, and the first st
   run(1000);
   CHECK(watch.end(false, now) == SavesTold::NotTold);  // the save of the step before does not count
   CHECK(watch.end(false, now) == SavesTold::NotTold);
+}
+
+TEST_CASE("a save whose time did not move is found by its bytes as the step ends, and says that nobody saw it written") {
+  Saves saves;
+  saves.write(a_save(3));
+  SaveWatch watch(saves.root);
+  std::uint64_t now = 1000;
+  const auto step = [&](const Bytes* save, bool first) {
+    watch.begin(now);
+    CHECK(watch.open());
+    if (save != nullptr) {
+      const auto time = saves.time;
+      saves.write(*save);
+      saves.time = time;
+      std::filesystem::last_write_time(saves.file, time);
+    }
+    for (int i = 0; i < 20; ++i) watch.poll(now += 50);
+    CHECK_FALSE(watch.have());
+    const SavesTold told = watch.end(first, now);
+    CHECK_FALSE(watch.open());
+    return told;
+  };
+  const Bytes one = a_save(), other = a_save(5);
+  CHECK(step(nullptr, true) == SavesTold::NotTold);
+  CHECK_FALSE(watch.facts().unseen);
+  CHECK(step(&one, true) == SavesTold::Same);
+  CHECK(watch.facts().unseen);
+  CHECK(watch.facts().wrote);
+  CHECK(watch.facts().blocks.apart == 0);
+  CHECK(step(&other, false) == SavesTold::NotTheSame);
+  CHECK(watch.facts().unseen);
+  CHECK(watch.facts().blocks.apart_sealed > 400);
+  CHECK(step(nullptr, false) == SavesTold::NotTold);
+}
+
+TEST_CASE("the panel's line while a step waits for its save") {
+  Saves saves;
+  en::gal::job::JobFile job;
+  job.steps.resize(2);
+  job.steps[1].save = en::gal::job::SaveLook::First;
+  StepSaves steps(saves.root, job);
+  std::uint64_t now = 0;
+  CHECK(steps.line().empty());
+  steps.now(1, now);
+  CHECK(steps.line().empty());
+  steps.now(2, now);
+  CHECK(steps.line() == "Waiting for the game to save.");
+  for (int i = 0; i < 20; ++i) steps.poll(now += 50);
+  CHECK(steps.line() == "Waiting for the game to save.");
+  saves.write(a_save());
+  for (int i = 0; i < 20; ++i) steps.poll(now += 50);
+  CHECK(steps.line() == "The game has saved. You can press Pause now.");
+  CHECK(steps.ends(2, now) == "the same");
+  CHECK(steps.line().empty());
 }
 
 TEST_CASE("a job's steps say which saves count, the wait at the title being the list's first task") {

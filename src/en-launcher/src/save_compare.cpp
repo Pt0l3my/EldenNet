@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <fstream>
 #include <system_error>
 
@@ -59,9 +60,59 @@ std::optional<SealedPart> find_sealed(std::span<const std::byte> save) noexcept 
   return l.part;
 }
 
+BlocksApart blocks_apart(std::span<const std::byte> before, std::span<const std::byte> after) noexcept {
+  BlocksApart out;
+  if (before.size() > kSaveMost || after.size() > kSaveMost) return out;
+  for (std::size_t at = 0; at + kSealedBlock <= after.size(); at += kSealedBlock) {
+    const auto b = after.subspan(at, kSealedBlock);
+    const bool sealed = sealed_block(b);
+    out.sealed += sealed ? 1 : 0;
+    if (at + kSealedBlock > before.size()) continue;
+    const auto a = before.subspan(at, kSealedBlock);
+    if (std::equal(a.begin(), a.end(), b.begin())) continue;
+    ++out.apart;
+    out.apart_sealed += sealed && sealed_block(a) ? 1 : 0;
+  }
+  return out;
+}
+
+namespace {
+
+// By the blocks: only between two saves of one size whose sealed blocks are as many, and enough to hold the sheets.
+SavesTold compare_blocks(std::span<const std::byte> before, std::span<const std::byte> after) noexcept {
+  if (before.size() != after.size()) return SavesTold::NotTold;
+  const BlocksApart b = blocks_apart(before, after);
+  if (b.sealed * kSealedBlock < kSealedLeast || b.sealed != blocks_apart(before, before).sealed) return SavesTold::NotTold;
+  return b.apart_sealed == 0 ? SavesTold::Same : SavesTold::NotTheSame;
+}
+
+// Of a file's bytes, to tell whether they are others: FNV-1a over words of eight.
+std::uint64_t mark_of(std::span<const std::byte> bytes) noexcept {
+  std::uint64_t h = 0xCBF29CE484222325u ^ bytes.size();
+  for (std::size_t at = 0; at + 8 <= bytes.size(); at += 8) {
+    std::uint64_t w = 0;
+    std::memcpy(&w, bytes.data() + at, 8);
+    h = (h ^ w) * 0x100000001B3u;
+    h ^= h >> 32;
+  }
+  return h;
+}
+
+std::vector<std::byte> bytes_of(const std::filesystem::path& path, std::uintmax_t size) {
+  std::ifstream in(path, std::ios::binary);
+  if (!in || size == 0 || size > kSaveMost) return {};
+  std::vector<std::byte> bytes(static_cast<std::size_t>(size));
+  // SAFETY: a byte vector read into as characters, its own length.
+  in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+  if (static_cast<std::size_t>(in.gcount()) != bytes.size()) return {};
+  return bytes;
+}
+
+}  // namespace
+
 SavesTold compare_sealed(std::span<const std::byte> before, std::span<const std::byte> after) noexcept {
   const auto a = find_sealed(before), b = find_sealed(after);
-  if (!a || !b) return SavesTold::NotTold;
+  if (!a || !b) return compare_blocks(before, after);
   if (a->at != b->at) return SavesTold::NotTold;  // the file is laid out in another way: nothing to hold against
   if (a->size != b->size) return SavesTold::NotTheSame;
   // The copy ends somewhere in the block after the stretch: that much more is compared, up to where zeros fill it.
@@ -113,12 +164,11 @@ void SaveWatch::look(std::uint64_t now_ms, bool begins) {
 }
 
 bool SaveWatch::read(File& file) {
-  std::ifstream in(file.path, std::ios::binary);
-  if (!in || file.size == 0 || file.size > kSaveMost) return false;
-  std::vector<std::byte> bytes(static_cast<std::size_t>(file.size));
-  // SAFETY: a byte vector read into as characters, its own length.
-  in.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-  if (static_cast<std::size_t>(in.gcount()) != bytes.size()) return false;
+  std::vector<std::byte> bytes = bytes_of(file.path, file.size);
+  if (bytes.empty()) {
+    ++failed_;
+    return false;
+  }
   std::error_code no;
   const auto time = fs::last_write_time(file.path, no);
   const auto size = no ? 0 : fs::file_size(file.path, no);
@@ -132,7 +182,10 @@ bool SaveWatch::read(File& file) {
 
 void SaveWatch::begin(std::uint64_t now_ms) {
   look(now_ms, true);
+  for (File& f : files_) f.mark = mark_of(bytes_of(f.path, f.size));
   last_.clear();
+  begun_ms_ = now_ms;
+  failed_ = 0;
   open_ = true;
   saved_ = have_ = false;
   next_ms_ = now_ms + kEveryMs;
@@ -160,19 +213,30 @@ SavesTold SaveWatch::end(bool first, std::uint64_t now_ms) {
     if (!read(f)) have_ = false;
   }
   facts_ = {};
+  // None by its time: is one another by its bytes? When it was written nobody knows then: the step's beginning is said.
+  for (File& f : files_) {
+    if (saved_) break;
+    std::vector<std::byte> bytes = bytes_of(f.path, f.size);
+    if (bytes.empty() || mark_of(bytes) == f.mark) continue;
+    last_ = std::move(bytes);
+    saved_ = have_ = facts_.unseen = true;
+    saved_ms_ = begun_ms_;
+  }
   facts_.files = static_cast<std::uint32_t>(files_.size());
   facts_.wrote = saved_;
   facts_.read = have_;
   facts_.first = first ? have_ : !first_.empty();
+  facts_.failed = failed_;
   if (!have_) return SavesTold::NotTold;
   const Longest l = longest_sealed(last_);
   facts_.sealed_kb = l.part.size / 1024;
   facts_.twice = l.twice;
   facts_.moved = !first && !first_.empty() && longest_sealed(first_).part.at != l.part.at;
+  facts_.blocks = blocks_apart(first ? last_ : first_, last_);
   if (first) {
     first_ = std::move(last_);
     last_.clear();
-    return find_sealed(first_) ? SavesTold::Same : SavesTold::NotTold;
+    return compare_sealed(first_, first_);
   }
   const SavesTold told = compare_sealed(first_, last_);
   last_.clear();
@@ -210,6 +274,11 @@ void StepSaves::change(bool stands, std::uint64_t now_ms) noexcept {
 
 bool StepSaves::stood(std::uint64_t save_ms) const noexcept {
   return stood_ && rose_ms_ + kBeforeMs <= save_ms && (stands_ || save_ms + kAfterMs <= fell_ms_);
+}
+
+std::string_view StepSaves::line() const noexcept {
+  if (!watch_.open()) return {};
+  return watch_.have() ? "The game has saved. You can press Pause now." : "Waiting for the game to save.";
 }
 
 std::string_view StepSaves::ends(std::size_t task, std::uint64_t now_ms) {

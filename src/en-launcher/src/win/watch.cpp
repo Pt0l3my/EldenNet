@@ -236,6 +236,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       say("save_facts files=%u wrote=%d read=%d first=%d sealed_kb=%zu twice=%d moved=%d stood=%d", f.files,
           f.wrote ? 1 : 0, f.read ? 1 : 0, f.first ? 1 : 0, f.sealed_kb, f.twice ? 1 : 0, f.moved ? 1 : 0,
           saves->stood_then() ? 1 : 0);
+      say("save_blocks sealed=%zu apart=%zu apart_sealed=%zu unseen=%d failed=%u", f.blocks.sealed, f.blocks.apart,
+          f.blocks.apart_sealed, f.unseen ? 1 : 0, f.failed);
     }
     const TaskRow row = tasks->rows(at)[c.task];
     if (row.answer == Answer::Wrong || row.answer == Answer::Skipped) {
@@ -818,8 +820,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       const std::vector<TaskRow> rows = tasks->rows(now);
       // Where EldenNet's own Mark holds the key, a press still confirms the step, by the Mark it leaves.
       const bool key_works = hotkey || (listed && w::mark_source(b.marks) == w::MarkSource::EldenNet);
-      panel.show(rows, panel_footer.empty() ? gathered_line : panel_footer, key_works, note, asks,
-                 more_buttons(more, rows));
+      const std::string save_line(saves ? saves->line() : std::string_view{});
+      panel.show(rows, !panel_footer.empty() ? panel_footer : !save_line.empty() ? save_line : gathered_line, key_works,
+                 note, asks, more_buttons(more, rows));
       // A list's tester plays on after its last step: a minute later the panel is out of their way. The keys stay.
       const std::uint32_t stays_s = plan.steps_pace_s != 0 ? plan.steps_pace_s : kListStaysS;
       if (plan.steps != nullptr && panel.is_open() && panel_placed && rows.back().state == TaskState::Now &&

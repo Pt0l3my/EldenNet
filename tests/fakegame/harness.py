@@ -15731,7 +15731,7 @@ PACKAGE = read_package()
 READ_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word).decode()
              for name, job, word in PACKAGE.READ_JOBS + PACKAGE.PROOF_JOBS}
 TRIAL_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word, trial=True).decode()
-              for name, job, word in PACKAGE.TRIAL_JOBS}
+              for name, job, word in PACKAGE.TRIAL_JOBS + PACKAGE.TRIAL_PROOF_JOBS}
 
 
 def start_file_line(job, program):
@@ -15841,7 +15841,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
-                "p67-voice": [1] * 10}
+                "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -17719,6 +17719,11 @@ def job_trial_save(words, why, stopped=False):
         need(sheet_changes(result) == [1, 0], "the sheet, by the game: %s" % sheet_changes(result), failures)
         need([e["last"] for e in result.events("FAKEGAME", "sheet")] == ["1", "0"], "not the list's last row", failures)
         need([e["ok"] for e in result.events("FAKEGAME", "saved")] == ["1"] * 4, "the game's saves", failures)
+        # Why each word is what it is: a save seen by its time and read whole, in every step.
+        facts = [[e.get(k) for k in ("wrote", "read", "first", "twice", "moved")] for e in result.events("LAUNCHER", "save_facts")]
+        need(facts == [["1", "1", "1", "0", "0"]] * 4, "what the launcher saw of the saves: %s" % facts, failures)
+        blocks = [(int(e["sealed"]) >= 128, e["unseen"], e["failed"]) for e in result.events("LAUNCHER", "save_blocks")]
+        need(blocks == [(True, "0", "0")] * 4, "and by blocks: %s" % blocks, failures)
         need(saves_told(folder) == words, "the saves: %s, wanted %s" % (saves_told(folder), words), failures)
         return failures
     check.__doc__ = "One number of the list's last line is at none for one rest of four and back after it; " + why
@@ -17739,8 +17744,8 @@ def talk_of(starts):
 
 def job_trial_talk(result, d, foes, pictured, folder):
     """The same two lines five times: as they are, without their texts, without their voices, without both, and as they
-    are again; by the game's own word at each line. Two rows at a time are open, and none is at the end. The report has
-    how long each line stood, and no number of one."""
+    are again; by the game's own word at each line. Both rows are open before the talk, and none is at the end. The report
+    has how long each line stood, and no number of one."""
     failures = []
     told, spans, places = trial_report(result, failures, d)
     need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
@@ -17752,7 +17757,7 @@ def job_trial_talk(result, d, foes, pictured, folder):
     need([r[:3] for r in rows] == [[m, n, n] for m in (2, 3, 4, 5, 6) for n in (1, 2)] and
          all(abs(r[4] - 1000) <= 120 and abs(r[3] - (r[1] - 1) * 1000) <= 120 for r in rows), "how long the lines stood: %s" %
          rows, failures)
-    said = [(e["text"], e["voice"]) for e in result.events("FAKEGAME", "spoken")]
+    said = [(e["text"], e["voice"]) for e in result.events("FAKEGAME", "spoken")]  # 0 none, 1 its own, 2 another
     need(said == [("1", "1")] * 6 + [("0", "1")] * 2 + [("1", "0")] * 2 + [("0", "0")] * 2 + [("1", "1")] * 2,
          "the lines as the game had them: %s" % said, failures)
     changes = sheet_changes(result)
@@ -17761,10 +17766,50 @@ def job_trial_talk(result, d, foes, pictured, folder):
     return failures
 
 
+def job_trial_hush(result, d, foes, pictured, folder):
+    """The same two lines five times: as they are, their voices led to a number near their own that no sound has, to one
+    far from any, to the near one with no text, and as they are again; for either body, by the game's own word at each
+    line. All of it stands before the talk begins, and all of it is back at the end."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+    need([(s["what"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
+         [(2, 1, 0, 0, 2, 2), (6, 1, 0, 4, 2, 2), (7, 1, 0, 4, 2, 2), (8, 1, 0, 8, 2, 2), (2, 1, 0, 0, 2, 2)],
+         "the steps: %s" % spans, failures)
+    rows = rows_by(told.get("trial_lines", []), 5)
+    need([r[:3] for r in rows] == [[m, n, n] for m in (2, 3, 4, 5, 6) for n in (1, 2)], "the lines: %s" % rows, failures)
+    said = [(e["text"], e["voice"], e["other"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1", "1")] * 6 + [("1", "2", "2")] * 4 + [("0", "2", "2")] * 2 + [("1", "1", "1")] * 2,
+         "the lines as the game had them: %s" % said, failures)
+    changes = sheet_changes(result)
+    need(changes and changes[-1] == 0 and max(changes) == 8, "the sheet, by the game: %s" % changes, failures)
+    need(all(p["end"] == 2 and p["writes"] == 1 for p in places) and len(places) == 16, "the places: %s" % places, failures)
+    return failures
+
+
+def job_trial_none(result, d, foes, pictured, folder):
+    """A job of the same package that only reads: its start file gives no word to write, the file that writes is not
+    loaded, and the list of lines stays as the game made it."""
+    failures = []
+    need("--allow-write" not in start_file_line("p67-voice", "eldennet-launcher.exe"), "its start file gives the word to write", failures)
+    need(not d.get("trials"), "the report has a trial", failures)
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "trials" and e.get("loaded") == "1"],
+         "the file that writes was loaded", failures)
+    need(max(sheet_changes(result), default=0) == 0, "the sheet was changed: %s" % sheet_changes(result), failures)
+    return failures
+
+
 TRIAL_REST = ["--line-sheet", "--save-file", "\\".join(("{appdata}",) + TRIAL_SAVES), "--save-rests"]
 TRIAL_RESTS = "5,15,26,36"
 TRIAL_CASES = {
     "job-look": ("p66-look", "5", TRIAL_NEAR[:1] + ["--prompt-spans", "2,100", "--look-emptied"], 5400, job_trial_look),
+    "job1": ("p67-save", "5", TRIAL_REST + [TRIAL_RESTS], 3900,
+             job_trial_save(["the same"] * 4, "a save that does not keep the list is the same each time.")),
+    "job1-keeps": ("p67-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps"], 3900,
+                   job_trial_save(["the same", "the same", "not the same", "the same"],
+                                  "a save that keeps the list is another while the line is changed.")),
+    "job2": ("p67-hush", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_hush),
+    "job3": ("p67-voice", "5", ["--line-sheet"] + JOB_CASES["p67-voice"][1], JOB_CASES["p67-voice"][2], job_trial_none),
     "job-save": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS], 3900,
                  job_trial_save(["the same"] * 4, "a save that does not keep the list is the same each time.")),
     "save-keeps": ("p66-save", "5", TRIAL_REST + [TRIAL_RESTS, "--save-keeps"], 3900,

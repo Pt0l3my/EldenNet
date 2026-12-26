@@ -1,8 +1,8 @@
 EldenNet, three small trials: package @PACKAGE@
 @UNDERLINE@
 
-THIS PACKAGE CHANGES SOMETHING IN THE GAME, three times, for a moment each. You said yes to these three on 25 December,
-and it does nothing beside them. Everything before it only read.
+THE FIRST TWO JOBS CHANGE SOMETHING IN THE GAME for a moment, and the third only reads. You said yes to all three on
+26 December ("build package 67 with all three jobs"), and the package does nothing beside them.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
@@ -10,51 +10,58 @@ game's folder and never over the folder EldenNet in it. It changes no file there
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
 
-What it changes
----------------
+What it does
+------------
 
-  1. A HEAD (1-look.cmd). White Mask Varre's head is asked to turn to you, for ten seconds, twice, without a talk. It is
-     the word the game itself uses when somebody looks at you in a talk. After the ten seconds the game has it back.
-  2. ONE LINE'S NUMBER (2-save.cmd). In the game's list of spoken lines, the last line, one that nobody near you speaks,
-     loses the number of its text for up to a minute and a half. Then the number is put back. The program compares your
-     save files before, during and after, and says "the same", "not the same" or "not told", and nothing more.
+  1. ONE LINE'S NUMBER, ONCE MORE (1-save.cmd). In the game's list of spoken lines, the last line, one that nobody near
+     you speaks, loses the number of its text for up to a minute and a half. Then the number is put back. The program
+     compares your save files before, during and after, and says "the same", "not the same" or "not told".
+     In package 66 it said "not told" each time and not why. Now the panel tells you when the game has saved, and the
+     log says why a word is what it is.
      "The same" means: the game's own lists, which it keeps sealed in each save, are byte for byte what they were at the
      first rest. Your play time, your place and all else that changes by itself lie elsewhere and are not compared.
-  3. ONE TALK (3-talk.cmd). Words of Varre's that you have heard already and that he repeats: once without the
-     subtitle, once without the voice, once without both, and then as they were.
+  2. VARRE'S VOICE, AND HIS ALONE (2-hush.cmd). Your last run showed that his subtitle can go while his lines keep their
+     length, and that without a voice's number the game skips the line. So now each of his repeated lines keeps a number
+     for its voice, but one that no sound has: once near its own, once far from any, and once with the subtitle gone
+     too. Nobody else's lines are touched. The new number is made by a rule and is none of the game's.
+  3. NOTHING, IT ONLY READS (3-volume.cmd). You turn the voice volume and the subtitles up and down by hand, in the
+     game's own menu, and the program looks where in the game's memory these two are kept. That is the way we fall back
+     on if job 2 does not work. EldenNet moves no setting of yours.
 
-  What for: 1 is so that people turn to you when you speak to them. 2 and 3 are so that somebody can answer you in their
-  own words while the game's own talk goes on unseen and unheard, as you asked.
+  What for: so that somebody can answer you in their own words while the game's own talk goes on unseen and unheard, as
+  you asked, for one person at a time and without touching your settings.
 
-  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when you are hurt or walk away, when you rest or
-  travel, when the reader falls silent for two seconds, and when the game closes. So a change MAY END EARLY, at a
+  EVERYTHING IS PUT BACK: when the step ends, when its time is over, when you are hurt or travel, when you open the
+  System menu, when the reader falls silent for two seconds, and when the game closes. So a change MAY END EARLY, at a
   loading screen or when you go to another window. The step then counts as not gathered, and nothing is wrong.
   THE KEY THAT STOPS IT: End, above the arrow keys. It puts everything back at once, and nothing is changed again until
   the game has been started anew.
-  YOUR SAVES ARE COPIED FIRST: before each of the three jobs the launcher copies them to
+  YOUR SAVES ARE COPIED FIRST: before each of the jobs the launcher copies them to
   %APPDATA%\EldenNet\save-backups, and it does not start the game without that copy. How to put one back is under "If
   the game crashes or freezes".
-  THE WORST we expect is that the game crashes. Nothing of the changes is meant to be in a save. The second job tests
-  just that, for the list of lines, before the third job uses it on a talk.
+  THE WORST we expect is that the game crashes. Nothing of the changes is meant to be in a save. The first job tests
+  just that, for the list of lines, before the second job uses it on a talk.
 
 
 Which character
 ---------------
 
-  ONE MADE FOR TESTS, for all three jobs, and never one you care for. A new one is best: leave the first cave, and you
-  stand at the grace The First Step with Varre beside it. Do not talk to him before the third job.
+  THE TEST CHARACTER OF PACKAGE 66, for all three jobs, and never one you care for. Varre stands beside the grace The
+  First Step and already repeats himself, which saves you time. If that character is gone, make a new one: leave the
+  first cave, and you stand at that grace with Varre beside it.
   Play offline, as always with our packages.
 
 
 The jobs
 --------
 
-  1-look.cmd    Varre's head, twice for ten seconds                about 4 minutes, no fight, no talk
-  2-save.cmd    four rests at the grace, one line changed          about 5 minutes, no fight, no talk
-  3-talk.cmd    Varre's repeated words, without text and voice     about 6 minutes, no fight
+  1-save.cmd      four rests at the grace, one line changed        about 5 minutes, no fight, no talk
+  2-hush.cmd      Varre's repeated words, his voice without sound  about 6 minutes, no fight
+  3-volume.cmd    voice volume and subtitles, moved by you         about 5 minutes, no fight
 
-  IN THIS ORDER. Run 3-talk.cmd ONLY when 2-save.cmd has ended with "the same" in every row of its saves. If it says
-  "not the same" or "not told", stop there, and send me the files: the talk then waits for another way.
+  IN THIS ORDER. Look at the last lines on the console when 1-save.cmd has ended. ONLY IF the third save says "not the
+  same" while the second says "the same", stop there and send me the files: a save would then keep the change, and the
+  talk has to wait. With "the same", and with "not told" too, go on with 2-hush.cmd.
   Each job starts the game, asks a few things of you, and ends when you quit the game.
 
 
@@ -91,36 +98,34 @@ The steps
    confirmed with the PAUSE KEY, or with the row's button. Each press marks a moment in the files and takes a picture
    of the game's window. A row that begins with CHANGE is one in which something is changed; every other row only reads.
 
-   1-look.cmd (Varre's head):
+   1-save.cmd (four rests):
 
-     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. VARRE stands beside it,
-     in white robes and a smooth white mask. Do NOT talk to him in this job.
-     Stand at his SIDE, one step from his shoulder, so that the game offers the talk, and turn the camera so that you
-     see his head. THE CHANGE comes with your press: for ten seconds his head is asked to turn to you. Watch: does it
-     turn? How far? Does his body move too? Then he is let go for ten seconds: does the head go back by itself? From
-     his other side the same once more, and this time you walk slowly past his front: does his head go with you? At
-     the end travel by the map to the Church of Elleh and back. Does he stand where and how he stood at first?
-
-   2-save.cmd (four rests):
-
-     WHERE: the same grace. Rest, close its menu, stand, count to ten, press. FOUR TIMES, with fifteen seconds of
-     standing still in between: the game saves at each rest, and the saves have to lie a little apart to be compared.
+     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave.
+     Rest, close the grace's menu, stand, and LOOK AT THE PANEL'S LAST LINE. It says "Waiting for the game to save."
+     and then "The game has saved. You can press Pause now." Press when it does. If it still waits after half a minute,
+     rest once more; if that does not help, press all the same and go on.
+     FOUR TIMES, with fifteen seconds of standing still in between: the saves have to lie a little apart.
      The first two rests change nothing: they show whether the save stays the same by itself. For the THIRD one line's
      number is taken out, and your press puts it back, so do not take longer than a minute and a half there. The fourth
-     is after it.
-     The last lines on the console say what came out for each rest. If the second rest already says "not the same", the
-     save is another each time by itself, and the two after it say "not told".
-     If only the third says "not told", the line was already back as before when the game saved, because you pressed End
-     or a minute and a half had passed. Then please run this job once more.
+     is after it. The last lines on the console say what came out for each rest.
 
-   3-talk.cmd (one talk, only after "the same" in the second job):
+   2-hush.cmd (one talk):
 
-     WHERE: the same grace. Game sound on, subtitles on. Talk to Varre until he says the same few words each time. You
-     may skip his lines with the talk key until then.
-     Then hear these words five times, and skip nothing: as they are, WITHOUT THE SUBTITLE, WITHOUT THE VOICE, WITHOUT
-     BOTH, and as they are again. After each, press when he is silent. Tell me for each: did you see text, did you hear
-     him, did his hands move as before, and did the talk last about as long? If a choice opens at the end of these
-     words: did it show as before?
+     WHERE: the same grace. WHO: White Mask Varre, in white robes and a smooth white mask, beside it.
+     Game sound on, voice volume up, subtitles on. OPEN NO MENU in this job until its last row says quit: the System
+     menu puts the change back at once, as it did in your first run of package 66.
+     Hear his repeated words once, and then five times more, and skip nothing: as they are; CHANGE 1, his voice leads
+     to a sound that does not exist; CHANGE 2, the same in another way; CHANGE 3, no sound and no subtitle; and as they
+     are again. After each, press when it is over. If at a CHANGE nothing seems to happen at all, wait ten seconds and
+     press. Tell me for each: did you hear him, did you see text, did each line stay as long as before or rush past,
+     and did his hands move?
+
+   3-volume.cmd (your own hand on the game's menu):
+
+     WHERE: the same grace. NOTE YOUR VOICE VOLUME FIRST, so that you can set it back at the end.
+     The rows ask you to set the voice volume to 0, to 10 and to 5, and the subtitles off, on and off, in the game's
+     System menu, with Varre's words heard twice in between. Close every menu before each press. The last row asks you
+     to set both back as you like them. The game keeps these two as it always does: they are your settings, not ours.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -152,13 +157,13 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar), with the folders job-p66-look, job-p66-save and, if you ran
-   it, job-p66-talk in it. The older jobs' folders can stay out.
+   (type %APPDATA%\EldenNet into Explorer's address bar), with the folders job-p67-save, job-p67-hush and job-p67-voice
+   (the third job's) in it. The older jobs' folders can stay out.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
    answers.jsonl (how each row ended, and the word on each save), notes.txt (your notes: open it, and change or remove
-   any line you like), and lodestar-tape.bin (the tape, in the first job alone).
+   any line you like), and lodestar-tape.bin (the tape, in the third job alone).
    LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
    foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
    with 7-Zip. NO SAVE FILE is among them, and none is to be sent.
@@ -178,8 +183,9 @@ says is in the logs.
 What it reads and writes
 ------------------------
 
-  WRITES into the game's memory: the five numbers named here and nothing else. Whom one person looks at (8 bytes), and
-  in a row of the list of lines the number of the text and of the voice, for either body (4 bytes each). Before each
+  WRITES into the game's memory, in the first two jobs: in a row of the list of lines the number of the text and of the
+  voice, for either body (4 bytes each), and nothing else. Into a text's number only "none"; into a voice's only "none"
+  or a number of the kind that no sound has. The third job's start file gives no word to write at all. Before each
   write the program looks for itself: the memory is the game's own data and not its code, the number that says whose
   place it is stands beside it, and the place holds what it held at rest or what we wrote. Otherwise it writes nothing
   and gives the place up. It calls nothing in the game and hooks nothing.
@@ -187,9 +193,11 @@ What it reads and writes
   which of its main objects; your character and those near you, five times a second; 209 of the game's event flags; and
   the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
   of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
-  THE SAVE FILES are read by the launcher, on your PC, in the second job alone, and never written. No byte of them, no
-  size and no sum goes into a file: the one thing kept is the word.
-  A TAPE (lodestar-tape.bin, first job): how the numbers of the four characters nearest to you change from look to look.
+  THE SAVE FILES are read by the launcher, on your PC, in the first job alone, and never written. No byte of them and no
+  sum goes into a file: kept are the word and, in the log, how long the sealed part is, how many blocks look sealed and
+  how many differ.
+  A TAPE (lodestar-tape.bin, third job): how the numbers of the game's main objects, its sound and its menus among them,
+  and of the four characters nearest to you change from look to look.
   Text, your character's name and your account's number are blanked before anything reaches it. 512 MB at the very most.
   THE PICTURES: at each press while a save is loaded, when a menu changes, one each half minute otherwise, and one for
   each note. Only the game's own window, only while it is in front, and none while the main menu's system page or its

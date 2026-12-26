@@ -146,7 +146,7 @@ TEST_CASE("the list's last row has no text's number from one press to the next")
   CHECK(p.hands.open_now.empty());
 }
 
-TEST_CASE("a talk is learned as it is, then its first two rows wait for the key, and two at a time follow the lines") {
+TEST_CASE("a talk is learned as it is, then all its rows wait for the key, and each goes back behind its line") {
   Play p({{What::Learn, 1, 0, kUntilNext}, {What::Text, 2, 0, kUntilNext}, {What::Both, 3, 0, kUntilNext}});
   p.press();
   p.run(500);
@@ -159,12 +159,13 @@ TEST_CASE("a talk is learned as it is, then its first two rows wait for the key,
   p.run(500);
   CHECK(p.hands.of(100) == 2);  // the text's number for either body
   CHECK(p.hands.of(101) == 2);
-  CHECK(p.hands.of(102) == 0);
+  CHECK(p.hands.of(102) == 2);
+  CHECK(p.hands.of(103) == 2);
   for (const auto& [id, a] : p.hands.open_now) {
     CHECK((a.place == Place::LineText || a.place == Place::LineTextOther));
   }
   p.run(2000, 100);
-  CHECK(p.hands.of(102) == 0);
+  CHECK(p.hands.open_now.size() == 8);
   p.run(2000, 101);
   CHECK(p.hands.of(100) == 0);
   CHECK(p.hands.of(101) == 2);
@@ -182,11 +183,78 @@ TEST_CASE("a talk is learned as it is, then its first two rows wait for the key,
 
   p.press();
   p.run(500);
-  CHECK(p.hands.open_now.size() == Ledger::kPlaces);
+  CHECK(p.hands.open_now.size() == 16);  // the four numbers of each of the four
   p.run(500, 100);
   p.run(500, 777);  // another talk than the one learned
   CHECK(p.hands.open_now.empty());
   CHECK(p.d.told()[2].why == Why::Strayed);
+}
+
+TEST_CASE("a talk longer than there is room for: eight rows from the spoken one on, and no line comes before its change") {
+  Play p({{What::Learn, 1, 0, kUntilNext}, {What::Both, 2, 0, kUntilNext}});
+  p.press();
+  for (std::uint32_t line = 100; line < 112; ++line) p.run(500, line);
+  p.run(2000);
+  p.press();
+  p.run(500);
+  CHECK(p.hands.open_now.size() == Ledger::kPlaces);
+  CHECK(p.hands.of(107) == 4);
+  CHECK(p.hands.of(108) == 0);
+  for (std::uint32_t line = 100; line < 112; ++line) {
+    CAPTURE(line);
+    CHECK(p.hands.of(line) == 4);  // before it begins
+    p.run(500, line);
+    CHECK(p.hands.of(line) == 4);
+    CHECK(p.hands.open_now.size() <= Ledger::kPlaces);
+  }
+  p.run(1200);
+  CHECK(p.hands.open_now.empty());
+  CHECK(p.d.told()[1].opened == 48);
+  CHECK(p.d.told()[1].refused == 0);
+}
+
+TEST_CASE("a voice led to a number that no sound has: near its own or far from any, the text as it is or at none") {
+  CHECK(Director::soundless(1000, false) == 1999);
+  CHECK(Director::soundless(123'456'789, false) == 123'456'999);
+  CHECK(Director::soundless(123'456'999, false) == 123'456'998);  // never the row's own
+  CHECK(Director::soundless(123'456'789, true) == 999'999'999);
+  CHECK(Director::soundless(999'999'999, true) == 999'999'998);
+  Play p({{What::Learn, 1, 0, kUntilNext},
+          {What::Hush, 2, 0, kUntilNext},
+          {What::HushFar, 3, 0, kUntilNext},
+          {What::HushBoth, 4, 0, kUntilNext}});
+  p.press();
+  for (const std::uint32_t line : {100u, 101u, 102u}) p.run(1000, line);
+  p.run(2000);
+  const auto stands = [&](Place place, std::uint32_t line) {
+    std::uint32_t n = 0, to = 0;
+    for (const auto& [id, a] : p.hands.open_now) {
+      if (a.place != place || a.guard[0].value != line) continue;
+      ++n;
+      to = static_cast<std::uint32_t>(a.ours);
+      CHECK(may_stand(a.place, a.ours));
+      CHECK(a.rest == line * 10);
+    }
+    CHECK(n <= 1);
+    return n == 0 ? 0 : to;
+  };
+  const std::uint32_t kNone = Director::kNone;
+  p.press();
+  p.run(500);
+  CHECK(p.hands.open_now.size() == 6);
+  for (const Place v : {Place::LineVoice, Place::LineVoiceOther}) CHECK(stands(v, 102) == 1999);
+  CHECK(stands(Place::LineText, 102) == 0);
+  p.press();
+  p.run(500);
+  CHECK(p.hands.open_now.size() == 6);
+  for (const Place v : {Place::LineVoice, Place::LineVoiceOther}) CHECK(stands(v, 100) == 999'999'999);
+  p.press();
+  p.run(500);
+  CHECK(p.hands.open_now.size() == 12);
+  for (const Place v : {Place::LineVoice, Place::LineVoiceOther}) CHECK(stands(v, 101) == 1999);
+  for (const Place t : {Place::LineText, Place::LineTextOther}) CHECK(stands(t, 101) == kNone);
+  p.press();
+  CHECK(p.hands.open_now.empty());
 }
 
 TEST_CASE("how long each line of a talk stands, by its press and its place in the talk learned, and by no number") {
@@ -241,7 +309,8 @@ TEST_CASE("without a talk learned nothing is changed, and a refusal is told by i
   CHECK(p.d.told()[1].why == Why::Refused);
   CHECK(p.d.told()[1].refused == -5);
   p.d.leave();
-  for (const What w : {What::Look, What::Row, What::Learn, What::Text, What::Voice, What::Both}) {
+  for (const What w : {What::Look, What::Row, What::Learn, What::Text, What::Voice, What::Both, What::Hush,
+                       What::HushFar, What::HushBoth}) {
     CHECK_FALSE(to_string(w).empty());
   }
 }

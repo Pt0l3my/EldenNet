@@ -476,8 +476,15 @@ READ_JOBS = [
     ("1-voice.cmd", "p67-voice", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's yes of 2026-12-25 and none beside it. The compare of
-# the saves comes before the talk: a change that a save kept would be no temporary one.
+# the saves comes before the talk: a change that a save kept would be no temporary one. Package 67's (the owner's yes of
+# 2026-12-26): the compare once more, the voice led to no sound, and a job that only reads.
 TRIAL_JOBS = [
+    ("1-save.cmd", "p67-save", False),
+    ("2-hush.cmd", "p67-hush", False),
+    ("3-volume.cmd", "p67-voice", False),
+]
+# Package 66's, in no package now: the harness still runs them.
+TRIAL_PROOF_JOBS = [
     ("1-look.cmd", "p66-look", False),
     ("2-save.cmd", "p66-save", False),
     ("3-talk.cmd", "p66-talk", False),

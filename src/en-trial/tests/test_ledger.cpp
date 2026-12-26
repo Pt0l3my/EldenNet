@@ -144,6 +144,22 @@ TEST_CASE("nothing is written once the person, the row or the memory is another"
   CHECK(h.g.written == 1);
 }
 
+TEST_CASE("a voice's number may be led to one of the soundless kind, and goes back like any other") {
+  Fix f;
+  for (const std::uint64_t to : {901999ull, 901998ull, 999'999'999ull}) {
+    CAPTURE(to);
+    Ask a = line(Place::LineVoice);
+    a.ours = to;
+    const auto id = f.l.open(a, f.now);
+    REQUIRE(id >= 0);
+    CHECK(f.g.at[kRow + 8] == to);
+    f.run(60);
+    f.l.close(id, f.now);
+    CHECK(f.g.at[kRow + 8] == 901000);
+    CHECK(f.end(id) == End::Back);
+  }
+}
+
 TEST_CASE("everything goes back when the caller falls silent, and at the tester's key for good") {
   Fix f;
   (void)f.l.open(look(), f.now);
@@ -179,6 +195,12 @@ TEST_CASE("a place is refused in doubt, and nothing is written") {
   CHECK(f.l.open(a, f.now) == no(No::Unknown));
   a = line();
   a.ours = std::uint64_t{1} << 40;  // more than such a place holds
+  CHECK(f.l.open(a, f.now) == no(No::Unknown));
+  a = line();
+  a.ours = 902999;  // another text: never
+  CHECK(f.l.open(a, f.now) == no(No::Unknown));
+  a = line(Place::LineVoice);
+  a.ours = 902001;  // a voice's number that is not of the soundless kind
   CHECK(f.l.open(a, f.now) == no(No::Unknown));
   a = line();
   a.guards = 0;

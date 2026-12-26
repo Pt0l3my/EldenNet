@@ -1,0 +1,56 @@
+# Package 67, second job: one person's voice gone while the line keeps its length (0018, the owner's yes of 2026-12-26).
+# Round 58: with the text's number at none only the subtitle goes and the line keeps its length; with the voice's at none
+# the game skips the line. Here the voice's number leads to one that no sound has, made by a rule from the row's own
+# (director.hpp, soundless): near it, or far from any. The rows are learned from the talk as it is, all of them are changed
+# before the talk begins, and each goes back behind its line. No number of a line goes anywhere; the report says how long
+# each line stood.
+schema = 1
+id = "p67-hush"
+what = "Varre's repeated words, his voice led to no sound"
+
+[seek]
+fields = ["talk_record.speaker", "menus.subtitle_talk", "menus.open_kinds", "menus.screen_state"]
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 6 MINUTES, no fight. BRING: the test character of package 66. WHERE: the grace The First Step, south-west of Limgrave. Game sound on, voice volume up, subtitles on. FROM HERE ON OPEN NO MENU until the last step: a menu puts the change back at once. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Hear Varre once, until he only repeats himself"
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. With last time's character he already says the same few words each time: one talk is enough. With another one talk until he does. Nothing is changed yet. When he is silent, press Pause."
+button = "He only repeats himself"
+expect = ["line"]
+
+[[step]]
+do = "Hear the repeated words once more, as they are"
+detail = "Talk to him once, skip nothing, and let him finish: the program notes which lines these are and how long each lasts. Stay by him. When he is silent, press Pause. AFTER THE PRESS THE FIRST CHANGE: his voice leads to a sound that does not exist."
+button = "He has finished"
+expect = ["line"]
+trial = "learn"
+
+[[step]]
+do = "CHANGE 1: no sound behind his voice"
+detail = "Talk to him and skip nothing. Do you hear him? Does the text show, and does each line stay as long as before, or do they rush past? Do his hands move? When it is over, press Pause. Nothing happens at all? Wait ten seconds, then press Pause. End puts everything back at once."
+button = "It is over"
+trial = "hush"
+
+[[step]]
+do = "CHANGE 2: the same, done in another way"
+detail = "His voice leads to another sound that does not exist. Talk to him and skip nothing. The same questions: voice, text, how long each line stays, his hands. When it is over, press Pause. End puts everything back at once. AFTER THE PRESS THE THIRD CHANGE: no sound, and no subtitle."
+button = "It is over"
+trial = "hush_far"
+
+[[step]]
+do = "CHANGE 3: no sound and no subtitle"
+detail = "Talk to him and skip nothing. No text may show and no voice sound. Does the talk still last its time? Do his hands move? Can you walk and act again only when it is over? Then press Pause. The press puts everything back."
+button = "It is over"
+trial = "hush_both"
+
+[[step]]
+do = "Hear the words once more, as they are"
+detail = "Nothing is changed any more. Talk to him and skip nothing: do you hear him and see the text as at first? When he is silent, press Pause."
+button = "He has finished"
+expect = ["line"]
+trial = "learn"

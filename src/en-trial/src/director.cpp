@@ -20,6 +20,9 @@ std::string_view to_string(What what) noexcept {
     case What::Text: return "text";
     case What::Voice: return "voice";
     case What::Both: return "both";
+    case What::Hush: return "hush";
+    case What::HushFar: return "hush_far";
+    case What::HushBoth: return "hush_both";
   }
   return "";
 }
@@ -71,9 +74,7 @@ void Director::begin(std::size_t i, const Seen& seen) noexcept {
   t.begun_ms = seen.since_mark_ms;
   if (t.what == What::Learn) talk_.clear();
   t.learned = static_cast<std::uint32_t>(talk_.size());
-  if (t.what == What::Text || t.what == What::Voice || t.what == What::Both) {
-    if (talk_.empty()) finish(Why::NothingLearned);
-  }
+  if (t.what != What::Look && t.what != What::Row && t.what != What::Learn && talk_.empty()) finish(Why::NothingLearned);
 }
 
 // Everything of the span's goes back; the span stays the current one until its time is over.
@@ -104,7 +105,7 @@ bool Director::take(const Ask& ask, std::int32_t* id) noexcept {
   return true;
 }
 
-Ask Director::ask_of(const RowPlace& row, Place place) noexcept {
+Ask Director::ask_of(const RowPlace& row, Place place, What what) noexcept {
   const RowPlace::Number& n = place == Place::LineText        ? row.text
                               : place == Place::LineVoice     ? row.voice
                               : place == Place::LineTextOther ? row.text_other
@@ -114,7 +115,9 @@ Ask Director::ask_of(const RowPlace& row, Place place) noexcept {
   a.guards = 2;
   a.address = n.at;
   a.rest = n.is;
-  a.ours = kNone;
+  const bool voice = place == Place::LineVoice || place == Place::LineVoiceOther;
+  const bool hush = what == What::Hush || what == What::HushFar || what == What::HushBoth;
+  a.ours = voice && hush ? soundless(n.is, what == What::HushFar) : kNone;
   a.guard[0] = {row.id_at, row.id, 4, 0};
   a.guard[1] = {row.offset_at, row.offset, 8, 0};
   return a;
@@ -140,7 +143,10 @@ void Director::look(const Seen& seen) noexcept {
     case What::Learn: return learn(seen);
     case What::Text:
     case What::Voice:
-    case What::Both: return step_talk(seen);
+    case What::Both:
+    case What::Hush:
+    case What::HushFar:
+    case What::HushBoth: return step_talk(seen);
   }
 }
 
@@ -174,7 +180,7 @@ void Director::step_row() noexcept {
   if (done_) return;
   if (++tries_ > kTries) return finish(told_[now_].refused != 0 ? Why::Refused : Why::NoRow);
   RowPlace row;
-  if (rows_.last(row) && row.text.is != kNone) done_ = take(ask_of(row, Place::LineText), nullptr);
+  if (rows_.last(row) && row.text.is != kNone) done_ = take(ask_of(row, Place::LineText, What::Row), nullptr);
 }
 
 void Director::learn(const Seen& seen) noexcept {
@@ -197,9 +203,9 @@ bool Director::open_row(std::uint32_t at) noexcept {
   bool any = false;
   const auto one = [&](Place place, const RowPlace::Number& number) {
     if (number.is == kNone || number.is == 0) return;  // it has none as it is
-    any = take(ask_of(row, place), &o.ids[n++]) || any;
+    any = take(ask_of(row, place, what), &o.ids[n++]) || any;
   };
-  if (what != What::Voice) {
+  if (what == What::Text || what == What::Both || what == What::HushBoth) {
     one(Place::LineText, row.text);
     one(Place::LineTextOther, row.text_other);
   }
@@ -221,7 +227,8 @@ void Director::close_rows_before(std::uint32_t at) noexcept {
   std::erase_if(open_, [&](const Open& o) { return o.row < at; });
 }
 
-// Two rows at a time: the one that is spoken, or the first before the talk begins, and the one after it.
+// The whole talk before it begins, up to kAhead rows, then as many from the spoken one on: the game reads a row once, as
+// its line begins, and a line may be over in no time (round 58: with two rows at a time the third was not reached).
 void Director::step_talk(const Seen& seen) noexcept {
   SpanTold& t = told_[now_];
   std::uint32_t at = 0;
@@ -238,7 +245,7 @@ void Director::step_talk(const Seen& seen) noexcept {
     if (seen.now_us - line_us_ > kOverUs) return finish(Why::None);
     return;
   }
-  while (next_ < talk_.size() && next_ <= at + 1) {
+  while (next_ < talk_.size() && next_ < at + kAhead) {
     if (!open_row(next_)) {
       if (next_ == 0 && ++tries_ <= kTries && seen.line == 0) return;  // the first may be asked for again
       if (next_ == 0) return finish(told_[now_].refused != 0 ? Why::Refused : Why::NoRow);

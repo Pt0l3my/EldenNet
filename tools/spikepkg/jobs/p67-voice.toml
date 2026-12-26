@@ -1,5 +1,5 @@
 # Package 67's job: where the running game keeps its loudness for voices and its subtitle switch (0018, the way v2;
-# round 57). Reading alone: the tester moves both by hand, in the game's own menu. It needs the owner's word first. The
+# round 57). Reading alone: the tester moves both by hand, in the game's own menu (the owner's yes of 2026-12-26). The
 # shared roots of the tape hold the leads sound_world and sound and every static the round names, 4,096 bytes of each.
 # Three levels (0, 10, 5) tell the place from one that only counts changes; two talks are heard at a changed level.
 schema = 1
