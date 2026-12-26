@@ -27,6 +27,7 @@ using en::shell::Line;
 using en::shell::LogLevel;
 
 constexpr std::size_t kFileMost = std::size_t{32} << 20;  // as the drop zone's
+constexpr std::uint64_t kToldMs = 120'000;
 
 }  // namespace
 
@@ -49,7 +50,8 @@ struct PutRun {
   bool out = false;                        // T10 has work of ours
   std::optional<PutWork> next;             // what it does after that
   std::optional<PutWork> taking;           // the file on its way to a voice
-  std::string told_of, told;               // whose folder the last file was in, and what came of it
+  std::string told_of, told;               // whose folder the last file was in, and what came of it,
+  std::uint64_t told_at = 0;               // told for kToldMs, or until another page is opened
   std::uint64_t change = 0;
 };
 PutRun* g_put = nullptr;
@@ -65,6 +67,7 @@ void ended(PutRun& r, const ov::FileEnded& how) {
   r.taking.reset();
   r.told_of = t.person;
   r.told = ov::file_end_words(how, t.person == ov::kVoiceYou);
+  r.told_at = since_ms();
   ++r.change;
   using End = ov::FileEnd;
   const bool now_not = how.end == End::NoReader || how.end == End::Stopped;
@@ -136,7 +139,10 @@ void work_put(Shell& s) noexcept {
     if (!root.empty() && !below.empty()) {
       const std::wstring folder = root + L"\\" + below;
       if (work->move) {
-        if (!move_aside(folder, work->move->name)) log(Line("own_voice_left_in"), LogLevel::Warn);
+        // Another file may have been put there by the same name meanwhile: that one hasn't been read.
+        const std::vector<ev::PutIn::File> now = there(folder);
+        const bool same = std::ranges::find(now, *work->move) != now.end();
+        if (!same || !move_aside(folder, work->move->name)) log(Line("own_voice_left_in"), LogLevel::Warn);
       } else if (work->read) {
         read->file = work->read;
         read->bytes = read_settled(folder + L"\\" + work->read->name);
@@ -175,6 +181,10 @@ void put_in_asked(Shell& s, ov::Space& space) {
         }
       }
     }
+  }
+  if (!r.told.empty() && (space.sample_person() != r.told_of || since_ms() - r.told_at > kToldMs)) {
+    r.told.clear();
+    ++r.change;
   }
   if (r.taking) {
     if (const std::optional<ov::FileEnded> how = own_put_ended()) ended(r, *how);

@@ -24,6 +24,12 @@ struct CopySetting {
   friend bool operator==(const CopySetting&, const CopySetting&) = default;
 };
 inline constexpr std::size_t kCopiesMost = 32;
+inline constexpr std::size_t kConfigMost = 64u << 10;  // bytes of launcher.toml; a longer one is refused
+
+// What the start found of launcher.toml. Good: read, or there was none. Refused: it stands, and one wrong letter in it
+// is enough. Shut: it stands, and could not be opened. After the last two the settings are the defaults, and the
+// player's own are still in the file: it isn't written over as if they had been read.
+enum class ConfigFile : std::uint8_t { Good, Refused, Shut };
 
 struct LauncherConfig {
   std::optional<std::filesystem::path> game;  // the copy to start: chosen in the window, or remembered from --game
@@ -38,6 +44,7 @@ struct LauncherConfig {
   std::string looked_on;    // the day of the last look, "2026-12-26", its own or the player's
   std::string newest_seen;  // the newest version that look found, so that the window still says it later that day
   std::vector<CopySetting> copies;
+  ConfigFile file = ConfigFile::Good;  // of the start's reading; no setting, and not in the file
 
   // The setting of this copy, or null; and the same made where there is none (the oldest goes when the list is full).
   [[nodiscard]] const CopySetting* copy(const std::filesystem::path& exe) const;
@@ -52,6 +59,13 @@ struct ConfigRead {
 };
 
 [[nodiscard]] ConfigRead read_config(std::string_view text);
+// The file as it stands: read_config's answer, the defaults where there is none, and Shut where it can't be opened.
+[[nodiscard]] ConfigRead read_config_file(const std::filesystem::path& file);
+// Before the file is written: true when it may be. A refused one is first copied beside itself, as launcher.old.toml,
+// for the player to mend; while it is shut, or where that copy can't be made, nothing is written.
+[[nodiscard]] bool may_write_config(const std::filesystem::path& file, const LauncherConfig& c);
 [[nodiscard]] std::string config_text(const LauncherConfig& c);
+// What the window says of it as it opens; empty for a file that was read.
+[[nodiscard]] std::string config_note(ConfigFile file);
 
 }  // namespace en::launcher

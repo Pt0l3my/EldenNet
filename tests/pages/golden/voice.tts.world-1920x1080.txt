@@ -309,8 +309,8 @@ stroke  rule          340,1312 1540x163  r5 w1 clip1
 text    gold          365,1332   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1362  476x1    clip1
 text    ink.hi        380,1372  122x28   clip1 glyphs 12 "Voice samples"
-text    ink.mute      380,1400  363x25   clip1 glyphs 35 "The recordings your own game holds of each "
-text    ink.mute      380,1425  405x25   clip1 glyphs 40 "character, and the one their voice is made from."
+text    ink.mute      380,1400  422x25   clip1 glyphs 41 "The voice each character has: a recording of your "
+text    ink.mute      380,1425  236x25   clip1 glyphs 22 "own game, or a file you add."
 segment gold          809,1386   14x0    w2 clip1 v
 segment gold          818,1381    5x5    w2 clip1 v
 segment gold          818,1386    5x5    r1 w2 clip1 ^

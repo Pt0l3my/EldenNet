@@ -3459,7 +3459,7 @@ actions = [{ id = "folder", label = "Open the folder", command = "voice.folder",
 id = "voice.samples"
 category = "voice"
 name = "Voice samples"
-description = "The recordings your own game holds of each character, and the one their voice is made from."
+description = "The voice each character has: a recording of your own game, or a file you add."
 increment = "0.4"
 live = true
 related = ["voice.tts"]

@@ -78,8 +78,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at ebcf4d2 (GraceUI 0.2.184, protocol 1.39, ABI 1.25). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, ebcf4d2 (GraceUI 0.2.184, protocol 1.39, ABI 1.25),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 84acff4 (GraceUI 0.2.184, protocol 1.40, ABI 1.26). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 84acff4 (GraceUI 0.2.184, protocol 1.40, ABI 1.26),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -207,7 +207,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (ebcf4d2, GraceUI 0.2.184; third_party/graceui-sys holds its ABI 1.25 headers), so the space and the
+  (84acff4, GraceUI 0.2.184; third_party/graceui-sys holds its ABI 1.26 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.40's since Voice › Voice samples takes the player's own files for the
   character chosen there (GraceUI D499, D500), after 1.39's, by which System › Logs hands the browser every log in one
@@ -288,9 +288,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at ebcf4d2>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 84acff4>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at ebcf4d2>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 84acff4>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
@@ -599,7 +599,8 @@ A release's five programs are built by `tools/release/reproduce.py`, so that any
 commit: it clones the commit into `/tmp/eldennet-release`, builds it there and prints each program's SHA-256. The place
 is always the same one because a program holds a trace of where its sources lay. `twice` builds two times and holds the
 two against each other; `compare` tells where two builds differ. The tree it leaves, `src/build-release`, goes to
-`build.py player --build`.
+`build.py player --build`. A test package is built the same way: `--probe` builds the test build's DLL in the release's
+place, prints it as `probe/eldennet.dll`, and the tree goes to `build.py play --build`.
 
 ```sh
 python3 -I tools/release/reproduce.py build --label 0.1.0-rc.1

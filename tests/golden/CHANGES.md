@@ -11,8 +11,12 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26 `tests/pages/golden/{voice.samples,voice.tts,voice.tts.world}-1920x1080.txt`: the line under the title of
+  Voice samples speaks of the player's own files too (O277).
 - 2026-12-26 `tests/pages/world/topics.json`: a character's page on Voice samples has their own folder, with the
   button that opens it (O277).
+- 2026-12-26 `tests/pages/golden/voice.samples-1920x1080.txt`: the player stands first in the list, under Yourself,
+  and the block of files is there once somebody is chosen (O277).
 - 2026-12-26 all six states' `topics.json`: the headings of the guide to voices, which has the player's own voice files,
   a voice for themselves and the voices folder as parts of their own (O277).
 - 2026-12-26 `tests/pages/world/topics.json`: Voice › Voice samples has the player first, under Yourself, and one
