@@ -1578,6 +1578,15 @@ for the steps that come right after one of up to three named kinds of question. 
 - **An angle to the player decides an animation** for four of ours, in degrees LIKELY from 0 to 180 without a side: D below 120 one, else another; Alexander below 110; Fia below 90, with two of her flags; Seluvis below 15, and farther than 1 m.
 - **The rest hang on something else:** Miriel's on a counter, Rennala's on the list's 2 (and not 1), Ranni's look on a flag.
 
+### 20.13 What the trial in play tells (2026-12-26, `test/talk-stays`, messages version 7)
+
+The files can't say whether P1 works (20.9), so the first package with it only logs. For that the answer to `lines` tells more where a run stays (`waits`, `round`), and stops at less:
+
+- **`stays`:** what is asked there. For each: whether it is asked by a part of the script that waits for the one it called, the question's kind, how its answer is held (the same, not, above, below ...), the number if it is a whole one up to 100, and how often. Of flags it says how many there are, never which. At most 32.
+  It is for the log, so there is no line's number in it either.
+- **Idle answers** for the nine questions that more than one script asks before the talk's key: 0, 19, 26, 27, 52, 60, 205, 228 and 229, all 0. LIKELY right, by the scripts' own shape for 19 and 27. Seven more are asked by one script each; there the run stops and names the question. An asker that knows better says so in `known`.
+- **What to look for in the log,** for each talk that the player opens: how far the run got (`why`), what it waited for, how many flags it needed, and, on Engine's side, whether the line that the game said next is the first one that the run had named. Only that last answer proves the run right.
+
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
 What V5 has to give is a plain recording of 3 to 30 s in one voice, with its words where they are known (K870). This is the answer on paper: from public sources and a trial on
