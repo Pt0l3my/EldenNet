@@ -1615,11 +1615,11 @@ page tools.models:
   Number
   Show
   ITS PIECES
-  Piece Triangles
+  Piece Triangles Drawn
   Actions
-  The whole model 1500 Show
-  1 1200 Show
-  2 300 Show
+  The whole model 1500 Partly as grey clay Show
+  1 1200 In its colours Show
+  2 300 As grey clay Show
   SAFE USE
   The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
   It never changes the game's files, keeps no keys and shares nothing.
