@@ -1,0 +1,45 @@
+# V66: the family questions with one line fewer (docs/lore/reviews/V66 on docs/lore). V65's line on the two who fought
+# in Caelid is out; the line on their father's children answers for it. V65's replies are the comparison: one arm.
+#   eldennet-engine eval --set tests/v66/v66.toml --jobpack <folder>
+schema = 1
+name = "v66"
+
+[[run]]
+pack = "v66-one-father"
+code = "kin3"
+kind = "test_question"
+scenario = "../scenarios/talk/v66-kin-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v66-one-father"
+code = "kin3"
+kind = "test_question"
+scenario = "../scenarios/talk/v66-kin-miriel.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v66-one-father"
+code = "kin3"
+kind = "test_question"
+scenario = "../scenarios/talk/v66-kin-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v66-one-father"
+code = "kin3"
+kind = "test_question"
+scenario = "../scenarios/talk/v66-kin-corhyn.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v66-one-father"
+code = "kin3"
+kind = "test_question"
+scenario = "../scenarios/talk/v66-kin-sellen.toml"
+arms = ["positive"]
+repeat = 4

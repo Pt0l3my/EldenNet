@@ -419,8 +419,6 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon
     to be Marika's second husband.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#children
     Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
-known topic rumour s0 text lore.figures.golden_lineage.radagon#half
-    Radahn and Malenia had one father, Radagon, but not one mother: Rennala bore him, and Marika bore her.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
     Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.the_hold.vyke

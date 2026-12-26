@@ -268,8 +268,6 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon
     to be Marika's second husband.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#children
     Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
-known topic rumour s0 text lore.figures.golden_lineage.radagon#half
-    Radahn and Malenia had one father, Radagon, but not one mother: Rennala bore him, and Marika bore her.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
