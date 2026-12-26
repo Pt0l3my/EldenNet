@@ -91,7 +91,7 @@ EldenNet needs no loader, but you may load `eldennet.dll` from one you already u
 - start the game offline without Easy Anti-Cheat yourself: with anti-cheat running, EldenNet stays inactive;
 - unpack the whole download into `<game folder>` as above, and have your loader load `EldenNet\eldennet.dll` from there:
   EldenNet starts `EldenNet.exe` as its crash watcher, and reads the `gal` folder beside itself;
-- back up your saves yourself before you play, with `EldenNet.exe --backup-only`.
+- EldenNet backs up your saves as the game starts, as its own start does.
 
 ModEngine2 loads what its configuration file lists under `external_dlls`. Add the file there, in single quotes, after
 what is there already, and start the game as you do today:

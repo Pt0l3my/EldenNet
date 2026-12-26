@@ -592,6 +592,14 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
 
 // ---- The actions ----
 
+// The saves copied (ARCH §4.4), and the one line on it: for a start, for --backup-only and for the watch.
+BackupReport backup_now(const Ctx& c) {
+  const BackupReport b = back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
+  say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
+      b.empty, b.removed, b.problems.size());
+  return b;
+}
+
 int do_start(Ctx& c) {
   if (c.o.read_job) {
     c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
@@ -713,10 +721,7 @@ int do_start(Ctx& c) {
   if (c.o.no_backup) {
     say("backup skipped=1");
   } else {
-    const BackupReport b =
-        back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
-    say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
-        b.empty, b.removed, b.problems.size());
+    const BackupReport b = backup_now(c);
     // The read-only round (--read) never goes on without a backup: it calls nothing, but a development build in the
     // game goes with a backup.
     const bool development = c.o.read;
@@ -803,6 +808,9 @@ int do_watch(const Ctx& c) {
     return kExitCannot;
   }
   say("watch ok=1 block_created=%d", wb->created() ? 1 : 0);
+  // The start was another loader's, so nobody has copied the saves yet (ARCH §4.11). The game is at its beginning and
+  // EldenNet has its block already, so neither waits; a copy that fails is a line in the log and stops nothing.
+  if (!c.o.no_backup) (void)backup_now(c);
   WatchPlan plan;
   plan.console = c.o.console;
   WatchResult res = watch_game(h, c.o.watch_pid, *wb, plan);
@@ -844,9 +852,7 @@ int do_check_steps(const Ctx& c) {
 }
 
 int do_backup_only(const Ctx& c) {
-  const BackupReport b = back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
-  say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
-      b.empty, b.removed, b.problems.size());
+  const BackupReport b = backup_now(c);
   if (!b.ok()) return fail(ErrorCode::E07, b.problems.front());
   return kExitDone;
 }

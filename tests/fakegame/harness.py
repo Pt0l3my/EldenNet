@@ -9654,6 +9654,7 @@ def check_graceui_by_loader(r):
     return (check_lines(("FAKEGAME", "load", {"which": "first", "moment": "boot", "ok": 1}),
                         ("ELDENNET", "safety", {"watched": 1, "watcher_started": 1}),
                         ("LAUNCHER", "watch", {"ok": 1, "block_created": 1}),
+                        ("LAUNCHER", "backup", {"folders": 2, "made": 2, "problems": 0}),
                         ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "how": "path", "graceui": version}),
                         ("ELDENNET", "init", {"state": "ready"}),
                         ("LAUNCHER", "end", {"kind": "clean"}))(r) +
@@ -9665,11 +9666,13 @@ case("launcher-eldennet-graceui-loader",
      game("--d3d12", "--press-f11-at", "420,600", "--grace-report", "360,480,660,900", "--grace-probe", VIEW_PROBE,
           "--load", "boot:{eldennetdll}", frames=960)[1:],
      program="{game}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, settle=True, timeout=200,
-     prepare=install_eldennet(EN_PANEL, copies=(("EldenNet.exe", "launcher"),), then=install_graceui),
+     prepare=install_eldennet(EN_PANEL, copies=(("EldenNet.exe", "launcher"),),
+                              then=lambda paths: (install_graceui(paths), with_saves(paths))),
      check=check_graceui_by_loader,
      what="a loader of the player's own loads EldenNet as the game begins, as one that also loads an upscaler does, and "
-          "no launcher starts it: EldenNet starts EldenNet.exe, a folder above its own, as the watcher, loads GraceUI out "
-          "of the game's folder, and its view opens and closes on the game's frame")
+          "no launcher starts it: EldenNet starts EldenNet.exe, a folder above its own, as the watcher, which copies the "
+          "saves as a start does; it loads GraceUI out of the game's folder, and its view opens and closes on the "
+          "game's frame")
 case("launcher-eldennet-graceui-carried", LGAME + ["--dll", "{eldennetdll}", "--carried", "{carried}"] +
      game("--d3d12", frames=420),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
