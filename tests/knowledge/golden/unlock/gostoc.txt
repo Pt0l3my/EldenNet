@@ -121,7 +121,8 @@ known topic fact s0 v0 lore.figures.as_found.rogier#seen
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -401,7 +402,8 @@ known topic rumour s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#unbeaten
     As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw.
 known topic rumour s0 text lore.figures.golden_lineage.radagon

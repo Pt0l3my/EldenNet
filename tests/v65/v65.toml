@@ -1,0 +1,61 @@
+# V65: V62's eight questions again, with the lines as sheet B132 mended them (docs/lore/reviews/V65 on docs/lore).
+# V62's replies are the comparison, so there is one arm.
+#   eldennet-engine eval --set tests/v65/v65.toml --jobpack <folder>
+schema = 1
+name = "v65"
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-miriel.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-corhyn.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-sellen.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-boc.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v65-whose-child-again"
+code = "kin2"
+kind = "test_question"
+scenario = "../scenarios/talk/v62-kin-roderika.toml"
+arms = ["positive"]
+repeat = 4

@@ -74,7 +74,8 @@ known topic fact s0 text lore.customs.trade.wayside#no_markets
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.shattering.war

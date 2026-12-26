@@ -171,7 +171,8 @@ known topic fact s0 text lore.figures.as_found.boggart
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
+    The children of Marika's house, her own and her second husband's, are called demigods, and so are those who come of
+    them.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
@@ -616,7 +617,8 @@ known topic rumour s0 text lore.figures.carian.loretta
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+    Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
+    Miquella.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
@@ -628,6 +630,10 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#unbeaten
 known topic rumour s0 text lore.figures.golden_lineage.radagon
     Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her
     to be Marika's second husband.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#children
+    Radagon's best known children are Radahn and Rykard, by Rennala, and the twins Malenia and Miquella, by Marika.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#half
+    Radahn and Malenia had one father, Radagon, but not one mother: Rennala bore him, and Marika bore her.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
