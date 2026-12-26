@@ -190,9 +190,13 @@ ConfigRead read_config_file(const std::filesystem::path& file) {
 bool may_write_config(const std::filesystem::path& file, const LauncherConfig& c) {
   if (c.file == ConfigFile::Good) return true;
   if (c.file == ConfigFile::Shut) return false;
+  // Beside the one before first, which stays until this one is whole (and MinGW's library copies over no file at all).
+  const std::filesystem::path old = file.parent_path() / "launcher.old.toml";
+  const std::filesystem::path part = file.parent_path() / "launcher.old.toml.part";
   std::error_code ec;
-  std::filesystem::copy_file(file, file.parent_path() / "launcher.old.toml",
-                             std::filesystem::copy_options::overwrite_existing, ec);
+  std::filesystem::remove(part, ec);
+  std::filesystem::copy_file(file, part, ec);
+  if (!ec) std::filesystem::rename(part, old, ec);
   return !ec || std::filesystem::status(file, ec).type() == std::filesystem::file_type::not_found;
 }
 
