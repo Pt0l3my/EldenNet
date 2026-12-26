@@ -15840,7 +15840,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8,
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
-                "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8}
+                "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
+                "p67-voice": [1] * 10}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -16807,6 +16808,8 @@ def job_points(name, presses, sits):
 # (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
 # half a second late, and the fifth falls at 33.7 to 34.3 s of the game: no talk begins there.)
 JOB_CASES = {
+    "p67-voice": ("5", ["--talk-spans", "21,23,46,48", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 6600,
+                  job_behind("p67-voice", [2, 5], 1, 10)),
     "p65-miriel": ("5", ["--talk-spans", "14,17,24,27,35,38", "--talk-lines", "--talk-who", "0,0,0", "--voice", "--prompt"],
                    4300, job_turned("p65-miriel", [2, 3, 5], 6)),
     "p65-rennala": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,

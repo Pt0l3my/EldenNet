@@ -1,38 +1,29 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-WHAT MAKES PEOPLE TURN THEIR WHOLE BODY TO YOU. No fight, and nothing changes for a character: EldenNet only reads.
-Package 64 V2 comes first; this one can wait for another evening. Delete the folders of packages before 64 V2.
+WHERE THE GAME KEEPS ITS VOICE VOLUME AND ITS SUBTITLES. One job, about 5 minutes, no fight. EldenNet only reads. YOU
+change two of the game's own settings by hand, and set them back at the end. Delete the older packages' folders.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
 game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
 steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
-THREE JOBS, EACH FOR ONE PERSON. Run those for which you have a character, in any order; one alone already helps. Each
-starts the game, asks a few things of you, and ends when you quit the game.
-
-What for: you asked whether we can tell what makes people turn, and then make them turn to you. Package 62 showed that
-in ordinary talks only the head follows, and that D's half turn belongs to his own scene. The game's talks also have a
-plain order, "turn to face", and by our reading of them these three people get it: one who stands, one who sits and
-one who kneels. When we know how it works, we can build it in: people would turn round to you when you speak to them.
+What for: your own test in package 66 showed that with the voice volume at 0 and the subtitles off every line keeps its
+length and the talk runs on. EldenNet is to do the same for the length of one talk, so that you hear and read its own
+words alone, without touching your saved settings. For that it has to know where the running game keeps the two.
 
 
 Which character
 ---------------
 
-  1-miriel.cmd: any character with the grace Church of Vows, in the east of Liurnia.
-  2-rennala.cmd: a character who has BEATEN Rennala, so that the grace Raya Lucaria Grand Library is lit.
-  3-boc.cmd: a character who gave Boc his sewing needle, and for whom he kneels beside one of the graces named below.
+  1-voice.cmd: the TEST character of package 66, for whom White Mask Varre still stands at the start.
 
 
 The jobs
 --------
 
-  about 6 minutes   1-miriel.cmd    Miriel, the tortoise: spoken to from behind and from the side
-  about 5 minutes   2-rennala.cmd   Rennala: two entries of her list, opened and left again
-  about 4 minutes   3-boc.cmd       Boc: spoken to from behind and from the side
-  No fight in any of them.
+  about 5 minutes   1-voice.cmd   voice volume 0, 10 and 5, subtitles off and on twice, and two talks with Varre
 
 
 Before you start
@@ -73,31 +64,15 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   IN ALL THREE: go to the person's back, stand still for a while without talking, then press the talk key and KEEP
-   YOUR FEET STILL. Watch two things and tell me in the chat: does the whole body turn to you, or only the head? And
-   does the person turn back afterwards?
+   1-voice.cmd:
 
-   1-miriel.cmd (Miriel, who stands):
-
-     WHERE: the grace Church of Vows, in the ruined church on the heights in the east of Liurnia of the Lakes. MIRIEL,
-     PASTOR OF VOWS, the giant tortoise with a bishop's hat, is inside the church, a few steps from the grace.
-     Not lit? Follow the road north along the eastern heights of Liurnia to the church.
-     Talk to him from behind; wait twenty seconds; talk from his side, and let him tell you something from his list.
-     Then travel by the map to this same grace, so that he is set up anew, and talk from behind once more.
-
-   2-rennala.cmd (Rennala, who sits):
-
-     WHERE: the grace Raya Lucaria Grand Library, in the Academy of Raya Lucaria in the middle of Liurnia. RENNALA, the
-     queen with the tall hat and the amber egg, sits in the middle of the round room.
-     Open the SECOND entry of her list, change nothing and leave it; then, from her side, the FIRST. If a question
-     comes whether you want to be born anew, say NO. Nothing of your character is to change, and no Larval Tear is used.
-
-   3-boc.cmd (Boc, who kneels):
-
-     WHERE: BOC, the small demi-human tailor, kneels beside ONE of these graces, the furthest you have rested at:
-     Lake-Facing Cliffs or East Raya Lucaria Gate in Liurnia, Altus Highway Junction on the Altus Plateau, or East
-     Capital Rampart in Leyndell. Rest there once if you don't see him.
-     Choose the FIRST entry of his list; if it opens the work on your clothes, change nothing and go back.
+     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. WHITE MASK VARRE, in
+     white robes and a smooth white mask, stands beside it.
+     NOTE YOUR VOICE VOLUME before the first change: the last row asks you to set it back to that.
+     THIS TIME the game's System menu is part of the job: nothing of ours is undone by it. Change only what the row
+     names, one setting a row, close every menu, wait until you can move, and only then press Pause.
+     In the two talks let every line run out by itself.
+     If you stop before the end, set the voice volume and the subtitles back yourself: the game keeps what you set.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -129,8 +104,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   the same place as last time (type %APPDATA%\EldenNet into Explorer's address bar), with the folders of the jobs
-   you ran in it: job-p65-miriel, job-p65-rennala, job-p65-boc. The older jobs' folders can stay out.
+   the same place as last time (type %APPDATA%\EldenNet into Explorer's address bar), with the folder of the job
+   you ran in it: job-p67-voice. The older jobs' folders can stay out.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
