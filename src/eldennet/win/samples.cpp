@@ -76,6 +76,10 @@ struct SampleRun {
 };
 SampleRun* g_samples = nullptr;
 
+// T10's alone.
+constinit bool g_list_held = false;            // told once
+std::optional<std::string>* g_left = nullptr;  // the newest list, which couldn't be written: tried again with each look
+
 SampleRun& run() {
   if (g_samples == nullptr) g_samples = new SampleRun();
   return *g_samples;
@@ -136,12 +140,26 @@ void say_made(const ev::SampleBook& b, ev::GameRecording recording) {
 
 }  // namespace
 
-void read_samples(Shell& s) noexcept {
-  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+// The list holds what the player chose. While another program has it open nothing is taken for theirs, and nothing is
+// written in its place; one that is broken, or a later EldenNet's, is moved aside.
+bool read_samples(Shell& s) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     const std::wstring root = samples_folder(s);
-    if (root.empty()) return;
+    if (root.empty()) return true;
+    const std::wstring list = root + L"\\chosen.json";
+    ConfigText now = read_config(list, kKeptMax);
+    if (now.text && !now.text->empty() && !ev::SampleBook::is_list(*now.text)) {
+      const std::wstring old = root + L"\\chosen.old.json";
+      now.held = MoveFileExW(list.c_str(), old.c_str(), MOVEFILE_REPLACE_EXISTING) == FALSE;
+      now.text.reset();
+      if (!now.held) log(Line("samples_list").flag("aside", true), LogLevel::Warn);
+    }
+    if (now.held) {
+      if (!std::exchange(g_list_held, true)) log(Line("samples_list").flag("held", true), LogLevel::Warn);
+      return false;
+    }
     auto read = std::make_unique<SamplesRead>();
-    read->kept = read_text(root + L"\\chosen.json", kKeptMax).value_or(std::string());
+    read->kept = std::move(now.text).value_or(std::string());
     WIN32_FIND_DATAW found{};
     if (HANDLE h = FindFirstFileW((root + L"\\*.wav").c_str(), &found); h != INVALID_HANDLE_VALUE) {
       do {
@@ -159,14 +177,23 @@ void read_samples(Shell& s) noexcept {
     log(Line("samples_read").num("files", read->files.size()).flag("kept", !read->kept.empty()));
     const std::unique_ptr<SamplesRead> older(s.samples_next.exchange(read.release(), std::memory_order_acq_rel));
     SetEvent(s.wake);
+    return true;
   });
 }
 
 void write_samples(Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    const std::unique_ptr<SamplesOut> out(s.samples_out.exchange(nullptr, std::memory_order_acq_rel));
-    if (!out) return;
+    if (g_left == nullptr) g_left = new std::optional<std::string>();
     const std::wstring root = samples_folder(s);
+    const std::unique_ptr<SamplesOut> out(s.samples_out.exchange(nullptr, std::memory_order_acq_rel));
+    if (!out) {
+      if (*g_left && write_text(root + L"\\chosen.json", **g_left)) {
+        g_left->reset();
+        log(Line("samples_kept").num("wrote", 0).num("gone", 0).num("failed", 0));
+      }
+      return;
+    }
+    if (out->kept) *g_left = std::move(out->kept);
     if (root.empty() || !make_dirs(root)) return;
     std::uint32_t wrote = 0, gone = 0, failed = 0;
     for (const ev::SampleBook::File& f : out->files) {
@@ -181,7 +208,11 @@ void write_samples(Shell& s) noexcept {
       }
       ++(write_text(base + L".txt", f.words) && write_text(base + L".wav", f.wav) ? wrote : failed);
     }
-    if (out->kept && !write_text(root + L"\\chosen.json", *out->kept)) ++failed;
+    if (*g_left && !write_text(root + L"\\chosen.json", **g_left)) {
+      ++failed;
+    } else {
+      g_left->reset();
+    }
     log(Line("samples_kept").num("wrote", wrote).num("gone", gone).num("failed", failed),
         failed != 0 ? LogLevel::Warn : LogLevel::Debug);
   });

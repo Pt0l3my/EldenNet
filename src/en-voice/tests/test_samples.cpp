@@ -435,6 +435,10 @@ TEST_CASE("samples: what was chosen is kept, and read back with the files") {
     CHECK(odd.samples().empty());
     CHECK(odd.who() == SampleBook::Who::NotAsked);
   }
+  // One that is cut off, or a later EldenNet's, isn't ours to write over.
+  CHECK(SampleBook::is_list(*kept));
+  CHECK_FALSE(SampleBook::is_list(std::string_view(*kept).substr(0, kept->size() / 2)));
+  CHECK_FALSE(SampleBook::is_list(R"({"schema":2,"people":{}})"));
 }
 
 TEST_CASE("samples: a choice whose sound hadn't come when the game ended is asked for again, not taken for the old") {

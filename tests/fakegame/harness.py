@@ -5735,6 +5735,7 @@ case("launcher-eldennet-recordings", LGAME + ["--dll", "{eldennetdll}", "--conso
 # nowhere else. In the first start the list can't be read for a while (a folder stands at its name, which Windows
 # refuses to open as it does a file that another program holds), and then its new form can't be written for a while. Of
 # the three files it names one is gone, one is no sound, and one is well. In the second start it is a later EldenNet's.
+# The list of the recordings chosen out of the game (O270) is held in the first start too, and a later one's in the next.
 OWN_FILE_LIST = {"schema": 1, "people": {
     "reader_%s" % who: {"next": 3, "use": number, "files": [
         {"number": number, "length_ms": 11600, "part": 0,
@@ -5743,10 +5744,24 @@ OWN_FILE_LIST = {"schema": 1, "people": {
 OWN_FILE_LATER = '{"schema": 2, "people": {"reader_three": {"voices": [2]}}}'
 OWN_FILE_NO_SOUND = b"RIFF, and no sound at all"
 OWN_FILE_SEEN = {}
+CHOSEN_LIST = json.dumps({"schema": 1, "game": "another", "speakers": [], "people": {
+    "reader_one": {"voice": 7, "which": 3, "millis": 8000, "player": True}}})
+CHOSEN_LATER = '{"schema": 2, "people": {"reader_one": {"voices": [7, 3]}}}'
 
 
 def own_voice_folder(paths):
     return os.path.join(paths["appdata"], "EldenNet", "voices", "custom")
+
+
+def chosen_list(paths, name="chosen.json"):
+    return os.path.join(paths["appdata"], "EldenNet", "voices", "game", name)
+
+
+def text_at(path):
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
 def install_own_voices(paths):
@@ -5756,6 +5771,7 @@ def install_own_voices(paths):
         with open(os.path.join(root, "reader_" + who, "%d.wav" % number), "wb") as f:
             f.write(data)
     os.makedirs(os.path.join(root, "files.json"))
+    os.makedirs(chosen_list(paths))
 
 
 def during_own_voices(paths, out):
@@ -5770,7 +5786,12 @@ def during_own_voices(paths, out):
                         return True
             time.sleep(0.05)
         return False
-    out["held"] = holds(log, r"own_voices_list held=1", 40)
+    out["held"] = holds(log, r"own_voices_list held=1", 40) and holds(log, r"samples_list held=1", 10)
+    out["chosen_unread"] = holds(log, r"samples_read ", 0.1, wanted=False)
+    os.rmdir(chosen_list(paths))
+    with open(chosen_list(paths, "list"), "w") as f:
+        f.write(CHOSEN_LIST)
+    os.rename(chosen_list(paths, "list"), chosen_list(paths))
     os.makedirs(os.path.join(root, "files.json.part"))
     os.rmdir(os.path.join(root, "files.json"))
     with open(os.path.join(root, "list"), "w") as f:
@@ -5779,6 +5800,7 @@ def during_own_voices(paths, out):
     out["unwritten"] = holds(log, r"own_voices_kept .*failed=1", 20)
     os.rmdir(os.path.join(root, "files.json.part"))
     out["written"] = holds(os.path.join(root, "files.json"), "reader_one", 20, wanted=False)
+    out["chosen_read"] = holds(log, r"samples_read files=0 kept=1", 20)
 
 
 def own_voice_folder_files(root):
@@ -5795,11 +5817,19 @@ def between_own_voices(paths, n):
     OWN_FILE_SEEN[paths["case"]] = own_voice_folder_files(root)
     with open(os.path.join(root, "files.json"), "w") as f:
         f.write(OWN_FILE_LATER)
+    OWN_FILE_SEEN[paths["case"] + "/chosen"] = text_at(chosen_list(paths))
+    with open(chosen_list(paths), "w") as f:
+        f.write(CHOSEN_LATER)
 
 
 def check_own_voices(r):
     failures, d = [], r.during
-    need(d.get("held") and d.get("unwritten") and d.get("written"), "what was waited for in the log: %s" % d, failures)
+    need(all(d.get(k) for k in ("held", "chosen_unread", "unwritten", "written", "chosen_read")),
+         "what was waited for in the log: %s" % d, failures)
+    need(OWN_FILE_SEEN.pop(r.paths["case"] + "/chosen", None) == CHOSEN_LIST,
+         "the list of the chosen recordings after the first start", failures)
+    need(text_at(chosen_list(r.paths)) is None and text_at(chosen_list(r.paths, "chosen.old.json")) == CHOSEN_LATER,
+         "the later list of the chosen recordings isn't moved aside as it was", failures)
     before, after = OWN_FILE_SEEN.pop(r.paths["case"], {}), own_voice_folder_files(own_voice_folder(r.paths))
     names = ["files.json", "reader_three/2.wav", "reader_two/1.wav"]
     need(sorted(before) == names, "the folder after the first start: %s" % sorted(before), failures)
@@ -5819,6 +5849,7 @@ def check_own_voices(r):
     tries = first.events("ELDENNET", "own_voices_kept")  # the log has those alone that failed
     need(1 <= len(tries) <= 3, "the list's writing: %s" % tries, failures)
     failures += any_line(second, "ELDENNET", "own_voices_list", aside=1)
+    failures += any_line(second, "ELDENNET", "samples_list", aside=1)
     failures += any_line(second, "ELDENNET", "own_voices", people=0, files=0, used=0)
     need(not second.events("ELDENNET", "own_voices_kept"), "the second start wrote something", failures)
     text = "\n".join(l for run in r.runs for l in run.lines if l.startswith("ELDENNET "))
