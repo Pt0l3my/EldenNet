@@ -73,6 +73,15 @@ see = ["beast.deathbirds", "beast.vermin", "beast.wolves_and_hounds", "place.roa
 opens = "start"
 
 [[record]]
+id = "custom.what_folk_fear"
+kind = "custom"
+title = "What folk fear"
+themes = ["travel", "danger"]
+entries = ["lore.customs.roads.perils"]
+see = ["people.common_folk"]
+opens = "start"
+
+[[record]]
 id = "custom.runes_as_coin"
 kind = "custom"
 title = "Runes as coin"

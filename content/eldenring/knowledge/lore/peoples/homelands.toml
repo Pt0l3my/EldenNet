@@ -87,6 +87,12 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
   lexicon = []
   text    = "There are other lands over the sea, and whoever comes from them is an outlander here."
 
+  # B139: whether one can go again.
+  [[entry.part]]
+  id      = "leaving"
+  topics  = ["leave this land", "leave the land", "out of this land", "escape this land", "way out of here", "sail home", "sail away", "ship", "anyone ever left", "anybody ever left", "go away from here"]
+  text    = "The way to other lands lies over the sea, through fog. People have come in by it since the war; nobody tells of anyone going out."
+
 # B50: the realm, not the man from it.
 [[entry]]
 id      = "lore.peoples.homelands.eochaid"

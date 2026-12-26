@@ -216,8 +216,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     in(".ring_and_runes.") || in(".sorcery.");
     const bool b7 = in(".roundtable.") || in(".recusants.") || in(".spirits.") || in(".shore_and_marsh.") ||
                     in(".vermin.") || in(".birds.");
-    const bool b8 = in(".giants.") || in(".powers.rot.") || in(".law.") || in(".crafts.") || in(".customs.roads.") ||
-                    in(".customs.faith.") || in(".grazers.");
+    const bool b8 = in(".giants.") || in(".powers.rot.") || in(".law.") || in(".crafts.") ||
+                    e.id == "lore.customs.roads.night_roads" || in(".customs.faith.") || in(".grazers.");
     const bool b9 = in(".sorcerers.") || in(".omens.") || in(".albinaurics.") || in(".customs.war.") ||
                     in(".spirit_beasts.") || in(".moon_and_stars.");
     const bool b85 = e.id == "lore.history.age_of_the_tree.godfreys_wars" || e.id == "lore.history.shattering.malenias_march" ||
@@ -294,6 +294,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B48, the wide world: the land by its name, and the gods that stand over it and outside it.
     // Sheet B91: rain, water and wounds, what a stranger asks about living here.
     const bool b91 = e.id == "lore.customs.daily.getting_by";
+    // B139: how people live, and what they fear on the road.
+    const bool b139 = e.id == "lore.customs.roads.perils";
     const bool b50 = (in(".customs.daily.") && !b91) || in(".things.arms.") || e.id == "lore.peoples.homelands.eochaid" ||
                      e.id == "lore.peoples.ancients.clay_priests";
     const bool b49 = e.id == "lore.beasts.horrors.creeping_hands" || e.id == "lore.beasts.horrors.revenants" ||
@@ -393,6 +395,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b85 ? "B85-the-old-battles"
                         : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
+                        : b139 ? "B139-how-people-live"
                         : b91 ? "B91-getting-by"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
@@ -463,7 +466,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
-                   "lore.customs.roads.night_roads",
+                   "lore.customs.roads.night_roads", "lore.customs.roads.perils",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",

@@ -72,7 +72,7 @@ kind = "people"
 title = "Common folk"
 themes = ["outcasts"]
 entries = ["lore.peoples.commoners.folk"]
-see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy"]
+see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy", "custom.what_folk_fear"]
 opens = "start"
 
 [[record]]

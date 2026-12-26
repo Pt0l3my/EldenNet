@@ -37,7 +37,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
   [[entry.part]]
   id      = "rising"
-  topics  = ["risen", "uprising", "servants"]
+  topics  = ["risen", "uprising", "servants", "rebel", "rise against", "rose against", "rise up"]
   text    = "The misbegotten servants of Castle Morne rose against their masters and took it."
 
   # B28: a landmark.

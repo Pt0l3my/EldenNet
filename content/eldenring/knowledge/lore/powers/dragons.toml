@@ -58,6 +58,6 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   [[entry.part]]
   id      = "lord"
   audience = ["kind:learned~rumour"]
-  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax", "old tale", "before the erdtree"]
+  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax", "old tale", "before the erdtree", "before the tree", "older than the tree", "oldest thing", "oldest place", "first of all"]
   lexicon = ["Lord"]
   text    = "It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons."

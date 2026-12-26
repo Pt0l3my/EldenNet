@@ -19,7 +19,7 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
 
   [[entry.part]]
   id      = "shades"
-  topics  = ["ghost", "pale shade", "phantom"]
+  topics  = ["ghost", "pale shade", "phantom", "dead speak", "dead talk", "dead ever talk", "dead ever speak"]
   text    = "Pale shades linger where people died, murmuring. They answer no one and harm no one."
 
   # B99: the dead with flesh on them.

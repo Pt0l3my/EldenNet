@@ -18,22 +18,44 @@ text    = "Most ordinary folk lost their wits in the years since the Shattering:
 
   [[entry.part]]
   id      = "wary"
-  topics  = ["witless", "lost their wits", "kept their wits", "out of their wits", "anyone sane", "still sane", "sane people", "sane folk"]
+  topics  = ["witless", "lost their wits", "kept their wits", "out of their wits", "anyone sane", "still sane", "sane people", "sane folk", "go mad", "went mad", "their minds", "a person mad"]
   text    = "The few common folk who kept their wits live apart, and trust no one who walks the roads armed."
 
   # Asked of every newcomer to the empty roads (B73).
   [[entry.part]]
   id      = "few"
-  topics  = ["so few people", "few people here", "where is everyone", "where are all the people", "so empty", "houses empty", "empty houses", "live in these houses"]
+  audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader", "heard"]
+  topics  = ["so few people", "few people here", "where is everyone", "where are all the people", "so empty", "houses empty", "empty houses", "live in these houses", "everybody go", "everyone go", "in this village", "villages empty"]
   text    = "Few folk are left along the roads since the war, and most of those no longer know themselves."
 
   # B91: what a stranger asks about living here.
   [[entry.part]]
   id      = "children"
-  topics  = ["children around", "children here", "never see any children", "where are the children", "have babies"]
+  audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader", "heard"]
+  topics  = ["children around", "children here", "never see any children", "where are the children", "have babies", "all the children", "seen a child", "children left", "still have children", "babies", "child born"]
   text    = "Children are hardly ever seen on the roads: few folk of any age are left there since the war."
 
   [[entry.part]]
   id      = "work"
   topics  = ["people do for work", "kind of work", "earn a living", "looking for work"]
   text    = "Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their posts."
+
+  # B139: what a stranger asks about how people live.
+  [[entry.part]]
+  id      = "weddings"
+  audience = ["all"]
+  topics  = ["marry", "married", "marriage", "a wedding", "any weddings", "been wed", "be wed", "fall in love", "in love"]
+  text    = "The weddings people still tell of are those of queens and lords, from before the war."
+
+  [[entry.part]]
+  id      = "looks"
+  audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader", "heard"]
+  topics  = ["ails", "so ill", "look ill", "look sick", "people ill", "folk ill", "people sick", "so thin", "so grey", "so old", "withered"]
+  text    = "What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking."
+
+  [[entry.part]]
+  id      = "boards"
+  audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader", "kind:faithful", "kind:learned", "heard"]
+  topics  = ["board around", "board round", "boards on their", "around their necks", "round their necks", "on their necks", "wooden board", "wooden collar", "yoke"]
+  lexicon = ["Erdtree"]
+  text    = "Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it on to show their faith."
