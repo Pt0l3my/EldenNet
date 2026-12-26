@@ -133,6 +133,16 @@ if(EN_BUILD_TESTS OR EN_PROBE)
   set_target_properties(eldennet_probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe)
 endif()
+# The package of the trials' own (EN_TRIAL, src/en-trial; O268, Engine's K935): the probe build with the one place that
+# loads eldennet-trial.dll. The two DLLs above hold neither that place nor the file's name (eldennet_dll_checks).
+if(EN_TRIAL)
+  en_dll(eldennet_trial en_gal_game_probe ON)
+  target_sources(eldennet_trial PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/trials.cpp)
+  target_compile_definitions(eldennet_trial PRIVATE EN_TRIAL=1)
+  target_link_libraries(eldennet_trial PRIVATE en_trial_loader en_trial_plan)
+  set_target_properties(eldennet_trial PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial)
+endif()
 
 # The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
 if(EN_BUILD_TESTS)
@@ -156,9 +166,13 @@ endif()
 if(EN_BUILD_TESTS AND CMAKE_OBJDUMP)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    set(_en_trial_dlls "")
+    if(EN_TRIAL)
+      set(_en_trial_dlls --trial-dll $<TARGET_FILE:eldennet_trial> --writer $<TARGET_FILE:eldennet-trial>)
+    endif()
     add_test(NAME eldennet_dll_checks
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/dll_checks.py
         --source ${CMAKE_CURRENT_SOURCE_DIR} --module ${PROJECT_SOURCE_DIR}/src/en-overlay --objdump ${CMAKE_OBJDUMP}
-        --dll $<TARGET_FILE:eldennet> --dll $<TARGET_FILE:eldennet_probe>)
+        --dll $<TARGET_FILE:eldennet> --dll $<TARGET_FILE:eldennet_probe> ${_en_trial_dlls})
   endif()
 endif()

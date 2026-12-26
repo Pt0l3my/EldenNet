@@ -5,6 +5,7 @@
 // memory is not there, instead of ending the game.
 #include <windows.h>
 
+#include <cstddef>
 #include <new>
 
 #include "en/trial/trial.hpp"

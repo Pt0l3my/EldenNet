@@ -962,12 +962,15 @@ status = "lead"
 at_hand = { off = 0x148, ty = "ptr", group = "ui", status = "confirmed" }
 
 # A character's tenth part (character_parts.speech). spoken_to: the player's handle through a talk, else all ones
-# (confirmed by round 34 for what it showed: the main player named in every frame read through three talks).
+# (confirmed by round 34 for what it showed: the main player named in every frame read through three talks). looks_at,
+# a lead from the tapes of the talks held: beside it, whom the character is asked to look at. It names the player in
+# talks opened with the key and is empty (nothing, or all ones) otherwise; it asks for the look and does not hold it.
 [class.speech]
-copy_size = 0x30
+copy_size = 0x38
 status = "lead"
 [class.speech.fields]
 spoken_to = { off = 0x28, ty = "handle", group = "world", status = "confirmed" }
+looks_at = { off = 0x30, ty = "handle", group = "world", status = "lead" }
 
 # The game's two stores of tables, from the surveys of packages 50 to 52. THE TABLES OF NUMBERS, CONFIRMED by round 40
 # (EldenNet's own reader proved them in both jobs, beside a survey that shares no code with it): a list in the store itself, 194 entries, of which 192 lead to a

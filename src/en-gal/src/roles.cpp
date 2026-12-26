@@ -192,6 +192,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::SpeechB, "at_hand", Kind::Ptr, kUi, true},
     {Cls::Parts, "speech", Kind::Ptr, kWorld, true},
     {Cls::Speech, "spoken_to", Kind::Int, kWorld, true},
+    {Cls::Speech, "looks_at", Kind::Int, kWorld, true},  // a lead: whom the character is asked to look at in a talk
     // LEADS for the game's menus (the thirty-fifth round; Engine's K211, named by K264): three of that round's
     // fifteen, each seen in all five holds of ten seconds by EldenNet's reader. Read by world_alone only where the
     // caller asks (set_menu_leads). menu_up: one value of its top byte with no menu and through a talk's lines,

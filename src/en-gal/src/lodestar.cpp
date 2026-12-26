@@ -1205,6 +1205,8 @@ constexpr auto kKeys = std::to_array<Key>({
     O("body_points"), U("point_looks"), U("point_subjects"), U("point_subjects_more"), U("point_objects"),
     U("point_refused"), U("points_kept"), U("points_held"), U("points_more"), U("point_changes"), U("point_bytes"),
     U("point_breaks"), U("point_turns_cut"), B("point_full"), AU("point_walks"),
+    // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
+    O("trials"), U("trial_looks"), B("trial_stopped"), AU("trial_spans"), AU("trial_places"),
     // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
     // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
     // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
@@ -1235,7 +1237,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 51, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 52, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -2979,6 +2981,15 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("point_turns_cut", f.turns_cut);
     w.boolean("point_full", f.full);
     numbers(w, "point_walks", f.walked);
+    w.end_object();
+  }
+  if (found.trials) {
+    const TrialsFound& f = *found.trials;
+    w.begin_object("trials");
+    w.number("trial_looks", f.looks);
+    w.boolean("trial_stopped", f.stopped);
+    numbers(w, "trial_spans", f.spans);
+    numbers(w, "trial_places", f.places);
     w.end_object();
   }
   if (found.layout) {

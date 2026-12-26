@@ -71,6 +71,10 @@
 #include "en/shell/foeswatch.hpp"
 #include "en/shell/jobcheck.hpp"
 #include "en/shell/talkevents.hpp"
+#if EN_TRIAL
+#include "en/trial/loader.hpp"
+#include "trials.hpp"
+#endif
 
 namespace eldennet {
 
@@ -1003,6 +1007,13 @@ class Body final : public en::gal::TaskBody {
           world_local_.events.augur_most_us = std::max(world_local_.events.augur_most_us, events_took);
         }
         world_frame(alone, frame_marks);
+#if EN_TRIAL
+        if (Trials* trials = trials_.load(std::memory_order_acquire); trials != nullptr && foes) {
+          trials->look(gt, *backend, alone,
+                       {frame_marks, static_cast<std::uint32_t>(frame.qpc_now_us / 1000 - events_mark_ms_),
+                        foes_moments_.system_page(), quiet_.now_us()});
+        }
+#endif
       }
       // A job's fields through the build's table, twenty times a second, beside the frames.
       if (auto* watch = layout_watch_.load(std::memory_order_acquire); watch != nullptr && watch->due(frame.qpc_now_us)) {
@@ -1089,6 +1100,9 @@ class Body final : public en::gal::TaskBody {
   void set_tables(lodestar::TablesSeek* tables) noexcept { tables_.store(tables, std::memory_order_release); }
   void set_small(lodestar::SmallWatch* small) noexcept { small_.store(small, std::memory_order_release); }
   void set_points(lodestar::PointsSeek* points) noexcept { points_.store(points, std::memory_order_release); }
+#if EN_TRIAL
+  void set_trials(Trials* trials) noexcept { trials_.store(trials, std::memory_order_release); }
+#endif
   void set_layout_watch(lodestar::LayoutWatch* watch) noexcept { layout_watch_.store(watch, std::memory_order_release); }
   // The summoned spirits through the layout and the subtitles' two states so far, for T1 (copies, under the lock
   // T2 only ever tries): kinds never seen are left out.
@@ -1252,6 +1266,9 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::TablesSeek*> tables_{nullptr};
   std::atomic<lodestar::SmallWatch*> small_{nullptr};
   std::atomic<lodestar::PointsSeek*> points_{nullptr};
+#if EN_TRIAL
+  std::atomic<Trials*> trials_{nullptr};
+#endif
   std::atomic<lodestar::LayoutWatch*> layout_watch_{nullptr};
   std::array<en::gal::LayoutValue, lodestar::LayoutWatch::kMaxFields> layout_values_{};
   std::array<en::gal::LayoutNear, en::gal::ErBackend::WorldAlone::kNearOnes> layout_near_{};  // the last frame's
@@ -2074,6 +2091,19 @@ class Round {
     if (narrow_plan() || foes_plan()) body_->set_world_walk(en::gal::kWalkMost);
     if (foes_plan()) body_->set_foes();
     if (job_) body_->set_job(en::shell::job_late_ms(*job_));
+#if EN_TRIAL
+    // A job of the trials (O268): the file that writes, from beside this DLL. Without it nothing is tried, and the
+    // round goes on as one that reads.
+    if (job_ && job_->writes()) {
+      const en::trial::Loaded file = en::trial::load(s_.dll_dir);
+      log(Line("read").word("stage", "trials").flag("loaded", file.api != nullptr).word("why", file.why),
+          file.api != nullptr ? LogLevel::Info : LogLevel::Error);
+      if (file.api != nullptr) {
+        trials_ = new Trials(*file.api, *job_);  // lives for the process
+        body_->set_trials(trials_);
+      }
+    }
+#endif
     // The thirty-first round's trial (Engine's ruling K86, 1b): Windows' answer about a region is used for up to a
     // second, on this thread's copies alone.
     if (speaker_plan() || foes_plan()) body_->keep_across(kKeepAcrossUs);
@@ -2140,7 +2170,10 @@ class Round {
   // by the reader the launcher read it with. Refused here means that nothing is read. From here on the round's files
   // go into that folder. The log says which file it was; of a refusal the count of problems and no word of the file.
   bool load_job() {
-    const w::Job told = block::probe_job();
+    w::Job told = block::probe_job();
+#if !EN_TRIAL
+    told.write = false;  // this eldennet.dll changes nothing in the game: a job of the trials is refused here
+#endif
     const std::string name = en::gal::job::folder_of(told.id);
     std::optional<std::string> text;
     if (!name.empty()) {
@@ -4936,6 +4969,9 @@ class Round {
     if (tables_ != nullptr) found_.tables = tables_->found();
     if (small_ != nullptr) found_.small = small_->found();
     if (points_ != nullptr) found_.points = points_->found();
+#if EN_TRIAL
+    if (trials_ != nullptr) found_.trials = trials_->found();
+#endif
     if (layout_watch_ != nullptr) found_.layout = layout_watch_->found();
     if (stores_ != nullptr) found_.stores = stores_->found();
     if (voice_plan() && body_ != nullptr) {
@@ -5291,6 +5327,9 @@ class Round {
         if (!parked) Sleep(5);
       }
     }
+#if EN_TRIAL
+    if (trials_ != nullptr) trials_->leave();  // everything of ours goes back
+#endif
     write_tape();
     write(false);
     log(Line("read").word("stage", "left").flag("reader_parked", parked).num("tape_waiting", tape_written_.waiting.size())
@@ -5588,6 +5627,9 @@ class Round {
   lodestar::FollowSeek* follow_ = nullptr;          // the voice's plan: the follow
   lodestar::TapeSeek* tape_ = nullptr;              // the tape's plan: the tape, and its file
   Written tape_written_{L"lodestar-tape.bin", "tape", {}};
+#if EN_TRIAL
+  Trials* trials_ = nullptr;                        // a job of the trials that write (O268)
+#endif
   lodestar::PointsSeek* points_ = nullptr;          // the head's job (Engine's K915): the points that move with a body
   Written points_written_{L"lodestar-points.bin", "points", {}};
   bool points_tried_ = false;                       //   and whether its making was tried (once)

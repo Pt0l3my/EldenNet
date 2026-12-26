@@ -162,6 +162,10 @@ struct Options {
   // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
   // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
   bool offer = false;
+  // look_emptied (with offer): the word beside it at 0x30, whom the character is asked to look at, is read by the game in
+  // every frame and emptied after it (all ones), so that it holds only what is written there again. Without it the
+  // game reads it and leaves it alone. Either way a line tells when a character begins and ends to look at the player.
+  bool look_emptied = false;
   // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
   // offered while one is open (the offer's kind reads all ones and nothing is on screen). families: triples
   // (family, from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the

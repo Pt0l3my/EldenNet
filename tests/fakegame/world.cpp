@@ -97,6 +97,8 @@ struct WorldState {
   float clock_s = 0.0f;
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
+  bool looks[2] = {false, false};  // --offer: whether the two with a speech part look at the player now
+  std::uint32_t look_frames[2] = {0, 0};
   FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
   std::array<std::uint32_t, 6> stripped{};  // --strip-spans: what an emptied slot held; 0: it is not emptied
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
@@ -1421,6 +1423,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           for (const std::size_t n : {std::size_t{2}, std::size_t{3}}) {
             auto* part = static_cast<FG::SpeakPart*>(w.npcs[n]->a.parts->more[5]);
             part->spoken_to = talking && n == whom && w.player != nullptr ? w.player->a.handle : ~std::uint64_t{0};
+            // Whom it is asked to look at: read here, once a frame, and emptied then with --look-emptied.
+            const bool looks = w.player != nullptr && part->looks_at == w.player->a.handle;
+            bool& was = w.looks[n - 2];
+            w.look_frames[n - 2] += looks ? 1u : 0u;
+            if (looks != was) {
+              fakegame::status("looks who=%zu on=%d frame=%llu frames=%u", n + 1, looks ? 1 : 0,
+                               static_cast<unsigned long long>(w.world_frames), w.look_frames[n - 2]);
+            }
+            was = looks;
+            if (t.look_emptied) part->looks_at = ~std::uint64_t{0};
           }
         }
         // --talk-lines: a line is spoken up to two seconds before the talk's end (--voice: half a second). --voice:

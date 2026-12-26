@@ -1624,6 +1624,22 @@ struct PointsFound {
   std::vector<std::uint32_t> walked;
 };
 
+// The trials that change something in the game for a moment (O268; en-trial): counts and times alone, with no address,
+// no handle and no number of a line.
+//   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
+//     3 its texts, 4 its voices, 5 both), its press, whether it began and ended, why it ended early (Director::Why),
+//     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
+//     and when after its press it began.
+//   places: rows of kPlaceColumns, a place taken each: its span's row, the place's kind, how it ended (End), how long
+//     it was open in ms, our writes, the file's looks at it, those that found ours, those that found it emptied by the
+//     game, and, of a look, how long it took to empty itself after our last word.
+struct TrialsFound {
+  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9;
+  std::uint32_t looks = 0;
+  bool stopped = false;  // the tester's key
+  std::vector<std::uint32_t> spans, places;
+};
+
 struct TapeFound {
   std::uint32_t looks = 0;          // looks taken
   std::uint32_t held = 0;           // looks not taken: the name was not read (fail closed)
@@ -1782,6 +1798,7 @@ struct Found {
   std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
   std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
   std::optional<PointsFound> points;  // the points that move with a body (the head's job)
+  std::optional<TrialsFound> trials;  // the trials that write (O268)
   std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
   std::optional<StoresFound> stores;  // and what EldenNet's own reader made of the two stores of tables (package 52)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout

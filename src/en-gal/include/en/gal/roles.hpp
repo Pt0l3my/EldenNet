@@ -105,7 +105,7 @@ enum class Fld : std::uint8_t {
   SubtitleTalk, SubtitleEvent,
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
   TalkRecordPtr, TalkSpeaker, TalkLastSpeaker, TalkLine,
-  TalkFade, OfferKind, OfferShown, AtHand, PartsSpeech, SpokenTo,
+  TalkFade, OfferKind, OfferShown, AtHand, PartsSpeech, SpokenTo, LooksAt,
   // The leads for the game's menus that the thirty-fifth round kept (roles.cpp; Engine's K264): in this order,
   // kMenuLeadCount of them.
   MenuUp, NpcMenu, HudLeadState,

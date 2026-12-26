@@ -1,0 +1,148 @@
+#include "trials.hpp"
+
+#include <algorithm>
+#include <span>
+
+#include "en/shell/jobcheck.hpp"
+
+namespace eldennet {
+
+namespace {
+
+namespace trial = en::trial;
+using en::gal::ErBackend;
+
+std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
+  std::vector<trial::Span> out;
+  for (const en::shell::JobTrial& t : en::shell::job_trials(job)) {
+    trial::Span s;
+    switch (t.trial) {
+      case en::gal::job::Trial::None: continue;
+      case en::gal::job::Trial::Look: s.what = trial::What::Look; break;
+      case en::gal::job::Trial::Row: s.what = trial::What::Row; break;
+      case en::gal::job::Trial::Learn: s.what = trial::What::Learn; break;
+      case en::gal::job::Trial::Text: s.what = trial::What::Text; break;
+      case en::gal::job::Trial::Voice: s.what = trial::What::Voice; break;
+      case en::gal::job::Trial::Both: s.what = trial::What::Both; break;
+    }
+    s.mark = t.mark;
+    s.from_ms = t.from_ms;
+    s.to_ms = t.to_ms == en::shell::kUntilPress ? trial::kUntilNext : t.to_ms;
+    out.push_back(s);
+  }
+  return out;
+}
+
+}  // namespace
+
+Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job)
+    : api_(api), spans_(spans_of(job)), director_(*this, *this, spans_) {
+  // The reader's thread allocates nothing: every list has its room before that thread sees it.
+  for (auto* found : {&mine_, &shared_}) {
+    found->spans.reserve(spans_.size() * en::gal::lodestar::TrialsFound::kSpanColumns);
+    found->places.reserve(std::size_t{trial::Ledger::kTold} * en::gal::lodestar::TrialsFound::kPlaceColumns);
+  }
+}
+
+void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErBackend::WorldAlone& alone,
+                  const Look& look) noexcept {
+  api_.heard();
+  ++looks_;
+  gt_ = &gt;
+  backend_ = &backend;
+  if (look.marks != marks_) {
+    marks_ = look.marks;
+    chosen_ = 0;
+  }
+  const std::int32_t hp = alone.hp ? alone.hp->cur : 0;
+  trial::Seen seen;
+  seen.marks = look.marks;
+  seen.since_mark_ms = look.since_mark_ms;
+  seen.now_us = look.now_us;
+  // Hurt, gone or in another place: no trial goes on through any of it.
+  seen.busy = look.busy || !alone.player || hp <= 0 || hp < hp_;
+  hp_ = hp;
+  const std::uint32_t line = alone.talk.line.value_or(0);
+  seen.line = line == 0xFFFF'FFFFu ? 0 : line;
+  const std::span<const ErBackend::WorldAlone::NearOne> near(alone.near_ones.data(),
+                                                             std::min<std::size_t>(alone.near_one_n, alone.near_ones.size()));
+  // The one the game offers a talk with, and no other: at peace, on their feet and before the player by the game's own
+  // word. Whoever that was at the span's beginning stays the one until the next press.
+  if (chosen_ == 0 && alone.offer.at_hand && alone.offer.shown.value_or(0.0f) > 0.0f) {
+    chosen_ = alone.offer.at_hand_handle.value_or(0);
+  }
+  trial::Person person;
+  const auto one = std::find_if(near.begin(), near.end(), [&](const auto& n) { return n.handle == chosen_; });
+  if (chosen_ != 0 && one != near.end()) {
+    if (const auto place = backend.look_place(gt, one->at); place && place->handle == chosen_) {
+      person.handle = place->handle;
+      person.handle_at = place->handle_at;
+      person.speech = place->speech;
+      person.speech_at = place->speech_at;
+      person.look_at = place->looks_at;
+      person.looks = place->looks;
+      // The game's list gives the one at hand no distance of its own: they are within its own reach of a talk.
+      const bool at_hand = alone.offer.at_hand && alone.offer.at_hand_handle == chosen_;
+      person.distance_cm = one->distance >= 0.0f && one->distance < 1000.0f
+                               ? static_cast<std::uint32_t>(one->distance * 100.0f)
+                               : at_hand ? 0u : 0xFFFF'FFFFu;
+      person.fit = !one->dead;
+      seen.near = &person;
+      seen.me = place->player;
+    }
+  }
+  director_.look(seen);
+  gt_ = nullptr;
+  backend_ = nullptr;
+  tell(mine_);
+  if (const std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock); lock.owns_lock()) shared_ = mine_;
+}
+
+bool Trials::row(std::uint32_t id, trial::RowPlace& out) noexcept {
+  (void)id;
+  (void)out;
+  return false;
+}
+
+bool Trials::last(trial::RowPlace& out) noexcept {
+  (void)out;
+  return false;
+}
+
+void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
+  out.looks = looks_;
+  out.stopped = api_.stopped() != 0;
+  out.spans.clear();
+  out.places.clear();
+  const auto told = director_.told();
+  for (std::uint32_t i = 0; i < told.size(); ++i) {
+    const auto& t = told[i];
+    for (const std::uint32_t n :
+         {static_cast<std::uint32_t>(t.what), spans_[i].mark, t.begun ? 1u : 0u, t.ended ? 1u : 0u,
+          static_cast<std::uint32_t>(t.why), static_cast<std::uint32_t>(-t.refused), t.opened, t.lines, t.learned,
+          t.begun_ms}) {
+      out.spans.push_back(n);
+    }
+    for (const std::int32_t id : t.ids) {
+      trial::Told p;
+      if (out.places.size() == out.places.capacity() || api_.told(id, &p) == 0) continue;
+      for (const std::uint32_t n : {i, static_cast<std::uint32_t>(p.place), static_cast<std::uint32_t>(p.end), p.open_ms,
+                                    p.writes, p.looks, p.held, p.emptied, p.leaving_ms}) {
+        out.places.push_back(n);
+      }
+    }
+  }
+}
+
+void Trials::leave() noexcept {
+  api_.close_all();
+  const std::lock_guard<std::mutex> lock(mutex_);
+  tell(shared_);
+}
+
+en::gal::lodestar::TrialsFound Trials::found() const {
+  const std::lock_guard<std::mutex> lock(mutex_);
+  return shared_;
+}
+
+}  // namespace eldennet

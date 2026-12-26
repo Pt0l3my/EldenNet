@@ -2,8 +2,11 @@
 # - en_trial_abi, the header alone: what eldennet.dll's probe build asks the file for. It holds no code that writes.
 # - en_trial_plan, what a job of the trials asks for and when: it writes nothing either.
 # - en_trial, the ledger, portable and tested in every build.
-# - eldennet-trial.dll, in the Windows builds with the probe option or the tests on: the ledger over the game's memory.
-#   Only the package of the trials carries it (tools/spikepkg), and nothing links it.
+# With EN_TRIAL on alone, and in no build that is played or released (Engine's K935):
+# - eldennet-trial.dll, the ledger over the game's memory. Only the package of the trials carries it (tools/spikepkg),
+#   and nothing links it.
+# - en_trial_loader, the one place that names that file, for the eldennet.dll of the same package (src/eldennet).
+option(EN_TRIAL "Build the package of the trials that change something in the game (O268; never in a release)" OFF)
 add_library(en_trial_abi INTERFACE)
 target_include_directories(en_trial_abi INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(en_trial_plan STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/director.cpp)
@@ -12,11 +15,15 @@ en_link_rule(en_trial_plan ALLOW en_trial_abi)
 add_library(en_trial STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/ledger.cpp)
 target_link_libraries(en_trial PUBLIC en_trial_abi)
 en_link_rule(en_trial ALLOW en_trial_abi)
-en_link_never(eldennet REACHES en_trial)
-en_link_never(eldennet_probe REACHES en_trial)
-en_link_never(eldennet-launcher REACHES en_trial)
+foreach(_en_no_writer eldennet eldennet_probe eldennet-launcher)
+  en_link_never(${_en_no_writer} REACHES en_trial en_trial_loader)
+endforeach()
 
-if(WIN32 AND (EN_BUILD_TESTS OR EN_PROBE))
+if(WIN32 AND EN_TRIAL)
+  add_library(en_trial_loader STATIC ${CMAKE_CURRENT_SOURCE_DIR}/win/loader.cpp)
+  target_link_libraries(en_trial_loader PUBLIC en_trial_abi)
+  target_compile_definitions(en_trial_loader PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+  en_link_rule(en_trial_loader ALLOW en_trial_abi)
   add_library(eldennet-trial SHARED ${CMAKE_CURRENT_SOURCE_DIR}/win/dll.cpp)
   en_dll_module(eldennet-trial)
   target_compile_definitions(eldennet-trial PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)

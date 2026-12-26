@@ -159,18 +159,74 @@ def check_binary(objdump, dll, allowed):
     return failures, sum(len(v) for v in imports.values())
 
 
+# The file that writes into the game (O268) and its one export: only the DLL of the package of the trials may know them.
+WRITER_WORDS = [w for name in ("eldennet-trial", "EldenNetTrial_Open") for w in (name.encode(), name.encode("utf-16-le"))]
+# What that file itself may import: itself to look at and write to, its clock, its thread, its lock and the tester's key.
+WRITER_IMPORTS = {
+    "kernel32.dll": None,  # the C runtime's own needs differ by build; what must not be there is below
+    "user32.dll": {"GetAsyncKeyState"},
+}
+WRITER_NEVER = re.compile(r"^(OpenProcess|CreateRemoteThread\w*|VirtualProtect\w*|VirtualAlloc\w*Ex|LoadLibrary\w*|"
+                          r"SetWindowsHook\w*|CreateFile\w*|WinHttp\w*|FlushInstructionCache)$")
+
+
+def knows_the_writer(dll):
+    with open(dll, "rb") as f:
+        data = f.read()
+    return any(word in data for word in WRITER_WORDS)
+
+
+def exports_and_imports(objdump, dll):
+    out = subprocess.run([objdump, "-p", dll], capture_output=True, text=True, check=True).stdout
+    exports = re.findall(r"^\s+\d+\s+0x[0-9a-f]+\s+(\S+)$", out[out.find("Export Table:"):], re.M)
+    imports, current = {}, None
+    for line in out.splitlines():
+        m = re.match(r"^\s+DLL Name: (\S+)", line)
+        if m:
+            current = imports.setdefault(m.group(1).lower(), set())
+            continue
+        m = re.match(r"^\s+\d+\s+\d*\s*([A-Za-z_]\w*)$", line)
+        if current is not None and m:
+            current.add(m.group(1))
+    return exports, imports
+
+
+def check_writer(objdump, dll):
+    exports, imports = exports_and_imports(objdump, dll)
+    failures = [] if exports == ["EldenNetTrial_Open"] else ["the writer exports %s" % exports]
+    for name, funcs in sorted(imports.items()):
+        if name not in WRITER_IMPORTS:
+            failures.append("the writer imports %s" % name)
+            continue
+        if WRITER_IMPORTS[name] is not None and funcs - WRITER_IMPORTS[name]:
+            failures.append("the writer imports %s from %s" % (sorted(funcs - WRITER_IMPORTS[name]), name))
+        bad = sorted(f for f in funcs if WRITER_NEVER.match(f))
+        if bad:
+            failures.append("the writer imports %s" % bad)
+    return failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--source", required=True)
     parser.add_argument("--objdump", required=True)
     parser.add_argument("--module", action="append", default=[])
     parser.add_argument("--dll", action="append", default=[])
+    parser.add_argument("--trial-dll", help="the eldennet.dll of the package of the trials (O268)")
+    parser.add_argument("--writer", help="eldennet-trial.dll itself")
     args = parser.parse_args()
     failures = check_sources(args.source)
     for module in args.module:
         failures += check_files(read_sources(module), module)
     allowed = read_allowlist(os.path.join(args.source, "tests", "imports.allow"))
     for dll in args.dll:
+        if knows_the_writer(dll):
+            failures.append("%s knows the file that writes into the game (O268)" % dll)
+    if args.trial_dll and not knows_the_writer(args.trial_dll):
+        failures.append("the trials' eldennet.dll does not know its file: the check above would see nothing")
+    if args.writer:
+        failures += check_writer(args.objdump, args.writer)
+    for dll in args.dll + ([args.trial_dll] if args.trial_dll else []):
         f, n = check_binary(args.objdump, dll, allowed)
         failures += f
         print("dll_checks: %s: %d imports" % (os.path.basename(os.path.dirname(dll)) + "/" + os.path.basename(dll), n))

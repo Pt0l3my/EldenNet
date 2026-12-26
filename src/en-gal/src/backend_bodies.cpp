@@ -185,6 +185,28 @@ std::optional<ErBackend::Stands> ErBackend::stands_at(const GameThread& gt, std:
   return Stands{*h, *t};
 }
 
+std::optional<ErBackend::LookPlace> ErBackend::look_place(const GameThread& gt, std::uint64_t at) {
+  const FieldLayout* const handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* const parts_word = b_.field(Fld::ChrParts);
+  const FieldLayout* const speech_word = b_.field(Fld::PartsSpeech);
+  const FieldLayout* const looks = b_.field(Fld::LooksAt);
+  for (const FieldLayout* f : {handle, parts_word, speech_word, looks}) {
+    if (f == nullptr || f->is_far) return std::nullopt;
+  }
+  const auto chr = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
+  const std::uint64_t parts_at = chr ? chr->ptr(parts_word).value_or(0) : 0;
+  if (!plausible(parts_at)) return std::nullopt;
+  const auto h = chr->u64(handle);
+  const auto parts = object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false);
+  const std::uint64_t speech_at = parts ? parts->ptr(speech_word).value_or(0) : 0;
+  if (!h || !plausible(speech_at)) return std::nullopt;
+  const auto speech = object(gt, Group::World, Cls::Speech, speech_at, kSpeech, nullptr, false);
+  const auto now = speech ? speech->u64(looks) : std::nullopt;
+  if (!now) return std::nullopt;
+  return LookPlace{*h, at + handle->off, speech_at, parts_at + speech_word->off, *now, speech_at + looks->off,
+                   self_handle_seen_};
+}
+
 bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
                        bool called) {
   const auto c = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);

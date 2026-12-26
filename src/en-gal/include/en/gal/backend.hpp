@@ -488,6 +488,17 @@ class ErBackend final : public proto::GameBackend {
   // A job's look for characters by their handles (layout_look.hpp), `alone` being the frame's own reading of who is near:
   // through a table whose [chr_sets] is still a lead as well. Within a tick's budget of its own.
   void bodies_look(const proto::GameThread& gt, const WorldAlone& alone, BodiesSeen& out);
+  // Where a character's look stands (speech.looks_at) and what stands there, with the two words that tell whose it is:
+  // the handle on the character's body and the parts' word that leads to the speech part. For the probe's trials alone
+  // (O268), which look at each of them again before they do anything. `at`: a near_ones entry's object. Nothing where
+  // the layout binds no row of the way or a word is no address.
+  struct LookPlace {
+    std::uint64_t handle = 0, handle_at = 0;
+    std::uint64_t speech = 0, speech_at = 0;
+    std::uint64_t looks = 0, looks_at = 0;
+    std::uint64_t player = 0;  // the main player's handle, as world_alone last read it; 0 for not read
+  };
+  [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
   [[nodiscard]] ParamMiss param_miss() const noexcept {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
