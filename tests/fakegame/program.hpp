@@ -316,6 +316,7 @@ struct Options {
   bool grace_take_pause = false;
   bool grace_lan = false;
   std::vector<std::uint64_t> press_f11_at;
+  std::vector<std::uint64_t> system_pause_at;  // Pause as the system gets it, not into the window
   struct KeyPress {
     std::uint64_t frame = 0;
     unsigned vk = 0;

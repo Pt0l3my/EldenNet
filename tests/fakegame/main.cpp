@@ -575,6 +575,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--grace-take-pause") o.grace_take_pause = true;
     else if (n == L"--grace-lan") o.grace_lan = true;
     else if (n == L"--press-f11-at") ok = p.numbers(o.press_f11_at);
+    else if (n == L"--system-pause-at") ok = p.numbers(o.system_pause_at);
     else if (n == L"--press-keys") {
       std::wstring list;
       ok = p.value(list) && parse_keys(list, o.press_keys);
@@ -885,6 +886,7 @@ int run(HINSTANCE instance) {
         press_pause();
       }
     }
+    if (std::find(o.system_pause_at.begin(), o.system_pause_at.end(), frame) != o.system_pause_at.end()) press_pause();
     const std::uint64_t scripted = script_frame(frame);
     for (const std::uint64_t at : o.press_f11_at) {
       if (at == scripted && window != nullptr) press_key_into(window, VK_F11, 0x57);

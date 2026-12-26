@@ -2429,6 +2429,45 @@ def eldennet_version(r):
     return said[0]
 
 
+STEPS_MENU = """schema = 1
+id = "harness-menu"
+what = "the menu open while steps are done"
+
+[[step]]
+title = "Open the menu"
+do = "Press F5 and leave the menu open. Then press Pause."
+button = "It is open"
+minutes = 1
+
+[[step]]
+title = "Look at the foot of the menu"
+do = "The steps stand on the bar at the foot. Press Pause while the menu is still open."
+minutes = 1
+
+[[step]]
+title = "Close the menu"
+do = "Press F5 again. The list is at the top right."
+minutes = 1
+
+[[step]]
+title = "A last look"
+wait = 3
+"""
+
+
+def check_steps_in_picture(r):
+    """A list of steps beside GraceUI: EldenNet draws it in the game's own picture and the launcher's window rests; with
+    the menu open Pause still ends a step, the launcher's own key all along; a picture asked for has the list out of it;
+    and the list goes with its last step."""
+    failures = any_line(r, "LAUNCHER", "mark", hotkey="pause", registered=1) + any_line(r, "ELDENNET", "steps", shown=1)
+    need(not [e for e in r.events("LAUNCHER", "mark") if e.get("released")], "EldenNet took the Pause key", failures)
+    seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
+    need(seen[:1] == ["0"] and "1" in seen, "the list in the picture: %s" % seen, failures)
+    answers = steps_answers(r)
+    need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+
+
 def check_graceui_main(r):
     version, abi = graceui_version(r)
     return (check_lines(("LAUNCHER", "preflight", {"graceui": "ok", "version": version, "abi": abi}),
@@ -10075,6 +10114,13 @@ case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"
           "pre-flight, the connect on T1, the F11 view on Dear ImGui's core shown and hidden through GraceUI's hotkey "
           "and drawn on the game's frame, the world-state provider, and the Mark on GraceUI's hotkey once the "
           "launcher's console hands its ring over")
+
+
+case("launcher-eldennet-graceui-steps", LGAME + ["--dll", "{eldennetdll}", "--steps", "{stepsfile}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", "420:f5,1080:f5", "--system-pause-at", "660,900,1260", frames=1800),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(None, probe=True, then=lambda paths: (install_graceui(paths), with_steps(STEPS_MENU)(paths))),
+     check=check_steps_in_picture, what=" ".join(check_steps_in_picture.__doc__.split()))
 
 
 def check_graceui_by_loader(r):
