@@ -111,7 +111,7 @@ as EldenNet's space fills them. EldenNet's own part of the frame is its rail, §
 EldenNet                                   [collapse]
 Home
 AI                 ▸ Providers · Models · Self-test · Payloads · Director (WIP)
-Voice              ▸ Text and subtitles · Text-to-speech (a try-out) · Speech-to-text (WIP)
+Voice              ▸ Text and subtitles · Text-to-speech and Voice samples (a try-out) · Speech-to-text (WIP)
 Characters         ▸ Journey · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
@@ -130,7 +130,7 @@ Plugins (1.1)
 |---|---|---|
 | Home | Home `home` | 0.2 |
 | AI | Models and servers `ai.models` (Providers, Models and Self-test in one since 2026-12-24, O248) · Payloads `ai.payloads` (Requests went into it, O239) · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
-| Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (a try-out since 2026-12-25, O260) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; `voice.tts` with the try-out, before v1.0; `voice.stt` a statement from 0.6 |
+| Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (a try-out since 2026-12-25, O260) · Voice samples `voice.samples` (2026-12-26, O270) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; `voice.tts` with the try-out, before v1.0; `voice.stt` a statement from 0.6 |
 | Characters | Journey `characters.journey` · Named NPCs `characters.named` (Playthrough went into it, O239) · NPC types `characters.types` | 0.3; 0.3; 0.4 |
 | Map | Map `map` (WIP: v1.1; GraceUI §4.13) | A statement from 0.6; the page in 1.1 |
 | History | Events `history.events` · Conversations `history.conversations` · Memories `history.memories` · World `history.world` | 0.4; 0.3; 0.3; 0.5 |
@@ -654,6 +654,26 @@ whose each is and whether it can be used; `everyone.wav` is for all without one.
 address leaves the settings, the log and a report never have it.
 *As built (2026-12-25, WHY§1890):* `names.txt` in the same folder says how a name is said, for the voice alone; the
 page counts its names, or says how to write one. The words of the file go into no log and no report.
+*As built (2026-12-26, O270; prealpha.12):* `voice.on` is on from the start and does nothing until a speech server is
+given; `voice.own` (Voices from your game, on) lets each character's voice be made from their own recordings in the
+player's game. A file of the player's own in the folder still goes first.
+
+**Voice samples** (`voice.samples`; 2026-12-26, O270, in the owner's words "I would like to have Voice Samples tab
+added to Voice main tab"). A list and its detail: on the left everyone who has spoken lines in the player's own game,
+EldenNet's characters first, then those of them the game never voices ("No recording in your game", with what to do
+about it), and the rest under a heading of their own (topic `voice.people`); on the right one of them
+(`voice.person`). **In use**: a sentence, the recording their voice is made from, with its words and length, and Back to
+EldenNet's choice (`voice.back`). **Recordings**: every one of theirs in the game's order or by length, found by its
+words, each with Hear (`voice.hear`, on the PC the game runs on) and Use (`voice.use`, from their next answer on). Look
+again (`voice.again`) reads the game's files once more. Left to itself EldenNet takes one longer than 3 seconds and
+shorter than 10, nearest to 8, one that is theirs alone before one shared with another.
+- *What it shows ahead of play.* Everybody by name, met or not, as the owner asked for it: the second exception beside
+  the roster (G5, G8). The words of lines not heard yet tell the story ahead, so they are shown only for a character the
+  player opens, never in the list. Where two share a number of the game's, the page says that it isn't sure all of
+  these are theirs, never with whom they share it.
+- *Where it stays.* The words and the sound are read from the player's own files in a process beside the game; a
+  recording in use is kept as a file in `%APPDATA%\EldenNet\voices\game`; nothing of either goes into a log, a report
+  or a download, and a recording goes nowhere but to the speech server the player gave.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every
@@ -1494,7 +1514,7 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | Prepared lines (pools), preparing them | AI › Models and servers (Combat lines) | — | 0.4 |
 | A director (`Directed` class) | AI › Director (statement) | — | later |
 | Text presentation: subtitles, labels or feed, scale, HDR, a preview | Voice › Text and subtitles | — | 0.4 / 0.6 |
-| Text-to-speech (`SpeechSink`, the `tts` allowance) | Voice › Text-to-speech | NPC types (`tts`) | 1.5 |
+| Text-to-speech (`SpeechSink`, the `tts` allowance) | Voice › Text-to-speech; the recordings it speaks from: Voice samples | NPC types (`tts`) | 1.5; a try-out from 0.1.0-prealpha.11 on |
 | Speech-to-text and push-to-talk (`InputSource::Stt`) | Voice › Speech-to-text | — | 1.5 |
 | Named NPCs (personas, the roster's named NPCs and named bosses, other named NPCs), the roster's general profiles (G8, D67) | Characters › Named NPCs | Home › Nearby | 0.3 / 0.5 |
 | NPC types, kinds, tags, named slots, allowances | Characters › NPC types | Named NPCs, Combat, Awareness; Voice › Text-to-speech (`tts`, read-only) | 0.4 / 0.6 |
@@ -1555,7 +1575,7 @@ with a page of their own show as statements (G7); everything else is simply abse
 | Request styles per provider, decision providers | Adapted: decision calls in EldenNet's own format over the same providers, on the `decisions` slot (AI › Models' Decisions card); no request styles of their own. *2026-11-21, O96:* and one API style per provider, Chat or System One, which only decision calls use (AI › Providers), our own client written from the published protocol | EldenNet DESIGN §11.2; ARCH §11.1, §11.8; O96 |
 | A hosted first-party account, sign-in, a community link | Never | No accounts; PV rules |
 | Voice › Bard Singing | Not planned | SN01 §14.3 |
-| Voice › Samples (cloning) | Never for the cast's voices | EldenNet DESIGN §1.2, Never column |
+| Voice › Samples (cloning) | *Was: never for the cast's voices.* Since O62, O260 and O270: Voice › Voice samples, from the player's own game and on the player's own server; none is shipped | O62, O260, O270 |
 | Voice › Effects | Not planned (could follow text-to-speech) | SN01 §14.3 |
 | Voice › Text-to-Speech, Speech-to-Text | v1.5 (statement pages in v1) | O8 |
 | Settings › Audio & Voice: mixing, volumes, audible distance, spatial audio | v1.5, designed with text-to-speech (EldenNet's `SpeechSink`); nothing in v1 | O8; EldenNet DESIGN §12 |
