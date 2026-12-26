@@ -6537,3 +6537,27 @@ the player opens that person. A person or a great foe the game never voices has 
   why one stays silent. Where two share a number of the game's, both get its lines, EldenNet chooses for each, and the
   page says that it isn't sure all of these are theirs, never with whom they share it. A reader that fails is no "none":
   it is asked again, and nothing of the failure is kept.
+
+## O271
+
+**A launcher with a window: every copy of the game, one to pick, and Launch** · *2026-12-26 · Decided by the owner*
+
+**Question.** A PC may hold more than one copy of the game, and one of them may be started by a mod loader with other
+mods. `EldenNet.exe` started the copy it lies beside, alone and without a window (O269). How does a player choose?
+
+**Decision.** The launcher gets a window. It finds the copies of Elden Ring on the PC, the player sets which one to
+run and presses Launch, and it is to look neat. The plan is proposal [0020](proposals/0020-the-launchers-window.md).
+
+**Owner's words.** "perhaps eldenNet requires a proper launcher that detect Elden Ring installs and allows the user to
+set which elden ring he wants to run and then press launch. make it look neat." (2026-12-26)
+
+**Settled by the Engine, to be changed at a word.** A copy with a mod loader is started by the player's own start
+file, and EldenNet joins the game that comes up; nobody's configuration is edited. A copy without EldenNet gets it at
+Launch. A tick skips the window from the next start on, since O232 weighed one more click before every game and the
+owner took the way without it. The whole PC is searched only when asked.
+
+**What it changes.** O269's one program stays, and it may now start another copy than the one it lies in. E15 goes,
+and with it 0019's step 5: the launcher keeps its way of putting GraceUI into a game's folder and uses it for EldenNet
+too. ARCH §4, DESIGN §11.4 and the guide on installing follow with the build.
+
+**Follows from.** O5, O71, O230, O232, O269; WHY§1951.

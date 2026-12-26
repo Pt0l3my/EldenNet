@@ -1957,6 +1957,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1953 | 2026-12-26 | A list of test programs written by hand leaves the newest one out | METHOD | `#tests` `#voice` |
 | 1954 | 2026-12-26 | What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud | FACT, DECIDED | `#voice` `#speech` |
 | 1955 | 2026-12-26 | A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on | FACT (two fights), DECIDED | `#reader` `#augur` `#lodestar` |
+| 1956 | 2026-12-26 | How a mod loader's start can be joined: not before the game's own first thread has run | FACT, LIKELY, METHOD | `#launcher` `#testing` |
 
 ## Entries
 
@@ -27653,3 +27654,24 @@ WHY§1491
   its row says confirmed a snapshot tells the called by the type alone, as before.
 - METHOD: the log says now when somebody is called and when they have gone (`called here= who= row= type= near=`). A
   round that only reads for research has the engine asleep, so what play does shows in a play package's log alone.
+
+### 1956. How a mod loader's start can be joined: not before the game's own first thread has run
+
+`2026-12-26` · FACT, LIKELY, METHOD · `#launcher` `#testing` · refs: O271, WHY§1951, O71, O269
+
+- FACT, read in the public source of ModEngine2's launcher (MIT; read for its facts, nothing copied): it takes `-t
+  er`, `-p <the game's program>` and `-c <configuration>`; without `-p` it takes the game beside itself, else the one
+  Steam has. It makes the game's process with its own library written into the new process, gives it Steam's number
+  and the configuration's path in the environment, starts it and ends at once. The game runs on with no parent.
+- So whoever wants to be in that game too must learn of the process when it is made. A Windows job object tells its
+  owner of each process begun in it, those begun by the ones begun, too; looking through the list of processes ten
+  times a second would be later and could take another copy's game for this one.
+- LIKELY, and the reason for the plan in proposal 0020 §4: a loader of this kind makes the process suspended and
+  writes its library into it before its first instruction. A thread of ours begun in that moment would make Windows
+  set the process up before the loader is done, and the loader's library would be left out. So the sign to wait for is
+  that the process has its libraries, which needs its first thread to have run.
+- FACT: `eldennet.dll` started by another loader makes no steps panel and takes no pictures: `--watch` only watches.
+  The owner's test beside the upscaler therefore has no panel until the launcher's window is built, and was told so.
+- METHOD: a start that EldenNet doesn't make itself is still a start of the player's: what the launcher gives in its
+  own (checks, copies of the saves, the panel, the watch) is held against the other way each time one of them is
+  added.
