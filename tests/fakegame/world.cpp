@@ -1736,6 +1736,19 @@ void FG::MotionTask::run(const FrameInfo* frame) {
       p[2] = pp[2] + static_cast<float>(o.foe_ahead) * fz / len;
     }
   }
+  // --comes-near M,F,V: the first character near in the middle of the view, from M metres off, nearer from frame F on.
+  if (!o.comes_near.empty() && !w.npcs.empty()) {
+    if (const auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
+      static float off = 0.0f;
+      if (frame->frame <= o.comes_near[1] || off == 0.0f) off = static_cast<float>(o.comes_near[0]);
+      else off = std::max(2.0f, off - static_cast<float>(o.comes_near[2]) * frame->dt);
+      const float fx = eye->view->matrix[8], fz = eye->view->matrix[10];
+      const float len = std::max(0.001f, std::sqrt(fx * fx + fz * fz));
+      float* p = w.npcs[0]->a.parts->motion->pos;
+      p[0] = pp[0] + off * fx / len;
+      p[2] = pp[2] + off * fz / len;
+    }
+  }
   // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
   // a line at each change.
   if (!o.lock_on_at.empty()) {

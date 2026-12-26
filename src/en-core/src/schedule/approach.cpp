@@ -41,11 +41,21 @@ void ApproachWatch::step(BarkWorld& w, float talk_m) {
     if (!a.is_persona() || a.approach == Approach::None) continue;
     auto it = visits_.find(a.handle.raw);
     if (it == visits_.end() && w.active && a.present && !a.dead && a.dist_m <= talk_m) {
-      it = visits_.emplace(a.handle.raw, Visit{a.stage, w.now.mono, false, false}).first;
+      it = visits_.emplace(a.handle.raw, Visit{a.stage, std::nullopt, false, false, 0}).first;
     }
     if (it != visits_.end()) {
       Visit& v = it->second;
-      if (v.stage != a.stage) v = Visit{a.stage, w.now.mono, false, false};  // another stage, another line to wait for
+      if (v.stage != a.stage) {  // another stage, another line to wait for
+        v = Visit{a.stage, v.ring != 0 ? std::optional(w.now.mono) : std::nullopt, false, false, v.ring};
+      }
+      const int ring = a.dist_m <= kGameNearM ? 2 : a.dist_m <= kGameWaitM ? 1 : 0;
+      if (ring > v.ring) {
+        v.ring = ring;
+        v.quiet_since = w.now.mono;
+      } else if (v.ring != 0 && a.dist_m > kGameNearM + kVisitAddM) {  // gone, if still in sight: they may come anew
+        v.ring = 0;
+        v.spoken = false;
+      }
       if (w.native_talk) {
         v.quiet_since = w.now.mono;
         if (w.native_speaker == a.handle) v.speaking = true;
@@ -53,7 +63,8 @@ void ApproachWatch::step(BarkWorld& w, float talk_m) {
         v.speaking = false;
         v.spoken = true;
       }
-      a.game_first = !v.spoken && (a.approach == Approach::Native || w.now.mono < v.quiet_since + kGameFirstMs);
+      a.game_first = !v.spoken && (a.approach == Approach::Native ||
+                                   (v.quiet_since && w.now.mono < *v.quiet_since + kGameFirstMs));
     } else {
       // Nobody has come near: a line known to come may come from any distance, and no other is waited for.
       a.game_first = a.approach == Approach::Native;
