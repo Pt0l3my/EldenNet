@@ -16,3 +16,18 @@ measure and says so.
 
 A new model or a new rule is tried here first, at 510 memories: at 110 every model looks good. Its two likenesses,
 `least` and `twin`, are measured here too, as each model has a scale of its own.
+
+## What the memory model keeps of a talk
+
+`talks.toml` and `talks/` are the other half: fourteen invented talks, three idle ones among them, each with what is
+remembered already and, in words, what should be kept. They try the memory job's prompts (`prompts/memory`) on the
+models people use, before players do (WHY§2101).
+
+```
+eldennet-engine eval --set tests/recall/talks.toml --jobpack DIR
+eldennet-engine eval --set tests/recall/talks.toml --jobrunner-results results.jsonl --sheet SHEET.csv
+```
+
+The first writes a pack for Jobrunner (each talk three times a server). The second reads the results as the game would,
+through the job's own rules, and writes a sheet of what was kept, changed, called over or thrown away beside what should
+have been. A person judges it; there is no score. The engine must be built from the wording the pack was made from.
