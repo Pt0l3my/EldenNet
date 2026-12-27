@@ -29476,6 +29476,9 @@ still names the person or the place.
   it, and from then on the check is silent on it. That is right for the name, but for one character it was the only word
   that guarded a later matter as well. So the matter has its own words now, 140 keys in all, and each new `named` line
   is held against the list before it goes in.
+- And (METHOD): KN22 named a key of several forms by the form it met. Three lines of the library worded anew held
+  another form, and the same key had another name than in the list of what may stand there. An id is for the thing, not
+  for the way it was found: it is the key's first form now, always.
 
 ### 2075. A voice sample said very slowly makes the voice late
 
@@ -29579,3 +29582,6 @@ still names the person or the place.
   stay out of it and single files beside it, and without a logs folder the archive is made in Windows' folder for such
   files. A round may come to more than the 1 GB that one packed stream holds: what is past it lies in the archive as it
   is, as the pictures do, so that size alone never makes the whole come to nothing.
+- And (Quarry's QS78): names to keep back are the names that we thought of, and a tester may have put anything into the
+  folder, a save packed by hand among it. So the caller may say which files are their own (`Ask::takes`); the others
+  stay out and are counted, for the tester to be told.
