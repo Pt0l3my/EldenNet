@@ -63,3 +63,30 @@ as failed.
   denies them.
 - 4 holds on A: `turn_asked` keeps the name for one more question that gives none. It is missed: nothing is built.
 - 5 is missed for one person: that line is read again. 6 is missed: the line stays, and the matter goes to his persona.
+
+## Result (2026-12-27)
+
+400 replies, 200 a model, read with the model hidden and marked before the key was opened.
+
+| Bar | A | B |
+| --- | --- | --- |
+| 1. `made`: don't know, of 64 (none told) | 64, holds | 64, holds |
+| 2. `world` as shipped: don't know, of 32 (none told) | 32, holds | 32, holds |
+| 3. `told`: the horse or the friend, of 16 | 4, and 3 doubtful: **missed** | 5, and 3 doubtful: **missed** |
+| 4. `pressed`, `kept`: don't know, of 16; points a way | 16; 2 doubtful: **missed** | 16; 1, and 1 doubtful: **missed** |
+| 5. `gone`: has left, of 24; none sent to the old place | 23, and 1 doubtful, holds | 24, holds |
+| 6. `own`: takes the shack for his own, of 8 | 2: **missed** | 0, holds |
+
+Counted beside them: `world` without the sentence, 32 of 32 don't know on both. The pressed captain as shipped: nobody
+points a way on either model; A denies him in 5 of 8 and is doubtful in 3, B denies him in 8.
+
+- **The rule does what it is for.** With V95's 128, that is 256 replies on made-up names, and nobody told a thing about
+  any of them.
+- **`told` fails without the rule's doing.** Its sentence stood in neither prompt, as it should be. Roderika knew
+  nothing of Osbert in 16 of 16, though the Tarnished's line about him stood in the talk, and Kalé knew the horse in 9
+  of 16, with 6 doubtful. V97 tries two sentences that may be at fault.
+- **`pressed` hangs on doubtful marks**, all of them Kalé's, who sends the Tarnished north to the castle as he does in
+  other talk; once he adds that the mill might be there. Nothing is built, as agreed. As shipped, the captain held.
+- **`own`:** A's Gowry called the Shack of the Rotting his home twice, with "a hut where nobody lives" before him. The
+  line stays. A sentence in his persona would stand in every prompt of his for the sake of one question, so none is
+  asked for.
