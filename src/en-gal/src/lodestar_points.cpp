@@ -64,6 +64,21 @@ bool is_turn(const std::array<float, 3>& a, const std::array<float, 3>& b, const
   return std::fabs(dot(b, b) - size) < slack && std::fabs(dot(c, c) - size) < slack && std::fabs(dot(a, b)) < slack &&
          std::fabs(dot(a, c)) < slack && std::fabs(dot(b, c)) < slack;
 }
+// Three rows of a turn that is stretched along its own axes: the columns stand square to each other, each of a length of
+// its own, and the rows lean. A person's proportions draw a joint so (round 55: two of one man's were missing).
+bool is_stretched(const std::array<float, 3>& a, const std::array<float, 3>& b, const std::array<float, 3>& c) {
+  std::array<std::array<float, 3>, 3> column{};
+  std::array<float, 3> size{};
+  for (std::size_t i = 0; i < 3; ++i) {
+    column[i] = {a[i], b[i], c[i]};
+    size[i] = dot(column[i], column[i]);
+    if (!(size[i] > 0.1f && size[i] < 25.0f)) return false;
+  }
+  const auto square = [&](std::size_t p, std::size_t q) {
+    return std::fabs(dot(column[p], column[q])) < 0.02f * std::sqrt(size[p] * size[q]);
+  };
+  return square(0, 1) && square(0, 2) && square(1, 2);
+}
 bool is_quaternion(float x, float y, float z, float w) {
   return std::fabs(x * x + y * y + z * z + w * w - 1.0f) < 2e-3f;
 }
@@ -76,7 +91,7 @@ struct Hit {
 // Every place in `bytes` (which begin `base` into their object) from `from` up to `to` where a point stands.
 template <class Fn>
 void scan(std::span<const std::byte> bytes, std::uint32_t base, std::uint32_t from, std::uint32_t to,
-          const std::array<float, 3>& feet, float reach, float highest, const Fn& hit) {
+          const std::array<float, 3>& feet, float reach, float highest, bool stretched, const Fn& hit) {
   const Floats f{bytes.data(), bytes.size() / 4};
   const auto in_world = [&](float x, float y, float z) {
     const float dx = x - feet[0], dy = y - feet[1], dz = z - feet[2];
@@ -109,8 +124,9 @@ void scan(std::span<const std::byte> bytes, std::uint32_t base, std::uint32_t fr
     if (i >= 3 && i + 8 < f.n) {
       const float cy = f(i + 4), cz = f(i + 8);
       const bool column_world = in_world(x, cy, cz), column_own = !column_world && in_axes(x, cy, cz);
-      if ((column_world || column_own) && is_turn({f(i - 3), f(i - 2), f(i - 1)}, {f(i + 1), f(i + 2), f(i + 3)},
-                                                  {f(i + 5), f(i + 6), f(i + 7)})) {
+      const std::array<float, 3> a{f(i - 3), f(i - 2), f(i - 1)}, b{f(i + 1), f(i + 2), f(i + 3)},
+          c{f(i + 5), f(i + 6), f(i + 7)};
+      if ((column_world || column_own) && (is_turn(a, b, c) || (stretched && is_stretched(a, b, c)))) {
         hit(Hit{at, static_cast<std::uint8_t>(Seek::kColumn | (column_world ? Seek::kWorld : 0))});
       }
     }
@@ -455,7 +471,7 @@ struct PointsSeek::Impl {
       const bool may_go_on = have == kSpan && base + kSpan < kMaxSpan;
       const std::uint32_t to = base + have - (may_go_on ? 48 : 0);
       const std::uint32_t before = hits;
-      scan(part, base, from, to, feet, o.reach, o.highest, hit);
+      scan(part, base, from, to, feet, o.reach, o.highest, o.only_word != kNotRead, hit);
       if (!may_go_on || hits == before || last_hit + 0x100 < to) break;
       from = to - 8;  // the last place looked at began 12 bytes before the end
       base += kSpan - kOverlap;

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstring>
 #include <map>
 #include <string>
@@ -298,6 +299,39 @@ TEST_CASE("the points of a body: a turn as rows and as columns, and the numbers 
   for (const File::Point& p : file.subjects[0].points) {
     if (p.shape == (Seek::kColumn | Seek::kWorld)) CHECK(p.at.front() == std::array<int, 3>{100, 1400, 200});
   }
+}
+
+TEST_CASE("the points of a body: on a known road a joint that a person's proportions stretch is kept, a crooked one never") {
+  Game g;
+  const auto feet = g.feet(g.w.player);
+  const std::uint64_t rig = g.w.mem.alloc(0x400);
+  g.w.mem.put<std::uint64_t>(g.w.player + 0x38, rig);
+  const auto put = [&](std::uint32_t at, const std::array<float, 9>& m, float up) {
+    const std::array<float, 3> place{feet[0] + 0.1f, feet[1] + up, feet[2] + 0.2f};
+    for (std::uint32_t r = 0; r < 3; ++r) {
+      for (std::uint32_t c = 0; c < 3; ++c) g.w.mem.put<float>(rig + at + 16 * r + 4 * c, m[3 * r + c]);
+      g.w.mem.put<float>(rig + at + 16 * r + 12, place[r]);
+    }
+  };
+  const float q = std::sqrt(0.5f);  // an eighth of a turn
+  put(0x100, {q, -q, 0, q, q, 0, 0, 0, 1}, 1.3f);
+  put(0x180, {1.2f * q, -0.9f * q, 0, 1.2f * q, 0.9f * q, 0, 0, 0, 1}, 1.4f);  // broader one way and narrower another
+  put(0x200, {1, 0.5f, 0, 0, 1, 0, 0, 0, 1}, 1.5f);                            // its columns lean
+  put(0x280, {1.2f * q, -0.1f * q, 0, 1.2f * q, 0.1f * q, 0, 0, 0, 1}, 1.6f);  // as good as flat
+  const auto found = [&](std::uint32_t only) {
+    g.o.only_word = only;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    std::array<bool, 4> got{};
+    for (std::uint32_t k = 0; k < 4; ++k) {
+      got[k] = File::at(file.subjects[0], Seek::kColumn | Seek::kWorld, 0x10C + 0x80 * k, {0x38}) != nullptr;
+    }
+    return got;
+  };
+  CHECK(found(0x38) == std::array{true, true, false, false});
+  CHECK(found(Seek::kNotRead) == std::array{true, false, false, false});
 }
 
 TEST_CASE("the points of a body: a search told where to begin enters that one pointer of the body, and goes less deep") {

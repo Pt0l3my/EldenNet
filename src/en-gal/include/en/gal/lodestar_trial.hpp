@@ -1479,7 +1479,7 @@ class PointsSeek {
     kPlain = 0,   // three numbers alone (in the world only)
     kTurnAfter = 1, kTurnBefore = 2,  // a quaternion in the four numbers after its four, or before
     kRows = 3,    // the last row of four of a matrix whose first three are a turn, of any one scale
-    kColumn = 4,  // the last column of three rows of four; its three numbers stand 16 bytes apart
+    kColumn = 4,  // the last column of three rows of four; its three numbers stand 16 bytes apart (see only_word)
     kWorld = 8,   // in the world; without it in the body's own axes
   };
   struct Near {
@@ -1502,6 +1502,7 @@ class PointsSeek {
     std::size_t objects = kMaxObjects, objects_near = kMaxObjectsNear;   // and at this many objects met
     // Of the body's own pointers a walk enters this one alone, and goes kFromDepth steps deep. For a road whose first
     // step is known (round 55's to the bones): a walk of everything has more points three steps deep than it can keep.
+    // There a joint that a person's proportions stretch is kept too (kColumn), which elsewhere could be anything.
     std::uint32_t only_word = kNotRead;
     // How far from the feet a place may lie, aside and above. A troll who sits has his head beyond a person's bounds,
     // and the narrow road above has room for the wider ones (kWide...).
