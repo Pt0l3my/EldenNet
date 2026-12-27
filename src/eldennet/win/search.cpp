@@ -70,6 +70,7 @@ std::uint64_t search_took_us() noexcept { return g_took_us.exchange(0, std::memo
 en::store::Meaning search_for_store() {
   en::store::Meaning m;
   m.model = [] {
+    if (bigger_search_coming()) return std::string();
     const auto model = search_model();
     return model ? std::string(model->name()) : std::string();
   };

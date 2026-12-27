@@ -43,6 +43,7 @@ constinit std::atomic<Job*> g_done{nullptr};        // the job, once it is done,
 
 // What serves now. A lock held for the copy of a pointer alone.
 constinit std::atomic<std::uint32_t> g_turn{0};
+constinit std::atomic<bool> g_coming{false};
 struct Serving {
   std::mutex lock;
   std::shared_ptr<const Model> model;
@@ -185,6 +186,7 @@ const en::overlay::SearchFacts* search_model_tick(const Shell& s) noexcept {
     }
     hand_out(h.model);
     h.said = h.model.facts();
+    g_coming.store(h.said.state == en::overlay::SearchFacts::State::Checking, std::memory_order_release);
     h.said.own = !search_missing();
     return static_cast<const en::overlay::SearchFacts*>(&h.said);
   });
@@ -214,5 +216,7 @@ std::shared_ptr<const Model> bigger_search_model() noexcept {
 }
 
 std::uint32_t bigger_search_turn() noexcept { return g_turn.load(std::memory_order_acquire); }
+
+bool bigger_search_coming() noexcept { return g_coming.load(std::memory_order_acquire); }
 
 }  // namespace eldennet

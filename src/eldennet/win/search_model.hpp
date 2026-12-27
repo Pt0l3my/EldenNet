@@ -24,5 +24,8 @@ void search_model_asked(en::overlay::SearchAsk what) noexcept;
 std::shared_ptr<const en::recall::Model> bigger_search_model() noexcept;
 // Any thread: goes up whenever that has changed.
 std::uint32_t bigger_search_turn() noexcept;
+// Any thread: it is picked, on this PC and about to serve. Until then no memory is read by the small one, which would
+// put its numbers in the place of the bigger one's.
+bool bigger_search_coming() noexcept;
 
 }  // namespace eldennet

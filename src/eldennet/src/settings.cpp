@@ -279,18 +279,6 @@ void read_journey(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// memory: which model finds memories by their meaning (O284).
-void read_memory(Reader& r, const toml::table& t, Settings& s) {
-  for (const auto& [k, v] : t) {
-    const std::string where = "memory." + std::string(k.str());
-    if (where == overlay::kSearchModelKey) {
-      if (const auto w = r.word(v, where, kSearchModels)) s.bigger_search = *w == 1;
-    } else {
-      r.problem(where, "is not a key of settings.toml");
-    }
-  }
-}
-
 // chat (proposal 0012 §3.6, §3.9): the chat box's width, rows, text size, ground and times, within their bounds, and
 // where the player left it.
 void read_chat(Reader& r, const toml::table& t, Settings& s) {
@@ -458,11 +446,14 @@ void read_pools(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// memory: how many memories a line brings back (O283), and which model finds them by their meaning (O284).
 void read_memory(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string where = "memory." + std::string(k.str());
     if (k.str() == "lines") {
       if (const auto n = r.count(v, where, core::MemoryLimits::kLines)) s.behaviour.memory.lines = *n;
+    } else if (where == overlay::kSearchModelKey) {
+      if (const auto w = r.word(v, where, kSearchModels)) s.bigger_search = *w == 1;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -633,8 +624,6 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           }
         } else if (key == "journey") {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
-        } else if (key == "memory") {
-          if (const toml::table* t = r.table(v, key)) read_memory(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "floating") {
