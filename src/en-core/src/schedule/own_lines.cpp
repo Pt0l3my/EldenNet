@@ -1101,8 +1101,10 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       show = in_talk(line_->motive, line_->to_player) ? notices(*sp, m) : sp->dist_m <= m;
       if (line_->to_player && (!in.page_free || page_)) show = false;
     }
-    // One at a time aloud, and its own voice waited for a moment.
-    if (show && (!aloud_.empty() || (line_->voiced && !line_->voiced->ready(whole(line_->text), now)))) show = false;
+    // One at a time aloud, and its own voice waited for.
+    const Mono wait = line_->expires != 0 && now + kOwnVoiceLeftMs >= line_->expires ? 0 : kOwnVoiceMs;
+    if (show && !aloud_.empty()) show = false;
+    if (show && line_->voiced && !line_->voiced->ready(whole(line_->text), now, wait)) show = false;
     if (show && triggers != nullptr) {
       const Trigger* tr = triggers->find(trigger_id(line_->motive));
       const LineAsk ask{tr, 1.0f, line_->epoch, line_->to_player};

@@ -213,7 +213,8 @@ void notes(VoiceRun& v) {
               .num("length_ms", n.length_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
-              .num("sample_ms", n.sample_ms));
+              .num("sample_ms", n.sample_ms)
+              .flag("again", n.again));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
       std::vector<std::uint32_t> sorted = v.took;
@@ -228,9 +229,11 @@ void notes(VoiceRun& v) {
               .num("took_ms", n.took_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
-              .num("sample_ms", n.sample_ms),
+              .num("sample_ms", n.sample_ms)
+              .flag("again", n.again),
           LogLevel::Warn);
-      v.facts.trouble = trouble_of(n.fault);
+      // One no longer wanted (its words went by, or the player went on) says nothing about the server.
+      if (n.fault != ev::Fault::Stopped) v.facts.trouble = trouble_of(n.fault);
     }
   }
   if (const bool rests = v.voices->resting(); rests != v.resting) {

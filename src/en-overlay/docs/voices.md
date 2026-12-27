@@ -130,6 +130,11 @@ To find a spelling that your server says right, choose a character under Voice â
 An answer's words wait up to two seconds for its voice, then show without it, and stay until the voice has said them. A
 server that needs longer for a sentence always comes after the words. The page says how long a sentence usually takes.
 
+Somebody who speaks up on their own, such as a greeting or a thought, waits for their voice up to twenty seconds, for
+nobody knows yet that they are about to. An answer to someone else is never late for the sake of its voice.
+
+When the server fails at a sentence, EldenNet asks it for the same sentence once more.
+
 A word or two alone are said together with the next sentence. A growl written out, such as "Grrr", is shown and not
 spoken, for a speech server would spell it.
 

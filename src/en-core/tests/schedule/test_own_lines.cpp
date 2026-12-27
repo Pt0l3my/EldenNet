@@ -2029,16 +2029,49 @@ TEST_CASE("own lines: said aloud: a sound that comes late or never keeps no line
     r.voice->fails = fails;
     r.at(1000);
     r.dist = 7.0f;
-    for (Mono t = 1100; !r.page && t < 9000; t += 100) r.at(t, {r.came_near()});
-    CHECK(r.now == (fails ? 1200 : 1200 + Voiced::kWaitMs));  // shown in the step after it was prepared, or a second later
+    for (Mono t = 1100; !r.page && t < 40000; t += 100) r.at(t, {r.came_near()});
+    CHECK(r.now == (fails ? 1200 : 1200 + kOwnVoiceMs));  // in the step after it was prepared, or when it waited enough
+    REQUIRE(r.page);
     r.ack_page();
     const Mono shown = r.now;
     const std::uint32_t hold = r.page->hold_ms;
-    for (Mono t = shown; r.page && t < 20000; t += 50) r.at(t + 50);
+    for (Mono t = shown; r.page && t < 60000; t += 50) r.at(t + 50);
     CHECK(r.now >= shown + hold);  // read in place of heard
     CHECK(r.now <= shown + std::max<Mono>(hold, 1000 + Voiced::kWaitMs) + 100);
     CHECK(r.voice->played.empty());
   }
+}
+
+// The owner, 2026-12-27: "melina would talk to me when I am close to a grace but her voice would not reach until I talk
+// to her first." Her sentence took the speech server thirteen seconds, and the line was up without it after two
+// (WHY§2061).
+TEST_CASE("own lines: said aloud: nobody waits for a line of their own, so it waits for its voice") {
+  Road r;
+  r.voice.emplace();
+  r.voice->make_ms = 13000;
+  r.at(1000);
+  r.dist = 7.0f;
+  for (Mono t = 1100; !r.page && t < 30000; t += 100) r.at(t, {r.came_near()});
+  REQUIRE(r.page);
+  CHECK(r.now >= 13000);
+  CHECK(r.now <= 14500);
+  r.ack_page();
+  CHECK(r.voice->played.size() == 1);
+}
+
+TEST_CASE("own lines: said aloud: a line with a time to be said by is said by then, its voice made or not") {
+  Road r = pair_road();
+  r.voice.emplace();
+  r.voice->make_ms = 60000;
+  r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+  const Mono heard = r.now;
+  r.at(1100);
+  r.answer("Quiet roads make me uneasy.");
+  for (Mono t = r.now; r.views.empty() && t < 20000; t += 100) r.at(t + 100);
+  REQUIRE_FALSE(r.views.empty());
+  CHECK(r.now > r.voice->make_ms / 20);
+  CHECK(r.now >= heard + kAnswerExpiryMs - kOwnVoiceLeftMs);
+  CHECK(r.now < heard + kAnswerExpiryMs);
 }
 
 TEST_CASE("own lines: said aloud to another: its label stays with the voice, and the answer waits until it is said") {
