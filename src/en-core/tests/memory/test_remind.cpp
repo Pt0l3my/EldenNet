@@ -140,6 +140,30 @@ TEST_CASE("remind: what a line is about comes first, and what it is not about do
   CHECK(reminded(all, at, &m, {}, 0).empty());
 }
 
+TEST_CASE("remind: each text has a bound of its own, where the net has a measure for it") {
+  const std::vector<Memory> all =
+      kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship was lost at sea.")});
+  MeaningSearch m = net();
+  // "Good bread" is said to anybody, so a line with bread in it must be nearer than any memory is.
+  const std::vector<float> bread = felt("bread", true);
+  m.bound = [&](std::span<const float> of) { return std::ranges::equal(of, bread) ? 0.99f : 0.0f; };
+  TalkMoment at;
+  at.line = "Good bread.";
+  CHECK(reminded(all, at, &m, {}, 5).empty());
+  // The same line after one about the sea: the two together are held to their own bound, and that is never below the
+  // net's.
+  at.before = "My ship is out at sea.";
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)).size() == 2);
+  at.before = "Do you laugh?";
+  CHECK(reminded(all, at, &m, {}, 5).empty());
+  at.line = "Will you sail again?";
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k2"});
+  // Shared words bring it back all the same.
+  at.before.clear();
+  at.line = "Their own baked bread?";
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k1"});
+}
+
 TEST_CASE("remind: a line in letters that the net doesn't know has no numbers, and shared words still count") {
   const std::vector<Memory> all =
       kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship sank.")});

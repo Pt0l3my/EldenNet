@@ -88,6 +88,8 @@ def main():
     ap.add_argument("--ask", default="", help="what stands before a line that is searched with")
     ap.add_argument("--least", type=float, required=True, help="from here on a text may be what a line is about")
     ap.add_argument("--twin", type=float, required=True, help="from here on two texts tell the same thing")
+    ap.add_argument("--everyday", type=float, help="a line's own bound is its likeness to the three nearest of "
+                    "src/en-recall/src/everyday.hpp, less this (never below --least); left out: one bound for every line")
     ap.add_argument("--places", type=int, default=256, help="the longest text, in pieces")
     ap.add_argument("--heads", type=int, default=12)
     args = ap.parse_args()
@@ -150,6 +152,8 @@ def main():
         "words": words, "dims": dims, "places": places, "inner": inner, "layers": layers, "heads": args.heads,
         "pieces": len(text), "least": args.least, "twin": args.twin, "at": tensors,
     }
+    if args.everyday is not None:
+        head["everyday"] = args.everyday
     told = json.dumps(head, separators=(",", ":"), sort_keys=True, ensure_ascii=True).encode("ascii")
     told += b" " * (-(16 + len(told)) % 64)
     with open(args.out, "wb") as f:

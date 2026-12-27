@@ -190,6 +190,13 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
   add_words(all, moment.line, 1.0, words);
   if (!moment.before.empty()) add_words(all, moment.before, 0.5, words);
   const double least = numbered ? meaning->least : 0.0;
+  // Each text by a bound of its own: "Tell me more." is near to what is said to anybody, and with the line before it
+  // it is about that.
+  const auto bound_of = [&](const std::vector<float>& text) {
+    return numbered && meaning->bound && !text.empty() ? std::max(least, static_cast<double>(meaning->bound(text)))
+                                                       : least;
+  };
+  const double line_least = bound_of(of.line), whole_least = bound_of(of.whole);
   std::vector<Reminded> found;
   for (std::size_t i = 0; i < all.size(); ++i) {
     const Memory& m = all[i];
@@ -197,15 +204,21 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
     const double word = std::min(words[i] / kWordsFull, 1.0);
     const bool has = numbered && said && m.model == meaning->model && !(of.line.empty() && of.whole.empty());
     double like = 0;
-    for (const std::vector<float>* text : {&of.line, &of.whole}) {
-      if (has && !text->empty()) like = std::max(like, static_cast<double>(meaning->like(*text, m.vec)));
-    }
+    bool near = false;
+    const auto held = [&](const std::vector<float>& text, double from) {
+      if (!has || text.empty()) return;
+      const double by = meaning->like(text, m.vec);
+      like = std::max(like, by);
+      near = near || by >= from;
+    };
+    held(of.line, line_least);
+    held(of.whole, whole_least);
     // The land two things lie in is no subject of either: it would bring back all that was ever said there.
     const bool subject = std::ranges::any_of(m.k.keys, [&](const std::string& k) {
       return !k.starts_with("region:") && std::ranges::find(moment.keys, k) != moment.keys.end();
     });
     Reminded r{i, 0, RemindedBy::Meaning};
-    if (has && like >= least) {
+    if (near) {
       r.score = like;
     } else if (word >= (has ? kWordsStrong : kWordsLeast)) {
       r.score = has ? std::max(like, least) : least + kWordsAlone * word;

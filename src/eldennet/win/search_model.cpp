@@ -118,6 +118,7 @@ DWORD WINAPI job_main(void* param) noexcept {
     log(en::shell::Line("search_model").word("work", word_of(job->work)).word("result", how)
             .num("bytes", job->end.have).num("ms", GetTickCount64() - from),
         how == "ok" || how == "stopped" ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
+    if (job->end.model) job->end.model->learn_everyday();  // a few seconds, while BGE-small still serves
   });
   delete g_done.exchange(static_cast<Job*>(param), std::memory_order_acq_rel);  // T6's again
   if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // which takes it in at once

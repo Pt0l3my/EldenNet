@@ -1,6 +1,7 @@
 #include "en/recall/model.hpp"
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
 #include <cstring>
@@ -11,6 +12,7 @@
 #include <utility>
 
 #include "curve.hpp"
+#include "everyday.hpp"
 #include "kernels.hpp"
 #include "modern.hpp"
 #include "pieces.hpp"
@@ -76,6 +78,7 @@ class Net final : public Model {
     ask_ = text("ask");
     least_ = share("least");
     twin_ = share("twin");
+    everyday_ = share("everyday");
     words_ = side("words");
     dims_ = side("dims");
     places_ = side("places");
@@ -123,6 +126,7 @@ class Net final : public Model {
   float twin() const noexcept override { return twin_; }
   bool cjk() const noexcept override { return false; }  // its word list has some of their signs, and no sense of them
 
+  float everyday() const noexcept override { return everyday_; }
   std::vector<std::int32_t> cut(std::string_view text, Side side) const override {
     return side == Side::Asked && !ask_.empty() ? pieces_.cut(ask_ + std::string(text), places_)
                                                 : pieces_.cut(text, places_);
@@ -257,7 +261,7 @@ class Net final : public Model {
   bool whole_ = true;
   std::size_t read_ = 0;  // how far into the body the parts read reach
   std::string name_, ask_;
-  float least_ = 0, twin_ = 0;
+  float least_ = 0, twin_ = 0, everyday_ = 0;
   std::size_t words_ = 0, dims_ = 0, places_ = 0, inner_ = 0, heads_ = 0;
   Matrix word_;
   Floats place_;
@@ -274,6 +278,35 @@ proto::Expected<std::shared_ptr<const Model>, std::string> Model::open(std::stri
   auto net = std::make_shared<Net>();
   if (auto wrong = net->read(std::move(bytes), way)) return proto::Unexpected{std::move(*wrong)};
   return std::shared_ptr<const Model>(std::move(net));
+}
+
+float Model::bound(std::span<const float> asked) const noexcept {
+  const std::size_t dims = asked.size();
+  if (dims == 0 || dims != this->dims() || !learned_.load(std::memory_order_acquire)) return least();
+  const Kernels& kernels = best_kernels();
+  std::array<float, 3> near{-1.0F, -1.0F, -1.0F};  // the three nearest, the farthest of them first
+  for (std::size_t at = 0; at + dims <= everyday_lines_.size(); at += dims) {
+    const float like = kernels.dot(asked.data(), everyday_lines_.data() + at, dims);
+    if (like <= near[0]) continue;
+    near[0] = like;
+    if (near[0] > near[1]) std::swap(near[0], near[1]);
+    if (near[1] > near[2]) std::swap(near[1], near[2]);
+  }
+  return std::max(least(), (near[0] + near[1] + near[2]) / 3.0F - everyday());
+}
+
+void Model::learn_everyday() const {
+  if (everyday() <= 0) return;
+  std::call_once(learning_, [&] {
+    std::vector<float> all;
+    all.reserve(kEveryday.size() * dims());
+    for (const std::string_view line : kEveryday) {
+      const std::vector<float> of = embed(line, Side::Asked);
+      all.insert(all.end(), of.begin(), of.end());
+    }
+    everyday_lines_ = std::move(all);
+    learned_.store(true, std::memory_order_release);
+  });
 }
 
 proto::Expected<std::shared_ptr<const Model>, std::string> Model::open_file(const std::filesystem::path& path,

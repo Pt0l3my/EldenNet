@@ -8,10 +8,12 @@
 //   The head names each tensor's place in the body. A matrix is one byte a number, a row at a time, then one f32 scale
 //   a row; biases, norms and places are f32; "pieces" is the word list, a line each, its line the piece's number.
 // A Model never changes once it is open, so any number of threads may ask one at a time or together.
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <mutex>
 #include <span>
 #include <string>
 #include <string_view>
@@ -57,8 +59,23 @@ class Model {
   // The numbers of the pieces a text is cut into, its opening and closing ones among them.
   [[nodiscard]] virtual std::vector<std::int32_t> cut(std::string_view text, Side side) const = 0;
 
+  // The likeness from which on a memory may be what this very text is about, by its numbers as `Side::Asked`: `least`, or
+  // more for one that lies near to what people say to anybody ("How much is that?"), which else brings back whatever
+  // lies nearest. It is `least` for a net without a measure for it, and until `learn_everyday` is done.
+  [[nodiscard]] float bound(std::span<const float> asked) const noexcept;
+  // Makes the numbers `bound` goes by, a hundred texts' worth of work (a few seconds of one processor at the slowest that
+  // the game runs on), once: whoever opens the model calls it, and others may ask all the while.
+  void learn_everyday() const;
+
  protected:
   Model() = default;
+  // How far a text's bound lies under its likeness to the nearest everyday lines, on this net's scale; 0: no measure.
+  [[nodiscard]] virtual float everyday() const noexcept = 0;
+
+ private:
+  mutable std::once_flag learning_;
+  mutable std::atomic<bool> learned_{false};
+  mutable std::vector<float> everyday_lines_;  // the numbers of each line, one after the other, once `learned_`
 };
 
 // ---- What is kept of a text: one byte a number ----

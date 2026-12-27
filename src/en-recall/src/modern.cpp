@@ -110,6 +110,8 @@ class Modern final : public Model {
   float least() const noexcept override { return 0.27F; }
   float twin() const noexcept override { return 0.88F; }
   bool cjk() const noexcept override { return true; }  // measured (WHY§2099)
+  // The most that keeps every right memory of tests/recall, as BGE-small's 0.08 does.
+  float everyday() const noexcept override { return 0.16F; }
   // The net makes no difference between the two sides.
   std::vector<std::int32_t> cut(std::string_view text, Side) const override { return pieces_.cut(text, kPlaces); }
 
