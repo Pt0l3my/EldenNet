@@ -68,8 +68,13 @@ proto::WorldSnapshot with_keeper(proto::WorldSnapshot s) {
   return s;
 }
 
-store::StoreCfg config(const fs::path& saves, bool pools = false) {
+// `numbers`: the store makes numbers for the search by meaning, of a net of one number.
+store::StoreCfg config(const fs::path& saves, bool pools = false, bool numbers = false) {
   store::StoreCfg c;
+  if (numbers) {
+    c.meaning.model = [] { return std::string("net"); };
+    c.meaning.vector = [](std::string_view) { return store::Meaning::Vector{"net", "\x01"}; };
+  }
   c.saves = saves;
   if (pools) c.pools = saves / "pools.sqlite";
   c.build = "test-build";
@@ -83,8 +88,9 @@ store::StoreCfg config(const fs::path& saves, bool pools = false) {
 // A session: the core, the stubs' speech, and the store answering every request in order. `play` is the save's play
 // time at the first snapshot.
 struct Session {
-  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true, bool pools = false)
-      : store(config(saves, pools)), play0(play) {
+  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true, bool pools = false,
+                   bool numbers = false)
+      : store(config(saves, pools, numbers)), play0(play) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     if (attach) (void)feed(CoreInput{CoreInput::Account{kAccount, "newest"}});
   }
@@ -1670,6 +1676,59 @@ TEST_CASE("store path: one memory worded anew or taken away through the core: th
   // Nor while a talk is open, as with a Forget.
   s.talk("Who lit it, then?", "I did.");
   CHECK(change("summary", {}) == End::Refused);
+}
+
+TEST_CASE("store path: a new memory's numbers, made after the core read it, are there without a new meeting") {
+  TempDir dir;
+  Session s(dir.path() / "saves", 600000, true, false, true);
+  MeaningSearch net;
+  net.model = "net";
+  net.line = [](std::string_view) { return std::vector<float>{1.0f}; };
+  net.like = [](std::span<const float>, std::string_view) { return 0.0f; };
+  s.core.set_meaning(net);
+  s.boot();
+  s.world(30);
+  const proto::RequestId asked = s.memory_asked();
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = asked;
+  e.chat = proto::ChatResult{};
+  e.chat->text = json{{"summary", "The Tarnished asked after the lamp."}, {"keep", json::array()}, {"over", json::array()},
+                      {"keepsakes", json::array({json{{"id", nullptr}, {"text", "They asked who lit the lamp."},
+                                                      {"basis", "said"}, {"weight", 0.5}, {"about", "tarnished"},
+                                                      {"emotion", "calm"}, {"subjects", json::array({"the lamp"})},
+                                                      {"tags", json::array()}, {"refs", json::array({"L1"})},
+                                                      {"check_key", nullptr}}})},
+                      {"told_name", nullptr}, {"disposition_delta", 0}, {"feeling", nullptr}}
+                     .dump();
+  (void)s.feed(CoreInput{e});
+  const auto held = [&s] { return s.core.store().bundle("lantern_keeper"); };
+  const auto reads = [&s] {
+    return std::count_if(s.sent.begin(), s.sent.end(),
+                         [](const proto::DbRequest& r) { return std::holds_alternative<db::Bundle>(r.op); });
+  };
+  s.world(1);
+  REQUIRE(s.commits() == 1);
+  REQUIRE(held() != nullptr);
+  REQUIRE(held()->memories.size() == 1);
+  CHECK(held()->memories[0].model.empty());
+  // As T9 does, once nothing else is asked of it.
+  while (s.store.make_vector()) {}
+  s.world(6);
+  REQUIRE(held() != nullptr);
+  CHECK(held()->memories[0].model == "net");
+  // With its numbers there it is read no more; and a store that makes none is not asked for ever.
+  auto before = reads();
+  s.world(60);
+  CHECK(reads() == before);
+  // Worded anew it has none again: here nobody makes them.
+  (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "k1", "They asked who lit it.", 1}});
+  s.world(1);
+  REQUIRE(held() != nullptr);
+  CHECK(held()->memories[0].model.empty());
+  before = reads();
+  s.world(2000);
+  CHECK(reads() - before == StorePath::kNumbersAsked);
 }
 
 TEST_CASE("store path: a memory changed while the next is being written: that one is asked for again") {
