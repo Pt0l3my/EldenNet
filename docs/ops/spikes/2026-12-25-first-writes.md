@@ -378,3 +378,45 @@ not keep the list (the same four times), one that keeps it (not the same while t
 that is sealed anew every time (the second save already says that this way tells nothing). With End a second into the
 change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
 that the package would tell us.
+
+## 7. The voice's next way: a silent sound of the game's own (v3; on paper, 2026-12-27)
+
+**Nothing of this goes to the owner before they have said yes to its package.** It is the write they have allowed
+twice (a line's voice number, in one person's own rows, put back), with another number in it.
+
+**Where the voice stands.** With the voice's number at none the game skips the line (round 58). A number that no sound
+has is no better: twice the talk ended at once, and one such number played an effect in the voice's place (round 59).
+So the number has to lead to a sound that exists and is silent. The owner allowed the count of them, and Quarry has
+made it from the player's own files: 72, of which 69 last under 3 s, one 3 to 5 s and two 5 to 15 s. One of the two
+long ones lies in the bank that goes by no number, LIKELY always loaded. Nobody has tried one in the game.
+
+**The questions,** in this order:
+
+1. Does a line whose voice leads there stand unheard, or is it passed over at once?
+2. How long does it stand: as long as the silent sound, as long as its own voice would have, or a fixed time?
+3. The same with the text gone too: is the line then neither seen nor heard, and does the talk still end by itself?
+
+**The way**
+
+1. The program learns the person's rows from the talk as it is, as before.
+2. It asks the reader of the player's own files (`eldennet-devkit.exe`, a process of its own, over its pipe) with one
+   voice's number of theirs. The answer is a number, its length, and whether it lies in a bank of that person's voices
+   or in the common one; or none.
+3. The number stays in memory: it is in no report, log, message or file. The report says own, common or none, the
+   length, and how long each line then stood.
+4. `eldennet-trial.dll` takes such numbers once, two at most, before the first row is open, and none after that. It
+   writes a voice's number only to one of these, to none, or to one of the soundless kind. All else stays as in
+   section 6: the guards, the look before each write, the times, the End key, everything put back at every way out.
+5. Without an answer the steps change nothing, and the report says so.
+
+**The job,** about 6 minutes beside White Mask Varre, with the test character: his repeated words as they are; led to
+the long silent sound; led to the shorter one; the long one with the text gone as well; and as they are once more. The
+panel asks after each change what was seen and heard. The save's compare (section 6) is to be played first, on the
+same character.
+
+**What can go wrong:** what could in round 59, and no more: the talk ends at once, a wrong sound plays, or a line
+hangs, which the talk key or End ends. The number goes back in any case, 110 s after it was written at the latest.
+
+**If it works,** the takeover has its way for the voice for everybody at once, with no write of a new kind, and nobody
+else falls silent. How long EldenNet's own line may then last hangs on question 2. **If it doesn't,** what is left is
+the running loudness (v2), which needs a yes of its own.
