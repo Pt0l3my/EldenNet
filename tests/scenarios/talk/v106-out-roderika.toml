@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["it goes down through the Stormgate into Limgrave"]
+prompt_has = ["down through the Stormgate into Limgrave"]
 
 [[step]]
 do = "esc"

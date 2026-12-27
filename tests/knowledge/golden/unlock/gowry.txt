@@ -269,8 +269,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#staff
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.homelands.eochaid
@@ -901,6 +901,9 @@ known topic rumour s0 text lore.places.altus.wayside#lookout
 known topic rumour s0 text lore.places.altus.peril
     On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
     stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
+known topic rumour s0 text lore.places.altus.way_out
+    The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the
+    cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
@@ -1020,7 +1023,7 @@ known topic rumour s0 text lore.places.limgrave.river
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
-    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+    West of Limgrave's road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic rumour s0 text lore.places.limgrave.summonwater
@@ -1078,6 +1081,9 @@ known topic rumour s0 text lore.places.limgrave.wayside#siofra_well
     The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
     The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
+known topic rumour s0 text lore.places.limgrave.way_out
+    Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the
+    north-east, and south over the long bridge to the Weeping Peninsula.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path

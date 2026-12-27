@@ -65,4 +65,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["Liurnia and its lake lie to the north"]
+prompt_has = ["North of Limgrave lies Liurnia with its lake"]

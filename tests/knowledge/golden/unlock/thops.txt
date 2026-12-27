@@ -283,8 +283,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#staff
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.homelands.eochaid
@@ -467,6 +467,9 @@ known topic fact s0 text lore.places.liurnia.wayside#artists_shack
 known topic fact s0 text lore.places.liurnia.wayside#moon_heights
     High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
     built there, long ago.
+known topic fact s0 text lore.places.liurnia.way_out
+    The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
+    Grand Lift of Dectus or a steep climb through the cliffs.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -963,6 +966,9 @@ known topic rumour s0 text lore.places.altus.wayside#lookout
 known topic rumour s0 text lore.places.altus.peril
     On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
     stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
+known topic rumour s0 text lore.places.altus.way_out
+    The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the
+    cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts

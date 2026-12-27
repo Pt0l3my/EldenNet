@@ -215,8 +215,8 @@ known topic rumour s0 text lore.history.shattering.sieges
 known topic rumour s0 text lore.history.shattering.sieges#second
     When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic rumour s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.

@@ -262,8 +262,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.merchants.road_traders
@@ -344,7 +344,7 @@ known topic fact s0 text lore.places.limgrave.church#anvil
 known topic fact s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic fact s0 text lore.places.limgrave.shore
-    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+    West of Limgrave's road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic fact s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic fact s0 text lore.places.limgrave.summonwater
@@ -400,6 +400,9 @@ known topic fact s0 text lore.places.limgrave.wayside#artists_shack
     of Liurnia, by a graveyard. Both are neglected, and the painter left a picture in each.
 known topic fact s0 text lore.places.limgrave.wayside#siofra_well
     The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
+known topic fact s0 text lore.places.limgrave.way_out
+    Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the
+    north-east, and south over the long bridge to the Weeping Peninsula.
 known topic fact s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
@@ -933,6 +936,9 @@ known topic rumour s0 text lore.places.stormhill.tower
     in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
     No one on the road can say how the Divine Tower is reached.
+known topic rumour s0 text lore.places.stormhill.way_out
+    The way out of Stormhill is south, down through the Stormgate into Limgrave. North, the road climbs to the gate of
+    Stormveil Castle.
 known topic rumour s0 text lore.places.underground.traders#siofra
     By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
     outside.

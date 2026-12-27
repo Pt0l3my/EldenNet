@@ -37,4 +37,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["climbs north to Stormveil Castle"]
+prompt_has = ["climbs to the gate of Stormveil Castle"]
