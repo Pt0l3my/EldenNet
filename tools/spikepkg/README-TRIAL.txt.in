@@ -1,9 +1,10 @@
-EldenNet, a list after silent lines: package @PACKAGE@
+EldenNet, a question after silent lines: package @PACKAGE@
 @UNDERLINE@
 
-ONE SHORT JOB beside Merchant Kale, about 7 minutes, no fight. It changes something in the game for a moment: in his own
-lines the voice leads to a silent sound of the game's own, and the subtitle is gone. All of it goes back afterwards. You
-said yes to that on 27 December, and the package does nothing beside it.
+ONE JOB beside Ranni the witch, about 7 minutes, no fight. It changes something in the game for a moment: in her own
+lines, up to the question she asks at your first meeting, the voice leads to a silent sound of the game's own, and the
+subtitle is gone. All of it goes back afterwards. You said yes to that on 27 December, and the package does nothing
+beside it.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
@@ -14,20 +15,23 @@ steam_appid.txt, stands beside it for a moment; the launcher takes it away again
 Which character
 ---------------
 
-  THE TEST CHARACTER OF PACKAGE 69, and never one you care for. It stands at the grace The First Step, a minute's walk
-  from Kale. If that character is gone, make a new one: leave the first cave, and you stand at that grace.
-  It should NOT HAVE THE WHISTLE for the steed yet: with it somebody else may wait in the church and call to you. If
-  anybody but Kale speaks to you there, stop, quit the game, and tell me.
+  A TEST CHARACTER, and never one you care for. It must have three things before the job, about 15 minutes of play for a
+  new one:
+    1. the grace Church of Elleh lit: the ruined church straight north of the grace The First Step;
+    2. THE WHISTLE for the steed. Rest at the graces you pass in Limgrave until Melina comes to you with her offer, as a
+       rule at the grace Gatefront, by the ruins on the road north of the church, and take the offer;
+    3. NOT been back at the church by the map since then. So after the whistle rest at no grace, and travel nowhere.
+       Quit to the title where you stand. (If Melina offers you the Roundtable Hold first, Ranni no longer comes.)
+  The test character of packages 69 and 71 will do, once it has the whistle, if Ranni has not spoken to it yet.
   Play offline, as always with our packages.
 
 
 The job
 -------
 
-  1-list.cmd      Kale's words and his list, his voice led to silence   about 7 minutes, no fight
+  1-choice.cmd      Ranni's first words and her question, unseen and unheard   about 7 minutes, no fight
 
-  YOU NEED NOTHING ELSE FIRST. Your run of package 69 showed that a voice can be led to silence and that everything
-  goes back, and package 67's that a save does not keep such a change.
+  PACKAGE 71 FIRST, please, if you have not played it: it asks the same of Kale's list, with less to lose.
   The job starts the game, asks a few things of you, and ends when you quit the game.
 
 
@@ -65,9 +69,9 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-list.cmd. The game starts. The start file runs one command, the launcher with the job's own file from
-   the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it, but
-   do not change it: the launcher refuses a job file that is not the one this package was made with.
+1. Double-click 1-choice.cmd. The game starts. The start file runs one command, the launcher with the job's own file
+   from the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it,
+   but do not change it: the launcher refuses a job file that is not the one this package was made with.
 
 2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Load no save, and begin no new game, until its
    first row turns grey (about a minute). Meanwhile the launcher takes one test picture of the game's window and says
@@ -78,27 +82,35 @@ The steps
    confirmed with the PAUSE KEY, or with the row's button. Each press marks a moment in the files and takes a picture
    of the game's window. A row that begins with CHANGE is one in which something is changed; every other row only reads.
 
-     WHERE: the ruined Church of Elleh in Limgrave, straight north of the grace The First Step (the first one in the
-     open), a minute on foot. Keep off the road between them: a golden rider patrols it. A grace lies inside the church.
-     WHO: Merchant Kale, who sits by his fire in the church with his donkey beside him.
-     Game sound on, voice volume up, subtitles on. Kale's own list is what this job is about; beside it OPEN NO MENU
-     until the last row: the System menu puts the change back at once. If you open one by habit, nothing is wrong: go on
-     with the next row. BUY AND SELL NOTHING: his words may change with it.
-     WHAT YOU DO: hear him until he only repeats himself; then his words, the list, Talk, the list again, twice as they
-     are. CHANGE 1: talk to him, no voice and no subtitle, until the list opens. CHANGE 2: choose Talk in that list, no
-     voice and no subtitle, until it is back. Then everything once more as it is.
-     WHAT I WANT TO KNOW, for each CHANGE: did you hear him, or any other sound? Did you see text? DID THE LIST OPEN BY
-     ITSELF, and when: at once, with some silence before it, or not at all? Could you use it as ever?
-     THE SILENCE IS LONGER OR SHORTER THAN HIS WORDS: each line stands about five seconds now, whatever it was, and
-     nothing tells you that he speaks: stay before him, and wait for the list. Before it opens he may have one line
-     only. Then it comes after five silent seconds, and that is right: nothing was heard, and nothing was seen.
-     NO LIST after the time the row names: press the talk key once, then Pause, and write NO LIST in the note (Scroll
-     Lock). If the game does not answer you, press End, which puts everything back, and quit. That is an answer too.
-     HIS GOODBYE as you leave the list may be heard in a CHANGE row too: the change is over by then. No fault.
-     IF HIS VOICE COMES BACK before he has finished, that is no fault either: everything goes back after 110 seconds at
+     WHERE: the grace Church of Elleh in Limgrave, inside the ruined church. TRAVEL THERE BY THE MAP: on foot she does
+     not come.
+     WHO: Ranni the witch, in a wide white hat, sitting on the church's ruined wall. She calls to you. (She gives
+     another name here. Merchant Kale by his fire is not part of this job: do not talk to him.) She is not there? Press
+     F8 for each row, quit, and tell me.
+     Game sound on, voice volume up, subtitles on.
+     WHY TWICE: the program hides only words that it has heard, and she says these once. As far as we can tell, she
+     begins anew when the character is loaded again before you have answered. So you hear her, open the menu while she
+     asks, go back to the TITLE, load the same character, and talk to her again: that is the CHANGE, the same words with
+     no voice and no subtitle. Then you answer yes. DO NOT CLOSE THE GAME in between: the program would forget what it
+     heard.
+     THE MENU while she asks, and before the two answers are up: her question about the steed is the sign. In the CHANGE
+     row open no menu: the System menu puts the change back.
+     WHAT I WANT TO KNOW: did you hear or see anything of her in the CHANGE? DID THE QUESTION OPEN BY ITSELF, and when:
+     at once, with some silence before it, or not at all? Did your answer count: did she go on, and give you the bell?
+     THE SILENCE LASTS LONGER THAN HER WORDS: each line stands about five seconds now, so it may be up to a minute,
+     where her words took about twenty seconds with your last new character. Nothing tells you that she speaks: stay
+     before her, and wait.
+     SHE SAYS OTHER WORDS the second time, and you hear them? Then she did not begin anew. Play on, and write OTHER
+     WORDS in the note (Scroll Lock): that is an answer too.
+     NO QUESTION after 90 seconds: press the talk key once, then Pause, and write NO QUESTION in the note.
+     If the game does not answer you, press End, which puts everything back, and quit. The character may then have
+     missed her gift, a bell and some ashes: the Twin Maidens at the Roundtable Hold sell both. The copy of your saves
+     from before the job has the character as it was, so the job can be done once more with it: tell me first.
+     WHAT SHE SAYS AFTER YOUR ANSWER is heard and seen as ever: the change is over by then. No fault.
+     IF HER VOICE COMES BACK before she has finished, that is no fault either: everything goes back after 110 seconds at
      most.
-     IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, he said words that it had not heard before,
-     or you spoke to him before it had looked: it tells me by itself. Go on with the next row.
+     IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, she said words that it had not heard
+     before, or you spoke to her before it had looked: it tells me by itself. Go on with the next row.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -130,7 +142,7 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar), with the folder job-p71-list in it. The older jobs' folders
+   (type %APPDATA%\EldenNet into Explorer's address bar), with the folder job-p72-choice in it. The older jobs' folders
    can stay out.
 
    In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
@@ -155,12 +167,13 @@ says is in the logs.
 What it does
 ------------
 
-  KALE'S LINES, AND HIS ALONE. Each of the game's spoken lines names its text and its voice by a number. Your run of
-  package 69 showed that a line whose voice leads to a silent sound of the game's own is not heard, stands as long as
-  that sound, and is not seen either with its text gone. Here the same is done to the lines that Kale speaks in the row
-  before the changes, to see whether his list still opens when they are over. The list itself is not touched, nor is
-  what he sells. Nobody else's lines are touched, and your volume is not.
-  Which sound that is, a small program of ours looks up in your own game files while he speaks.
+  RANNI'S LINES UP TO HER QUESTION, AND THEY ALONE. Each of the game's spoken lines names its text and its voice by a
+  number. Your run of package 69 showed that a line whose voice leads to a silent sound of the game's own is not heard,
+  stands as long as that sound, and is not seen either with its text gone. Here the same is done to the lines that she
+  has just spoken, while she speaks them once more, to see whether her question still opens when they are over,
+  and whether your answer counts. The question itself is not touched, nor is what she gives. Nobody else's lines are
+  touched, and your volume is not.
+  Which sound that is, a small program of ours looks up in your own game files after her first words.
 
   What for: so that somebody can answer you in their own words while the game's own talk goes on unseen and unheard, as
   you asked, for one person at a time and without touching your settings.
@@ -178,7 +191,7 @@ What it reads and writes
   game, and EldenNet itself hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
   which of its main objects; your character and those near you, five times a second; some 200 of the game's event flags;
-  and the numbers that say which menu or list is up. Which lines Kale spoke is kept in memory alone while the job runs:
+  and the numbers that say which menu or list is up. Which lines she spoke is kept in memory alone while the job runs:
   no number of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
   YOUR GAME'S FILES, by eldennet-devkit.exe: a program of its own that EldenNet starts beside the game for this one
   question, and that ends when it has the answer. It reads the game's lists of sounds as they lie on your disk, writes
@@ -218,7 +231,7 @@ alone. The programs are labelled @LABEL@.
 What is in it
 -------------
 
-  1-list.cmd              The job's start file. JOBS.json names it, with its SHA-256 and its folder.
+  1-choice.cmd            The job's start file. JOBS.json names it, with its SHA-256 and its folder.
   jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
