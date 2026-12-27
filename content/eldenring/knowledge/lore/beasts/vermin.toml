@@ -20,7 +20,7 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
 
   [[entry.part]]
   id      = "bats"
-  topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song", "singing out there", "that singing"]
+  topics  = ["bat", "night song", "hear singing", "heard singing", "someone singing", "who is singing", "singing at night", "hear a song", "singing out there", "that singing", "winged dame", "harpy"]
   looks   = ["winged", "singing", "woman", "women", "ugly", "old", "wings", "flying", "screeching", "hanging", "ceiling", "sad"]
   text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice."
 
@@ -61,3 +61,17 @@ content = "base"
 drafted = "assisted"
 review  = "B99-what-else-walks-the-land"
 text    = "Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their many arms. They make those spears themselves, so they are no mere beasts."
+
+# B183: soft things that a traveller meets, by the name that players know.
+[[entry]]
+id      = "lore.beasts.vermin.slugs"
+audience = ["kind:folk", "kind:lowly", "kind:traveller"]
+when    = ["true"]
+spoiler = 0
+topics  = ["slug", "spits slime", "spit slime", "slimed me"]
+looks   = ["fat", "pale", "slug", "slime", "sticky", "spitting", "pipes"]
+src     = ["lore-note:beasts.vermin.slugs"]
+content = "base"
+drafted = "assisted"
+review  = "B183-by-the-names-players-know"
+text    = "Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and whoever it hits can hardly run."

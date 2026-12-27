@@ -34,6 +34,9 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -174,6 +177,9 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
 known topic fact s0 text lore.peoples.soldiery.up_again
     Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has
     not worked as it should since the Ring broke.
+known topic fact s0 text lore.peoples.soldiery.hound_knights
+    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
+    has been heard to speak. No one tracks as they do, and each answers to a single lord.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns

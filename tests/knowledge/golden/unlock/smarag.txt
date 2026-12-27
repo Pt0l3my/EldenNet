@@ -198,6 +198,9 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

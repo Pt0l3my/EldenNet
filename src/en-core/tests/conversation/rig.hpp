@@ -137,6 +137,9 @@ class Rig {
     w.allows = allows;
     if (flags) w.flags = &*flags;
     if (knowledge) w.knowledge = &*knowledge;
+    w.world_model = world_model;
+    if (game_talk) w.game_talk = &*game_talk;
+    if (!overheard.empty()) w.just_now = [this](std::size_t) { return overheard; };
     w.decisions = decisions;
     w.decisions_bound_ms = decisions_bound_ms;
     if (hears) {
@@ -293,6 +296,9 @@ class Rig {
   PredicateFacts facts;
   std::optional<FlagState> flags;  // the flag state, where a case reads the Tarnished's region (O219)
   std::optional<KnowledgeView> knowledge;  // the core's view of it, where a case gives each persona's stages by hand
+  const Knowledge* world_model = nullptr;             // what the world holds, where a case builds it
+  std::optional<GameTalk> game_talk;                  // the game's own lines ahead, of somebody
+  std::vector<std::string> overheard;                 // block 9's "just now", whoever it is for
   std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool decisions = false;           // the `decisions` slot usable (NPC §9.2's addressee)

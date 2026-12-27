@@ -40,7 +40,7 @@ id      = "lore.places.caelid.swamp"
 audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
+topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid", "heart of aeonia", "inner aeonia"]
 near    = ["swamp", "mire", "lake"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
@@ -98,7 +98,7 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   # B28: a landmark.
   [[entry.part]]
   id      = "church"
-  topics  = ["smoldering church", "church on the border"]
+  topics  = ["smoldering church", "church on the border", "smoldering wall", "rotview balcony"]
   near    = ["church"]
   lexicon = ["Smoldering", "Church", "Limgrave"]
   text    = "The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave."
@@ -124,7 +124,7 @@ id      = "lore.places.caelid.redmane_castle"
 subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
+topics  = ["redmane castle", "castle on the coast", "soldiers' castle", "chamber outside the plaza"]
 near    = ["castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]

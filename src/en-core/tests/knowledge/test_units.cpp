@@ -413,7 +413,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b165 = !b168 && e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
     // Sheet B180: huts, wells, towers and other places that the map names.
     const bool b180 = e.id.starts_with("lore.places.") && in(".wayside");
+    // Sheet B183: foes that players know by name.
+    const bool b183 = e.id == "lore.peoples.soldiery.hound_knights" || e.id == "lore.peoples.sorcerers.starcallers" ||
+                      e.id == "lore.beasts.vermin.slugs";
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b183 ? "B183-by-the-names-players-know"
                         : b180 ? "B180-every-place-on-the-map"
                         : b164 ? "B164-who-rules-here"
                         : b173 ? "B173-gone-said-first"
@@ -508,7 +512,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.horrors.revenants", "lore.beasts.horrors.tree_wardens",
                    "lore.beasts.horrors.poison_flowers", "lore.beasts.horrors.imps", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
-                   "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests",
+                   "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests", "lore.beasts.vermin.slugs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
@@ -570,8 +574,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
                    "lore.peoples.soldiery.up_again", "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
                    "lore.peoples.soldiery.banished", "lore.peoples.soldiery.militia",
+                   "lore.peoples.soldiery.hound_knights",
                    "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk",
-                   "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
+                   "lore.peoples.sorcerers.joined", "lore.peoples.sorcerers.starcallers", "lore.places.altus.plateau",
                    "lore.places.altus.shaded_castle", "lore.places.altus.guard",
                    "lore.places.altus.caves", "lore.places.altus.tombs",
                    "lore.places.altus.rule",

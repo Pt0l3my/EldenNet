@@ -566,8 +566,18 @@ TEST_CASE("B182: a name that nothing of the content holds is told as unknown, by
     INFO(line);
     CHECK(asked(line) == Names{});
   }
+  // B183: names of the game's own that no line of ours holds. What does exist is nobody's to deny.
+  for (const std::string& line : std::vector<std::string>{
+           "Where is Rykard, Lord of Blasphemy?", "What is the Moonveil?", "Where is the Rampart Tower?",
+           "What are Stanching Boluses?", "Do you know the Debate Parlor?",
+           "What is a Fallingstar Beast?", "where is the uchigatana"}) {
+    INFO(line);
+    const Names got = asked(line);
+    CHECK_MESSAGE(got.empty(), (got.empty() ? std::string() : got.front()));
+  }
   // One of the book's records on whom he holds nothing goes by its title, however it was typed.
   CHECK(asked("Who is Melinia?") == Names{"Melina"});
+  CHECK(asked("Who is Astel, Naturalborn of the Void?") == Names{"Astel"});
 }
 
 TEST_CASE("The shipped encyclopedia: its records read, and its golden is the committed one") {
