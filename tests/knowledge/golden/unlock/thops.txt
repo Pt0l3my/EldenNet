@@ -443,7 +443,7 @@ known topic fact s0 text lore.places.liurnia.wayside#temple_quarter
 known topic fact s0 text lore.places.liurnia.wayside#revenger
     The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
 known topic fact s0 text lore.places.liurnia.wayside#artists_shack
-    In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The painter left a
+    The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only

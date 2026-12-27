@@ -601,7 +601,7 @@ known topic rumour s0 text lore.places.liurnia.wayside#temple_quarter
 known topic rumour s0 text lore.places.liurnia.wayside#revenger
     The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
 known topic rumour s0 text lore.places.liurnia.wayside#artists_shack
-    In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The painter left a
+    The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.

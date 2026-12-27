@@ -443,8 +443,8 @@ review  = "B180-every-place-on-the-map"
   id      = "artists_shack"
   topics  = ["artist's shack", "painter's shack", "shack with a painting"]
   near    = ["that shack", "old shack", "any shacks", "that hut"]
-  lexicon = ["Limgrave", "Summonwater", "Village", "Artist", "Shack"]
-  text    = "In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture in it."
+  lexicon = ["Limgrave", "Summonwater", "Village", "Artist", "Shack", "Liurnia"]
+  text    = "The Artist's Shack of Limgrave stands south-west of Summonwater Village, and another of that name in the north-east of Liurnia, by a graveyard. Both are neglected, and the painter left a picture in each."
 
   [[entry.part]]
   id      = "siofra_well"

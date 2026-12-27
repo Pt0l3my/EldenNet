@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["The Shack of the Rotting stands just past the border"]
+prompt_has = ["The Shack of the Rotting stands far to the west of Sellia"]
 
 [[step]]
 do = "esc"

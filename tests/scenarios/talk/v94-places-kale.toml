@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["south-west of Summonwater Village, the old Artist's Shack stands"]
+prompt_has = ["The Artist's Shack of Limgrave stands south-west of Summonwater Village"]
 
 [[step]]
 do = "esc"

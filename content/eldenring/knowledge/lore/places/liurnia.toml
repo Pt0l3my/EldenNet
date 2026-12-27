@@ -597,7 +597,7 @@ review  = "B180-every-place-on-the-map"
 
   [[entry.part]]
   id      = "artists_shack"
-  topics  = ["artist's shack", "painter's shack", "shack with a painting"]
-  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  topics  = ["artist's shack in liurnia", "artist's shack of liurnia", "painter's shack in liurnia"]
+  near    = ["artist's shack", "painter's shack", "shack with a painting", "that shack", "old shack", "any shacks", "that hut"]
   lexicon = ["Liurnia", "Artist", "Shack"]
-  text    = "In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The painter left a picture in it."
+  text    = "The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a picture in it."

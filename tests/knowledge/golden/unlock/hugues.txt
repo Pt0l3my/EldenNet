@@ -222,8 +222,8 @@ known topic fact s0 text lore.places.caelid.wayside#waypoint_ruins
     In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of
     stone coffins underneath.
 known topic fact s0 text lore.places.caelid.wayside#rotting_shack
-    The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead shuffle
-    about it, and one keeps to a corner inside.
+    The Shack of the Rotting stands far to the west of Sellia, just past the border with Limgrave and south of the main
+    road. Nobody lives there: rotting dead shuffle about it, and one keeps to a corner inside.
 known topic fact s0 text lore.places.caelid.wayside#swamp_tower
     The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond
     its sealed door.
@@ -481,8 +481,8 @@ known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
 known topic rumour s0 text lore.places.limgrave.wayside#artists_shack
-    In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture
-    in it.
+    The Artist's Shack of Limgrave stands south-west of Summonwater Village, and another of that name in the north-east
+    of Liurnia, by a graveyard. Both are neglected, and the painter left a picture in each.
 known topic rumour s0 text lore.places.limgrave.wayside#siofra_well
     The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
 known topic rumour s0 text lore.places.liurnia.manor

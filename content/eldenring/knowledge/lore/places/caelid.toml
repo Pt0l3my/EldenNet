@@ -338,8 +338,8 @@ review  = "B180-every-place-on-the-map"
   id      = "rotting_shack"
   topics  = ["shack of the rotting", "rotting shack"]
   near    = ["that shack", "old shack", "any shacks", "that hut"]
-  lexicon = ["Limgrave", "Shack", "Rotting"]
-  text    = "The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead shuffle about it, and one keeps to a corner inside."
+  lexicon = ["Limgrave", "Shack", "Rotting", "Sellia"]
+  text    = "The Shack of the Rotting stands far to the west of Sellia, just past the border with Limgrave and south of the main road. Nobody lives there: rotting dead shuffle about it, and one keeps to a corner inside."
 
   [[entry.part]]
   id      = "swamp_tower"
