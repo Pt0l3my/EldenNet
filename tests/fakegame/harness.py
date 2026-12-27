@@ -9996,7 +9996,7 @@ def check_recall_bigger(r):
     failures = any_line(r, "LAUNCHER", "end", kind="clean")
     got = [(e.get("work"), e.get("result")) for e in r.events("ELDENNET", "search_model")]
     need(got == [("open", "ok")], "the bigger model's jobs: %s" % got, failures)
-    failures += any_line(r, "ELDENNET", "memory_recall", all=5)
+    failures += any_line(r, "ELDENNET", "memory_recall", all=5)  # how many came by such numbers says nothing
     files = store_files(r)
     need(len(files) == 1, "playthrough files: %s" % files, failures)
     if len(files) == 1:
