@@ -395,6 +395,12 @@ known topic fact s0 text lore.things.crafts.thrown
 known topic fact s0 text lore.things.from_the_land.fireflies
     Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
     whoever carries them.
+known topic fact s0 text lore.things.gathered.cracked_crystal
+    Poor, cracked crystal serves for throwing darts, and for arrowheads that splinter. It lies about in the crystal
+    tunnels.
+known topic fact s0 text lore.things.gathered.crystal_buds
+    The buds that have turned to crystal put magic into a blade's grease. They stand about Liurnia's lake, on young
+    plants that never came to open.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.

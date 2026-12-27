@@ -287,6 +287,9 @@ known topic fact s0 text lore.things.crafts.tailoring
     Tarnished see to it while they rest at grace.
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
+known topic fact s0 text lore.things.gathered.grave_violets
+    A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple flowers, and
+    grow in graveyards and catacombs.
 known topic fact s0 text lore.things.wayside.lights
     Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
     keep both hands for a fight.

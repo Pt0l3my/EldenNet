@@ -376,7 +376,7 @@ title = "The Waypoint Ruins"
 themes = ["danger", "sorcery"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.waypoint_ruins"]
-see = ["place.roads_of_limgrave", "material.poison_flowers", "material.pollen_of_the_great_flowers"]
+see = ["place.roads_of_limgrave", "material.pollen_of_the_great_flowers"]
 opens = "start"
 
 [[record]]

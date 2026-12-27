@@ -285,6 +285,9 @@ known topic fact s0 text lore.powers.sorcery.teachers
     There are people who teach sorceries and incantations, and they ask runes for it.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
+known topic fact s0 text lore.things.gathered.hot_stones
+    The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
+    break. Another stone forms where giant ants live, and a mist made from it eats at armour.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
