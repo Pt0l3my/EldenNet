@@ -6900,6 +6900,12 @@ no, is not in it and needs a yes of its own.
 
 *Note (2026-12-27).* Package 69 was played: the silent sound does what it should (WHY§2095, proposal 0018 §5).
 
+*Later (2026-12-27, to Lodestar):* "Allow Ranni trial". Package 72 may do the same with the witch alone, at the church
+where she is first met, with a character made for tests, and puts everything back. It covers her lines before her
+question and nothing beside them. She is heard once and answered no, then talked to again with those lines hidden and
+answered yes. It asks whether the question still opens and whether the answer counts. The owner was told what could go
+wrong: that character could miss her bell and the ashes, which are sold elsewhere too.
+
 ## O280
 
 **May EldenNet move and hide the game's own compass?** · *2026-12-27 · Decided by the owner*
