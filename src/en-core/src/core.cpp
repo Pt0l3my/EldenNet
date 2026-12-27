@@ -1012,6 +1012,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                      return;
                    }
                    begin_memory_again(c.persona, out);
+                   // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet
+                   // shown, and this session's own copy of their talk, which a prompt takes where the file's isn't there.
+                   log_.forget(c.persona);
+                   if (const auto who = directory_.find(c.persona)) barks_.forget(who);
                    (void)store_.change(c.journey, c.persona, c.item, c.text ? std::optional(words) : std::nullopt,
                                        c.ask);
                  },

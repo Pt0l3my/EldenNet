@@ -44,7 +44,7 @@ class Db {
   Db& operator=(const Db&) = delete;
 
   // Opens (or, with `create`, creates) the file and sets its kind's pragmas: WAL, NORMAL sync, foreign keys, the busy
-  // timeout, temp store and cache, the checkpoint and journal limits, secure delete (FAST for a playthrough, OFF for
+  // timeout, temp store and cache, the checkpoint and journal limits, secure delete (ON for a playthrough, OFF for
   // the pools), an untrusted schema, no mmap, and the kind's application id on a new file. A file another application
   // or another kind wrote (its application id) is NotADb.
   [[nodiscard]] static Result<Db> open(const std::filesystem::path& path, FileKind kind, bool create,

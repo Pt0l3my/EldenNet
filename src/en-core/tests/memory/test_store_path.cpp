@@ -111,6 +111,7 @@ struct Session {
     }
     for (const proto::LlmRequest& r : o.requests) {
       if (r.id >= kMemoryRequests) memory_id = r.id;
+      if (r.id >= kOwnLineRequests && r.id < kMemoryRequests) own_id = r.id;
     }
     forgot.insert(forgot.end(), o.forgot.begin(), o.forgot.end());
     for (proto::DbRequest& r : o.db) {
@@ -132,6 +133,7 @@ struct Session {
   std::string region;  // where the two stand, as the core's own key; empty: no place read
   proto::WorldSnapshot snap() const {
     proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    if (alone) w.chars.clear();
     w.player->ng_lvl = ng;
     if (!region.empty()) {
       proto::Place place;
@@ -153,6 +155,7 @@ struct Session {
     }
     return w;
   }
+  bool alone = false;               // the Lantern-Keeper isn't there yet
   std::optional<proto::Gear> gear;  // the Tarnished's, in every snapshot
   std::string fallen;               // the one flag set in every snapshot, by its alias; empty: none read
   Game game;                        // answers for the names, where a test gives the tables
@@ -230,6 +233,7 @@ struct Session {
     });
   }
   std::optional<proto::RequestId> memory_id;  // the newest memory call's
+  std::optional<proto::RequestId> own_id;     // the newest call's for a line of their own
   [[nodiscard]] bool toasted(std::string_view text) const {
     return std::any_of(toasts.begin(), toasts.end(), [&](const proto::Toast& x) { return x.text == text; });
   }
@@ -1730,6 +1734,81 @@ TEST_CASE("store path: the last talk taken away before its memory is written: no
     s.memory_reply(*s.memory_id);
     s.world(2);
     CHECK(s.commits() == 1);
+  }
+}
+
+TEST_CASE("store path: a memory taken away while a line of their own is being written: that line isn't said") {
+  TempDir dir;
+  {
+    Session s(dir.path() / "saves");
+    s.boot();
+    s.world(30);
+    s.memory_reply(s.memory_asked());
+    s.world(4);
+    REQUIRE(s.commits() == 1);
+    s.leave();
+  }
+  Session s(dir.path() / "saves", 3600000);  // the greeting of the next evening, made with what they remember
+  s.alone = true;
+  s.core.set_game_build("2.7.2.0-ww");
+  s.boot();
+  s.world(30);
+  s.alone = false;
+  for (int i = 0; i < 40 && !s.own_id; ++i) s.world(1);
+  REQUIRE(s.own_id);
+  REQUIRE(s.core.can_forget(1));
+  const proto::RequestId asked = *s.own_id;
+  Outputs o;
+  SUBCASE("this memory") { o = s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "summary", {}, 5}}); }
+  SUBCASE("worded anew") { o = s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "summary", "New.", 5}}); }
+  REQUIRE(s.forgot.size() == 1);
+  CHECK(s.forgot[0].end == Outputs::Forgot::End::Done);
+  CHECK(std::count(o.cancels.begin(), o.cancels.end(), asked) == 1);
+  proto::LlmEvent d;  // on its way as the cancel went
+  d.kind = proto::EventKind::Delta;
+  d.id = asked;
+  d.text = "You asked after the lamp.";
+  (void)s.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = asked;
+  e.chat = proto::ChatResult{};
+  (void)s.feed(CoreInput{e});
+  bool shown = false;
+  for (int i = 0; i < 8; ++i) {
+    s.world(1);
+    shown = shown || (s.last.ui.page && s.last.ui.page->text == d.text);
+  }
+  CHECK_FALSE(shown);
+}
+
+TEST_CASE("store path: the last talk taken away: nor is it told from what this session holds of it") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+  s.world(8);
+  REQUIRE(s.core.can_forget(1));
+  const auto asked = [&s] {
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    return s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"And who lit it?"}}}).requests.size();
+  };
+  SUBCASE("a new one begun once the store has answered") {
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "talk", {}, 5}});
+    REQUIRE(s.forgot.size() == 1);
+    REQUIRE(s.forgot[0].end == Outputs::Forgot::End::Done);
+    s.world(2);
+    REQUIRE(asked() == 1);
+    CHECK(s.speech.prompt.earlier.empty());
+  }
+  SUBCASE("a new one begun before it has, the first change's copy being written") {
+    s.answering = false;
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "talk", {}, 5}});
+    s.world(2);
+    REQUIRE(asked() == 1);
+    CHECK(s.speech.prompt.earlier.empty());
   }
 }
 

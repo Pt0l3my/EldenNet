@@ -772,6 +772,60 @@ TEST_CASE("store: the last talk goes by itself, and the memory waiting to be wri
   CHECK(std::get<db::PageRows>(page.result).lines.size() == 2);
 }
 
+// What a player takes away is gone from the file too, not only from what a query finds: neither in a page the change let
+// go of nor in the log beside the file. The copies in backups are the undo, and keep it.
+TEST_CASE("store: the words of a memory that was taken away or worded anew are not left in the file") {
+  const std::string word = "marzipan";
+  enum class Way { Gone, Anew, WithAll };
+  struct Journal {
+    std::size_t others, length;  // the other memories in it, and how long each is
+  };
+  for (const Journal& of : {Journal{1, 30}, Journal{4, 120}, Journal{7, 190}}) {
+    for (const Way way : {Way::Gone, Way::Anew, Way::WithAll}) {
+      CAPTURE(of.others);
+      CAPTURE(static_cast<int>(way));
+      Rig rig;
+      rig.open_at(kHour);
+      const fs::path live =
+          save_folder(rig.dir.path() / "saves", the_key().steamid64).live(the_key().slot, the_key().fp8);
+      const auto left = [&] {
+        std::size_t n = 0;
+        for (const char* end : {"", "-wal"}) {
+          std::ifstream in(live.string() + end, std::ios::binary);
+          const std::string all((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+          for (std::size_t at = all.find(word); at != std::string::npos; at = all.find(word, at + 1)) ++n;
+        }
+        return n;
+      };
+      for (std::uint32_t version = 1; version <= 3; ++version) {
+        db::CommitJournal j;
+        j.version.persona = "kale";
+        j.version.version = version;
+        j.version.as_of_pt = kHour + version * kMin;
+        j.version.summary = std::string(of.length * 4, 's');
+        j.version.keepsakes = R"([{"id":"k1","text":"They gave me )" + word + R"(."})";
+        for (std::size_t i = 0; i < of.others; ++i) {
+          j.version.keepsakes +=
+              R"(,{"id":"k)" + std::to_string(i + 2) + R"(","text":")" + std::string(of.length, 'x') + "\"}";
+        }
+        j.version.keepsakes += "]";
+        j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "-";
+        rig.ok(rig.send(j));
+      }
+      REQUIRE(left() > 0);
+      switch (way) {
+        case Way::Gone: rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", {}})); break;
+        case Way::Anew: rig.ok(rig.send(db::ChangeMemory{1, "kale", "k1", "They gave me something sweet."})); break;
+        case Way::WithAll: rig.ok(rig.send(db::Forget{1, "kale", 2 * kHour})); break;
+      }
+      CHECK(rig.value("SELECT count(*) FROM npc_journal WHERE keepsakes LIKE '%" + word + "%'") == "0");
+      CHECK(left() == 0);
+      rig.ok(rig.send(db::Close{}));
+      CHECK(left() == 0);
+    }
+  }
+}
+
 // A table made later is looked at here before it ships: whether a Forget empties it, or why it may stay.
 TEST_CASE("store: a forget reaches every table that holds something of a persona, or of a journey") {
   Rig rig;
