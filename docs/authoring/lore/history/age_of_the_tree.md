@@ -15,3 +15,12 @@ spoiler 1: the old war as the lake country tells it.
   he left the lake's queen for the capital is level 2); their children by name; how many times the hosts met.
 - **Test questions:** who the champion was; what became of him; who their children are.
 - **Lexicon:** none.
+
+### godfreys_wars: godfreys wars
+- **Held to be so:**
+  - [WIKI] Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his
+    grace began to fade.
+  - [WIKI] Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on
+    alone, for revenge, until Godfrey killed him.
+- **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
+- **Who would know it:** `kind:learned`, `kind:warrior~rumour`, `kind:tarnished~rumour`. The sheet is B85.

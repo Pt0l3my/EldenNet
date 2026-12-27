@@ -51,7 +51,8 @@ call them so is our own reading (LIKELY): a foe that has kept a road for years h
 - **Rests on:** the wiki on Glintstone Dragon Adula: at the Three Sisters, and at the Cathedral of Manus Celes after
   that.
 - **Who would know it, and from when:** `home:liurnia`, `kind:hunter~rumour`, `kind:warrior~rumour`; from the start.
-- **Versions:** none: it is met in two places, and the first fight does not end it.
+- **Versions:** a second one, of level 3, once `flag('boss.adula')` holds (B176): it is seen there no more. It is met
+  in two places, and the first fight doesn't end it, so that number is the second fight's alone.
 - **Leaves out:** whom it is sworn to, where it flies after the first fight, and what it guards there: that is
   another's story, of a later level.
 
@@ -76,6 +77,6 @@ call them so is our own reading (LIKELY): a foe that has kept a road for years h
 - **Who would know it, and from when:** `home:altus`, `home:leyndell~rumour`, `home:gelmir~rumour`,
   `kind:hunter~rumour`, `kind:warrior~rumour`, `kind:traveller~rumour`, `kind:trader~rumour`, `kind:guided~rumour`;
   from the start.
-- **Versions:** a second one, of level 1, once `flag('boss.lansseax')` holds: it is seen there no more. Neither who
-  felled it nor that anyone did (B84).
+- **Versions:** a second one, of level 1, once `flag('boss.lansseax')` or `flag('boss.lansseax_road')` holds (either of
+  its two meeting places, B176): it is seen there no more. Neither who felled it nor that anyone did (B84).
 - **Leaves out:** whose sister she is said to be, and the priestess's shape she took: nobody on the road knows.

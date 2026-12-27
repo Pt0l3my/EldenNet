@@ -92,3 +92,10 @@ are `lore-note:figures.the_hold.<person>`. LIKELY throughout, until seen in play
   dung_eater and roderika]. Folk say only that the capital feared him [F ER04§2.2].
 - **Ours:** that the others keep clear of him. LIKELY: that the room is empty once he is dead.
 - **Leaves out:** every deed of his (O208), the key and where his body lies (level 2, his to tell), what he wants.
+
+### vyke: vyke
+- **Held to be so:**
+  - [WIKI] Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left
+    one day and told nobody why.
+- **Rests on:** the wiki on Roundtable Knight Vyke; read again on 2026-12-27.
+- **Who would know it:** `faction:roundtable`, `kind:tarnished~rumour`. The sheet is B103.

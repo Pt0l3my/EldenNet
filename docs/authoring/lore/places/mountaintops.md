@@ -91,6 +91,8 @@ Each place's own page:
   graves walks there, eaten with rot.
 
 The derelict in the south is left out: it is the end of Latenna's road.
+- **Second wordings (B176, 2026-12-27):** `contender`, of level 2, once `flag('boss.vyke')` holds. Whoever was there is
+  told of as gone. Neither who did it nor that anyone did is said.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**

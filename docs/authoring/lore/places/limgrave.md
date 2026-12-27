@@ -202,3 +202,9 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** the one in the Church of Elleh, who has a line of his own (figures.as_found.kale).
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start. It holds on Stormhill too, where people have it as hearsay.
+
+### burnt_ruins: burnt ruins
+- **Held to be so:**
+  - [WIKI] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+- **Rests on:** the wiki on the Dragon-Burnt Ruins; read again on 2026-12-27.
+- **Who would know it:** as the region has it. The sheet is B28.

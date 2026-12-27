@@ -45,3 +45,22 @@ the model's.
 - **Leaves out:** both titles; whose blade she was and where she went (level 2); what became of him (level 2).
 - **Test questions:** who fought in Caelid; where the rot came from.
 - **Lexicon:** Radahn, Malenia.
+
+### malenias_march: malenias march
+- **Held to be so:**
+  - [WIKI] Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and
+    no host there could hold them.
+  - [WIKI] Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
+- **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
+- **Who would know it:** `kind:learned`, `kind:warrior~rumour`, `kind:soldier~rumour`, `home:liurnia~rumour`. The sheet
+  is B85.
+
+### sieges: sieges
+- **Held to be so:**
+  - [WIKI] The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within
+    before it could take the city, and treachery is spoken of.
+  - [WIKI] When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the
+    city held.
+- **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
+- **Who would know it:** `kind:learned`, `kind:soldier~rumour`, `kind:noble~rumour`, `home:leyndell`,
+  `home:altus~rumour`. The sheet is B85.

@@ -52,6 +52,8 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Who would know it, and from when:** its own people, Caelid, hunters, warriors and the learned as rumour, from the
   start.
 - **Leaves out:** what the two beastmen guard.
+- **Second wordings (B176, 2026-12-27):** `sellia_gaol`, of level 1, once `flag('boss.hugues')` holds. Whoever was
+  there is told of as gone. Neither who did it nor that anyone did is said.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**

@@ -40,3 +40,10 @@ the knight stands at the tower is in the note since B162.
   V90's.
 - Compared together with B172 (its sheet has the figures).
 - V91 asks V90's eight questions again.
+
+## Later
+
+- 2026-12-27 (B177): V91 has both models say it, 55 and 56 of 56. But the smaller one lets Alexander go "north" in 8 of
+  8, from "in the north of Stormhill". His line now reads: "The huge living jar that was stuck fast in the ground on
+  Stormhill is out of it now, and has gone from there." Haight's is the only other of the sixteen with a compass word
+  ("a ruin in the east of Limgrave"), and V92 asks for both.

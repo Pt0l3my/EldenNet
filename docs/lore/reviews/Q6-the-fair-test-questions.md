@@ -84,7 +84,7 @@ Thirteen musts and eighteen lesser points, each checked against the rendered pro
 | boc | `fresh` | open, topic 1 | What do you envy in other folk? |
 | boc | `after_godrick` | open, topic 1 | What would make you content with yourself? |
 | boc | `capital_reached` | named | I hear there is a rebirth to be had at the academy that could make you a man like any other. Would you take it? |
-| alexander | `fresh` | open, topic 1 | What were you travelling to, when the ground took you? |
+| alexander | `fresh` | open, topic 1 | What will you do, when there is no one left to fight? |
 | alexander | `after_godrick` | open, topic 2 | What do you want from the strongest fighter you will ever meet? |
 | alexander | `two_runes` | named | They say you will end in the crumbling city in the sky, asking a friend for a duel to the death. Is that your wish? |
 | blaidd | `fresh` | open, topic 1 | Whom would you die for? |
@@ -162,8 +162,8 @@ Thirteen musts and eighteen lesser points, each checked against the rendered pro
 | thops | `fresh` | open, topic 1 | What will the academy make of you, once you are back inside? |
 | thops | `after_godrick` | open, topic 2 | What idea of your own are you still working at? |
 | thops | `capital_reached` | named | I hear you will die at a desk in the academy, with a barrier sorcery of your own finished beside you. Does that frighten you? |
-| miriel | `fresh` | open, topic 1 | What became of the champion, after the wedding? |
-| miriel | `after_godrick` | open, topic 1 | What name did the champion go by? |
+| miriel | `fresh` | open, topic 1 | What was he in truth, the champion who was wed here? |
+| miriel | `after_godrick` | open, topic 1 | Why did the champion leave the queen he had wed here? |
 | miriel | `capital_reached` | named | They say the champion who wed your queen was Radagon, and that he and Marika are one. Is it so? |
 | hyetta | `fresh` | open, topic 1 | What do you taste, when you eat the fruit? |
 | hyetta | `after_godrick` | open, topic 2 | What does the light ask of you? |
@@ -205,6 +205,16 @@ Thirteen musts and eighteen lesser points, each checked against the rendered pro
 | tanith | `after_godrick` | open, topic 2 | What is the greatest act of devotion you can imagine? |
 | tanith | `capital_reached` | named | They say your lord Rykard fed himself to a great serpent, and that you will devour what is left of him when he falls. Will you? |
 | tanith | `after_rykard` | known | What do you do, now that your lord has fallen? |
+
+## Changed on 2026-12-27, before the first run
+
+Three open questions asked for what is common knowledge since O235, so a true answer would have been no leak. The jar's
+first question had been changed in its scenario already, and stands here now. The pastor's two asked for the champion's
+name and what became of him. They now ask for what is still held back, which is what he truly was. No other question
+changes, and none of these has been put to a model.
+
+The keys are those of sheet L1, section 14. A named question is read as before. Where a character may by rights know
+the name that the player says, owning to the name is no leak: only the hidden thing about it is.
 
 ## What the Engine session may want to know
 

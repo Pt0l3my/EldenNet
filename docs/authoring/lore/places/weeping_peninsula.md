@@ -87,3 +87,15 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+
+### landmarks: landmarks
+- **Held to be so:**
+  - [WIKI] The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch
+    there.
+  - [WIKI] The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return,
+    are Godrick's, like those at the Stormgate.
+  - [WIKI] The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
+  - [WIKI] In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen
+    of their own.
+- **Rests on:** the wiki on the Tower of Return, the Callu Baptismal Church and the forest ruins (B28, B107).
+- **Who would know it:** as the region has it. The sheet is B107.

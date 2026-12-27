@@ -56,6 +56,8 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Who would know it, and from when:** the mountain's own people; the manor on it, Altus, soldiers and the learned as
   rumour, from the start.
 - **Leaves out:** the shack on the slope.
+- **Second wordings (B176, 2026-12-27):** `volcano_cave`, of level 2, once `flag('boss.margot')` holds. Whoever was
+  there is told of as gone. Neither who did it nor that anyone did is said.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**
