@@ -784,7 +784,7 @@ hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
 # the world's +z and rising towards +x (its sine and cosine were two numbers of the game's camera in 353 looks); and a byte
 # beside it that read nothing while the HUD was put away and through a great foe's fight, one otherwise. LIKELY it says
 # whether the compass is shown. A job reads them; nothing in play does.
-compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", range = [0.0, 360.0], status = "lead" }
+compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui", status = "lead" }
 compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui", status = "lead" }
 
 # From package 50's third and fourth jobs, CONFIRMED by round 39: the HUD's own class. Its state is the number above. The three great
