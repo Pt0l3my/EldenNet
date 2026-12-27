@@ -7058,3 +7058,19 @@ as much on ours at 510 (82 %).
 *Later (2026-12-27):* it is 137 MB, not 230: the model's author publishes it with one byte a number too, and our own
 code gives the published net's numbers from that file (WHY§2099). It comes from huggingface.co, into
 `%APPDATA%\EldenNet\search`. Picking it begins the fetch, and no start of the game ever does.
+
+## O285
+
+**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Open*
+
+**Question.** The owner asked whether the titles of a person's menu can be read and fed into the prompt, and wishes for
+that menu as a floating screen beside the person (proposal 0024). The rows stand in the talk scripts, which our reader
+opens on the player's own PC. DP52 let it hand out flags alone. For this it would hand out, for one person, the rows their
+script can put on the list: each as the number of its text and the flags asked on the way there; and the two numbers a
+shop is opened with. The words themselves come from the game's own table while it runs, and none of it is kept, logged or
+shipped. **Options:** (a) yes, for EldenNet in play and for our research, where counts and row numbers alone go into the
+repository; (b) the menu as it stands on the screen, read from memory once the player has opened it: only a place to find,
+but nobody could then speak of their rows before the player pressed the key; (c) no.
+**Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
+
+**Follows from.** DP52, O41; proposal 0024 §3.

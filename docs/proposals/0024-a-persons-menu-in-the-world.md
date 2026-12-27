@@ -1,0 +1,141 @@
+# Proposal 0024: a person's menu beside them in the world
+
+*2026-12-27 · Asked for by the owner, by way of the Grace session. To find out first whether it can be done; nothing
+is built. The questions for the owner are in §8.*
+
+## 1. What the owner asked for
+
+"I would like graceUI to be able to open NPC menu outside of the game's. It would open next to the NPC as a 2D
+floating screen facing the player character (not the camera). basically the same UI that the game would show, but
+instead it opens next to the NPC floating in the 3D world and not as UI element on screen. This way eldennet will be
+able to interact with NPCs without having to use the traditional way of the player pressing a button nearby. Through
+Eldennet the NPC will be able to open inventory and show merchandise, or the player tell the NPC to that he wants to
+sell something, and the NPC will be able to open the floating menu that GraceUI renders. Same goes for other forms of
+interactions, the player can say something and the NPC will progress/show that UI in floating 2D element next to
+him/herself facing the player character. I would also like a hotkey for this to show the NPC menu when the key is held
+down. there could be also a setting to have the NPC menu always show when within range (same distance as the
+traditional E interaction key distance). Let's find out if this can be done in the first place." (2026-12-27)
+
+And: "can eldennet/graceUI read the NPC menu row titles? if so then we can feed that into prompt for the NPC."
+(2026-12-27)
+
+And, after "Build floating menu" (GraceUI's G54): "yeah because this way an NPC could interact with player and use the
+NPC menu options not just dialogue. so for example, when the player is within dialogue range the NPC could see his NPC
+menu options and could start with his greeting or just any of his dialogue NPC option and rephrase that with AI. or
+greet the player and open his wares right away to show the player "would you like to see my wares?". this way the
+player doesn't have to interact with NPCs anymore the traditional way, and NPC can decide to use their own options or
+to start/progress quests. the player would also be able to see the NPC's menu and just enter text for AI to progress
+that, for example Kale's option "about Kale" or "about the howling..." the player could enter "tell me about yourself"
+and the AI could see that this option exists as NPC menu and then the AI could rephrase the spoken text and tell that
+to the player. Basically everything could be done 100% AI interaction and actions." (2026-12-27)
+
+Read sentence by sentence:
+
+1. A person's menu as a flat screen beside them, turned to the player's character and not to the camera.
+2. It holds what the game's own menu would hold.
+3. It opens by talk: the player says it, or the person offers it, and nobody has to press the game's key.
+4. It shows a merchant's goods, takes what the player sells, and leads on to whatever else a person's menu leads to.
+5. A key that shows it while it is held; a setting that shows it whenever the player is near enough.
+6. The titles of the menu's rows go into the person's prompt.
+7. The person may begin by themself with one of their rows, or open their wares with a word.
+8. The player writes what they want to know in their own words; the person finds the row it belongs to, and tells what
+   stands behind it in their own words.
+9. Quests start and go on this way too. All that a person does with the player can go by talk alone.
+
+## 2. The short answer
+
+| Part | Can it be done? | What it needs |
+|---|---|---|
+| The screen in the world, turned to the player | Yes | GraceUI (tried on the stand-in game); the places are read already |
+| The rows' titles, and which of them stand now | LIKELY | One more answer from our reader of the talk scripts |
+| The titles in the prompt | Yes, once the row above stands | A few words in the prompt |
+| The menu opening by what is said | Yes | One small question to the decisions model |
+| A merchant's goods with prices and pictures on our own screen | LIKELY | The shops' table, and which rows are whose |
+| What the player carries, to sell from | Not known | A place in memory that nobody has looked for |
+| The lines behind a row, told in the person's own words | LIKELY | The takeover (O267), which names those lines before they are said |
+| A row played for real: a quest's next step, the game's own shop | LIKELY | The game's own keys pressed for the player (§7), and the owner's yes |
+
+## 3. The row titles
+
+A person's menu is put together by their talk script: each row is one call with the number of a text, and the script
+asks event flags on the way there. Our reader opens these scripts already, on the player's own PC (0013 §16, §20).
+Today it hands out flags and the numbers of lines. It would hand out one thing more: for one person, the rows their
+script can put on the list, each with its text's number, the flags asked on the way, and a mark where something is
+asked that isn't a flag.
+
+- The words come from the game's text table while the game runs, as names of people and things do. Nothing of them is
+  kept, logged or shipped.
+- **A row is told only when all that is asked on its way is known and holds now.** One we can't be sure of is left
+  out, not guessed. So the prompt and our screen never tell of a row that the game would not show yet.
+- The check: one round of the owner's, reading alone, that sets the rows we name beside those the game shows for a few
+  people.
+
+In the prompt they are one line, among what the person knows of the moment: what the Tarnished can ask of them here.
+It says what is there, never that they have to offer it. A person then answers "What do you sell?" as somebody who
+does sell, and doesn't offer what they have no row for.
+
+## 4. The screen
+
+GraceUI's part is GraceUI's own proposal 0023, which the owner has decided (G54, "Build floating menu"): how the
+screen is drawn in the world, its size, the angles from which it can be read, the mouse, the keys, the key held down,
+"always when near". Grace tried it on the stand-in game with an invented merchant: it can be drawn, and nothing of the
+world covers it.
+
+What EldenNet gives for each frame: the camera; the player's feet and turn; the person's feet, turn and height, and
+the place of the head for the bodies we have rows for. What it can't give yet is whether a wall stands between
+(S13.2.v). Two things of the game's own it tells as well: whether the game offers the talk now, and with whom, so
+that "always when near" can follow the game's own sign; and whether the game's own menu of that person is up, so that
+ours goes away and the two are never there together.
+
+The first screen shows the rows and nothing else. A row that leads to talk goes to the person as something the
+Tarnished asks, and they answer in their own words. A row that opens a menu of the game's says that it is found at the
+person themself.
+
+## 5. By what is said
+
+After a reply, the decisions model gets one small question: whether the person has just agreed to show their menu, and
+which row. It adds nothing to the reply, and it is SkyrimNet's way as well: there a character's reply is followed by a
+choice among a few acts (SN07). It asks only where the person has rows, and only when the talk was about one.
+
+## 6. A merchant's goods, to look at
+
+The shops' table is a table like the others we read in play. LIKELY the call that opens a shop holds two numbers, the
+first and the last row of that merchant's goods. With them: the price, how many there are, which flag counts what is
+left, and the thing's number, by which the names and pictures are found in the player's own files. The player's runes
+are read already. This shows goods; it sells nothing.
+
+## 7. A row played for real
+
+A row's lines told by us alone leave the game not knowing. Its script sets a quest's flags, gives a thing or opens a
+shop when its own row is played, and v1 reads the game and never changes it (O41, R2). A mistake here stays in the
+player's save. Three ways:
+
+- **The game's own keys, pressed for the player** (recommended). When the player has asked for something and the
+  person has a row for it, EldenNet presses what the player would press: the key to talk while the game offers the
+  talk, then down to the row, then the key that chooses. The game does all the rest itself, as ever: it plays the row,
+  sets its flags, opens its own shop. With the takeover on (O267), the lines it plays are hidden and unheard, and the
+  person tells them in their own words. Nothing is written into the game's memory for it, no code of the game is
+  called, and nothing can come of it that the player could not have done with their own hands.
+- Calling the game's own code to open a talk or a shop. Nothing of ours does that today.
+- Writing flags, things and runes ourselves. All of the counting would be ours, and so would every mistake.
+
+What the first way needs, each to be found or built: that the game says it offers the talk, and with whom (read
+already); that its list is up, which rows it holds and which one is marked (the first is read, the second is §3, the
+third is to be found); the keys as the player has set them; and that every press is seen to have worked before the
+next one. It stops at once when the player presses anything, moves away or is struck. It never presses a key that
+nobody asked for: the player's own words or their click on a row come first, and a person who begins by themself
+(point 7) asks before a row that changes something.
+
+It needs the owner's yes, a test package of its own on a character made for tests, and first the takeover's part
+inside talks.
+
+## 8. In which order, and what is asked
+
+1. The rows, in the prompt (§3), and the lines behind them told when they are asked for. Asked of the owner first:
+   O285.
+2. The floating screen with the rows, the key and the setting (§4), and by what is said (§5).
+3. A row played for real by the game's own keys (§7): a question of its own, put once 1 and 2 stand, with what could
+   go wrong.
+4. A merchant's goods to look at on our own screen (§6), if the game's own shop opened that way isn't enough.
+
+Each stands by itself.

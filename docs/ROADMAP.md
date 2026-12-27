@@ -5630,6 +5630,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
     placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
     and Y under Settings › Interface, and all as it was once the feature is off.
+- k A person's menu beside them in the world, and its rows in the prompt [waiting]
+  - refs: O285, O41, docs/proposals/0024-a-persons-menu-in-the-world.md
+  - gives: the owner's wish of 2026-12-27, to find out first whether it can be done. Three steps, each by itself: the
+    titles of the rows that stand now, in the person's prompt, from the talk scripts on the player's own PC; the screen
+    with those rows beside the person, turned to the player's character, by a key, a setting or by what is said (Grace
+    tried it on the stand-in game, and it can be drawn); a merchant's goods to look at. Buying and selling would change
+    the game, so they are a decision of their own, after these. Waits for the owner's word on O285.
+    Later the same day: the screen is decided (GraceUI's G54), and the owner wishes for more: that a person begins with
+    one of their rows, that the player's own words find a row, and that quests go on that way. Recommended for the last:
+    the game's own keys pressed for the player, so that the game plays the row itself (0024 §7), as a question of its own.
 
 ### S15.2 GraceUI 0.6
 
