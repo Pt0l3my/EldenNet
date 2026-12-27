@@ -231,6 +231,8 @@ the choice would stand before the question was heard.
   on any character that matters: the save's copy before and after a run in which a row was changed and the game has
   saved, compared on the owner's PC. The report says "the same" or "not the same", and nothing else. Reading that part
   of the save file is something of a new kind, so the owner is asked for it.
+  **Answered 2026-12-27 (round 61): the same.** One line's number stood changed while the game saved, and the save's
+  sealed part was the one of the saves without the change, byte for byte.
 - If it is not the same, a1 and v1 are dead, and a2 is looked at in the same way.
 - Whether the game checks its sheets while it runs is not known. Offline we have seen no sign of it, but we have never
   changed one.
