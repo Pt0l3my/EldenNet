@@ -146,3 +146,19 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Versions:** none.
 - **Leaves out:** why there is a light in them: nothing tells it.
 - **Test questions:** what the glowing skulls are.
+
+### marker_stones: marker stones
+- **Held to be so:**
+  - [WIKI] Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped
+    over an edge tells by its sound how deep the fall is.
+- **Rests on:** the wiki on Rainbow Stone; read again on 2026-12-27.
+- **Who would know it:** `kind:traveller`, `kind:trader`, `kind:robber`, `kind:guide`, `kind:tarnished`. The sheet is
+  B103.
+
+### sword_mounds: sword mounds
+- **Held to be so:**
+  - [WIKI] Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and
+    words on it say who fought there.
+- **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
+- **Who would know it:** `kind:traveller`, `kind:tarnished`, `kind:warrior`, `kind:soldier`, `kind:learned`,
+  `kind:folk~rumour`. The sheet is B85.

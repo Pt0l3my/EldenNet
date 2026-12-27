@@ -82,3 +82,18 @@ share a roof. This batch takes those who meet elsewhere and stay beside each oth
 
 - Looked at in B31: Sellen names her masters in her own lines; Corhyn has named his teacher since his stage track; Rya
   and the thief never say each other's name. Gowry's other daughters still wait.
+
+### borealis: borealis
+- **Held to be so:**
+  - [WIKI] A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and
+    its breath is ice.
+  - [WIKI] The dragon Borealis is seen no more on the frozen lake of the Mountaintops. A freezing fog went with it, and
+    its breath was ice.
+- **Rests on:** the wiki on Borealis the Freezing Fog; read again on 2026-12-27.
+- **Who would know it:** `home:mountaintops`, `kind:learned~rumour`. The sheet is B104.
+
+### niall: niall
+- **Held to be so:**
+  - [WIKI] The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg.
+- **Rests on:** the wiki on Commander Niall; read again on 2026-12-27.
+- **Who would know it:** `home:mountaintops`, `kind:soldier~rumour`, `kind:learned~rumour`. The sheet is B103.

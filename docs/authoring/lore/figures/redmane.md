@@ -48,3 +48,10 @@ For `knowledge/lore/figures/redmane.toml` (B10). Rests on the primer's `history.
 - **Later (2026-12-22, V11):** `general` says plainly that he lives, by his flag, until his fall. After it, whoever
   has not heard falls back on the open words. V11's replies had taken a false word of his death for true in 6 of 8.
   The entry now carries `about`, so Radahn isn't given it.
+
+### oneil: oneil
+- **Held to be so:**
+  - [WIKI] O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did
+    not. He was last seen with his standard, in the swamp of Aeonia.
+- **Rests on:** the wiki on Commander O'Neil; read again on 2026-12-27.
+- **Who would know it:** `home:caelid`, `kind:soldier~rumour`. The sheet is B103.

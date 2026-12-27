@@ -217,6 +217,9 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the lake country, from the start.
+- **Second wordings (B176, 2026-12-27):** `malefactor`, of level 1, once `flag('boss.adan')` holds; `cuckoo_gaol`, of
+  level 1, once `flag('boss.bols')` holds. Whoever was there is told of as gone. Neither who did it nor that anyone did
+  is said.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**

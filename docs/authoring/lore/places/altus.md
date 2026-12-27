@@ -74,6 +74,9 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   left out.
 - **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
   the start.
+- **Second wordings (B176, 2026-12-27):** `lineage_gaol`, of level 2, once `flag('boss.godefroy')` holds; `auriza`, of
+  level 2, once `flag('boss.ordovis')` holds. Whoever was there is told of as gone. Neither who did it nor that anyone
+  did is said.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**

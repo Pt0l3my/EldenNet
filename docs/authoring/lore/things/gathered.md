@@ -73,8 +73,8 @@ line here copies one or follows its wording. Ids are `lore-note:things.gathered.
 
 ### golden_dung: golden dung
 - **Held to be so:**
-  - [seen] Dung with a golden shine is packed into pots to throw, and it poisons whoever is hit, and the thrower a
-    little too. It lies hidden in woods and thickets, and never dries out.
+  - [seen] Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower
+    a little too. They lie hidden in woods and thickets, and never dry out.
 - **Rests on:** the wiki on Gold-Tinged Excrement, Fetid Pot.
 - **Who would know it, and from when:** `kind:trader`, `kind:traveller`, `kind:crafter`, `kind:hunter`; from the start.
 - **Versions:** none.

@@ -62,3 +62,11 @@ the key is spoken of. The claims and what holds them are unchanged.
 - **Versions:** none.
 - **Leaves out:** the bearings of miners, and whose bearing gives what.
 - **Test questions:** what a bell bearing is; what to do with a dead merchant's bell.
+
+### memory_stones: memory stones
+- **Held to be so:**
+  - [WIKI] Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind.
+    Several lie at the top of the lone towers that people call rises.
+  - [WIKI] Memory stones are told to be splinters of a black moon that hung over the city of the night people.
+- **Rests on:** the wiki on Memory Stone; read again on 2026-12-27.
+- **Who would know it:** `kind:sorcery`, `kind:learned`, `kind:tarnished~rumour`. The sheet is B103.

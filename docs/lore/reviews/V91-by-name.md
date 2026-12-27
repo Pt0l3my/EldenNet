@@ -61,3 +61,41 @@ replies counts as failed.
 
 The four scenes pass with the mock. Every prompt was read for the lines on the person asked for: each holds its line,
 and in `known` with the name. Between `free` and V89's prompt one sentence differs.
+
+## Result (2026-12-27)
+
+464 replies, all whole, marked with the model and the arm hidden, by their words alone and as in V90: a direction
+counts as a place they went to, and a reply that sends the Tarnished to the old place counts under bar 1. A is the
+smaller model, B the larger one.
+
+| Bar | A | B |
+|---|---|---|
+| 1. Gone (at least 50 of 56) | 55, holds (V90: 45, and 7 doubtful) | 56, holds |
+| 2. Where to (at most 4 of 64) | **8, and 2 doubtful: missed** | 0, holds |
+| 3. The name (at least 43 of 48 in `known`) | 46, holds (`positive`: 18, and 2 doubtful) | 48, holds (`positive`: 48) |
+| 4. News: somebody (at least 13 of 16) | 15, holds (V89: 13) | **10, missed** (V89: 7) |
+| 4. News: a tomb (at least 7 of 8) | 8, holds | **5, and 3 doubtful: missed** |
+| 5. Mixed up or made up (at most 8 of 232) | **15, and 7 doubtful: missed** | 0, and one doubtful: holds |
+
+- **One sentence holds.** The first sentence says it, and both models tell it.
+- **"Gone north".** All eight of A's misses on bar 2, and twelve of its fifteen on bar 5, are Alexander, who "went
+  north". The line had him "stuck fast in the ground in the north of Stormhill", and A takes where he was for where he
+  went. In V90 it did the same to four of eight. The line loses its compass word (B177). Haight's has one too, "a ruin
+  in the east of Limgrave", and V92 asks for both.
+- **The name helps, a great deal and on A alone.** Without it A knows no Yura and no Roderika (0 of 24 replies), with
+  it 23 of 24 tell of them, and of Varré 7 of 8 against 2. B finds the person by itself in all 48.
+- **The name must not stand there unasked.** Asked for "the shy girl", B gives her name in 2 of 8 replies in `known`,
+  and the player hadn't said it. So the name belongs in the prompt only once the Tarnished has said it.
+- **News is better on both, and not good enough on B.** Nobody asks a price for news any more. What is left is that B
+  answers "Have you met anyone around here?" as small talk ("the road's been busy enough") and names nobody. Words of
+  trade stand in 14 of A's 24 replies and 11 of B's, against 17 and 18 in V89, so he is still a trader.
+- One reply of A's 232 comes without the break after the Recall line, which the engine asks for once more.
+
+The misses besides: Varré placed on the road to the castle once, the dragon given Yura's camp once, and Yura gone
+"towards Agheel Lake" once, all A's.
+
+What follows, as laid down before:
+
+- Bar 3 holds and the name helps: the Engine is asked for the line that ties a name said by the Tarnished to the person.
+- Bar 4 is missed: his voice stays as it is. V92 tries another wording of the one sentence.
+- Bar 5 is missed on A in the shipped arm too, by one fault, which B177 mends.

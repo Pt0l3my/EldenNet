@@ -172,7 +172,8 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Rests on:** his persona's first stage; the wiki on Alexander: calls for help as one comes near.
 - **Who would know it, and from when:** `home:stormhill`, `kind:trader`, `home:limgrave~rumour`,
   `kind:traveller~rumour`; from the start.
-- **Versions:** a second one from `alexander.tunnel` or `alexander.festival` on: they have left the place (B171).
+- **Versions:** a second one from `alexander.tunnel` or `alexander.festival` on: they have left the place (B171). It
+  says "on Stormhill" and no longer in which part, as a model took where he had been for where he went (V91, B177).
 - **Leaves out:** his name, where he was going, and what becomes of him.
 
 ### nepheli: as anyone finds them
