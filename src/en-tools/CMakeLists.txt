@@ -4,6 +4,7 @@ file(GLOB EN_TOOLS_LIB_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/lib
 add_library(en_tools_scn STATIC ${EN_TOOLS_LIB_SOURCES})
 target_include_directories(en_tools_scn PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/lib)
 target_link_libraries(en_tools_scn PUBLIC en_core en_shell en_gal en_llm en_store)  # en_llm: X1's messages and sampling
+target_link_libraries(en_tools_scn PRIVATE en_recall)  # the search by meaning of a set of remembered lines (eval_recall)
 file(GLOB EN_TOOLS_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
 add_executable(eldennet-engine ${EN_TOOLS_SOURCES})
 target_link_libraries(eldennet-engine PRIVATE en_prompt en_llm en_gal en_shell en_tools_scn en_devkit_cmd)  # en_shell: the lint's recording vocabulary
@@ -61,7 +62,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
   set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set addressee_set pool_set
-    guard_set memory_set great_names speed foes_sheet stale_content)
+    guard_set memory_set recall_set great_names speed foes_sheet stale_content)
   list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
   list(TRANSFORM _en_tools_files APPEND .cpp)
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
