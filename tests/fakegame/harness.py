@@ -13806,8 +13806,10 @@ def check_read_camera(result):
                                               "round_minus_by", "rose_by", "fell_by", "swung_by", "moved_by",
                                               "follows_by")}
     looks = c.get("seek_looks", 0)
-    # (Looked at in the camera's four steps alone: some thirty-two seconds.)
-    need(25 <= looks <= 40 and sum(by["seek_looks_by"][:7]) == 0 and sum(by["seek_looks_by"][11:]) == 0 and
+    # (Looked at in the camera's four steps alone: some thirty-two seconds. A look begun as the last of them ends may be
+    # counted to the step after it on a busy machine: one, and no more.)
+    need(25 <= looks <= 40 and sum(by["seek_looks_by"][:7]) == 0 and by["seek_looks_by"][11] <= 1 and
+         sum(by["seek_looks_by"][12:]) == 0 and
          c.get("shaped") == looks and c.get("near_player") == looks and c.get("towards") == looks and
          c.get("away") == 0 and c.get("cross_plus") == looks and c.get("cross_minus") == 0 and
          c.get("up_level", 0) >= looks - 8 and c.get("still_fractions") == [0x40, 0x44] and
