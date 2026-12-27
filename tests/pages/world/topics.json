@@ -2472,6 +2472,99 @@
       }
     ]
   },
+  "names": {
+    "rows": [
+      {
+        "id": "named.tarnished",
+        "label": "You, the Tarnished",
+        "page": "characters.named",
+        "row": "tarnished"
+      },
+      {
+        "id": "named.persona.lantern_keeper",
+        "label": "Oswin the Lamplighter",
+        "page": "characters.named",
+        "row": "persona.lantern_keeper"
+      },
+      {
+        "id": "named.mine.p70200",
+        "label": "Tollhouse Maud",
+        "page": "characters.named",
+        "row": "mine.p70200"
+      },
+      {
+        "id": "named.mine.p70100",
+        "label": "Reed Cutter",
+        "page": "characters.named",
+        "row": "mine.p70100"
+      },
+      {
+        "id": "named.persona.ferryman",
+        "label": "Old Bram",
+        "page": "characters.named",
+        "row": "persona.ferryman"
+      },
+      {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
+        "id": "named.persona.weaver",
+        "label": "Ysolde",
+        "page": "characters.named",
+        "row": "persona.weaver"
+      },
+      {
+        "id": "voice.you",
+        "label": "You",
+        "page": "voice.samples",
+        "row": "you"
+      },
+      {
+        "also": [
+          "Oswin",
+          "keeper of the lantern"
+        ],
+        "id": "voice.lantern_keeper",
+        "label": "Lantern-Keeper",
+        "page": "voice.samples",
+        "row": "lantern_keeper"
+      },
+      {
+        "also": [
+          "Ansel"
+        ],
+        "id": "voice.weir_ghost",
+        "label": "Weir-Ghost",
+        "page": "voice.samples",
+        "row": "weir_ghost"
+      },
+      {
+        "id": "voice.ferry_warden",
+        "label": "Ferry-Warden",
+        "page": "voice.samples",
+        "row": "ferry_warden"
+      },
+      {
+        "id": "voice.toll_boy",
+        "label": "Toll-Boy",
+        "page": "voice.samples",
+        "row": "toll_boy"
+      },
+      {
+        "id": "voice.mute_miller",
+        "label": "Mute Miller",
+        "page": "voice.samples",
+        "row": "mute_miller"
+      },
+      {
+        "id": "voice.speaker-70",
+        "label": "Bellwether",
+        "page": "voice.samples",
+        "row": "speaker-70"
+      }
+    ]
+  },
   "nearby": {
     "columns": [
       {

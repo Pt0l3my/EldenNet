@@ -12,6 +12,7 @@
 #include "call_tones.hpp"
 #include "en/overlay/docs.hpp"
 #include "en/overlay/encyclopedia.hpp"
+#include "en/overlay/names.hpp"
 #include "en/proto/base_url.hpp"
 #include "graceui.h"
 
@@ -1894,7 +1895,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kVoiceTopic) return 250;         // the try's end is waited for
-  if (topic == kVoicePeople) return 1000;       // it grows while the game's files are read
+  if (topic == kVoicePeople || topic == kNamesTopic) return 1000;  // they grow while the game's files are read
   if (topic == kVoiceCustom || topic == kVoiceLibrary) return 250;  // a press or a file that came shows at once
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
@@ -1904,7 +1905,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 42> kStates = {
+constexpr std::array<std::string_view, 43> kStates = {
     "settings",
     "status",
     "errors",
@@ -1918,6 +1919,7 @@ constexpr std::array<std::string_view, 42> kStates = {
     kVoicePeople,
     kVoiceCustom,
     kVoiceLibrary,
+    kNamesTopic,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -3055,6 +3057,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return voice_body(*facts.voice, samples_words(s), s.on && s.reader != SampleFacts::Reader::None);
   }
   if (topic == kVoicePeople) return facts.samples == nullptr ? json::object() : samples_people_body(*facts.samples);
+  if (topic == kNamesTopic) return names_body(facts.characters, facts.memory, facts.samples);
   if (topic == kVoiceCustom) return facts.samples == nullptr ? json::object() : voice_custom_body(*facts.samples);
   if (topic == kVoiceLibrary) return facts.samples == nullptr ? json::object() : voice_library_body(*facts.samples);
   if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
@@ -3154,6 +3157,8 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
 std::string voice_try_of(const SpaceFacts& facts, std::string_view person) {
   return facts.voice == nullptr ? std::string() : voice_tried(*facts.voice, person);
 }
+
+bool Space::search_open() const { return watching(kNamesTopic); }
 
 std::string_view Space::sample_person() const {
   const std::string member = std::string(kVoicePerson) + "/";

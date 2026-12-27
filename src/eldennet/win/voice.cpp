@@ -54,6 +54,7 @@ struct VoiceRun {
   ev::Given given;
   std::vector<std::string> own_files;  // who has one of the player's recordings
   bool samples_page = false;           // somebody looks at Voice samples
+  bool search_open = false;            // or searches the whole menu, which finds the same people
   std::vector<ev::SamplePerson> known;  // whom the samples were told of last
   std::uint64_t names_due = 0;          // when their names are looked at again
   std::vector<ev::Person> people;
@@ -102,7 +103,7 @@ std::vector<ev::SamplePerson> known_of(const en::core::Core& core) {
 void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core, std::uint64_t now) {
   if (v.content == s.content_view.revision) {
     // The game tells some names later, and some people tell another of theirs: looked at while the list is on screen.
-    if (!v.samples_page || now < v.names_due) return;
+    if ((!v.samples_page && !v.search_open) || now < v.names_due) return;
     v.names_due = now + kNamesMs;
     std::vector<ev::SamplePerson> known = known_of(core);
     if (known == v.known) return;
@@ -468,6 +469,7 @@ std::string voice_own_host(Shell& s) noexcept {
 void voice_samples_asked(Shell& s, en::overlay::Space& space) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     run_of(s).samples_page = space.samples_shown();
+    run_of(s).search_open = space.search_open();
     samples_asked(space);
     own_asked(s, space);
     put_in_asked(s, space);

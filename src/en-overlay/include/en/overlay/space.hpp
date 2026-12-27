@@ -584,6 +584,8 @@ class Space {
   [[nodiscard]] bool samples_shown() const {
     return watching(kVoicePeople) || watching(kVoiceLibrary) || custom_shown() || !sample_person().empty();
   }
+  // Whether the search at the top of the menu is open (names.hpp): whoever it finds goes by the name shown now.
+  [[nodiscard]] bool search_open() const;
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
   // `pictures` of them are a test's (O265), and `left` more had no room.
   void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},

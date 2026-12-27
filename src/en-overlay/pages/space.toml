@@ -60,6 +60,10 @@ file_commands = ["voice.add"]
 # The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
 # read only; the scoped pages show the one chosen, the current one at first.
 scope = { label = "Journey", topic = "journeys" }
+# What the search at the top finds beside the pages and the settings (GraceUI D508, protocol 1.43; names.hpp): everybody
+# on Named NPCs and on Voice samples, by the name their list shows or by what else they may be looked for by (O278).
+# GraceUI watches the topic only while the search is open.
+finds = { topic = "names", hint = "Search pages, settings and people" }
 # ai.pause is not: a paired device may pause and resume as it may run the self-test, and it writes nothing. And by D221
 # as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
 
@@ -172,6 +176,11 @@ shape = "state"
 # Voice › Text-to-speech (O260): how the voices stand in a sentence, how the player's own try went, and the recordings.
 [[topic]]
 id = "voice"
+shape = "state"
+
+# The people for the search at the top (names.hpp).
+[[topic]]
+id = "names"
 shape = "state"
 
 # Voice › Voice samples (O270): everyone with recordings in the player's own game, and one person's, with their words:

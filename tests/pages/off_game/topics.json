@@ -2676,6 +2676,32 @@
       }
     ]
   },
+  "names": {
+    "rows": [
+      {
+        "id": "named.met.lantern_keeper",
+        "label": "Oswin the Lamplighter",
+        "page": "characters.named",
+        "row": "met.lantern_keeper"
+      },
+      {
+        "id": "named.persona.ferryman",
+        "label": "Old Bram",
+        "page": "characters.named",
+        "row": "persona.ferryman"
+      },
+      {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
+        "id": "named.persona.weaver",
+        "label": "Ysolde",
+        "page": "characters.named",
+        "row": "persona.weaver"
+      }
+    ]
+  },
   "pacing.words": {
     "sentence": "Default, unchanged."
   },
