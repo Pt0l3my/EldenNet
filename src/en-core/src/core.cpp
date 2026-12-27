@@ -1870,8 +1870,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.flags = &flags_;
     // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
     w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,
-                         std::span<const Seen> seen, const Recall& recall) {
-      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
+                         std::span<const Seen> seen, const Recall& recall, std::vector<std::string>* spoken) {
+      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall, spoken);
     };
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };

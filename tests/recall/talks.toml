@@ -4,8 +4,8 @@
 #   eldennet-engine eval --set tests/recall/talks.toml --jobrunner-results results.jsonl --sheet FILE
 schema = 1
 name = "talks"
-kind = "memory"
-pack = "m1-what-to-keep"
+kind = "memory_job"
+pack = "m2-what-to-keep"
 seed = 1
 seeds = 3
 talks = "talks"

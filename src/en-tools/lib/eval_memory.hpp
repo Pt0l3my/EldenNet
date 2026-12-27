@@ -7,7 +7,7 @@
 //
 //   schema = 1
 //   name = "talks"
-//   kind = "memory"
+//   kind = "memory_job"
 //   pack = "m1-what-to-keep"               # the jobpack: a slug of at most 40 characters
 //   seed = 1                               # each talk's runs take seeds seed, seed + 1, ...
 //   seeds = 3

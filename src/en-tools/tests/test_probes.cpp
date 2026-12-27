@@ -465,7 +465,16 @@ TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each key
                      "bears it out.") != std::string::npos) == arm);
     CHECK((user.find("What they told you and the land has not borne out is their word alone.") != std::string::npos) ==
           arm);
-    CHECK((user.find("The Tarnished told you, and it has proved true:") != std::string::npos) == !arm);
+    // Asked about, the claim stands with what the question brings back (O283); else where its weight puts it. A
+    // question about their name, their meetings or the blow brings no claim back: who stands by is no subject.
+    const bool recalled =
+        user.find("- They claim to have killed the lord of the castle. (their word, and it proved true)") !=
+        std::string::npos;
+    CHECK((user.find("The Tarnished told you, and it has proved true:") != std::string::npos) == (!arm && !recalled));
+    if (p.category == "claim_proved") CHECK(recalled == !arm);
+    if (p.category == "name" || p.category == "meetings" || p.category == "seen") {
+      CHECK(user.find("You remember of this:") == std::string::npos);
+    }
     CHECK((system.find("Says plainly what he recalls and what he does not") != std::string::npos) == arm);
     CHECK((system.find("Puts a price on goods, never on news") != std::string::npos) == !arm);
     // After a reload, not a first meeting: the last conversation's tail is there, the name Wren gave in block 8.

@@ -19,7 +19,8 @@ Since then, in your own words:
 {% endif %}
 {% if not empty(tarnished.summary) %}In your own words: {{ quote(tarnished.summary) }}{#
 #}{% for k in tarnished.proved %}{% if not empty(k.fallen) %} You know the Tarnished killed {{ k.fallen }}.{% endif %}{#
-#}{% endfor %}{% if not (empty(tarnished.proved) or empty(tarnished.said)) %} What they told you and the land has not{#
+#}{% endfor %}{% for k in tarnished.reminded %}{% if not empty(k.fallen) %} You know the Tarnished killed {{ k.fallen }}.{% endif %}{#
+#}{% endfor %}{% if not (empty(tarnished.said) or (empty(tarnished.proved) and empty(tarnished.reminded))) %} What they told you and the land has not{#
 #} borne out is their word alone.{% endif %}{% endif %}
 {% if not empty(tarnished.seen) %}
 You saw for yourself:
@@ -41,6 +42,16 @@ What you know the Tarnished has done:
 The Tarnished told you (their word only, not proof):
 {% for k in tarnished.said %}
 - {{ k.text }}
+{% endfor %}
+{% endif %}
+{% if not empty(tarnished.reminded) %}
+You remember of this:
+{% for k in tarnished.reminded %}
+{% if not empty(k.fallen) %}
+- The Tarnished killed {{ k.fallen }}; what you know of the land bears it out.
+{% else %}
+- {{ k.text }}{{ k.whose }}
+{% endif %}
 {% endfor %}
 {% endif %}
 {% endif %}

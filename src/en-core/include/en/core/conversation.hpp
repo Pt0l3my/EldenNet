@@ -294,9 +294,10 @@ struct ConversationWorld {
   // The setting `knowledge.lines` (behaviour.hpp): block 7's knowledge lines a turn, at most.
   std::uint32_t knowledge_lines = 10;
   // A turn's resolved subject keys (O202; proposal 0010 §2.3: the knowledge model's), from the same talk and situation
-  // the pick read: stored with the reply's NpcSaid for the memory job (MEM §2.3 `keys`). Unset, a reply stores none.
+  // the pick read. Those `spoken` takes, what the talk itself is about, are stored with the reply's NpcSaid for the
+  // memory job (MEM §2.3 `keys`) and find the memories of the same subject. Unset, a reply stores none.
   std::function<std::vector<std::string>(std::size_t persona, const FlagState&, const WorldView&, const TurnTalk&,
-                                         std::span<const Seen>, const Recall&)>
+                                         std::span<const Seen>, const Recall&, std::vector<std::string>* spoken)>
       turn_keys;
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
   // the partner first when it hears; none: who would hear a line sent to nobody (O255). Unset, the box's foot names

@@ -5,10 +5,12 @@
 #include <cmath>
 #include <map>
 #include <set>
+#include <utility>
 
 #include "en/core/memory_job.hpp"
 
 #include "en/core/light_check.hpp"
+#include "en/core/remind.hpp"
 #include "reply_text.hpp"
 
 namespace en::core {
@@ -122,6 +124,40 @@ std::string other_of(const std::vector<const JobLine*>& cited, const JobInput& i
     if (whole(text, o->second) || whole(text, first_word(o->second))) return o->first;
   }
   return found.front()->first;
+}
+
+// The Tarnished's answer to a line the keeper spoke, when it bears out what a keepsake says: the very next line of the
+// talk, which agrees or speaks of the same thing, and neither asks nor denies ("Sixty runes, when you have them." "so
+// i owe you 60"). What the two agreed on is the Tarnished's word as well, also when the model cites the keeper's line
+// alone.
+const JobLine* answer_to(const std::vector<const JobLine*>& cited, const JobInput& in, std::string_view text) {
+  static constexpr auto kDenials = std::to_array<std::string_view>(
+      {"no", "not", "never", "nothing", "nobody", "none", "nope", "cannot", "cant", "dont", "didnt", "wont", "isnt",
+       "wasnt", "havent", "neither", "nor", "false", "lie", "lies", "liar"});
+  static constexpr auto kAgrees = std::to_array<std::string_view>(
+      {"agreed", "alright", "aye", "certainly", "deal", "done", "fine", "gladly", "good", "k", "ok", "okay", "promise",
+       "right", "sure", "swear", "thank", "thanks", "thx", "true", "ty", "will", "ye", "yea", "yeah", "yep", "yes"});
+  for (std::size_t i = 0; i + 1 < in.lines.size(); ++i) {
+    if (std::ranges::find(cited, &in.lines[i]) == cited.end() || !in.lines[i].own) continue;
+    const JobLine& next = in.lines[i + 1];
+    if (!next.player || next.overheard || next.text.find('?') != std::string::npos) continue;
+    std::vector<std::string> spoken;
+    std::string word;
+    for (const char c : lower(next.text) + " ") {
+      if (std::isalpha(static_cast<unsigned char>(c)) != 0) {
+        word += c;
+      } else if (c != '\'' && !word.empty()) {  // "don't" is one word
+        spoken.push_back(std::exchange(word, {}));
+      }
+    }
+    if (std::ranges::any_of(spoken, [](const std::string& w) { return listed(kDenials, w); })) continue;
+    const std::vector<std::string> of = stems_of(text), said = stems_of(next.text);
+    if (std::ranges::any_of(spoken, [](const std::string& w) { return listed(kAgrees, w); }) ||
+        std::ranges::any_of(said, [&](const std::string& w) { return std::ranges::find(of, w) != of.end(); })) {
+      return &next;
+    }
+  }
+  return nullptr;
 }
 
 // Whether a sight's "he" or "she" is another's, whom the Tarnished met in it: every such word comes after the name of
@@ -309,6 +345,13 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
           const std::string& ref = it->second->ref.empty() ? it->first : it->second->ref;
           if (std::find(k.refs.begin(), k.refs.end(), ref) == k.refs.end()) k.refs.push_back(ref);
         }
+      }
+    }
+    if (before == nullptr && about == "tarnished" && !cited.empty() &&
+        std::ranges::all_of(cited, [](const JobLine* l) { return l->own; })) {
+      if (const JobLine* answer = answer_to(cited, in, t); answer != nullptr) {
+        cited.push_back(answer);
+        k.refs.push_back(answer->ref.empty() ? answer->id : answer->ref);
       }
     }
     if (before != nullptr) {

@@ -539,6 +539,46 @@ TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked
   CHECK(ends("It rained. I met xXwrenXx.") == "It rained.");
 }
 
+TEST_CASE("memory job: what the two agreed on is the Tarnished's word too, where the model cites the keeper's line") {
+  // Two models' answers of 2026-12-27: "The Tarnished owes me sixty runes for a lantern", seen, by the seller's own
+  // line. It was dropped three times out of three, and the debt with it.
+  const auto line = [](const char* id, bool player, std::string text) {
+    JobLine l;
+    l.id = id;
+    l.ref = "e:" + std::string(id + 1);
+    l.who = player ? "The Tarnished" : "Kalé";
+    l.text = std::move(text);
+    l.player = player;
+    l.own = !player;
+    return l;
+  };
+  const auto kept = [&](std::string answer, const char* basis = "seen", const char* text =
+                        "The Tarnished owes me sixty runes for a lantern.") -> std::optional<Keepsake> {
+    JobInput in;
+    in.lines = {line("L1", true, "i need a lantern but im broke"),
+                line("L2", false, "Take it. Sixty runes, when you have them."), line("L3", true, std::move(answer))};
+    const auto v = validate_reply(reply(json::array({keepsake(text, basis, {"L2"})}), "They came by."), "stop", in, {});
+    REQUIRE(v.has_value());
+    if (v->journal.keepsakes.empty()) return std::nullopt;
+    return v->journal.keepsakes[0];
+  };
+  for (const char* answer : {"so i owe you 60", "deal", "Aye.", "lol ok", "I will", "A fine lantern, that."}) {
+    CAPTURE(answer);
+    const auto k = kept(answer);
+    REQUIRE(k.has_value());
+    CHECK(k->basis == Keepsake::Basis::Said);  // their word, never a sight
+    CHECK(k->refs == std::vector<std::string>{"e:2", "e:3"});
+  }
+  // An answer that denies, asks or speaks of something else bears nothing out.
+  for (const char* answer : {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up."}) {
+    CAPTURE(answer);
+    CHECK_FALSE(kept(answer).has_value());
+  }
+  // By the word "said" it was taken as what the keeper had said themself; with an answer it is the Tarnished's word.
+  CHECK(kept("deal", "said")->basis == Keepsake::Basis::Said);
+  CHECK(kept("The wind is up.", "said")->basis == Keepsake::Basis::Seen);
+}
+
 TEST_CASE("memory job: a told name is counted in letters, not bytes") {
   const Shipped s;
   proto::db::JobInputResult by = evidence();

@@ -202,8 +202,7 @@ std::vector<Compared> compared(std::int64_t cut, std::int64_t next_event, const 
       {"memory_jobs", "SELECT id, journey, persona, kind, cause, conv_id, from_event_id, upto_event_id, "
                       "journal_version, state, attempts, created_pt, last_error FROM memory_jobs WHERE " +
                           jobs_not_open + " ORDER BY id"},
-      {"memories", "SELECT id, journey, persona, type, basis, about, emotion, importance, tags, place_id, content, "
-                   "src_events, first_event_id, last_event_id, t_play_ms FROM memories ORDER BY id"},
+      {"memories", "SELECT journey, persona, item, version, state, body FROM memories ORDER BY 1, 2, 3, 4"},
       {"decisions", "SELECT id, journey, t_play_ms, task, subject, options, chosen FROM decisions ORDER BY id"},
       {"npc_intents", "SELECT id, journey, persona, event_id, t_play_ms, raw, status FROM npc_intents ORDER BY id"},
       {"epochs", "SELECT epoch, journey, start_pt, start_event_id, reason FROM epochs ORDER BY epoch"},
@@ -225,6 +224,8 @@ void properties(const fs::path& file, std::int64_t cut, std::int64_t next_event,
   CHECK(number(file, "SELECT count(*) FROM npc_facts WHERE updated_pt > " + c) == 0);
   CHECK(number(file, "SELECT count(*) FROM npc_lived WHERE as_of_pt > " + c) == 0);
   CHECK(number(file, "SELECT count(*) FROM event_audience WHERE event_id NOT IN (SELECT id FROM events)") == 0);
+  CHECK(number(file, "SELECT count(*) FROM memories m WHERE NOT EXISTS (SELECT 1 FROM npc_journal v WHERE v.journey = "
+                     "m.journey AND v.persona = m.persona AND v.version = m.version)") == 0);
   CHECK(number(file, "SELECT count(*) FROM memory_progress m WHERE m.watermark <> coalesce((SELECT v.upto_event_id "
                      "FROM npc_journal v WHERE v.journey = m.journey AND v.persona = m.persona ORDER BY v.version DESC "
                      "LIMIT 1), 0)") == 0);

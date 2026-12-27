@@ -71,7 +71,7 @@ std::vector<Row> rows_of(const MemoryAsks& asks, const X1Import& import) {
 bool is_memory_set(std::string_view text) {
   if (proto::unsafe_for_toml(text, proto::TomlText::Player)) return false;
   const toml::parse_result parsed = toml::parse(text);
-  return parsed && parsed.table()["kind"].value_or(std::string()) == "memory";
+  return parsed && parsed.table()["kind"].value_or(std::string()) == "memory_job";
 }
 
 proto::Expected<MemoryTalk, std::string> parse_memory_talk(std::string id, std::string_view text) {
@@ -149,9 +149,9 @@ proto::Expected<MemorySet, std::string> parse_memory_set(std::string_view text, 
   out.seed = t["seed"].value_or(1);
   out.seeds = t["seeds"].value_or(3);
   const std::string talks = word_of(t, "talks");
-  if (t["schema"].value_or(0) != 1 || word_of(t, "kind") != "memory" || !set_slug(out.name, 40) ||
+  if (t["schema"].value_or(0) != 1 || word_of(t, "kind") != "memory_job" || !set_slug(out.name, 40) ||
       !set_slug(out.pack, 40) || !set_slug(talks, 40)) {
-    return proto::Unexpected{std::string("schema = 1, name, kind = \"memory\", pack and talks, each a slug")};
+    return proto::Unexpected{std::string("schema = 1, name, kind = \"memory_job\", pack and talks, each a slug")};
   }
   if (out.seed < 1 || out.seeds < 1 || out.seeds > 20) {
     return proto::Unexpected{std::string("seed from 1, and seeds 1 to 20")};

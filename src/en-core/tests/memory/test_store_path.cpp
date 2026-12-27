@@ -140,6 +140,7 @@ struct Session {
   proto::WorldSnapshot snap() const {
     proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
     if (alone) w.chars.clear();
+    if (row && !w.chars.empty()) w.chars[0].param = *row;
     w.player->ng_lvl = ng;
     if (!region.empty()) {
       proto::Place place;
@@ -162,6 +163,7 @@ struct Session {
     return w;
   }
   bool alone = false;               // the Lantern-Keeper isn't there yet
+  std::optional<decltype(proto::Chr::param)> row;  // of another who stands there in the Lantern-Keeper's place
   std::optional<proto::Gear> gear;  // the Tarnished's, in every snapshot
   std::string fallen;               // the one flag set in every snapshot, by its alias; empty: none read
   Game game;                        // answers for the names, where a test gives the tables
@@ -353,8 +355,30 @@ TEST_CASE("store path: a turn's keys reach its reply's NpcSaid through the core 
   s.leave();
   auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
   REQUIRE(d.has_value());
-  // The knowledge model's keys for the turn's situation: here the region the two stand in. The speaker is no key.
-  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "[\"region:limgrave\"]");
+  // What the talk is about (O283), not the turn's whole situation: the region the two stand in is no part of it.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "");
+}
+
+TEST_CASE("store path: a reply keeps the subjects its talk touched, never where the two stand or who is by (O283)") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  REQUIRE(s.core.load_content(pilot_content(), Realm::Eval).empty());
+  s.region = "limgrave";
+  s.row = 81200;  // Kalé, who has a library to speak from
+  s.boot();
+  s.world(30);
+  s.talk("What of Godrick?", "I keep out of his way.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  const std::string kept = one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'");
+  CAPTURE(kept);
+  CHECK(kept.find("\"npc:godrick\"") != std::string::npos);
+  CHECK(kept.find("\"region:limgrave\"") == std::string::npos);
+  CHECK(kept.find("\"npc:kale\"") == std::string::npos);
 }
 
 TEST_CASE("store path: the next session's chat box opens on the file's lines, above its own (proposal 0012 §3.3)") {

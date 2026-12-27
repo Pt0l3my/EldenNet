@@ -480,14 +480,14 @@ const KnowledgeFiles::Foe* Knowledge::foe_of(std::span<const std::int32_t> bars,
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                       const TurnTalk& talk, std::span<const Seen> seen,
                                                       const Recall& recall) const {
-  return pick_turn(subject, fs, view, talk, seen, recall, nullptr);
+  return pick_turn(subject, fs, view, talk, seen, recall, nullptr, nullptr);
 }
 
 std::vector<std::string> Knowledge::turn_keys(std::size_t subject, const FlagState& fs, const WorldView& view,
                                               const TurnTalk& talk, std::span<const Seen> seen,
-                                              const Recall& recall) const {
+                                              const Recall& recall, std::vector<std::string>* spoken) const {
   std::vector<std::string> keys;
-  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys);
+  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys, spoken);
   return keys;
 }
 
@@ -903,7 +903,8 @@ std::vector<std::string> pointed_at(std::span<const std::string> newest,
 
 std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                 const TurnTalk& talk, std::span<const Seen> seen, const Recall& recall,
-                                                std::vector<std::string>* turn_keys) const {
+                                                std::vector<std::string>* turn_keys,
+                                                std::vector<std::string>* spoken) const {
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
 
@@ -1283,11 +1284,14 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const std::string& item : talk.since) affair(item);
   affair(talk.cued);
   // The turn's keys (turn_keys): the situation's, then what the talk touched is about.
-  const auto keep = [&](std::string_view k) {
-    if (turn_keys == nullptr || k.empty()) return;
-    if (std::find(turn_keys->begin(), turn_keys->end(), k) == turn_keys->end()) turn_keys->emplace_back(k);
+  const auto keep = [&](std::string_view k, bool said = true) {
+    if (k.empty()) return;
+    for (auto* list : {turn_keys, said ? spoken : nullptr}) {
+      if (list != nullptr && std::find(list->begin(), list->end(), k) == list->end()) list->emplace_back(k);
+    }
   };
-  for (const Key& k : keys) keep(k.key);
+  const std::string_view cue = affair_of(talk.cued);
+  for (const Key& k : keys) keep(k.key, k.weight == kPickPrompt || (!cue.empty() && k.key == cue));
   struct Met {
     int moment = 0;  // by the event that prompted the line and by what was newly learned
     int around = 0;  // by those near, by what happened lately and by the place

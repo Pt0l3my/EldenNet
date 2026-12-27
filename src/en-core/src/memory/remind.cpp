@@ -100,11 +100,6 @@ void add_words(std::span<const Memory> all, std::string_view text, double by, st
   }
 }
 
-template <typename A, typename B>
-bool shares(const A& a, const B& b) {
-  return std::ranges::any_of(a, [&](const auto& x) { return std::ranges::find(b, x) != b.end(); });
-}
-
 }  // namespace
 
 std::vector<std::string> stems_of(std::string_view text) {
@@ -205,7 +200,10 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
     for (const std::vector<float>* text : {&of.line, &of.whole}) {
       if (has && !text->empty()) like = std::max(like, static_cast<double>(meaning->like(*text, m.vec)));
     }
-    const bool subject = shares(m.k.keys, moment.keys);
+    // The land two things lie in is no subject of either: it would bring back all that was ever said there.
+    const bool subject = std::ranges::any_of(m.k.keys, [&](const std::string& k) {
+      return !k.starts_with("region:") && std::ranges::find(moment.keys, k) != moment.keys.end();
+    });
     Reminded r{i, 0, RemindedBy::Meaning};
     if (has && like >= least) {
       r.score = like;
@@ -294,8 +292,13 @@ RemindNote remind(TarnishedBlock& b, std::span<const Memory> all, const TalkMome
       const bool holds = k.check_key && proved && proved(*k.check_key);
       whose = std::string(b.spoken ? "" : "overheard, ") + (holds ? "their word, and it proved true" : "their word only");
     }
-    b.reminded.push_back(
-        TarnishedBlock::Line{k.text, k.weight, false, k.check_key.value_or(std::string()), {}, k.id, std::move(whose)});
+    TarnishedBlock::Line line{k.text, k.weight, false, k.check_key.value_or(std::string()), {}, k.id, std::move(whose)};
+    for (const auto* g : {&b.seen, &b.proved, &b.said, &b.heard}) {  // the line it had for its weight, moved here
+      for (const TarnishedBlock::Line& l : *g) {
+        if (l.id == k.id) line.fallen = l.fallen;
+      }
+    }
+    b.reminded.push_back(std::move(line));
   }
   for (auto* g : {&b.seen, &b.proved, &b.said, &b.heard, &b.others}) {
     std::erase_if(*g, [&](const TarnishedBlock::Line& l) {
