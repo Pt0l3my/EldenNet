@@ -611,6 +611,36 @@ TEST_CASE("WHY 2073: a line that gives no name says whose it is, once the Tarnis
   CHECK(told(world(""), {"Do you know Orven?"}) == line);
 }
 
+TEST_CASE("V95: a line on one who has left says so with the name") {
+  const auto told = [](const std::string& left, const std::string& asked) {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      after(files, "knowledge/lore/figures/strangers.toml", "topics  = [\"stranger\", \"waiting\", ", "\"orven\", ");
+      const std::string gone = "A stranger who waited by the castle road has gone from there.";
+      for (ContentFile& f : files) {
+        if (f.path != "knowledge/lore/figures/strangers.toml") continue;
+        const std::size_t at = f.text.find("text ");
+        REQUIRE(at != std::string::npos);
+        const std::string part = "\n  [[entry.part]]\n  id      = \"gone\"\n  topics  = [\"orven\"]\n"
+                                 "  named   = \"Orven\"\n\n    [[entry.part.version]]\n    when    = [\"true\"]\n";
+        f.text.insert(f.text.find('\n', at) + 1, part + left + "    text    = \"" + gone + "\"\n");
+      }
+    });
+    Moment m;
+    m.player = {asked};
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t warden = units_subject(w, "test_tollwarden");
+      const std::vector<KnowledgeLine> lines = w.knowledge.knowledge_lines(warden, fs, w.knowledge.derive(fs), talk);
+      for (const KnowledgeLine& l : lines) {
+        if (l.id == kStranger + std::string("#gone")) return l.text;
+      }
+      return std::string();
+    });
+  };
+  const std::string gone = "A stranger who waited by the castle road has gone from there.";
+  CHECK(told("    left    = true\n", "Do you know Orven?") == gone + " Orven is there no longer.");
+  CHECK(told("", "Do you know Orven?") == gone + " That is Orven.");
+}
+
 TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
   // Words the shipped library has nowhere, since how many of its units hold a word is what counts.

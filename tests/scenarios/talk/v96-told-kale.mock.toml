@@ -1,0 +1,13 @@
+# The replies of v96-told-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A fine name for a horse."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Your horse, by your own word."
+first_token_ms = 600
+chunk_ms = 40
