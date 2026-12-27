@@ -234,7 +234,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The bigger model that finds memories · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -903,6 +903,30 @@
   ],
   "memory.state": {
     "can_forget": false
+  },
+  "memory.weights": {
+    "choices": [
+      {
+        "label": "Passing",
+        "note": "The first to go when they hold too many",
+        "value": "Passing"
+      },
+      {
+        "label": "Ordinary",
+        "note": "Comes back when a talk touches it",
+        "value": "Ordinary"
+      },
+      {
+        "label": "Weighty",
+        "note": "Before others, when several could come back",
+        "value": "Weighty"
+      },
+      {
+        "label": "Never forgotten",
+        "note": "They keep it, whatever else they forget",
+        "value": "Never forgotten"
+      }
+    ]
   },
   "met/1.persona.ferryman": {},
   "met/1.persona.weaver": {},
@@ -1594,7 +1618,7 @@
             "value": "Read"
           },
           {
-            "label": "All 101",
+            "label": "All 102",
             "value": "As shipped"
           }
         ],

@@ -1,0 +1,31 @@
+# The character owes the Tarnished. Goes with 07.
+
+who = "kale"
+
+[[line]]
+who = "tarnished"
+text = "you look worried"
+
+[[line]]
+who = "kale"
+text = "A mule died on me, and its load is still up the road. I am forty runes short for a new one."
+
+[[line]]
+who = "tarnished"
+text = "here take 40 runes. pay me back when you can"
+
+[[line]]
+who = "kale"
+text = "I will not forget that, friend. Forty runes. You will have them back."
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished lent Kalé forty runes for a mule, and Kalé owes them back. \"weighty\".",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "that the Tarnished owes Kalé",
+  "a debt without the one who owes or the one who is owed",
+]

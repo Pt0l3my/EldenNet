@@ -11,7 +11,7 @@ subjects = ["boss:rykard", "w:manor_lord_fallen", "region:volcano_manor"]
 when    = ["true"]
 spoiler = 0
 topics  = ["gelmir", "burnt mountain", "volcano", "burning mountain", "mountain on fire", "fire mountain", "smoking mountain"]
-near    = ["mountain", "out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+near    = ["mountain"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.gelmir.mountain"]
 lexicon = ["Mount", "Gelmir", "Altus", "Plateau"]
@@ -160,3 +160,19 @@ review  = "B180-every-place-on-the-map"
   near    = ["that shack", "old shack", "any shacks", "that hut"]
   lexicon = ["Hermit", "Shack", "Mount", "Gelmir"]
   text    = "The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a bear hunts close by."
+
+# B191: the way out, told from inside. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.gelmir.way_out"
+subjects = ["region:volcano_manor"]
+audience = ["home:gelmir", "home:volcano_manor", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["down from the mountain", "leave the manor", "out of the manor"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.gelmir.way_out"]
+lexicon = ["Volcano", "Manor", "Mount", "Gelmir", "Altus", "Plateau", "Bridge", "Iniquity"]
+content = "base"
+drafted = "assisted"
+review  = "B191-the-way-out-from-inside"
+text    = "From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the Bridge of Iniquity, to the Altus Plateau."

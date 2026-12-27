@@ -594,7 +594,10 @@ class Core {
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
   // The search by meaning among a character's memories (O283; remind.hpp), given before the first step or once its file
   // is read; none: words, people and subjects alone bring a memory back.
-  void set_meaning(std::optional<MeaningSearch> m) { meaning_ = std::move(m); }
+  void set_meaning(std::optional<MeaningSearch> m) {
+    store_.set_search_model(m ? m->model : std::string());
+    meaning_ = std::move(m);
+  }
   // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
   // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] bool lets(std::size_t persona, Allow key) const;

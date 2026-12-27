@@ -476,11 +476,11 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   }
   // What the answer says is over, and nothing the persona never forgets nor what the answer changed just now.
   if (o.contains("over") && o["over"].is_array()) {
-    const auto prot = protected_keepsake(old);
     for (const json& given : o["over"]) {
       if (!given.is_string()) continue;
       const std::string id = given.get<std::string>();
-      if (std::ranges::find(known, id, &Keepsake::id) == known.end() || (prot && old.keepsakes[*prot].id == id)) continue;
+      const auto was = std::ranges::find(known, id, &Keepsake::id);
+      if (was == known.end() || was->weight >= kNeverForgotten - 1e-9) continue;
       const auto it = std::ranges::find(out, id, &Keepsake::id);
       if (it != out.end() && std::ranges::find(known, *it) == known.end()) continue;
       if (it != out.end()) out.erase(it);
@@ -515,7 +515,8 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       out.erase(victim);
     }
   };
-  // Those about other NPCs have a room of their own (MEM §2.3).
+  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out: fourteen in all, which
+  // the file takes since migration 0006.
   std::set<std::string> people;
   for (const Keepsake& k : out) {
     if (!about_npc(k).empty()) people.insert(k.about);
@@ -523,8 +524,6 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   for (const std::string& who : people) evict(kOthersEach, [&](const Keepsake& k) { return k.about == who; });
   evict(kOthersMax, [](const Keepsake& k) { return !about_npc(k).empty(); });
   evict(8, [](const Keepsake& k) { return about_npc(k).empty(); });
-  // And eight in all: the file takes no longer a list (npc_journal's CHECK), and refuses the version whole.
-  evict(8, [](const Keepsake&) { return true; });
   j.keepsakes = std::move(out);
   j.next_keepsake = v.next_keepsake = next;
   // 7. Promotion: each check key as it stands now.

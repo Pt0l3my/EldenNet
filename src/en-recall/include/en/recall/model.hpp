@@ -49,6 +49,8 @@ class Model {
   // or its opposite: nothing is ever dropped by it.
   [[nodiscard]] virtual float least() const noexcept = 0;
   [[nodiscard]] virtual float twin() const noexcept = 0;
+  // Whether it knows Chinese, Japanese and Korean. To a net that doesn't, a line in them is like everything.
+  [[nodiscard]] virtual bool cjk() const noexcept = 0;
   // The text's numbers, their length one. What is longer than the net's places is cut at its end; a text with no word
   // in it gets numbers too (the net's own for nothing).
   [[nodiscard]] virtual std::vector<float> embed(std::string_view text, Side side) const = 0;

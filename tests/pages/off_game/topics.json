@@ -681,7 +681,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The bigger model that finds memories · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -2057,6 +2057,10 @@
           "label": "What it is"
         },
         {
+          "id": "stays",
+          "label": "How much it matters"
+        },
+        {
           "id": "when",
           "label": "Play time"
         }
@@ -2105,6 +2109,10 @@
           "label": "What it is"
         },
         {
+          "id": "stays",
+          "label": "How much it matters"
+        },
+        {
           "id": "when",
           "label": "Play time"
         }
@@ -2119,6 +2127,7 @@
         {
           "id": "1.lantern_keeper.k1",
           "kind": "A memory",
+          "stays": "Never forgotten",
           "text": "They asked whose lamp it was.",
           "when": "15 min"
         },
@@ -2195,6 +2204,10 @@
           "label": "What it is"
         },
         {
+          "id": "stays",
+          "label": "How much it matters"
+        },
+        {
           "id": "when",
           "label": "Play time"
         }
@@ -2214,7 +2227,9 @@
           "edit": "2.lantern_keeper.k1",
           "id": "2.lantern_keeper.k1",
           "kind": "A memory",
+          "stays": "Ordinary",
           "text": "They said they would bring oil for the lamp.",
+          "weigh": "2.lantern_keeper.k1",
           "when": "10 min",
           "whole": "They said they would bring oil for the lamp."
         },
@@ -2589,7 +2604,7 @@
           ],
           [
             {
-              "text": "How long it stays: always, the one they hold on to before any other."
+              "text": "How much it matters to them: most of all, the one they hold on to before any other."
             }
           ],
           [
@@ -2714,7 +2729,7 @@
           ],
           [
             {
-              "text": "How long it stays: a long while."
+              "text": "How much it matters to them: ordinary."
             }
           ],
           [
@@ -2816,6 +2831,30 @@
   "memory.state": {
     "can_forget": false,
     "sentence": "3 backups, the newest of 27 November 2026, 14:05."
+  },
+  "memory.weights": {
+    "choices": [
+      {
+        "label": "Passing",
+        "note": "The first to go when they hold too many",
+        "value": "Passing"
+      },
+      {
+        "label": "Ordinary",
+        "note": "Comes back when a talk touches it",
+        "value": "Ordinary"
+      },
+      {
+        "label": "Weighty",
+        "note": "Before others, when several could come back",
+        "value": "Weighty"
+      },
+      {
+        "label": "Never forgotten",
+        "note": "They keep it, whatever else they forget",
+        "value": "Never forgotten"
+      }
+    ]
   },
   "met/1.met.ferry_warden": {
     "heard": {
@@ -3521,7 +3560,7 @@
             "value": "Read"
           },
           {
-            "label": "All 101",
+            "label": "All 102",
             "value": "As shipped"
           }
         ],

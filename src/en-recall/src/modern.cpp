@@ -109,6 +109,7 @@ class Modern final : public Model {
   // memories, each beside a second telling and one close by that says something else (WHY§2096).
   float least() const noexcept override { return 0.27F; }
   float twin() const noexcept override { return 0.88F; }
+  bool cjk() const noexcept override { return true; }  // measured (WHY§2099)
   // The net makes no difference between the two sides.
   std::vector<std::int32_t> cut(std::string_view text, Side) const override { return pieces_.cut(text, kPlaces); }
 

@@ -31,7 +31,6 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   id      = "road"
   audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["road north", "into liurnia", "through the castle"]
-  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this"]
   text    = "The only road into Liurnia runs through Stormveil Castle."
 
   # A road and no more: it tells nothing of the castle or of what lies beyond. An NPC's own file may keep it for
@@ -173,7 +172,7 @@ text    = "A highway follows the east shore of Liurnia's lake north, from the cl
   [[entry.part]]
   id      = "bellum"
   topics  = ["bellum highway", "road to the lift", "north-east"]
-  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+  near    = ["beyond this", "further on", "beyond here"]
   text    = "The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus."
 
   [[entry.part]]
@@ -608,3 +607,31 @@ review  = "B180-every-place-on-the-map"
   topics  = ["moonlight altar", "heights in the south-west", "tableland in the south-west", "moonfolk"]
   lexicon = ["Liurnia"]
   text    = "High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have built there, long ago."
+
+# B192: the ways out, told from inside, as B191 has it for other lands.
+[[entry]]
+id      = "lore.places.liurnia.way_out"
+when    = ["true"]
+spoiler = 0
+topics  = ["out of liurnia", "leave liurnia"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.liurnia.way_out"]
+lexicon = ["Liurnia", "Stormveil", "Castle", "Altus", "Plateau", "Grand", "Lift", "Dectus"]
+content = "base"
+drafted = "assisted"
+review  = "B192-directions-that-hold-everywhere"
+text    = "The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the Grand Lift of Dectus or a steep climb through the cliffs."
+
+# B194: how deep the lake is, for whoever asks in its land about swimming (V108: "the lake takes what it touches").
+[[entry]]
+id      = "lore.places.liurnia.wading"
+when    = ["true"]
+spoiler = 0
+topics  = ["wade the lake", "ride across the lake"]
+near    = ["can I swim", "can you swim", "swim here", "swim across", "across the water", "cross the water", "over the water"]
+src     = ["lore-note:places.liurnia.shallows"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B194-each-in-its-own-place"
+text    = "Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across."

@@ -92,6 +92,7 @@ std::optional<en::core::MeaningSearch> search_for_core() {
   m.model = model->name();
   m.least = model->least();
   m.twin = model->twin();
+  m.cjk = model->cjk();
   m.line = [model](std::string_view line) {
     const std::uint64_t from = mono_us();
     std::vector<float> of = model->embed(line, en::recall::Side::Asked);

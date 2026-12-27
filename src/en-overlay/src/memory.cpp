@@ -1458,6 +1458,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     // journey's rows have not: it is read only.
     const std::vector<Memory> held = memories_of(*m, *f->journey(k_of->first));
     json memories = json::array();
+    std::size_t bytes = 0;
     for (const Memory& x : held) {
       const std::string id = std::string(*key) + "." + x.item;
       json r = {{"id", id}, {"text", row_text(x.text)}, {"kind", x.kind}, {"when", x.pt ? play_clock(*x.pt) : std::string()}};
@@ -1473,11 +1474,13 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
           r["whole"] = x.text;  // what Edit begins with
         }
       }
+      if (bytes += r.dump().size() + 1; bytes > kMemoryRowsBytes) break;
       memories.push_back(std::move(r));
     }
+    const std::size_t listed = memories.size();
     json columns = json::array({column("text", "Memory"), column("kind", "What it is"),
                                 column("stays", "How much it matters"), column("when", "Play time")});
-    if (const std::size_t all = count_of(*m, *f->journey(k_of->first)); all > held.size() && !m->others.empty()) {
+    if (const std::size_t all = count_of(*m, *f->journey(k_of->first)); all > listed && !m->others.empty()) {
       item("Memories", grouped(all) + ", of which the newest are listed");
     }
     if (const std::uint32_t more = played ? m->running + m->queued : 0; more != 0) {

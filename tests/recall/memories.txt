@@ -1,0 +1,511 @@
+# id|importance|subjects|what the trader remembers. The first 110 are what the lines ask for (m), the other 400 stand by (x).
+m1|0.3|their past; an old trade; early rising|The Tarnished told me they were a baker before they came here, and that they still wake before dawn.
+m2|0.2|trade; throwing knives; payment|They bought three throwing knives from me and paid without haggling.
+m3|0.2|directions; a smith; the coast road|They asked me where the nearest smith is, and I sent them up the coast road.
+m4|0.8|a brother; hanging; wrongful death; family|The Tarnished said their brother was hanged for a theft he did not do.
+m5|0.2|laughter; a hat; small humour|They laughed at my hat and I laughed with them, for once.
+m6|0.4|a bear; the mule; violence; protection|I saw the Tarnished kill the bear that had been at my mule for a week.
+m7|0.2|a promise; plum wine; a vineyard|They promised to bring me a bottle of plum wine from the vineyard on the hill.
+m8|0.2|a broken promise; plum wine; forgetfulness|They forgot the plum wine, and told me so before I could ask.
+m9|0.9|violence; a blow; a price dispute|The Tarnished struck me across the face when I would not lower my price.
+m10|0.6|an apology; forgiveness; the blow|They came back the next morning and begged my pardon for the blow.
+m11|0.4|fear; deep water; a boat|They told me they are afraid of deep water since a boat went down under them.
+m12|0.3|a lantern; the mine; a loan|I lent them my lantern for the mine, and they brought it back with a cracked glass.
+m13|0.3|repayment; fairness; the lantern|They paid me double for the broken lantern glass.
+m14|0.6|love; Marren; a lost love|The Tarnished asked if I had ever loved anyone, and I spoke of Marren, who left with the caravan.
+m15|0.5|Marren; a scarf; the harbour|They told me they saw a woman with Marren's scarf at the harbour.
+m16|0.4|a promise; the harbour woman; Marren|They swore they would ask the harbour woman her name for me.
+m17|0.9|plans of violence; the keep on the cliff; killing a lord|The Tarnished said they mean to take the keep on the cliff and hang its lord.
+m18|0.9|killing; the lord; the keep|They told me the lord of the keep is dead by their hand.
+m19|0.4|red rot; illness; cures|They asked for a cure for the red rot, and I had none to sell.
+m20|0.6|red rot; illness; their arm|The Tarnished showed me the rot on their arm, black to the elbow.
+m21|0.4|healing; a hermit; red rot|They came by with their arm healed, and said a hermit's moss had done it.
+m22|0.6|reading; illiteracy; a personal weakness|They told me they cannot read, and asked me to read them a letter.
+m23|0.6|their mother; family; home|The letter I read them was from their mother, asking them to come home for the harvest.
+m24|0.6|grief; homesickness; their mother|They wept when I read the letter, and I looked away.
+m25|0.5|teaching; letters; kindness|I taught them the first six letters with a stick in the sand.
+m26|0.3|writing; pride; their name|They wrote their own name in the sand and were as proud as a child.
+m27|0.3|the trader's waiting; a question; secrets|The Tarnished asked me why I never leave this spot, and I would not say.
+m28|0.8|their son; waiting; family loss|I told them at last that I wait here because my son was told to find me here.
+m29|0.6|a promise; the trader's son; a search|They said they would look for a boy with a burnt hand on their road.
+m30|0.7|the son; a failed search; grief|They found no trace of my son in the marsh villages, and said it to my face.
+m31|0.2|a drinking song; good company; the fire|The Tarnished sang a drinking song at my fire, badly, and knew all nine verses.
+m32|0.5|incense; a brother; hanging|They told me they hate the smell of incense, for it was burned at their brother's hanging.
+m33|0.5|a warning; riders; danger on the road|They warned me of riders on the south road, and I moved my mule behind the wall.
+m34|0.5|riders; safety; a warning kept|The riders came that night, as the Tarnished had said, and passed me by.
+m35|0.5|a father; the bell; a wish|They asked me what I would do with a thousand runes, and I said I would buy back my father's bell.
+m36|0.4|a false gift; the bell; a pawn house|They brought me a bell from the pawn house, but it was not my father's.
+m37|0.3|the bell; the mule; keeping a gift|I kept the wrong bell anyway, and hung it on the mule.
+m38|0.1|jokes; humour; banter|The Tarnished told me a joke about a monk and a lobster that I will not repeat.
+m39|0.5|the masked preacher; distrust; the bridge|They told me they do not trust the masked preacher by the bridge.
+m40|0.8|the masked preacher; blood sacrifice; danger|The masked preacher had asked them for a maiden's blood, they said.
+m41|0.3|bread; a gift; cooking|They gave me a sack of flour and showed me how to bake flat bread on a stone.
+m42|0.2|bread; kindness; cooking|My first bread burned, and the Tarnished ate it all the same.
+m43|0.2|past service; a queen; cooking|They told me they once served in a queen's kitchen and burned the queen's goose.
+m44|0.6|a warning; the well; poison|I told them the well by the chapel is poisoned.
+m45|0.6|a dead friend; poison; gratitude|They thanked me for the warning about the well, for a friend of theirs had drunk there and died.
+m46|0.6|Osk; death; burial|The Tarnished buried their friend Osk beneath the chapel tree.
+m47|0.5|Osk; remembrance; a request|They asked me to lay a flower for Osk whenever I pass the chapel.
+m48|0.4|Osk; remembrance; a kept promise|I laid a white flower for Osk, and told them so.
+m49|0.5|a sword; stolen goods; the wolf's head|They sold me a sword with a wolf's head, and would not tell me whose it had been.
+m50|0.7|a knight; a lie; the wolf's head sword|A knight came asking after the wolf's head sword, and I lied to him for the Tarnished.
+m51|0.7|theft; a sleeping man; the sword|They told me the wolf's head sword was taken from a man who was asleep.
+m52|0.5|refusal; theft; honesty|I told them I do not deal in the goods of sleeping men, and gave the sword back.
+m53|0.4|dreams; a burning tree; sleep|They told me they sleep badly and dream of a burning tree.
+m54|0.3|a remedy; sleep; kindness|I gave them valerian for the dreams and took no coin.
+m55|0.3|sleep; recovery; the lake|They said the valerian helped, and that they slept a whole night by the lake.
+m56|0.3|faith; grace; belief|The Tarnished asked if I believe in the grace they follow, and I said I believe in dry boots.
+m57|0.3|golden light; grace; guidance|They showed me where the golden light points, though I saw nothing at all.
+m58|0.4|lost guidance; grace; a season|They told me the light had stopped pointing for them for a whole season once.
+m59|0.6|cowardice; a troll; running away|I saw the Tarnished run from the troll at the ford and leave their horse.
+m60|0.4|a horse; shame; running away|They told me the horse at the ford lived, and that they are ashamed of running.
+m61|0.2|Biscuit; the horse; naming|They named the horse Biscuit.
+m62|0.2|Biscuit; kindness; an apple|I fed Biscuit an apple while the Tarnished slept.
+m63|0.2|arrows; fire; weapons|They asked for arrows, and I had only the fire kind, which they fear to use.
+m64|0.5|a fire; a barn; a youthful mistake|They told me they burned down a barn by mistake when they were young.
+m65|0.6|a ring; trust; a secret|The Tarnished asked me to hold a ring for them and not to ask.
+m66|0.3|a ring; a returned keepsake; trust|They came for the ring after nine days, and seemed surprised I still had it.
+m67|0.7|marriage; a ring; a wedding plan|They told me the ring was to be their wedding ring.
+m68|0.6|a broken engagement; betrayal; romance|The one they were to marry married their cousin instead, they said, and shrugged.
+m69|0.4|the capital; great lords; the gate|They told me the capital's gate will not open to anyone who has not beaten two great lords.
+m70|0.3|the academy; a map; directions|They asked me which way the academy lies, and I drew them a map on a hide.
+m71|0.2|a bad map; anger; the bog|They came back angry, for my map had led them into a bog.
+m72|0.3|boots; an apology; the bog|I gave them a pair of boots for the bog, and we were even.
+m73|0.2|sorcerers; the academy; rumour|They told me the sorcerers at the academy wear stone heads and never take them off.
+m74|0.2|magic; a kettle; a scroll|The Tarnished bought a scroll of cold magic and froze my kettle showing it to me.
+m75|0.1|a talking jar; a hole; rumour|They told me a talking jar had asked them to help it out of a hole.
+m76|0.1|the talking jar; heroes; joking|They told me the jar is a warrior and wants to be a hero, and I said good luck to it.
+m77|0.5|kindness; the blind girl; charity|I saw the Tarnished give their last bread to the blind girl who sits by the road.
+m78|0.6|the blind girl; her father's death; violence|They told me the blind girl's father was killed by those who served him.
+m79|0.6|the blind girl; disappearance; secrecy|The blind girl is gone from the road, and they would not say what became of her.
+m80|0.3|the man in blue; maps; a search|They asked me to keep an eye out for a man in blue who sells maps.
+m81|0.6|the man in blue; a warning; fear|The man in blue came by, and I told him the Tarnished was looking for him; he turned pale.
+m82|0.7|betrayal; the man in blue; thieves|They told me the man in blue had sold them out to a band of thieves.
+m83|0.3|loneliness; the mule; companionship|They asked me whether I am ever lonely, and I said a mule is good company.
+m84|0.2|dice; gambling; runes|The Tarnished played dice with me and lost forty runes.
+m85|0.2|dice; cheating; runes|They won their forty runes back with dice I think were weighted.
+m86|0.3|honesty; lies; a joke|They told me they have never told a lie in their life, which was one.
+m87|0.5|their name; Wren; identity|They told me their name is Wren.
+m88|0.6|secrecy; the north; hiding|They asked me not to tell anyone from the north that I had seen them.
+m89|0.5|the northerners; a lie; hiding the Tarnished|Two northerners came with a drawing of the Tarnished, and I sent them the wrong way.
+m90|0.9|killing; the north; a tax man|They told me they had killed a tax man in the north, and that he had it coming.
+m91|0.4|a gift; carving; a wooden bird|They gave me a carved wooden bird they had made themselves.
+m92|0.3|the wooden bird; a keepsake; a gift|I keep the wooden bird on the counter where I can see it.
+m93|0.3|carving; sleeplessness; hobbies|They told me they carve when they cannot sleep.
+m94|0.6|the woman by the fire; mystery; a question|They asked what I know of the woman who came to them by the fire at night.
+m95|0.8|the woman by the fire; a bargain; power|They told me the woman by the fire offered to turn runes into strength, and they took her hand.
+m96|0.6|the woman by the fire; a quarrel; disappearance|They said that the woman of the fire vanished after a quarrel about burning something.
+m97|0.3|snow; injury; the high country|They told me it had snowed in the high country, and that they had lost two toes.
+m98|0.3|fur mittens; kindness; refusing runes|I sold them fur mittens and would not hear of runes.
+m99|0.7|trust; loyalty; the trader's place|The Tarnished told me I am the only one here who has never wanted anything of them.
+m100|0.6|the throne; a future; an invitation|They told me they will sit on the throne, and asked whether I would come and sell there.
+m101|0.3|the throne; the mule; conditions|I said I would come to the throne if there is a dry place for the mule.
+m102|0.3|the eastern bridge; trade routes; news|They told me the bridge to the east has fallen, and the traders go round by the north.
+m103|0.7|poison; a request to kill; refusal|They asked me for poison that leaves no trace, and I said I sell nails and onions.
+m104|0.5|poison; a change of heart; mercy|They told me they had thought better of the poison.
+m105|0.6|a wounded soldier; mercy; the other side|I saw the Tarnished carry a wounded soldier on their back, though he was of the other side.
+m106|0.5|the soldier; gratitude; mercy|The soldier they carried lived, and sends his thanks through me.
+m107|0.3|swimming; childhood; fear|They told me they could not swim even as a child.
+m108|0.4|drinking; friendship; companionship|They drank with me until the stars went out, and spoke of nothing at all.
+m109|0.3|a big sword; pretence; weapons|They told me the big sword on their back is too heavy for them and only for show.
+m110|0.2|cooking; onions; teaching|They asked me to teach them to cook onions as I do.
+x1|0.2|figs; market|They sold me a bundle of dried figs from the southern caravan and swore they were fresh.
+x2|0.1|weather; rain|It rained for three days straight, and the Tarnished said the sky was crying for the mule.
+x3|0.2|cart; wheel|They helped me lift a cart wheel out of the mud before the sun went down.
+x4|0.1|sparrows; roof|A pair of sparrows nested in the eaves above my stall, and the Tarnished named them after my debts.
+x5|0.3|debt; coin|They owed me four silver for a saddle and paid it in copper with a grin.
+x6|0.4|fever; sickness|I lay sick with a fever for a week, and the Tarnished brought broth every evening without fail.
+x7|0.2|soup; kitchen|They made a thin barley soup in my pot, and it was better than mine.
+x8|0.1|hat; wind|A gust took my hat into the river, and the Tarnished fished it out with a stick.
+x9|0.3|bridge; toll|They refused to pay the bridge toll and argued with the keeper until he let them cross.
+x10|0.2|horseshoe; forge|I asked the Tarnished to hold a horseshoe while I hammered it, and they did so steadily.
+x11|0.5|sickness; mother|The Tarnished told me their mother died of a cough while they were away at war.
+x12|0.2|tea; herbs|They brewed a bitter tea of mint and nettle and swore it cured every ill in the valley.
+x13|0.1|goat; field|A goat butted the Tarnished off a fence, and they laughed until they had to sit down.
+x14|0.3|wedding; feast|They danced at the village wedding with a widow who stepped on their feet all night.
+x15|0.2|shoes; leather|I mended the Tarnished's boots with waxed thread, and they wore them to the next town.
+x16|0.4|plague; village|They told me the plague had emptied the village to the east and warned me not to go.
+x17|0.2|cloak; wool|They bought a grey wool cloak and wore it so long that it smelled of smoke.
+x18|0.1|rope; knot|The Tarnished tied a knot I had never seen, and showed me how to undo it.
+x19|0.3|tavern; ale|At the Crooked Mug they drank four ales and still walked straight out the door.
+x20|0.2|cats; thieves|A thin grey cat stole my dried herring, and the Tarnished chased it into a cellar.
+x21|0.5|famine; grain|The Tarnished bought the last of my grain and shared it out among the starving children.
+x22|0.2|moon; night|They pointed out a moon with a red ring around it and said it meant snow.
+x23|0.3|river; fishing|They caught a silver trout with their bare hands and let it go again without a word.
+x24|0.1|map; coast|The Tarnished sketched the coast from memory and got the harbour's shape nearly right.
+x25|0.4|oath; promise|They swore on their sword that they would pay me back before the thaw, and they did.
+x26|0.2|pipe; tobacco|They smoked a clay pipe I gave them and coughed until their eyes ran.
+x27|0.3|rumour; king|A rumour came that the old king had fled the capital, and the Tarnished went quiet all evening.
+x28|0.1|lamp; oil|I sold them a pint of lamp oil, and they paid me in buttons.
+x29|0.2|stew; rabbit|They shot a rabbit with a sling and cooked it in a pot with wild garlic.
+x30|0.4|flood; fields|The spring flood took my lower field, and the Tarnished helped me dig the drains again.
+x31|0.2|cups; pottery|They broke a cup of fine clay and then bought me a whole set to make up for it.
+x32|0.3|smuggler; boat|They asked me to hide a crate of salt from the tax men, and I refused in the end.
+x33|0.1|apples; orchard|They picked apples in the abbey orchard and came back with their pockets bulging.
+x34|0.5|murder; alley|I saw the Tarnished pull a dagger on a drunk who had struck a girl in the alley.
+x35|0.2|horses; stable|The stable boy told me the Tarnished had mucked out all twelve stalls without being asked.
+x36|0.3|rope; well|They lowered me into the well on a rope to fetch a dropped purse, and never once let go.
+x37|0.2|grapes; vines|They tasted a grape from the hill and spat it out, saying the vintner had cheated them.
+x38|0.1|dust; road|A dust storm rolled across the plain, and the Tarnished tied a wet cloth over my face.
+x39|0.4|tax; collector|The tax collector came with a list, and the Tarnished paid my share without telling me.
+x40|0.2|song; flute|They whistled a tune I did not know, and then a second, and then gave up.
+x41|0.3|debt; blacksmith|They owed the blacksmith for a dagger and sent him a fat hen instead.
+x42|0.2|hound; farm|A farm dog followed the Tarnished for two days, and they could not shake it off.
+x43|0.1|storm; thunder|They sat with me through a thunderstorm and counted the flashes out loud.
+x44|0.5|fire; barn|A lamp tipped in the hay loft, and the Tarnished climbed up to beat out the fire alone.
+x45|0.2|gloves; hands|They gave me gloves knitted by an old woman in the mountains, far too small for my hands.
+x46|0.3|sheep; shepherd|They helped a shepherd round up forty sheep and were covered in mud to the hips.
+x47|0.1|pears; tree|They ate a pear off the tree by my shop and said it was the finest they had tasted.
+x48|0.3|festival; pig|At the midsummer fair they won a pig in a foot race and gave it to the orphans.
+x49|0.2|cloth; dye|They wanted a blue dye for their cloak, and I told them it was made from crushed beetles.
+x50|0.4|spear; smithy|They asked me to sell their old spear, and I refused, for it was too good to be sold.
+x51|0.2|spoon; wood|They whittled me a wooden spoon in an evening, and it is still the best I own.
+x52|0.1|moths; candle|Moths kept circling the Tarnished's candle, and they let each one out of the window.
+x53|0.3|cold; winter|A bitter winter came early, and the Tarnished sold me their spare blankets at cost.
+x54|0.2|kite; wind|A boy flew a kite over my stall, and the Tarnished held the string while he ran.
+x55|0.4|ghost; graveyard|They told me the graveyard by the mill is haunted, and that the ghost is a tailor.
+x56|0.3|ghost; chapel|I heard a child singing in the chapel at night, and the Tarnished said it was only wind.
+x57|0.2|coins; purse|They counted out my coins in a slow voice, one by one, to be sure I was not cheated.
+x58|0.5|betrayal; partner|My old partner sold my cart to a stranger, and the Tarnished helped me get it back.
+x59|0.1|hens; yard|The Tarnished chased my hens around the yard for an hour, and not one was caught.
+x60|0.3|tailor; coat|They had a coat cut for them by a tailor in the south, and it fit them like a glove.
+x61|0.2|dogs; kennel|They taught my dog to sit by holding a piece of dried meat over its head.
+x62|0.4|sickness; children|The Tarnished nursed three children through the summer cough and never once complained.
+x63|0.2|copper; mine|They found a vein of copper in the hills and asked me if it was worth digging.
+x64|0.1|toys; carving|They gave a wooden horse to a toddler at the fair, and the mother nearly wept.
+x65|0.3|prayer; shrine|They knelt at the roadside shrine for a long time and would not say what they asked.
+x66|0.2|music; drums|They beat a drum at the festival until their hands blistered, and then kept going.
+x67|0.4|rival; trader|A rival trader tried to ruin my stall, and the Tarnished stood there the whole day with me.
+x68|0.2|sheep; wool|They sheared a ram badly and cut themselves, and laughed about it all the way home.
+x69|0.3|purse; silver|A heavy purse of silver came to me by mistake, and the Tarnished made me give it back at once.
+x70|0.1|fog; harbour|Fog rolled into the harbour, and the Tarnished walked beside my cart the whole way home.
+x71|0.5|rescue; millrace|They pulled a drowned boy from the millrace and sat beside him until the healer came.
+x72|0.2|bees; hive|They robbed a wild hive for honey and came back with three stings on one hand.
+x73|0.3|grudge; neighbour|A neighbour has a grudge against me over a fence, and the Tarnished offered to move it.
+x74|0.2|barley; harvest|They cut barley beside the farmers all afternoon and were paid in a sack of it.
+x75|0.1|cards; carters|They tried a card game with the carters and lost the first round on purpose.
+x76|0.4|poacher; forest|I caught a poacher on my land, and the Tarnished let him go with only a warning and a kick.
+x77|0.2|hats; feathers|They bought a hat with a green feather and wore it at a comical angle for a month.
+x78|0.3|oxen; plough|They ploughed a field behind two oxen, and the oxen were the better farmers of the two.
+x79|0.5|flood; village|They swam across the flooded ford with a rope to fetch a family off a roof.
+x80|0.1|snails; garden|They gathered a bucket of snails from my garden and set them loose by the road.
+x81|0.2|milk; cow|A cow kicked over my milk pail, and the Tarnished said it had done the same to them.
+x82|0.3|mill; wheel|They fixed the mill wheel's broken paddle in one afternoon with two planks and nails.
+x83|0.4|smallpox; scars|They have a faded pox scar on the cheek, and say they were lucky to keep their eyes.
+x84|0.2|pigeons; tower|They trained a pigeon to find its way to the keep, and it flew off and never returned.
+x85|0.1|cabbage; garden|They grew a cabbage bigger than a helmet and carried it to my stall like a prize.
+x86|0.3|cheese; cellar|I sold them a wheel of hard cheese, and they ate half of it sitting on my step.
+x87|0.2|dragon; hills|They told me a tale about a dragon in the hills, and I half believed it.
+x88|0.5|blood; hunt|They came back from the hunt soaked in blood, saying the beast had been worse than they feared.
+x89|0.2|oil; lamp|They lit my lamps for me one dark evening, as I could not reach the top shelf.
+x90|0.3|horses; race|They raced a grey mare at the spring fair and came third, which they called a victory.
+x91|0.1|crows; field|A flock of crows followed the Tarnished across the field, and they spoke to them like friends.
+x92|0.4|treachery; guard|A guard took a bribe to let a thief through my gate, and the Tarnished chased the man down.
+x93|0.2|pots; kiln|They helped me fire a kiln of clay pots and burned their eyebrows doing it.
+x94|0.3|tools; hammer|They lent me a heavy hammer and told me it had broken three smiths before me.
+x95|0.2|rain; roof|A leak in my roof soaked the Tarnished's bedroll, and they slept in my doorway anyway.
+x96|0.1|songbirds; dawn|A blackbird sang outside my window every dawn, and the Tarnished said it was a good omen.
+x97|0.4|healer; salve|A healer in the hills sold them a salve that burned like coals, and they swore by it.
+x98|0.2|hay; loft|They slept in my hay loft for a week and came down each morning covered in straw.
+x99|0.3|river; ferry|They rowed my cart across the river in a leaky ferry and bailed with their helmet.
+x100|0.5|funeral; child|They stood at the funeral of a stranger's child and wept without anyone asking them to.
+x101|0.2|rain; cloak|They pulled their hood up against the drizzle and told me it was the only warm thing they owned.
+x102|0.3|dogs; packs|A pack of wild dogs chased my cart, and the Tarnished threw them the rest of my cheese.
+x103|0.1|pumpkins; field|They carried two pumpkins from the field to my stall and said they were heavier than they looked.
+x104|0.4|bandits; road|Bandits stopped my cart on the moor, and the Tarnished talked them into leaving with a bag of salt.
+x105|0.2|boots; mud|My boots split in the mud, and the Tarnished stitched them with a bone needle by the fire.
+x106|0.3|dowry; sister|They told me their younger sister needed a dowry and asked if I would help them find one.
+x107|0.2|fish; smoke|They smoked a barrel of herring in my shed, and I could taste it for a month.
+x108|0.5|stillbirth; neighbour|My neighbour lost a newborn in the night, and the Tarnished sat with her until morning.
+x109|0.1|wind; shutters|A shutter banged all night in the wind, and the Tarnished took it off its hinges.
+x110|0.3|tithe; priest|The village priest demanded a tithe from me, and the Tarnished argued him down to half.
+x111|0.2|chess; pieces|They played a game of chess with me and beat me in eleven moves, very politely.
+x112|0.4|witch; hut|They went into the old witch's hut in the wood and came out with a sack of dried roots.
+x113|0.2|geese; pond|A gander chased the Tarnished across the village green, and they hid behind my cart.
+x114|0.3|debt; moneylender|A moneylender threatened my shop, and the Tarnished paid his fee out of their own pocket.
+x115|0.1|shells; beach|They gathered shells on the beach and gave me the prettiest one for my window.
+x116|0.6|assassin; contract|A hired killer came asking after the Tarnished, and I sent him to the wrong inn.
+x117|0.2|pies; crust|They ate three meat pies in my shop and asked for the recipe, which I gave them.
+x118|0.3|horses; sale|They sold a lame horse to a dealer and pocketed twice what it was worth.
+x119|0.1|mice; granary|A mouse nest was in my grain store, and the Tarnished set the cat on it, then felt sorry.
+x120|0.4|shipwreck; coast|A ship broke on the rocks below my shop, and the Tarnished went down to pull the survivors out.
+x121|0.2|brass; gift|They gave me a small brass lamp that a traveller had given them, and I cherish it.
+x122|0.3|tax; soldiers|Soldiers came to tax my stock, and the Tarnished told them I had nothing but old nails.
+x123|0.2|hunger; soup|They fed a stranger a bowl of their own soup and went hungry all the next day.
+x124|0.1|fireworks; festival|At the harvest fair they set off a rocket that landed in the mayor's hat.
+x125|0.3|cards; tavern|They won a hand of cards in the tavern and then gave the winnings to the cook.
+x126|0.4|mourning; widow|A widow came to my shop in black, and the Tarnished bought her husband's last barrel of wine.
+x127|0.2|geese; feathers|They plucked a goose for a feast and left me the feathers for my pillows.
+x128|0.3|boat; oars|They rowed me to the far shore in a borrowed boat and never once looked back.
+x129|0.5|plague; quarantine|The guards closed the south gate for plague, and the Tarnished climbed the wall to bring me medicine.
+x130|0.1|stones; path|They rolled a heavy stone off the path and sat on it to catch their breath.
+x131|0.2|knife; whetstone|They sharpened my knife on their own whetstone and would not take a coin for it.
+x132|0.3|circus; bear|A travelling circus had a bear with a limp, and the Tarnished paid the keeper to let it go.
+x133|0.4|fever; orphanage|A fever swept the orphanage, and the Tarnished carried water up its stairs all night.
+x134|0.2|chapel; hymn|The church bells rang at noon, and the Tarnished hummed along, out of tune.
+x135|0.1|gander; ribbon|My gander bit the Tarnished on the shin, and they bought him a ribbon to make up for it.
+x136|0.3|forge; bellows|They blew up the forge fire until the bellows broke, and then apologised to the bellows.
+x137|0.2|oats; porridge|They ate my cold porridge with a spoon and said it was the best breakfast in years.
+x138|0.4|knight; banner|A knight with a crimson banner rode past my stall, and the Tarnished hid their face.
+x139|0.3|coins; forgery|They bit a coin I had paid them and declared it a forgery, which it was.
+x140|0.1|flies; summer|Flies gathered on my meat in the heat, and the Tarnished waved a branch at them all afternoon.
+x141|0.2|cart; axle|My cart axle snapped on the hill road, and the Tarnished carried the load up on foot.
+x142|0.3|temple; sea|They walked into the temple of the sea god and came out soaked, grinning, with no explanation.
+x143|0.5|priest; death|A priest was found dead in his bed, and the Tarnished swore they had never been near his house.
+x144|0.2|pigs; mud|A runaway pig ran through my stall, and the Tarnished caught it by the back legs.
+x145|0.1|hail; roof|A hailstorm broke three of my roof tiles, and the Tarnished climbed up to nail them back.
+x146|0.3|horse; cider|They sold their horse for a barrel of cider and drank half of it with me.
+x147|0.2|sails; passage|They asked about passage on the ship to the islands, and I told them the fare was robbery.
+x148|0.4|rebels; uprising|Rebels were stirring in the hills, and the Tarnished advised me to keep my shutters closed.
+x149|0.1|daisies; meadow|They made me a crown of daisies in the meadow and put it on my head without asking.
+x150|0.3|guard; bribe|They offered a guard a silver bribe to look away, and he looked away at once.
+x151|0.2|tinder; flint|They struck sparks with flint for an hour and only lit the tinder on the last try.
+x152|0.4|auction; cart|At the auction in the east they bought back a neighbour's cart and gave it to her for nothing.
+x153|0.2|soap; lavender|They tried my lavender soap and said it made them smell like a funeral.
+x154|0.3|oats; horse|They fed their horse the last of my oats and went without their own supper.
+x155|0.1|gulls; fish|Gulls stole the Tarnished's fish from their hands, and they swore at them in a foreign tongue.
+x156|0.5|fire; tenement|A fire broke out in a tenement, and the Tarnished went back in twice for the old man asleep.
+x157|0.2|stream; drink|They drank from a stream without boiling it, and I waited for them to fall ill.
+x158|0.3|rat; docks|They caught a rat in a sack and set it free by the docks, saying it had a family.
+x159|0.2|harp; inn|A wandering harper played for us in the inn, and the Tarnished wept into their cup.
+x160|0.4|tower; valley|They climbed the ruined tower to look at the valley and nearly fell from its top step.
+x161|0.1|ice; pond|They skated across my frozen pond, falling over four times and getting up each time.
+x162|0.3|pony; cart|I traded my old cart to them for a pony, and it was a fair deal, to my surprise.
+x163|0.2|dye; wagon|They spilled a pot of red dye on my wagon, and the wood has never lost the stain.
+x164|0.4|pillory; goat|A man was to be pilloried at the square for a stolen goat, and the Tarnished paid his fine.
+x165|0.2|pig; slaughter|They helped me slaughter the pig in autumn and were quite good with the knife.
+x166|0.1|dust; wind|A dust devil blew my hat off again, and the Tarnished caught it with a fishing net.
+x167|0.3|wagon; oxen|A wagon of oxen blocked the road, and the Tarnished unhitched the lead ox with a grin.
+x168|0.2|cherry; sour|They ate a sour cherry off my counter and made the face of a dying frog.
+x169|0.4|oath; blood|They swore a blood oath to a stranger over a cup of wine, and asked me to witness it.
+x170|0.3|thieves; guild|A thieves' guild in the port sent me a warning, and the Tarnished went to see them that night.
+x171|0.1|sun; sunburn|They burned the back of their neck in the desert sun and wore my spare hat for a week.
+x172|0.2|tea; honey|They put honey in my tea without asking and called it a kindness.
+x173|0.3|coins; loan|They asked me for a loan of fifty silver and paid it back in a single week.
+x174|0.5|cousin; illness|My cousin fell ill after a bad fish, and the Tarnished found her a cure in the hills.
+x175|0.2|stone; garden|They carried a huge stone out of my garden and dropped it on their own foot.
+x176|0.1|mushrooms; forest|They gathered mushrooms in the forest, and I would not eat a single one of them.
+x177|0.3|rider; horse|A rider on a black horse asked me for the Tarnished, and I said they had gone north.
+x178|0.2|windows; vinegar|They washed my shop windows with vinegar and made them shine better than I ever had.
+x179|0.4|hunter; fog|A hunter lost his way in the fog, and the Tarnished led him home by the sound of my hammer.
+x180|0.2|cheese; mice|Mice ate my cheese, and the Tarnished set a trap made of a tin and a feather.
+x181|0.3|tent; needle|They mended a torn tent with a needle and thread they had in their pack.
+x182|0.1|songbird; cage|They opened a songbird's cage at the market and bought the cage to hang it in my shop.
+x183|0.5|square; guards|The guards shot into a crowd in the square, and the Tarnished carried a wounded youth out of it.
+x184|0.2|donkey; hill|A donkey refused to move under its load, and the Tarnished sang it up the hill.
+x185|0.3|plough; fair|They sold me a plough at a fair price, which surprised me more than the plough did.
+x186|0.4|beggar; silver|A beggar at my door had lost both legs, and the Tarnished gave him a silver piece.
+x187|0.1|grasshoppers; beans|A swarm of grasshoppers ate my beans, and the Tarnished chased them with a rake.
+x188|0.2|seeds; flowers|They gave me seeds from a valley flower, and none of them grew.
+x189|0.3|wine; vintner|They drank the vintner's red and called it sour, then bought a whole barrel.
+x190|0.5|guild; traitor|My former guild master was a traitor, and the Tarnished swore to see him brought to justice.
+x191|0.2|snow; sled|They rode a sled down the hill in the snow and crashed into my fence.
+x192|0.1|shadow; sunset|The Tarnished's shadow was longer than their cart at sunset, and they liked that.
+x193|0.3|horses; plain|They rounded up a wild herd on the plain and sold me two colts at a discount.
+x194|0.4|market; boy|Someone tried to carry off a merchant's son from the market, and the Tarnished tackled the man.
+x195|0.2|teapot; copper|They broke my best teapot, and then mended the handle with copper wire.
+x196|0.3|fisherman; storm|A fisherman lost his nets in the storm, and the Tarnished gave him a share of my salt fish.
+x197|0.1|lemons; crate|They bought a crate of lemons from the south and squeezed them into everything.
+x198|0.4|ambush; ravine|We were ambushed in the ravine, and the Tarnished pulled me behind a boulder by my collar.
+x199|0.2|ditch; shovel|They dug a ditch for my cart's drainage, sweating through their shirt.
+x200|0.5|grave; grief|They knelt by a new grave in the cemetery and would not say whose it was.
+x201|0.2|cider; apples|They pressed a barrel of cider from my apples and left me the pulp for my pigs.
+x202|0.3|tanner; smell|The tanner's yard stank so badly that the Tarnished held their breath all the way through.
+x203|0.1|scarf; rain|They tied a scarf over my hat in the rain, and it flapped like a flag.
+x204|0.4|bounty; hunter|A bounty hunter asked me about the Tarnished's face, and I described a stranger.
+x205|0.2|kettle; cinnamon|They boiled my kettle dry twice, and each time apologised with a stick of cinnamon.
+x206|0.3|cart; panel|They rebuilt the side panel of my cart from the scraps of an old door.
+x207|0.5|arrow; leg|An arrow took the Tarnished in the leg outside the walls, and I pulled it out for them.
+x208|0.2|lullaby; scissors|They hummed a lullaby while they sharpened my scissors, and I liked it.
+x209|0.1|pebbles; stream|They skimmed pebbles across the stream and counted seven hops for me.
+x210|0.3|silk; green|They bought a bolt of green silk from a passing merchant and never wore it.
+x211|0.4|storm; quay|A storm struck the harbour, and the Tarnished tied down every boat on the quay.
+x212|0.2|honey; comb|They offered me a comb of honey from the wild hive, and I ate it all in one sitting.
+x213|0.3|tax; office|My debts to the tax office were cleared, and I suspect the Tarnished paid them.
+x214|0.6|council; plot|The council was plotting against the mayor, and the Tarnished warned me to stay out of it.
+x215|0.2|wagon; spokes|A spoke broke on my wagon, and they whittled a new one from an ash plank.
+x216|0.1|beard; razor|They shaved off their beard with my razor and asked if they looked younger.
+x217|0.3|stew; sausage|They added a smoked sausage to my stew, and it was better than any I had made.
+x218|0.5|winter; meat|The winter was hard, and the Tarnished gave me half their dried meat without a word.
+x219|0.2|paint; shop|They painted my shop door a bright red, and I have not yet decided what I think.
+x220|0.4|gambler; debt|A gambler owed me money and fled town, and the Tarnished chased him to the next village.
+x221|0.1|crow; hat|A crow stole the Tarnished's hat, and they never got it back.
+x222|0.3|lute; strings|They broke three strings on my lute and still played until the candles guttered.
+x223|0.2|millstone; mule|They dragged a millstone to the mill, and it took the whole morning and a mule.
+x224|0.4|vow; mule|They vowed to return my stolen mule within a month, and they did it in twenty days.
+x225|0.2|deer; tanning|They brought me two deer skins to tan, and the smell lingered for a week.
+x226|0.5|escape; keep|A prisoner I had known escaped from the keep, and the Tarnished hid him in a barrel.
+x227|0.1|cabbage; soup|They put a whole cabbage into my soup, and it turned to green mush.
+x228|0.3|gorge; rope|They strung a rope bridge over the gorge and walked across it twice to show me.
+x229|0.2|pumpkin; fence|They saved pumpkin seeds from my garden and planted them along the fence.
+x230|0.4|refugees; flour|A column of refugees passed my shop, and the Tarnished handed out my last sacks of flour.
+x231|0.2|hens; eggs|They collected eggs from my hens and counted them aloud every evening.
+x232|0.3|jig; inn|They danced a jig at the inn and kicked a table over by accident.
+x233|0.1|geese; yard|My geese chased the Tarnished out of the yard, and they ran quite fast for their age.
+x234|0.4|miller; grudge|The miller swore he would ruin me, and the Tarnished sat in his mill until he calmed down.
+x235|0.2|nails; shutters|They drove a whole box of nails into my shutters in one morning.
+x236|0.3|cocoons; silk|They spun a thread of silk from cocoons in my shed and gave it to a seamstress.
+x237|0.5|rumour; friend|They heard a rumour that a friend had sold their name, and asked me whether it was true.
+x238|0.2|carrots; stew|They bought carrots by the sack and cooked them down into a sweet orange mess.
+x239|0.1|sun; bench|They fell asleep in the sun on my bench and woke with their face red as a fox.
+x240|0.3|ferry; buttons|The ferryman charged them three coins, and they paid him in old buttons they had found.
+x241|0.4|mercenary; town|A mercenary company came to town looking for work, and the Tarnished turned them away.
+x242|0.2|butter; cheese|They spread butter on a stale heel of cheese and called it a feast.
+x243|0.3|horse; yard|They shod a stranger's horse in my yard, cursing the whole way through.
+x244|0.1|sack; sleeve|They sewed a sack back together with their own shirt sleeve.
+x245|0.5|tomb; marsh|They went into the old tomb near the marsh and came out with a cracked silver cup.
+x246|0.2|coal; tongs|They tended my coal fire with iron tongs and kept the whole shop warm.
+x247|0.3|saddle; leather|They oiled my saddle until the leather shone, and I could not thank them enough.
+x248|0.4|honey; sister|They sent a pot of honey to their sister and asked me to deliver it.
+x249|0.2|mutton; barley|They cooked a stew of mutton and barley for twelve people in one iron pot.
+x250|0.1|weeds; carrots|They pulled weeds from my garden and left the carrots where they were.
+x251|0.4|bandit; camp|They walked into a bandit camp alone and came out with a horse and a grin.
+x252|0.3|net; hooks|They mended my fishing net with hooks and twine and caught a trout that same day.
+x253|0.2|oak; lightning|Lightning struck the old oak by my shop, and the Tarnished said it was a sign.
+x254|0.5|famine; sacks|A village to the north starved last winter, and the Tarnished sent sacks of grain on my cart.
+x255|0.1|snake; road|A snake crossed the road, and the Tarnished waited patiently until it had gone.
+x256|0.3|cider; barrel|They tapped a fresh barrel of cider and sold the first mugs at half price.
+x257|0.2|scarf; wool|They knitted me a scarf in three nights and claimed it was a mistake.
+x258|0.4|rats; warehouse|Rats were carrying a sickness through the warehouses, and the Tarnished set traps through the night.
+x259|0.3|boat; crates|They took out a leaky boat in a storm and came back with two crates of fish.
+x260|0.1|gull; wing|A gull with a broken wing sat in my yard, and the Tarnished splinted it with a stick.
+x261|0.2|bench; oak|They built a bench for my step from oak they had found in the woods.
+x262|0.5|sister; grave|They set a grave marker for their sister in the field, and asked me to keep it clean.
+x263|0.3|blanket; girl|They wrapped a shivering girl in my spare blanket and brought her hot milk.
+x264|0.2|goat; spit|They turned a whole goat on my spit all afternoon and never once let it burn.
+x265|0.4|smuggler; casks|They helped a smuggler hide casks of wine under my floorboards, and I did not like it.
+x266|0.1|clouds; hill|They lay on a hill and named every cloud as it passed over the valley.
+x267|0.3|mule; pack|They loaded my mule with twice what it could carry, and it bore it bravely.
+x268|0.2|chimney; soot|They climbed my chimney to clear it, and came down black from head to foot.
+x269|0.4|duel; insult|A man insulted the Tarnished in the market, and they challenged him to a duel at dawn.
+x270|0.3|ale; cask|They rolled a cask of ale up my steps and spilled half of it on the way.
+x271|0.1|herbs; meadow|They filled a basket with wild herbs from the meadow and gave it to me.
+x272|0.5|couple; theft|A couple I knew were robbed on their wedding day, and the Tarnished chased the thief down.
+x273|0.2|cabbages; neighbour|They dug up a whole field of cabbages for my neighbour and asked for nothing.
+x274|0.3|priest; oil|A priest anointed the Tarnished's shoulder with oil, and they came out smelling of roses.
+x275|0.1|fox; hen|A fox took one of my hens, and the Tarnished spent the morning looking for its den.
+x276|0.4|corpse; ditch|They found a corpse in a ditch on the east road and buried it with a stone marker.
+x277|0.2|shirt; cauldron|They dyed a shirt in my cauldron, and it came out the colour of an old bruise.
+x278|0.3|fog; lamp|They carried a lamp through the fog to guide the carts home from the fair.
+x279|0.1|joke; fishwife|They told me a joke about a fishwife, and I laughed until I snorted my tea.
+x280|0.5|stocks; coat|A woman was sentenced to the stocks for stealing a coat, and the Tarnished pleaded for her.
+x281|0.2|boots; wax|They waxed their boots until they shone like a beetle's back.
+x282|0.3|pepper; sauce|They bought a bottle of hot pepper sauce and dared me to try it, and I did.
+x283|0.4|rye; shakes|Half the village had the shakes, and the Tarnished traced it to a bad batch of rye.
+x284|0.1|horseflies; mule|Horseflies bit the mule until it kicked the Tarnished, and they laughed about it later.
+x285|0.2|gate; fence|They hung a new gate on my fence, and it swung shut on my hand twice.
+x286|0.3|saddle; mule|They loaned me a saddle for my mule and asked for it back the same day.
+x287|0.5|beast; reeds|A huge beast lurked in the reeds by the mill, and the Tarnished went out to meet it alone.
+x288|0.1|pear; cider|They made a pear cider for the feast, which was too sweet by half.
+x289|0.2|door; shop|The door of my shop jingled whenever they came in, and they swore they had not touched it.
+x290|0.3|goose; mayor|They roasted a goose for the mayor's feast, and everyone wanted the recipe.
+x291|0.4|passage; trunk|They booked passage on a cargo ship to the islands and asked me to watch their trunk.
+x292|0.2|tiles; ladder|They relaid the tiles on my roof and fell off the ladder only once.
+x293|0.1|orchard; bees|They sat in my orchard for an hour, watching the bees and saying nothing.
+x294|0.3|herb; cat|They brewed a herb tea that made my cat sneeze for an hour.
+x295|0.5|cliff; root|The Tarnished fell from the cliff path and caught a root on the way down.
+x296|0.2|flour; stairs|They lugged a sack of flour up my stairs in one trip, grunting like a bull.
+x297|0.3|sunrise; hill|They waited on the hill for sunrise and came back to tell me it was not worth it.
+x298|0.4|tailor; contest|A rival tailor challenged me to a stitching contest, and the Tarnished judged it honestly.
+x299|0.1|lizard; hand|A lizard sat on the Tarnished's hand, and they did not flinch.
+x300|0.5|curse; cart|A stranger laid a curse on my cart, and the Tarnished burned the cursed wood at once.
+x301|0.2|geese; yard|My geese followed the Tarnished across the yard like a parade of white flags.
+x302|0.3|thunder; storm|The thunder rolled over the hills, and the Tarnished counted the seconds out loud.
+x303|0.1|cabbage; cart|They bought one cabbage from me and carried it home under one arm.
+x304|0.4|smith; apprentice|The smith's apprentice ran off with a sword, and the Tarnished brought him back by the ear.
+x305|0.2|feather; hat|They pinned a jay's feather to my hat, which I did not ask for and do not remove.
+x306|0.3|debts; pickles|They repaid a debt to me in lamp wicks and a tin of pickled beets.
+x307|0.5|dog; grave|Their dog died of old age in my yard, and the Tarnished dug its grave by the wall.
+x308|0.2|horn; shutters|They blew a hunting horn so loudly that my shutters rattled for a minute.
+x309|0.1|soup; spoon|They ate my soup with a wooden spoon and polished the bowl clean with a finger.
+x310|0.4|rent; landlord|My landlord raised the rent, and the Tarnished offered to speak to him on my behalf.
+x311|0.3|saint; square|They polished a stone saint in the square until its face gleamed in the sun.
+x312|0.2|moss; drawing|They scraped the moss off my wall and found a drawing of a boat underneath.
+x313|0.1|wasps; jam|Wasps swarmed my jam pot, and the Tarnished swatted them with a leather glove.
+x314|0.5|cousin; debt|My cousin was jailed for debt, and the Tarnished paid his way out in full.
+x315|0.3|cleaver; rag|They cut themselves on my cleaver and bound the wound with a rag.
+x316|0.2|dew; cow|They walked barefoot through the dewy grass to fetch my cow, and came back soaked.
+x317|0.4|wolves; hills|A wolf pack came down from the hills, and the Tarnished drove them off with flaming sticks.
+x318|0.1|oak; swing|They hung a rope swing from my old oak and swung out over the lane.
+x319|0.3|counterfeit; magistrate|They found counterfeit coins in a merchant's chest and took them to the magistrate.
+x320|0.2|piglets; mud|They rolled in the pig pen with the piglets and came out covered in joy.
+x321|0.5|uncle; lungs|My uncle's lungs failed in the autumn, and the Tarnished sat with him through the nights.
+x322|0.1|puddles; road|They splashed through every puddle on the road, grinning like a boy.
+x323|0.3|girth; pony|They tightened a girth so hard that my pony groaned, then apologised to the pony.
+x324|0.2|peas; step|They shelled a basket of peas on my step and ate every second one raw.
+x325|0.4|stag; ridge|They shot a stag on the ridge and carried the whole carcass down alone.
+x326|0.3|troupe; green|A travelling troupe pitched tents on the green, and the Tarnished watched their juggling for hours.
+x327|0.1|hair; comb|They asked me to cut their hair, and I cut too much at the back.
+x328|0.5|avalanche; pass|An avalanche buried a caravan on the pass, and the Tarnished dug for three days.
+x329|0.2|scythe; meadow|They mowed my meadow with a borrowed scythe and blistered their hands in the process.
+x330|0.3|pear; tart|They baked a pear tart with my flour, and it came out soggy but sweet.
+x331|0.4|sea; cloak|They promised the sea a piece of their cloak in return for a safe crossing.
+x332|0.1|hiccups; wine|They got the hiccups on my best wine and could not stop for an hour.
+x333|0.3|mill; sacks|They carried sacks of flour from the mill, two at a time, and never complained.
+x334|0.2|carp; pond|They fished a carp from my pond with a bent pin and a great deal of patience.
+x335|0.5|outlaw; reward|A reward was offered for an outlaw in the east, and I wondered if they knew.
+x336|0.1|pancakes; griddle|They flipped pancakes on my griddle and caught one on the ceiling.
+x337|0.3|cattle; valley|They droved twenty cattle through the valley without losing a single one.
+x338|0.2|hedge; shears|They trimmed my hedge with a pair of shears they found in the shed.
+x339|0.4|bully; stall|A bully picked a fight at my stall, and the Tarnished walked away from it with a smile.
+x340|0.3|hounds; fox|They joined a hunt with the lord's hounds and rode home with a fox's tail.
+x341|0.1|sandcastle; beach|They built a sandcastle on the beach and gave it a moat dug with my spoon.
+x342|0.5|lands; roads|The old lands are breaking apart, the Tarnished told me, and the roads will close soon.
+x343|0.2|twine; cover|They bought a ball of red twine and tied up my wagon's broken cover.
+x344|0.4|cough; wife|The Tarnished's mother had the same cough as my wife, and they asked about it kindly.
+x345|0.3|ladder; gutter|They climbed my ladder to fetch a stuck kite and fell into the gutter.
+x346|0.2|oysters; table|They opened a dozen oysters at my table and ate them without a knife.
+x347|0.1|kittens; barn|They found a litter of kittens behind my barn and carried them in one at a time.
+x348|0.4|raiders; mill|Raiders burned the mill at the edge of the village, and the Tarnished fought them off.
+x349|0.3|bird; wall|They painted a bird on my shop wall, and the sparrows tried to perch on it.
+x350|0.2|thyme; beam|They hung a bundle of dried thyme from my ceiling beam to keep the moths away.
+x351|0.5|stranger; healer|A stranger fell sick on my doorstep, and the Tarnished carried him inside and sent for a healer.
+x352|0.1|mole; beans|A mole dug up my beans, and the Tarnished chased it round the garden for an hour.
+x353|0.3|wagon; hill|They pushed my wagon up the steep hill from the back while I steered.
+x354|0.2|knot; sail|They tied a sail knot that held through a gale, and the sailor swore by it.
+x355|0.4|feud; valley|There is a feud between two families in the valley, and the Tarnished has been asked to take a side.
+x356|0.3|tea; sleeve|They spilled a whole pot of tea over my counter and mopped it up with their sleeve.
+x357|0.1|pinecones; grate|They gathered pinecones for my fire, and every one of them popped in the grate.
+x358|0.5|screams; forest|I heard screams from the forest road, and the Tarnished ran towards them while I stayed behind.
+x359|0.2|sparrows; palm|They fed the sparrows from their palm each morning on my step.
+x360|0.3|rug; market|They bargained for a red rug in the eastern market and beat the seller down by half.
+x361|0.1|ewe; pen|A ewe bleated all night in the pen, and the Tarnished sang her to sleep.
+x362|0.4|bridge; carters|The bridge over the river gave way, and the Tarnished held the rope for the carters.
+x363|0.2|sugar; capital|They brought me a sugar cake from the capital, and I ate it in three bites.
+x364|0.3|river; shoes|They hooked a sack of old shoes out of the river and laughed at my face.
+x365|0.5|horse; cousin|Someone killed my cousin's horse out of spite, and the Tarnished swore to find the culprit.
+x366|0.1|stones; millpond|They taught the village children to skip stones on the millpond.
+x367|0.2|tar; hull|They tarred the hull of my little boat and got it on their own boots.
+x368|0.3|corn; crows|They cut corn in the far field, singing the whole time so the crows would stay away.
+x369|0.4|tent; storm|A storm ripped their tent to pieces, and they slept under my cart in the rain.
+x370|0.2|gourd; flask|They filled a dried gourd with water for me on the long road to the hills.
+x371|0.1|beetle; candle|A beetle flew into the candle, and the Tarnished put it out of its misery with a spoon.
+x372|0.5|scar; shoulder|Their shoulder bears a long scar from a spear they will not explain.
+x373|0.3|coach; sweets|They rode the mail coach to the capital and came back with a bag of sweets.
+x374|0.2|pearls; festival|They bought a string of river pearls for a girl at the festival and blushed.
+x375|0.4|mine; tin|They went down the mine on the hill and came up with a bruised arm and a lump of tin.
+x376|0.1|ants; sugar|Ants marched into my sugar tin, and the Tarnished swept them out with a feather.
+x377|0.3|herder; dog|A herder's dog bit the Tarnished on the calf, and they gave it a piece of cheese.
+x378|0.2|harbour; whistle|They sat on the harbour wall and tried to whistle the wind into the sails.
+x379|0.5|neighbour; spit|My neighbour spat at me in the market, and the Tarnished made him apologise.
+x380|0.3|coat; button|They lost a button off their coat and asked me to sew on a new one, which I did.
+x381|0.1|cold; cider|It was so cold that my cider froze in the barrel, and the Tarnished chopped out a mugful.
+x382|0.4|cellar; songs|They were locked in my cellar by mistake for a night and bellowed every song they knew.
+x383|0.2|pig; crackling|They turned my pig on the fire and burned the crackling to a black crust.
+x384|0.3|fair; mayor|They won a prize pig at the autumn fair and named it after the mayor.
+x385|0.1|goat; hat|A goat ate the Tarnished's hat, and they bought another from me in revenge.
+x386|0.5|sailor; steps|A sailor was stabbed on the harbour steps, and the Tarnished was the first to kneel beside him.
+x387|0.2|soup; ladle|They stirred the soup with my ladle and then hid the ladle in their coat.
+x388|0.3|hail; field|Hailstones the size of eggs ruined my field, and the Tarnished helped me count the damage.
+x389|0.4|children; pond|A group of children came begging, and the Tarnished taught them to fish in my pond.
+x390|0.2|crow; girl|They gave a crow's feather to the girl at the stall and told her it was lucky.
+x391|0.1|ferns; machete|They cut a path through the ferns with a borrowed machete and whistled the whole way.
+x392|0.3|dogs; cloak|My dogs fell asleep on the Tarnished's cloak, and they did not move until dawn.
+x393|0.5|cart; flames|A cart caught fire on the north road, and the Tarnished pulled the driver out of the flames.
+x394|0.2|apples; horses|They filled my apple bag and gave the bruised ones to the horses.
+x395|0.4|peddler; glass|A peddler sold me cheap glass as gems, and the Tarnished made him take it back.
+x396|0.1|songs; tavern|They sang three drinking songs at the tavern, each one ruder than the last.
+x397|0.3|arch; keystone|They helped mason a stone arch over my stream and told me the keystone was cracked.
+x398|0.2|silver; cup|They polished my silver cup until it shone, then accused me of wanting it sold.
+x399|0.5|widow; killer|They promised a widow to find her husband's killer, and asked me to keep her name quiet.
+x400|0.4|farewell; road|When they left town at dawn, they stopped at my stall to say farewell and waved from the road.

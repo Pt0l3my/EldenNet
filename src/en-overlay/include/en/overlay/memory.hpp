@@ -95,6 +95,9 @@ inline constexpr std::string_view kJourneyStepFamily = "journey.step";
 inline constexpr std::size_t kStepTalks = 10;
 // GraceUI's limits (D361 as amended, D364): a body as JSON, the parts a topic names, the nodes across them all.
 inline constexpr std::size_t kGraphBytes = 256 * 1024;
+// So much of it at most for the rows of a character's memories, the newest first: 400 long ones with their subjects are
+// more than a topic holds. The rest of the body is the columns and the card.
+inline constexpr std::size_t kMemoryRowsBytes = 232 * 1024;
 inline constexpr std::size_t kGraphParts = 64;
 inline constexpr std::size_t kGraphNodes = 4096;
 // EldenNet's pieces: a stretch of play (10 hours) and a run of moments (500), each run of a closed stretch a part.

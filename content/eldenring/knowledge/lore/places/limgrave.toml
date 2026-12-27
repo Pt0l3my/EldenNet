@@ -23,7 +23,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   [[entry.part]]
   id      = "lie"
   topics  = ["east", "south", "lake", "bridge", "headland"]
-  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+  near    = ["beyond this", "further on", "beyond here"]
   text    = "In Limgrave, Agheel Lake and the Mistwood lie east of the road; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
 
   [[entry.part]]
@@ -185,7 +185,8 @@ src     = ["lore-note:places.limgrave.shore"]
 content = "base"
 drafted = "assisted"
 review  = "B3-first-meetings"
-text    = "West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches."
+lexicon = ["Limgrave"]
+text    = "West of Limgrave's road the land ends in cliffs, with a wet shore below them and caves that the tide reaches."
 
   [[entry.part]]
   id      = "dens"
@@ -457,3 +458,17 @@ review  = "B180-every-place-on-the-map"
   topics  = ["chapel of anticipation"]
   lexicon = ["Chapel", "Anticipation", "Liurnia"]
   text    = "The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there."
+
+# B192: the ways out, told from inside, as B191 has it for other lands.
+[[entry]]
+id      = "lore.places.limgrave.way_out"
+when    = ["true"]
+spoiler = 0
+topics  = ["out of limgrave", "leave limgrave"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.limgrave.way_out"]
+lexicon = ["Limgrave", "Stormveil", "Castle", "Liurnia", "Caelid", "Weeping", "Peninsula"]
+content = "base"
+drafted = "assisted"
+review  = "B192-directions-that-hold-everywhere"
+text    = "Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the north-east, and south over the long bridge to the Weeping Peninsula."

@@ -12,6 +12,29 @@
 
 UPDATE meta SET v = '6' WHERE k = 'schema_min_reader';
 
+-- The journal's list holds eight of the Tarnished, themselves and the world, and beside them up to six of others (MEM
+-- §2.3): 0001 took eight in all and refused the version that went over. A CHECK is changed by making the table anew.
+CREATE TABLE npc_journal_wide (
+  journey INTEGER NOT NULL, persona TEXT NOT NULL, version INTEGER NOT NULL,
+  as_of_pt INTEGER NOT NULL, from_event_id INTEGER NOT NULL, upto_event_id INTEGER NOT NULL,
+  conv_id INTEGER, summary TEXT NOT NULL,
+  keepsakes TEXT NOT NULL CHECK (json_valid(keepsakes) AND json_array_length(keepsakes) <= 14),
+  next_keepsake INTEGER NOT NULL,
+  disposition INTEGER NOT NULL CHECK (disposition BETWEEN -2 AND 2),
+  told_name TEXT, told_name_verified INTEGER NOT NULL DEFAULT 0, told_name_heard INTEGER NOT NULL DEFAULT 0,
+  model_fp TEXT NOT NULL, prompt_hash TEXT NOT NULL, persona_hash TEXT NOT NULL,
+  job_id INTEGER, written_wall INTEGER NOT NULL, feeling TEXT,
+  PRIMARY KEY (journey, persona, version)) WITHOUT ROWID;
+INSERT INTO npc_journal_wide (journey, persona, version, as_of_pt, from_event_id, upto_event_id, conv_id, summary,
+  keepsakes, next_keepsake, disposition, told_name, told_name_verified, told_name_heard, model_fp, prompt_hash,
+  persona_hash, job_id, written_wall, feeling)
+  SELECT journey, persona, version, as_of_pt, from_event_id, upto_event_id, conv_id, summary,
+    keepsakes, next_keepsake, disposition, told_name, told_name_verified, told_name_heard, model_fp, prompt_hash,
+    persona_hash, job_id, written_wall, feeling FROM npc_journal;
+DROP TABLE npc_journal;
+ALTER TABLE npc_journal_wide RENAME TO npc_journal;
+CREATE INDEX journal_asof ON npc_journal (journey, as_of_pt);
+
 DROP TABLE memories_fts;
 DROP TABLE embeddings;
 DROP TABLE memory_actors;

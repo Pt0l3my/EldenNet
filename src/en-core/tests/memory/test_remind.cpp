@@ -140,6 +140,28 @@ TEST_CASE("remind: what a line is about comes first, and what it is not about do
   CHECK(reminded(all, at, &m, {}, 0).empty());
 }
 
+TEST_CASE("remind: a line in letters that the net doesn't know has no numbers, and shared words still count") {
+  const std::vector<Memory> all =
+      kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship sank.")});
+  MeaningSearch m = net();
+  int asked = 0;
+  m.line = [&](std::string_view) {
+    ++asked;
+    return felt("a ship at sea", true);  // near to a memory it has nothing to do with
+  };
+  TalkMoment at;
+  at.line = "\xE3\x83\x91\xE3\x83\xB3\xE3\x81\xAF\xEF\xBC\x9F";  // bread, in Japanese
+  CHECK(reminded(all, at, &m, {}, 5).empty());
+  CHECK(asked == 0);
+  // With the talk before it in English the two together are asked; and a net that knows the letters is asked for both.
+  at.before = "The ship is late again, and the sea is rough.";
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k2"});
+  CHECK(asked == 1);
+  m.cjk = true;
+  CHECK(reminded(all, at, &m, {}, 5).size() == 1);
+  CHECK(asked == 3);
+}
+
 TEST_CASE("remind: a net's numbers are asked for once a line, also when a reply is asked for again") {
   std::vector<Keepsake> ks = {keepsake("k1", "They bake their own bread.")};
   for (int i = 2; i <= 9; ++i)
@@ -166,6 +188,11 @@ TEST_CASE("remind: a net's numbers are asked for once a line, also when a reply 
   m.model = "another";
   CHECK(ids(all, reminded(all, at, &m, {}, 5, &n)) == std::vector<std::string>{"k1"});
   CHECK(asked == 4);
+  // Once they have, the same line is asked for anew: the numbers in hand are the other net's, though as many.
+  std::vector<Memory> anew = all;
+  for (Memory& one : anew) one.model = "another";
+  CHECK(reminded(anew, at, &m, {}, 5, &n).size() == 1);
+  CHECK(asked == 6);
 }
 
 TEST_CASE("remind: without numbers a shared rare word brings a memory back, a common one doesn't") {
@@ -272,9 +299,9 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
   REQUIRE(b.reminded.size() == 3);
   CHECK(b.reminded.back().text == "Their ship was lost at sea.");
   CHECK(b.reminded.back().whose.empty());
-  CHECK(b.reminded.front().id == "k21");
-  CHECK(b.reminded.front().whose == "their word, and it proved true");
-  CHECK(b.reminded[1].whose == "so others told you");
+  CHECK(b.reminded.front().id == "k22");  // as near as the next, and it matters less
+  CHECK(b.reminded.front().whose == "so others told you");
+  CHECK(b.reminded[1].whose == "their word, and it proved true");
   CHECK(n.ids.size() == 3);
   CHECK(n.by[static_cast<std::size_t>(RemindedBy::Meaning)] == 3);
   // Eight in all: the five heaviest beside them.

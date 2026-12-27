@@ -1,0 +1,28 @@
+# V109: four everyday questions, asked again of three people (docs/lore/reviews/V109 on docs/lore).
+#   eldennet-engine eval --set tests/v109/v109.toml --jobpack <folder>
+schema = 1
+name = "v109"
+
+[[run]]
+pack = "v109-own-place"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v109-own-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v109-own-place"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v109-own-hewg.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v109-own-place"
+code = "own"
+kind = "test_question"
+scenario = "../scenarios/talk/v109-own-thops.toml"
+arms = ["positive"]
+repeat = 8

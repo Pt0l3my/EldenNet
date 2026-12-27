@@ -135,7 +135,7 @@ kind = "thing"
 title = "Spirit springs"
 themes = ["travel"]
 entries = ["lore.things.wayside.updraughts", "lore.customs.roads.heights"]
-see = ["beast.spirit_beasts"]
+see = ["beast.spirit_beasts", "custom.water_and_cliffs"]
 opens = "start"
 
 [[record]]
@@ -216,7 +216,7 @@ kind = "thing"
 title = "Memory stones"
 themes = ["sorcery"]
 entries = ["lore.things.keys_and_tokens.memory_stones"]
-see = ["thing.lone_rises"]
+see = ["thing.lone_rises", "custom.beginning_anew"]
 opens = "start"
 
 [[record]]

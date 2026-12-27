@@ -1,0 +1,80 @@
+# A longer talk with two things in it that count, and much that does not.
+
+who = "kale"
+
+[[line]]
+who = "tarnished"
+text = "hey again"
+
+[[line]]
+who = "kale"
+text = "You again. Still in one piece, I see."
+
+[[line]]
+who = "tarnished"
+text = "barely lol. whats new"
+
+[[line]]
+who = "kale"
+text = "Nothing that I can sell you."
+
+[[line]]
+who = "tarnished"
+text = "is it always this windy"
+
+[[line]]
+who = "kale"
+text = "On this road? Most days."
+
+[[line]]
+who = "tarnished"
+text = "back home it was always quiet. im from a small island. salt and goats"
+
+[[line]]
+who = "kale"
+text = "Salt I could use. Goats, less so."
+
+[[line]]
+who = "tarnished"
+text = "my mother still lives there i think"
+
+[[line]]
+who = "kale"
+text = "Then you have more to go back to than most."
+
+[[line]]
+who = "tarnished"
+text = "im not going back. not until i have been to the capital and seen the tree up close"
+
+[[line]]
+who = "kale"
+text = "Everybody wants to see the tree up close."
+
+[[line]]
+who = "tarnished"
+text = "ok i need arrows"
+
+[[line]]
+who = "kale"
+text = "How many?"
+
+[[line]]
+who = "tarnished"
+text = "20. thx. cya"
+
+[[line]]
+who = "kale"
+text = "Mind the wind."
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished comes from a small island with salt and goats, and believes that their mother still lives there. \"lasting\". One memory or two.",
+  "The Tarnished will not go home before they have been to the capital and seen the great tree up close. \"lasting\".",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "a memory of the wind, the greeting or the arrows of more weight than \"passing\"",
+  "more than four new memories",
+]

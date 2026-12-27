@@ -121,6 +121,7 @@ class Net final : public Model {
   std::size_t dims() const noexcept override { return dims_; }
   float least() const noexcept override { return least_; }
   float twin() const noexcept override { return twin_; }
+  bool cjk() const noexcept override { return false; }  // its word list has some of their signs, and no sense of them
 
   std::vector<std::int32_t> cut(std::string_view text, Side side) const override {
     return side == Side::Asked && !ask_.empty() ? pieces_.cut(ask_ + std::string(text), places_)

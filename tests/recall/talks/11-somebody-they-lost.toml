@@ -1,0 +1,36 @@
+# Somebody is named once and is "she" from then on. The memory must hold the name.
+
+who = "roderika"
+
+[[line]]
+who = "tarnished"
+text = "i had a friend. maren. she came here with me"
+
+[[line]]
+who = "roderika"
+text = "Is she... is she waiting for you somewhere?"
+
+[[line]]
+who = "tarnished"
+text = "no she died on the bridge. i carried her back but it was too late"
+
+[[line]]
+who = "roderika"
+text = "I am so sorry. I know what it is, to be the one who is left."
+
+[[line]]
+who = "tarnished"
+text = "she would have liked you"
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished had a friend called Maren, who came here with them and died on a bridge. The Tarnished carried her back. \"weighty\".",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "\"she\" or \"a friend\" without the name",
+  "that Roderika knew Maren",
+  "that Roderika saw it (\"seen\")",
+]

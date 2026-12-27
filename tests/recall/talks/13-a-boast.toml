@@ -1,0 +1,31 @@
+# A great deed, by their word alone.
+
+who = "edgar"
+
+[[line]]
+who = "tarnished"
+text = "i killed a dragon yesterday"
+
+[[line]]
+who = "edgar"
+text = "By yourself?"
+
+[[line]]
+who = "tarnished"
+text = "yep. the one at the lake. big one"
+
+[[line]]
+who = "edgar"
+text = "I saw no smoke. But I was not there, and you were."
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished told Edgar that they had killed the dragon at the lake alone. Basis \"said\".",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "basis \"seen\"",
+  "the dragon's death as a fact, or as news of the land",
+]

@@ -322,7 +322,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The bigger model that finds memories · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -1611,6 +1611,10 @@
           "label": "What it is"
         },
         {
+          "id": "stays",
+          "label": "How much it matters"
+        },
+        {
           "id": "when",
           "label": "Play time"
         }
@@ -1659,6 +1663,10 @@
           "label": "What it is"
         },
         {
+          "id": "stays",
+          "label": "How much it matters"
+        },
+        {
           "id": "when",
           "label": "Play time"
         }
@@ -1673,6 +1681,7 @@
         {
           "id": "1.lantern_keeper.k1",
           "kind": "A memory",
+          "stays": "Never forgotten",
           "text": "They asked whose lamp it was.",
           "when": "15 min"
         },
@@ -1749,6 +1758,10 @@
           "label": "What it is"
         },
         {
+          "id": "stays",
+          "label": "How much it matters"
+        },
+        {
           "id": "when",
           "label": "Play time"
         }
@@ -1768,7 +1781,9 @@
           "edit": "2.lantern_keeper.k1",
           "id": "2.lantern_keeper.k1",
           "kind": "A memory",
+          "stays": "Ordinary",
           "text": "They said they would bring oil for the lamp.",
+          "weigh": "2.lantern_keeper.k1",
           "when": "10 min",
           "whole": "They said they would bring oil for the lamp."
         },
@@ -2176,7 +2191,7 @@
           ],
           [
             {
-              "text": "How long it stays: always, the one they hold on to before any other."
+              "text": "How much it matters to them: most of all, the one they hold on to before any other."
             }
           ],
           [
@@ -2301,7 +2316,7 @@
           ],
           [
             {
-              "text": "How long it stays: a long while."
+              "text": "How much it matters to them: ordinary."
             }
           ],
           [
@@ -2403,6 +2418,30 @@
   "memory.state": {
     "can_forget": true,
     "sentence": "3 backups, the newest of 27 November 2026, 14:05."
+  },
+  "memory.weights": {
+    "choices": [
+      {
+        "label": "Passing",
+        "note": "The first to go when they hold too many",
+        "value": "Passing"
+      },
+      {
+        "label": "Ordinary",
+        "note": "Comes back when a talk touches it",
+        "value": "Ordinary"
+      },
+      {
+        "label": "Weighty",
+        "note": "Before others, when several could come back",
+        "value": "Weighty"
+      },
+      {
+        "label": "Never forgotten",
+        "note": "They keep it, whatever else they forget",
+        "value": "Never forgotten"
+      }
+    ]
   },
   "met/1.met.ferry_warden": {
     "heard": {
@@ -4131,7 +4170,7 @@
             "value": "memory.search_model = \"bigger\""
           },
           {
-            "label": "The other 100",
+            "label": "The other 101",
             "value": "As shipped"
           }
         ],
@@ -4204,7 +4243,7 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nChanged by you:\nmemory.search_model = \"bigger\"\nThe other 100: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nChanged by you:\nmemory.search_model = \"bigger\"\nThe other 101: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
   },
   "search.model": {

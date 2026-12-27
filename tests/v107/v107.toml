@@ -1,0 +1,52 @@
+# V107: the ways between the lands, asked of six people (docs/lore/reviews/V107 on docs/lore).
+#   eldennet-engine eval --set tests/v107/v107.toml --jobpack <folder>
+schema = 1
+name = "v107"
+
+[[run]]
+pack = "v107-true-from-anywhere"
+code = "ways"
+kind = "test_question"
+scenario = "../scenarios/talk/v107-ways-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v107-true-from-anywhere"
+code = "ways"
+kind = "test_question"
+scenario = "../scenarios/talk/v107-ways-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v107-true-from-anywhere"
+code = "ways"
+kind = "test_question"
+scenario = "../scenarios/talk/v107-ways-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v107-true-from-anywhere"
+code = "ways"
+kind = "test_question"
+scenario = "../scenarios/talk/v107-ways-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v107-true-from-anywhere"
+code = "ways"
+kind = "test_question"
+scenario = "../scenarios/talk/v107-ways-gurranq.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v107-true-from-anywhere"
+code = "ways"
+kind = "test_question"
+scenario = "../scenarios/talk/v107-ways-tanith.toml"
+arms = ["positive"]
+repeat = 8
