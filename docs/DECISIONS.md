@@ -6802,3 +6802,24 @@ samples folder. click on one to select and press Ok button."; "and also add a re
 using custom voice file and to remove." Built so (WHY§2042): the switch turns the voice on and off for that character,
 Remove on their page takes it off them alone, and Remove on the new page deletes it from the PC. The voices are shown by
 their files' names, which stay on the PC as the files do.
+
+## O278
+
+**May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Open*
+
+**Question.** The lists of characters show everybody by the name they give at a first meeting (SP3, SP4; G5, G8). Two of
+them are known to most players by a later one. The owner typed that name on Voice samples and found nobody, though the
+character was in the list, with all their recordings, under the first name.
+
+**Options.** (a) The search finds them by the later name too, and still shows them by the first one until the journey has
+told the other. Whoever types the later name learns that the two are one person; nobody else sees it. (b) As it is:
+found by the name that is shown alone.
+
+**Recommendation.** (a). Whoever types that name knows it already, and an empty list reads as a fault.
+
+**Owner's words.** "ranni is also not part of the voice sample list, and probably many more" (2026-12-27, on
+prealpha.17).
+
+**What it changes.** The searches of Voice samples and of Characters › Named NPCs; PAGES SP3 and SP4 get a note.
+
+**Follows from.** O270; GraceUI's G5 and G8.

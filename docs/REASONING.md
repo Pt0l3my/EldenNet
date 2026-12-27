@@ -2075,6 +2075,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2057 | 2026-12-27 | An everyday question is answered for the land the two stand in | FACT | `#content` `#retrieval` |
 | 2058 | 2026-12-27 | A list that knows every page goes red for a new one, in a case nobody thinks of | METHOD | `#tests` `#pages` |
 | 2059 | 2026-12-27 | A word that asks who is around belongs to where the person stands now | FACT | `#knowledge` `#search` |
+| 2060 | 2026-12-27 | Somebody missing from a list may stand there by the name a rule gives them | FACT | `#pages` `#voices` |
 
 ## Entries
 
@@ -29222,3 +29223,16 @@ still names the person or the place.
 - (FACT) An entry on a person may now hold `near` words, which count only while the two stand in the entry's land and the
   person's own stage has them there and alive. After it the same questions bring 88 lines, none of another land. Name
   and looks find a person as before. Not tried on a model. (Lore's sheet B167.)
+
+### 2060. Somebody missing from a list may stand there by the name a rule gives them
+
+`2026-12-27` · FACT · `#pages` `#voices` · refs: O278, O270, WHY§2012
+
+- (FACT) The owner searched Voice samples for a character by the name everybody knows and found nobody. The log had her
+  with her recordings: she stood in the list by the name she gives at a first meeting. Of the 44 characters who talk,
+  three have a name that a player would type and the list doesn't show, and two more are missed when an accent is left
+  out, for the search folds ASCII letters alone (asked of GraceUI the same hour).
+- (FACT) The list also took everybody's name once, as the content was loaded, so that a name told later never reached
+  it. It is looked at anew every two seconds now while the page is open.
+- (METHOD) A search that finds nothing is tried with every name the thing has before "it isn't there" is believed, by
+  us as much as by a player.
