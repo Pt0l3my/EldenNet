@@ -3221,3 +3221,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Leaving with the question up,** if the game has saved: the guide's first offer LIKELY doesn't come again, the witch's talk LIKELY does, without her call (it asks for 1042369412 clear).
 - **Not answered by any run:** how many lines stand before a question, whether chance picks among them, and the same for Kale, Fia and Sellen. The reader's `lines` could tell in play (0013 §20.11), or a count that the owner allows.
 - **Silent sounds in play (Lodestar 62, its package 69):** for one person and three lines, a line whose voice leads to one of them isn't heard, nothing else sounds, none is skipped, and it stands as long as the sound lasts, within 0.07 s. Both lay in the common bank, so LIKELY they do for everybody (y1.193).
+
+### y1.206 The search model's fast way added a wide row up in 32 bits, which need not hold it
+
+`2026-12-27` · FACT · `#recall` `#method` · refs: 0023 §5.3; O283, O284; test/recall-wide 3fe8d4b56; QY282
+
+- **What was wrong:** `multiply_fast` takes a row of numbers as whole ones up to 32,000, times one byte. The note at it reckoned one of the eight sums, which holds 4,096 numbers. The eight are then added up, in 32 bits as well, and from 529 numbers on that need not fit. With every number at its largest a row of 544 gave -65,130 for 69,088.
+- **What came of it: nothing yet.** The shipped model's widest row is 1,536. In 140 texts its largest sum was 14.2 % of what 32 bits hold. Another net could give a wrong number without a word, and the search would only seem a little worse. Now the eight are added up in 64 bits.
+- **The lesson:** a bound that a note proves for one step says nothing of the step after it. The test for it is the largest input at each width, held against the plain way; the comparison with the published numbers could not have shown it.
+- **Beside it:** room was made for what a file's head says before the file was asked whether it holds it. A head of 200 bytes could ask for terabytes and end in an exception instead of a refusal.
