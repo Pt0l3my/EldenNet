@@ -726,8 +726,9 @@ DWORD core_loop(void* param) noexcept {
         }
       }
       const bool timed = cs.snapshots > 0 && latest && latest->player;
+      // The memory pages' facts, and the store read again when due (memory.cpp).
       memory_tick(s, *core, now,
-                  timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);  // the memory pages' facts, and the store read again when due (memory.cpp)
+                  timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();

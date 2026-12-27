@@ -250,7 +250,8 @@ struct CoreInput {
   // game's own lines and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow, Break>
+               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow,
+               Break>
       payload;
 };
 

@@ -1668,7 +1668,7 @@ TEST_CASE("store path: one memory worded anew or taken away through the core: th
   CHECK(change("summary", {}) == End::Refused);
 }
 
-TEST_CASE("store path: a memory changed while the next is being written: that one is asked for again, on what is left") {
+TEST_CASE("store path: a memory changed while the next is being written: that one is asked for again") {
   TempDir dir;
   Session s(dir.path() / "saves");
   s.boot();

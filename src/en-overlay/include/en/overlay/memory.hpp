@@ -78,8 +78,8 @@ inline constexpr std::size_t kRecentRows = 10;
 inline constexpr float kPastCertain = 0.9f;  // History › Events: an event less sure than this is marked "Likely"
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
-// One memory by itself (the owner, 2026-12-27; O282): "memory.one/<journey>.<persona>.<item>" is all there is to read of
-// it, and the two commands name it by the same key. An item is the store's own word (proto::db::ChangeMemory).
+// One memory by itself (the owner, 2026-12-27; O282): "memory.one/<journey>.<persona>.<item>" is all there is to read
+// of it, and the two commands name it by the same key. An item is the store's own word (proto::db::ChangeMemory).
 inline constexpr std::string_view kMemoryFamily = "memory.one";
 inline constexpr std::string_view kEditMemory = "memory.edit";
 inline constexpr std::string_view kDeleteMemory = "memory.delete";
