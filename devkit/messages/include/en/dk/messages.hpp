@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 13;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 14;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -31,6 +31,7 @@ inline constexpr std::array<std::uint32_t, 3> kPlaces = {41, 31, 9};  // columns
 inline constexpr std::size_t kTileSide = 256;                // pixels
 inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
 inline constexpr std::size_t kMostImages = 128;              // told of one pack
+inline constexpr std::array<std::uint32_t, 3> kSmallSides = {64, 128, 256};  // that a small picture may be asked in
 inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
 inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
 inline constexpr std::uint32_t kViewLevels = 5;              // of a model's picture: 16 tiles each way, 8, 4, 2 and 1
@@ -152,6 +153,15 @@ struct Image {  // one tile of one image of a pack
   std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
   friend bool operator==(const Image&, const Image&) = default;
 };
+// The first image of a pack made small, whole and in one answer, for a list of things that shows many at once. It is
+// read from the low quality where there is one: that is large enough, and unpacked in a third of the time.
+struct Small {
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  std::uint32_t number = 0;
+  std::uint32_t side = 128;  // one of kSmallSides: neither side of the picture is longer
+  friend bool operator==(const Small&, const Small&) = default;
+};
 struct Models {  // how many characters have a model
   std::uint32_t id = 0;
   friend bool operator==(const Models&, const Models&) = default;
@@ -240,7 +250,7 @@ struct FileSound {
   friend bool operator==(const FileSound&, const FileSound&) = default;
 };
 using Question = std::variant<Open, NoGame, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
-                              Sound, Models, Model, View, Words, File, FileSound, Silence>;
+                              Sound, Models, Model, View, Words, File, FileSound, Silence, Small>;
 
 // ---- Answers.
 
@@ -320,6 +330,15 @@ struct ImageDrawn {
   std::uint32_t seen = 0;  // pixels that aren't wholly clear, as those past the image's edge are
   std::string pixels;      // as TileDrawn's, and as they are stored: a colour isn't worked into its alpha
   friend bool operator==(const ImageDrawn&, const ImageDrawn&) = default;
+};
+// Small's. The image's own shape is kept: each side is halved as often as both need to fit, rounded down but never 0,
+// and one that fits already stays as it is.
+struct SmallDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t width = 0, height = 0;  // 1 to the longest of kSmallSides
+  std::uint32_t seen = 0;  // as ImageDrawn's
+  std::string pixels;      // width times height of them, row by row from the top; none when seen is 0
+  friend bool operator==(const SmallDrawn&, const SmallDrawn&) = default;
 };
 // Numbers alone: a line is told by its row of the game's talk sheet, and what it says is for the asker to read. They
 // stand in no file and no log.
@@ -493,7 +512,7 @@ struct Fault {
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
                             ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
-                            ViewDrawn, WordsFound, FileTaken, SilenceFound>;
+                            ViewDrawn, WordsFound, FileTaken, SilenceFound, SmallDrawn>;
 
 // ---- A message's bytes.
 

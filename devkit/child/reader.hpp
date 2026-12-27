@@ -101,6 +101,7 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Packs& question);
   [[nodiscard]] messages::Answer reply(const messages::Pack& question);
   [[nodiscard]] messages::Answer reply(const messages::Image& question);
+  [[nodiscard]] messages::Answer reply(const messages::Small& question);
   [[nodiscard]] messages::Answer reply(const messages::Models& question);
   [[nodiscard]] messages::Answer reply(const messages::Model& question);
   [[nodiscard]] messages::Answer reply(const messages::View& question);

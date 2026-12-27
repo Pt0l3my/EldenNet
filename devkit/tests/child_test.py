@@ -79,13 +79,15 @@ def textures(images):
     return b"TPF\0" + struct.pack("<IIBBBB", len(rest), len(images), 0, 3, 1, 0) + heads + rest
 
 
+def plain(c):
+    """A colour of a block as four bytes of a pixel."""
+    return bytes([((c >> 11) * 255 * 2 + 31) // 62, ((c >> 5 & 63) * 255 * 2 + 63) // 126,
+                  ((c & 31) * 255 * 2 + 31) // 62, 255])
+
+
 def picture(wide, high, colour):
     """The blocks of a picture of `wide` by `high` blocks, each of the colour that colour(column, row) gives, and what
     its tiles are: tile(level, column, row) of the levels at which a block is a whole number of pixels."""
-    def plain(c):
-        return bytes([((c >> 11) * 255 * 2 + 31) // 62, ((c >> 5 & 63) * 255 * 2 + 63) // 126,
-                      ((c & 31) * 255 * 2 + 31) // 62, 255])
-
     def tile(level, column, row):
         side, out, seen = 4 >> level, bytearray(), 0
         for y in range(row * 256, row * 256 + 256):
@@ -101,6 +103,22 @@ def icon_pictures():
     """The two pictures in the invented icons: one of 1200 by 300 pixels, and one of 12 by 8."""
     return (picture(300, 75, lambda x, y: (x * 219 + y * 877) & 0xFFFF),
             picture(3, 2, lambda x, y: 0x1234 * (x + y) & 0xFFFF))
+
+
+def low_colour(x, y):
+    return (x * 1021 + y * 4093) & 0xFFFF
+
+
+def low_picture():
+    """The low quality of the wide icon, of 512 by 200 pixels: squares of 8 pixels, each of one colour."""
+    return picture(128, 50, lambda x, y: low_colour(x // 2, y // 2))[0]
+
+
+def low_small(side):
+    """The same made small: how wide, how high and its pixels."""
+    by = 512 // side
+    return side, 200 // by, b"".join(plain(low_colour(x * by // 8, y * by // 8))
+                                     for y in range(200 // by) for x in range(side))
 
 
 def upright(half, low, high):
@@ -261,8 +279,8 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
         [("x\\MENU_MapTile_M%02d.mtmsk" % sheet, lib.masks_of(rows)) for sheet, rows in masks])
     whole["/menu/71_maptile.tpfbhd"], whole["/menu/71_maptile.tpfbdt"] = lib.split_binder(
         [("x\\MENU_MapTile_%s.tpf.dcx" % name, content) for name, content in tiles])
-    # An icon of 1200 by 300 pixels and what else its pack holds; one in the low quality alone; one that is no pack; one
-    # that says it is larger than the reader takes; and one without a number.
+    # An icon of 1200 by 300 pixels and what else its pack holds, and another picture in its low quality; one in the low
+    # quality alone; one that is no pack; one that says it is larger than the reader takes; and one without a number.
     wide, small = icon_pictures()
     icon = textures([("Quillonberry", 1200, 300, b"DXT1", wide[0]), ("Marrow", 8, 8, b"DXT5", bytes(64)),
                      ("Westfennel\n\u2014", 12, 8, b"DXT1", small[0])])
@@ -271,7 +289,8 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
     huge[0x1C:0x20] = struct.pack(">I", (256 << 20) + 1)
     for place, icons in (("hi", [("Knowledge_00030", icon), ("Knowledge_00012", b"no pack at all, of any kind"),
                                  ("Other", icon), ("Knowledge_00040", bytes(huge))]),
-                         ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
+                         ("low", [("Knowledge_00030", textures([("Brack", 512, 200, b"DXT1", low_picture())])),
+                                  ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
     # Four characters: one with a shape and colours for the first of its pieces, one whose binder has no model, one that is
@@ -399,7 +418,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 13}, path_of(exe))
+        return message({"t": "open", "v": 14}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -437,7 +456,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 13, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 14, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -509,6 +528,15 @@ def main():
         return {"t": "image", "id": id_, "kind": "icons", "number": number, "image": turn, "level": level,
                 "column": column, "row": row}, answer
 
+    def little(id_, number, side, want):
+        """`want` is a fault's word, or how wide and how high the picture is and its pixels, each of them seen."""
+        answer = ({"t": "fault", "id": id_, "why": want} if isinstance(want, str) else
+                  ({"t": "small", "id": id_, "width": want[0], "height": want[1], "seen": want[0] * want[1]}, want[2]))
+        return {"t": "small", "id": id_, "kind": "icons", "number": number, "side": side}, answer
+
+    whole_small = small(0, 0, 0)[1]
+    whole_small = 12, 8, b"".join(whole_small[y * 1024:y * 1024 + 48] for y in range(8))
+
     pictures = [
         ({"t": "packs", "id": 50, "kind": "icons"}, {"t": "packs", "id": 50, "packs": 4, "first": 7}),
         pack(51, 30, "high", 12, 40, [("Quillonberry", "bc1", 1200, 300, 4, 1), ("Marrow", "bc3", 8, 8, 0, 1),
@@ -527,6 +555,11 @@ def main():
         image(68, 30, 2, 0, 0, 0, small(0, 0, 0)), image(69, 30, 3, 0, 0, 0, "not_found"),
         image(70, 7, 0, 0, 0, 0, small(0, 0, 0)), image(71, 31, 0, 0, 0, 0, "not_found"),
         image(72, 12, 0, 0, 0, 0, "malformed"),
+        # Small ones, whole: from the low quality where there is one, and the pack that is looked at stays the high one.
+        little(73, 30, 256, low_small(256)), little(74, 30, 128, low_small(128)),
+        image(75, 30, 0, 0, 0, 0, wide(0, 0, 0)), little(76, 30, 64, low_small(64)),
+        little(77, 7, 64, whole_small), little(78, 7, 256, whole_small), little(79, 31, 128, "not_found"),
+        little(80, 12, 128, "malformed"), little(81, 40, 128, "too_large" if a.oodle else "no_oodle"),
     ]
 
     def person(id_, number, before_, after, has=True, why="ok", size=(0, 0, 0), pieces=()):
@@ -687,12 +720,12 @@ def main():
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
     # The same with no game, and nothing of a game to be had.
-    alone = message({"t": "no_game", "v": 13})
+    alone = message({"t": "no_game", "v": 14})
 
     def no_game(fields, body):
         rest = dict(fields)
         return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
-                rest == {"t": "ready", "v": 13, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+                rest == {"t": "ready", "v": 14, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
 
     talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
          their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
@@ -743,9 +776,9 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 13})),
-            ("not a full path", message({"t": "open", "v": 13}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 13}, b"/a")),
+            ("no path", message({"t": "open", "v": 14})),
+            ("not a full path", message({"t": "open", "v": 14}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 14}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
     for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),
