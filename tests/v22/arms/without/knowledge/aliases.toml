@@ -956,5 +956,5 @@ says  = ["sword mended", "blade mended", "weapon mended", "armour mended", "swor
 topic = "mend my sword"
 
 [[alias]]
-says  = ["smith nearby", "smith close by", "smith live near"]
-topic = "smith near"
+says  = ["smith near", "smith nearby", "smith close by", "smith live near"]
+topic = "smith around"
