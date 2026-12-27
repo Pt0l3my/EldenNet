@@ -27,3 +27,11 @@ a line filed under the academy would open only inside it.
 - **Leaves out:** the broken spans and what stands on them; the way in from the plateau's side.
 - **Test questions:** whether there is a way in without the key.
 - **Lexicon:** none.
+
+### peril: what to watch out for there (B188)
+- **Held to be so:**
+  - [WIKI s0] Glintstone sorcerers fight from afar in its halls.
+  - [WIKI s0] Marionettes drop from the ceilings beside them.
+  - The dead walk in its graveyard (as in `academy#within`).
+- **Rests on:** the wiki on the Academy of Raya Lucaria.
+- **Who would know it, and from when:** as for `academy#within`, once the academy has been reached.
