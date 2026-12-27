@@ -2740,8 +2740,8 @@ row_detail = { family = "memory.one", key = "id" }
 row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "weigh", label = "Matters", command = "memory.weigh", key = "weigh", tone = "secondary", choices_from = "memory.weights", chosen = "stays" }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
 
 [page.sections.blocks.filter_bar]
-search = { columns = ["text", "subjects"], label = "Find a memory" }
-filters = [{ column = "kind", label = "What it is" }, { column = "stays", label = "How much it matters" }]
+search = { columns = ["about", "text", "subjects"], label = "Find a memory" }
+filters = [{ column = "stays", label = "How much it matters" }]
 
 [[page.sections]]
 id = "card"

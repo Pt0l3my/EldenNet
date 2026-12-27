@@ -254,7 +254,8 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c, s
     const bool taken_in = c.journal && !c.journal->summary.empty() && c.journal->upto_event_id >= c.talk->last;
     if (!taken_in || !now || *now < c.talk->pt + en::core::kTailFreshMs) {
       m.talk = ov::TalkFacts{static_cast<std::uint64_t>(c.talk->conv),
-                             static_cast<std::uint64_t>(std::max<std::int64_t>(0, c.talk->pt))};
+                             static_cast<std::uint64_t>(std::max<std::int64_t>(0, c.talk->pt)), c.talk->said,
+                             c.talk->lines};
     }
   }
   m.queued = c.queued;
