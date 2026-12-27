@@ -456,3 +456,20 @@ themes = ["danger"]
 entries = ["lore.beasts.wolves_and_hounds.lions"]
 see = ["beast.wolves_and_hounds"]
 opens = "start"
+
+[[record]]
+id = "beast.of_each_land"
+kind = "beast"
+title = "The animals of each land"
+themes = ["nature", "danger"]
+entries = [
+  "lore.places.altus.animals",
+  "lore.places.caelid.animals",
+  "lore.places.gelmir.animals",
+  "lore.places.limgrave.animals",
+  "lore.places.liurnia.animals",
+  "lore.places.mountaintops.animals",
+  "lore.places.weeping_peninsula.animals",
+]
+see = ["custom.talk_of_the_lands"]
+opens = "start"

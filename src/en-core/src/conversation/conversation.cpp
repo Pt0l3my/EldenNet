@@ -234,7 +234,7 @@ struct Active {
   std::string since;
   std::vector<std::string> since_items;  // the affairs the since-line tells: newly learned, for the pick (0010 §2.2)
   std::map<proto::ReplyId, std::string> reply_cue;
-  std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // each reply's turn keys (O202), for its NpcSaid
+  std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // what each reply's talk is about (O202)
   std::map<proto::ReplyId, std::vector<std::string>> reply_told;  // what its line asks of (TurnAsked::told)
   std::vector<std::string> settled;                               // those of the replies shown (MemoryBundle::settled)
   // The game's own lines in this talk (proposal 0017): what was given and told, and the last reply given some, with
@@ -773,7 +773,8 @@ struct Conversation::Impl {
     std::vector<KnowledgeLine> lines;
     std::vector<KnowledgeText> texts;
     std::vector<std::string> self;
-    std::vector<std::string> keys;  // the turn's resolved subject keys (O202), when the world gives them
+    std::vector<std::string> keys;    // the turn's resolved subject keys (O202), when the world gives them
+    std::vector<std::string> spoken;  // of these, what the talk itself is about
     // The NPCs the moment is about, by profile id: those near, then those the turn's keys name. What the speaker
     // remembers of them is block 8's last part (add_others).
     std::vector<std::string> people;
@@ -847,7 +848,9 @@ struct Conversation::Impl {
       talk.topic_slots = kTopicLinesMax - 1;
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
+    if (in->world.turn_keys) {
+      t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall, &t.spoken);
+    }
     if (!player.empty()) {
       const std::vector<SaidBefore> before = said_before(ctx);
       t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave, before);
@@ -1821,7 +1824,7 @@ struct Conversation::Impl {
         moment.before += (moment.before.empty() ? "" : " / ") + conv->turns[i].text;
       }
       moment.people = known.people;
-      moment.keys = known.keys;
+      moment.keys = known.spoken;
       if (const proto::WorldSnapshot* s = snap(); s != nullptr && s->place) moment.place = s->place->place_id;
       for (const auto& [reply, ids] : conv->reminded) {
         if (reply != r.id && reply + 2 >= r.id) moment.lately.insert(moment.lately.end(), ids.begin(), ids.end());
@@ -1861,7 +1864,7 @@ struct Conversation::Impl {
     r.light = in->world.light != nullptr ? light_for(*in->world.light, conv->persona_id, rendered->messages) : nullptr;
     open_lint(r);
     note_knowledge(known, rendered->topics_trimmed);
-    if (!known.keys.empty()) conv->reply_keys[r.id] = known.keys;
+    if (!known.spoken.empty()) conv->reply_keys[r.id] = known.spoken;
     if (!known.asked.told.empty()) conv->reply_told[r.id] = known.asked.told;
     r.request = next_request++;
     r.live = true;

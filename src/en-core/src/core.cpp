@@ -1870,8 +1870,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.flags = &flags_;
     // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
     w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,
-                         std::span<const Seen> seen, const Recall& recall) {
-      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
+                         std::span<const Seen> seen, const Recall& recall, std::vector<std::string>* spoken) {
+      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall, spoken);
     };
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
@@ -2657,7 +2657,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = play_at(last_.get(), augur_.world().player());
   vctx.light = run.light.get();
-  proto::Expected<Validated, JobFailure> v = proto::Unexpected{JobFailure::Provider};
+  proto::Expected<Validated, JobFailure> v = proto::Unexpected{failure_of(result.error)};
   if (result.error == proto::ErrorClass::None && run.input) {
     v = validate_reply(result.text, result.finish_reason, *run.input, vctx);
   }
@@ -3093,7 +3093,7 @@ void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId requ
   check.now = pt;
   check.light = run.light.get();
   memory_hygiene(check.banned, check.aliases);
-  proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
+  proto::Expected<Lived, JobFailure> l = proto::Unexpected{failure_of(result.error)};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);
   }

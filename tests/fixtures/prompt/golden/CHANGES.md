@@ -5,6 +5,9 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-27 `pilot_middle` fnv1a64:b7a3617ca3c74420: the standing news says that the red general is dead, where it said
+  that he has fallen (B197).
+- 2026-12-27 `pilot_late` fnv1a64:bf1009d35760ceda: the same.
 - 2026-12-27 `pilot_middle` fnv1a64:75a29e1256dbebd8: the line on Limgrave's road begins with the land it speaks of (B190).
 - 2026-12-27 `pilot_late` fnv1a64:153ac9eba9fdb0c8: the same.
 - 2026-12-27 `pilot_start` fnv1a64:4e049ddf81b984c8: Kalé's cadence puts a price on goods and none on news, and has him

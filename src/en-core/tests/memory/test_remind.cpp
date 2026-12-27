@@ -226,7 +226,7 @@ TEST_CASE("remind: people, subjects and the thread of the talk settle what lies 
                               keepsake("k3", "The ship was red."), keepsake("k4", "The ship was blue.")};
   ks[1].about = "npc:boc";
   ks[2].actors = {"persona:sellen"};
-  ks[3].keys = {"places.sea"};
+  ks[3].keys = {"places.sea", "region:limgrave"};
   const std::vector<Memory> all = kept(ks);
   MeaningSearch m = net();
   m.alike = nullptr;
@@ -251,6 +251,9 @@ TEST_CASE("remind: people, subjects and the thread of the talk settle what lies 
   const std::vector<Reminded> r = reminded(all, at, &m, {}, 5);
   CHECK(ids(all, r) == std::vector<std::string>{"k4"});
   CHECK(r[0].by == RemindedBy::Kin);
+  // The land it was said in is no subject: everything told there would come back at every word.
+  at.keys = {"region:limgrave"};
+  CHECK(reminded(all, at, &m, {}, 5).empty());
 }
 
 TEST_CASE("remind: a memory as near to another as a second telling waits for the rest, and isn't dropped") {

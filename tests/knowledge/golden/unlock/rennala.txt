@@ -79,6 +79,11 @@ known topic fact s0 text lore.places.liurnia.three_sisters
 known topic fact s0 text lore.places.liurnia.traders
     In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
     the south-east of the academy, where the bridge from its gate comes to an end.
+known topic fact s0 v0 lore.places.liurnia.talk#now
+    The talk by the lake is, as ever, of the academy, and of why its gates are shut.
+known topic fact s0 text lore.places.liurnia.animals
+    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
+    lobsters.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -258,7 +263,7 @@ known topic rumour s0 text lore.places.liurnia.way_out
     The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
     Grand Lift of Dectus or a steep climb through the cliffs.
 known topic rumour s0 text lore.places.liurnia.wading
-    Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across.
+    Nobody swims in Liurnia's lake, but it is no deep water: in most places it can be waded, or ridden across.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

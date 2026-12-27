@@ -246,3 +246,18 @@ review  = "B180-every-place-on-the-map"
   topics  = ["apostate derelict", "derelict"]
   lexicon = ["Apostate", "Derelict", "Consecrated", "Snowfield"]
   text    = "The Apostate Derelict, an old church, stands in the far north-west of the Consecrated Snowfield, past a walking tomb that is dangerous to come near."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.mountaintops.animals"
+audience = ["home:mountaintops", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of the mountaintops", "animals on the mountaintops"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.mountaintops.animals"]
+lexicon = ["Mountaintops", "Giants"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the snow."

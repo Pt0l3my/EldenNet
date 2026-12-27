@@ -46,7 +46,7 @@
 // bar. A set of lines that try a character (eval_guard.hpp: kind = "guard") goes that way too, with one jobpack to each
 // kind of line and only the replies a reader must see in its sheet. A set of scenes that ask whom a line is for
 // (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back. A set of talks for
-// the memory job (eval_memory.hpp: kind = "memory") goes out as that job's own requests, and comes back as a sheet of
+// the memory job (eval_memory.hpp: kind = "memory_job") goes out as that job's requests, and comes back as a sheet of
 // what was kept of each talk beside what should have been.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,

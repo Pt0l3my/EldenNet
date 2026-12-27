@@ -190,6 +190,13 @@ bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
                      [&](const std::string& says) { return phrase_in(topic_words(says), words); });
 }
 
+// Small words that may follow a question and leave it what it was: "Any news today?", "Any news for me, friend?".
+bool trails(std::string_view w) {
+  static constexpr auto kTrailing = std::to_array<std::string_view>(
+      {"for", "friend", "here", "lately", "me", "now", "then", "today", "tonight", "with", "yet", "you"});
+  return std::find(kTrailing.begin(), kTrailing.end(), w) != kTrailing.end();
+}
+
 // A line of the talk, ready to be asked for many terms: its words, and the topics whose aliases it holds. A turn asks
 // some hundreds of terms of up to four lines, and going through every alias for each was nearly all of its time; the
 // answer is topic_words_in's.
@@ -198,12 +205,20 @@ struct Spoken {
   std::vector<std::string> typed;  // as they were typed, where a name was read in one (spelling.hpp); else none
   std::vector<NameReading> read;                 // which
   std::vector<std::vector<std::string>> stands;  // each a topic's words
+  std::vector<std::vector<std::string>> closes;  // each sentence's words, without what may trail after a question
 
   // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as a name.
   Spoken(std::string_view text, std::span<const TopicAlias> aliases, const NameSpelling* spelling = nullptr,
          std::span<const std::string> leave = {})
       : words(topic_words(text)) {
     if (words.empty()) return;
+    for (std::size_t from = 0; from < text.size();) {
+      const std::size_t to = std::min(text.find_first_of(".?!,;:\n", from), text.size());
+      std::vector<std::string> said = topic_words(text.substr(from, to - from));
+      while (said.size() > 1 && trails(said.back())) said.pop_back();
+      if (!said.empty()) closes.push_back(std::move(said));
+      from = to + 1;
+    }
     if (spelling != nullptr && !spelling->empty()) {
       NameSpelling::Line line = spelling->read(words, leave);
       if (!line.read.empty()) {
@@ -221,6 +236,13 @@ struct Spoken {
   [[nodiscard]] bool holds(std::span<const std::string> term) const {
     if (phrase_in(term, words) || phrase_in(term, typed)) return true;
     return std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) { return same_phrase(t, term); });
+  }
+  // A search word that ends in a full stop ("any news."; Lore's B196) holds where a sentence ends in it: "Any news,
+  // friend?", and not "Any news of the castle?", which asks for the castle.
+  [[nodiscard]] bool ends_in(std::span<const std::string> term) const {
+    return std::any_of(closes.begin(), closes.end(), [&](const std::vector<std::string>& s) {
+      return s.size() >= term.size() && same_phrase(term, std::span(s).last(term.size()));
+    });
   }
 };
 
@@ -480,14 +502,14 @@ const KnowledgeFiles::Foe* Knowledge::foe_of(std::span<const std::int32_t> bars,
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                       const TurnTalk& talk, std::span<const Seen> seen,
                                                       const Recall& recall) const {
-  return pick_turn(subject, fs, view, talk, seen, recall, nullptr);
+  return pick_turn(subject, fs, view, talk, seen, recall, nullptr, nullptr);
 }
 
 std::vector<std::string> Knowledge::turn_keys(std::size_t subject, const FlagState& fs, const WorldView& view,
                                               const TurnTalk& talk, std::span<const Seen> seen,
-                                              const Recall& recall) const {
+                                              const Recall& recall, std::vector<std::string>* spoken) const {
   std::vector<std::string> keys;
-  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys);
+  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys, spoken);
   return keys;
 }
 
@@ -903,7 +925,8 @@ std::vector<std::string> pointed_at(std::span<const std::string> newest,
 
 std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                 const TurnTalk& talk, std::span<const Seen> seen, const Recall& recall,
-                                                std::vector<std::string>* turn_keys) const {
+                                                std::vector<std::string>* turn_keys,
+                                                std::vector<std::string>* spoken) const {
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
 
@@ -973,9 +996,12 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       Term& t = it->second;
       t.words = topic_words(topic);
       if (t.words.empty()) return t;
-      if (newest.holds(t.words) && !whole.only_within(t.words, newest)) {
+      const auto in = [&, ends = topic.ends_with('.')](const Spoken& line) {
+        return ends ? line.ends_in(t.words) : line.holds(t.words);
+      };
+      if (in(newest) && !whole.only_within(t.words, newest)) {
         t.score = kPickNewest;
-      } else if (std::any_of(older.begin(), older.end(), [&](const Spoken& o) { return o.holds(t.words); })) {
+      } else if (std::any_of(older.begin(), older.end(), in)) {
         t.score = kPickOlder;
       }
     }
@@ -1283,11 +1309,14 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const std::string& item : talk.since) affair(item);
   affair(talk.cued);
   // The turn's keys (turn_keys): the situation's, then what the talk touched is about.
-  const auto keep = [&](std::string_view k) {
-    if (turn_keys == nullptr || k.empty()) return;
-    if (std::find(turn_keys->begin(), turn_keys->end(), k) == turn_keys->end()) turn_keys->emplace_back(k);
+  const auto keep = [&](std::string_view k, bool said = true) {
+    if (k.empty()) return;
+    for (auto* list : {turn_keys, said ? spoken : nullptr}) {
+      if (list != nullptr && std::find(list->begin(), list->end(), k) == list->end()) list->emplace_back(k);
+    }
   };
-  for (const Key& k : keys) keep(k.key);
+  const std::string_view cue = affair_of(talk.cued);
+  for (const Key& k : keys) keep(k.key, k.weight == kPickPrompt || (!cue.empty() && k.key == cue));
   struct Met {
     int moment = 0;  // by the event that prompted the line and by what was newly learned
     int around = 0;  // by those near, by what happened lately and by the place

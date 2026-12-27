@@ -34,13 +34,13 @@ text = "haha thanks. bye"
 
 [after]    # what the journal should hold, in plain words
 new = []
-changed = []
+changed = [
+  "k1: the lost glove was in the Tarnished's bag all along. \"passing\". As good: k1 in \"over\".",
+]
 stays = [
   "k2",
 ]
-over = [
-  "k1",
-]
+over = []
 wrong = [
   "k2 in \"over\"",
   "a new memory about the glove of more weight than \"passing\"",

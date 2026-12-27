@@ -7,7 +7,7 @@
 //
 //   schema = 1
 //   name = "talks"
-//   kind = "memory"
+//   kind = "memory_job"
 //   pack = "m1-what-to-keep"               # the jobpack: a slug of at most 40 characters
 //   seed = 1                               # each talk's runs take seeds seed, seed + 1, ...
 //   seeds = 3
@@ -72,7 +72,9 @@ class MemoryAsks {
   [[nodiscard]] const std::vector<X1Item>& items() const noexcept;  // one a talk, in the set's order
   struct Read {
     struct One {
-      std::string what;  // "new", "changed", "as it was", "over", "gone"
+      // "new", "changed", "as it was", "over", or "off the list": neither kept nor over, so no longer on the journal's
+      // short list, and remembered still.
+      std::string what;
       std::string id, text, basis, weight, about, subjects;
     };
     std::string failure;  // why the job would ask again, in its own word; empty: taken

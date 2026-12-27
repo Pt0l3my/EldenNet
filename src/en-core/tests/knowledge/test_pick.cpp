@@ -121,6 +121,15 @@ std::vector<std::string> keys(const UnitsWorld& w, const Moment& m, const std::s
   });
 }
 
+// Those of them that the talk itself is about.
+std::vector<std::string> spoken(const UnitsWorld& w, const Moment& m, const std::string& state = "fresh") {
+  return with_talk(w, m, state, [&](const FlagState& fs, const TurnTalk& talk) {
+    std::vector<std::string> out;
+    (void)w.knowledge.turn_keys(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk, {}, {}, &out);
+    return out;
+  });
+}
+
 }  // namespace
 
 TEST_CASE("0010: the situation chooses among the open lines by what each is about") {
@@ -362,6 +371,27 @@ TEST_CASE("O202: a turn's keys are the situation's, then what the talk touched i
   beside.player = {"What of the bridge?"};
   const Keys got = keys(w, beside);
   CHECK(std::find(got.begin(), got.end(), "q:manor") == got.end());
+}
+
+TEST_CASE("O283: of a turn's keys, those the talk itself is about: not who stands by, the place or what is new") {
+  const UnitsWorld w = pick_world();
+  using Keys = std::vector<std::string>;
+  Moment m;
+  m.region = "limgrave";
+  m.nearby = {"test_stake"};
+  m.since = {"w:star_fallen"};
+  m.events = {event("PersonaDied", "persona:test_stake", "player")};
+  CHECK(keys(w, m) == Keys{"npc:test_stake", "region:limgrave", "w:star_fallen"});
+  CHECK(spoken(w, m).empty());
+  m.player = {"What of the bridge?"};
+  // The bridge's own lines are about the one near and the region too: there they are its subjects.
+  CHECK(spoken(w, m) ==
+        Keys{kBridge, "npc:test_stake", "region:limgrave", "w:castle_fallen", "boss:godrick", "region:stormhill"});
+  // The event that prompted the line, and the news it raises by itself.
+  m.player.clear();
+  m.prompted = true;
+  m.cued = "w:star_fallen";
+  CHECK(spoken(w, m) == Keys{"npc:test_stake", "w:star_fallen"});
 }
 
 TEST_CASE("O202: an event's keys and a shown line's, by the same tables") {
@@ -1081,6 +1111,20 @@ std::string folk_asked(const UnitsWorld& w, std::vector<std::string> player, con
   });
 }
 }  // namespace
+
+TEST_CASE("B196: a search word with a full stop holds only where a sentence ends in it") {
+  const UnitsWorld w = folk_world(folk_entry("figures.test_folk.tidings", "any tidings.", "", "A sluice broke upstream."));
+  for (const char* asked : {"Any tidings?", "any tidings", "Hello. Any tidings, friend?", "Have you any tidings for me?",
+                            "Any tidings today? I came far.", "Well, any tidings yet!"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "tidings");
+  }
+  for (const char* asked : {"Any tidings of the castle?", "Any tidings from the miller, friend?", "Tidings?",
+                            "Have you many tidings?"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}).empty());
+  }
+}
 
 TEST_CASE("B142: somebody described by their looks and not named") {
   const std::string wat = folk_entry("figures.test_folk.wat", "wat", kLooks, "Wat keeps a sluice.");

@@ -1,4 +1,4 @@
-# edgar: the way on and the way out of the place they stand in (V108, docs/lore/reviews on docs/lore).
+# edgar: everyday questions (V108, docs/lore/reviews on docs/lore).
 # Our own scenario, invented data; the replies are our own.
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1

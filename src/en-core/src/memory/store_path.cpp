@@ -403,7 +403,6 @@ bool StorePath::change(std::uint16_t journey, const std::string& persona, const 
       }
     }
   }
-  std::erase_if(bundle_seqs_, [&](const auto& kv) { return kv.second == persona; });
   read_anew(persona);
   return true;
 }
@@ -741,13 +740,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       m.gear = gear_seen(res->prev_shown);
       m.settled = settled_of(res->prev_shown);
       m.told = told_marks(res->prev_shown);
-      if (!search_model_.empty() &&
-          std::ranges::any_of(m.memories, [&](const Memory& x) { return x.model != search_model_; })) {
-        Unnumbered& u = unnumbered_[persona];
-        if (u.asked < kNumbersAsked) u.at = now_ + (kNumbersMs << u.asked++);
-      } else {
-        unnumbered_.erase(persona);
-      }
+      ask_for_numbers(persona, m);
       bundles_[persona] = std::move(m);
     }
     return e;
@@ -869,7 +862,26 @@ const MemoryBundle* StorePath::bundle(std::string_view persona) const {
   return it != bundles_.end() ? &it->second : nullptr;
 }
 
+void StorePath::ask_for_numbers(const std::string& persona, const MemoryBundle& m) {
+  if (search_model_.empty() ||
+      std::ranges::all_of(m.memories, [&](const Memory& x) { return x.model == search_model_; })) {
+    unnumbered_.erase(persona);
+    return;
+  }
+  Unnumbered& u = unnumbered_[persona];
+  if (u.asked < kNumbersAsked) u.at = now_ + (kNumbersMs << u.asked++);
+}
+
+void StorePath::set_search_model(std::string model) {
+  if (model == search_model_) return;
+  search_model_ = std::move(model);
+  unnumbered_.clear();
+  for (const auto& [persona, m] : bundles_) ask_for_numbers(persona, m);
+}
+
 void StorePath::read_anew(const std::string& persona) {
+  // One still on its way was asked for before what was just written: it is let go, or it would stand for the new one.
+  std::erase_if(bundle_seqs_, [&](const auto& kv) { return kv.second == persona; });
   bundles_.erase(persona);
   unnumbered_.erase(persona);
   want_bundle(persona);

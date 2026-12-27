@@ -1,0 +1,8 @@
+# The replies of v112-wild-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Dogs, and worse."
+first_token_ms = 600
+chunk_ms = 40

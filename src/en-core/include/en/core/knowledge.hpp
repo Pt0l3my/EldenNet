@@ -795,10 +795,13 @@ class Knowledge {
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
   // (its subjects, its entry's id first), then the affair of each offered item the talk touches. Each key once; the
-  // speaker and the Tarnished are no key. Nothing of the talk's text is in them, and no id of the game's.
+  // speaker and the Tarnished are no key. Nothing of the talk's text is in them, and no id of the game's. `spoken`
+  // takes those among them that the talk itself is about: the event that prompted the line and what the line raises by
+  // itself, the lines the talk touches and the items. Who stands by, the place and what happened lately are no subject.
   [[nodiscard]] std::vector<std::string> turn_keys(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                    const TurnTalk& talk, std::span<const Seen> seen = {},
-                                                   const Recall& recall = {}) const;
+                                                   const Recall& recall = {},
+                                                   std::vector<std::string>* spoken = nullptr) const;
   // A stored event's keys, by the same tables: the profiles in it (`subject` and `object` as the store's rows,
   // "persona:<id>"; `self`, whose memory it is, left out), its region, and the boss each bar's name id names.
   [[nodiscard]] std::vector<std::string> event_keys(std::string_view self, std::string_view subject,
@@ -874,10 +877,11 @@ class Knowledge {
   void list_book();  // build's last step: book_texts_
   [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
-  // The pick (knowledge_lines), and with `keys` the turn's keys beside it (turn_keys).
+  // The pick (knowledge_lines), and with `keys` and `spoken` the turn's keys beside it (turn_keys).
   [[nodiscard]] std::vector<KnowledgeLine> pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                      const TurnTalk& talk, std::span<const Seen> seen,
-                                                     const Recall& recall, std::vector<std::string>* keys) const;
+                                                     const Recall& recall, std::vector<std::string>* keys,
+                                                     std::vector<std::string>* spoken) const;
 
   Catalogue catalogue_;
   std::vector<StepBodies> step_bodies_;

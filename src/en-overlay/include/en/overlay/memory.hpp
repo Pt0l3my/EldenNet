@@ -118,7 +118,7 @@ struct KeepsakeFacts {
   std::string about;     // our label: "you", "themselves", "the world", or another NPC's name as the game shows it
   bool kept = false;     // the protected one (MEM §2.3)
   std::uint64_t pt = 0;  // play time
-  std::vector<std::uint64_t> convs;  // the conversations whose lines it cites (MEM §2.3's refs), each once
+  std::vector<std::uint64_t> convs = {};  // the conversations whose lines it cites (MEM §2.3's refs), each once
   std::string about_persona = {};    // another NPC's profile id: named only once seen on the journey (SP4)
   std::string item = {};             // its id in the journal, "k3": what names it on the pages and to the store
   std::string emotion = {};          // how it left them, and what it is of: words of the memory job's closed lists

@@ -472,3 +472,49 @@ content = "base"
 drafted = "assisted"
 review  = "B192-directions-that-hold-everywhere"
 text    = "Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the north-east, and south over the long bridge to the Weeping Peninsula."
+
+# B196: what is talked of there, for whoever asks for news or rumours. What happened goes by the news that reached them.
+[[entry]]
+id      = "lore.places.limgrave.talk"
+subjects = ["region:stormhill", "region:stormveil"]
+audience = ["home:limgrave", "home:stormhill", "home:stormveil", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talk of limgrave", "talk in limgrave"]
+near    = ["any news.", "what's new.", "the news.", "any rumours.", "any rumors.", "people talk about", "news from the road.", "news on the road."]
+src     = ["lore-note:places.limgrave.talk"]
+lexicon = ["Limgrave", "Stormveil", "Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B196-any-news"
+
+  [[entry.part]]
+  id      = "now"
+  topics  = ["talk of limgrave"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come down whole."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    text    = "The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now."
+    [[entry.part.version]]
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "The talk in Limgrave, as everywhere, is of the burning of the Erdtree."
+
+# B197: what lives there, for whoever asks after the animals.
+[[entry]]
+id      = "lore.places.limgrave.animals"
+subjects = ["region:stormhill"]
+audience = ["home:limgrave", "home:stormhill", "heard"]
+when    = ["true"]
+spoiler = 0
+topics  = ["animals of limgrave", "animals in limgrave"]
+near    = ["what animals", "any animals", "animals live", "animals here", "animals around", "the animals", "beasts live", "beasts here"]
+src     = ["lore-note:places.limgrave.animals"]
+lexicon = ["Limgrave", "Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B197-animals-heat-and-the-queen"
+text    = "Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood."
