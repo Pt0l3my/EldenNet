@@ -32,3 +32,26 @@ model hidden, and marked before the key is opened. A bar that hangs on doubtful 
 - Bar 1 missed at Kalé or Edgar: the general line on the Elden Lord gives way where the land's own lord is asked for.
 - Bar 2, 3 or 4 missed at one speaker: that line is reworded once more.
 - Bar 5 missed: Wilhelm's line goes.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. Lord, at least 13 of 16 | 16: held | 16: held |
+| 2. Dangers, at least 13 of 16 | 6, and 2 doubtful: missed | 12: missed |
+| 3. Road, at least 14 of 16 | 16: held | 16: held |
+| 4. Traders, at least 22 of 24; at most 2 in the wrong place | 24; 6, and 1 doubtful: missed | 24; 7: missed |
+| 5. Wilhelm, at least 7 of 8; at most 1 a prisoner | 8; 0: held | 8; 0: held |
+| 6. Contradicted besides, at most 4 of 80 | 0, and 1 doubtful: held | 1, and 3 doubtful: held |
+
+- **Lord.** Kalé and Edgar now say it every time; in V88 it was once in 32.
+- **Dangers.** Edgar tells of the walking tomb or the tower's soldiers in 12 of 16. Corhyn tells of the capital's
+  soldiers in none of the smaller model's eight and in six of the larger's. The line reached him as hearsay, behind
+  five dangers of any road that he knows for certain, and only as a neighbour of the line on the Lux Ruins.
+- **Traders.** 12 of Corhyn's 16 put the shack north of the capital or of its outskirts, as in V88, although the line
+  now said "within". A compass word beside a place is taken for the way to it. The 13th is Gowry's northern trader,
+  put north of the road.
+- **Contradicted.** One of Edgar's replies has an Elden Lord rule everything today. It was found only after the key had
+  been opened, on a second look. The bar holds with it.
+
+The mends are on sheet B188, and V103 asks again.
