@@ -1918,6 +1918,46 @@ owner's yes and for the next run they make anyway.
   look in the bank of the one who speaks, and hand over a number or say that there is none.
 - If there is none, what is left is the voices' loudness (Lodestar's first way), which quietens everybody who speaks just then.
 
+**Counted (job `en-0120`, DataPiler 0.2.77, game 2.7.2.0, 2026-12-27).** There are such sounds, few and short of a quarter of a minute.
+
+| Silent sounds | Sounds | In banks | Rows of the talk sheet that lead there |
+|---|---|---|---|
+| Under 3 s | 69 | 1 | 0 |
+| 3 to 5 s | 1 | 1 | 19 |
+| 5 to 15 s | 2 | 2, one of them the one that goes by no number | 9 |
+| Longer | 0 | | |
+
+- **All 72 sounds without a recording come from the maker 101**, each with 12 bytes of settings in an entry of its own, and every first setting reads as a length that makes
+  sense. So the lead above stands well (LIKELY still, until one is played), and there is no maker of tones.
+- **No recording is silent, or nearly:** all 9,825 with a head hold more than 4,000 bytes a second and a largest packet above 128 bytes.
+- **How far 5 to 15 s reaches.** 7,281 of the 9,825 recordings (74%) last under 5 s, 2,537 last 5 to 15 s and 7 longer. The exact length of the two isn't in the count; the
+  reader sees it on the PC.
+- **The one that matters lies in the bank that goes by no number,** as that one is LIKELY loaded everywhere. Of 52 people asked about, 5 have a voice in one of the two banks.
+- **Not told:** whether any of the 9 rows leads to that very one, as they are counted for both together. Without a row its number isn't known, but any number whose name has the
+  same sum would do as well for the game, and those can be tried out.
+- **Next** is a trial in the game: a line of somebody far from both banks' people, with that number for its voice. It stands unheard for as long as the sound lasts, or it is
+  passed over at once, and then that bank isn't there.
+
+### 21.13 A silent sound's number, handed over (`test/silent-voice`, the messages' version 13, 2026-12-27)
+
+Lodestar's next trial puts such a number into one person's rows and looks how long the line stands. The takeover would ask the same (proposal 0018).
+
+| | |
+|---|---|
+| Asked | `silence`: any voice of that person's, as their row of the talk sheet has it |
+| Told | At most 8 voices to stand there instead: the number, how long it lasts in ms, and `own` (it lies in a bank that the asked voice plays from) or `common` (in the one that goes by no number). The longest first, own before common at the same length, each length once of either. None when there is none |
+
+- **What counts as silent:** an event all of whose sounds come from the maker 101, each with a length that is told. One that also plays a recording, something that isn't in its bank, or more than the reader follows, doesn't count.
+  Nor does one with an entry on its way that couldn't be read, or that plays a group of a bank where a sound or a group
+  couldn't (Engine Support's find, y1.195; the game's banks have no such entry today). Of
+  several sounds the shortest is told. None is longer than a minute, so that no line can hang.
+- **The number.** An event has only its name's sum in the bank. The sum can be undone letter by letter, so the reader goes from both ends of the nine digits to the middle and has the number in some ms. The game goes by the sum alone,
+  so a number that has it by chance does as well: about every fourth sum has a second one. A number that a text has goes first, then the lowest. So the rows aren't needed any more, and that answers the open point of §21.12.
+- **For the sounds of the expansion's own names** the same with ten digits behind their beginning (§21.10).
+- **Both columns take the same number,** the man's and the woman's: in 10,235 of 10,308 rows they are the same anyway.
+- **The number is for the player's running game alone:** in memory, in no log, no report and no file. A log may have the length and own or common.
+- **Still open:** whether the common bank is there in play, and whether 5 to 15 s are enough. The trial tells both.
+
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
 `leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.

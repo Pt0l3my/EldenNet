@@ -170,5 +170,6 @@ does, and no longer the folder alone:
   game started last, or the chosen one where none was. The files of the keys, settings, memories and saves are none of
   them. The page speaks of keys and saves alone: a prompt in `requests.log` may quote what a character remembers.
 - **A forget meanwhile**, in the menu in the browser: the archive holds what was said, so it comes to nothing. The two
-  are different programs, so the launcher looks at the end whether each log that it packed is still there.
+  are different programs, so the launcher looks at the end whether each log that it packed is still there: the file
+  itself, not its name alone, for the next call to a model makes a new log by the same name (WHY§2061).
 - **The launcher's log** has counts, sizes and times, and neither a name nor a path.

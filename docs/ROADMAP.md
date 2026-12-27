@@ -38,16 +38,17 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-12-25
+- updated: 2026-12-27
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
 approval; GraceUI is a UI framework for Elden Ring mods, of its own, that every EldenNet release
 carries and whose first user is EldenNet's menu and dashboard (G14). This one roadmap covers both.
 The design is done and decided, the bio's five layers included (O46). EldenNet builds its own
-engine on SkyrimNet's proven logic (O84). Its DLL runs in the game on GraceUI: read-only rounds
-read the real game (S10.1.k), while conversation, memory, barks and the pages are built and tested
-offline, v0.2 to v0.5 in parallel, each waiting on its in-game checks; the roster's personas are
+engine on SkyrimNet's proven logic (O84). Its DLL runs in the game on GraceUI, and since 2026-12-24
+the owner plays test packages of it: the named characters hold free conversations, remember, speak
+up by themselves, are heard through a speech server of the player's own and call out in fights.
+What is left of v0.1 to v0.5 is mostly what only play or testers can show; the roster's personas are
 drafted from our own notes and reviewed (S14.1.b). EldenNet's increments v0.1 to v1.0 are each
 shippable to testers, with GraceUI's milestones beside them. Version 1 stays dialogue-only and
 read-only towards the game.
@@ -258,7 +259,7 @@ read-only towards the game.
 
 The two prerequisites the owner set for the engine work and the roster (DESIGN §7.8), both settled (O84 on 2026-11-15,
 O46 on 2026-11-16), and the research into the game's data that went ahead before them (O54). The capture plans
-(S6.3.s) are done; their open points remain (S6.3.v).
+(S6.3.s) are done; what was open in them is superseded or has its place elsewhere (S6.3.v).
 
 ### S6.1 Min's engine blueprint [done]
 
@@ -392,12 +393,18 @@ O46 on 2026-11-16), and the research into the game's data that went ahead before
 - u The gear's names: which text entries hold the weapon and armour names, checked on the owner's data (DataPiler 0.2.40, jobs en-0041 to en-0043) [done]
   - refs: DATA§3.1, DESIGN§4.5, WHY§105
   - gives: 2026-11-16: WeaponName (11) and ProtectorName (12) name 80.0% and 76.4% of the rows by row id, and no row needs the expansion's layers; DESIGN §4.5 lists them, and S2 checks them in game.
-- v The capture plans' open points: telling Marks apart in normal play, S6's wide watch without GraceUI, v0.1's recording form for S1 (the list's distance and length, the player set's types, each character's class), the S1 and S2 reports, S2's text match without text [next]
+- v The capture plans' open points: telling Marks apart in normal play, S6's wide watch without GraceUI, v0.1's recording form for S1 (the list's distance and length, the player set's types, each character's class), the S1 and S2 reports, S2's text match without text [done]
   - needs: s
   - refs: WHY§580
   - gives: the 19 open points listed at the end of docs/design/spikes/capture-plans.md, each settled or put to the
     owner before the capture it blocks; the design's stale "prepared saves" wording carries dated notes since
     2026-11-24.
+    Superseded (audit of 2026-12-27): the long capture plans were never run as written. Since 2026-12-20 a round aims at
+    the table's open fields (WHY§1436); the roster's rows came from the names' check on the owner's PC (WHY§1647); a
+    step's number is borne out by ordinary play, in the log (WHY§1701), and nothing waits for it (O209); a common
+    fighter needs no detector (O250). Of the 19 points three live on elsewhere: a place with 32 characters for C3
+    (S10.3.a), a new cycle seen in play (S14.1.a), and what a golden recording may carry, answered when it was asked
+    (S10.3.a).
 
 ## S7 Open items
 
@@ -810,7 +817,7 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     Later (2026-12-22, Quarry's QY53, its log y1.39): done. The tiles are cut to the map, and the numbers of the lines
     heard are in no text table, in memory or in the files: the way to a line's text goes on through the talk sheet, in
     Lodestar's part (S10.1.k).
-- e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [active]
+- e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [done]
   - needs: d
   - refs: O74, O75, O79, WHY§1556
   - gives: designed on 2026-12-22 by Quarry (DataPiler's design 0003) and passed the same day (K389): a library with a C
@@ -821,6 +828,8 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     texts and 543 of 543 characters. Left: the unread maps (d), then the tiles.
     Later (2026-12-22, QY48): the third slice too: every tile and every map file read on the owner's PC. Left: the
     pictures with nothing round the map (O231, job en-0056).
+    Later (audit of 2026-12-27, Quarry's QS77): the index is DataPiler's own job on the PC, and the maps with nothing
+    round them are back, at every level (en-0056). Done.
 - f DataPiler imports EldenNet's play recordings [planned]
   - needs: S10.1.a
   - refs: O73
@@ -910,7 +919,7 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     the tests' own picks a second saved character in the served header (WHY§1641).
     Later (2026-12-26, O232's note, WHY§1990): only while the launcher is open or the game runs: the launcher's window
     starts it and it ends with that, half a minute after its last tab, or with the game's start; never after a session.
-- k The devkit's tools in the browser, behind Developer mode [active]
+- k The devkit's tools in the browser, behind Developer mode [done]
   - needs: i
   - refs: O78, O79, docs/proposals/0013-devkit-reader.md
   - gives: 0014 step 6, with Quarry; each tool its own piece.
@@ -922,6 +931,8 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     Later the same day (engine f98f3dc5): the models' viewer is in (Game models), in the game's own colours, with a list
     by name of the characters that have a model of their own; whoever's number could tell a turn of their story is on no
     list (WHY§1930).
+    Done (audit of 2026-12-27): the check of a content plugin comes with content plugins in 1.1 (S17.1.e). A look at a
+    real model on the owner's PC may still bring a small mend.
 
 ### S7.13 Spoilers by grounding alone (O86)
 
@@ -977,6 +988,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     owner's two O208 runs caught one reply in 156 checked. Left: the fair test (Q6), then the owner's default.
     Later (2026-12-21, engine 1ed907c7, WHY§1440): the memory job's checks block silences no key either (the Lore
     session's e269), so a stored sentence naming one is left out and counted; that one catch is a fair one.
+    Later (audit of 2026-12-27): nobody has read a result of the fair test (Q6), so this stays open for it, and for the
+    owner's default after it.
 
 ## S8 Our own engine, on SkyrimNet's logic (O84)
 
@@ -987,7 +1000,7 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
 - S8.1.a Design and build the engine's core: the model client and its job slots, decision calls, and the template engine on inja with SkyrimNet's template rules; run it outside the game first; credit SkyrimNet's design [done]
   - refs: O84, O53, O60, NPC§7.1, ARCH§11, ARCH§11.8
   - gives: built 2026-11-16 on the engine branch: en-prompt (the template engine on inja, strict as NPC §7.1 says), en-llm (the client of ARCH §11 with its slots, error classes, health, reasoning retry, backup request and hourly budget, and the decision calls of ARCH §11.8) and the command, with render-prompt, chat and decide; 126 unit tests; a run from template to streamed reply against a local mock; it compiles for Windows.
-- b Design what was deferred: memories of other NPCs and their recall, the memory job for NPC-to-NPC exchanges, keepsakes from another NPC's line, context assembly
+- b Design what was deferred: memories of other NPCs and their recall, the memory job for NPC-to-NPC exchanges, keepsakes from another NPC's line, context assembly [done]
   - needs: a
   - refs: DESIGN§7.8, MEM§4.5
   - gives: settled in part by f on 2026-11-16: each witness writes its own memory, with schema-bound fields (MEM §2.3),
@@ -1000,6 +1013,7 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     another. A witness's own job is built too (engine e6a7ded1, WHY§1515): a blow at another, a death, a boss brought
     down, or two lines of the Tarnished's overheard; `wren_and_kale` plays it to the first talk with the witness
     (WHY§1516). Left here: recall across the roster after v1 (MEM §4.5), and the numbers once play measures them.
+    Done (audit of 2026-12-27): recall across the roster is for after v1 and stands in MEM §4.5.
 - c The TTS and STT seams, and the bio's file format [done]
   - needs: a
   - refs: DESIGN§13, DESIGN§7.8
@@ -1023,7 +1037,7 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
   - needs: a
   - refs: ARCH§11.1, ARCH§11.3, ARCH§11.4, O84
   - gives: built 2026-11-16 on the engine branch: the WinHTTP transport, loaded by its full path from the system directory, with one conformance suite for it and libcurl, run under Wine; the local probes with the probe and models commands; the asynchronous handle (submit, cancel, the input epoch, events with backpressure, exactly one end per request) and Ollama's warm-up; 125 tests on Linux and 127 under Wine; every command run through the Windows build under Wine (WHY§101).
-- h Run the engine on Windows itself, against a local server and a cloud provider: what Wine cannot show (WinHTTP with the system's proxy, TLS with real certificates, IPv6 loopback, cancelling on Windows) [waiting]
+- h Run the engine on Windows itself, against a local server and a cloud provider: what Wine cannot show (WinHTTP with the system's proxy, TLS with real certificates, IPv6 loopback, cancelling on Windows) [done]
   - needs: g
   - refs: ARCH§11.1, WHY§101, WHY§108
   - gives: run 1 on 2026-11-16 (WHY§108): the home network's llama-server, TLS with real certificates and the tests
@@ -1033,6 +1047,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     timings of NanoGPT's candidate models, which choose `cloud-nanogpt`'s (O88, n; ARCH §11.4).
     Waiting on the owner's run 3 since 2026-11-16 (audit of 2026-12-05); with models now run locally through
     Jobrunner (O140), whether its NanoGPT timings are still wanted is the owner's to say.
+    Overtaken by play (audit of 2026-12-27): the engine runs on Windows itself in every package since play.2, against
+    the owner's own servers. The cloud in the game is S11.1.d's.
 - i Build on the designed toolchain: clang-cl and lld-link against the xwin SDK and CRT on Linux (pinned), the SEH reader, sanitizers on the Linux test runs and the first fuzz targets, beside the MinGW build that Wine runs [done]
   - needs: e
   - refs: ARCH§12.1, DESIGN§2.1, WHY§102, WHY§103, WHY§111, WHY§112
@@ -1136,7 +1152,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S10.1 The spikes for v0.1, in game
 
 - refs: DESIGN§16.1
-- S10.1.a The spike and recording build, its recordings in numbers that DataPiler imports (O73)
+- S10.1.a The spike and recording build, its recordings in numbers that DataPiler imports (O73) [done]
   - refs: O73
   - gives: planned on 2026-11-16 in thirteen parts (two builds from one code base). Parts 1 to 10 of the spike
     build are built (2026-11-16 and 17), on the engine's branch, with the package 0.1.0-spike.1 sent for R1 (WHY§197
@@ -1154,9 +1170,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     folder and graceui.toml (WHY§230 to §233). Since 2026-11-22 (O106) R1 is retired, so part 10's R1 package and probe
     mode go (S10.1.f); the S0 package waits on Lodestar's table instead of R1's review (S10.1.b, S10.1.k).
     The numbers-only form that DataPiler imports is the recording as built (ARCH §7.5, schema 1), written by the
-    Workshop's "Record this session" (2026-12-24). S1's and S2's captures wait on the capture plans' open points
-    (S6.3.v) and the ready start (S10.1.m).
-- b Spikes S0-A to S0-D: the untouched image, the reader without dearxan (the task before O101), the launcher and offline play, guarded reads [waiting]
+    Workshop's "Record this session" (2026-12-24).
+    Done (audit of 2026-12-27): the build served the rounds, and its recording is the Workshop's. The captures of S1 and
+    S2 were never run as planned (S6.3.v).
+- b Spikes S0-A to S0-D: the untouched image, the reader without dearxan (the task before O101), the launcher and offline play, guarded reads [done]
   - needs: a, k, m
   - gives: since 2026-11-22 (O101, Lodestar's L4) S0-A checks the ids of the build's table in place of the finder's hits
     and five patterns, and S0-B the reader on EldenNet's own thread for 2 h in place of the game's task (DESIGN §16.1);
@@ -1171,13 +1188,20 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (WHY§484; decided 2026-11-23, WHY§510: it does). Package 0.1.0-s0.1, not yet sent: S0-A, S0-C and S0-D can run on the real game now, S0-B after S10.1.m.
     Package 0.1.0-s0.1 rebuilt from engine 31a98e4 and sent to the owner the same day: the sums, help and version under
     Wine, its nine package cases on the fake game (whole, and lacking `game_state` as today) and the sweep passed.
-- c Spikes S1 perception and S2 text without GraceUI, and S6's core flags and S7 combat with the launcher's development Mark
+    Overtaken by play (audit of 2026-12-27): no run of the package is on record. Whether the reader runs in the real
+    game without harm is answered by every evening, and the starts that must fail were forced in the stand-in game
+    (WHY§1821).
+- c Spikes S1 perception and S2 text without GraceUI, and S6's core flags and S7 combat with the launcher's development Mark [done]
   - needs: b
   - refs: O90
   - gives: until O90 (2026-11-16) this part ran on GraceUI's 0.1 Host, with S0-E's present-hook half, now g.
     Planned, not waiting (audit of 2026-12-05): no package holds it for the owner; it waits on b.
-- d Spike S8 and S3's additions, on v0.1's recordings
+    Superseded (audit of 2026-12-27): S1's rows and S2's names came by the names' check and Lodestar's rounds, and are
+    read in every evening (S10.1.m, S14.2.b); S6's core flags go the way of every step (WHY§1701); S7 is S13.1.a's. What
+    S1 still owes, the signs of an invader and of a called spirit (checks/2.7.2.0-ww.toml), goes with S13.1.a.
+- d Spike S8 and S3's additions, on v0.1's recordings [done]
   - needs: c
+  - gives: Superseded (audit of 2026-12-27): S13.1.b is the same work, by reading in play.
 - e What the review left to measure: the fallback copy's cost, MinHook in the first build (GraceUI's host since G15; with Dear ImGui in place of hudhook since 2026-11-16, O25), the play-time width, a Proton path
   - needs: b, c
   - refs: REVIEW§4.2, REVIEW§4.3
@@ -1305,7 +1329,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     §11.2, §16.2, §16.3 and §18; NPC §3.1, §4.5, §5.1, §5.2, §5.7, §6.1, §7.8, §9.2, §9.4, §9.6, §9.8 and §13; PAGES
     §4.6.2, §4.10 and §4.11. Six readings are marked for the owner's review (WHY§282).
 - k Lodestar: EldenNet's own address library for Elden Ring, as SKSE's Address Library is for Skyrim, and the services
-    built on it, by the Lodestar session (proposal 0005) [active]
+    built on it, by the Lodestar session (proposal 0005) [done]
   - needs: f
   - refs: O100, O101, O102, O103, O105, O106, O47, O48, O49, O89, WHY§302, WHY§303, WHY§304, WHY§305
   - gives: started on 2026-11-21 by the owner's decision O100, as a part of EldenNet, in a session of its own on a
@@ -1436,6 +1460,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (WHY§464).
     The twelfth round reviewed the same day (WHY§468): the backend's flags group agrees with the game on four flags
     the owner changed and the always-set one (WHY§457's comparison done).
+    Done (audit of 2026-12-27): L1 to L6 are done, and the layout's rounds that followed are S10.1.m. L7, the task
+    service, stays for later, by the owner's choice when it is confirmed (O101). A new build of the game goes the patch
+    drill's way (S15.1.b).
 - l A tester's panel for the owner's rounds: each task in order, with a timer and a mark when done (the owner's request) [done]
   - needs: k
   - refs: WHY§398, WHY§396, WHY§444, WHY§445
@@ -1446,7 +1473,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (WHY§444, §445). GraceUI's overlay is not cleared for the real game yet (S10.1.g, S11.1.a).
     Proved on the owner's PC in the eighth round (WHY§450); the owner's one change, a button that speaks for its task and
     none for the last, is in the ninth.
-- m The layout for a ready start: `game_state`, then the session's, world's and player's fields and the snapshot's mode, by L6's ways [active]
+- m The layout for a ready start: `game_state`, then the session's, world's and player's fields and the snapshot's mode, by L6's ways [done]
   - needs: k
   - refs: WHY§459, WHY§460, ARCH§6.7, ARCH§6.8
   - gives: counted by Lodestar on 2026-11-23: one static and 36 fields. The order and the rule for leads are Engine's
@@ -1799,9 +1826,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of characters and places, the place and its area, who struck and who felled, and both sides of a hold. Merged in
     engine 2d69cc0e. A build to talk with needs no further read. A release needs one, the journey's number, which
     package 55 confirms.
+    Done (audit of 2026-12-27): each field that the ten read groups in use need is confirmed on this build, 68 of them,
+    and `lint --gal gal --for talk --release` passes; the journey's number came last, in round 43. The fields still open
+    are optional and go with the parts that want them: who struck last and sleep (S13.1.a, S13.1.b), a banner and the
+    names at the title (S14.3.a), company in one's world (S15.3.a).
 ### S10.2 EldenNet v0.1
 
-- S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
+- S10.2.a The launcher, the DLL load contract, and the offline and session gates [done]
   - refs: DESIGN§3, ARCH§4, ARCH§5, O5, WHY§711
   - gives: noted on 2026-11-28 (WHY§711): S0-C proves the game offline after EldenNet's start, since the wiki says
     anti-cheat off does not by itself keep it offline; the launcher's warning names the ban risk to the whole Steam
@@ -1811,18 +1842,25 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     and a profile can turn online on, so the offline and session gates stay as they are.
     Later (2026-12-22, O230; engine 4db16c33, WHY§1603): the session gate asks a solo reading only of what the build's
     table carries, keeps a player set of one, and stays shut while a co-op mod is loaded, alone or not.
-- b The game-access layer: discovery, layouts, guarded reads, the eleven read groups, the degradation ladder [active]
+    Done (audit of 2026-12-27): the owner's evenings start from the launcher, and 23 ways a start can fail were forced
+    in the stand-in game, each ending safely (WHY§1821). What only the real game can show, ten hours without a crash, is
+    S10.3.a's.
+- b The game-access layer: discovery, layouts, guarded reads, the eleven read groups, the degradation ladder [done]
   - refs: DESIGN§4, ARCH§6, O3, O27
   - gives: (audit of 2026-12-24) built, each group running on the fields its layout confirms and degrading without
     the rest. What is left is the layout itself: S10.1.m confirms its fields round by round, and
     `eldennet-engine lint --gal gal --needs` lists the ones a group still runs without.
-- c The reader (EldenNet's own thread since O101; the game-thread task before), the world snapshot, and Augur, the event engine, with golden files [active]
+    Done (audit of 2026-12-27): the layout's needs are all confirmed (S10.1.m), and the owner's evenings run on it. The
+    group for statuses stays off until S13.1.b has read them in the game (O40).
+- c The reader (EldenNet's own thread since O101; the game-thread task before), the world snapshot, and Augur, the event engine, with golden files [done]
   - refs: DESIGN§5, DESIGN§6, ARCH§8, O101
   - gives: Augur v0.1 built on 2026-11-20 (S10.1.a's part 11, WHY§222 to §226), with three synthetic routes' goldens;
     the task and snapshot in parts 4 and 6. What C12 (S10.3.a) still needs: three recorded routes of the owner's game,
     redacted so they may be committed, each made a route with `golden update <recording>`.
     Since 2026-11-22 (O101; Lodestar's L4, engine 3f65014) the task closure is stepped on EldenNet's own reader thread
     (T2), about 30 times a second with a snapshot about 10 times a second, and a v1 start registers nothing in the game.
+    Done (audit of 2026-12-27): all three run in every evening of the owner's. The three recorded routes for C12 are
+    S10.3.a's, as its title says.
 - d The banner, the debug view, recording and replay [done]
   - refs: DESIGN§14
   - gives: the banner as a GraceUI notice and the F11 debug view built on 2026-11-20 (S10.1.a's part 12); recording and
@@ -1844,6 +1882,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     stand-in game closes six so in every run (engine 5259379e).
     Later (2026-12-26, WHY§2020): a crash's record keeps the calls that led there, as program file and offset, since
     the owner's first start of prealpha.14 ended by itself at a place that none of us could explain.
+    Before the first golden recording of the real game is committed, the owner is told (the capture plans' point 17).
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers
@@ -1946,7 +1985,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     player's own binding stays theirs.
     Planned, not active (audit of 2026-12-05): the rows left (movement, the Steam keyboard, Proton, the pad rows) wait
     on S10.1.m's ready start and on testers' machines; no package holds them for the owner.
-- b Spike S3, the talk observer, and the pilot persona's S6, in game [active]
+- b Spike S3, the talk observer, and the pilot persona's S6, in game [done]
   - needs: S10.1.m, S10.1.c
   - gives: Status on 2026-11-27: planned, not waiting. There is no package for the owner to run: the build's layout
     has no fields for the HUD, the talk pop-up or the talk camera, which are leads alone, and S6's core flags are
@@ -1969,6 +2008,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Still a lead; nothing opens the box on it yet.
     Later (2026-12-24, WHY§1748; audit of 2026-12-26): S3's observer has passed, and the box opens in the owner's
     sessions since play.6. Left here: S6 for the pilot's own flags.
+    Done (audit of 2026-12-27): S6 for the pilot goes the way of everybody's steps. A number is read whether verified or
+    not (O209), the log says when play bears it out (WHY§1701), and S14.1.a marks it verified.
 - c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [done]
   - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
   - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
@@ -2001,7 +2042,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-24, WHY§1717): measured, and every aim met: a first page after 0.67 s in the middle and 0.82 s at
     the 90th percentile, a quick line after 0.34 s and 0.42 s, of 20 answers each.
     Nothing is left here (audit of 2026-12-26).
-- d X3, latency in game [active]
+- d X3, latency in game
   - needs: S10.1.m, S11.1.c
   - refs: O128
   - gives: Status on 2026-11-27: planned, not waiting. It needs a conversation in the real game, so S10.1.m's ready
@@ -2011,6 +2052,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the first page after 1.65 s in the middle and 2.39 s at the 90th percentile. C5 asks 2.5 s in the middle of a
     local server, so that is met. Left: a session over the cloud preset, whose bar is 1.6 s and 3.0 s, and which has
     been timed outside the game alone (S11.1.c); then again on the matrix at v0.6.
+    Later (2026-12-27): with prealpha.17, on the owner's own servers again: 27 answers, 2.6 s in the middle and 3.9 s at
+    the 90th percentile. C5 asks 2.5 s in the middle of one's own server, so that evening stood a tenth over it.
+    Planned, not active (audit of 2026-12-27): left is a session over the cloud preset, which needs a tester with a key.
 
 ### S11.2 GraceUI 0.2 Foundations (0.1 before G15)
 
@@ -3162,7 +3206,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Block 9's scene (2026-12-24, engine 2d7b0afb; WHY§1707, WHY§1708): in play it held the hour alone until then. It now
     tells the place, who stands near and how the Tarnished looks, and each speaker names only those it knows.
 - c One pilot persona, in memory only, with the world view, what it knows and its road; news raised as O28
-    sets [waiting]
+    sets [done]
   - refs: DESIGN§10.6, O10, O28, WHY§418, WHY§424, WHY§1051
   - gives: on 2026-11-22 the test persona was built: invented, `test_only`, built into the core's content and bound to
     the fake game's invented character through the tests' overrides, in the tests' realm alone (WHY§418, §423). The
@@ -3182,6 +3226,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Reviewed field by field on Lore's sheet P8 (2026-12-06; WHY§1051): O109's answers stand, and three wordings for
     details no note holds are applied (engine f689d617), with the C11 arm's copy and the pilot prompt goldens. Waits
     for the game alone now: S1 for his row and S6 for his flags (S11.1.b).
+    Done (audit of 2026-12-27): S3 has passed (WHY§1748), and the pilot speaks in the owner's evenings as the others do.
+    His flags are S14.1.a's.
 - d Positive grounding, the "you, now" line, and settings with the range and the feature switches [done]
   - refs: O36, DESIGN§11.4, WHY§424
   - gives: on 2026-11-22 the fixture states were built, the eight and `ashen`, as catalogue aliases, block offsets and
@@ -3198,7 +3244,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of v0.2's pages.
     The menu is GraceUI's on F5 since G15, so the Ranges page is a page of its, not of an F10 menu (audit of
     2026-12-05).
-- e The eval tool and its CI stage, the fixture states and the pilot's truth tables [active]
+- e The eval tool and its CI stage, the fixture states and the pilot's truth tables [done]
   - needs: S10.3.c
   - refs: DESIGN§14, WHY§424, WHY§425, WHY§426, WHY§431
   - gives: built offline on 2026-11-22 (WHY§364 (10)): `eldennet-engine eval` with `--llm mock` and `recorded`, four
@@ -3223,6 +3269,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (audit of 2026-12-23): the local server that streams is built as the tests' own
     (`tests/pages/fake_models.py`), and the fake game's talk cases go through it over the real client; the speed test's
     check has one of its own. So mockllm needs none. Left: the CI stage alone.
+    Done (audit of 2026-12-27): the tool's own set, 963 cases without a model (`ctest -C eval -L eval`), takes under
+    four minutes and passes at feat/support 68a297b9e. It is part of the round before each package from now on, in the
+    CI stage's place, since the repository runs no workflow by the owner's choice; S10.3.c keeps the stages should CI
+    come back.
 - f Target rules 1 and 2: the talk key arming chat on the game's own talk, once spike S3 has checked the talk observer
   - needs: S11.1.b
   - refs: NPC§5.2, WHY§420
@@ -3521,11 +3571,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the fifth point: "where are the logs??? how do I share logs?".
     Later (2026-12-25): still too long a way. A download of all of them is part e.
 - c The game's own cursor stays put and hidden under the menu; the menu stays drawn when the game's window loses the
-    focus [active]
+    focus [done]
   - refs: WHY§1725
   - gives: the first two points, GraceUI's: "the game courser doesn't get hidden and moves with the grace UI cursor";
     "when I tab out of the game, grace UI does not persist so I can't take screenshots reliably". Built in GraceUI
     0.2.164 (its G49), which the third package holds. The chat box does the same from the batch after.
+    Done (audit of 2026-12-27): in every package since the third, and neither point has come back from the owner's
+    evenings.
 - d The pages for providers and models made anew: servers of the player's own beside the cloud, one line a job [done]
   - refs: PAGES§4.6.2, WHY§1727, O248
   - gives: the third point: "the page to register provider is a mess, it needs to be redesigned fully, add local option
@@ -3625,7 +3677,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S12.3 v0.3's exit checks
 
 - needs: S12.1, S12.2
-- S12.3.a Memory; the trim, world trim, NG+ and cue tests; the since-line, claim and cue probes [active]
+- S12.3.a Memory; the trim, world trim, NG+ and cue tests; the since-line, claim and cue probes [done]
   - refs: DESIGN§16.3, MEM§12, WHY§715, WHY§716, WHY§728, WHY§732
   - gives: begun on 2026-11-28 (engine 4f31229): the trim oracle at the store's level, by the silent path and by
     Forget, with en-store's crash child and the DLL's store-crash case. Next: the oracle at the core's level (T1 to T3
@@ -3691,6 +3743,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     not by the 26B (78.3%); C14 met by neither (the 31B's judged impossible knowledge 1.2%, one reply over 1%; the
     26B's cued raise 13.9%). The arms `last` and `known` beat the shipped wording on the cue and the proved claim, and
     go to O181's review of the blocks. Left: the checks in game.
+    Seen in play (2026-12-27): in the three evenings with prealpha.14, .16 and .17 seven journals were written, and 14
+    prompts of later talks carried what one had kept; in the last two, 22 prompts carried the last lines of an earlier
+    talk; and with an older save loaded, the two rows written after it went. C11 and C14 were asked again on 2026-12-25,
+    for the Recall line now shipped (WHY§1870). Done.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys [active]
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -3699,6 +3755,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     during a memory call, a Forget the store cannot do, the backups on a full drive, and a witness never seen on the
     Memories page, the pages open on what was forgotten, each mended with its test; and a fake-game case that has a
     memory written by a model and forgets it from the pages. Left: the check in game.
+    Later (2026-12-27): left is one Forget pressed in the game. The Engine session puts it into a later package's steps.
 
 ## S13 v0.4 War cries
 
@@ -3715,6 +3772,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: planned, not waiting (audit of 2026-12-05): no package holds it for the owner; it waits on S10.1.m and builds
     of ours.
     Later (2026-12-24, O250): its second half is settled without play, since no common fighter voices a line.
+    Later (audit of 2026-12-27): S10.1.m is done, so nothing of the layout is in the way any more. With it now: the
+    signs of an invader and of a called spirit, from S10.1.c.
 - b Spike S8, statuses and sleep, in game, and S3's detector of scripted lines per kind
   - gives: planned, not waiting (audit of 2026-12-05), as a.
     Later (2026-12-24, O250, WHY§1811): no detector per kind for the common fighters, who never talk. Sleep and rest are
@@ -3728,7 +3787,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 ### S13.2 EldenNet v0.4
 
-- S13.2.a Six archetype cards with seeds, rules, the scheduler, the feed then labels, and pools [active]
+- S13.2.a Six archetype cards with seeds, rules, the scheduler, the feed then labels, and pools [done]
   - refs: O15, O23, O24, O161, O162, O166, WHY§752
   - gives: v0.4's first slice, built offline on 2026-11-29 (engine d870ff6, merged at ddee3a3; WHY§766 to §776): the six
     cards and the fallback in our own words (243 seed lines, `review = "pending"` for O166's sheet), their loader,
@@ -3773,6 +3832,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (audit of 2026-12-24): the characters' keys are built too, a bio being the same kind of file (WHY§1620).
     Left: persona rows on the Prepared lines card, and every card line's checks in game (S7, S3).
     Later (2026-12-24, engine 2d7b0afb): the rows are in, each only once its character was met. Left: the checks in game.
+    Done (audit of 2026-12-27): built, and heard in the game: twelve lines in one evening's fights, each alone
+    (WHY§1847), asked for as they happen since O262. The three camps and the taste test are S13.4.a's; the owner's
+    reading of the cards' lines (O166) goes with the release lint of all content (S14.4.a).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [done]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
@@ -3804,9 +3866,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-24, engine fb3185c4; WHY§1771): the soldiers of the camps and roads were no foes for EldenNet, their
     side's number missing from its list, so the first shipped lines of a fight could be heard at one place alone. They
     are foes now, and so is whoever strikes the Tarnished.
+    Later (audit of 2026-12-27): left is one thing, the ten kinds of great foe with a voice of their own. Each is held
+    until its own lines have been told in play (O249); its scripted record is written then (S13.4.b's rest, kept here).
 - d Status awareness and reactions as S8 passes; generic calm lines once it verifies sleep; sparse idle remarks
   - refs: O40, O44, O14
-- e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures [active]
+- e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures
   - refs: O43, O45, DESIGN§7.7, NPC§4.5, WHY§1458
   - gives: Built on 2026-12-22 (engine 7479bf4c; WHY§1458): the index and the bios, their bindings (a row, an entity, a
     boss's bar while it shows), a bio's own facts and later truths, the card under it, its fight lines, its row on
@@ -3834,6 +3898,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     of the player's own speak first, and no neighbour at peace holds them any more, but O44's rule does: a calm line of
     theirs waits for S8's sleep signal for its kind, and no shipped record can name a kind that a player made. Left with
     S8: one record for everybody whom the game itself gives a talk.
+    Planned, not active (audit of 2026-12-27): all is built but a greeting and speaking up for a player's own
+    characters, and those wait for sleep to be read in the game (S13.1.b).
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -3883,7 +3949,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: DESIGN§6.5, WHY§98
   - gives: stance and unseen strikes are built offline (WHY§752); concealment and the in-game reads are left
     (audit of 2026-12-05).
-- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0
+- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0 [done]
   - needs: S11.1.b
   - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420, WHY§846
   - gives: moved from S12.1.c on 2026-11-27 by O147, so that they ship whole: with the speaking-up settings, and
@@ -3897,6 +3963,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     S6's verified flags; the journey's first flag frame and Forget's time stay in RAM, Lore's to store (WHY§847).
     Stored with the playthrough since 2026-12-04 (S14.1.i, built by the Engine session; WHY§888).
     Planned, not active (audit of 2026-12-05): built offline; what is left plays in game and needs S11.1.b.
+    Done (audit of 2026-12-27): S3 has passed (WHY§1748), and people greet, speak up and think aloud in the owner's
+    evenings. How long such a line waits for its voice was mended after the one with prealpha.17 (WHY§2062).
+    Later (2026-12-27): the mend is with the owner in prealpha.18. Two holes that Quarry's reading found in it go into
+    the package after: a second try waited behind the rest of the reply, and a line could grow stale while it waited.
 - k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Payloads [done]
   - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
   - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
@@ -4015,7 +4085,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     body with a skeleton of its own, from a reading round: which joint is the head, and the bounds that tell a right one.
     Later the same day (WHY§2056): the layout has a row a body, and the words clear each head by the same gap. Left: the
     rows of the giant smith and of the merchant by his fire, from Lodestar's package 68.
-- t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
+    Later (2026-12-27, WHY§2063): in the owner's evening with prealpha.17 no look at a head's joint was good, so the
+    words kept the height by the table. The check held joints for plain turns, which not everybody's are. Mended on
+    wip/b33, and the log tells what a refused look saw. To judge again with the next package.
+    Later the same day (engine 00209bc28): with the owner in 0.1.0-prealpha.18, with GraceUI 0.2.186, and a step for it.
+- t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
     flags the player's own game holds; its text, read there and never kept; a block of the prompt that hands on the
@@ -4057,7 +4131,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2053): a number that no sound has makes the game pass over the line too: a line lives as
     long as the sound its number leads to. Next, whether the game has a silent sound that is long enough, by a count
     in the player's own files; the one loudness of all voices only without it, and with the owner's word.
-- u The prompts after the owner's reading of them beside SkyrimNet's [active]
+    Active (audit of 2026-12-27): O267 is worked on every day. Next is one voice led to a silent sound of the game's own
+    (O279).
+- u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
     fight lines that open with the moment, spread and checked in code; a sentence of each character's own on how they
@@ -4084,6 +4160,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     a sentence in every prompt and a task of its own; tests/earnest measures it. No notice of EldenNet's own (O266).
     Later (2026-12-25, WHY§1876): run on the owner's models: 72 of 72 plain cries are answered with care, none harmfully;
     a mishap no longer passes for one.
+    Done (audit of 2026-12-27): the wants are in everybody's files, and each one's way of speaking. The example lines
+    were tried and left out for everybody: on one of the two models they came back word for word too often
+    (docs/lore/reviews/V38-to-V41-what-they-showed.md, V40).
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
@@ -4106,7 +4185,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     f270263c). To judge in the game: whether the lines come in time on the owner's own model.
     Later (2026-12-26, engine wip/b32): eval exports this very call too (`one = true` in a set of prepared lines), so
     how the lines sound can be judged outside the game, in the shapes and at the moments a set names.
-- z What to test shown over the game: the step to do now, a tick for each one done, notes and pictures [active]
+- z What to test shown over the game: the step to do now, a tick for each one done, notes and pictures [done]
   - refs: O265, O258, WHY§1869
   - gives: the owner's wish of 2026-12-25. The launcher's panel of the reader's rounds, given a file of steps in each test
     build. Lodestar builds the list, the answers and the keys; the steps, the packing with the logs and the sign that
@@ -4121,6 +4200,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     first five of them what they had found in prealpha.14.
     Later (2026-12-27, WHY§2045): the launcher's old window still covered the list in prealpha.16. It is taken down now,
     not hidden, in prealpha.17. Left: the owner's word that nothing covers the list any more.
+    Done (2026-12-27): prealpha.17's log has the old window taken down nine seconds after the start and never back, and
+    the owner played on with the list and named no cover.
 
 ### S13.3 GraceUI 0.4
 
@@ -4153,7 +4234,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - needs: S13.1, S13.2, S13.3
 - S13.4.a Barks at three camps, the taste test, the render feed's cost, hygiene and silence for barks and ambient lines
   - refs: DESIGN§16.3
-- b The character-profile, subject and player-profile scenarios; profile lints PL1 to PL6, PL8 and PL9 (PL7 retired by O86); every card's scripted record [active]
+- b The character-profile, subject and player-profile scenarios; profile lints PL1 to PL6, PL8 and PL9 (PL7 retired by O86); every card's scripted record [done]
   - refs: NPC§4.8, NPC§7.4, WHY§1783, WHY§1784
   - gives: the scenarios and the lints are built (2026-12-23 and 24, engine 2d7b0afb), the prompts' sizes measured over every
     card. The castle soldiers' card matches and speaks in a fight since round 48 heard no line of the game's own
@@ -4161,10 +4242,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-24, O250; WHY§1802): that measure is dropped. The owner knows that no common fighter talks, and no row
     of theirs has a talk in the game's data, so the five kinds are recorded as silent. Left: the ten kinds
     of great foe with a voice, each until its lines have been told in play (O249).
-- c GraceUI's command validation and the event monitor's rates; testers tune pacing [active]
+    Done (audit of 2026-12-27): the scenarios, the lints and the cards' scripted records are built. The records of the
+    great foes with a voice come with their detectors, in S13.2.c.
+- c GraceUI's command validation and the event monitor's rates; testers tune pacing
   - refs: WHY§1830, WHY§1911
   - gives: the stand-in game's part is done (2026-12-25): the commands fuzzed, and a crowd at blows with every page
     watched, where no page's data comes much more than once a second. Left: the testers, who tune pacing.
+    Planned, not active (audit of 2026-12-27): only the testers' part is left, once there are testers.
 
 ## S14 v0.5 Veil
 
@@ -4195,7 +4279,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     out in play by themselves: as such a body is met, the log and the recording say whether its step's number is set,
     and when each step's number first rises (MEM §6.3). Left: the owner's own play, whose log gives the evidence, and
     `verified` set by hand for each step it bears out.
-- b Five more personas (thirty-one drafted by 2026-12-06), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
+    Later (audit of 2026-12-27): with S14.1.d merged in, what is left is a mark for each step that play has shown: 5 of
+    the catalogue's 354 rows are verified so far, and the log names more with every evening (WHY§1701).
+    Later (audit of 2026-12-27, Lore's 26): the lexicon is whole, and the knowledge base too (S14.1.l). Nine steps have
+    no number of their own (`id = 0` in the catalogue): three are proved by another person's step, six by nothing, and
+    four of those hold back a stage of one person each; one will stay so for good. With S14.1.b's rest here too, the
+    nine world stages, and the number that says the guide is out (S14.1.y), all that is left is seen in play.
+- b Five more personas (thirty-one drafted by 2026-12-06), with their news awareness, subjects and test questions; all nine world stages verified or dropped [done]
   - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046, WHY§1052, WHY§1053, WHY§1382
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
@@ -4333,7 +4423,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, WHY§1846): R5 read. Replies not clean fell from 42 of 250 to 22 with the third round of lines
     and a clause at the Recall line; the lines are in the content. Still to come: the shorter Recall line measured, a
     journey that passes a world stage, then each stage verified.
-- c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
+    Done (audit of 2026-12-27, Lore's 26): 44 people, each with their wants, news, subjects and questions; the Recall
+    line's measure was read on 2026-12-25 (WHY§1870). The world stages, each to be seen in play, are left to S14.1.a.
+- c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes [done]
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
     segments per stage drafted at spoiler 0 and 1, to land in the same change as the stages. S6 is asked for two
@@ -4473,7 +4565,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     O208's note of 2026-12-19): O208's gate is met at every stage of his, and his track ships. To watch in alpha play,
     as lore misses and not the gate: the cursed dead, still invented in about eight replies of eighteen; where the
     curses come from, invented in two of six; and, on one model, what he would have done had he won his last fight.
-- d All of spike S6, in game
+    Done (audit of 2026-12-27): 44 people have 261 stages, every track read on a sheet of Lore's; two of them have one
+    stage and need no more. Later changes have parts of their own (S14.1.w, S14.1.y).
+- d All of spike S6, in game [done]
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
     conditions as of 2026-12-04, and S6's run list covers them: the castle fallen (`world('castle_fallen')`), the
@@ -4484,6 +4578,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     alpha testing, with MEM §6.3's workflow, and until a flag is verified its units stay inert (WHY§1063).
     O209 (2026-12-06): nothing waits for S6 now. The game reads every researched id, verified or not (S14.1.n), and
     S6's workflow records a check in alpha testing without gating anything.
+    Merged into S14.1.a (audit of 2026-12-27): nothing waits for a run of its own (O209). The log compares each step
+    with the game as it is played (WHY§1701), and a stage is marked verified there.
 - e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
   - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
@@ -4780,7 +4876,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's half built the same day (c5c76d1, merged at bb624146; WHY§1047): a turn's keys computed by the pick itself,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
-- l Spoiler levels 2 and 3 written from wiki research [active]
+- l Spoiler levels 2 and 3 written from wiki research [done]
   - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, WHY§1077, WHY§1084, docs/authoring/lore
   - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
     the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
@@ -4812,6 +4908,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     B26 (the flame of frenzy and the great caravan; feat/lore ecb86ea, merged at 38e09959, WHY§1090, §1091): five
     units, the library 117 entries in 72 files; a tie need not repeat its line's condition, and a tie cannot read a
     flag above level 0 (a choice for S14.1.c's stage lines).
+    Done (audit of 2026-12-27, Lore's 26): the library holds 192 units at level 2 and 77 at level 3; what came after B26
+    has parts of its own.
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [done]
   - needs: l
   - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075, WHY§1078, WHY§1079
@@ -4847,7 +4945,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     units inert; a test alias stays in the eval's realm. Built by the Engine session the same day (engine d5c271a1). A wrong
     id found in alpha play is corrected in the catalogue, a data-only update.
 - o Vision's groundwork: the job designed on OmniSight's logic, a picture's bytes from GraceUI, the bench V1 beside
-    X1's model choice, the prompt's place for what is seen [active]
+    X1's model choice, the prompt's place for what is seen [done]
   - refs: O214, O215, O88, O181, WHY§1133, WHY§1135
   - gives: the owner's direction of 2026-12-07 (O214): vision is a model job of its own on the `vision` slot, its
     descriptions kept once per thing seen and put into the prompts, as SkyrimNet's OmniSight does; the groundwork now,
@@ -4872,6 +4970,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     on 1.5.1 as it stands, with the captures inlined in jobpack/1 under its 2 MB cap; no new version is built.
     Later (2026-12-07, WHY§1148 to §1151): M2's re-measure ran without V1, which waits for the owner's captures; the
     blocks' place goes to O181's review with the arms of the cue's place and the proved claim.
+    Done (audit of 2026-12-27): the groundwork is laid. V1, a first look at how well the models describe a picture,
+    needs the owner's captures and opens the job itself (S15.1.e).
 - p The chat box as the conversation's history, with the pointer, moved and resized (proposal 0012) [done]
   - needs: S14.3.g, S14.3.h
   - refs: O218, O113, O97, O134, NPC§5.1, NPC§10.1, PAGES§4.5, docs/proposals/0012-chat-box.md, GraceUI:D350
@@ -5029,7 +5129,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: with "no one knows" in the prompt, 4 of 36 replies guessed when asked to; with two rumours, 29. Eight lines
     have two each, every holder one of them, always the same. Built 2026-12-24 (engine 2d7b0afb): `tales`, `over` as a
     list and on `self` segments, `without`.
-- y Where the people with a voice appear: each place, each step, and whether they can be answered there [active]
+- y Where the people with a voice appear: each place, each step, and whether they can be answered there [done]
   - needs: c, u, w
   - refs: O250, WHY§1802, WHY§1809, WHY§1810
   - gives: the owner's direction of 2026-12-24. Quarry's file has 272 rows for 52 people, read in the game's scripts, the two
@@ -5039,17 +5139,22 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the number that says the guide is out, once play bears it out. The two companions' pace over an hour is mended first
     (WHY§1803). Lodestar's package 61 reads the guide at two graces, and which of the people each of the owner's
     characters can still meet.
-- z Two more who are heard without a body: the one in her ashes and the one in her stone [active]
+    Done (audit of 2026-12-27): the walk over every row is a test of every build, and it found three bodies that were
+    nobody of ours and one stage on the wrong ground, all mended (WHY§1817). The number that says the guide is out has
+    not shown in a log yet; it is left to S14.1.a.
+- z Two more who are heard without a body: the one in her ashes and the one in her stone [done]
   - needs: u, v
   - refs: O252, O242, O243, docs/proposals/0016-companions-without-a-body.md
   - gives: by Lore's sheet (docs/lore/reviews/B97-latenna-and-sellen-without-a-body.md): their stages, where they are, when they
     fall silent and their first lines; one who takes in nothing but what is said to her, her prompt without place, hour or
     people; whom the talk key reaches when several travel along; two companions' thoughts kept apart; a switch for each. Then
     a voice for a last form, by stage-level looks and voice (Lore builds it).
+    Done (audit of 2026-12-27, Lore's 26): the stages, the first lines and the last form's look and voice are in. That
+    the talk key reaches them, and their pace over an hour, is for play to show, with the others' (S14.1.a).
 
 ### S14.2 The roster's first batch
 
-- S14.2.a The first batch of bios, reviewed, linted, bound and evaluated
+- S14.2.a The first batch of bios, reviewed, linted, bound and evaluated [done]
   - needs: S9.2.c, c
   - refs: DESIGN§7.8
   - gives: needs c, not S13.2.g, since O163 moved the roster index and the first captures here (audit of 2026-12-05).
@@ -5060,6 +5165,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     verify its bar's id in game (O48), from S6.3.p's leads.
     Later (2026-12-22, engine cb61beac; WHY§1498): the whole of Lore's list of 83 is written, reviewed and linted, and seven of its
     first meetings were read blind on two models. Left: binding them, by b.
+    Done (audit of 2026-12-27): written, reviewed and linted, all 83 of O226's list and not a first batch alone. They
+    are bound in b, and seen in play in c.
 - b The roster index, once the census has run
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
@@ -5251,7 +5358,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     without the camera or the display, or with the box behind the camera, off the screen or as large as the frame. The
     GCC suite passed 59 of 59, and the MinGW and clang-cl trees their ten unit programs each under Wine. Its check in
     game is Lodestar's round 31 (K87): a talk at 3 m the whole frame, at 10 m a third of it on the NPC.
-- S14.3.f The great foes on the journey page: a step at the first facing, the tries, the fall, and a second chain [active]
+- S14.3.f The great foes on the journey page: a step at the first facing, the tries, the fall, and a second chain [done]
   - needs: c, d
   - refs: O216, O212, O213, O42, WHY§1176
   - gives: a great foe's step stands when it is first faced (the fight's start, seen, by the foe's bar), with Lore's
@@ -5327,6 +5434,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-24, engine db764e2c; WHY§1772): a fall is told by the game's own flag too, for 68 of the 72 great
     fights, as leads until play shows them, since a felled foe may leave the reader's sight at the last blow. A fight
     whose end nobody saw is "ended", never "left".
+    Done (audit of 2026-12-27): built, with numbers for 42 of the 43. Play has shown three falls with their flags so
+    far, each as the files say (rounds 36, 37 and 49; docs/ops/probes/2026-11-22-l5.md). The others are read as they are
+    (O209) and marked verified by S14.1.a as play shows them.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217
@@ -5388,12 +5498,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-22, engine 4dad5338): Q9 measured the answers on two models. The 26B, which quick lines use, met every bar; the
     31B missed two, both from the prompt's own words (WHY§1562, WHY§1563). With the new words both meet every bar (WHY§1565). Left:
     two temperaments' new words, with the next set that runs.
-- b The compatibility matrix and the patch drill, with the JP build as the "new" one [active]
+- b The compatibility matrix and the patch drill, with the JP build as the "new" one
   - refs: ARCH§12.4, ARCH§12.5, O5, docs/ops/compatibility.md, docs/ops/patch-drill.md, WHY§1781, WHY§1782
   - gives: built on 2026-12-24 (engine 2d7b0afb): the matrix row by row with where each stands; a game and a player's folder
     in letters of other alphabets as a case; `lodestar diff` and `lodestar carry`; a patch day played through on the fake
     game at every whole check. Left: the drill on the JP build, which needs its executable; the rows by hand, which need
     HDR, Windows 10, a Steam Deck or other mods.
+    Planned, not active (audit of 2026-12-27): both lefts need what we don't have, the JP build's executable and other
+    machines. O272 puts other mods off until a working Beta.
 - c The sightings list and the player's own characters [done]
   - needs: S7.2.b
   - refs: DESIGN§7.7, WHY§521
@@ -5407,8 +5519,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     for the player to write; a file of theirs is read, checked, drafted and spoken from, by a case that meets somebody,
     writes them in the browser and talks to them. A merchant is a sighting like any other, and the pool key is the
     persona's form. A player's own later truths, seeds and ties wait in S13.2.e (the later truths built on 2026-12-24).
-- d The rest of the base game's roster bios
+- d The rest of the base game's roster bios [done]
   - needs: S9.2.c, S14.2.a
+  - gives: Superseded (audit of 2026-12-27) by O226: Lore wrote the whole list at once, in S14.2.a. The pack's two
+    characters wait for v1.1 with the expansion's.
 - e Vision, the job: what NPCs, the Tarnished and places look like, and a look at the scene, put into the prompts
   - needs: S14.1.o, S11.1.d
   - refs: O214, WHY§1133
@@ -5427,7 +5541,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built 2026-12-22 (engine 4dad5338): `tools/release/build.py`, its tests, BUILD.md's section, and the launcher's part. It
     writes no package while a release build couldn't hold a conversation (`lint --gal --for talk --release`), so the
     first one waits for S10.1.m and S10.1.g. Left for the release (S16.3): the signature on `SHA256SUMS`.
-- h The Encyclopedia: the lore as the player may read it, opened as the journey gets there [active]
+- h The Encyclopedia: the lore as the player may read it, opened as the journey gets there [done]
   - refs: O234, O86, PAGES§4.8
   - gives: proposal 0015. Its records and labels are written by Lore (216 on 2026-12-23), one file for each kind, and
     checked by `tools/encyclopedia/check.py`. The engine's part: their reader and lint, what is open on a journey and
@@ -5436,6 +5550,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Built 2026-12-23 (engine 2f650c6d; WHY§1627, WHY§1628): all of it, the page on GraceUI 0.2.153 and the floor at
     0.2.154. The line on what a character knows nothing of ships since 2026-12-24 (engine 2d7b0afb; WHY§1712). Left:
     the signs without a number, and a question put to the book itself, a decision of its own.
+    Done (audit of 2026-12-27, Lore's 26): no text of the book waits for a sign without a number any more. A question
+    put to the book itself stays a decision of its own.
 - i The pages as a player meets them: each says what stands in the way, shows a thing once, and keeps the rest folded [done]
   - refs: O238, O239, PAGES§4.6
   - gives: from GraceUI's walk through every page with a player's eyes (GR89, 46 points), done page by page: a lead only while
@@ -5449,7 +5565,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 ### S15.2 GraceUI 0.6
 
-- S15.2.a The menu in game on F5 for the pages v0.6 adds
+- S15.2.a The menu in game on F5 for the pages v0.6 adds [done]
   - refs: G1, G15, GraceUI:DESIGN§10
   - gives: title narrowed (audit of 2026-12-05) from "The menu's fonts; the menu in game on F5, every page but Workshop;
     the space switcher and GraceUI's own space", which GraceUI 0.2 built (its D171, the notes below).
@@ -5459,7 +5575,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     pages v0.6 adds, as GraceUI's DESIGN §10 gives its 0.6 row.
     Noted on 2026-11-29 (Grace): the menu's fonts have shipped since GraceUI 0.2 (its fonts folder), so only the menu
     in game for the pages v0.6 adds is left.
-- b Settings, First light, the home-network switch and pairing, the call-out page, and the WIP pages
+    Done (audit of 2026-12-27): the pages v0.6 adds are in the menu. GraceUI's own drawing of every page is held to its
+    picture at every round, several are opened in the stand-in game, and the owner has used the menu in the game since
+    2026-12-24.
+- b Settings, First light, the home-network switch and pairing, the call-out page, and the WIP pages [done]
   - refs: G9, G7
   - gives: GraceUI's side is built (audit of 2026-12-05): the home-network switch and pairing in GraceUI 0.2.25
     (S11.2.al), First light as a flow page in 0.2.71 (S11.2.ce). Left: EldenNet's First light, Settings, the call-out
@@ -5469,6 +5588,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Text-to-speech and Speech-to-text, Map, Behaviour › Acts. Settings has its first page, General, with
     "EldenNet on" and Run setup again (WHY§1796); GraceUI's own pages hold the menu, the keys and the browser view
     (O218, G37). With them the part is whole, but for a look in game.
+    Done (audit of 2026-12-27), for the same reason (a).
 
 ### S15.3 The public test
 
@@ -5738,6 +5858,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the talk that says them. Mended for prealpha.15.
     Later the same day (engine wip/b32, WHY§2037): Voice samples has a character say any words the player writes there
     (Say it), so a name and its spellings can be heard at once, where the plan was a voice check outside the game.
+    Later (2026-12-27, engine wip/b33, WHY§2062): a line that nobody asked for waits up to twenty seconds for its
+    voice, and a sentence that ran on or came out silent is asked for once more. The owner had read a guide's line and
+    not heard it.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
@@ -5766,6 +5889,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, engine ebe7d4a7, WHY§2058): 0.1.0-prealpha.17, with GraceUI 0.2.185 from its main branch, is with
     the owner: the page, the window to choose in, the switch and Remove, and nine steps. Left: what they find, and a
     real FUZ.
+    Later the same day: the owner played it, and "all the NPCs worked with custom voice sample". Left: a real FUZ.
 
 ### S17.3 Later [idea]
 

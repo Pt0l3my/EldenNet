@@ -2075,6 +2075,15 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2057 | 2026-12-27 | An everyday question is answered for the land the two stand in | FACT | `#content` `#retrieval` |
 | 2058 | 2026-12-27 | A list that knows every page goes red for a new one, in a case nobody thinks of | METHOD | `#tests` `#pages` |
 | 2059 | 2026-12-27 | A word that asks who is around belongs to where the person stands now | FACT | `#knowledge` `#search` |
+| 2060 | 2026-12-27 | Somebody missing from a list may stand there by the name a rule gives them | FACT | `#pages` `#voices` |
+| 2061 | 2026-12-27 | A file that is still there by its name may be another file | FACT | `#logs` `#privacy` |
+| 2062 | 2026-12-27 | A line nobody asked for waits for its voice, and a sentence that failed is asked for once more | FACT | `#voices` `#pacing` |
+| 2063 | 2026-12-27 | Not every head stands in a plain turn, and a check that refuses everybody must say what it saw | LIKELY | `#layout` `#floating` |
+| 2064 | 2026-12-27 | A part of the roadmap stayed open for a rest that already had a part of its own | METHOD | `#roadmap` `#process` |
+| 2065 | 2026-12-27 | Where nobody is there, nobody is made up | FACT | `#knowledge` `#models` |
+| 2066 | 2026-12-27 | What must be told belongs in the first sentence of its line | LIKELY | `#knowledge` `#models` `#recall` |
+| 2067 | 2026-12-27 | A name among the search words alone is unknown to the model | FACT | `#knowledge` `#models` |
+| 2068 | 2026-12-27 | Who has no persona file stands where the line says | FACT | `#search` |
 
 ## Entries
 
@@ -29222,3 +29231,135 @@ still names the person or the place.
 - (FACT) An entry on a person may now hold `near` words, which count only while the two stand in the entry's land and the
   person's own stage has them there and alive. After it the same questions bring 88 lines, none of another land. Name
   and looks find a person as before. Not tried on a model. (Lore's sheet B167.)
+
+### 2060. Somebody missing from a list may stand there by the name a rule gives them
+
+`2026-12-27` · FACT · `#pages` `#voices` · refs: O278, O270, WHY§2012
+
+- (FACT) The owner searched Voice samples for a character by the name everybody knows and found nobody. The log had her
+  with her recordings: she stood in the list by the name she gives at a first meeting. Of the 44 characters who talk,
+  three have a name that a player would type and the list doesn't show, and two more are missed when an accent is left
+  out, for the search folds ASCII letters alone (asked of GraceUI the same hour).
+- (FACT) The list also took everybody's name once, as the content was loaded, so that a name told later never reached
+  it. It is looked at anew every two seconds now while the page is open.
+- (METHOD) A search that finds nothing is tried with every name the thing has before "it isn't there" is believed, by
+  us as much as by a player.
+
+### 2061. A file that is still there by its name may be another file
+
+`2026-12-27` · FACT · `#logs` `#privacy` · refs: O258, WHY§1904, WHY§2041
+
+- (FACT) Pack all logs told a Forget in another program by a log that had gone: it asked for the name when it had
+  finished. A call to a model within those seconds writes a new `requests.log` by the same name, so the forgotten one
+  counted as still there, and the archive kept what it had said. Quarry read it; nobody has met it in play.
+- (FACT) What tells is the file itself: its volume and its index on it, asked of the handle at the start and of whatever
+  stands by the name at the end. A full log that its writer only put aside keeps both and is found by its second name.
+- (METHOD) A test under Wine makes the new file only after moving the old one off: Wine keeps the name of a deleted file
+  as long as it is open, and puts nothing in an open file's place.
+
+### 2062. A line nobody asked for waits for its voice, and a sentence that failed is asked for once more
+
+`2026-12-27` · FACT · `#voices` `#pacing` · refs: O260, O252, WHY§1878, WHY§1884, WHY§2060
+
+- (FACT) The owner's evening with 0.1.0-prealpha.17, in their words: "melina would talk to me when I am close to a grace
+  but her voice would not reach until I talk to her first." Both logs show it. Her line was let through, and its
+  sentence reached the speech server a second later. There the model ran on past the sentence's end, was started again
+  by the server, ran on again, and the server answered with its error 500 after thirteen seconds. EldenNet had shown the
+  words without a voice after two. Her next sentence came out well, and it happened to be an answer: chance, no rule.
+- (FACT) Two seconds are right for an answer, for the player is waiting for it. Nobody waits for a greeting or a
+  thought: such a line can take its time, and without its sound it is missed. It waits for its voice up to twenty
+  seconds now (`kOwnVoiceMs`), and one that must be said by a time goes without half a second before that.
+- (FACT) A speech model draws lots at each try, so the same sentence may well come out at the next. After an error of
+  the server's own, a silent sound or one that ran on, EldenNet asks once more; the two count as one failure against
+  the server. Nothing told of a sentence dropped before it was made: the log has a line for it now.
+- (FACT) Looked at beside it and left as they are: two greetings in the same evening were dropped at 20 m, where the
+  player had walked off within about three seconds.
+- (METHOD) A tester's rule for when something fails ("until I talk to her first") is what they saw, and worth following
+  to its first line in the log. The rule itself may be chance.
+- Later (the same day, a correction to the third point): a sentence that a server broke down over was asked for twice
+  already, by the client itself, and another two tries on top would have made four. In the owner's evening the first
+  try alone took thirteen seconds, and the line was given up before a second. The new second try is for a sound that ran
+  on or came out silent. A case on the stand-in game with a server that breaks down once told us (METHOD: a mend of a
+  thing nobody saw fail in the stand-in is first made to fail there).
+
+### 2063. Not every head stands in a plain turn, and a check that refuses everybody must say what it saw
+
+`2026-12-27` · LIKELY · `#layout` `#floating` · refs: O257, WHY§2008, WHY§2012, WHY§2056
+
+- (FACT) The words over a head were to hang from the head's own joint for bodies of the common model. In the same
+  evening not one of 12,788 looks was good, and each was refused by the same check: that the row's three lengths are
+  equal and at right angles. The player and one other had passed it in the round that found the joint.
+- (LIKELY) Bodies are drawn broader or taller than the common one, and their joints with them. In that round's own
+  record two joints at one person's chest are missing where the player's stand, at places that lie within every limit:
+  rows of unequal length, and by person (read by the session that ran it).
+- (FACT) A row need only be finite and of a sound length now. What tells a head from something else is where it stands:
+  80 to 140 mm from the neck, 0.25 to 2.2 m over the feet and within a metre of them. The wider range for the neck is a
+  guess; 103 to 108 mm were measured on two people.
+- (FACT) The count of refusals told which check it was and not what stood there, so that the evening couldn't settle the
+  cause. The log now holds the last refused look's numbers beside the counts (`joint_seen`).
+- (METHOD) A check that has met two people is a guess about the third. Its refusals are logged with the numbers they
+  were made on, from the first package on.
+
+### 2064. A part of the roadmap stayed open for a rest that already had a part of its own
+
+`2026-12-27` · METHOD · `#roadmap` `#process` · refs: roadmap S6.3.v, S10.1.m, S13.2.t; docs/ops/release.md
+
+- (FACT) 36 parts stood as active or next. Held against the code, the log and the owner's evenings, 20 of them were
+  done, overtaken, or waiting for somebody we don't have. Many had been kept open by one sentence, "left: the check in
+  the game", though that check is a part of its own in the version's exit list or in S14.1.a.
+- (FACT) The other way about, the owner's newest wish, worked on every day, had no status and so counted as planned
+  (S13.2.t).
+- (METHOD) A part is done when what its title says is done. What only play, testers or a later version can show goes to
+  the part that asks for it, by name, in the same commit. A part that nobody can work on now is planned, with what it
+  waits for in one line; "active" is for what somebody has in hand.
+- (METHOD) Nobody looks again at a part that waits for another when that one is done: eight planned or waiting parts
+  were built or overtaken as well. Whoever closes a part looks through what names it.
+- Later (the same day, with Lore's and Quarry's answers): 27 of the 36 are settled, and fourteen planned or waiting
+  parts beside them. The largest of those, every person's stages (S14.1.c), had been whole for eight days. Ten parts are
+  active now, S13.2.t among them.
+
+### 2065. Where nobody is there, nobody is made up
+
+`2026-12-27` · FACT · `#knowledge` `#models` · refs: WHY 2059; V89 (docs/lore/reviews)
+
+- By the Lore session. Follows WHY 2059, now tried on the owner's models: 304 replies, marked with the model hidden.
+- Asked who else is around where the prompt holds nobody, neither model names a person who isn't in it: 0 of 32 replies
+  each. Both tell of what the land's own lines give.
+- Where the prompt does hold people, the smaller model names one in 21 of 24 replies and the larger in 15.
+- The larger one's nine misses come from a trait of one speaker's voice: to answer with a price or a condition and not
+  with yes or no. The player hears that news has its price, and has no way to pay. A trait that holds back an answer is
+  no colour, it ends the talk.
+
+### 2066. What must be told belongs in the first sentence of its line
+
+`2026-12-27` · LIKELY · `#knowledge` `#models` `#recall` · refs: WHY 2059; V90; B173 (docs/lore/reviews)
+
+- By the Lore session. 336 replies, marked with the model hidden, asked for people who have left. The lines told first
+  where somebody had been seen, then that they had gone on.
+- The larger model told of the leaving in 64 of 64 replies. The smaller did in 45, with 7 doubtful.
+- The smaller one's note before the reply often holds the first sentence alone: on one question 6 of 8 notes, over all
+  of them 39 of 64 lacked the leaving. The note isn't the whole cause, for another speaker's notes lacked it too and 7
+  of 8 replies told it.
+- The lines now begin with the leaving (B173), and V91 tries them.
+
+### 2067. A name among the search words alone is unknown to the model
+
+`2026-12-27` · FACT · `#knowledge` `#models` · refs: V90; V91 (docs/lore/reviews)
+
+- By the Lore session. The search finds a line by a name among its search words, though the line itself says only what
+  the person looks like.
+- Asked for that person by name, the smaller model then says that it knows no such name, in 16 of 16 replies where the
+  looks give nobody away. The larger did so for one of the two people, in 7 of 8.
+- With a look that tells who is meant, both make the link. V91 tries the same lines with the name in them.
+
+### 2068. Who has no persona file stands where the line says
+
+`2026-12-27` · FACT · `#search` · refs: WHY 2059; B172 (docs/lore/reviews); src/en-core/src/knowledge/unit_select.cpp
+
+- By the Lore session. Amends the rule of WHY 2059: those characters have one stage, which stands "here" and names no
+  place. The search read that as "not in this land", so their plain words never counted. Now such a stage stands
+  wherever the line on it says.
+- METHOD: a search word on a line that the encyclopedia's title finds already pulls the title's neighbours in, and they
+  crowd out better lines.
+- METHOD: a rare word may lose its weight through one new line that holds it, and the lines beside an old answer then
+  fall out. So a new line's everyday words are worth a comparison over all test questions.
