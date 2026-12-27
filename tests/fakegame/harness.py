@@ -5484,8 +5484,8 @@ case("launcher-eldennet-graceui-talk-floating", LGAME + ["--dll", "{eldennetdll}
 JOINT_PROBE = "150,100,810,360,232,226,208,72"  # from FLOATING_PROBE's top to over the lower third
 
 
-def check_talk_on_joint(r):
-    failures = check_talk_floating(r, up_cm=200)  # a body like the player's has no height in the table
+def check_talk_on_joint(r, up_cm=200):  # a body like the player's has no height in the table
+    failures = check_talk_floating(r, up_cm=up_cm)
     for e in r.events("ELDENNET", "floating_run"):
         frames, there = int(e.get("frames", "0")), int(e.get("on_head", "0"))
         need(there >= 0.95 * frames, "on the head's joint in %d of %d frames" % (there, frames), failures)
@@ -5515,7 +5515,8 @@ case("launcher-eldennet-graceui-talk-on-own-joint", LGAME + ["--dll", "{eldennet
           "--grace-probe", TALK_PAGE_PROBE, frames=4500),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
-     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_on_joint,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk),
+     check=lambda r: check_talk_on_joint(r, up_cm=240),
      what="Floating Text (O257): the same over a body whose joints the game keeps in its own axes, while it turns")
 
 
