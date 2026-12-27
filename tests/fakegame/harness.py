@@ -15744,13 +15744,14 @@ def check_foes_pictures(result, foes, folder):
     apart = [[max(e[k] for e in t) - min(e[k] for e in t) for k in ("first_ms", "gone_ms")] for t in turns if t]
     need(len(episodes) == 6 and [sorted(e["place"] for e in t) for t in turns] == [[0, 1]] * 3 and
          all(ms < 500 for pair in apart for ms in pair), "the bar's three turns at both places: %s" % apart, failures)
-    ended = -1
+    # The same goes for their end: one place may be ended in the very look that first finds the other gone, whose own row
+    # comes a look later (seen once, on 2026-12-27).
+    ends = {(m["at_ms"], m["place"]) for m in moments if m["moment"] == "episode_close"}
     for m in moments:
         at = m["at_ms"]
-        ended = at if m["moment"] == "episode_close" else ended
         named = sorted(zip(m.get("named_places", []), m.get("named_entities", [])))
-        want = sorted((e["place"], e["entity_id"]) for e in episodes
-                      if e["first_ms"] <= at and (at < e["gone_ms"] or at == e["gone_ms"] != ended))
+        want = sorted((e["place"], e["entity_id"]) for e in episodes if e["first_ms"] <= at and
+                      (at < e["gone_ms"] or (at == e["gone_ms"] and (at, e["place"]) not in ends)))
         need(len(m.get("named_places", [])) == len(m.get("named_entities", [])) and named == want,
              "whom the display names at %s (%s): %s, not %s" % (at, m["moment"], named, want), failures)
     # The fake world's characters stand on rings round the main player, the i-th at 4 m and 3 m more each, with the
