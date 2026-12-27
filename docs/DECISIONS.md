@@ -6803,6 +6803,8 @@ using custom voice file and to remove." Built so (WHY§2042): the switch turns t
 Remove on their page takes it off them alone, and Remove on the new page deletes it from the PC. The voices are shown by
 their files' names, which stay on the PC as the files do.
 
+*Note (2026-12-27, the owner, after an evening with prealpha.17).* "all the NPCs worked with custom voice sample."
+
 ## O278
 
 **May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Open*
@@ -6823,3 +6825,33 @@ prealpha.17).
 **What it changes.** The searches of Voice samples and of Characters › Named NPCs; PAGES SP3 and SP4 get a note.
 
 **Follows from.** O270; GraceUI's G5 and G8.
+
+## O279
+
+**May a test package lead one person's voice to a silent sound of the game's own?** · *2026-12-27 · Decided by the owner*
+
+**Question.** For the game's own talk to be told anew (O267) its voice has to be unheard for that person alone. A line
+whose voice number leads nowhere is skipped by the game at once (WHY§2029), so the talk would run on too fast. The
+game's own files hold sounds without a sound in them, as Quarry's count for DP65 shows, two of them 5 to 15 seconds
+long. May a test package try one, on one person, and put everything back?
+
+**What would be tried.** The write O268 was widened by for package 67, one person's voice number, led this time to such a
+silent sound. One job of about six minutes beside one merchant, in his own lines. The number is found while the game
+runs, in the player's own files, and stands in no file, report or message.
+
+**What the owner was told.** What changes; what can go wrong (the talk ends at once, a wrong sound, a line that hangs, a
+crash at worst); that everything goes back after 110 seconds at most; and that the save's compare (O268, 3) should be
+played before it.
+
+**Options.** (a) Yes, this one try. (b) No: the voices' loudness for everybody stays the only other known way, and that
+would be a question of its own.
+
+**Recommendation.** (a).
+
+**Decision.** (a). It covers this one write, on this one person, and nothing beside it. The loudness stays untouched.
+
+**Owner's words.** "Allow silent sound" (2026-12-27, to Lodestar)
+
+**What it changes.** Lodestar's package 69; proposal 0018's step on the voice, once it has been played.
+
+**Follows from.** O267, O268; DataPiler's DP65.

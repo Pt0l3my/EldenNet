@@ -29271,6 +29271,11 @@ still names the person or the place.
   player had walked off within about three seconds.
 - (METHOD) A tester's rule for when something fails ("until I talk to her first") is what they saw, and worth following
   to its first line in the log. The rule itself may be chance.
+- Later (the same day, a correction to the third point): a sentence that a server broke down over was asked for twice
+  already, by the client itself, and another two tries on top would have made four. In the owner's evening the first
+  try alone took thirteen seconds, and the line was given up before a second. The new second try is for a sound that ran
+  on or came out silent. A case on the stand-in game with a server that breaks down once told us (METHOD: a mend of a
+  thing nobody saw fail in the stand-in is first made to fail there).
 
 ### 2063. Not every head stands in a plain turn, and a check that refuses everybody must say what it saw
 

@@ -5742,8 +5742,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine wip/b32, WHY§2037): Voice samples has a character say any words the player writes there
     (Say it), so a name and its spellings can be heard at once, where the plan was a voice check outside the game.
     Later (2026-12-27, engine wip/b33, WHY§2062): a line that nobody asked for waits up to twenty seconds for its
-    voice, and a sentence the server failed at is asked for once more. The owner had read a guide's line and not heard
-    it.
+    voice, and a sentence that ran on or came out silent is asked for once more. The owner had read a guide's line and
+    not heard it.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
