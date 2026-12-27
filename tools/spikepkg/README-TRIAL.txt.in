@@ -170,7 +170,7 @@ What it reads and writes
   as in the packages before; this job asks for neither). Before each write the program looks for itself: the memory is
   the game's own data and not its code, the number that says whose place it is stands beside it, and the place holds
   what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up. It calls nothing in the
-  game and hooks nothing.
+  game, and EldenNet itself hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
   which of its main objects; your character and those near you, five times a second; 210 of the game's event flags; and
   the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
@@ -191,7 +191,10 @@ What it never does
 
   - It never changes your save files or the game's files (steam_appid.txt aside, which the launcher writes beside the
     game while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
-  - It never changes the game's code, never calls anything in the game, and never adds anything to it.
+  - It never changes the game's code, and never calls anything in the game. If GraceUI is in your game's folder, the
+    list of steps is drawn in the game's own picture: EldenNet then loads GraceUI into the game, which puts itself
+    between the game and Windows' functions for drawing and for the controls, as it does when you play with EldenNet.
+    Without it the list stands in a window of its own, and nothing is hooked. The console says which, and why.
   - It never goes online, and the game cannot reach FromSoftware's servers without Easy Anti-Cheat.
   - It never uses the network, keeps keys or sends anything anywhere, and runs nothing beside the programs listed
     below. You send the files yourself. The launcher holds five keys while the job runs, Pause, Scroll Lock, F8, F9 and

@@ -200,7 +200,10 @@ If the game stutters, say so: the pictures' pace is the first thing that comes d
 What it never does
 ------------------
 
-  - It never calls anything in the game, never adds anything to it, and never changes its code or data.
+  - It never calls anything in the game, and never changes its code or data. If GraceUI is in your game's folder, the
+    list of steps is drawn in the game's own picture: EldenNet then loads GraceUI into the game, which puts itself
+    between the game and Windows' functions for drawing and for the controls, as it does when you play with EldenNet.
+    Without it the list stands in a window of its own, and nothing is hooked. The console says which, and why.
   - It never goes online, and the game cannot reach FromSoftware's servers without Easy Anti-Cheat.
   - It never changes your saves or the game's files (steam_appid.txt aside, which the launcher writes beside the game
     while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
