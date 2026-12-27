@@ -29310,3 +29310,6 @@ still names the person or the place.
   waits for in one line; "active" is for what somebody has in hand.
 - (METHOD) Nobody looks again at a part that waits for another when that one is done: eight planned or waiting parts
   were built or overtaken as well. Whoever closes a part looks through what names it.
+- Later (the same day, with Lore's and Quarry's answers): 27 of the 36 are settled, and fourteen planned or waiting
+  parts beside them. The largest of those, every person's stages (S14.1.c), had been whole for eight days. Ten parts are
+  active now, S13.2.t among them.
