@@ -2084,6 +2084,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2066 | 2026-12-27 | What must be told belongs in the first sentence of its line | LIKELY | `#knowledge` `#models` `#recall` |
 | 2067 | 2026-12-27 | A name among the search words alone is unknown to the model | FACT | `#knowledge` `#models` |
 | 2068 | 2026-12-27 | Who has no persona file stands where the line says | FACT | `#search` |
+| 2069 | 2026-12-27 | A stand-in changed for one package is run through every case that uses the changed thing | METHOD | `#tests` `#lodestar` |
 
 ## Entries
 
@@ -29363,3 +29364,19 @@ still names the person or the place.
   crowd out better lines.
 - METHOD: a rare word may lose its weight through one new line that holds it, and the lines beside an old answer then
   fall out. So a new line's everyday words are worth a comparison over all test questions.
+
+### 2069. A stand-in changed for one package is run through every case that uses the changed thing
+
+`2026-12-27` · METHOD · `#tests` `#lodestar` · refs: WHY 1948, O268
+
+- By the Lodestar session. For its package 68 it moved the two jumps of the stand-in game's clock, so that a watch begun
+  late would see the clock rise first, and showed the mend with the case that had failed. It didn't reckon how long that
+  watch may wait: 12 to 20 s, once. The new jumps lay 12 s apart, both fell into the wait, and the last stage of a check
+  of several hours went red for it. The program was sound.
+- What it cost: the package needed a ruling, because a second check would have taken some four hours. It went by an
+  exception for this one package, which only reads the game: the fault was shown to lie in the stand-in, with the
+  package's programs unchanged, red two of two before the mend and green three of three after. The tool's rule stands as
+  it was, and a package that writes to the game goes with the tool's own yes alone.
+- What to do: before the long check, list the cases that use the changed thing (here two, both with the clock's jumps)
+  and run each in Debug and in Release. And hold two events of a test further apart than the longest wait seen between
+  two readings.
