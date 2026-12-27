@@ -2074,6 +2074,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2056 | 2026-12-26 | Whose joints are the neck and the head is a row of the layout, a body a row | DECIDED | `#reader` `#floating` |
 | 2057 | 2026-12-27 | An everyday question is answered for the land the two stand in | FACT | `#content` `#retrieval` |
 | 2058 | 2026-12-27 | A list that knows every page goes red for a new one, in a case nobody thinks of | METHOD | `#tests` `#pages` |
+| 2059 | 2026-12-27 | A word that asks who is around belongs to where the person stands now | FACT | `#knowledge` `#search` |
 
 ## Entries
 
@@ -29165,6 +29166,10 @@ still names the person or the place.
   seconds since somebody came near begin anew. A conversation holds its partner for two seconds and loses nothing.
 - (DECIDED) Quarry's mend is taken after 0.1.0-prealpha.17: the whole copied list is sorted by us, and whoever was on it
   up to 300 ms ago is looked at once more where they stood. A stand-in case presses the talk key in such a look.
+- Later (2026-12-27, Quarry's QY257): built, in wip/b33. Two more ways in were found on the way: caught mid-sort, the
+  list can name one body twice and another not at all; and in a crowd of more than 32 within 40 m a damaged list
+  fills the reading with farther ones, so that the one it missed found no room (found by a random case with 48 people;
+  with 12 it never came). A body named twice counts once now, and the one missed takes the farthest one's place.
 
 ### 2056. Whose joints are the neck and the head is a row of the layout, a body a row
 
@@ -29203,3 +29208,17 @@ still names the person or the place.
 - (METHOD) Before a new page is called ready, the id of an older live page is searched for in tests/ and in the menu's
   own tests: each list that holds the one wants the other. The search finds two, the pause case and test_space.cpp.
 - (METHOD) A helper that makes "another" value out of the one at hand is tried with the smallest value a build can have.
+
+### 2059. A word that asks who is around belongs to where the person stands now
+
+`2026-12-27` · FACT · `#knowledge` `#search` · refs: B167, WHY§2057
+
+- (FACT) The lines on who has been found where hold for good, and each had the same phrases ("who else lives") as search
+  words. So they came in every land: four such questions in seven places brought 100 lines on people, 59 of them on
+  somebody of another land.
+- (FACT) No condition in the content could mend it: a line would need a list of its person's stages, and each new stage
+  would break it. The search knows better, for the view of the playthrough holds every person's active stage, with its
+  land and whether they are alive.
+- (FACT) An entry on a person may now hold `near` words, which count only while the two stand in the entry's land and the
+  person's own stage has them there and alive. After it the same questions bring 88 lines, none of another land. Name
+  and looks find a person as before. Not tried on a model. (Lore's sheet B167.)

@@ -1685,6 +1685,12 @@ Each snapshot tick:
    world's group faults. A list of more than 48 entries is no fault (the game's held 119 in the open world): it
    is nearest first, so its first 48 are walked, the rest being farther, and its whole length is kept
    (`near_all`).
+   *2026-12-27 (WHY§2055, QY257), as built for the package after prealpha.17:* the game fills and sorts the list anew
+   while the reader copies it, so its order is not relied on. The first 128 elements are looked at, those within 40 m
+   are sorted by the reader, a body named twice counts once, and the nearest 48 are read. Whoever the list had up to
+   300 ms before and has not now is read once more by the same handle where they stood, and told if they are still
+   there, switched on and within reach; in a full reading they take the farthest one's place. An element out of order
+   or named twice counts in `soft_world`, and one told in this way in `kept_world`.
 5. Resolves the core's tracked handles by matching `handle` within this walk. There is no separate handle-lookup call, and a handle that is absent is simply not present this tick.
 
 ### 6.7 Read groups, self-tests and breakers

@@ -4,6 +4,9 @@ For `knowledge/lore/figures/as_found.toml` (B42, the spoiler-free versions; prop
 characters' own files, each read on its sheet, and tells no more than a stranger sees at the first meeting. Ids are
 `lore-note:figures.as_found.<section>`.
 
+**Later (B167, 2026-12-27):** the lines stay as they are. The words that ask who is around here ("who else lives", "met
+anyone") find a person only in the land the line tells of, and only while they are still there by their own story.
+
 ### bernahl: as anyone finds them
 - **Held to be so:**
   - [seen] A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of
