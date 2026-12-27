@@ -13,7 +13,7 @@
 // - **One archive stands in the logs folder**, the last: the one before it goes, and a part file that a closed program
 //   left. One by a name or in a folder of the caller's is its owner's: it takes no other file's place (`-2`, `-3` and
 //   so on behind its name), and nothing of ours removes it later. Till it is whole it stands in the logs folder, or in
-//   Windows' folder for such files where no logs folder is given.
+//   Windows' folder for such files where no logs folder is given; what a closed program left there goes with the next.
 // - **A forget meanwhile** makes it come to nothing, in this program or another one: the calls' files in it hold what
 //   was said. A log that stood there at the start and is gone at the end is the sign of one, and so is another file by
 //   its name, unless the log was only full and put aside.
@@ -51,6 +51,7 @@ struct Packed {
   std::size_t unread = 0;    // there, and not to be opened
   std::size_t pictures = 0;  // of the files, a test's pictures (O265) and those of the caller's folder
   std::size_t left = 0;      // and those there was no room for
+  std::size_t others = 0;    // the files of the caller's folder that Ask::takes didn't know
   std::uint64_t bytes = 0;   // the archive's
   std::uint64_t unpacked = 0;
   std::vector<std::uint8_t> data;  // the archive, where it was asked for in memory; empty: it stands in the folder
@@ -67,7 +68,10 @@ struct Ask {
   Places places;
   std::wstring whole;                // a folder that goes in whole
   std::string whole_as = "round";    // what it is called in the archive
-  std::vector<std::string> without;  // the names of files that stay out of it, at any depth
+  std::vector<std::string> without;  // the names of files that stay out of it, at any depth, in any case
+  // Which of its files are the caller's own, by the path in it (`shots/step-1.jpg`): the others stay out and are
+  // counted, for a tester may have put anything there. Not given: all of them.
+  std::function<bool(std::string_view path)> takes;
   std::vector<One> files;            // and single files
   std::string label;      // the version that packs: in the archive's name, so that a report says which it is of
   std::wstring folder;    // one that is there, for the archive; empty: the logs folder
