@@ -40,3 +40,19 @@ lord's matter.
 - **Leaves out:** every number, every button, and the names of the arts.
 - **Test questions:** how to beat somebody in plate; what a shield is good for; how to get past a camp.
 - **Lexicon:** none.
+
+### arms: which weapon for whom (B185)
+- **Held to be so:**
+  - [WIKI s0, the page on weapons] Every weapon wants so much strength, skill, wit, faith or luck of its bearer, and
+    serves badly without.
+  - [WIKI s0, the pages on spears and on guarding] A spear reaches far and can strike while its bearer guards.
+  - [WIKI s0, the page on daggers] Short in reach, fast, and strongest against a foe caught in the back or off balance.
+  - [WIKI s0, the pages on bows and great bows] A bow needs both hands and guards against nothing. Great bows take
+    arrows of their own and are good at breaking a stance.
+  - [WIKI s0, the page on combat] Two weapons of one kind, one in each hand, strike together.
+- **Who would know it, and from when:** as with the entry on fighting: whoever fights, makes arms or sells them; other
+  folk as a rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** numbers, and any weapon by name. The word for the short blade in the line itself, since it guards a
+  secret of somebody's in the light check.
+- **Test questions:** which weapon is best; whether a bow, a spear or a second sword is any good.
