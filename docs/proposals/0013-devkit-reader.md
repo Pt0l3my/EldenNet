@@ -1256,8 +1256,8 @@ models, a job of their own.
 
 ### 18.10 One small picture at a time, for a list of things (K1333.2, 2026-12-27, `test/small-pictures`)
 
-For the grid of a merchant's wares that the owner wants on the floating panel (proposal 0024 §6). **Nothing asks this
-yet:** the wares themselves wait for the owner's answer (O285), and the viewer of §18.9 stays as it is.
+For the grid of a merchant's wares that the owner wants on the floating panel (proposal 0024 §6). The owner
+allowed the reading of the wares on 2026-12-27 (O285), and the viewer of §18.9 stays as it is.
 
 - **Asked** (`small`, the messages' version 14): the kind, the number, and the longest side wished: 64, 128 or 256 pixels.
 - **Answered:** how wide and how high the picture became, how many of its pixels can be seen, and the pixels, row by row.
@@ -1270,6 +1270,11 @@ yet:** the wares themselves wait for the owner's answer (O285), and the viewer o
 - **What is kept:** nothing. The pack is let go with its answer, and the one that the viewer looks at stays in hand. Whoever
   asks keeps what it shows, in memory, while it shows it.
 - **Faults:** `not_found` for a number without a picture; else the words of §18.2.
+- **Which numbers have a picture** (`pictured`, version 16, asked for by Engine Support in ESQ60, `test/persons-list`): up to
+  512 numbers, each once and rising, come back as those of them that have one, in either quality. Nothing is read of the
+  packs, so it doesn't say that a picture can be read, and nothing is told of a number that wasn't asked. It lets EldenNet
+  find the place of a thing's picture in the game's sheets by itself: where nearly every thing's number has a picture,
+  and the numbers differ.
 - **The checks,** with invented packs: the low one before the high; the high one where the low is missing; every side; a
   picture that isn't square; one that is smaller than was asked; the viewer's own picture right after a small one; a pack
   that isn't one, and one too large. The tests fail with the high quality taken first, with one halving too many, and with
@@ -2115,6 +2120,8 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 ### 25.3 What it can't tell
 
 - A row that hangs on what was chosen before on the very same list, and on no flag.
+- Where two ways meet and a list is up on one of them alone, or something was chosen on it: it counts as up on both. So a row behind it may be called sure though it hangs on what isn't known. It takes a tangle: 8 of 100,000 scripts made up by chance.
+- In 2 of the same 100,000 a row is told only once the flags are known. Why isn't looked into: it is a row too few, for as long as something is unknown.
 - Whether the list comes up now. "Sure" is about the row and not about the moment: a person who is hostile, or whose talk waits for something else first, has the same sure rows.
 - What the script itself sets on its way: it counts once the flag stands, so the question is asked again when one of `needs` changes.
 - How many goods a shop has, their prices or their order: the reader opens no data table (§12.1).
@@ -2123,6 +2130,6 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 ### 25.4 How it was tested
 
 - Invented scripts for each rule, the program as a whole on an invented game with such a person, and the message's own rules on every answer.
-- **Against the other way of running a talk:** 8,000 scripts made up by chance stand in the tests. Wherever `next_lines` comes to a choice, its answers have to be among the sure rows; behind each answer, those of the next choice too; and an answer that lines follow may not be told to lead to nothing. That found five faults that no example of mine had shown. Of 100,000 further ones 12 still differ, each time by a row that is missing or not told as sure. In six of them it is the rule that leaves out a list taken down before anybody asked about it; the other six I haven't followed to the end. They are tangles that no real script need have, but the counts from play will tell.
-- **What that comparison can't show** is a row too many: the older way goes one way only, so a row it doesn't meet may still be there on another. Only the examples guard that side.
-- Faults put in on purpose (y1.215), the sanitizers, and a fuzz target (`dk_choices`).
+- **Against the other way of running a talk:** 8,000 scripts made up by chance stand in the tests. Wherever `next_lines` comes to a choice, its answers have to be among the sure rows; behind each answer, those of the next choice too; and an answer that lines follow may not be told to lead to nothing. That found five faults that no example of mine had shown. Of 100,000 further ones 11 still differ, each time by a row that is missing, not told as sure, or told to lead to nothing.
+- **Against itself,** for a row too many, which that comparison can't show: 2,000 of these scripts with three flags unknown, and then with each of the eight ways these may turn out. What was sure has to stay sure, and nothing may come up that wasn't told of. That found three more faults, all of them rows called sure that weren't, or left out where a way back alone leads there (y1.216).
+- Faults put in on purpose (y1.215, y1.216), the sanitizers, and a fuzz target (`dk_choices`).

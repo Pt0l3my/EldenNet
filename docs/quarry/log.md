@@ -3353,3 +3353,15 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **A list can be put up, taken down and put up anew** before anybody sees it. Only one that a state asks about counts.
 - **Faults put in on purpose:** 35 in the walk as it stands, all caught. Eight had got by at first: seven have a case now, and the eighth showed a line that did nothing, which is gone.
 - **Time:** 5 ms for a person with 60 rows and ten states behind each.
+
+### y1.216 A row called sure that wasn't: what a comparison can't show, the same reading asked twice can
+
+`2026-12-27` · FACT for invented scripts · `#devkit` `#talk` `#method` · refs: 0013 §25.3, §25.4; y1.215; QY300; K1353
+
+- **The gap in y1.215's tests:** the older way of running a talk goes one way only, so it shows a row that is missing and never one too many. A row too many is the worse fault here: EldenNet would let somebody offer what the game doesn't.
+- **The second check needs no judge.** A script is read once with some flags unknown and once for each way these may turn out. A row that was sure has to be sure in all of them, and no row may come up that the first reading didn't tell of.
+- **What it found in the walk that I had already pushed (3fba74030),** all mended the same evening:
+  - Asked for the same thing a second time after a wait, the walk forgot what the first asking had needed. Somebody who shows a row with an item and also without it, but only to those who came in with it, had a "sure" row. An event script is right to forget it, since only the end counts there. A list hangs on the whole way.
+  - A state that only a way back leads to, as the flags stand, was never gone through. Its rows were missing.
+  - Something chosen on one of two ways counted as chosen on both.
+- **How rare:** 258 of 800,000 comparisons before, 32 after, in 8 of 100,000 scripts. In 2 more a row is told only once the flags are known; I haven't looked into why. Both are in §25.3.
