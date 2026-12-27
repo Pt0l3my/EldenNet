@@ -1,9 +1,9 @@
-EldenNet, a silent voice: package @PACKAGE@
+EldenNet, a list after silent lines: package @PACKAGE@
 @UNDERLINE@
 
-ONE SHORT JOB beside White Mask Varre, about 6 minutes, no fight. It changes something in the game for a moment: his
-voice, in his own lines, leads to a silent sound of the game's own, and goes back afterwards. You said yes to that on
-27 December, and the package does nothing beside it.
+ONE SHORT JOB beside Merchant Kale, about 7 minutes, no fight. It changes something in the game for a moment: in his own
+lines the voice leads to a silent sound of the game's own, and the subtitle is gone. All of it goes back afterwards. You
+said yes to that on 27 December, and the package does nothing beside it.
 
 IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
 OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
@@ -14,19 +14,20 @@ steam_appid.txt, stands beside it for a moment; the launcher takes it away again
 Which character
 ---------------
 
-  THE TEST CHARACTER OF PACKAGES 66 AND 67, and never one you care for. Varre stands beside the grace The First Step and
-  already repeats himself, which saves you time. If that character is gone, make a new one: leave the first cave, and
-  you stand at that grace with Varre beside it.
+  THE TEST CHARACTER OF PACKAGE 69, and never one you care for. It stands at the grace The First Step, a minute's walk
+  from Kale. If that character is gone, make a new one: leave the first cave, and you stand at that grace.
+  It should NOT HAVE THE WHISTLE for the steed yet: with it somebody else may wait in the church and call to you. If
+  anybody but Kale speaks to you there, stop, quit the game, and tell me.
   Play offline, as always with our packages.
 
 
 The job
 -------
 
-  1-mute.cmd      Varre's repeated words, his voice led to silence   about 6 minutes, no fight
+  1-list.cmd      Kale's words and his list, his voice led to silence   about 7 minutes, no fight
 
-  YOU NEED NOTHING ELSE FIRST. You played 1-save.cmd of package 67 again on 27 December, and it showed that a save does
-  not keep such a change.
+  YOU NEED NOTHING ELSE FIRST. Your run of package 69 showed that a voice can be led to silence and that everything
+  goes back, and package 67's that a save does not keep such a change.
   The job starts the game, asks a few things of you, and ends when you quit the game.
 
 
@@ -40,8 +41,8 @@ If something goes wrong
   the game has been started anew.
   YOUR SAVES ARE COPIED FIRST: the launcher copies them to %APPDATA%\EldenNet\save-backups, and it does not start the
   game without that copy. How to put one back is under "If the game crashes or freezes".
-  THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and your run of
-  27 December showed that a save does not keep one. Send me the files all the same.
+  THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and a save does
+  not keep one. Send me the files all the same. (The crash as you quit is the known one, and no fault of this job.)
 
 
 Before you start
@@ -64,7 +65,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click 1-mute.cmd. The game starts. The start file runs one command, the launcher with the job's own file from
+1. Double-click 1-list.cmd. The game starts. The start file runs one command, the launcher with the job's own file from
    the jobs folder: a short text that says what the job does and what it asks of you. You can open it and read it, but
    do not change it: the launcher refuses a job file that is not the one this package was made with.
 
@@ -77,22 +78,27 @@ The steps
    confirmed with the PAUSE KEY, or with the row's button. Each press marks a moment in the files and takes a picture
    of the game's window. A row that begins with CHANGE is one in which something is changed; every other row only reads.
 
-     WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. WHO: White Mask Varre,
-     in white robes and a smooth white mask, beside it.
-     Game sound on, voice volume up, subtitles on. OPEN NO MENU until the last row: the System menu puts the change
-     back at once. If you open one by habit, nothing is wrong: go on with the next row.
-     Hear his repeated words, and skip nothing: twice as they are; CHANGE 1, his voice leads to a silent sound; CHANGE
-     2, to a shorter one; CHANGE 3, to the first one again, and no subtitle; and as they are once more. After each,
-     press when it is over. Tell me for each CHANGE: did you hear him, or any other sound? Did you see text? Did each
-     line stay as long as before, longer, or did it rush past? Did his hands move?
-     A LINE MAY STAND LONGER THAN IT DID, up to about 15 seconds, for the silent sound may be longer than his words.
-     That is no fault. If a line lasts longer than 30 seconds, pass it on with the talk key, press Pause, and write
-     STUCK in the note (Scroll Lock). If that does not help, press End, which puts everything back, and quit the game.
-     That is an answer too.
+     WHERE: the ruined Church of Elleh in Limgrave, straight north of the grace The First Step (the first one in the
+     open), a minute on foot. Keep off the road between them: a golden rider patrols it. A grace lies inside the church.
+     WHO: Merchant Kale, who sits by his fire in the church with his donkey beside him.
+     Game sound on, voice volume up, subtitles on. Kale's own list is what this job is about; beside it OPEN NO MENU
+     until the last row: the System menu puts the change back at once. If you open one by habit, nothing is wrong: go on
+     with the next row. BUY AND SELL NOTHING: his words may change with it.
+     WHAT YOU DO: hear him until he only repeats himself; then his words, the list, Talk, the list again, twice as they
+     are. CHANGE 1: talk to him, no voice and no subtitle, until the list opens. CHANGE 2: choose Talk in that list, no
+     voice and no subtitle, until it is back. Then everything once more as it is.
+     WHAT I WANT TO KNOW, for each CHANGE: did you hear him, or any other sound? Did you see text? DID THE LIST OPEN BY
+     ITSELF, and when: at once, with some silence before it, or not at all? Could you use it as ever?
+     THE SILENCE IS LONGER OR SHORTER THAN HIS WORDS: each line stands about five seconds now, whatever it was, and
+     nothing tells you that he speaks: stay before him, and wait for the list. Before it opens he may have one line
+     only. Then it comes after five silent seconds, and that is right: nothing was heard, and nothing was seen.
+     NO LIST after the time the row names: press the talk key once, then Pause, and write NO LIST in the note (Scroll
+     Lock). If the game does not answer you, press End, which puts everything back, and quit. That is an answer too.
+     HIS GOODBYE as you leave the list may be heard in a CHANGE row too: the change is over by then. No fault.
      IF HIS VOICE COMES BACK before he has finished, that is no fault either: everything goes back after 110 seconds at
-     most. The three lines he repeated in your last runs fit into that with room to spare; a longer talk may not.
-     IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, or you spoke to him before it had looked:
-     it tells me by itself. Go on with the next row.
+     most.
+     IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, he said words that it had not heard before,
+     or you spoke to him before it had looked: it tells me by itself. Go on with the next row.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -124,7 +130,7 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar), with the folder job-p69-mute in it. The older jobs' folders
+   (type %APPDATA%\EldenNet into Explorer's address bar), with the folder job-p71-list in it. The older jobs' folders
    can stay out.
 
    In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
@@ -149,12 +155,12 @@ says is in the logs.
 What it does
 ------------
 
-  VARRE'S VOICE, AND HIS ALONE. Each of the game's spoken lines names its text and its voice by a number. Your runs of
-  packages 66 and 67 showed that his subtitle can go while his lines keep their length, but that a line without a voice,
-  or with a voice that does not exist, is skipped or plays something else. The game has sounds of its own that are
-  silent. So this time his repeated lines name one of those: the longest there is for him, then a shorter one, and then
-  the longest with the subtitle gone too. Nobody else's lines are touched, and your volume is not.
-  Which sound that is, a small program of ours looks up in your own game files while he speaks the first time.
+  KALE'S LINES, AND HIS ALONE. Each of the game's spoken lines names its text and its voice by a number. Your run of
+  package 69 showed that a line whose voice leads to a silent sound of the game's own is not heard, stands as long as
+  that sound, and is not seen either with its text gone. Here the same is done to the lines that Kale speaks in the row
+  before the changes, to see whether his list still opens when they are over. The list itself is not touched, nor is
+  what he sells. Nobody else's lines are touched, and your volume is not.
+  Which sound that is, a small program of ours looks up in your own game files while he speaks.
 
   What for: so that somebody can answer you in their own words while the game's own talk goes on unseen and unheard, as
   you asked, for one person at a time and without touching your settings.
@@ -171,9 +177,9 @@ What it reads and writes
   what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up. It calls nothing in the
   game, and EldenNet itself hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
-  which of its main objects; your character and those near you, five times a second; 210 of the game's event flags; and
-  the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
-  of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
+  which of its main objects; your character and those near you, five times a second; some 200 of the game's event flags;
+  and the numbers that say which menu or list is up. Which lines Kale spoke is kept in memory alone while the job runs:
+  no number of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
   YOUR GAME'S FILES, by eldennet-devkit.exe: a program of its own that EldenNet starts beside the game for this one
   question, and that ends when it has the answer. It reads the game's lists of sounds as they lie on your disk, writes
   nothing, and tells EldenNet the numbers of a few silent sounds, at most eight, how long each lasts and where it lies.
@@ -212,7 +218,7 @@ alone. The programs are labelled @LABEL@.
 What is in it
 -------------
 
-  1-mute.cmd              The job's start file. JOBS.json names it, with its SHA-256 and its folder.
+  1-list.cmd              The job's start file. JOBS.json names it, with its SHA-256 and its folder.
   jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

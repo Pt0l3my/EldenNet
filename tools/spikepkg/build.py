@@ -500,14 +500,16 @@ def find(a):
 READ_JOBS = [
     ("1-compass.cmd", "p70-compass", False),
 ]
-# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 69's (the yes of
-# 2026-12-27): one person's voice led to a silent sound of the game's own, which the devkit's reader looks up.
+# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 71's (the yes of
+# 2026-12-27 for one more person): package 69's change, on lines that go over into a list.
 TRIAL_JOBS = [
-    ("1-mute.cmd", "p69-mute", False),
+    ("1-list.cmd", "p71-list", False),
 ]
-# Package 67's two that write (the yes of 2026-12-26) and package 66's (of 2026-12-25), in no package now: the harness
-# still runs them. The compare of the saves came before the talk: a change that a save kept would be no temporary one.
+# Package 69's (the yes of 2026-12-27: one person's voice led to a silent sound of the game's own, which the devkit's
+# reader looks up), package 67's two that write (of 2026-12-26) and package 66's (of 2026-12-25), in no package now: the
+# harness still runs them. The compare of the saves came before the talk: a change that a save kept would be no temporary one.
 TRIAL_PROOF_JOBS = [
+    ("1-mute.cmd", "p69-mute", False),
     ("1-save.cmd", "p67-save", False),
     ("2-hush.cmd", "p67-hush", False),
     ("1-look.cmd", "p66-look", False),
