@@ -448,7 +448,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 15}, path_of(exe))
+        return message({"t": "open", "v": 16}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -486,7 +486,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 15, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 16, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -564,6 +564,10 @@ def main():
                   ({"t": "small", "id": id_, "width": want[0], "height": want[1], "seen": want[0] * want[1]}, want[2]))
         return {"t": "small", "id": id_, "kind": "icons", "number": number, "side": side}, answer
 
+    def pictured(id_, numbers, want):
+        return ({"t": "pictured", "id": id_, "kind": "icons", "numbers": numbers},
+                {"t": "pictured", "id": id_, "numbers": want})
+
     whole_small = small(0, 0, 0)[1]
     whole_small = 12, 8, b"".join(whole_small[y * 1024:y * 1024 + 48] for y in range(8))
 
@@ -590,6 +594,9 @@ def main():
         image(75, 30, 0, 0, 0, 0, wide(0, 0, 0)), little(76, 30, 64, low_small(64)),
         little(77, 7, 64, whole_small), little(78, 7, 256, whole_small), little(79, 31, 128, "not_found"),
         little(80, 12, 128, "malformed"), little(81, 40, 128, "too_large" if a.oodle else "no_oodle"),
+        # Which have one at all, in either quality and whether or not it can be read.
+        pictured(82, [0, 6, 7, 8, 12, 30, 31, 40, 4294967295], [7, 12, 30, 40]), pictured(83, [31], []),
+        pictured(84, [], []),
     ]
 
     def person(id_, number, before_, after, has=True, why="ok", size=(0, 0, 0), pieces=()):
@@ -781,12 +788,12 @@ def main():
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
     # The same with no game, and nothing of a game to be had.
-    alone = message({"t": "no_game", "v": 15})
+    alone = message({"t": "no_game", "v": 16})
 
     def no_game(fields, body):
         rest = dict(fields)
         return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
-                rest == {"t": "ready", "v": 15, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+                rest == {"t": "ready", "v": 16, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
 
     talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
          their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
@@ -837,9 +844,9 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 15})),
-            ("not a full path", message({"t": "open", "v": 15}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 15}, b"/a")),
+            ("no path", message({"t": "open", "v": 16})),
+            ("not a full path", message({"t": "open", "v": 16}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 16}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
     for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),

@@ -63,12 +63,14 @@ std::string with(std::string text, std::string_view from, std::string_view to) {
 
 constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
 constexpr std::string_view kReady =
-    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":15})";
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":16})";
 constexpr std::string_view kChecked =
     R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
 constexpr std::string_view kImageAsked =
     R"({"column":63,"id":4,"image":127,"kind":"icons","level":0,"number":9,"row":63,"t":"image"})";
 constexpr std::string_view kSmallAsked = R"({"id":5,"kind":"icons","number":4294967295,"side":64,"t":"small"})";
+constexpr std::string_view kPicturedAsked =
+    R"({"id":6,"kind":"icons","numbers":[0,7,4294967295],"t":"pictured"})";
 constexpr std::string_view kSmall = R"({"height":2,"id":8,"seen":5,"t":"small","width":3})";
 constexpr std::string_view kPack =
     R"({"after":12,"before":null,"id":5,"images":[["bc7",1024,512,3,1],["other",0,0,0,0]],"more":7,"quality":"low","t":"pack","why":"ok"})";
@@ -160,8 +162,8 @@ constexpr std::string_view kNoModel =
     R"({"after":null,"before":3,"has":false,"id":6,"more":0,"pieces":[],"size":[0,0,0],"t":"model","triangles":0,"why":"ok"})";
 
 TEST_CASE("messages: every question there and back") {
-  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":15})");
-  asked(NoGame{}, R"({"t":"no_game","v":15})");
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":16})");
+  asked(NoGame{}, R"({"t":"no_game","v":16})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -173,6 +175,8 @@ TEST_CASE("messages: every question there and back") {
   asked(Pack{2, Pictures::Icons, 0xffff'ffff}, R"({"id":2,"kind":"icons","number":4294967295,"t":"pack"})");
   asked(Image{4, Pictures::Icons, 9, 127, 0, 63, 63}, kImageAsked);
   asked(Small{5, Pictures::Icons, 0xffff'ffff, 64}, kSmallAsked);
+  asked(Pictured{6, Pictures::Icons, {0, 7, 0xffff'ffff}}, kPicturedAsked);
+  asked(Pictured{6, Pictures::Icons, {}}, R"({"id":6,"kind":"icons","numbers":[],"t":"pictured"})");
   asked(Models{1}, R"({"id":1,"t":"models"})");
   asked(Model{2, 0xffff'ffff}, R"({"id":2,"number":4294967295,"t":"model"})");
   asked(View{4, 2010, 127, 23, -6, 0, 15, 15}, kViewAsked);
@@ -197,7 +201,7 @@ TEST_CASE("messages: every question there and back") {
 TEST_CASE("messages: every answer there and back") {
   answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
   answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
-           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":15})");
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":16})");
   Checked checked{1, {}, 812};
   checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
                    Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
@@ -225,6 +229,8 @@ TEST_CASE("messages: every answer there and back") {
   answered(ImageDrawn{7, 0, {}}, R"({"id":7,"seen":0,"t":"image"})");
   answered(SmallDrawn{8, 3, 2, 5, std::string(24, '\x07')}, kSmall);
   answered(SmallDrawn{8, 256, 1, 0, {}}, R"({"height":1,"id":8,"seen":0,"t":"small","width":256})");
+  answered(PicturedFound{9, {0, 0xffff'ffff}}, R"({"id":9,"numbers":[0,4294967295],"t":"pictured"})");
+  answered(PicturedFound{9, {}}, R"({"id":9,"numbers":[],"t":"pictured"})");
   answered(ModelsFound{1, 426, 0}, R"({"first":0,"id":1,"models":426,"t":"models"})");
   answered(ModelsFound{1, 0, std::nullopt}, R"({"first":null,"id":1,"models":0,"t":"models"})");
   answered(ModelFound{5, true, Outcome::Ok, std::nullopt, 2100, {600, 1'000'000'000, 0}, 9,
@@ -489,6 +495,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   for (const auto& [head, answer] : std::vector<std::pair<std::string, bool>>{
            {std::string(kTileAsked), false}, {R"({"binder":"items","id":3,"number":5,"t":"text","table":1})", false},
            {std::string(kImageAsked), false}, {R"({"id":1,"kind":"icons","t":"packs"})", false},
+           {std::string(kPicturedAsked), false}, {R"({"id":9,"numbers":[1,2],"t":"pictured"})", true},
            {std::string(kSmallAsked), false}, {R"({"height":2,"id":8,"seen":0,"t":"small","width":3})", true},
            {std::string(kLinesAsked), false}, {std::string(kLines), true},
            {std::string(kChoicesAsked), false},
@@ -536,7 +543,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   CHECK(asking("{}") == "word");
   CHECK(asking(R"({"t":"ready"})") == "word");
   CHECK(asking(R"({"t":7})") == "word");
-  CHECK(answering(R"({"t":"open","v":15})") == "word");
+  CHECK(answering(R"({"t":"open","v":16})") == "word");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
 }
@@ -561,9 +568,9 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
   CHECK(asking(R"({"t":"no_game","v":10})") == "range");
-  CHECK(asking(R"({"t":"no_game","v":15})", "/a") == "body_length");
+  CHECK(asking(R"({"t":"no_game","v":16})", "/a") == "body_length");
   const std::string ready(kReady);
-  CHECK(answering(with(ready, R"("v":15)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("v":16)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
@@ -577,6 +584,31 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(answering(R"({"id":4,"refused":1,"t":"tables","tables":[[2147483648,2,2]]})") == "range");
   CHECK(answering(R"({"id":4,"refused":1,"t":"tables","tables":[[1,2,2],[1,2]]})") == "fields");
   CHECK(answering(R"({"id":9,"t":"fault","why":"ok"})") == "word");
+}
+
+TEST_CASE("messages: which numbers have a picture: each once and rising, and no more than fit") {
+  const std::string asks(kPicturedAsked), tells = R"({"id":9,"numbers":[1,2],"t":"pictured"})";
+  for (const auto& [from, to, why] : std::vector<std::array<std::string, 3>>{
+           {"[0,7,", "[7,0,", "range"}, {"[0,7,", "[7,7,", "range"}, {"[0,7,", "[-1,7,", "range"},
+           {"4294967295", "4294967296", "range"}, {"[0,7,", R"(["0",7,)", "fields"}, {"icons", "characters", "word"},
+           {R"("id":6)", R"("id":0)", "range"}}) {
+    CAPTURE(to);
+    CHECK(asking(with(asks, from, to)) == why);
+  }
+  CHECK(asking(asks, "x") == "body_length");
+  CHECK(answering(with(tells, "[1,2]", "[2,1]")) == "range");
+  CHECK(answering(with(tells, "[1,2]", "[1,1]")) == "range");
+  CHECK(answering(tells, "x") == "body_length");
+  // The most there may be still fits a message's head, asked and told.
+  std::vector<std::uint32_t> most;
+  for (std::uint32_t i = 0; i < kMostPictured; ++i) most.push_back(0xffff'ffff - kMostPictured + i);
+  Split s = split(bytes_of(Pictured{0xffff'ffff, Pictures::Icons, most}), kMostAsked);
+  CHECK(asking(s.head) == "read");
+  s = split(bytes_of(PicturedFound{0xffff'ffff, most}), kMostAnswered);
+  CHECK(answering(s.head) == "read");
+  most.push_back(0xffff'ffff);
+  s = split(bytes_of(Pictured{1, Pictures::Icons, most}), kMostAsked);
+  CHECK(asking(s.head) == "range");
 }
 
 TEST_CASE("messages: a small picture's numbers, and as many bytes as it has pixels") {
@@ -751,7 +783,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
 }
 
 TEST_CASE("messages: bodies") {
-  const std::string open = R"({"t":"open","v":15})";
+  const std::string open = R"({"t":"open","v":16})";
   CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
   CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
   CHECK(asking(open, "") == "body");
@@ -849,6 +881,8 @@ TEST_CASE("messages: an id is told of either") {
   CHECK(id_of(Question(Words{16})) == 16);
   CHECK(id_of(Question(Small{17})) == 17);
   CHECK(id_of(Answer(SmallDrawn{18, 1, 1, 0, {}})) == 18);
+  CHECK(id_of(Question(Pictured{20, Pictures::Icons, {}})) == 20);
+  CHECK(id_of(Answer(PicturedFound{20, {}})) == 20);
   CHECK(id_of(Question(choices_asked())) == 19);
   CHECK(id_of(Answer(choices_found())) == 19);
   CHECK(id_of(Answer(words_found())) == 12);
