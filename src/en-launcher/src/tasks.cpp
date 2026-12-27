@@ -1173,6 +1173,7 @@ std::vector<Task> foes_tasks() {
 // steps come from the job's file (tools/spikepkg/jobs; en-gal's job_file.hpp). Keyboard and mouse only.
 
 constexpr const char* kStill = "Hands off the keyboard and the mouse until the time is up.";
+constexpr const char* kByItself = "This row ends by itself when its time is up.";
 constexpr const char* kJobEndTitle = "Press F7, stand a few seconds, then quit the game";
 constexpr const char* kJobEnd =
     "F7: this job's files will be packed into one for sending, once the game has closed. Stand still for about five "
@@ -1184,17 +1185,24 @@ Task title_wait() {
           "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""};
 }
 
+// The words of a wait that has none: a stand where its title says so, and nothing against the title where it doesn't
+// (one said "Talk to him now", with hands off the keyboard under it).
+std::string wait_words(const std::string& title) {
+  const bool stand = title.find("still") != std::string::npos || title.starts_with("Hands off");
+  return stand ? kStill : kByItself;
+}
+
 }  // namespace
 
 // A job file's steps (job_file.hpp), between the wait at the title and the closing step, which are the program's own
-// words unless the file has an [end]. A wait with no words of its own is a stand.
+// words unless the file has an [end].
 std::vector<Task> job_tasks(const en::gal::job::JobFile& job) {
   std::vector<Task> tasks;
   tasks.reserve(job.steps.size() + 2);
   tasks.push_back(title_wait());
   for (const en::gal::job::Step& s : job.steps) {
     if (s.wait) {
-      tasks.push_back({TaskKind::Wait, s.title, s.detail.empty() ? std::string(kStill) : s.detail, s.seconds, s.mark, ""});
+      tasks.push_back({TaskKind::Wait, s.title, s.detail.empty() ? wait_words(s.title) : s.detail, s.seconds, s.mark, ""});
     } else {
       tasks.push_back({TaskKind::Do, s.title, s.detail, 0, true, s.button});
     }

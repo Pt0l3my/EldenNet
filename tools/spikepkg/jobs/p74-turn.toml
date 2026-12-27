@@ -87,6 +87,7 @@ expect = ["looks"]
 [[step]]
 wait = 5
 title = "Talk to him now, and stay behind him"
+detail = "Press the talk key at once, and skip nothing. The change begins when this row's time is up."
 
 [[step]]
 wait = 20
