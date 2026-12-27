@@ -629,6 +629,18 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
 
+#if EN_HAND
+// ---- The game's own lines hidden while EldenNet says them (hand.cpp; O267): in no package before the owner's yes ----
+// T6, after each step of the core: the lines to hide now, the whole list.
+void hand_want(const std::vector<en::core::Hush>& lines) noexcept;
+// T6, each wake: the list goes to the reading thread, and what is hidden in truth to the core, when it changes.
+[[nodiscard]] std::optional<en::core::HushNow> hand_tick(const Shell& s, const en::core::Core& core,
+                                                         const en::proto::WorldSnapshot* snapshot,
+                                                         std::uint64_t now) noexcept;
+// The reading thread, at the end of each of its steps.
+void hand_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept;
+#endif
+
 // ---- The recordings of the game's people (recordings.cpp; en-shell's recordings.hpp; O270) ----
 // T6 alone: who has some, what each says and the sound of one, asked for in the background. With the game closed too,
 // of the game the dashboard was started for.

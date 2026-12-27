@@ -247,6 +247,7 @@ std::optional<en::core::CoreInput::GameLines> from_file(const en::core::TalkWant
   for (const nlohmann::json& road : all.at("roads")) {
     if (road.at("after").get<std::vector<std::int64_t>>() != want.chosen) continue;
     out.ahead = lines_of(road.at("lines"));
+    out.ends = road.value("ends", false);
     if (!road.contains("answers")) continue;
     for (const nlohmann::json& a : road["answers"]) {
       out.answers.push_back(

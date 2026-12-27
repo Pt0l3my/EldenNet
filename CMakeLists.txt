@@ -216,6 +216,7 @@ add_subdirectory(src/en-overlay)
 add_subdirectory(src/en-logs)   # every log in one .7z, for eldennet.dll and the launcher (O258)
 add_subdirectory(src/en-ledger)  # the few numbers EldenNet may change in the game's memory for a while, and their one hand
 add_subdirectory(src/en-trial)  # the trials that write (O268): a file of its own, never linked by eldennet.dll
+add_subdirectory(src/en-hand)  # the file that hides the game's lines (O267): likewise, and in no package yet
 add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, en_shell, which en-tools' lint reads
 add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)

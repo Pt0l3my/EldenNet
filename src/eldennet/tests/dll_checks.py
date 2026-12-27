@@ -162,25 +162,29 @@ def check_binary(objdump, dll, allowed):
     return failures, sum(len(v) for v in imports.values())
 
 
-# The file that writes into the game (O268) and its one export: only the DLL of the package of the trials may know them.
-WRITER_WORDS = [w for name in ("eldennet-trial", "EldenNetTrial_Open") for w in (name.encode(), name.encode("utf-16-le"))]
-# What that file itself may import has a list of its own, src/en-trial/tests/imports.allow; and whatever that list may
-# come to say, never these:
+# The files that write into the game, each with its one export: the trials' (O268), and the one that hides the game's
+# lines (O267). Only the DLL built to go with one may know it.
+WRITERS = {"eldennet-trial.dll": "EldenNetTrial_Open", "eldennet-hand.dll": "EldenNetHand_Open"}
+WRITER_WORDS = {dll: [w for name in (dll[:-4], export) for w in (name.encode(), name.encode("utf-16-le"))]
+                for dll, export in WRITERS.items()}
+# What such a file itself may import has a list of its own, tests/imports.allow of its module; and whatever that list
+# may come to say, never these:
 WRITER_NEVER = re.compile(r"^(OpenProcess|CreateRemoteThread\w*|VirtualProtect\w*|VirtualAlloc\w*Ex|"
                           r"SetWindowsHook\w*|WinHttp\w*|FlushInstructionCache|MapViewOfFile\w*|DeleteFile\w*)$")
 # The static C runtime brings LoadLibraryExW (its look for Windows' newer calls) and CreateFileW (its console) into any
 # DLL, so these two are held to the file's own sources: no file, no library, no other program and no text of its own.
 # en-ledger's belong to it: the ledger and its hands.
-WRITER_SOURCES = ("src", "win/dll.cpp", "include/en/trial/trial.hpp", "include/en/trial/director.hpp",
-                  "../en-ledger/src", "../en-ledger/win", "../en-ledger/include/en/ledger")
-WRITER_WRITES_NOT = re.compile(r"\b(LoadLibrary\w*|CreateFile\w*|WriteFile|fopen|fputs|printf|[io]?fstream|CreateProcess\w*|"
-                               r"VirtualProtect\w*|OutputDebugString\w*)\b")
+WRITER_SOURCES = {"en-trial": ("src", "win/dll.cpp", "include/en/trial/trial.hpp", "include/en/trial/director.hpp"),
+                  "en-hand": ("win/dll.cpp", "include/en/hand/hand.hpp")}
+LEDGER_SOURCES = ("../en-ledger/src", "../en-ledger/win", "../en-ledger/include/en/ledger")
+WRITER_WRITES_NOT = re.compile(r"\b(LoadLibrary\w*|CreateFile\w*|WriteFile|fopen|fputs|printf|[io]?fstream|"
+                               r"CreateProcess\w*|VirtualProtect\w*|OutputDebugString\w*)\b")
 
 
 def knows_the_writer(dll):
     with open(dll, "rb") as f:
         data = f.read()
-    return any(word in data for word in WRITER_WORDS)
+    return {name for name, words in WRITER_WORDS.items() if any(word in data for word in words)}
 
 
 def exports_and_imports(objdump, dll):
@@ -200,20 +204,20 @@ def exports_and_imports(objdump, dll):
 
 def check_writer_sources(src):
     failures = []
-    for part in WRITER_SOURCES:
+    for part in WRITER_SOURCES[os.path.basename(os.path.normpath(src))] + LEDGER_SOURCES:
         at = os.path.join(src, part)
         files = [os.path.join(at, n) for n in sorted(os.listdir(at))] if os.path.isdir(at) else [at]
         for path in files:
             with open(path, encoding="utf-8") as f:
                 found = sorted(set(WRITER_WRITES_NOT.findall(strip_comments(f.read()))))
             if found:
-                failures.append("the writer's %s names %s" % (os.path.basename(path), found))
+                failures.append("%s's %s names %s" % (os.path.basename(src), os.path.basename(path), found))
     return failures
 
 
 def check_writer(objdump, dll, allowed):
     exports, imports = exports_and_imports(objdump, dll)
-    failures = [] if exports == ["EldenNetTrial_Open"] else ["the writer exports %s" % exports]
+    failures = [] if exports == [WRITERS[os.path.basename(dll)]] else ["the writer exports %s" % exports]
     for name, funcs in sorted(imports.items()):
         if name not in allowed:
             failures.append("the writer imports %s" % name)
@@ -233,8 +237,9 @@ def main():
     parser.add_argument("--module", action="append", default=[])
     parser.add_argument("--dll", action="append", default=[])
     parser.add_argument("--trial-dll", help="the eldennet.dll of the package of the trials (O268)")
-    parser.add_argument("--writer", help="eldennet-trial.dll itself")
-    parser.add_argument("--writer-source", help="its module, src/en-trial")
+    parser.add_argument("--hand-dll", help="the eldennet.dll that goes with eldennet-hand.dll (O267)")
+    parser.add_argument("--writer", action="append", default=[], help="eldennet-trial.dll or eldennet-hand.dll itself")
+    parser.add_argument("--writer-source", action="append", default=[], help="its module, src/en-trial or src/en-hand")
     args = parser.parse_args()
     failures = check_sources(args.source)
     for module in args.module:
@@ -242,19 +247,21 @@ def main():
     allowed = read_allowlist(os.path.join(args.source, "tests", "imports.allow"))
     for dll in args.dll:
         if knows_the_writer(dll):
-            failures.append("%s knows the file that writes into the game (O268)" % dll)
-    if args.trial_dll and not knows_the_writer(args.trial_dll):
-        failures.append("the trials' eldennet.dll does not know its file: the check above would see nothing")
+            failures.append("%s knows a file that writes into the game: %s" % (dll, sorted(knows_the_writer(dll))))
+    for dll, name in ((args.trial_dll, "eldennet-trial.dll"), (args.hand_dll, "eldennet-hand.dll")):
+        if not dll:
+            continue
+        known = sorted(knows_the_writer(dll))
+        if known != [name]:
+            failures.append("the eldennet.dll of %s knows %s, not its own file alone" % (name, known))
     if "WriteProcessMemory" in set().union(*allowed.values()):
-        failures.append("imports.allow lists WriteProcessMemory, which the trials' own file alone may import (O268)")
-    if args.writer and not args.writer_source:
-        parser.error("--writer needs --writer-source, whose tests/ hold its import list")
-    if args.writer:
-        failures += check_writer(args.objdump, args.writer, read_allowlist(
-            os.path.join(args.writer_source, "tests", "imports.allow")))
-    if args.writer_source:
-        failures += check_writer_sources(args.writer_source)
-    for dll in args.dll + ([args.trial_dll] if args.trial_dll else []):
+        failures.append("imports.allow lists WriteProcessMemory, which the writers' own files alone may import (O268)")
+    if len(args.writer) != len(args.writer_source):
+        parser.error("each --writer needs its --writer-source, whose tests/ hold its import list")
+    for writer, source in zip(args.writer, args.writer_source):
+        failures += check_writer(args.objdump, writer, read_allowlist(os.path.join(source, "tests", "imports.allow")))
+        failures += check_writer_sources(source)
+    for dll in args.dll + [dll for dll in (args.trial_dll, args.hand_dll) if dll]:
         f, n = check_binary(args.objdump, dll, allowed)
         failures += f
         print("dll_checks: %s: %d imports" % (os.path.basename(os.path.dirname(dll)) + "/" + os.path.basename(dll), n))

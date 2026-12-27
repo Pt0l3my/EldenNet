@@ -58,6 +58,12 @@ class Io final : public en::gal::TaskIo {
     return true;
   }
 
+#if EN_HAND
+  void after_step(const en::proto::GameThread& gt, en::gal::ErBackend& backend, std::uint64_t now_us) noexcept override {
+    hand_step(gt, backend, now_us);
+  }
+#endif
+
   en::shell::SnapSlot snaps;
   en::shell::SpscRing<en::proto::Lifecycle, 64> life;
   en::shell::SpscRing<en::proto::GameCommand, 64> cmds;
@@ -646,6 +652,11 @@ DWORD core_loop(void* param) noexcept {
       if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*lines)}, now);
       }
+#if EN_HAND
+      if (auto hidden = hand_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*hidden)}, now);
+      }
+#endif
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);

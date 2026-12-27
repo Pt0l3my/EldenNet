@@ -50,7 +50,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 105> kKeys = {{
+constexpr std::array<Key, 107> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -102,6 +102,8 @@ constexpr std::array<Key, 105> kKeys = {{
     {"offer_kind", Type::Unsigned},
     {"offer_shown", Type::Boolean},
     {"offer_at_hand", Type::Unsigned},
+    {"talk_window", Type::Boolean},
+    {"talk_entry", Type::Unsigned},
     {"player", Type::Object},
     {"handle", Type::Unsigned},
     {"level", Type::Unsigned},
@@ -312,6 +314,8 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.offer_kind) w.number("offer_kind", *s.ui.offer_kind);
   if (s.ui.offer_shown) w.boolean("offer_shown", *s.ui.offer_shown);
   if (s.ui.offer_at_hand) w.number("offer_at_hand", s.ui.offer_at_hand->raw);
+  if (s.ui.talk_window == true) w.boolean("talk_window", true);
+  if (s.ui.talk_entry.value_or(0) != 0) w.number("talk_entry", *s.ui.talk_entry);
   w.end_object();
   if (s.player) {
     const proto::Player& p = *s.player;
@@ -678,6 +682,8 @@ bool read_snap(const Json& j, RecordedLine& out) {
     if (ui->contains("offer_kind")) s->ui.offer_kind = narrow<std::uint32_t>(unsigned_of(*ui, "offer_kind"));
     if (ui->contains("offer_shown")) s->ui.offer_shown = bool_of(*ui, "offer_shown");
     if (ui->contains("offer_at_hand")) s->ui.offer_at_hand = proto::ChrHandle{unsigned_of(*ui, "offer_at_hand")};
+    if (ui->contains("talk_window")) s->ui.talk_window = bool_of(*ui, "talk_window");
+    if (ui->contains("talk_entry")) s->ui.talk_entry = narrow<std::uint32_t>(unsigned_of(*ui, "talk_entry"));
   }
   if (const auto p = j.find("player"); p != j.end() && p->is_object()) {
     proto::Player pl;

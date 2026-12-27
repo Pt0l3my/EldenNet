@@ -97,6 +97,7 @@ std::string stays_of(const msg::LinesFound& f) {
 TalkRoad road_of(msg::LinesFound& f) {
   TalkRoad out;
   out.known = f.of == msg::LinesFound::Of::Talk && known(f.why);
+  out.ends = out.known && (f.why == Why::Over || f.why == Why::Again) && !f.more;
   out.lines = std::move(f.lines);
   for (msg::LinesFound::Offer& o : f.behind) {
     std::optional<std::uint32_t> text;

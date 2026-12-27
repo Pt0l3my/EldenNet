@@ -39,6 +39,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/hushed.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
@@ -74,6 +75,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_hushed.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
@@ -198,6 +200,16 @@ if(EN_TRIAL)
   set_target_properties(eldennet_trial PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trial)
 endif()
+# Likewise the build that takes a talk over whole (EN_HAND, src/en-hand; O267): the probe build with the one place that
+# loads eldennet-hand.dll, until the owner's yes puts it into the two above.
+if(EN_HAND)
+  en_dll(eldennet_hand en_gal_game_probe ON)
+  target_sources(eldennet_hand PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/win/hand.cpp)
+  target_compile_definitions(eldennet_hand PRIVATE EN_HAND=1)
+  target_link_libraries(eldennet_hand PRIVATE en_hand_loader)
+  set_target_properties(eldennet_hand PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/hand)
+endif()
 
 # The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
 if(EN_BUILD_TESTS)
@@ -225,6 +237,10 @@ if(EN_BUILD_TESTS AND CMAKE_OBJDUMP)
     if(EN_TRIAL)
       set(_en_trial_dlls --trial-dll $<TARGET_FILE:eldennet_trial> --writer $<TARGET_FILE:eldennet-trial>
         --writer-source ${PROJECT_SOURCE_DIR}/src/en-trial)
+    endif()
+    if(EN_HAND)
+      list(APPEND _en_trial_dlls --hand-dll $<TARGET_FILE:eldennet_hand> --writer $<TARGET_FILE:eldennet-hand>
+        --writer-source ${PROJECT_SOURCE_DIR}/src/en-hand)
     endif()
     add_test(NAME eldennet_dll_checks
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/dll_checks.py
