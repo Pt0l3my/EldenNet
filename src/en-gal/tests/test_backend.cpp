@@ -1510,6 +1510,8 @@ TEST_CASE("backend: the render feed follows the tracked characters every frame")
   REQUIRE(r.io.render.heads.size() == 2);
   CHECK(r.io.render.heads[0].present);
   CHECK(r.io.render.heads[0].pos[0] == doctest::Approx(107.0));
+  CHECK(r.io.render.self_ok);  // the Tarnished's own feet beside them
+  CHECK(r.io.render.self[0] == doctest::Approx(100.0));
   CHECK_FALSE(r.io.render.heads[1].present);
   CHECK(r.io.render.camera_ok);
   // The camera is this frame's, not the last snapshot's (four a second): it turns, and the very next feed has it. One
@@ -1546,6 +1548,13 @@ TEST_CASE("backend: the render feed follows the tracked characters every frame")
   CHECK_FALSE(feed.heads[0].present);
   CHECK_FALSE(feed.heads[1].present);
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+  // The Tarnished gone since the snapshot, as a world is unmade: no place, and no fault either.
+  CHECK(feed.self_ok);
+  r.w.mem.release(r.w.player);
+  REQUIRE(r.task.backend().render_feed(gt, want, feed).has_value());
+  CHECK_FALSE(feed.self_ok);
+  CHECK(feed.self == std::array<float, 3>{});
+  CHECK(r.task.backend().book().breaker_total(Group::Player) == 0);
 }
 
 // The joints of somebody of the common body: the way from the character to their table, and its two top rows.

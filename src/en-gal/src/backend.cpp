@@ -2331,6 +2331,25 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   reader_.begin_tick();
   out.camera_ok = camera_now(gt, out);
   out.heads.clear();
+  const auto motion = [&](const ObjView& c) -> std::optional<ObjView> {
+    const auto parts_addr = c.ptr(b_.field(Fld::ChrParts));
+    const auto parts = parts_addr
+                           ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false)
+                           : std::nullopt;
+    const auto mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)) : std::nullopt;
+    return mot_addr ? object(gt, Group::World, Cls::Motion, *mot_addr, kRenderMotion, nullptr, false) : std::nullopt;
+  };
+  // The Tarnished's own feet, by the last snapshot's address of them; as below, no fault where they are gone since.
+  out.self = {};
+  out.self_ok = false;
+  if (main_player_ != 0) {
+    const auto p = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kRenderChr, nullptr, false);
+    if (const auto mot = p ? motion(*p) : std::nullopt) {
+      for (std::size_t i = 0; i < 3; ++i) out.self[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
+      out.self_ok = finite3(out.self);
+      if (!out.self_ok) out.self = {};
+    }
+  }
   for (const proto::ChrHandle h : want) {
     proto::Head head{h};
     for (std::size_t k = 0; k < seen_count_; ++k) {
@@ -2339,13 +2358,7 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
       // Not the group's faults: a character gone since the snapshot is simply not present.
       const auto c = object(gt, Group::World, Cls::Character, seen_[k].address, kRenderChr, &mismatch, false);
       if (c && c->u64(b_.field(Fld::ChrHandle)) == std::optional<std::uint64_t>(h.raw)) {
-        const auto parts_addr = c->ptr(b_.field(Fld::ChrParts));
-        const auto parts = parts_addr ? object(gt, Group::World, Cls::Parts, *parts_addr, kRenderParts, nullptr, false)
-                                      : std::nullopt;
-        const auto mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)) : std::nullopt;
-        const auto mot =
-            mot_addr ? object(gt, Group::World, Cls::Motion, *mot_addr, kRenderMotion, nullptr, false) : std::nullopt;
-        if (mot) {
+        if (const auto mot = motion(*c)) {
           for (std::size_t i = 0; i < 3; ++i) head.pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
           head.present = finite3(head.pos);
           std::array<float, 4> turn{};
