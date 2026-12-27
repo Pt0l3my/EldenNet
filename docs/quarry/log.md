@@ -3149,3 +3149,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The fall:** body 1036500800 on `m60_36_50`, the map next to Caria Manor's on the east. 1036500800 is set as that prisoner falls, by the event that the gaols share.
 - **Who it is:** the name on the bar was never asked. The body's model is 3600, and one other fight of our leads has it, in a tunnel (`m34_12`).
 - **en-0121 asks for it** with two pairs of words, and for the peninsula's prisoner too (DP38). It is tried on the invented game and waits for a run that is needed anyway.
+
+### y1.199 A sample is judged by its own sentences alone
+
+`2026-12-27` · FACT (read in the code, each shown by a test) · `#devkit` `#voice` · refs: WHY 2075, WHY 2062; asked by Engine (K1219); branch test/samples-pace
+
+- **The way from an old `chosen.json` to a new one holds:** the player's choices stay, EldenNet's own are made anew, the old file speaks until the new sound is there, and a list written halfway is carried on with at the next start.
+- **One run-on counted for several:** sentences ask for their voice together, and the server has one at a time. When the first was let go, the clock of the next still ran from its asking, so it was judged late for the first one's time. Two late ones in five give a sample up, so one incident could be enough. Mended: the clock starts again when one is let go.
+- **Behind one that was let go, late tells nothing:** a server that doesn't notice the hang-up makes that sentence to its end first. The second try of a sentence isn't counted either, as `judge` has it already.
+- **Asked for ever:** somebody with a file but no choice, whose lines can't be read, was asked for again as soon as four others had pushed them out of what is held. With eight such people a test counted 500 questions and no end.
+- **On the page** nobody counted as having a voice until their new choice had come, so none could be given to somebody else. With the voices off it would have stayed so.
