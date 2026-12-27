@@ -3,4 +3,20 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2079 (2026-12-27). None waits.
+The last numbered one is WHY 2079 (2026-12-27). Two wait.
+
+**2026-12-27 · FACT · What the model was told not to do didn't hold it; one plain fact where it looks for facts did.** `#lore #prompt #models`
+Every prompt says that what isn't known is to be left open. Asked for a place that we had made up, the smaller model
+made up more of it in 15 of 16 replies all the same, and the larger in 4 of 16. On six other made-up names the smaller
+told who, what or where in 20 of 48. With the name among the subjects the speaker knows nothing of, in the block that
+holds what they do know, 64 of 64 replies of both models say that they don't know it. The same said in the task, right
+before the answer, does as well (63 and 64), but it would change a prompt that all share. (Lore's sheets V94 and V95;
+it is built as B182.)
+
+**2026-12-27 · METHOD · Whether a name is new is asked of the whole content, and an everyday word must be in it.** `#lore #recall #tests`
+A rule that finds names nobody knows was measured from its first draft on over the lines we hold, which name hardly
+anything that is new. Its first faults were everyday words that stood in no text of ours ("dinner", "mill"), then slips
+in long words, then descriptions with capitals. A list of some 2,000 everyday words mended the first, two letters'
+grace the second. The third can't be told from a name by anything in it, so a name made only of everyday words is left
+out: 20 of 63 invented names are missed for that and for lying near one of ours, and none of 2,277 held lines is taken
+wrongly. A sentence that denies what the speaker does know costs more than one that is missing. (Lore's sheet B182.)
