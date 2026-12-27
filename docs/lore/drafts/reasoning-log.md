@@ -28,9 +28,12 @@ holds it" was taken for "there is no such thing". A list of 633 words the game's
 every one outside the base game or a page's heading, and changes no other measure of the rule. The same look showed
 which foes and resting places bring no line when asked for by name. (Lore's sheet B183.)
 
-**2026-12-27 · FACT · A character forgets what the Tarnished told them earlier in the same talk; the cause isn't shown yet.** `#lore #prompt #memory #models`
+**2026-12-27 · FACT · A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk.** `#lore #prompt #memory #models`
 Told of a friend in one line and asked for that friend in the next, a character didn't know them in 16 of 16 replies of
-both models, each beginning "Recall: nothing". Another, told of a horse, knew it in 9 of 16, with 6 doubtful. The line
-stood in the prompt as the talk's own turn. Two sentences may be at fault (SPECULATION): that the two had never spoken
-"until now", which stays in place all through a first talk, and the task's asking for the words "above" that answer.
-Each is tried alone and both together. (Lore's sheets V96 and V97.)
+both models, each beginning "Recall: nothing". The line stood in the prompt as the talk's own turn. "What did I say I
+had lost?" is answered every time; "What is my sister called?" in 1 of 16. That the prompt still says "until now you
+had never spoken" has no part in it: mended, it changed nothing. Asking in the task for words "said earlier in this
+talk" too let both models find the line. The larger then used it (39 of 48 right, from 30); the smaller wrote it down
+and still denied it (29, as before). So telling a model where to look isn't enough for the smaller one here either, as
+with names nobody knows. Whether the line said again as a fact is, the next test shows. (Lore's sheets V96, V97 and
+V98.)
