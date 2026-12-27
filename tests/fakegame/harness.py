@@ -10377,6 +10377,65 @@ case("launcher-eldennet-graceui-chatbox", LGAME + ["--dll", "{eldennetdll}", "--
      what="The chat box's pointer through GraceUI's test build, steered by relative mouse moves to the places the "
           "probe build writes: the box dragged to the left edge and kept, Reset putting it home, the gear's sheet "
           "making it a step wider, Esc closing the sheet alone, then the box; no mouse input or key the game's")
+# What a person's own list holds (O285; proposal 0024 §3), from the tests' file in place of the reader of talk scripts:
+# its entries stand in the character's prompt and as buttons in the box, all but the one that only leaves; a click on
+# the second says it, and the reply comes. The game's words are in the prompt and on the screen, and in no file: not in
+# eldennet.log, requests.log or replies.log, though the reply says one again, and not in what the journey keeps.
+ASKS = [(1, "See what the lamps are worth", "shop"), (2, "Ask after the drowned ford", "talk"),
+        (3, "Turn back to the road", "leave"), (4, "Speak of the ferry", "talk")]
+ASKS_REPLY = ["Recall: nothing\n", "You asked after the drowned ford, then. ", "It is still there, under the water."]
+ASKS_POINTER = "1600:hit:ask:1,1640:down,1644:up"
+
+
+def install_asks(paths):
+    install_chatbox(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(ASKS_REPLY)]
+    paths["rows"] = os.path.join(paths["case"], "rows.json")
+    with open(paths["rows"], "w", encoding="utf-8") as f:
+        json.dump({"people": [{"row": 81100, "entries": [{"entry": e, "text": t, "leads": l} for e, t, l in ASKS]}]}, f)
+
+
+def check_asks(r):
+    failures = []
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
+    step = pointer_steps(r).get("1600", {})
+    need(step.get("ok") == "1", "the pointer on the second entry: %s" % step, failures)
+    hits = chat_hits(r)
+    print("the buttons: %s" % hits.get("ask"))
+    said = [t for _, t, l in ASKS if l != "leave"]
+    line = "The Tarnished can ask of you here: %s." % ", ".join('"%s"' % t for t in said)
+    told = [p for p in prompts if line in p]
+    need(len(told) == 1, "the entries in the prompt: %d of %d; the last: %s" % (len(told), len(prompts),
+                                                                               prompts[-1][-1500:] if prompts else ""),
+         failures)
+    need(ASKS[2][1] not in "".join(prompts), "an entry that only leaves was told", failures)
+    shown = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
+    need(shown, "no reply shown", failures)
+    texts = {name: call_text(r.paths, name) for name in ("requests.log", "replies.log")}
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
+        texts["eldennet.log"] = f.read()
+    for name, text in texts.items():
+        for _, words, _ in ASKS:
+            need(words.lower() not in text.lower(), "%s holds an entry: %s" % (name, words), failures)
+    need("The Tarnished can ask of you here:" in texts["requests.log"], "requests.log lost more than the entries", failures)
+    saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
+    kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'PlayerSaid'") if len(saves) == 1 else saves
+    need([t for t, in kept] == ["(asked for something on their list)"], "what the journey keeps: %s" % kept, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", "1500:b,2300:escape", "--cursor-once", "--pointer", ASKS_POINTER,
+          "--hits-file", "{hits}", "--grace-report", "1440,1530,1590,1700,2360", frames=2420),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_asks,
+     what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
+          "says one, and the game's words in no log and not in what is kept")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the

@@ -646,6 +646,10 @@ DWORD core_loop(void* param) noexcept {
       if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{std::move(*lines)}, now);
       }
+      // And what the person at hand can be asked (O285).
+      if (auto rows = rows_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*rows)}, now);
+      }
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);

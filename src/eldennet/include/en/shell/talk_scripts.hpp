@@ -1,11 +1,13 @@
 #pragma once
 // The game's own side of the reader of talk scripts (O267; the devkit's proposal 0013 §20): when eldennet-devkit.exe
-// runs beside the game, what it is asked, and when it is given up. The questions are TalkReading's (talk_read.hpp); the
-// process and its pipes stand behind ReaderProcess (devkit.hpp), as the dashboard's do.
+// runs beside the game, what it is asked, and when it is given up. The questions are TalkReading's (talk_read.hpp) and
+// RowsReading's (rows_read.hpp; O285); the process and its pipes stand behind ReaderProcess (devkit.hpp), as the
+// dashboard's do.
 //
-// - It runs while the game's own talk is to be taken over (debug.game_talk) and the Tarnished is in the world, and ends
-//   with either. What it opened stays open between two talks: the first of a session waits for it, no other does.
-// - One question at a time, and the newest alone waits: whoever is asked about now, the one before is of no use.
+// - It runs while the game's own talk is to be taken over (debug.game_talk), or somebody's own list is told
+//   (features.offers), and the Tarnished is in the world, and ends with that. What it opened stays open between two talks: the first of a session waits for it, no other does.
+// - One question at a time, and of each kind the newest alone waits: whoever is asked about now, the one before is of no
+//   use. The lines go first: a talk stands still for them, and for a list nothing does.
 // - A process that stopped, was stopped for what it said, or said nothing, is started again after a while, a few times a
 //   session, and then no more. A game that can't be read, or another build's program, isn't tried twice.
 // - T6 steps this and never waits.
@@ -18,6 +20,7 @@
 #include <vector>
 
 #include "en/shell/reader_talk.hpp"
+#include "en/shell/rows_read.hpp"
 #include "en/shell/talk_read.hpp"
 
 namespace en::shell {
@@ -37,6 +40,7 @@ class TalkScripts {
 
   void step(bool wanted, std::uint64_t now_ms);
   void ask(TalkQuestion question) { next_ = std::move(question); }
+  void ask(RowsQuestion question) { next_rows_ = std::move(question); }
 
   // A question's end: its number, and what the script says; none when it could not be asked or answered.
   struct Heard {
@@ -44,12 +48,17 @@ class TalkScripts {
     std::optional<TalkRoad> road;
   };
   [[nodiscard]] std::vector<Heard> take_heard() { return std::exchange(heard_, {}); }
+  struct HeardRows {
+    std::uint32_t ref = 0;
+    std::optional<RowsFound> rows;
+  };
+  [[nodiscard]] std::vector<HeardRows> take_rows() { return std::exchange(heard_rows_, {}); }
 
   struct Note {
-    enum class What : std::uint8_t { Started, Opened, Road, Stopped, Closed } what = What::Started;
+    enum class What : std::uint8_t { Started, Opened, Road, Rows, Stopped, Closed } what = What::Started;
     std::string_view how;  // "ok", a fault's word, or why it halted there or stopped
     std::uint64_t ms = 0;  // since it was asked, or since the start
-    std::uint32_t lines = 0, answers = 0, needs = 0;  // of Road, as are the next two
+    std::uint32_t lines = 0, answers = 0, needs = 0;  // of Road, as are the next two; of Rows the last alone
     std::optional<std::uint32_t> asks;  // the kind of question it halted at, by the game's number for the kind
     bool more = false;                  // something was left out for a limit of the message
     // What the script asks where it stays (the devkit's 0013 §20.13), each "question:how:with:times", a c before the
@@ -69,6 +78,7 @@ class TalkScripts {
   // False when it was no answer to a question of a talk, and the reader was stopped for it.
   bool take(ReaderTalk::Said& said, std::uint64_t now_ms);
   void stopped(const ReaderTalk::Said& said, std::uint64_t now_ms);
+  void nothing(std::uint32_t ref);  // no answer comes to it
   void forget();
 
   ReaderTalk reader_;
@@ -77,9 +87,11 @@ class TalkScripts {
   std::uint32_t starts_ = 0;
   std::uint64_t stopped_ms_ = 0;
   std::optional<TalkQuestion> next_;    // not asked yet
-  std::optional<std::uint32_t> asked_;  // the ref of the one that waits for its answer
+  std::optional<RowsQuestion> next_rows_;
+  std::optional<std::uint32_t> asked_;  // the ref of the one that waits for its answer, of either kind (kRowsRefs)
   std::uint64_t told_ms_ = 0;           // the last answer
   std::vector<Heard> heard_;
+  std::vector<HeardRows> heard_rows_;
   std::vector<Note> notes_;
 };
 

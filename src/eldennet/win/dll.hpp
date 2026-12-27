@@ -628,6 +628,11 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
+// Likewise what the list of the person at hand holds (O285), while features.offers is on.
+void rows_want(Shell& s, const std::optional<en::proto::ChrHandle>& body) noexcept;
+[[nodiscard]] std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Core& core,
+                                                                 const en::proto::WorldSnapshot* snapshot,
+                                                                 std::uint64_t now) noexcept;
 
 // ---- The recordings of the game's people (recordings.cpp; en-shell's recordings.hpp; O270) ----
 // T6 alone: who has some, what each says and the sound of one, asked for in the background. With the game closed too,
