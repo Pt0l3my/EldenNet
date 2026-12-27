@@ -128,4 +128,36 @@ std::vector<std::uint64_t> named_numbers(std::span<const std::uint32_t> events, 
   return out;
 }
 
+std::vector<std::uint64_t> numbers_of_name(std::uint32_t name, std::uint32_t beginning, std::uint32_t digits) {
+  digits = std::min(digits, 10u);
+  const std::uint32_t before = digits / 2, after = digits - before;
+  std::string letters;
+  const auto each = [&letters](std::uint32_t length, const auto& take) {
+    std::uint32_t end = 1;
+    for (std::uint32_t i = 0; i < length; ++i) end *= 10;
+    letters.resize(length);
+    for (std::uint32_t n = 0; n < end; ++n) {
+      std::uint32_t left = n;
+      for (std::uint32_t i = length; i-- > 0; left /= 10) letters[i] = static_cast<char>('0' + left % 10);
+      take(n);
+    }
+  };
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> begun;  // the hash with the first half of the digits, and these
+  each(before, [&](std::uint32_t n) {
+    if (digits == 10 && letters[0] == '0') return;
+    begun.emplace_back(sound_name_more(beginning, letters), n);
+  });
+  std::sort(begun.begin(), begun.end());
+  std::vector<std::uint64_t> out;
+  std::uint64_t tens = 1;
+  for (std::uint32_t i = 0; i < after; ++i) tens *= 10;
+  each(after, [&](std::uint32_t n) {
+    const std::uint32_t middle = sound_name_less(name, letters);
+    auto at = std::lower_bound(begun.begin(), begun.end(), std::pair(middle, 0u));
+    for (; at != begun.end() && at->first == middle; ++at) out.push_back(at->second * tens + n);
+  });
+  std::sort(out.begin(), out.end());
+  return out;
+}
+
 }  // namespace en::dk

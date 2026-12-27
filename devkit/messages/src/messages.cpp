@@ -30,6 +30,7 @@ constexpr std::array<std::string_view, 2> kQualities = {"high", "low"};
 constexpr std::array<std::string_view, 11> kFormats = {"other", "bc1", "bc2",   "bc3",   "bc4", "bc5",
                                                        "bc6",   "bc7", "rgba8", "bgra8", "bgr8"};
 constexpr std::array<std::string_view, 3> kKinds = {"part", "whole", "name"};  // of WordsFound::Place
+constexpr std::array<std::string_view, 2> kWhere = {"own", "common"};           // of SilenceFound::Silent
 constexpr std::array<std::string_view, 6> kFiles = {"other", "wav", "mp3", "xwm", "fuz", "ogg"};  // FileTaken::Kind
 constexpr std::array<std::string_view, 3> kHas = {"no_number", "no_text", "text"};
 constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",     "tile", "items",
@@ -455,6 +456,27 @@ SaysFound says_of(Fields& f, std::string_view body, std::optional<Broken>& wrong
   return a;
 }
 
+SilenceFound silence_of(Fields& f) {
+  SilenceFound a;
+  a.id = f.number("id", 1);
+  if (const json* const voices = f.up_to(f.next("voices"), kMostSilent); voices != nullptr) {
+    for (const json& one : *voices) {
+      if (!one.is_array() || one.size() != 3) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      const SilenceFound::Silent v{static_cast<std::int32_t>(f.whole(&one[0], 1, kMostRow)), f.whole(&one[1], 1, kMostMillis),
+                                   f.one_of<SilenceFound::Where>(&one[2], kWhere)};
+      if (!a.voices.empty()) {
+        const SilenceFound::Silent& last = a.voices.back();
+        if (v.millis > last.millis || (v.millis == last.millis && v.where <= last.where)) f.wrong(Broken::Range);
+      }
+      a.voices.push_back(v);
+    }
+  }
+  return a;
+}
+
 bool is_own_name(std::string_view name) noexcept {
   return !name.empty() && name.size() <= kMostOwnName && std::all_of(name.begin(), name.end(), [](char c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '.' ||
@@ -635,6 +657,12 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.from = f.number("from", 0, kMostSamples - 1);
     return finished<Sound, Question>(f, q, none(body));
   }
+  if (word == "silence") {
+    Silence q;
+    q.id = f.number("id", 1);
+    q.voice = static_cast<std::int32_t>(f.number("voice", 1, kMostRow));
+    return finished<Silence, Question>(f, q, none(body));
+  }
   if (word == "words") return finished<Words, Question>(f, Words{f.number("id", 1)}, none(body));
   if (word == "file") {
     File q;
@@ -799,6 +827,10 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     a.sound = std::string(body);
     return finished<SoundFound, Answer>(f, std::move(a), wrong);
   }
+  if (word == "silence") {
+    SilenceFound a = silence_of(f);
+    return finished<SilenceFound, Answer>(f, std::move(a), none(body));
+  }
   if (word == "file") {
     FileTaken a;
     a.id = f.number("id", 1);
@@ -870,6 +902,8 @@ std::string bytes_of(const Question& question) {
           return with_lengths({{"t", "says"}, {"id", q.id}, {"key", q.key}, {"from", q.from}, {"count", q.count}}, {});
         } else if constexpr (std::is_same_v<Q, Sound>) {
           return with_lengths({{"t", "sound"}, {"id", q.id}, {"voice", q.voice}, {"which", q.which}, {"from", q.from}}, {});
+        } else if constexpr (std::is_same_v<Q, Silence>) {
+          return with_lengths({{"t", "silence"}, {"id", q.id}, {"voice", q.voice}}, {});
         } else if constexpr (std::is_same_v<Q, Words>) {
           return with_lengths({{"t", "words"}, {"id", q.id}}, {});
         } else if constexpr (std::is_same_v<Q, File>) {
@@ -966,6 +1000,10 @@ std::string bytes_of(const Answer& answer) {
                                {"sayings", std::move(sayings)}}, words);
         } else if constexpr (std::is_same_v<A, SoundFound>) {
           return with_lengths({{"t", "sound"}, {"id", a.id}, {"rate", a.rate}, {"total", a.total}}, a.sound);
+        } else if constexpr (std::is_same_v<A, SilenceFound>) {
+          json voices = json::array();
+          for (const auto& v : a.voices) voices.push_back(json::array({v.voice, v.millis, name_of(kWhere, v.where)}));
+          return with_lengths({{"t", "silence"}, {"id", a.id}, {"voices", std::move(voices)}}, {});
         } else if constexpr (std::is_same_v<A, WordsFound>) {
           json places = json::array();
           for (const auto& p : a.places) {
