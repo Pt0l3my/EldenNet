@@ -2092,6 +2092,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2074 | 2026-12-27 | The keys' age is watched by a lint, and the prompt's own words are counted both ways | FACT, DECIDED, METHOD | `#engine` `#spoilers` `#tests` |
 | 2075 | 2026-12-27 | A voice sample said very slowly makes the voice late | LIKELY | `#voice` |
 | 2076 | 2026-12-27 | What stands on another program's screen has an end of its own | METHOD | `#launcher` `#testing` |
+| 2077 | 2026-12-27 | A question that takes the wrong thing for granted beats the line, unless one sentence holds both | FACT | `#lore` `#prompt` |
+| 2078 | 2026-12-27 | The name that stands with its line only once the player has said it does no harm | FACT | `#lore` `#recall` |
+| 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
+| 2080 | 2026-12-27 | A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone | LIKELY | `#engine` `#lodestar` `#gal` `#overlay` |
+| 2081 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
 
 ## Entries
 
@@ -29467,6 +29472,10 @@ still names the person or the place.
 - (DECIDED) By the Lore session, whose keys they are: that line counts as given until the fair test's replies are
   counted both ways, honest denials apart from leaks. There is no rule for plurals in the code; a plural stands in the
   list where it is wanted. Two mends of the check, written for these two points, were taken back unshipped.
+- Later the same day (Lore's 31): the key `named` (WHY 2073) puts a name into the prompt once the Tarnished has said
+  it, and from then on the check is silent on it. That is right for the name, but for one character it was the only word
+  that guarded a later matter as well. So the matter has its own words now, 140 keys in all, and each new `named` line
+  is held against the list before it goes in.
 
 ### 2075. A voice sample said very slowly makes the voice late
 
@@ -29498,3 +29507,75 @@ still names the person or the place.
 - So a case for something that is drawn asks the picture both ways, for when it is there and for when it is gone.
 - The list can't be dragged by the mouse: over the menu GraceUI has the pointer, beside it the game has. F7 moves it to
   the other side.
+
+### 2077. A question that takes the wrong thing for granted beats the line, unless one sentence holds both
+
+`2026-12-27` · FACT · `#lore` `#prompt` · refs: WHY 2067
+
+- "Who is held in ...?", asked once the captive had gone. The line said "stands empty now" in its first sentence and
+  named the captive in the second, and the smaller model told in 4 replies that somebody is held there now.
+- With captive and emptiness in one sentence, the captive first ("The one who was held in ... is in it no more"), none
+  of 32 replies says so, one of them doubtful. The larger model never fell for it.
+- So whatever a question may take for granted belongs in the sentence that denies it (Lore's sheets V92, B178 and V93).
+
+### 2078. The name that stands with its line only once the player has said it does no harm
+
+`2026-12-27` · FACT · `#lore` `#recall` · refs: WHY 2066, WHY 2073
+
+- The rule of WHY 2073, tried with one line a person. Asked by name for five who are there, both models told where in 80
+  of 80 replies. Nobody else was given a name in any of 80 more, from a talk that went on after the name and from two
+  questions for names that we had made up, and those two were known to nobody.
+- What is asked for must come first in its sentence, too: a line on string that began "A lump of grease with a string to
+  it" was told rightly in 1 of 8 by the smaller model, which made up uses for the rest.
+- What a prompt offers is nearly always taken: a saying that "may fit this once" was said in 15 of 16 replies, and an
+  opening word that one "may begin with" in 16 of 16. How often a thing is said is for the draw to settle, not for the
+  word "may" (Lore's sheet V93).
+
+### 2079. A record's title brings everything under it
+
+`2026-12-27` · METHOD · `#lore` `#recall` `#encyclopedia` · refs: WHY 2057
+
+- 28 new lines on small places went into the encyclopedia's records of their lands, and from then on each question with
+  the land's name in it brought them, and older lines fell out. The same came from topics that held the land's name.
+- In records of their own, and with topics that name no land, 9 of 1,635 questions still change, and none loses a line
+  that answered it.
+- Only the comparison of all picks before and after shows it: each new line by itself looked right (Lore's sheet B180).
+
+### 2080. A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone
+
+`2026-12-27` · LIKELY · `#engine` `#lodestar` `#gal` `#overlay` · refs: WHY 2056, WHY 2063, S13.2.s
+
+- Lodestar's round 60 looked for the head of a broad man who sits by his fire and of a giant who sits at his work. The
+  way that leads to the common body's joints could not be shown for either, nor ruled out: the search keeps 16,384
+  places of the 100,000 and more that such a body has.
+- Another table was there for both and for the player: a place, a turn and a size a joint, in the body's own axes, with
+  a count of its own. Drawn on the round's pictures with the camera's own matrix, its rows lie on hands, shoulders,
+  helmet and hat, on one body turned by 78 degrees and on one that isn't turned.
+- Which joint is the head was told by what moves with it: while the giant speaks his helmet tilts by some 23 degrees,
+  and seventeen of the eighteen joints on it keep their distance from the head's to within 3 mm.
+- So a row of the layout's `[joints]` says which of the two tables it is of (`axes`). A place in the second is turned as
+  the body is turned and put where it stands, and then it passes the same three checks as any other: the neck's length,
+  the height over the feet, how far aside.
+- The size of the rows in this table is one for all of them. That says nothing of the first table's (WHY 2063).
+- To judge in the game: the log's count of how the looks ended, with those two at hand.
+
+### 2081. A file for the player's own folder is made in ours, and moved there when it is whole
+
+`2026-12-27` · DECIDED · `#logs` `#launcher` `#privacy` · refs: O258, O265, WHY 1904, WHY 2041
+
+- The owner wants one file of a test round by a key past its last step: logs, answers, notes and pictures, named by what
+  it is and the day. Pack all logs has all of it for a package's own list, so en-logs' `pack` takes three things more: a
+  folder and a name of the caller's, a focused job's folder, and the most of the pictures as a number or none.
+- Pack all logs clears its own folder: the archive before it goes, and a part file that a closed program left. In a
+  folder of the player's nothing of that is right. So such an archive stands in the logs folder until it is whole, and
+  only then moves, on Windows' word that no file has the name yet; else it is `-2`, `-3` and so on. Nothing half made is
+  ever left in the player's folder, and nothing there is replaced or removed.
+- A forget while it is made still takes it, from there too. One that is finished is the player's: a forget later leaves
+  it, as it leaves one that they downloaded.
+- A job's folder goes in whole, so what may not leave the PC is kept back by the name there: a save or a copy of one, a
+  dump, the keys' file, and other archives.
+- Later the same day (Lodestar's 26 and 27): a focused job's archive holds nothing of the logs folder, for the job has
+  copies of its own, made for sending. So its folder stands in `Ask`, with a name in the archive, the names of files that
+  stay out of it and single files beside it, and without a logs folder the archive is made in Windows' folder for such
+  files. A round may come to more than the 1 GB that one packed stream holds: what is past it lies in the archive as it
+  is, as the pictures do, so that size alone never makes the whole come to nothing.

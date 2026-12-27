@@ -3131,3 +3131,40 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Mended by the order:** the second try goes before all that waits. It costs the page one sentence's time and no longer that of the whole reply.
 - **A line's two limits must know each other.** A line of their own waits for its voice up to 20 s, and is good for 30 s after it was written. One that first waits 10 s or more for something else, such as the game's own text on the screen, came to its end while it still waited for a voice that never came, and wasn't shown at all. The wait ends half a second before the line does now, as it did already for lines with a time to be said by.
 - (METHOD) A new wait is held against every other limit that runs at the same time, with a test each.
+
+### y1.197 The ten gaols end their fights by one shared event, so two more falls are known
+
+`2026-12-27` · FACT for the numbers and for the name on Stormhill's bar, LIKELY for the peninsula's prisoner · `#devkit` `#flags` `#lore` · refs: en-0067, en-0065, y1.114, y1.127; asked by Lore (68)
+
+- **Two falls for the catalogue, both from en-0067:** the prisoner of the Stormhill Evergaol is body 1042370800 on `m60_42_37`, and 1042370800 is set when that prisoner falls. The one of the Weeping Evergaol is body 1042330800 on `m60_42_33`, and 1042330800 is set in the same way.
+- **Why these are the gaols:** the fights in the gaols share events of their own (90005880 for the fall, 90005882 for the bar; the plateau's has its own in place of the first). Ten fights in the whole game use them, as many as there are Evergaols, one on each map. On the peninsula's maps and on Stormhill's there is one each.
+- **Who they are:** the name on Stormhill's bar holds "crucible knight" (en-0065). The name on the peninsula's was never asked. The body's model is 7100, and that this is a warrior of Zamor is a lead from outside.
+- **`boss.gaol_prisoner` is Darriwil, in the Forlorn Hound Evergaol:** the name on the bar of 1044350800 holds his (`leads/bar-names.json`), and the map is `m60_44_35`, in the south of Limgrave. "By the lake" in the catalogue's note misleads.
+- **Taken back?** Seven of the ten were asked about in en-0104 and never are. These two were not asked. The event is the same, so LIKELY neither are they.
+
+### y1.198 The Royal Grave Evergaol's fall is known, and who is held there isn't yet
+
+`2026-12-27` · FACT for the numbers, LIKELY for which gaol it is · `#devkit` `#flags` `#lore` · refs: y1.197, en-0067, en-0121; asked by Lore (69)
+
+- **The fall:** body 1036500800 on `m60_36_50`, the map next to Caria Manor's on the east. 1036500800 is set as that prisoner falls, by the event that the gaols share.
+- **Who it is:** the name on the bar was never asked. The body's model is 3600, and one other fight of our leads has it, in a tunnel (`m34_12`).
+- **en-0121 asks for it** with two pairs of words, and for the peninsula's prisoner too (DP38). It is tried on the invented game and waits for a run that is needed anyway.
+
+### y1.199 A sample is judged by its own sentences alone
+
+`2026-12-27` · FACT (read in the code, each shown by a test) · `#devkit` `#voice` · refs: WHY 2075, WHY 2062; asked by Engine (K1219); branch test/samples-pace
+
+- **The way from an old `chosen.json` to a new one holds:** the player's choices stay, EldenNet's own are made anew, the old file speaks until the new sound is there, and a list written halfway is carried on with at the next start.
+- **One run-on counted for several:** sentences ask for their voice together, and the server has one at a time. When the first was let go, the clock of the next still ran from its asking, so it was judged late for the first one's time. Two late ones in five give a sample up, so one incident could be enough. Mended: the clock starts again when one is let go.
+- **Behind one that was let go, late tells nothing:** a server that doesn't notice the hang-up makes that sentence to its end first. The second try of a sentence isn't counted either, as `judge` has it already.
+- **Asked for ever:** somebody with a file but no choice, whose lines can't be read, was asked for again as soon as four others had pushed them out of what is held. With eight such people a test counted 500 questions and no end.
+- **On the page** nobody counted as having a voice until their new choice had come, so none could be given to somebody else. With the voices off it would have stayed so.
+
+### y1.200 A package is built with the probe option on, so a fault of the plain launcher shows in no package
+
+`2026-12-27` · FACT · `#devkit` `#launcher` `#build` · refs: WHY 2076; branch test/plain-launcher
+
+- **What happened:** the tester's note (19dcbfa61) left three names in the launcher that only the part with pictures uses. With `EN_PROBE` off that part isn't compiled, and clang-cl refuses an unused name, so the launcher that a release needs didn't build. The packages for tests are built with the option on and were in order.
+- **How it was found:** by the whole build in a tree of mine with the option off. The voice tests and the DLL alone would not have shown it.
+- **A build that stops leaves older files behind.** The three sound cases passed after it, with the launcher of an earlier build. A case counts only when what it starts was linked after the last change.
+- (METHOD) A change to the launcher is built with the option on and off before it is merged.
