@@ -164,6 +164,13 @@ struct Options {
   // threes of (from, to, number; whole seconds of the world), in the place of a talk's two; between them nobody speaks,
   // as at a choice. A number stands in the record as long as its line does.
   std::vector<std::uint32_t> talk_script;
+  // The same with line_sheet, as the game holds its lines (O279): pairs of (number, ms), the first talk's lines one after
+  // another from its beginning, each as long as its voice's sound. Its row is read as it begins: with its own voice it
+  // lasts the ms given, with a voice that sounds names the ms there, and with any other, none among them, it is skipped.
+  // A number of 0 is a wait of so long, as at a choice or a list. After the last the talk is over, whatever talk_spans
+  // says. sounds: pairs of (a voice's number, ms). talk_press_ms: at each of these times of the talk the player passes
+  // the line on.
+  std::vector<std::uint32_t> talk_run, sounds, talk_press_ms;
   // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
   // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
   // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character

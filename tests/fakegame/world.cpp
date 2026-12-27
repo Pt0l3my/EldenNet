@@ -499,6 +499,20 @@ struct LineSheet {
                        word(i, 0x8));  // our own row's places
     }
   }
+  // How long the line stands: as its voice's sound (--talk-run), nothing where that leads to none.
+  [[nodiscard]] std::uint32_t lasts(std::uint32_t id, std::uint32_t own_ms) const {
+    for (std::uint32_t i = 0; i < n; ++i) {
+      if (refs[i].id != id) continue;
+      const std::uint32_t voice = word(i, 0x8);
+      if (std::memcmp(&voice, made.data() + std::size_t{i} * bytes + 0x8, sizeof voice) == 0) return own_ms;
+      const auto& sounds = options().sounds;
+      for (std::size_t k = 0; k + 1 < sounds.size(); k += 2) {
+        if (sounds[k] == voice) return sounds[k + 1];
+      }
+      return 0;
+    }
+    return own_ms;
+  }
   void frame() {
     std::uint32_t now = 0;
     if (std::memcmp(rows, made.data(), made.size()) != 0) {
@@ -509,6 +523,47 @@ struct LineSheet {
   }
 };
 LineSheet g_lines;
+
+// --talk-run: the talk as the game holds one, a line after another, each as long as its sound.
+struct TalkRun {
+  std::size_t at = 0, pressed = 0;
+  std::uint64_t from_ms = 0, line_ms = 0;  // of the world: the talk's beginning, and the line's
+  std::uint32_t lasts = 0;
+  bool on = false, over = false;
+
+  // The line said now, 0 for none.
+  std::uint32_t step(std::uint64_t now_ms) {
+    const auto& run = options().talk_run;
+    const auto begin = [&](std::uint64_t ms) {  // the next one that lasts at all
+      for (; 2 * at + 1 < run.size(); ++at) {
+        const std::uint32_t id = run[2 * at], own = run[2 * at + 1];
+        if (id != 0) g_lines.spoken(id);
+        lasts = id == 0 ? own : g_lines.lasts(id, own);
+        fakegame::status("talk_line n=%zu line=%u ms=%u at_ms=%llu", at + 1, id, lasts,
+                         static_cast<unsigned long long>(ms - from_ms));
+        line_ms = ms;
+        if (lasts != 0) return;
+      }
+      over = true;
+      fakegame::status("talk_over at_ms=%llu", static_cast<unsigned long long>(ms - from_ms));
+    };
+    if (over) return 0;
+    if (!on) {
+      on = true;
+      from_ms = now_ms;
+      begin(now_ms);
+    }
+    const auto& press = options().talk_press_ms;
+    const bool key = pressed < press.size() && now_ms - from_ms >= press[pressed];
+    if (key) ++pressed;
+    if (!over && ((key && run[2 * at] != 0) || now_ms - line_ms >= lasts)) {
+      ++at;
+      begin(now_ms);
+    }
+    return over ? 0 : run[2 * at];
+  }
+};
+TalkRun g_run;
 
 // --save-rests: one save, 832 KiB: the plain part, the sealed one, zeros.
 void write_save(const std::wstring& file, std::uint32_t number, std::uint64_t seal) {
@@ -1495,6 +1550,12 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             talk_to = static_cast<float>(t.talk_spans[i + 1]);
           }
         }
+        std::uint32_t run_line = 0;
+        if (!t.talk_run.empty() && fakegame::g_lines.rows != nullptr && talk_n == 1) {
+          run_line = fakegame::g_run.step(static_cast<std::uint64_t>(w.world_s * 1000.0f));
+          talking = !fakegame::g_run.over;
+          if (!talking) talk_n = 0;
+        }
         if (talking) kind |= 0x40;
         // --families: which family of menu is open (0: none), and the places of the desk, of three blocks behind
         // its words and of the gauge board that tell it (program.hpp).
@@ -1603,14 +1664,14 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
         const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
         // --talk-script: the lines as they are given, each with its number, and nothing said between them.
-        std::uint32_t scripted = 0;
+        std::uint32_t scripted = run_line;
         for (std::size_t i = 0; i + 2 < t.talk_script.size(); i += 3) {
           if (w.world_s >= static_cast<float>(t.talk_script[i]) && w.world_s < static_cast<float>(t.talk_script[i + 1])) {
             scripted = t.talk_script[i + 2];
           }
         }
         const bool line = t.talk_lines && talking &&
-                          (t.talk_script.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
+                          (t.talk_script.empty() && t.talk_run.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
         const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
@@ -1625,7 +1686,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           const auto& struck = t.struck_at;
           if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
             // Its last field, who struck the player, is past the block that the read-only rounds' cases were made with.
-            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() ? 0x500 : 0x800));
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() && t.talk_run.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1641,7 +1702,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (line && (!was_line || (scripted != 0 && scripted != line_number))) {
               line_number = scripted != 0 ? scripted : line_number + 1;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
-              if (fakegame::g_lines.rows != nullptr) fakegame::g_lines.spoken(line_number);
+              if (fakegame::g_lines.rows != nullptr && run_line == 0) fakegame::g_lines.spoken(line_number);
             }
             if (t.offer && !line) {
               // --offer: no line's number while none is spoken, as the game's record holds it.

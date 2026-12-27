@@ -6145,6 +6145,157 @@ case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}",
           "ended with its reason, and the talk untouched")
 
 
+# The game's lines hidden while the person says them in words of their own (O267, O279; proposal 0018 §9; "over"): only in
+# a build with EN_HAND, whose eldennet.dll knows eldennet-hand.dll, the one file that writes. The fake game holds the
+# talk as the game does: each line as long as its voice's sound, its row read once, as it begins. The devkit's reader
+# finds the two silent sounds in an invented game; without them nothing may be hidden, and nothing is asked of a model.
+HIDDEN_LINES = [(7001, "The ford at Harrow is drowned."), (7002, "Take the reeds, and go by day."),
+                (7003, "Ask for Wenna at the mill.")]
+HIDDEN_REPLY = ["Harrow's ford lies drowned this season, and no one crosses it on foot. ",  # a page each
+                "Go through the reeds instead, by day, while there is light to see by. ",
+                "At the mill, ask for Wenna; she knows every plank across that marsh."]
+HIDDEN_LONG, HIDDEN_SHORT = (9_000, 12_000), (9_001, 3_500)  # the invented game's, in the bank of everybody
+# From the first order, given as the talk is offered some five and a half seconds before it, to the thread's silence: the
+# first line has begun by then, and by the second all is the game's own again.
+HIDDEN_SILENT = 7_000
+# The talk from the world's second 24, its lines of 4 seconds each where nobody hides them.
+HIDDEN_RUN = ["--line-sheet", "--talk-spans", "24,90", "--talk-run", ",".join("%d,4000" % i for i, _ in HIDDEN_LINES),
+              "--sounds", "%d,%d,%d,%d" % (HIDDEN_LONG + HIDDEN_SHORT)]
+
+
+def install_talk_hidden(sounds):
+    def then(paths):
+        install_talk_taken(paths)
+        TALK_RUNS[paths["case"]].scripted = [list(HIDDEN_REPLY)]
+        with open(os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml"), "a") as f:
+            f.write(LINE_SHEET)
+        with open(paths["lines"], "w", encoding="utf-8") as f:
+            json.dump({"roads": [{"after": [], "ends": True, "lines": [{"id": i, "text": t} for i, t in HIDDEN_LINES]}]}, f)
+        shutil.copy2(paths["eldennet_hand"], paths["eldennetdll"])
+        shutil.copy2(paths["hand_writer"], os.path.join(paths["endir"], "eldennet-hand.dll"))
+        (silent_game if sounds else no_silent_game)(paths)
+        if not sounds:
+            shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
+    return then
+
+
+def hidden_talk(r, failures):
+    """The game's side: (the lines as it read them: text, voice, the other body's voice; how long each stood, in ms; when
+    the talk began and was over, and the sheet's changes, each with its time by the game's clock)."""
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    asked = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    said = [(e["text"], e["voice"], e["other"]) for e in r.events("FAKEGAME", "spoken")]
+    stood = r.events("FAKEGAME", "talk_line")
+    over = r.events("FAKEGAME", "talk_over")
+    began = float(stood[0]["t"]) - float(stood[0]["at_ms"]) if stood else 0.0
+    times = [int(e["at_ms"]) for e in stood + over]
+    lasted = [b - a for a, b in zip(times, times[1:])]
+    sheet = [(int(e["changed"]), float(e["t"])) for e in r.events("FAKEGAME", "sheet")]
+    print("the model server's count: %s" % asked)
+    print("the game's lines: %s, each for %s ms; the sheet: %s, the talk from %.0f to %s" % (
+        said, lasted, sheet, began, [e["t"] for e in over]))
+    print("the game's talk: %s" % [(e.get("what"), e.get("ok"), e.get("ms"), e.get("t"))
+                                   for e in r.events("ELDENNET", "game_talk")])
+    print("the hand: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in r.events("ELDENNET", "hand")))
+    need(len(over) == 1, "the talk isn't over once: %s" % over, failures)
+    # No number of a line or a sound in our log, and no word of the game's.
+    log = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for n in [i for i, _ in HIDDEN_LINES] + [HIDDEN_LONG[0], HIDDEN_SHORT[0]]:
+        need(re.search(r"=%d\b" % n, log) is None, "a number of the game's in the log: %d" % n, failures)
+    for _, text in HIDDEN_LINES:
+        need(text.rstrip(".") not in log, "the game's words in the log: %s" % text, failures)
+    failures += en_log_is_clean(r)
+    return said, lasted, sheet, began
+
+
+OWN, HIDDEN = ("1", "1", "1"), ("0", "2", "2")
+
+
+def hidden_all(said, sheet, failures):
+    need(said == [HIDDEN] * 3, "the lines as the game had them: %s" % said, failures)
+    need(sheet and sheet[-1][0] == 0 and max(n for n, _ in sheet) == 12, "the sheet, by the game: %s" % sheet, failures)
+
+
+def check_talk_hidden(r):
+    """Three lines: not one of them is seen or heard, for either body; the person's own words begin with the first of them,
+    stand on the pages, and are told and kept; every row is held before the talk begins, by the game's own word, and as it
+    was once the talk is over."""
+    failures = []
+    said, lasted, sheet, began = hidden_talk(r, failures)
+    hidden_all(said, sheet, failures)
+    failures += any_line(r, "ELDENNET", "hand", what="loaded")
+    failures += any_line(r, "ELDENNET", "hand", what="sounds", how="found", long_ms=HIDDEN_LONG[1], short_ms=HIDDEN_SHORT[1])
+    failures += any_line(r, "ELDENNET", "hand", what="rows", held=3, refused=0, lost=0, late=0, most=3)
+    need(next((t for n, t in sheet if n == 12), 9e9) < began, "not all hidden as the talk began: %s" % sheet, failures)
+    begun = next((int(e["t"]) for e in r.events("ELDENNET", "game_talk") if e.get("what") == "begun"), 0)
+    shown = taken_shown(r, begun)
+    need(len(shown) == 3 and -200 <= shown[0] <= 700, "their pages, from the talk's beginning: %s" % shown, failures)
+    need(all(ms in (HIDDEN_SHORT[1], HIDDEN_LONG[1]) or abs(ms - HIDDEN_SHORT[1]) <= 100 or abs(ms - HIDDEN_LONG[1]) <= 100
+             for ms in lasted), "how long the silent lines stood: %s" % lasted, failures)
+    need(taken_kept(r) == ["".join(HIDDEN_REPLY)], "what the journey keeps: %s" % taken_kept(r), failures)
+    return failures
+
+
+def check_talk_passed(r):
+    """The player goes on with the game's own key, twice: a hidden line ends before its sound, so the page of the person's
+    own goes as well, and the next stands at once."""
+    failures = []
+    said, lasted, sheet, began = hidden_talk(r, failures)
+    hidden_all(said, sheet, failures)
+    need(len(lasted) == 3 and lasted[0] <= 1700 and lasted[1] <= 1700, "the lines passed on: %s" % lasted, failures)
+    begun = next((int(e["t"]) for e in r.events("ELDENNET", "game_talk") if e.get("what") == "begun"), 0)
+    shown = taken_shown(r, begun)
+    need(len(shown) == 3 and shown[1] <= 2300 and shown[2] <= 3900, "the pages, from the talk's beginning: %s" % shown, failures)
+    return failures
+
+
+def check_talk_unhidden(r):
+    """No silent sound to be found: the file that writes stands beside EldenNet, and yet nothing is hidden, nothing is asked
+    of a model, and the talk is the game's own."""
+    failures = []
+    said, lasted, sheet, began = hidden_talk(r, failures)
+    need(said == [OWN] * 3 and sheet == [], "the lines as the game had them: %s, the sheet %s" % (said, sheet), failures)
+    need(all(abs(ms - 4000) <= 100 for ms in lasted), "how long they stood: %s" % lasted, failures)
+    told = [e for e in r.events("ELDENNET", "hand") if e.get("what") == "sounds"]
+    need(len(told) == 1 and told[0].get("how") == "failed", "the asking: %s" % told, failures)
+    need(not [e for e in r.events("ELDENNET", "game_talk") if e.get("what") in ("asked", "answered")] and
+         not taken_shown(r, 0), "something was made or shown for it", failures)
+    return failures
+
+
+def check_talk_left(r):
+    """EldenNet's own thread falls silent in the middle of the talk, with all rows held, as if it had been stopped there: the
+    file that writes puts every number back by itself, within a second and a quarter, and the lines after that are the
+    game's own."""
+    failures = []
+    said, lasted, sheet, began = hidden_talk(r, failures)
+    quiet = [float(e["t"]) for e in r.events("ELDENNET", "hand") if e.get("what") == "test_silent"]
+    need(len(quiet) == 1 and said[:1] == [HIDDEN] and said[-1:] == [OWN], "the lines as the game had them: %s" % said, failures)
+    need(sheet and max(n for n, _ in sheet) == 12 and sheet[-1][0] == 0, "the sheet, by the game: %s" % sheet, failures)
+    full = [t for n, t in sheet if n == 12]
+    need(full and sheet and HIDDEN_SILENT - 100 <= sheet[-1][1] - full[0] <= HIDDEN_SILENT + 1600,
+         "back after it: %s" % sheet, failures)
+    return failures
+
+
+for name, check, sounds, more, env in (
+        ("hidden", check_talk_hidden, True, [], {}),
+        ("passed", check_talk_passed, True, ["--talk-press-ms", "1500,3000"], {}),
+        ("unhidden", check_talk_unhidden, False, [], {}),
+        ("left", check_talk_left, True, [], {"ELDENNET_TEST_HAND_SILENT": "%d" % HIDDEN_SILENT})):
+    case("launcher-eldennet-graceui-talk-" + name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+              "--talk-who", "0", *HIDDEN_RUN, *more, "--grace-report", "600,1500,1700,1900,2300,2500", frames=4200),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "eldennet_hand", "hand_writer", "devkit_child"),
+         toolchains=("clang-cl",), timeout=300,
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_LINES="{lines}",
+                  ELDENNET_TEST_RECORDINGS="{whole_game}", **env),
+         prepare=install_eldennet(TALK_TAKEN % "over", probe=True, then=install_talk_hidden(sounds)), check=check,
+         what="The game's own lines hidden while the person says them (O267): " + " ".join(check.__doc__.split()))
+
+
 # The recordings of the game's people (O270), asked for beside the running game: the devkit's own reader opens an invented
 # game, which the probe build is told of, and answers who has some, what the first of them says and how the first of it
 # sounds. The log has how many and how long, and neither whose nor a word.
