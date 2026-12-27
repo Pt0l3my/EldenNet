@@ -29646,6 +29646,12 @@ still names the person or the place.
 - Later (2026-12-27): that happens in two places of the proxy, not one: before a line is spoken, the clip kept under
   the name takes the upload's place, and only then comes the step that would take a changed one in. A change of the
   second alone would do nothing. The owner gets a note for the proxy's own agent that names both.
+- Later (2026-12-27, the proxy's own answer, tried there with EldenNet's calls on three of its versions): from
+  PandorumLLM v3.99 Beta patch16 on, the recording that a request brings always wins, and a name keeps each of its
+  recordings. A changed voice is heard from the first line on, and one recording may go out under two names. Patch15
+  and before, the public v3.99 Beta among them, do as told above. It doesn't say its version, so EldenNet can't tell
+  them apart. The names stay as the owner wants them, for every version. An older proxy costs a changed voice until its
+  copy is deleted, and no line, since our copies of one recording differ by name (above). The sheet says so.
 
 ### 2084. A page's button is tested with what the page sends, not with the command's own word
 
