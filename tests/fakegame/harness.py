@@ -19772,6 +19772,35 @@ for number, job in enumerate(READ_JOBS, 1):
              number, job, " ".join(more.__doc__.split())))
 
 
+def check_job_in_picture(r):
+    """A focused job with GraceUI installed, as on a player's PC: EldenNet connects for the list of steps alone, the list
+    stands in the game's picture and never in a window beside it, every press is counted, and GraceUI opens no port for
+    the browser's view: its log has no line of it."""
+    # (pages=6 is GRACEUI_NOT_YET: no page was offered, so nothing asks for the browser's view.)
+    failures = any_line(r, "ELDENNET", "connect", ok=1, path="steps", graceui=graceui_version(r)[0], pages=6)
+    failures += any_line(r, "LAUNCHER", "panel", in_game=1)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
+    failures += any_line(r, "ELDENNET", "read", stage="mark", n=len(JOB_GATHERED["p61-cave"]))
+    log = os.path.join(r.paths["gamedir"], "GraceUI", "user", "graceui.log")
+    text = open(log, encoding="utf-8", errors="replace").read() if os.path.exists(log) else ""
+    need(text, "GraceUI wrote no log", failures)
+    need("browser view:" not in text, "GraceUI's log speaks of the browser's view: %s" %
+         [l[-120:] for l in text.splitlines() if "browser view:" in l][:3], failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+
+
+case("launcher-eldennet-read-job-in-picture",
+     LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+     start_file_line("p61-cave", "eldennet-launcher.exe") + ["--read-pace-s", JOB_CASES["p61-cave"][0]] + PACE_MS +
+     game("--d3d12", *(o for o in JOB_GAME if o != "--paint-window"), *JOB_CASES["p61-cave"][1], "--close-window-at",
+          str(JOB_CASES["p61-cave"][2]), frames=JOB_CASES["p61-cave"][2] + 120),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "pictures"), toolchains=("clang-cl",), timeout=300,
+     cwd="{case}", env=GRACE_ENV,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal,
+                              then=lambda paths: (with_job_file("p61-cave")(paths), install_graceui(paths))),
+     check=check_job_in_picture, what=" ".join(check_job_in_picture.__doc__.split()))
+
+
 # A job of the harness's own: every kind of `expect`, answered yes and no, over an object that holds the planted name.
 OWN_JOB = """schema = 1
 id = "own-again"
