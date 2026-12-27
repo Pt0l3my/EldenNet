@@ -93,8 +93,8 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
 known topic fact s0 text lore.customs.roads.carriages
     Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
     are empty, and some still have a chest in the back.
@@ -647,8 +647,8 @@ known topic rumour s0 text lore.places.leyndell.capital#walls
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.liurnia.lake_country
@@ -708,7 +708,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -738,7 +738,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -770,7 +770,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -799,7 +799,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -821,7 +821,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -861,7 +861,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -885,7 +885,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -928,7 +928,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -955,7 +955,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -1030,7 +1030,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
     ground of the Dragonbarrow, above Sellia.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -1072,7 +1072,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord

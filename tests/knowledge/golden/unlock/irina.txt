@@ -105,8 +105,8 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
 known topic fact s0 text lore.customs.roads.carriages
     Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
     are empty, and some still have a chest in the back.
@@ -223,7 +223,8 @@ known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
     The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the
     road runs south to Morne, and goes no farther.
 known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
-    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+    In the west of the Weeping Peninsula a great tomb of stone walks on legs of its own, tolling a bell, and headless
+    knights keep near it.
 known topic fact s0 text lore.places.weeping_peninsula.headland#castle
     Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
 known topic fact s0 text lore.places.weeping_peninsula.headland#rising
@@ -724,7 +725,7 @@ known topic rumour s0 text lore.peoples.sorcerers.starcallers
     chose that name for themselves, and they turn on whoever comes near.
 known topic rumour s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -732,7 +733,8 @@ known topic rumour s0 text lore.places.caelid.rot_country#beasts
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 text lore.places.caelid.traders
-    In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
+    One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off
+    the road.
 known topic rumour s0 text lore.places.dragonbarrow.traders
     A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic rumour s0 text lore.places.gelmir.traders
@@ -762,7 +764,7 @@ known topic rumour s0 text lore.places.limgrave.east_woods#ruins
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.church
@@ -845,8 +847,8 @@ known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.
 known topic rumour s0 text lore.places.liurnia.traders
-    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
-    the far end of the bridge that runs south-east from the academy's gate.
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
+    the south-east of the academy, where the bridge from its gate comes to an end.
 known topic rumour s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic rumour s0 text lore.places.raya_lucaria.academy
@@ -1080,7 +1082,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + known topic fact s0 v0 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
 + known topic fact s0 v0 lore.powers.grace.road#on
     The lord of Stormveil Castle holds a Great Rune, and from Limgrave the rays are said to point there, north beyond
@@ -1088,8 +1090,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
@@ -1104,15 +1106,15 @@ known topic rumour s0 text lore.things.wayside.stakes
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
 + known topic fact s0 v0 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
 + known topic fact s1 v1 lore.powers.grace.road#on
     Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
@@ -1224,7 +1226,7 @@ known topic rumour s0 text lore.things.wayside.stakes
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.
 + known topic fact s0 v0 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
@@ -1247,8 +1249,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within

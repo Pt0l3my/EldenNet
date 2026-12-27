@@ -129,7 +129,7 @@ lexicon = ["Leyndell", "Altus", "Plateau"]
 content = "base"
 drafted = "assisted"
 review  = "B140-what-is-that-castle"
-text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour lead them."
+text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls. Knights in gilded armour lead them, and they take every stranger for an enemy."
 
   # B159: the bridge that everybody who goes to the capital crosses.
   [[entry.part]]
@@ -302,7 +302,7 @@ lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge", "Hermit", "Merc
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts."
+text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side."
 
 # B180: huts, wells, towers and other places that the map names and no line did.
 [[entry]]

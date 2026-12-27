@@ -127,8 +127,8 @@ known topic fact s0 text lore.customs.roads.perils#robbers
 known topic fact s0 text lore.customs.roads.perils#caves
     Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
 known topic fact s0 text lore.customs.roads.perils#mist
-    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
-    until one of the two is dead.
+    Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
+    out until one of the two is dead.
 known topic fact s0 text lore.customs.roads.carriages
     Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
     are empty, and some still have a chest in the back.
@@ -308,9 +308,10 @@ known topic fact s0 text lore.peoples.sorcerers.joined
     hammer breaks them best.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side.
 known topic fact s0 text lore.places.caelid.traders
-    In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
+    One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off
+    the road.
 known topic fact s0 text lore.places.dragonbarrow.traders
     A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic fact s0 text lore.places.gelmir.traders
@@ -332,7 +333,7 @@ known topic fact s0 text lore.places.limgrave.east_woods#ruins
 known topic fact s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+    Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic fact s0 text lore.places.limgrave.church
@@ -403,8 +404,8 @@ known topic fact s0 text lore.places.liurnia.lake_country#road
 known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 known topic fact s0 text lore.places.liurnia.traders
-    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
-    the far end of the bridge that runs south-east from the academy's gate.
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third well to
+    the south-east of the academy, where the bridge from its gate comes to an end.
 known topic fact s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic fact s0 text lore.places.stormveil.within
@@ -805,8 +806,8 @@ known topic rumour s0 text lore.places.caelid.sellia
 known topic rumour s0 text lore.places.caelid.sellia#church
     The Church of the Plague stands on the heights behind Sellia.
 known topic rumour s0 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
+    Two highways cross Caelid. The southern one runs east along the edge of the great swamp to the Impassable
+    Greatbridge, and the other goes through the north.
 known topic rumour s0 text lore.places.caelid.highway#church
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 known topic rumour s0 text lore.places.caelid.highway#fort
@@ -933,7 +934,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
     The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the
     road runs south to Morne, and goes no farther.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
-    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+    In the west of the Weeping Peninsula a great tomb of stone walks on legs of its own, tolling a bell, and headless
+    knights keep near it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
     Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
@@ -1170,7 +1172,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
 + known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 + known topic fact s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
@@ -1313,7 +1316,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
 + known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 + known topic fact s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
@@ -1362,15 +1366,15 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic fact s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s0 v0 lore.powers.grace.road#on
     Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
     lord holds a Great Rune.
 + known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
 
 == patches @ lake_no_rune
@@ -1390,8 +1394,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic fact s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s1 text lore.places.liurnia.rays
@@ -1400,7 +1404,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 v1 lore.powers.grace.road#on
     Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 + known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
 
 == patches @ late_on
@@ -1557,7 +1561,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
 + known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 + known topic fact s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
@@ -1610,8 +1615,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
+    The lord of Stormveil rules Limgrave. He is of the old golden line, and is feared, not loved. It is said that those
+    who go up to serve him do not come down whole.
 + known topic fact s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
 + known topic fact s1 v3 lore.powers.grace.road#on
@@ -1640,7 +1645,7 @@ known topic rumour s0 text lore.things.wayside.stakes
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
-    The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
+    Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
 + known topic rumour s0 text lore.figures.by_name.vargram
     Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
@@ -1679,7 +1684,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
 + known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
+    A highway follows the east shore of Liurnia's lake north, from the cliffs behind Stormveil Castle to the Bellum
+    Highway and the Grand Lift of Dectus.
 + known topic fact s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.

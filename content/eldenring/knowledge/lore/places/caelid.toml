@@ -93,7 +93,7 @@ lexicon = ["Impassable", "Greatbridge"]
 content = "base"
 drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
-text    = "A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable Greatbridge."
+text    = "Two highways cross Caelid. The southern one runs east along the edge of the great swamp to the Impassable Greatbridge, and the other goes through the north."
 
   # B28: a landmark.
   [[entry.part]]
@@ -315,7 +315,7 @@ src     = ["lore-note:places.caelid.traders"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north."
+text    = "One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off the road."
 
 # B180: huts, wells, towers and other places that the map names and no line did.
 [[entry]]

@@ -61,7 +61,7 @@ text    = "Folk are afraid of the roads after dark, of soldiers who know no frie
   [[entry.part]]
   id      = "mist"
   topics  = ["golden fog", "golden mist", "gold mist", "wall of fog", "wall of mist", "wall of golden", "fog wall", "fog gate", "through the fog", "fog in the doorway"]
-  text    = "Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out until one of the two is dead."
+  text    = "Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let out until one of the two is dead."
 
 [[entry]]
 id      = "lore.customs.roads.carriages"
