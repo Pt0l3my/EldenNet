@@ -1,7 +1,7 @@
 # Proposal 0024: a person's menu beside them in the world
 
 *2026-12-27 · Asked for by the owner, by way of the Grace session. To find out first whether it can be done; nothing
-is built. The questions for the owner are in §8.*
+is built. The questions for the owner are in §8. Later the same day: the first of them, O285, is a yes.*
 
 ## 1. What the owner asked for
 
@@ -119,6 +119,10 @@ then description of the selected items." So the shop's title, its tabs, what the
 name, words, price, stock, kind and picture; no status of the character and no scaling. Every icon is a square of 512 in
 the smaller of the game's two qualities, which is enough for a cell; forty of them take 0.8 s at the very most on the
 owner's PC (Quarry's QY295). How many goods the largest shop holds, the first look in play has to count.
+
+And to the first drawing of the grid, which had invented goods with plain marks for pictures: "yeah it looks okay, but I
+want the actual UI to be rendered with original item images though." So the layout stands, and the pictures are the
+game's own, from the player's files, as said above.
 
 ## 7. A row played for real
 

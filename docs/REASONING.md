@@ -2128,6 +2128,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2110 | 2026-12-27 | A line about nothing is known by lying near what people say to anybody | FACT | `#memory` `#recall` `#quarry` |
 | 2111 | 2026-12-27 | Two of a list's five lines for the player would have failed the search they were to show | METHOD | `#testing` `#recall` `#packages` |
 | 2112 | 2026-12-27 | The bigger search model needs twice the margin for small talk | FACT | `#memory` `#recall` |
+| 2113 | 2026-12-27 | Two passes that weren't: an empty function that fell back, and a program that ended with success halfway | METHOD | `#memory` `#tests` |
 
 ## Entries
 
@@ -30165,3 +30166,18 @@ still names the person or the place.
   lost lines about people (Quarry held it to 300 of them).
 - Both together, first eight, 110 and 510 memories: Bekko right for 143 and 135 of 150, strays 44 and 155; BGE-small
   139 and 132, strays 60 and 147. Both stand in tests/recall by the same bars.
+
+### 2113. Two passes that weren't: an empty function that fell back, and a program that ended with success halfway
+
+`2026-12-27` · METHOD · `#memory` `#tests` · refs: O283, WHY§2110, WHY§2112
+
+- The tool that makes the recalled lines' pack opened the search model by itself and left its everyday bound unset. An
+  empty function there means "use the fixed bound", so nothing failed: the pack held 25 idle memories where the game
+  would have shown 21. It was found by counting beside Engine Support's figures. Whatever builds the search anew sets
+  the bound and has the everyday lines learnt first; the sent pack was made anew.
+- A part of the core's tests under Wine ended with exit 0 after 24 of its 50 cases: another run in the same Wine
+  prefix had stopped its server. Doctest's last line can't show it, for it wasn't printed. Cases are counted by the
+  lines with a time (`-d=true`), against the number asked for, and two runs never share a prefix.
+- A read-only job with GraceUI installed, which is how players have it, had no case of its own; Lodestar's packages
+  were only tried without it. It has one now: the list stands in the picture, no window beside it, and GraceUI opens
+  no port.

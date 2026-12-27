@@ -5650,7 +5650,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
     placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
     and Y under Settings › Interface, and all as it was once the feature is off.
-- k A person's menu beside them in the world, and its rows in the prompt [waiting]
+- k A person's menu beside them in the world, and its rows in the prompt [active]
   - refs: O285, O41, docs/proposals/0024-a-persons-menu-in-the-world.md
   - gives: the owner's wish of 2026-12-27, to find out first whether it can be done. Three steps, each by itself: the
     titles of the rows that stand now, in the person's prompt, from the talk scripts on the player's own PC; the screen
@@ -5664,6 +5664,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the choices always in the chat box, the player's own words as the answer, and the game's own window out of sight.
     And the merchant's goods as the game's own grid, with the items' pictures (0024 §6, the owner's words; GraceUI's
     G55): read and shown, nothing bought.
+    That night (O285, the owner: "sure"): the reading is allowed: a list's titles, a question's answers and a shop's
+    goods, each told only while all that is asked on its way holds. Begun: the reader's half with Quarry, the engine's
+    half (what holds now, the prompt's line, the choices in the chat box) here, on invented rows. Then the screen, then
+    the goods. Whatever changes the game stays a question of its own.
 
 ### S15.2 GraceUI 0.6
 

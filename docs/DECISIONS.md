@@ -7085,7 +7085,7 @@ code gives the published net's numbers from that file (WHY§2099). It comes from
 
 ## O285
 
-**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Open*
+**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Decided by the owner, as recommended*
 
 **Question.** The owner asked whether the titles of a person's menu can be read and fed into the prompt, and wishes for
 that menu as a floating screen beside the person (proposal 0024). The rows stand in the talk scripts, which our reader
@@ -7096,6 +7096,16 @@ shipped. **Options:** (a) yes, for EldenNet in play and for our research, where 
 repository; (b) the menu as it stands on the screen, read from memory once the player has opened it: only a place to find,
 but nobody could then speak of their rows before the player pressed the key; (c) no.
 **Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
+
+**Decision.** (a).
+
+**Owner's words.** "May I allow that reading? sure" (2026-12-27)
+
+**What it changes.** As it was put to the owner, it covers a list's titles and a question's answers, each with when it is
+there, and which goods a shop sells, with their names and pictures; and that the titles which hold at that moment go to
+the player's own dialogue model. All of it is reading. The words and pictures are held in memory alone. DP52's bound,
+flags alone, is widened by this and by nothing else. Buying, opening the game's own shop, pressing the game's keys for
+the player and putting the game's own window out of sight each stay a question of their own.
 
 **Follows from.** DP52, O41; proposal 0024 §3.
 
