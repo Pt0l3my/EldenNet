@@ -2105,6 +2105,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2087 | 2026-12-27 | Whether a name is new is asked of the whole content, and an everyday word must be in it | METHOD | `#lore` `#recall` `#tests` |
 | 2088 | 2026-12-27 | A rule that denies must be held against everything that exists, not only against what we hold | METHOD | `#lore` `#recall` `#tests` |
 | 2089 | 2026-12-27 | A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk | FACT | `#lore` `#prompt` `#memory` `#models` |
+| 2090 | 2026-12-27 | What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game | FACT | `#memory` `#store` `#privacy` |
+| 2091 | 2026-12-27 | A page check that passes what the menu refuses: the check and the menu must ask the same question | METHOD | `#pages` `#graceui` |
+| 2092 | 2026-12-27 | Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step | METHOD | `#fakegame` `#packages` `#tests` |
+| 2093 | 2026-12-27 | The key that opens the chat box lost its letter the first time it was typed | FACT | `#graceui` `#input` `#chat` |
 
 ## Entries
 
@@ -27992,6 +27996,8 @@ it has seen, not from one that time has probably brought about.
 - METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
   the one place that knows both the core and the voices.
 - Left to an ear: whether a comma sounds better than dots inside a sentence.
+- Later (2026-12-27, WHY§2082): the rule that joined a word or two alone to the next sentence is withdrawn. Joined, they
+  made the speech model run past the line's end; every sentence is asked for by itself now.
 
 ### 1955. A helper called to an open fight looks like anybody: the team and the switch tell, and the search goes on
 
@@ -29507,6 +29513,9 @@ still names the person or the place.
 - Built (engine wip/b34): a slow sample counts as far from eight seconds, by its letters a second. One that EldenNet
   chose, and with which two of the last five lines ran on while the others' didn't, gives way to the next, twice at the
   most. What the player chose stays. Whether it's enough is for the next evening to show.
+- Later (2026-12-27, WHY§2082): the slow sample was at most a part of it. The lines that came late had a short opening
+  joined to the next sentence. The exchange of a sample by EldenNet itself is taken out again; brisker samples are
+  still chosen first.
 
 ### 2076. What stands on another program's screen has an end of its own
 
@@ -29639,6 +29648,15 @@ still names the person or the place.
   ignored. After a change of somebody's voice, such a server speaks with the former one until its copy is deleted
   there. The guide on voices says so, and the owner is told what one would change in their proxy. EldenNet can't cure
   it while the name is to stay the same.
+- Later (2026-12-27): that happens in two places of the proxy, not one: before a line is spoken, the clip kept under
+  the name takes the upload's place, and only then comes the step that would take a changed one in. A change of the
+  second alone would do nothing. The owner gets a note for the proxy's own agent that names both.
+- Later (2026-12-27, the proxy's own answer, tried there with EldenNet's calls on three of its versions): from
+  PandorumLLM v3.99 Beta patch16 on, the recording that a request brings always wins, and a name keeps each of its
+  recordings. A changed voice is heard from the first line on, and one recording may go out under two names. Patch15
+  and before, the public v3.99 Beta among them, do as told above. It doesn't say its version, so EldenNet can't tell
+  them apart. The names stay as the owner wants them, for every version. An older proxy costs a changed voice until its
+  copy is deleted, and no line, since our copies of one recording differ by name (above). The sheet says so.
 
 ### 2084. A page's button is tested with what the page sends, not with the command's own word
 
@@ -29654,6 +29672,8 @@ still names the person or the place.
 - The same case found the next one of its kind: a refusal went out as "not_found" or "read_only", words that no list
   of GraceUI's holds, so it took the answer for a fault and the player would have read "Something went wrong" in place
   of the reason. A word of ours alone goes out as "not_now" now, and the reason beside it says the rest.
+- Later the same day: to be exact, GraceUI refuses such an answer and says so in its log; the command then runs out
+  after its ten seconds, and only then does the player read those words.
 
 ### 2085. What a memory deleted by hand must take with it
 
@@ -29724,3 +29744,73 @@ still names the person or the place.
 - A recall line that names the thing is no sign that the reply will use it: the smaller named it in 27 of 32 replies
   of two people and used it in 5. Nothing is built on this account. A plain fact cures what a character should not
   know, and does little for what they should. (Lore's sheets V96, V97 and V98.)
+
+### 2090. What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game
+
+`2026-12-27` · FACT · `#memory` `#store` `#privacy` · refs: O282, WHY§2085, MEM§9.5
+
+- Quarry read a single delete with a real file on the disk and looked for the deleted word afterwards. It was still
+  there in four ways, each shown by a test that failed first (test/one-memory 97bbfb36b).
+- In the write-ahead file: a Forget ends by emptying it, a single change didn't. It does now.
+- In freed pages: `secure_delete = FAST` wipes what is overwritten and leaves a page that is let go as it was, and a
+  journal over about 1 KB lies partly in such pages. After a whole Forget the word was counted three times in the
+  closed file, so every package so far left some. It is ON now for a journey's file. What was freed before stays until
+  the page is used again: a VACUUM would clear it at once, and none is built.
+- In a line of their own already asked for with the old memory in its prompt: it was still said. It is dropped now, as
+  at a Forget.
+- In this session's own copy of the talk, which a prompt takes while the file hasn't answered yet: that copy goes too.
+- A delete is tried by looking for the word in every place it was ever written to, not by asking the table it was
+  deleted from.
+
+### 2091. A page check that passes what the menu refuses: the check and the menu must ask the same question
+
+`2026-12-27` · METHOD · `#pages` `#graceui` · refs: O278, GraceUI D508
+
+- The topic that holds the people for the menu's search was called `names`. GraceUI's page lint passed it. GraceUI
+  itself refused the whole space, and the game would have shown a menu without one page of EldenNet's.
+- The rule is that no page draws that topic. The lint looks at the topics that a page names; the menu takes any word
+  in a page's data that equals the topic's id, and one block on another page has a field called `names`.
+- It was found only because the pages were opened in GraceUI's own viewer before a build. The unit tests and both
+  lints were green.
+- The topic is `search.people` now, a word nothing else is called by, and a test asks what the menu asks. Grace has it
+  for the lint.
+- After every new use of GraceUI's page data, the pages are opened in its viewer once before anything is built on
+  them.
+
+### 2092. Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step
+
+`2026-12-27` · METHOD · `#fakegame` `#packages` `#tests` · refs: WHY 1857, WHY 2069, O265
+
+- On prealpha.20's trial package two cases went red. Neither was EldenNet's fault, and both were read to their cause
+  before anything was run again (WHY 1857).
+- FACT: the cases that look for words over a head count light pixels in a part of the picture. A package's own cases run
+  with its list of what to test on the screen, at the right edge from x = 738 on a picture 960 wide. The part looked at
+  reached to 810 and as far down as 360, so a first step with more text than the last package's brought 88 light pixels
+  into it. The picture of that frame showed it. The part now ends at 730.
+- LIKELY: the stand-in game put the one who comes near first on the ring, 60 m off, and then at their own place, in the
+  same step. In one run the speaker was read at 59 m in between, and their line was let go for the distance. The person
+  is now never put on the ring once the walk has begun. The case has passed three times since, and the other case
+  with somebody who comes near once; how a look can fall between the two was not found.
+- So: a package's trial runs its cases with the package's own list, never without it, since the list is on the player's
+  screen too; and a stand-in moves a person once in a step.
+- Later (2026-12-27): two sentences above are wrong. A finished package's cases run on a copy of it without its list,
+  as prealpha.19's did, because the cases about the list bring their own; that is why they were green, and not that its
+  first step was shorter. This time the trial folder still had the list. The narrower place to look at makes the four
+  cases pass with it too (run on the trial folder), and the finished package's cases go on without it.
+
+### 2093. The key that opens the chat box lost its letter the first time it was typed
+
+`2026-12-27` · FACT · `#graceui` `#input` `#chat` · refs: WHY 1857, WHY 2062
+
+- The owner told a merchant that they had been a baker, and "aker" reached EldenNet; the b of a later word came through.
+  It looked like a slip of the hand. The talk key is B.
+- FACT, by a test that failed first: the chat box took input while B was still down for the readers of the keyboard, so
+  B counted as the opening press, which does nothing until it is let go. Its release went the way of the hotkey's own
+  press and never ended that. So the next b was dropped, and every one after it typed.
+- LIKELY that this is what the owner met: one line shows it.
+- Mended in GraceUI by one line, for 0.2.191. Grace found the same in the menu: a page key lost its letter in the search,
+  and so did a key whose release another window took.
+- The stand-in cases that talk type "Good evening", which has no b. So nothing had asked. A case that opens something
+  with a key types that key's letter in the text.
+- Later (2026-12-27): EldenNet's stand-in game doesn't read the keyboard as the game does, through DirectInput, so its
+  cases could not have shown this with any words. GraceUI's stand-in does, and the check is there now, with a real key.

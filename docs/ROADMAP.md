@@ -3771,6 +3771,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Edit and Delete for that one alone. The store, the core, the page and the two commands are written (WHY§2085;
     engine wip/b34), with Delete on the page. Left: the window for Edit (GraceUI's protocol 1.44), the package, and the
     owner's own hand.
+    Later the same day (WHY§2090, WHY§2091): Edit is on the page too, tried in a browser on GraceUI 0.2.190, and a
+    deleted memory leaves nothing in the file. Left: the package and the owner's own hand.
 
 ## S13 v0.4 War cries
 
@@ -5909,6 +5911,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2082; engine wip/b34): her first and third words came fast, the second never: the server ran
     past the line's end. The cause was ours, a short opening joined to the sentence after it. Each sentence is asked for
     by itself now, and the exchange of a recording by itself is out again, since it rested on the wrong cause.
+    Later (2026-12-27, engine wip/b34): the search at the top of the menu finds people as well, on Named NPCs and on
+    Voice samples (GraceUI 0.2.190).
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,

@@ -114,6 +114,10 @@ voice heard, the lines' lengths kept. The voice at none alone makes the game ski
 from its voice. For the voice there remain, in this order: a number that no recording has, a silent recording that is
 long enough, the running loudness while that person speaks. All lines of a talk are changed before it begins.
 
+*Later (2026-12-27, O268's note):* P4 is answered for the text. One line's text number stood at none for 71 seconds
+while the game saved, and that part of the save was the same in all four copies: a save keeps nothing of it. For a
+voice's number the same is LIKELY, not read.
+
 *Later the same day (package 67, WHY§2053):* a number that no recording has makes the game skip the line as none does. A
 line lives exactly as long as the sound its number leads to, so the silent sound comes first: whether the game has one,
 long enough and in the speaker's own bank, is counted in the player's own files. The running loudness is one number for

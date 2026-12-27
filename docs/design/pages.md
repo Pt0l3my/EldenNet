@@ -150,6 +150,11 @@ from 1.1 (D104). Outside the rail: First light (the setup flow), search and conf
 
 GraceUI's (D82): GraceUI §4.3, which also lists what EldenNet's space indexes and what it never indexes (D21, SP9).
 
+*2026-12-27 (O278; engine wip/b34; GraceUI's protocol 1.43):* it finds people too. The space's `finds` names the topic
+`search.people`: a row for each person on Named NPCs and on Voice samples, by the name the list shows, which opens that
+page with the person chosen. A name not told yet finds them as well (O278) and is never drawn. The rows are made only
+while the search is open. The topic's id is a word nothing else in the pages is called by (WHY§2091).
+
 ### 4.4 States of the whole menu
 
 | State | Usable | The rest says |
@@ -995,6 +1000,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   last talk's lines. Each row of the journey being played has Delete and, but for the last talk, Edit
   (`memory.delete`, `memory.edit`): the row's members `delete` and `edit` hold its key, and an earlier journey's rows
   have neither. The master list counts memories. Off game the buttons are left out (`off_game.toml`, `row_actions`).
+  Edit opens a window with the memory's own words in one field (GraceUI's protocol 1.44): Enter or OK keeps them, Escape
+  leaves them. The section says to delete each of several rows that tell of the same thing, since from one that stays
+  they may write it down again.
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
   Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are

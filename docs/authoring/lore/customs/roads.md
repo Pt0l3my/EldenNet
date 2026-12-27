@@ -44,3 +44,13 @@ and no place.
 - **Versions:** none.
 - **Leaves out:** what they once carried: the wiki only guesses at it.
 - **Test questions:** what the big carriages are; what is in them.
+
+### heights: falling (B185)
+- **Held to be so:**
+  - [WIKI s0, the page on fall damage] What a fall takes is a share of one's whole strength, so being strong does not
+    help. Past a certain height it is death for anybody. A heavy load makes it worse, a light foot a little better.
+- **Who would know it, and from when:** kind:traveller, kind:hunter, kind:soldier, kind:tarnished, kind:folk; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** the heights in numbers; the cotton that softens a step.
+- **Test questions:** how deep one can fall; how to get down there.

@@ -99,7 +99,9 @@ the right form is the server's: one channel, 24,000 samples a second, 16 bits, a
   line, as the guide does.
 - The files stay on the PC and go to the player's own speech server alone, never into a log, a report or the log pack;
   not their names either. A server on the internet needs the player's own choice, as today. *(Since that evening the
-  pages show the names, on this PC; the speech server isn't told them.)*
+  pages show the names, on this PC; the speech server isn't told them.)* *(Since 2026-12-27 it is told the
+  character's name with each recording, whatever file was chosen, and the player's is the Tarnished's: O277's note,
+  WHY§2083.)*
 - EldenNet ships no voice.
 
 ## 7. The parts, in order

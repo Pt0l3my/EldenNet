@@ -74,5 +74,6 @@ Cuckoos, and the academy let them make war as they chose. Known to whoever knows
 - **Who would know it, and from when:** kind:sorcery; the learned, travellers and folk of those two lands as a rumour;
   from the start.
 - **Versions:** none.
-- **Leaves out:** the lords of stone, whom some tie to them; the beast that may wake beside a crater.
+- **Leaves out:** the lords of stone, whom some tie to them; the beast that may wake beside a crater; since V100 what
+  they throw, which was told as the star's own stones.
 - **Test questions:** who digs in the crater; what a starcaller is.
