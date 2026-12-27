@@ -352,7 +352,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.things.keys_and_tokens.bell_bearings" || e.id == "lore.things.wayside.skulls";
     // Sheet B169: people where they are met later on their road.
     const bool b169 = in(".figures.further_on.");
-    const bool deep = b169 || b32 || b38 || e.id == "lore.customs.faith.oracle_envoys" || e.id == "lore.figures.carian.rennala" || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
+    // B180: the snowfield's two places are as hidden as the snowfield is.
+    const bool b180_snow = e.id == "lore.places.mountaintops.wayside_snowfield";
+    const bool deep = b180_snow || b169 || b32 || b38 || e.id == "lore.customs.faith.oracle_envoys" || e.id == "lore.figures.carian.rennala" || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
                       e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
                       e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
                       e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
@@ -409,7 +411,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b164 = e.id.starts_with("lore.places.") && e.id.ends_with(".rule");
     const bool b168 = e.id == "lore.places.underground.traders";
     const bool b165 = !b168 && e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
+    // Sheet B180: huts, wells, towers and other places that the map names.
+    const bool b180 = e.id.starts_with("lore.places.") && in(".wayside");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b180 ? "B180-every-place-on-the-map"
                         : b164 ? "B164-who-rules-here"
                         : b173 ? "B173-gone-said-first"
                         : b172 ? "B172-asked-by-name"
@@ -490,7 +495,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                             masters || b29_deep || b30 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
-    const bool late_entry = b169 || (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court;
+    const bool late_entry = b180_snow || b169 || (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court;
     CHECK_MESSAGE(e.spoiler <= (late_entry ? 3 : deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
       CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
@@ -571,6 +576,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.altus.caves", "lore.places.altus.tombs",
                    "lore.places.altus.rule",
                    "lore.places.altus.traders",
+                   "lore.places.altus.wayside",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
                    "lore.places.caelid.cathedral",
@@ -578,17 +584,21 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.caelid.caves", "lore.places.caelid.tombs",
                    "lore.places.caelid.rule",
                    "lore.places.caelid.traders",
+                   "lore.places.caelid.wayside",
                    "lore.places.depths.roots",
                    "lore.places.dragonbarrow.heights", "lore.places.dragonbarrow.sanctum",
                    "lore.places.dragonbarrow.caves",
                    "lore.places.dragonbarrow.traders",
+                   "lore.places.dragonbarrow.wayside",
                    "lore.places.farum_azula.city", "lore.places.gelmir.mountain",
                    "lore.places.gelmir.fort_laiedd",
                    "lore.places.gelmir.hermit_village",
                    "lore.places.gelmir.caves",
                    "lore.places.gelmir.traders",
+                   "lore.places.gelmir.wayside",
                    "lore.places.haligtree.tree", "lore.places.haligtree.tale",
                    "lore.places.leyndell.capital",
+                   "lore.places.leyndell.wayside",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
                    "lore.places.limgrave.summonwater",
@@ -600,6 +610,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.limgrave.south_gaol",
                    "lore.places.limgrave.caves", "lore.places.limgrave.tombs",
                    "lore.places.limgrave.traders",
+                   "lore.places.limgrave.wayside",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
@@ -609,9 +620,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.caves", "lore.places.liurnia.tombs",
                    "lore.places.liurnia.rule",
                    "lore.places.liurnia.traders",
+                   "lore.places.liurnia.wayside",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field",
                    "lore.places.mountaintops.caves", "lore.places.mountaintops.traders",
+                   "lore.places.mountaintops.wayside",
+                   "lore.places.mountaintops.wayside_snowfield",
                    "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
@@ -621,6 +635,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.weeping_peninsula.caves", "lore.places.weeping_peninsula.tombs",
                    "lore.places.weeping_peninsula.rule",
                    "lore.places.weeping_peninsula.traders",
+                   "lore.places.weeping_peninsula.wayside",
                    "lore.powers.blood.mother", "lore.powers.blood.blades",
                    "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",

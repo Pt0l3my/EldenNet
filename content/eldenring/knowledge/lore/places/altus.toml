@@ -295,11 +295,37 @@ id      = "lore.places.altus.traders"
 audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["traders of altus", "trader by the greatbridge"]
+topics  = ["traders of altus", "trader by the greatbridge", "hermit merchant's shack"]
 near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.altus.traders"]
-lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge"]
+lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge", "Hermit", "Merchant", "Shack"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps a shack in the north of the capital's outskirts."
+text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.altus.wayside"
+audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.altus.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "pastures"
+  topics  = ["windmill pasture", "village windmill pasture", "west windmill pasture", "east windmill pasture"]
+  near    = ["pasture", "windmills", "mills"]
+  lexicon = ["Dominula", "Altus", "Plateau"]
+  text    = "Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside the village, and burning dead walk the eastern one."
+
+  [[entry.part]]
+  id      = "lookout"
+  topics  = ["highway lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Highway", "Lookout", "Tower", "Dominula", "Leyndell"]
+  text    = "A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers hold the fields before it."

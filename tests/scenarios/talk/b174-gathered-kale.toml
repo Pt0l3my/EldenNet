@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["A lump of grease with a string to it is on the blade in a moment"]
+prompt_has = ["String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment"]
 prompt_lacks = ["The puppets"]
 
 [[step]]

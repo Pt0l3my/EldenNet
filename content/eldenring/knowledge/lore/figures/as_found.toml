@@ -368,7 +368,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('yura.near_academy')"]
     spoiler = 1
-    text    = "The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting Tarnished who kill their own kind."
+    text    = "The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own kind, has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.boc"

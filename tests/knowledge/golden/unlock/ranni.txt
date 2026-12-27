@@ -219,8 +219,8 @@ known topic fact s0 text lore.powers.spirits.ashes#glovewort
     What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
     ashes of the renowned need ghost glovewort, and that is rarer.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
-    in graveyards and catacombs.
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.

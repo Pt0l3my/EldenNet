@@ -1,0 +1,8 @@
+# The replies of v95-own-latenna.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A hut to the west, by the small tree."
+first_token_ms = 600
+chunk_ms = 40

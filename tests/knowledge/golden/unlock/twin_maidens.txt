@@ -215,11 +215,11 @@ known topic fact s0 text lore.peoples.soldiery.up_again
     not worked as it should since the Ring broke.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps a shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts.
 known topic fact s0 text lore.places.caelid.traders
     In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
 known topic fact s0 text lore.places.dragonbarrow.traders
-    A trader lives alone in a shack at the western end of the Dragonbarrow.
+    A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic fact s0 text lore.places.gelmir.traders
     Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
 known topic fact s0 text lore.places.limgrave.traders
@@ -240,8 +240,8 @@ known topic fact s0 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
 known topic fact s0 text lore.places.weeping_peninsula.traders
-    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack
-    at the western end.
+    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in the
+    Isolated Merchant's Shack at the western end.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -355,8 +355,8 @@ known topic fact s0 text lore.things.gathered.golden_dung
     Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
     little too. They lie hidden in woods and thickets, and never dry out.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
-    in graveyards and catacombs.
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.gathered.hot_stones
     The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
     break. Another stone forms where giant ants live, and a mist made from it eats at armour.
@@ -383,8 +383,8 @@ known topic fact s0 text lore.things.gathered.root_resin
 known topic fact s0 text lore.things.gathered.smouldering_flower
     The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.
@@ -857,8 +857,8 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
-    Tarnished who kill their own kind.
+    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
+    kind, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
     The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left

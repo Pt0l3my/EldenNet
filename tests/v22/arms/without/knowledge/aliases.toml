@@ -65,7 +65,7 @@ ordinary = [
   "garnished garnishes gory grand grave greater grindstone",
   "hermit hollows hound",
   "incarnation incarnations indentation indentations irish",
-  "layed lioness lust lusts",
+  "landmarks layed lioness lust lusts",
   "magnum magnums maidens margin margins marina marinas mattering medallist medallists midas mira",
   "moines monogram monograms morn morse mount mountable mountainous mourne mushrooms",
   "nattering newfield nomadic numerous",
@@ -1121,3 +1121,11 @@ topic = "people around here"
 [[alias]]
 says  = ["anybody else out here", "anybody else about", "anybody else around", "who else have you seen", "other travellers about", "alone out here", "is about these days", "is around these days"]
 topic = "people around here"
+
+[[alias]]
+says = ["leyndell catacombs"]
+topic = "catacombs under the city"
+
+[[alias]]
+says = ["leyndell colosseum"]
+topic = "royal colosseum"

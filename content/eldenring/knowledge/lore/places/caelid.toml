@@ -316,3 +316,40 @@ content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
 text    = "In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.caelid.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.caelid.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "waypoint_ruins"
+  topics  = ["caelid waypoint ruins", "ruins by the caelid highway"]
+  lexicon = ["Caelid", "Waypoint", "Ruins"]
+  text    = "In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of stone coffins underneath."
+
+  [[entry.part]]
+  id      = "rotting_shack"
+  topics  = ["shack of the rotting", "rotting shack"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Limgrave", "Shack", "Rotting", "Sellia"]
+  text    = "The Shack of the Rotting stands far to the west of Sellia, just past the border with Limgrave and south of the main road. Nobody lives there: rotting dead shuffle about it, and one keeps to a corner inside."
+
+  [[entry.part]]
+  id      = "swamp_tower"
+  topics  = ["swamp lookout tower", "lookout tower"]
+  near    = ["lookout", "watchtower"]
+  lexicon = ["Swamp", "Lookout", "Tower", "Sellia"]
+  text    = "The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond its sealed door."
+
+  [[entry.part]]
+  id      = "gateway"
+  topics  = ["sellia gateway", "gateway to sellia"]
+  lexicon = ["Sellia", "Gateway"]
+  text    = "The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge dogs roam there."

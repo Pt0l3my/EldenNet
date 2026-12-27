@@ -109,11 +109,30 @@ id      = "lore.places.dragonbarrow.traders"
 audience = ["home:dragonbarrow", "home:caelid~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["trader of the dragonbarrow", "shack on the dragonbarrow"]
+topics  = ["trader of the dragonbarrow", "shack on the dragonbarrow", "isolated merchant's shack"]
 near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.dragonbarrow.traders"]
-lexicon = ["Dragonbarrow"]
+lexicon = ["Dragonbarrow", "Isolated", "Merchant", "Shack"]
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "A trader lives alone in a shack at the western end of the Dragonbarrow."
+text    = "A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.dragonbarrow.wayside"
+audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.dragonbarrow.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "siofra_well"
+  topics  = ["deep siofra well", "siofra well", "lift to the siofra"]
+  near    = ["this well", "that well", "old well", "a lift down"]
+  lexicon = ["Dragonbarrow", "Deep", "Siofra", "Well"]
+  text    = "In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down."
