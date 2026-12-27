@@ -1,0 +1,19 @@
+# The lake country after two of its evergaols and the dragon of the three towers have fallen (B176; docs/lore/reviews on
+# docs/lore). Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag
+# id and no text of the game.
+schema = 1
+state = "b176_lake"
+journey = 1
+region = "liurnia"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia"]
+
+[flags]
+"boss.adan" = true
+"boss.bols" = true
+"boss.adula" = true
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true

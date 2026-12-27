@@ -150,7 +150,7 @@ known topic rumour s0 text lore.places.altus.tombs#unsightly
 known topic rumour s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic rumour s0 text lore.places.altus.tombs#auriza
+known topic rumour s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic rumour s0 text lore.places.altus.tombs#side_tomb
@@ -159,7 +159,7 @@ known topic rumour s0 text lore.places.altus.tombs#side_tomb
 known topic rumour s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
+known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic rumour s0 v0 lore.places.altus.rule#lord
@@ -301,7 +301,7 @@ known topic fact s0 text lore.figures.carian.loretta
 known topic fact s0 v0 lore.figures.dragons.smarag#seen
     In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
     name is Smarag.
-known topic fact s0 text lore.figures.dragons.adula
+known topic fact s0 v0 lore.figures.dragons.adula#seen
     About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
     Adula.
 known topic fact s0 v0 lore.figures.dragons.makar#seen
@@ -484,10 +484,10 @@ known topic fact s0 text lore.places.liurnia.tombs#black_knife
 known topic fact s0 text lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
-known topic fact s0 text lore.places.liurnia.tombs#cuckoo_gaol
+known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
     Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a
     troll who was a knight of Caria.
-known topic fact s0 text lore.places.liurnia.tombs#malefactor
+known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
 known topic fact s0 v0 lore.places.liurnia.rule#lord
@@ -562,6 +562,12 @@ known topic fact s0 text lore.things.crafts.battle_arts#whetblades
 known topic fact s0 text lore.things.from_the_land.fireflies
     Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
     whoever carries them.
+known topic fact s0 text lore.things.gathered.cracked_crystal
+    Poor, cracked crystal serves for throwing darts, and for arrowheads that splinter. It lies about in the crystal
+    tunnels.
+known topic fact s0 text lore.things.gathered.crystal_buds
+    The buds that have turned to crystal put magic into a blade's grease. They stand about Liurnia's lake, on young
+    plants that never came to open.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
@@ -769,17 +775,28 @@ known topic fact s0 text lore.things.wayside.lone_towers
 == miriam @ late_on
 = as @ after_godrick
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.tombs#auriza
+- known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.as_found.thops#seen
 - known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.figures.dragons.adula#seen
 - known topic fact s0 v0 lore.figures.dragons.makar#seen
+- known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
+- known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
+    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
+    Godrick's own family was held in it, who grafted as he did.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
     The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.thops#seen
@@ -793,8 +810,17 @@ known topic fact s0 text lore.things.wayside.lone_towers
     gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s3 v1 lore.figures.dragons.adula#seen
+    The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
+    breath was cold.
 + known topic fact s1 v1 lore.figures.dragons.makar#seen
     The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
++ known topic fact s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
+    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
+    held in it was a troll who had been a knight of Caria.
++ known topic fact s1 v1 lore.places.liurnia.tombs#malefactor
+    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
+    thief was held in it who stole forbidden fire.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within

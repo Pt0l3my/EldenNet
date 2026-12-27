@@ -425,7 +425,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('alexander.tunnel') || passed('alexander.festival')"]
     spoiler = 2
-    text    = "The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from there."
+    text    = "The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.nepheli"

@@ -13,13 +13,15 @@
 @ festival: 345 records, 22 locked texts open
 @ fresh: 345 records, 0 locked texts open
 @ lake_no_rune: 345 records, 0 locked texts open
-@ late_on: 355 records, 109 locked texts open
+@ late_on: 355 records, 119 locked texts open
 @ midway: 347 records, 45 locked texts open
 @ two_runes: 345 records, 15 locked texts open
-= 813 texts open from the start, 168 locked
+= 809 texts open from the start, 178 locked
 
+lore.figures.dragons.adula#seen~1 event: late_on
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
+lore.figures.road.borealis#seen~1 event: late_on
 lore.figures.dragons.ekzykes#seen~1 event: late_on
 beast.fortissax@fortissax place: after_mohg, ashen, erdtree_burned
 beast.god_serpent@god_serpent event: after_rykard, ashen, late_on, midway
@@ -194,6 +196,14 @@ place.palace_of_blood#dung event: after_mohg, ashen, erdtree_burned, late_on
 lore.places.volcano_manor.house#lord~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#judge~1 event: after_rykard, ashen, late_on, midway
 lore.places.volcano_manor.house#lord_abroad~1 event: after_rykard, ashen, late_on, midway
+lore.places.altus.tombs#auriza~1 event: late_on
+lore.places.altus.tombs#lineage_gaol~1 event: late_on
+lore.places.caelid.caves#caelem~1 event: late_on
+lore.places.gelmir.caves#volcano_cave~1 event: late_on
+lore.places.liurnia.tombs#cuckoo_gaol~1 event: late_on
+lore.places.liurnia.tombs#malefactor~1 event: late_on
+lore.places.dragonbarrow.caves#sellia_gaol~1 event: late_on
+lore.places.mountaintops.caves#contender~1 event: late_on
 lore.powers.erdtree.tree#barred event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
 lore.powers.erdtree.tree#burning event: ashen, erdtree_burned, late_on
 power.erdtree#burning event: ashen, erdtree_burned, late_on

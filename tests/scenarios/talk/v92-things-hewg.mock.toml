@@ -1,0 +1,23 @@
+# The replies of v92-things-hewg.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "It holds the rest together on a blade."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "They burn. Keep them off my bench."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Somebody will want them, and not me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "For dragons, aye. Not for much else."
+first_token_ms = 600
+chunk_ms = 40
