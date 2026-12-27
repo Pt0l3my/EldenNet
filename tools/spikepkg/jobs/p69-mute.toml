@@ -39,7 +39,7 @@ mark = true
 
 [[step]]
 do = "CHANGE 1: a silent sound in place of his voice"
-detail = "Count to five, then talk to him and SKIP NOTHING. Do you hear him, or any other sound? Is there text? Does each line stay as long as before, longer, or does it rush past? Do his hands move? A line may stand up to 15 seconds. When it is over, press Pause. STUCK for 30 seconds? The talk key, then Pause, and STUCK in the note (Scroll Lock). Still stuck? End, and quit the game."
+detail = "Count to five, then talk to him and SKIP NOTHING. Do you hear him, or any other sound? Is there text? Does each line stay as long as before, longer, or rush by? Do his hands move? A line may stand 15 seconds. When it is over, press Pause. STUCK for 30 seconds? The talk key, Pause, and STUCK in the note. Still stuck? End, and quit. AFTER THE PRESS THE SECOND CHANGE: a shorter silent sound."
 button = "It is over"
 trial = "mute"
 

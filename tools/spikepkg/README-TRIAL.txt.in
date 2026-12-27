@@ -41,8 +41,8 @@ If something goes wrong
   the game has been started anew.
   YOUR SAVES ARE COPIED FIRST: the launcher copies them to %APPDATA%\EldenNet\save-backups, and it does not start the
   game without that copy. How to put one back is under "If the game crashes or freezes".
-  THE WORST we expect is that the game crashes. Nothing of the change is meant to be in a save; package 67's first job
-  tests just that.
+  THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and nothing of
+  it is meant to be in a save; package 67's first job tests just that. Send me the files all the same.
 
 
 Before you start
@@ -81,7 +81,7 @@ The steps
      WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. WHO: White Mask Varre,
      in white robes and a smooth white mask, beside it.
      Game sound on, voice volume up, subtitles on. OPEN NO MENU until the last row: the System menu puts the change
-     back at once.
+     back at once. If you open one by habit, nothing is wrong: go on with the next row.
      Hear his repeated words, and skip nothing: twice as they are; CHANGE 1, his voice leads to a silent sound; CHANGE
      2, to a shorter one; CHANGE 3, to the first one again, and no subtitle; and as they are once more. After each,
      press when it is over. Tell me for each CHANGE: did you hear him, or any other sound? Did you see text? Did each
@@ -90,6 +90,8 @@ The steps
      That is no fault. If a line lasts longer than 30 seconds, pass it on with the talk key, press Pause, and write
      STUCK in the note (Scroll Lock). If that does not help, press End, which puts everything back, and quit the game.
      That is an answer too.
+     IF HIS VOICE COMES BACK before he has finished, that is no fault either: everything goes back after 110 seconds at
+     most. The three lines he repeated in your last runs fit into that with room to spare; a longer talk may not.
      IF NOTHING IS CHANGED in a CHANGE row, the program found no such sound, or you spoke to him before it had looked:
      it tells me by itself. Go on with the next row.
 
