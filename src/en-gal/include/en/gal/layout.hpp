@@ -43,6 +43,7 @@ enum class FieldType : std::uint8_t {
   Ptr,
   Handle,
   Vec3f,
+  Vec4f,  // a turn: x, y, z and w
   Mat4f,
   Utf16,
   DlVector,
@@ -245,9 +246,13 @@ struct ChrSets {
 // own. So a row here says which joints are the neck and the head, and what holds for whoever wears that body, in
 // metres: the neck's length from joint to joint, how high over the feet and how far aside the head can be, and how far
 // over its joint the head ends. What a look finds outside of them is no head (ErBackend::head_joint).
+//
+// The game holds more than one such table. The common body's is read in the world's axes; for two that were met in
+// round 60 another one was found, in the body's own axes, with a count of its own: `own_axes` says it is that one.
 struct JointBody {
   std::int64_t model = 0;
   std::uint32_t neck = 0, head = 0;
+  bool own_axes = false;
   float neck_from_m = 0, neck_to_m = 0, low_m = 0, high_m = 0, aside_m = 0, crown_m = 0;
   LayoutStatus status = LayoutStatus::Lead;
 };

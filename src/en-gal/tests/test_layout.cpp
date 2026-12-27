@@ -702,6 +702,15 @@ TEST_CASE("layout: whose joints are the neck and the head is told by body, each 
   CHECK(giant->crown_m == doctest::Approx(1.1f));
   CHECK(read->joints()->of(4490) == nullptr);
   CHECK_FALSE(read->has_leads());
+  // Whose table is in the body's own axes says so; without a word it is the world's.
+  CHECK_FALSE(giant->own_axes);
+  const auto axes = load_layout(gated(), with("model = 4711\n", "model = 4711\naxes = \"body\"\n"), kNeeds,
+                                LayoutMode::Release);
+  REQUIRE(axes.has_value());
+  CHECK(axes->joints()->of(4711)->own_axes);
+  CHECK_FALSE(axes->joints()->of(0)->own_axes);
+  CHECK(has_error(refusal(with("model = 4711\n", "model = 4711\naxes = \"sky\"\n")),
+                  "layout.toml: joints.body[1].axes", "must be \"world\" or \"body\""));
   CHECK(has_error(refusal(with("status = \"confirmed\"", "status = \"lead\"")), "layout.toml: joints.body[0]",
                   "is a lead, which a release build refuses"));
   const std::string first = "layout.toml: joints.body[0]";

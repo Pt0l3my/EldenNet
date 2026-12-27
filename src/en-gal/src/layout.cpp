@@ -29,6 +29,7 @@ const char* to_string(FieldType type) noexcept {
     case FieldType::Ptr: return "ptr";
     case FieldType::Handle: return "handle";
     case FieldType::Vec3f: return "vec3f";
+    case FieldType::Vec4f: return "vec4f";
     case FieldType::Mat4f: return "mat4f";
     case FieldType::Utf16: return "utf16[n]";
     case FieldType::DlVector: return "dlvector";
@@ -227,7 +228,7 @@ struct TypeName {
   FieldType type;
   std::uint32_t size;
 };
-constexpr std::array<TypeName, 16> kTypes = {{{"u8", FieldType::U8, 1},
+constexpr std::array<TypeName, 17> kTypes = {{{"u8", FieldType::U8, 1},
                                               {"u16", FieldType::U16, 2},
                                               {"u32", FieldType::U32, 4},
                                               {"u64", FieldType::U64, 8},
@@ -239,6 +240,7 @@ constexpr std::array<TypeName, 16> kTypes = {{{"u8", FieldType::U8, 1},
                                               {"ptr", FieldType::Ptr, 8},
                                               {"handle", FieldType::Handle, 8},
                                               {"vec3f", FieldType::Vec3f, 12},
+                                              {"vec4f", FieldType::Vec4f, 16},
                                               {"mat4f", FieldType::Mat4f, 64},
                                               {"dlvector", FieldType::DlVector, 16},
                                               {"dlmap", FieldType::DlMap, 16},
@@ -438,8 +440,8 @@ std::vector<FieldLayout> read_fields(const toml::table& t, const std::string& pa
                           field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes));
       if (!small) {
         errors.add(at + ".far",
-                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, mat4f, dlvector and "
-                   "an array of at most 1024 bytes");
+                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, vec4f, mat4f, "
+                   "dlvector and an array of at most 1024 bytes");
         continue;
       }
       if (std::uint64_t{field->off} + field->size > kMaxFarOffset) {
@@ -677,6 +679,10 @@ JointsLayout read_joints(const toml::table& table, Errors& errors) {
     if (const auto model = r.integer("model", true, 0, 9999)) b.model = *model;
     if (const auto neck = r.integer("neck", true, 0, 1023)) b.neck = static_cast<std::uint32_t>(*neck);
     if (const auto head = r.integer("head", true, 0, 1023)) b.head = static_cast<std::uint32_t>(*head);
+    if (const auto axes = r.text("axes", false)) {
+      b.own_axes = *axes == "body";
+      if (!b.own_axes && *axes != "world") errors.add(r.where("axes"), "must be \"world\" or \"body\"");
+    }
     between("neck_mm", 5000, b.neck_from_m, b.neck_to_m);
     between("up_mm", 50000, b.low_m, b.high_m);
     if (const auto aside = r.integer("aside_mm", true, 1, 50000)) b.aside_m = metres(*aside);

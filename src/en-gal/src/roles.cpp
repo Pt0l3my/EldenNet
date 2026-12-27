@@ -42,7 +42,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
-    "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose"};
+    "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
+    "figure_rig"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -252,6 +253,11 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Character, "figure", Kind::Ptr, kWorld, true},
     {Cls::Figure, "pose", Kind::Ptr, kWorld, true},
     {Cls::FigurePose, "joints", Kind::Ptr, kWorld, true},
+    // Round 60's file, leads: a second table of the body's joints, a row of a place, a turn and a size in the body's
+    // own axes; and the turn of the body itself, which with its place brings them into the world's.
+    {Cls::Figure, "rig", Kind::Ptr, kWorld, true},
+    {Cls::FigureRig, "joints", Kind::Ptr, kWorld, true},
+    {Cls::Motion, "turn", Kind::Vec4, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};
@@ -350,6 +356,7 @@ bool kind_matches(Kind kind, FieldType type) noexcept {
     case Kind::Bit: return type == FieldType::Bit || type == FieldType::Bool8;
     case Kind::F32: return type == FieldType::F32;
     case Kind::Vec3: return type == FieldType::Vec3f;
+    case Kind::Vec4: return type == FieldType::Vec4f;
     case Kind::Mat4: return type == FieldType::Mat4f;
     case Kind::Text: return type == FieldType::Utf16;
     case Kind::Array: return type == FieldType::Array;
