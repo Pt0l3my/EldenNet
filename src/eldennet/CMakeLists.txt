@@ -8,7 +8,8 @@
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
 #   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
 #   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp), the game's own talk
-#   read for the engine (talk_read.hpp, talk_scripts.hpp), and its people's recordings (recordings.hpp). en-tools links
+#   read for the engine (talk_read.hpp, talk_scripts.hpp), its people's recordings (recordings.hpp), and the bigger
+#   search model as the player's choice (search_model.hpp). en-tools links
 #   it for the lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
 #   (lodestar.hpp), so that the launcher lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
@@ -36,6 +37,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
@@ -45,7 +47,8 @@ en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # en_overlay for the pages' facts this library makes (types_facts.hpp, devkit.hpp); en_dk_messages, of the devkit alone,
 # for what its reader's process is asked and says (proposal 0013 §13.5).
-target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_overlay en_proto PRIVATE en_third_party)
+# en_llm and en_recall for the bigger search model, fetched and opened (search_model.hpp).
+target_link_libraries(en_shell PUBLIC en_core en_dk_messages en_gal en_llm en_overlay en_proto en_recall PRIVATE en_third_party)
 
 if(EN_BUILD_TESTS)
   en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/said_pairs.cpp INCLUDE en/core/core.hpp NAMESPACE en::shell::test
@@ -76,6 +79,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_player_files.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_search_model.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_silent_ask.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
@@ -83,6 +87,7 @@ if(EN_BUILD_TESTS)
   # en_overlay for its settings' description, whose bounds are held to the core's; en_voice for a reply's whole way to
   # the speech server.
   target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_llm en_voice en_third_party en_doctest)
+  target_compile_definitions(en_shell_tests PRIVATE EN_RECALL_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/recall")
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
 

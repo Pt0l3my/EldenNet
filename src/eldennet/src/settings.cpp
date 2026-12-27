@@ -8,6 +8,7 @@
 #include <toml.hpp>
 #include <utility>
 
+#include "en/overlay/search_model.hpp"
 #include "en/proto/toml_check.hpp"
 #include "en/proto/toml_keep.hpp"
 
@@ -271,6 +272,18 @@ void read_journey(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "journey." + std::string(k.str());
     if (k.str() == "pictures") {
       if (const auto n = r.count(v, where, kJourneyPictures)) s.journey_pictures = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// memory: which model finds memories by their meaning (O284).
+void read_memory(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "memory." + std::string(k.str());
+    if (where == overlay::kSearchModelKey) {
+      if (const auto w = r.word(v, where, kSearchModels)) s.bigger_search = *w == 1;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -608,6 +621,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           }
         } else if (key == "journey") {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
+        } else if (key == "memory") {
+          if (const toml::table* t = r.table(v, key)) read_memory(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "floating") {
@@ -767,6 +782,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   flag("debug.record_sessions", s.record_sessions);
   text("debug.log_level", to_string(s.log_level));
   number("journey.pictures", s.journey_pictures);
+  text(overlay::kSearchModelKey.data(), kSearchModels[s.bigger_search ? 1 : 0]);
   number("chat.width", s.chat.width);
   number("chat.rows", s.chat.rows);
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);

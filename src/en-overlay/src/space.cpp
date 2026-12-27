@@ -1897,6 +1897,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kVoiceTopic) return 250;         // the try's end is waited for
   if (topic == kVoicePeople || topic == kNamesTopic) return 1000;  // they grow while the game's files are read
   if (topic == kVoiceCustom || topic == kVoiceLibrary) return 250;  // a press or a file that came shows at once
+  if (topic == kSearchModelTopic) return 500;   // a fetch's megabytes count up
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1905,7 +1906,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 43> kStates = {
+constexpr std::array<std::string_view, 44> kStates = {
     "settings",
     "status",
     "errors",
@@ -1919,6 +1920,7 @@ constexpr std::array<std::string_view, 43> kStates = {
     kVoicePeople,
     kVoiceCustom,
     kVoiceLibrary,
+    kSearchModelTopic,
     kNamesTopic,
     kPacingWords,
     kSetupTopic,
@@ -2764,6 +2766,18 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return {};
     }
+    if (name == kSearchFetch || name == kSearchStop || name == kSearchRemove) {
+      const SearchAsk what = name == kSearchFetch  ? SearchAsk::Fetch
+                             : name == kSearchStop ? SearchAsk::Stop
+                                                   : SearchAsk::Remove;
+      if (facts.search_model == nullptr || !search_can(*facts.search_model, what)) {
+        notes_.back().result = "not_now";
+        return answer(id, "not_now", "It has gone on meanwhile. Look at its row again.");
+      }
+      search_ask_ = what;
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kLogsPack) {
       if (logs_packing_) {
         notes_.back().result = "busy";
@@ -3067,6 +3081,9 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kNamesTopic) return names_body(facts.characters, facts.memory, facts.samples);
   if (topic == kVoiceCustom) return facts.samples == nullptr ? json::object() : voice_custom_body(*facts.samples);
   if (topic == kVoiceLibrary) return facts.samples == nullptr ? json::object() : voice_library_body(*facts.samples);
+  if (topic == kSearchModelTopic) {
+    return facts.search_model == nullptr ? json::object() : search_model_body(*facts.search_model);
+  }
   if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
     return facts.samples == nullptr ? json::object()
                                     : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1),
