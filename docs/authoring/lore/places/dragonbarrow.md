@@ -57,7 +57,14 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**
-  - [WIKI s0] One lives alone in a shack at the western end.
+  - [WIKI s0] One lives alone in a shack at the western end, the Isolated Merchant's Shack.
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** What lies below, and that the river's upper reach is another than the one under Limgrave.
+- **Who would know it, and from when:** those of the land; Caelid's folk and the learned as hearsay. From the start.

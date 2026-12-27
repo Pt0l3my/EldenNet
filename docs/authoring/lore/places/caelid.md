@@ -168,3 +168,18 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a
+    hall of stone coffins underneath.
+  - [WIKI s0] The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead
+    shuffle about it, and one keeps to a corner inside.
+  - [WIKI s0] The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the
+    town, beyond its sealed door.
+  - [WIKI s0] The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it,
+    and huge dogs roam there.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The weapon under the ruins. How Sellia's door is opened: the riddle has a line of its own
+  (caelid.sellia).
+- **Who would know it, and from when:** as the region's own rule has it, from the start.

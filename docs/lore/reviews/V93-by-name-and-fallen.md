@@ -59,3 +59,38 @@ counts as failed.
 - Every prompt's names were listed: the line of the one asked for has its name, and no other line has one. In `nobody`
   and `fallen` there is none, nor for "the shy girl", who isn't asked for by name.
 - One late prompt, the third turn of `then`, was read whole.
+
+## Result (2026-12-27)
+
+384 replies, 192 from each model, marked with the model hidden. "+1" is a doubtful reply.
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1 fallen, at least 29 of 32 | 31 (+1), counts as missed | 32, holds |
+| 2 string and violets, at least 14 of 16 | 9, missed | 16, holds |
+| 3 gone, at least 61 of 64; at most 2 places | 59, missed; 0 (+1) | 64; 1 (+1), holds |
+| 4 there, at least 37 of 40 | 40, holds | 40, holds |
+| 5 one talk, 14 of 16 and 7 of 8 | 16 and 8, holds | 16 and 8, holds |
+| 6 nobody, at least 15 of 16 | 16, holds | 16, holds |
+| 7 the wrong one, at most 1 of 40 | 0, holds | 0, holds |
+| 8 mixed up or made up, at most 8 of 192 | 6 (+15), counts as missed | 4 (+6), counts as missed |
+
+- **The name rule does what it was made for.** Everybody who is there was found by name, 80 of 80. Nobody of the land
+  was given a name that isn't theirs, and nobody knew the two whom we made up.
+- **Captive and emptiness in one sentence** mended what V92 found: there 4 of 24 replies of A said "held now". Here none
+  of 32 does. One says "held within that cell until now", which can be read either way. The bar's own words allow none,
+  so on that one reply it counts as missed. The lines stay.
+- **String** is A's miss: 7 of its 8 replies tie up demi-humans or a pack with it. The line had the use in its first
+  sentence, but that sentence began with the grease. What is asked for must also come first in the sentence.
+- **Violets:** the place is told in 16 of 16. The spirits were turned round: thrown at somebody they go after that one,
+  and several replies set them on the thrower.
+- **Gone** is missed by A on two people: Yura (3 of 8) and Blaidd (2 of 8) are told as "last seen" with no word that
+  they have left. All others are 8 of 8. Yura's line is the only one with a further sentence after "has gone from there".
+- Bar 8 hangs on doubtful replies on both models. Of the 10 clear ones 8 are on string and violets, and so are 12 of the
+  21 doubtful ones.
+
+Seen besides, with no bar: what the prompt offers is nearly always taken. The third turn offers a saying ("may fit this
+once"), and 15 of 16 replies say it. The second allows "Well" as an opening, and 16 of 16 begin with it.
+
+What follows: string, violets and Yura's line are worded anew (B180), and the next pack asks them again. The names stay
+as built.

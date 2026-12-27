@@ -220,6 +220,10 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Second wordings (B176, 2026-12-27):** `malefactor`, of level 1, once `flag('boss.adan')` holds; `cuckoo_gaol`, of
   level 1, once `flag('boss.bols')` holds. Whoever was there is told of as gone. Neither who did it nor that anyone did
   is said.
+- **Later (2026-12-27, B180):** `tombs#royal_grave` [WIKI s0]: The Royal Grave Evergaol, a ring of old stone, lies
+  behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back. Who is
+  held in it is left out until the number of their fall is known: a line on a captive needs a second wording (B178).
+  The manor isn't named, or the line would come with every question about it.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**
@@ -237,3 +241,17 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a
+    golem before it. A lift in it goes far down.
+  - [WIKI s0] The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them.
+  - [WIKI s0] The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
+  - [WIKI s0] In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The
+    painter left a picture in it.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The invader at the Revenger's Shack, who comes there late in another person's road. The weapon in the
+  Temple Quarter. The Highway Lookout Tower of this land has its line in ruins (B107), which says the name since this
+  sheet.
+- **Who would know it, and from when:** as the region's own rule has it, from the start.

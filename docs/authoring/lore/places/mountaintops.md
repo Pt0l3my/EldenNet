@@ -100,3 +100,25 @@ The derelict in the south is left out: it is the end of Latenna's road.
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Church of Repose stands in the south of the Mountaintops, beyond the Guardians' Garrison, across a
+    gorge that a great chain spans.
+  - [WIKI s0] The Shack of the Lofty stands in the north of the Mountaintops, below the cliffs beyond Stargazers'
+    Ruins. Misbegotten and great bats are about it.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The invader at the church's door, and whose clothes lie in the shack.
+- **Who would know it, and from when:** the few of the mountaintops; the learned as hearsay. From the start.
+
+### wayside_snowfield: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s3] Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone
+    before its door.
+  - [WIKI s3] The Apostate Derelict, an old church, stands in the far north-west of the Consecrated Snowfield, past a
+    walking tomb that is dangerous to come near.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** who waits for a friend at the derelict, and the great woman there. That is told by the one whose road
+  leads there.
+- **Who would know it, and from when:** as the snowfield itself (hidden_field): not before the Tarnished has stood
+  there, since the land is hidden. Those of the land, and the learned as hearsay.

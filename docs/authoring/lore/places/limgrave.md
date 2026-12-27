@@ -192,6 +192,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   left out.
 - **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
   from the start.
+- **Versions (2026-12-27, B180):** the Stormhill Evergaol has a second wording once its captive has fallen
+  (`boss.stormhill_prisoner`): the knight is in it no more, and it is empty.
 
 ### traders: where the land's traders are (B165)
 - **Held to be so:**
@@ -208,3 +210,17 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   - [WIKI] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
 - **Rests on:** the wiki on the Dragon-Burnt Ruins; read again on 2026-12-27.
 - **Who would know it:** as the region has it. The sheet is B28.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left
+    a picture in it.
+  - [WIKI s0] The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far
+    down.
+  - [WIKI s0] The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The painter's name for the shack and its picture's title. The well's line doesn't say that it reaches
+  the river: the learned have that from another line (underground.rivers). Who stands by the well for a while (Blaidd).
+  What waits in the chapel, and that every Tarnished begins there.
+- **Who would know it, and from when:** the folk of the land as fact, others as the region's own rule has it, from the
+  start. Of the chapel nobody knows more than hearsay, since no road goes there.

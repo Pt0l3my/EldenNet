@@ -89,7 +89,7 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 ### traders: where the land's traders are (B165)
 - **Held to be so:**
   - [WIKI s0] One sits by a fire beside the broken Forest-Spanning Greatbridge.
-  - [WIKI s0] A hermit who trades keeps a shack in the north of the capital's outskirts.
+  - [WIKI s0] A hermit who trades keeps a shack in the north of the capital's outskirts, the Hermit Merchant's Shack.
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
@@ -97,3 +97,14 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   wound about with red briars, Elemer of the Briar. Told by the plateau's folk, and as rumour by those of Mount Gelmir,
   of the capital and by the hunters. Once `boss.shaded_lord` stands: he is dead (level 2). Left out: that he hunts for
   bells, and what he did before.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the
+    one beside the village, and burning dead walk the eastern one.
+  - [WIKI s0] A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's
+    soldiers hold the fields before it.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** the battlemage on a rock near the western pasture.
+- **Who would know it, and from when:** the plateau and the capital; Gelmir's folk and the learned as hearsay. From the
+  start.

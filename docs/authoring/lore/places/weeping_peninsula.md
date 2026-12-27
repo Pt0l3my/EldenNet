@@ -68,6 +68,8 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the headland, from the start.
+- **Versions (2026-12-27, B180):** the Weeping Evergaol has a second wording once its captive has fallen
+  (`boss.weeping_prisoner`): the warrior is in it no more, and it is empty.
 
 ### rule: who rules the land (B164)
 - **Held to be so:**
@@ -83,7 +85,7 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 ### traders: where the land's traders are (B165)
 - **Held to be so:**
   - [WIKI s0] One camps beside the main road in the east, near Castle Morne.
-  - [WIKI s0] One lives alone in a shack at the very west of the peninsula.
+  - [WIKI s0] One lives alone in a shack at the very west of the peninsula, the Isolated Merchant's Shack.
 - **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
 - **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
   From the start.
@@ -99,3 +101,12 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
     of their own.
 - **Rests on:** the wiki on the Tower of Return, the Callu Baptismal Church and the forest ruins (B28, B107).
 - **Who would know it:** as the region has it. The sheet is B107.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Fourth Church of Marika stands in the west of the Weeping Peninsula, beyond the Weeping Evergaol.
+  - [WIKI s0] The Forest Lookout Tower stands on the edge of a cliff in the north of the Weeping Peninsula, a little
+    south-west of the Bridge of Sacrifice. Soldiers keep about it.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** What stands in the church to be found.
+- **Who would know it, and from when:** as the region's own rule has it, from the start.

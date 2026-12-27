@@ -142,7 +142,8 @@ anyone") find a person only in the land the line tells of, and only while they a
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`, `kind:hunter~rumour`;
   from the start.
-- **Versions:** a second one from `yura.near_academy` on: they have left the place (B171).
+- **Versions:** a second one from `yura.near_academy` on: they have left the place (B171). Whom he hunted stands before
+  the word that he has gone, which closes the line (V93, B180).
 - **Leaves out:** whom above all he hunts, and how it ends.
 
 ### boc: as anyone finds them

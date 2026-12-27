@@ -82,8 +82,8 @@ line here copies one or follows its wording. Ids are `lore-note:things.gathered.
 
 ### grave_violets: grave violets
 - **Held to be so:**
-  - [seen] A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple
-    flowers, and grow in graveyards and catacombs.
+  - [seen] Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry
+    spirits on whoever it hits. (V93: the place first; told the other way, some set the spirits on the thrower.)
 - **Rests on:** the wiki on Grave Violet, Rancor Pot.
 - **Who would know it, and from when:** `kind:trader`, `kind:traveller`, `kind:crafter`, `kind:hunter`,
   `kind:spirit_wise`; from the start.
@@ -175,8 +175,9 @@ line here copies one or follows its wording. Ids are `lore-note:things.gathered.
 
 ### string: string
 - **Held to be so:**
-  - [seen] A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a
-    string can be flung behind one's back. Demi-humans often have some string on them.
+  - [seen] String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment,
+    though it doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on
+    them. (V93: the use begins with the string now.)
 - **Rests on:** the wiki on String, Drawstring Fire Grease and Roped Fire Pot. (Until 2026-12-27 this said that a string
   makes a pot quicker to use, which is wrong of pots.)
 - **Who would know it, and from when:** `kind:trader`, `kind:traveller`, `kind:crafter`, `kind:hunter`; from the start.
