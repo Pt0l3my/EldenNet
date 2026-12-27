@@ -59,3 +59,12 @@ against the rule is taken otherwise.
 - Lint: 361 entries, no error and no warning over the 14 fixture states; over the test talks' 286 states no error and
   the 50 warnings known before. The encyclopedia: 375 records, no fault. All 132 parts of the test suite pass.
 - Goldens: 98 unlock files and the book gain the new lines, and lose none.
+
+## Second reading (2026-12-27)
+
+By the Engine session (K1253), against what the game shows and what the speakers could know: nothing to change.
+
+## Later (2026-12-27)
+
+V99, second round: `hound_knights` and `starcallers` are reworded, since replies told the knights as beasts and had the
+starcallers throw the stones they dig for. The sheet of V99 has the new words.

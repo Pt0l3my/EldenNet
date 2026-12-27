@@ -52,3 +52,12 @@ among them, and everyday words that pass for a name.
 - The questions these lines were written for bring them, to between 3 and 7 of eight speakers.
 - Lint: 363 entries, no error and no warning over the 14 fixture states; over the test talks' 286 states no error and
   the 50 warnings known before. The encyclopedia: 376 records, no fault. All 132 parts of the test suite pass.
+
+## Second reading (2026-12-27)
+
+By the Engine session (K1253), against what the game shows and what the speakers could know: nothing to change.
+
+## Later (2026-12-27)
+
+V99: five of eight replies had the beastmen come out of the fallen ruins. `beastmen` ends now: "A few live at the back
+of caves in this land, but their home is said to lie high above it."
