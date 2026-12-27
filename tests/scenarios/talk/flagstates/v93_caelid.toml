@@ -1,0 +1,16 @@
+# Caelid after the one in the evergaol above Sellia has fallen (V93; docs/lore/reviews on
+# docs/lore). Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v93_caelid"
+journey = 1
+region = "caelid"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "caelid"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"boss.hugues" = true

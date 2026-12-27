@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.things.gathered.butterflies"
-audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "home:caelid"]
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "kind:warrior", "home:caelid"]
 when    = ["true"]
 spoiler = 0
 topics  = ["butterfly", "butterflies", "burning butterfly", "scarlet butterfly"]
@@ -19,7 +19,7 @@ text    = "Some butterflies are of use to makers. One kind burns without ever be
 
 [[entry]]
 id      = "lore.things.gathered.blood_roses"
-audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "kind:warrior"]
 when    = ["true"]
 spoiler = 0
 topics  = ["bloodrose", "blood rose", "red rose", "sacramental bud"]
@@ -112,7 +112,7 @@ src     = ["lore-note:things.gathered.grave_violets"]
 content = "base"
 drafted = "assisted"
 review  = "B174-what-it-is-good-for"
-text    = "A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple flowers, and grow in graveyards and catacombs."
+text    = "A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow in graveyards and catacombs."
 
 [[entry]]
 id      = "lore.things.gathered.hot_stones"
@@ -202,7 +202,7 @@ text    = "The roe of a land octopus goes into a remedy that helps to stop bleed
 
 [[entry]]
 id      = "lore.things.gathered.root_resin"
-audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "kind:warrior"]
 when    = ["true"]
 spoiler = 0
 topics  = ["root resin", "resin", "make grease"]
@@ -226,7 +226,7 @@ text    = "The fiercest fire pots are made with a flower of the high snows, whic
 
 [[entry]]
 id      = "lore.things.gathered.string"
-audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "kind:warrior"]
 when    = ["true"]
 spoiler = 0
 topics  = ["string for", "this string", "find string", "any string", "piece of string", "drawstring", "roped pot"]
@@ -234,7 +234,7 @@ src     = ["lore-note:things.gathered.string"]
 content = "base"
 drafted = "assisted"
 review  = "B174-what-it-is-good-for"
-text    = "Plain string, tied about a pot or a packet of grease, makes the thing quicker to use. Demi-humans often have some on them."
+text    = "A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string can be flung behind one's back. Demi-humans often have some string on them."
 
 [[entry]]
 id      = "lore.things.gathered.yellow_fruit"

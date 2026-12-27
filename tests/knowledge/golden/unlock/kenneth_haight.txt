@@ -1862,8 +1862,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
 + known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
-    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
-    Godrick's own family was held in it, who grafted as he did.
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.caelid.caves#caelem
@@ -1873,8 +1873,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s1 v1 lore.places.caelid.rule#lord
     Caelid was the general Radahn's land, and has had no lord since his death.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
-    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
-    battlemages was held in its ring.
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s3 text lore.places.farum_azula.city
     Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in the sky and breaking apart in a storm.
 + known topic rumour s3 text lore.places.farum_azula.city#beastmen
@@ -1892,8 +1892,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s2 v1 lore.places.mountaintops.caves#contender
-    The Lord Contender's Evergaol stands empty now, on the shore of the frozen lake on the Mountaintops. A Tarnished was
-    held in it who once came close to being Elden Lord.
+    The Tarnished who was held in the Lord Contender's Evergaol, and once came close to being Elden Lord, is in it no
+    more. It stands empty on the shore of the frozen lake on the Mountaintops.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

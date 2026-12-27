@@ -467,7 +467,7 @@ TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each key
           arm);
     CHECK((user.find("The Tarnished told you, and it has proved true:") != std::string::npos) == !arm);
     CHECK((system.find("Says plainly what he recalls and what he does not") != std::string::npos) == arm);
-    CHECK((system.find("Answers with a condition or a price") != std::string::npos) == !arm);
+    CHECK((system.find("Puts a price on goods, never on news") != std::string::npos) == !arm);
     // After a reload, not a first meeting: the last conversation's tail is there, the name Wren gave in block 8.
     CHECK(user.find("Earlier, when you last spoke with the Tarnished") != std::string::npos);
     CHECK(user.find("They told you their name is Wren.") != std::string::npos);

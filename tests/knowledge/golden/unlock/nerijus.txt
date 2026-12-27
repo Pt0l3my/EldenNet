@@ -20,8 +20,8 @@ known topic rumour s0 v0 lore.figures.as_found.roderika#seen
     A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
     went on up to the castle.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
-    as guests, gracious to each, with a silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, a silent knight beside her, has long received the
+    Tarnished who came to her house as guests, gracious to each.
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.

@@ -325,6 +325,18 @@ known topic fact s0 text lore.things.crafts.grease
 known topic fact s0 text lore.things.crafts.thrown
     Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
     strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.gathered.butterflies
+    Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and
+    arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it.
+known topic fact s0 text lore.things.gathered.blood_roses
+    A grease made with blood roses lets a blade draw more blood, and arrows are made with them too. They are red, and
+    grow where blood has soaked into the ground.
+known topic fact s0 text lore.things.gathered.root_resin
+    Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
+    such roots, and by some trees above ground.
+known topic fact s0 text lore.things.gathered.string
+    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
+    can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -556,7 +568,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 text lore.figures.further_on.corhyn_in_the_capital
-    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s2 v1 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
@@ -804,8 +816,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
 + known topic fact s2 v1 lore.places.altus.tombs#lineage_gaol
-    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
-    Godrick's own family was held in it, who grafted as he did.
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic rumour s2 v1 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
@@ -844,8 +856,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
-    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
-    battlemages was held in its ring.
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden

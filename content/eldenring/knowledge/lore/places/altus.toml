@@ -263,7 +263,7 @@ review  = "B154-caves-and-tombs-by-name"
     [[entry.part.version]]
     when    = ["flag('boss.godefroy')"]
     spoiler = 2
-    text    = "The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family was held in it, who grafted as he did."
+    text    = "The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus."
 
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]

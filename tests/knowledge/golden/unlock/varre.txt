@@ -1408,7 +1408,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
-    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
     A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
     Plateau.
@@ -1737,8 +1737,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
-    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
-    mask.
+    On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
+    seen.
 + known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
     A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
     alone.
@@ -1947,8 +1947,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
-    golden mask.
+    On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has
+    been seen.
 + known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
@@ -1967,15 +1967,15 @@ known topic rumour s0 text lore.things.wayside.skulls
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
 + known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
-    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
-    Godrick's own family was held in it, who grafted as he did.
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic rumour s1 v1 lore.places.caelid.caves#caelem
     The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
     stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
     watch.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
-    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
-    battlemages was held in its ring.
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s3 text lore.places.farum_azula.city
     Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in the sky and breaking apart in a storm.
 + known topic rumour s3 text lore.places.farum_azula.city#beastmen
@@ -1987,8 +1987,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 v1 lore.places.mountaintops.caves#contender
-    The Lord Contender's Evergaol stands empty now, on the shore of the frozen lake on the Mountaintops. A Tarnished was
-    held in it who once came close to being Elden Lord.
+    The Tarnished who was held in the Lord Contender's Evergaol, and once came close to being Elden Lord, is in it no
+    more. It stands empty on the shore of the frozen lake on the Mountaintops.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -2042,8 +2042,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
-    mask.
+    Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus
+    Plateau.
 + known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.

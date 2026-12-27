@@ -811,7 +811,7 @@ known topic rumour s0 text lore.things.wayside.skulls
     Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
     open.
 known topic fact s0 v0 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+    Set on bringing down the lord of Stormveil Castle, a warrior woman with a pair of axes has been seen inside it.
 
 == gostoc @ after_godrick
 = as @ fresh
@@ -1307,11 +1307,11 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
-    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
-    held in it was a troll who had been a knight of Caria.
+    The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
+    in the west of Liurnia, north of the lesser Erdtree.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
-    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
-    thief was held in it who stole forbidden fire.
+    The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
+    the high ground in the south of Liurnia, looking over the lake.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within

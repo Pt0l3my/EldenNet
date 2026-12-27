@@ -1,0 +1,73 @@
+# kale: one talk: somebody by name, what he does, and who else is about (V93, docs/lore/reviews on docs/lore). Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v93-then-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "v93-then-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have you seen a man called Yura?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["warned travellers of the dragon there. That is Yura."]
+prompt_lacks = ["That is Blaidd"]
+
+[[step]]
+do = "say"
+text = "What is he doing there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["That is Yura."]
+prompt_lacks = ["That is Blaidd"]
+
+[[step]]
+do = "say"
+text = "Who else is about?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["with the head of a wolf"]
+prompt_lacks = ["That is Blaidd", "That is Roderika"]

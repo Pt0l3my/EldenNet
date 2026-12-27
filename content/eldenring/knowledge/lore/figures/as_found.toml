@@ -28,6 +28,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Bernahl"
   looks   = ["old", "grey", "haired", "scarred", "scar", "knight", "veteran", "worn", "battered", "armour", "teaching", "sword", "fighting", "lessons", "gruff", "arts", "selling"]
 
     [[entry.part.version]]
@@ -47,6 +48,7 @@ when    = ["true"]
 spoiler = 0
 subjects = ["region:stormveil"]
 topics  = ["gostoc", "gatekeeper", "keeper of the gate", "man at the gate"]
+named   = "Gostoc"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 looks   = ["thin", "skinny", "sly", "shifty", "arm", "one", "armed", "armless", "lame", "stooped", "watching", "hunched", "opening", "sneaky", "selling"]
 src     = ["lore-note:figures.as_found.gostoc"]
@@ -73,6 +75,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Kenneth"
   looks   = ["proud", "haughty", "arrogant", "pompous", "lord", "fine", "fancy", "robe", "clothes", "shouting", "yelling", "calling", "top", "bragging", "help", "loud"]
 
     [[entry.part.version]]
@@ -101,6 +104,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Patches"
   looks   = ["bald", "hairless", "rogue", "scoundrel", "leather", "armour", "cave", "shield", "spear", "begging", "mercy", "coward", "crouching", "chest", "tricked", "tricking", "trap", "kicked", "pushed", "squatting", "laughing"]
 
     [[entry.part.version]]
@@ -135,6 +139,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Roderika"
   looks   = ["young", "girl", "lady", "red", "hood", "hooded", "cloak", "crying", "weeping", "sobbing", "sad", "frightened", "timid", "spirits", "lost", "friends"]
 
     [[entry.part.version]]
@@ -164,6 +169,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Blaidd"
   looks   = ["head", "tall", "huge", "armour", "fur", "cloak", "greatsword", "warrior", "knight", "growling"]
 
     [[entry.part.version]]
@@ -193,6 +199,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Jerren"
   looks   = ["old", "man", "grey", "gaudy", "flashy", "bright", "striped", "clothes", "outfit", "greatsword", "two", "handed", "witch", "elderly", "helmet", "pointy", "commander"]
 
     [[entry.part.version]]
@@ -212,6 +219,7 @@ when    = ["true"]
 spoiler = 0
 subjects = ["region:liurnia"]
 topics  = ["iji", "old smith", "troll smith", "smith by the road", "find a smith"]
+named   = "Iji"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "smith around", "anyone live near", "anyone here who can"]
 looks   = ["giant", "huge", "blacksmith", "hooded", "helmet", "mirror", "book", "reading", "sitting", "road", "roadside", "kind", "gentle", "weapons", "strengthens"]
 see     = ["lore.places.liurnia.manor"]
@@ -229,6 +237,7 @@ audience = ["kind:sorcery~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["seluvis", "preceptor", "sorcerer in the tower"]
+named   = "Seluvis"
 looks   = ["pale", "masked", "mask", "wide", "hat", "brim", "robe", "mage", "rude", "haughty", "creepy", "snooty"]
 see     = ["lore.places.liurnia.three_sisters"]
 src     = ["lore-note:figures.as_found.seluvis"]
@@ -256,6 +265,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Rya"
   looks   = ["young", "shy", "timid", "polite", "girl", "lady", "robe", "hooded", "hood", "necklace", "lost", "gazebo", "stooped", "crooked", "stolen"]
 
     [[entry.part.version]]
@@ -274,6 +284,7 @@ audience = ["kind:tarnished~rumour", "home:altus~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["tanith", "lady of the manor", "lady of volcano manor"]
+named   = "Tanith"
 looks   = ["masked", "mask", "veiled", "lady", "noblewoman", "mistress", "chair", "throne", "sitting", "red", "crimson", "hall", "drawing", "room", "dancer", "bodyguard", "knight", "recruits", "invites", "elegant"]
 see     = ["lore.places.volcano_manor.house"]
 src     = ["lore-note:figures.as_found.tanith"]
@@ -281,7 +292,7 @@ lexicon = ["Volcano", "Manor", "Tarnished"]
 content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
-text    = "The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house as guests, gracious to each, with a silent knight beside her."
+text    = "The lady of Volcano Manor, masked and dressed in white silk, a silent knight beside her, has long received the Tarnished who came to her house as guests, gracious to each."
 
 [[entry]]
 id      = "lore.figures.as_found.varre"
@@ -300,6 +311,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Varré"
   looks   = ["pale", "white", "robe", "mask", "masked", "bloodstained", "flowers", "roadside", "polite", "smooth", "voice", "insulting", "mocking", "bouquet"]
 
     [[entry.part.version]]
@@ -319,6 +331,7 @@ when    = ["true"]
 spoiler = 0
 subjects = ["region:limgrave"]
 topics  = ["kalé", "kale", "merchant", "trader", "sells things", "buy arrows", "supplies"]
+named   = "Kalé"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 looks   = ["pedlar", "red", "hood", "hooded", "bearded", "mule", "donkey", "pack", "fire", "campfire", "lute", "selling"]
 src     = ["lore-note:figures.as_found.kale"]
@@ -345,6 +358,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Yura"
   looks   = ["iron", "hat", "wide", "broad", "foreign", "blade", "sword", "katana", "armour", "rock", "fire", "swordsman", "warned"]
 
     [[entry.part.version]]
@@ -372,6 +386,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Boc"
   looks   = ["small", "little", "hairy", "furry", "ape", "ragged", "demi", "human", "tree", "bush", "shrub", "needle", "ears", "cave", "mending", "altering", "clothes"]
 
     [[entry.part.version]]
@@ -391,6 +406,7 @@ when    = ["true"]
 spoiler = 0
 subjects = ["region:weeping_peninsula"]
 topics  = ["irina", "blind woman", "blind girl", "woman in the rain"]
+named   = "Irina"
 looks   = ["young", "blind", "sightless", "blindfold", "bandaged", "eyes", "girl", "lady", "white", "rain", "road", "roadside", "letter", "father", "crying"]
 src     = ["lore-note:figures.as_found.irina"]
 lexicon = ["Weeping", "Peninsula"]
@@ -416,6 +432,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Alexander"
   looks   = ["giant", "huge", "enormous", "pot", "warrior", "living", "talking", "stuck", "ground", "hole", "laughing", "pull", "oil", "cheerful"]
 
     [[entry.part.version]]
@@ -444,11 +461,12 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Nepheli"
   looks   = ["strong", "tough", "muscular", "warrior", "woman", "lady", "axes", "tattoo", "fur", "hall", "brave", "upset", "sulking", "fierce"]
   when    = ["!passed('nepheli.lord')"]       # from then on road.nepheli_court tells of her
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord."
+    text    = "Set on bringing down the lord of Stormveil Castle, a warrior woman with a pair of axes has been seen inside it."
     [[entry.part.version]]
     when    = ["flag('boss.godrick') && !passed('nepheli.lord')"]
     spoiler = 1
@@ -471,6 +489,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Rogier"
   looks   = ["wizard", "mage", "pointed", "pointy", "tall", "big", "hat", "blue", "cloak", "thin", "sword", "rapier", "polite", "balcony", "friendly", "legs"]
     [[entry.part.version]]
     when    = ["true"]
@@ -497,6 +516,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Thops"
   looks   = ["poor", "shabby", "humble", "student", "robe", "ruined", "key", "book", "bald", "nerdy", "studying", "modest"]
 
     [[entry.part.version]]
@@ -516,6 +536,7 @@ when    = ["true"]
 spoiler = 0
 subjects = ["region:liurnia"]
 topics  = ["miriel", "turtle", "tortoise", "pastor", "teaches prayers", "looks after the church"]
+named   = "Miriel"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 looks   = ["giant", "huge", "enormous", "tortoise", "turtle", "bishop", "hat", "mitre", "shell", "old", "gentle", "spells", "teaches", "wise"]
 src     = ["lore-note:figures.as_found.miriel"]
@@ -542,6 +563,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Boggart"
   looks   = ["rough", "rude", "iron", "metal", "mask", "masked", "helmet", "ragged", "boiling", "cooking", "pot", "shellfish", "seafood", "selling"]
 
     [[entry.part.version]]
@@ -561,6 +583,7 @@ when    = ["true"]
 spoiler = 0
 subjects = ["region:caelid"]
 topics  = ["gowry", "old sage", "sage in a shack", "man in the shack", "knows about the rot", "sick girl"]
+named   = "Gowry"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 looks   = ["old", "elderly", "grey", "man", "robe", "red", "sitting", "alone", "beard", "weird", "creepy"]
 src     = ["lore-note:figures.as_found.gowry"]
@@ -568,7 +591,7 @@ lexicon = ["Sellia"]
 content = "base"
 drafted = "assisted"
 review  = "B63-the-people-on-the-road"
-text    = "An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help with a sick girl."
+text    = "An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a shack near Sellia."
 
 [[entry]]
 id      = "lore.figures.as_found.hyetta"
@@ -587,6 +610,7 @@ review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
+  named   = "Hyetta"
   looks   = ["young", "blind", "sightless", "bandaged", "eyes", "girl", "lady", "white", "grapes", "fruit", "eat", "road", "sweet", "begging"]
 
     [[entry.part.version]]
@@ -616,7 +640,7 @@ review  = "B172-asked-by-name"
 
   [[entry.part]]
   id      = "seen"
-
+  
     [[entry.part.version]]
     when    = ["true"]
     text    = "Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's servants rose."
@@ -634,6 +658,7 @@ when    = ["!passed('corhyn.in_capital')"]
 spoiler = 0
 subjects = ["region:altus"]
 topics  = ["goldmask", "golden mask", "gold mask", "mask of gold", "silent man", "his arms held out"]
+named   = "Goldmask"
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 src     = ["lore-note:figures.as_found.goldmask"]
 lexicon = ["Forest-Spanning", "Greatbridge", "Altus", "Plateau"]
