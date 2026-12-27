@@ -205,6 +205,27 @@ TEST_CASE("voices: a sound that ran on is asked for once more; a server that bro
   CHECK_FALSE(s.voices.resting());
 }
 
+TEST_CASE("voices: the second try goes before the sentences after it, which wait for it to be said") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.sound_ms = 20'000;
+  s.server.wait_ms = 200;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  s.order(What::Make, 3, 100, "The road is long.");
+  std::vector<SpeechNote> notes;
+  for (int i = 0; i < 800 && notes.empty(); ++i) {
+    s.voices.poll(s.ms());
+    notes = s.voices.notes();
+    if (notes.empty()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  REQUIRE_FALSE(notes.empty());
+  s.server.sound_ms = 2'000;
+  REQUIRE(s.comes(1, At::Ready));
+  CHECK(s.line(3)->at == At::Making);
+  CHECK(s.comes(3, At::Ready));
+}
+
 TEST_CASE("voices: a server that fails three times on end rests, and nobody has a voice until it has") {
   Stage s;
   s.voices.use(s.cast());
