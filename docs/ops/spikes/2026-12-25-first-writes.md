@@ -381,6 +381,22 @@ that is sealed anew every time (the second save already says that this way tells
 change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
 that the package would tell us.
 
+**Later (2026-12-27): the ledger is a module of its own, `src/en-ledger`,** for the takeover of a talk (O267) writes by the
+same rules as the trials do, and one tested ledger serves both. Who makes it gives it its rules once:
+
+- **The trials' (`kTrialRules`)** are points 2 to 4 above, unchanged, and so are their tests.
+- **A talk's taken over (`kTalkRules`):** a line's four numbers alone, a text to none, a voice to one of the silent
+  sounds that were given and to nothing else. Everything goes back a second after the caller was last heard, and after
+  half an hour in any case. Ended places are free again, for a session has many talks.
+- **`HeldRows`:** a row is held whole or not at all, up to 32 at one time. When the game takes one of its numbers back,
+  the others go back in the same step. The other silent sound can take the place of the one that stands there in one
+  write, so that the row's own voice never shows between the two.
+
+The one call that writes now stands in `src/en-ledger/win/hands.cpp`. The source rules and the DLL checks watch it there
+as before, and `eldennet.dll`, its probe build and the launcher may not reach it. Today `eldennet-trial.dll` alone links
+it. A file that hides lines in play is Engine Support's to write, and goes into a package only with the owner's yes to
+that package.
+
 ## 7. The voice's next way: a silent sound of the game's own (v3; 2026-12-27)
 
 **The owner said yes to this package on 2026-12-27** ("Allow silent sound"), for White Mask Varre's own lines, put
