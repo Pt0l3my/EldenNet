@@ -63,3 +63,8 @@ against the rule is taken otherwise.
 ## Second reading (2026-12-27)
 
 By the Engine session (K1253), against what the game shows and what the speakers could know: nothing to change.
+
+## Later (2026-12-27)
+
+V99, second round: `hound_knights` and `starcallers` are reworded, since replies told the knights as beasts and had the
+starcallers throw the stones they dig for. The sheet of V99 has the new words.
