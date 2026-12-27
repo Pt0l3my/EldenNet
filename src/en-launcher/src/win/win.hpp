@@ -388,7 +388,7 @@ class NoteBox {
   // Shows an unseen box after all: the picture has the list no longer.
   void show();
   [[nodiscard]] bool unseen() const noexcept { return hwnd_ != nullptr && unseen_; }
-  [[nodiscard]] bool has_keys() const noexcept { return hwnd_ != nullptr && GetForegroundWindow() == hwnd_; }
+  [[nodiscard]] bool has_keys() const noexcept;
   // The field as it stands, for the list in the picture.
   [[nodiscard]] proto::steps::Typing typing() const;
   // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.

@@ -59,13 +59,13 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 }
 // How fast it is said: letters and marks a second, 0 when its words aren't known.
 [[nodiscard]] std::uint32_t pace_of(std::string_view words, std::uint32_t millis) noexcept;
-// A model that speaks from a slowly said sample runs past the end of a sentence far more often, and the server makes the
-// sentence anew, seconds late: below 10 letters a second one in nine, from 15 on one in a hundred (WHY§2075). So a line
-// said slowly counts as if it were so much further from 8 seconds.
+// A model that speaks from a slowly said sample runs past the end of a sentence far more often, and the server makes
+// the sentence anew, seconds late: below 10 letters a second one in nine, from 15 on one in a hundred (WHY§2075). So a
+// line said slowly counts as if it were so much further from 8 seconds.
 [[nodiscard]] std::uint32_t slow_as_ms(std::uint32_t pace) noexcept;
 // Of a person's lines: one that is surely theirs before one that may be another's, one whose words are surely its own
-// before one whose aren't, the nearest to 8 seconds that isn't said too slowly, and the first of two alike, so that it is
-// the same each time. Those of `without` are left out.
+// before one whose aren't, the nearest to 8 seconds that isn't said too slowly, and the first of two alike, so that it
+// is the same each time. Those of `without` are left out.
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
 // Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talk code: the
@@ -168,7 +168,8 @@ class SampleBook {
   void look_again();  // the list of speakers anew, and whoever had no recording to speak from
 
   // A sentence was made from the sample `id` (Sample::id), anybody's: `ran`, when the model ran past its end. True when
-  // somebody's sample is given up for that: another recording of theirs is looked for, and the old one speaks until then.
+  // somebody's sample is given up for that: another recording of theirs is looked for, and the old one speaks until it
+  // has come.
   bool said(std::string_view id, bool ran);
 
   // Files to write or to remove, in the samples' own folder: `<id>.wav` and `<id>.txt`. Both empty: remove them.
@@ -244,7 +245,7 @@ class SampleBook {
   std::optional<GameRecording> hear_;
   std::optional<Sound> heard_;
   std::vector<File> files_;
-  std::vector<std::pair<std::string, bool>> said_;  // the last sentences: from which sample, and whether the model ran on
+  std::vector<std::pair<std::string, bool>> said_;  // the last sentences: which sample, and did the model run on
   bool kept_changed_ = false;
   std::uint64_t change_ = 1;
   std::uint64_t samples_change_ = 1;

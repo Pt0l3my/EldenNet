@@ -146,6 +146,8 @@ void NoteBox::show() {
   RedrawWindow(hwnd_, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
 }
 
+bool NoteBox::has_keys() const noexcept { return hwnd_ != nullptr && GetForegroundWindow() == hwnd_; }
+
 proto::steps::Typing NoteBox::typing() const {
   std::vector<wchar_t> buffer(kNoteLetters + 2);
   const int n = edit_ != nullptr ? GetWindowTextW(edit_, buffer.data(), static_cast<int>(buffer.size())) : 0;

@@ -11473,7 +11473,7 @@ def with_shot_folder(paths):
 
 
 def note_box_in(r, frame):
-    """Whether a frame's picture holds the note's box: two long level lines of one light colour, a field's height apart."""
+    """Whether a frame's picture holds the note's box: two long level lines of a light colour, a field's height apart."""
     data = open(os.path.join(r.paths["shotdir"], "frame-%d.bmp" % frame), "rb").read()
     at, wide, high, bits = (struct.unpack_from("<I", data, 10)[0], *struct.unpack_from("<ii", data, 18),
                             struct.unpack_from("<H", data, 28)[0])
@@ -11481,7 +11481,7 @@ def note_box_in(r, frame):
     lines = []
     for y in range(abs(high)):
         line = data[at + y * row:at + y * row + wide * each]
-        for x in range(0, wide - 200, 100):  # a run of 280 or more holds two of these places, 100 apart, and all between
+        for x in range(0, wide - 200, 100):  # one of these places lies in every run of 280 or more
             one = line[x * each:(x + 1) * each]
             if max(one[:3]) > 90 and line[x * each:(x + 180) * each] == one * 180:
                 lines.append(y)
@@ -11508,8 +11508,8 @@ def check_steps_note(r):
     need(NOTE_IN_LIST in text and text.count("step=") == 1, "notes.txt: %r" % text, failures)
     need(not [l for l in r.lines if "which search" in l or "which_search" in l], "a note's words in a log", failures)
     answers = steps_answers(r, label="harness-menu")
-    need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers,
-         failures)
+    given = [l["answer"] for l in answers if "step" in l]
+    need(given == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
 
 

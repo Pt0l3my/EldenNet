@@ -87,8 +87,8 @@ std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
 
 std::uint32_t pace_of(std::string_view words, std::uint32_t millis) noexcept {
   if (millis == 0) return 0;
-  const auto letters = static_cast<std::uint64_t>(
-      std::count_if(words.begin(), words.end(), [](char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; }));
+  const auto begins = [](char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; };  // a letter in UTF-8
+  const auto letters = static_cast<std::uint64_t>(std::count_if(words.begin(), words.end(), begins));
   return static_cast<std::uint32_t>(letters * 1000 / millis);
 }
 
@@ -147,8 +147,8 @@ const std::vector<GameLine>* SampleBook::lines(std::string_view id) const noexce
   return h != nullptr && h->whole ? &h->all : nullptr;
 }
 
-// A file that was there at the start, by what is kept of it: one that nothing says which recording it is of is none, and
-// another is made. One that isn't the choice any more speaks until that one's sound has come.
+// A file that was there at the start, by what is kept of it: one that nothing says which recording it is of is none,
+// and another is made. One that isn't the choice any more speaks until that one's sound has come.
 void SampleBook::take_file(Entry& e, std::shared_ptr<const Sample> sample) {
   const auto k = kept_.find(e.id);
   if (k == kept_.end() || !k->second.made) return;
@@ -424,7 +424,8 @@ void SampleBook::told_who(std::optional<std::vector<GameSpeaker>> all) {
   rebuild();
 }
 
-// EldenNet's choice: what makes no sample is left out, and so is what the model ran on with, unless there is nothing else.
+// EldenNet's choice: what makes no sample is left out, and so is what the model ran on with, unless there is nothing
+// else.
 const GameLine* SampleBook::pick(const Entry& e, const Held& h) const {
   const auto p = poor_.find(e.id);
   std::vector<GameRecording> without = p == poor_.end() ? std::vector<GameRecording>{} : p->second;
