@@ -29346,6 +29346,8 @@ still names the person or the place.
   of them 39 of 64 lacked the leaving. The note isn't the whole cause, for another speaker's notes lacked it too and 7
   of 8 replies told it.
 - The lines now begin with the leaving (B173), and V91 tries them.
+- Later (2026-12-27, V91): it holds. With the leaving in the first sentence the smaller model tells of it in 55 of 56
+  replies and the larger in 56 of 56, so this is a FACT.
 
 ### 2067. A name among the search words alone is unknown to the model
 

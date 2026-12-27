@@ -6836,6 +6836,10 @@ prealpha.17); and, to the question, "yes".
 the game's own, and the words of our file's name for them: 85 of the 127 are listed by how they look until the game has
 named them (WHY§2070). A few letters are enough, as for any search, so letters typed at random may match a name that
 isn't shown. The search of the Encyclopedia is left as it is, since its entries open with the journey.
+*Note (2026-12-27, by the Lore session, agreed).* Three files belong to somebody whom players also know by a wholly
+different name that the search doesn't hold. They get no key for it: three are not worth one. And a name that everybody
+hears in the first hour must never lead to somebody who hides behind another: a newcomer would type it, and the search
+would give the secret away.
 
 **What it changes.** The searches of Voice samples, Custom voice samples (who speaks with a voice), Characters › Named
 NPCs and History › Conversations; PAGES SP3 and SP4 get a note; two guides say so.
