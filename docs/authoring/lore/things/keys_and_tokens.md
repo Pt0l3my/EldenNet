@@ -41,3 +41,24 @@ the key is spoken of. The claims and what holds them are unchanged.
   (level 2: `questlines.thops`); the dragon's name.
 - **Test questions:** where a second key is; what the dragon is called.
 - **Lexicon:** none.
+
+### rune_arcs: what wakes a Great Rune in its bearer (B170)
+- **Held to be so:**
+  - [WIKI s0] A rune arc gives its user the blessing of the Great Rune they carry, until they die.
+  - [WIKI s0] It is held to be a piece of the broken Ring, but nobody says so for certain.
+- **Rests on:** the wiki's pages on rune arcs and on Great Runes, read on 2026-12-27.
+- **Who would know it, and from when:** Tarnished and those of the Roundtable Hold; the learned by hearsay. From the
+  start.
+- **Versions:** none.
+- **Leaves out:** what each Great Rune gives; the invaders' use of them.
+- **Test questions:** what a rune arc is; how to use a Great Rune.
+
+### bell_bearings: what a dead trader leaves (B170)
+- **Held to be so:**
+  - [WIKI s0] Given to the Twin Maidens at the Roundtable Hold, a bell bearing adds its owner's goods to theirs.
+- **Rests on:** the wiki's page on bell bearings, read on 2026-12-27.
+- **Who would know it, and from when:** Tarnished and those of the Roundtable Hold; robbers by hearsay. No trader has
+  it: a trader would not tell a stranger what their own death is worth.
+- **Versions:** none.
+- **Leaves out:** the bearings of miners, and whose bearing gives what.
+- **Test questions:** what a bell bearing is; what to do with a dead merchant's bell.

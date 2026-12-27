@@ -33,3 +33,14 @@ For `knowledge/lore/customs/roads.toml` (B8). General knowledge of the first roa
 **B144 (2026-12-26), `perils#mist`:** a wall of pale gold mist stands across the way into the ground of a great foe,
 and whoever goes in stays until one of the two is dead. Known by sight in the game. Told by everybody; it names no foe
 and no place.
+
+### carriages: the great carriages (B170)
+- **Held to be so:**
+  - [WIKI s0] Great carriages stand in most lands. Some are towed by two trolls, slowly. Many stand still, and most of
+    those are empty. In the back of others is a chest.
+- **Rests on:** the wiki's page on carriages, read on 2026-12-27.
+- **Who would know it, and from when:** travellers, soldiers, robbers, Tarnished and traders; common folk by hearsay.
+  From the start.
+- **Versions:** none.
+- **Leaves out:** what they once carried: the wiki only guesses at it.
+- **Test questions:** what the big carriages are; what is in them.
