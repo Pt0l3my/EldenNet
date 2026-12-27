@@ -128,7 +128,7 @@ void Trials::hand_sounds() noexcept {
     if (voice_.load(std::memory_order_relaxed) != 0) return;
     trial::RowPlace first;
     const std::uint32_t line = director_.learned();
-    if (line == 0 || !row(line, first) || first.voice.is == trial::kNone) return;
+    if (line == 0 || !row(line, first) || first.voice.is == trial::Director::kNone) return;
     return voice_.store(static_cast<std::uint32_t>(first.voice.is), std::memory_order_release);
   }
   using State = en::shell::SilentAsk::State;

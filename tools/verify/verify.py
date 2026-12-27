@@ -40,10 +40,11 @@ CLANG_TESTS = ("^(en_gal_tests|en_proto_tests|en_launcher_tests|en_tools_tests\\
 PCH = ("dbg", "off")
 NOT_ON_LINUX = "^fakegame|_tests$|^en_devkit_"  # what CTest lists in a Windows tree and Linux cannot start: run under Wine below
 HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures"  # the trees whose suite runs have the probe on
-# The trials' tree (O268): its own two DLLs, what their cases run beside them, and all four for eldennet_dll_checks.
+# The trials' tree (O268): its own two DLLs, the devkit's reader that its package carries, what their cases run beside
+# them, and all four DLLs for eldennet_dll_checks.
 TRIAL_TARGETS = ["eldennet", "eldennet_probe", "eldennet_trial", "eldennet-trial", "eldennet-launcher",
-                 "eldennet-engine", "fakegame", "galtest", "vehprobe", "en_trial_tests"]
-TRIAL_HAVE = HAVE + ",eldennet_trial,trial_writer"
+                 "eldennet-engine", "eldennet-devkit-child", "fakegame", "galtest", "vehprobe", "en_trial_tests"]
+TRIAL_HAVE = HAVE + ",eldennet_trial,trial_writer,devkit_child"
 # What no build and no unit suite reads: the fake game's harness, and the packages' sheets and packer. A step that
 # passed on another commit still counts where the two differ in these alone. The jobs' files are not among them (the
 # tests of en-gal and en-launcher compile them in), and neither is this file, which says how each tree is built.
@@ -395,7 +396,8 @@ class Run:
                  "eldennet_probe": t / "src/eldennet/probe/eldennet.dll"}
         if st.trial:
             given.update(eldennet_trial=t / "src/eldennet/trial/eldennet.dll",
-                         trial_writer=t / "src/en-trial/eldennet-trial.dll")
+                         trial_writer=t / "src/en-trial/eldennet-trial.dll",
+                         devkit_child=t / "devkit/eldennet-devkit.exe")
         return [sys.executable, ROOT / "tests/fakegame/harness.py", "run", "--toolchain", "clang-cl", "--wine",
                 self.args.wine, "--xvfb-run", self.args.xvfb, "--prefix", prefix, "--work", work,
                 *[x for k, p in given.items() for x in ("--set", "%s=%s" % (k, p))],
