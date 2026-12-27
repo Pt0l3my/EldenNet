@@ -58,11 +58,13 @@ std::uint64_t Speech::ask(Line line, bool first) {
   return number;
 }
 
-void Speech::drop(std::uint64_t job) {
+bool Speech::drop(std::uint64_t job) {
   const std::lock_guard lock(mutex_);
   std::erase_if(waiting_, [&](const Job& j) { return j.number == job; });
   std::erase_if(made_, [&](const Made& m) { return m.job == job; });
-  if (running_ == job) drop_running();
+  if (running_ != job) return false;
+  drop_running();
+  return true;
 }
 
 void Speech::drop_all() {

@@ -58,6 +58,8 @@ constexpr int kNoteHotkey = 0x454F;  // and the note box's
 constexpr int kPictureHotkey = 0x4552;  // and the tester's own picture's
 #endif
 constexpr int kWrongHotkey = 0x4550, kSkipHotkey = 0x4551;  // "it went wrong" and "skip" (answers.hpp)
+constexpr int kMoveHotkey = 0x4553;  // the list to the screen's other side, where the game's own picture has it
+constexpr std::uint64_t kSaidMs = 4000;  // what a key has just done stands in the list for so long
 
 #if defined(EN_LAUNCHER_SHOTS)
 // The list out of the game's own picture for as long as a picture of the game is taken, as the panel's window is left
@@ -269,6 +271,14 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   bool in_front = true;           // the game's window is, or one of the launcher's own (the note box)
   StepsPlace steps_place;         // whether the list stands in the game's picture or in the panel's window
   std::optional<bool> in_game;    // the picture has the list: as last told
+  bool list_left = false;         // the tester has put it at the screen's left
+  bool writing = false;           // the list shows the note the tester writes: no picture is to have that in it
+  std::string said;               // what a key has just done, in the list for kSaidMs
+  std::uint64_t said_until = 0;
+  const auto tell_said = [&](std::string text) {
+    said = std::move(text);
+    said_until = mono_ms() + kSaidMs;
+  };
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
     TaskRow row = tasks->rows(at)[tasks->current()];
@@ -358,6 +368,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     wchar_t hook[256] = {};
     const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_ANSWERS", hook, 256);
     if (n > 0 && n < 256) answer_hooks = parse_answer_hook(narrow(std::wstring_view(hook, n)));
+    if (plan.steps_share != nullptr) {
+      more.move_key = RegisterHotKey(nullptr, kMoveHotkey, MOD_NOREPEAT, VK_F7) != 0;
+      say("list move_key=%d", more.move_key ? 1 : 0);
+    }
   }
   bool s0_stopped = false;  // T1's start has stopped, and eldennet.dll's report of it was looked for
   const auto take_modules = [&](bool at_crash) {
@@ -474,7 +488,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       }
       return ShotVerdict::Covered;
     }
-    const ListAway away(plan.steps_share);  // for a picture alone: a covered window gets none, and the list stays
+    // The list leaves the picture for one that the tester asked for or ends a step with, and the note's words for any.
+    // The round's own come every few seconds (Lodestar's 431), and the list would blink with each: its words may be in
+    // those.
+    const bool leaves = writing || kind == w::kMomentPress || kind == w::kMomentNote;
+    const ListAway away(leaves ? plan.steps_share : nullptr);  // a covered window gets none, and the list stays
     const ShotTaken t = take_shot(game, file, s.plan.limits().side, false);
     if (!t.ok) {
       s.plan.failed();
@@ -605,7 +623,17 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     fs::path file;
     bool key = false;
     Note open;  // what the box was opened for
+    std::uint64_t opened = 0;  // when; and whether the picture has had the box since
+    bool drawn = false;
     std::vector<NoteHook> hooks;
+    std::uint64_t hold_ms = 0;  // the tests' hand leaves the box open for so long
+    std::uint64_t ends_at = 0;  // then it ends it, with Enter or Escape
+    bool keeps = false;
+    void hand(const std::string& words, std::uint64_t now) {
+      box.put(words);
+      keeps = !words.empty();
+      ends_at = now + hold_ms;
+    }
   };
   std::optional<Notes> notes;
   if (((plan.read && plan.job != nullptr) || listed) && plan.shots_dir && tasks) {
@@ -616,6 +644,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     wchar_t hook[512] = {};
     const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_NOTE", hook, 512);
     if (n > 0 && n < 512) notes->hooks = parse_note_hook(narrow(std::wstring_view(hook, n)));
+    const DWORD h = GetEnvironmentVariableW(L"ELDENNET_TEST_NOTE_HOLD_MS", hook, 16);
+    if (h > 0 && h < 6) notes->hold_ms = static_cast<std::uint64_t>(std::wcstoul(hook, nullptr, 10));
     say("notes on=1 key=%d", notes->key ? 1 : 0);
   }
   const auto note_write = [&] {
@@ -628,7 +658,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   // `wrong`: the tester has just said that the step under way went wrong; the box is about it.
   const auto note_open = [&](std::uint64_t now, bool wrong = false) {
     if (notes->box.is_open()) {
-      (void)notes->box.to_front();
+      const bool front = notes->box.to_front();
+      say("note again=1 front=%d", front ? 1 : 0);
       return;
     }
     const HWND game = main_window(pid);
@@ -642,10 +673,18 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       shots_tell();
     }
     const RECT beside = panel.place();
-    const bool made = notes->box.open(panel.is_open() ? &beside : nullptr, game, note_heading(notes->open.about, wrong));
+    // Where the picture has the list, the list shows the box too, and its window isn't seen.
+    const bool unseen = plan.steps_share != nullptr && in_game == true && !steps_place.given_up() &&
+                        (panel.resting() || !panel.is_open());
+    if (unseen) plan.steps_share->elsewhere.store(1, std::memory_order_release);  // before the menu says it is shut
+    const bool made =
+        notes->box.open(panel.is_open() ? &beside : nullptr, game, note_heading(notes->open.about, wrong), unseen);
     const bool front = made && notes->box.to_front();
-    say("note open=%d front=%d step=%zu about=%zu", made ? 1 : 0, front ? 1 : 0, notes->open.during,
-        notes->open.about);
+    notes->opened = now;
+    notes->drawn = false;
+    notes->ends_at = 0;
+    say("note open=%d front=%d step=%zu about=%zu in_list=%d", made ? 1 : 0, front ? 1 : 0, notes->open.during,
+        notes->open.about, unseen ? 1 : 0);
   };
   const auto note_close = [&](bool keep) {
     Note note = std::move(notes->open);
@@ -658,9 +697,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     const bool pictured = note.pictured;
     if (!keep || !notes->book.keep(std::move(note))) {
       say("note kept=0 step=%zu", during);
+      tell_said("No note was kept.");
       return;
     }
     const bool wrote = note_write();
+    tell_said(wrote ? "Your note is kept." : "Your note could not be written to its folder.");
     say("note kept=1 n=%zu step=%zu about=%zu picture=%d wrote=%d", notes->book.notes().size(), during, about,
         pictured ? 1 : 0, wrote ? 1 : 0);
     if (!wrote) console_line("Your note could not be written to its folder.", who);
@@ -671,7 +712,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     const NoteHook& h = notes->hooks.front();
     if (h.step != 0 ? tasks->current() + 1 != h.step : notes->book.asking() == 0) return;
     note_open(now);
-    notes->box.put(h.words, !h.words.empty());
+    notes->hand(h.words, now);
     notes->hooks.erase(notes->hooks.begin());
   };
   if (shots && more.answers) {
@@ -692,6 +733,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       kept_back_say(*shots, true);
     }
     say("answers picture=%d by=%s", v == ShotVerdict::Take ? 1 : 0, by);
+    if (kind == w::kMomentNote) {  // asked for: the key says what came of it
+      tell_said(shots->tested ? shot_said_text(v) : "No picture yet: a test picture comes first. Try again soon.");
+    }
   };
 #endif
   // The tester is about to end a step of a list (a job's round asks for its own picture at the mark).
@@ -712,7 +756,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (theirs && a == Answer::Wrong && notes && !notes->box.is_open()) {
       note_open(now, true);
       if (!notes->hooks.empty() && notes->hooks.front().step == notes->open.during) {  // the tests' hand types here too
-        notes->box.put(notes->hooks.front().words, !notes->hooks.front().words.empty());
+        notes->hand(notes->hooks.front().words, now);
         notes->hooks.erase(notes->hooks.begin());
       }
     } else {
@@ -802,6 +846,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         continue;
       }
 #endif
+      if (msg.message == WM_HOTKEY && msg.wParam == kMoveHotkey) {
+        list_left = !list_left;
+        say("list left=%d", list_left ? 1 : 0);
+        continue;
+      }
       if (msg.message == kPanelMore && msg.hwnd == nullptr) {
         tell_more(static_cast<More>(msg.wParam), "click", now);
         continue;
@@ -886,6 +935,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
 #if defined(EN_LAUNCHER_SHOTS)
       if (notes) {
         note_hooks(now);
+        if (notes->ends_at != 0 && now >= notes->ends_at && notes->box.is_open()) {
+          notes->ends_at = 0;
+          notes->box.end(notes->keeps);
+        }
         note = note_line(notes->book, notes->key);
         // Said once, beside the first step: where what the tester writes and pictures goes.
         if (listed && tasks->current() == plan.steps_start.before.size()) note += list_note_text();
@@ -902,17 +955,34 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         // The same words in the game's own picture, over GraceUI's menu too, whichever window is in front. The panel's
         // own window stands in only until the picture has them (steps_place.hpp).
 #if defined(EN_LAUNCHER_SHOTS)
-        if (const DWORD front = process_in_front(); front != 0) in_front = front == pid || front == GetCurrentProcessId();
+        if (const DWORD front = process_in_front(); front != 0) {
+          in_front = front == pid || front == GetCurrentProcessId();
+          sh->elsewhere.store(front == pid ? 0 : 1, std::memory_order_release);
+        }
 #endif
         std::string text;
-        if (panel.is_open() && !steps_place.given_up()) {
-          std::string line;
+        if (!steps_place.given_up()) {
+          // Past the list's end only a note, and what a key has just done, come back into the picture for as long.
+          const bool over = !panel.is_open();
+          st::View view;
+          if (!over) view = steps_view(rows, foot.empty() ? gathered_line : foot, hotkey, more, {});
+          const bool there = over || !view.rows.empty();  // else the window has the list, and the picture nothing
+          view.left = list_left;
+          if (there && now < said_until) view.said = said;
 #if defined(EN_LAUNCHER_SHOTS)
-          if (notes) line = note_line(notes->book, notes->key, false);
-          if (!line.empty() && tasks->current() == plan.steps_start.before.size()) line += list_note_text();
+          if (notes && there && !over) {
+            std::string line = note_line(notes->book, notes->key, false);
+            if (listed && !line.empty() && tasks->current() == plan.steps_start.before.size()) line += list_note_text();
+            (asks ? view.question : view.note) = std::move(line);
+          }
+          if (notes && notes->box.unseen()) view.typing = notes->box.typing();
 #endif
-          text = st::to_text(steps_view(rows, foot, hotkey, more, std::move(line)));
+          if (over && (view.typing || !view.said.empty())) view.heading = "EldenNet";
+          if (!view.empty()) text = st::to_text(view);
         }
+#if defined(EN_LAUNCHER_SHOTS)
+        writing = !text.empty() && notes && notes->box.unseen();
+#endif
         if (text != share_said) {
           st::put(*sh, text);
           share_said = text;
@@ -921,8 +991,21 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         const HWND game = main_window(pid);
         const StepsPlace::Seen seen{.in_picture = !text.empty() && st::in_picture(*sh, now),
                                     .minimised = game != nullptr && IsIconic(game) != 0, .in_front = in_front};
-        const bool window = steps_place.window(seen, now);
+        const bool window = (panel.is_open() || !text.empty()) && steps_place.window(seen, now);
         panel.rest(!window);
+#if defined(EN_LAUNCHER_SHOTS)
+        // A box nobody would see shows itself: the picture has the list no longer, or never drew the box, or another
+        // window has the keys and there is none to come back with.
+        if (notes && notes->box.unseen()) {
+          if (sh->box.load(std::memory_order_acquire) != 0) notes->drawn = true;
+          const bool late = !notes->drawn && now >= notes->opened + 1500;
+          const bool lost = !notes->key && !notes->box.has_keys() && now >= notes->opened + 1500;
+          if (window || late || lost) {
+            notes->box.show();
+            say("note shown=1 window=%d late=%d", window ? 1 : 0, late ? 1 : 0);
+          }
+        }
+#endif
         if (panel.is_open() && in_game != !window) {
           in_game = !window;
           say("panel in_game=%d minimised=%d given_up=%d windows=%d", window ? 0 : 1, seen.minimised ? 1 : 0,
@@ -1123,6 +1206,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   if (hotkey) UnregisterHotKey(nullptr, kMarkHotkey);
   if (more.wrong_key) UnregisterHotKey(nullptr, kWrongHotkey);
   if (more.skip_key) UnregisterHotKey(nullptr, kSkipHotkey);
+  if (more.move_key) UnregisterHotKey(nullptr, kMoveHotkey);
 #if defined(EN_LAUNCHER_SHOTS)
   if (more.picture_key) UnregisterHotKey(nullptr, kPictureHotkey);
 #endif

@@ -64,6 +64,7 @@ struct Ctx {
   std::optional<CheckedJob> job;
   std::optional<List> steps;  // --steps: the package's list, once read
   std::optional<JobRun> job_run;
+  bool job_list = false;  // the game's GraceUI may draw the job's list in the game's own picture
   // A start from the launcher's window (O271), or of the copy it remembers: which one, and the window while it is open.
   std::optional<fs::path> chosen;
   std::optional<fs::path> carried;  // the GraceUI of the download EldenNet was put there from
@@ -490,8 +491,9 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
       mode, inject_dll ? 1 : 0, c.o.also.size(), ours ? 1 : 0, s.as_invoker ? 1 : 0);
   auto wb = WatchBlock::open(pid);
   if (!wb) say("watch_block ok=0 error=%lu", GetLastError());
-  // The way of a package's steps into the game's own picture: made before EldenNet is loaded, which looks for it once.
-  const bool shares_steps = wb && ours && c.steps && !c.steps->file.steps.empty();
+  // The way of a package's steps, or of a job's, into the game's own picture: made before EldenNet is loaded, which
+  // looks for it once.
+  const bool shares_steps = wb && ours && (c.job_list || (c.steps && !c.steps->file.steps.empty()));
   const std::optional<StepsShare> steps_share = shares_steps ? StepsShare::make(pid) : std::nullopt;
   if (shares_steps && !steps_share) say("steps share=0 error=%lu", GetLastError());
   if (wb && inject_dll) {
@@ -613,11 +615,11 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
   if (c.steps) {
     plan.steps = &c.steps->file;
   }
+  if (steps_share) plan.steps_share = &steps_share->share();
   if (c.steps && !c.steps->file.steps.empty()) {
     ListFolder folder = make_steps_folder(c);
     plan.steps_pace_s = c.o.steps_pace_s;
     plan.steps_start = std::move(folder.start);
-    if (steps_share) plan.steps_share = &steps_share->share();
     if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
 #if defined(EN_LAUNCHER_SHOTS)
     if (folder.path) {
@@ -821,9 +823,20 @@ int do_start(Ctx& c) {
       tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr),
                                             gr.result == GraceCheck::NotListed ? kDeleteThatFile : 0));
     }
-    // A read round does not use GraceUI, installed or not: say so on the console (no dialogue to click away), so
-    // that nobody waits for its notices or its keys.
-    if (c.o.read && gr.result != GraceCheck::NoFolder) {
+    // A read round uses GraceUI for one thing, a job's list in the game's own picture (the owner, 2026-12-27), and only
+    // one that is whole and new enough; eldennet.dll connects to it only where it finds the list's way (StepsShare).
+    // Which it is stands on the console (no dialogue to click away), so that nobody waits for its notices or its keys.
+    c.job_list = c.o.read && c.job && gr.result == GraceCheck::Ok;
+    if (c.job_list) {
+      say("read graceui=installed used=1");
+      console_line("GraceUI " + to_text(gr.version) + " draws the job's list in the game's own picture. It is used for "
+                   "nothing else: the keys are the launcher's.",
+                   "EldenNet read: ");
+    } else if (c.o.read && c.job) {
+      say("read graceui=%s used=0", gr.result == GraceCheck::NoFolder ? "none" : "installed");
+      const std::string why = gr.result == GraceCheck::NoFolder ? "GraceUI is not installed" : graceui_problem(gr);
+      console_line("The job's list stands in the launcher's own window, because " + why + ".", "EldenNet read: ");
+    } else if (c.o.read && gr.result != GraceCheck::NoFolder) {
       say("read graceui=installed used=0");
       console_line("GraceUI is installed, but the read-only round does not load it: the round's panel and the Pause "
                    "key are the launcher's.",

@@ -148,11 +148,12 @@ proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view
   v.note = std::move(note);
   bool theirs = false;
   for (const TaskRow& r : rows) {
-    st::Row row{r.title, timer_text(r), st::Sign::Later};
+    st::Row row{r.title, timer_text(r), st::Sign::Later, {}};
     if (r.state == TaskState::Done) {
       row.sign = r.answer == Answer::Wrong     ? st::Sign::Wrong
                  : r.answer == Answer::Skipped ? st::Sign::Skipped
                                                : st::Sign::Done;
+      if (r.answer != Answer::Skipped) row.said = gathered_text(r);
     } else if (r.state == TaskState::Now) {
       row.sign = st::Sign::Now;
       theirs = r.kind == TaskKind::Do;
@@ -174,6 +175,7 @@ proto::steps::View steps_view(const std::vector<TaskRow>& rows, std::string_view
   if (theirs && more.wrong_key) v.keys.emplace_back("Went wrong: F10");
   if (theirs && more.skip_key) v.keys.emplace_back("Skip: F8");
   if (more.picture && more.picture_key) v.keys.emplace_back("Picture: F9");
+  if (more.move_key) v.keys.emplace_back("Move this list: F7");
   return v;
 }
 

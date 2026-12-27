@@ -10316,6 +10316,8 @@ def check_speaks_aloud_late(r):
     need(len(voices.said) == 2 and len(set(voices.said)) == 1, "the sentence's tries: %d" % len(voices.said), failures)
     need(made and made[0][0] is None and made[0][1] >= 1000 * LATE_BREAKS_S, "the voice's time: %s" % made, failures)
     need(made and shown and 0 <= shown[0] - made[0][2] <= 300, "the line didn't wait for its voice", failures)
+    alone = [int(e.get("alone_ms", 0)) for e in r.events("ELDENNET", "voice_line")]
+    need(made and 1000 * LATE_BREAKS_S <= alone[0] <= made[0][1], "the server's own time: %s" % alone, failures)
     return failures
 
 
@@ -11462,6 +11464,66 @@ case("launcher-eldennet-graceui-steps-behind", ["--run", "{launcher}", "--window
      timeout=240,
      prepare=install_eldennet(None, probe=True, then=lambda paths: (install_graceui(paths), with_steps(STEPS_MENU)(paths))),
      check=check_steps_behind, what=" ".join(check_steps_behind.__doc__.split()))
+
+
+NOTE_IN_LIST = "which search? The one at the top, or the one above the table of names below it?"
+
+
+def with_shot_folder(paths):
+    paths["shotdir"] = os.path.join(paths["case"], "frames")
+    os.makedirs(paths["shotdir"])
+
+
+def note_box_in(r, frame):
+    """Whether a frame's picture holds the note's box: two long level lines of a light colour, a field's height apart."""
+    data = open(os.path.join(r.paths["shotdir"], "frame-%d.bmp" % frame), "rb").read()
+    at, wide, high, bits = (struct.unpack_from("<I", data, 10)[0], *struct.unpack_from("<ii", data, 18),
+                            struct.unpack_from("<H", data, 28)[0])
+    each, row = bits // 8, (wide * bits // 8 + 3) & ~3
+    lines = []
+    for y in range(abs(high)):
+        line = data[at + y * row:at + y * row + wide * each]
+        for x in range(0, wide - 200, 100):  # one of these places lies in every run of 280 or more
+            one = line[x * each:(x + 1) * each]
+            if max(one[:3]) > 90 and line[x * each:(x + 180) * each] == one * 180:
+                lines.append(y)
+                break
+    return any(20 <= b - a <= 160 for a in lines for b in lines)
+
+
+def check_steps_note(r):
+    """A note is written in the list itself, over the menu and beside the game: the launcher's field has the keyboard
+    and is never shown, the first is kept with its words in the start's folder, the second is dropped, and the steps
+    go on. The words stand in no log and on no console (the owner, 2026-12-27)."""
+    opened = [(e["open"], e.get("in_list"), e["step"]) for e in r.events("LAUNCHER", "note") if "open" in e]
+    failures = [] if opened == [("1", "1", "2"), ("1", "1", "3")] else ["the box: %s" % opened]
+    need(not [e for e in r.events("LAUNCHER", "note") if "shown" in e], "the field's window was shown", failures)
+    failures += any_line(r, "LAUNCHER", "note", kept=1, step=2, wrote=1)
+    failures += any_line(r, "LAUNCHER", "note", kept=0, step=3)
+    failures += any_line(r, "LAUNCHER", "list", move_key=1)
+    boxes = {f: note_box_in(r, f) for f in (600, 780, 1040, 1110, 1500)}
+    need(boxes == {600: False, 780: True, 1040: False, 1110: True, 1500: False},
+         "the box is there while a note is, and gone with it: %s" % boxes, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
+    path = os.path.join(steps_home(r, label="harness-menu"), "notes.txt")
+    text = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else ""
+    need(NOTE_IN_LIST in text and text.count("step=") == 1, "notes.txt: %r" % text, failures)
+    need(not [l for l in r.lines if "which search" in l or "which_search" in l], "a note's words in a log", failures)
+    answers = steps_answers(r, label="harness-menu")
+    given = [l["answer"] for l in answers if "step" in l]
+    need(given == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+
+
+case("launcher-eldennet-graceui-steps-note", LGAME + ["--dll", "{eldennetdll}", "--steps", "{stepsfile}", "--console"] +
+     game("--d3d12", "--calm", "--backdrop", "--swap-size", "1920x1080", "--press-keys", "420:f5,1140:f5",
+          "--system-pause-at", "660,1080,1560", "--shot-at", "600,780,1040,1110,1260,1500", "--shot-dir", "{shotdir}",
+          frames=1980),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), timeout=240,
+     env=dict(GRACE_ENV, ELDENNET_TEST_NOTE="2=" + NOTE_IN_LIST + "|3=", ELDENNET_TEST_NOTE_HOLD_MS="5000"),
+     prepare=install_eldennet(None, probe=True, then=lambda paths: (install_graceui(paths), with_shot_folder(paths),
+                                                                    with_steps(STEPS_MENU)(paths))),
+     check=check_steps_note, what=" ".join(check_steps_note.__doc__.split()))
 
 
 def check_graceui_by_loader(r):
