@@ -561,6 +561,10 @@ messages::Answer Reader::reply(const messages::Lines& question) {
   return lines_of(**script, number, question);
 }
 
+messages::Answer Reader::reply(const messages::Choices& question) {
+  return messages::Fault{question.id, Outcome::Unsupported};  // not read yet
+}
+
 const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
   if (!talks_->named) {
     game_.install.keep_rows();

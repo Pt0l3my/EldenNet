@@ -36,7 +36,7 @@ std::string_view word_of(const msg::Question& q) noexcept {
   constexpr std::array<std::string_view, std::variant_size_v<msg::Question>> kWords = {
       "open",  "no_game",  "check", "maps",  "tile",   "tables", "text", "packs", "pack", "image",
       "lines", "speakers", "says",  "sound", "models", "model",  "view", "words", "file", "file_sound",
-      "silence", "small"};
+      "silence", "small", "choices"};
   static_assert(!kWords.back().empty(), "a question without its word: they stand in the order of msg::Question");
   return kWords[q.index()];
 }

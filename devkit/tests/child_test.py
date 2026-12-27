@@ -418,7 +418,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 14}, path_of(exe))
+        return message({"t": "open", "v": 15}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -456,7 +456,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 14, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 15, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -720,12 +720,12 @@ def main():
                              {"t": "fault", "id": 3, "why": "malformed"}, came(4, whole_=False),
                              {"t": "fault", "id": 5, "why": "malformed"}, came(6, why="unsupported")], 0)
     # The same with no game, and nothing of a game to be had.
-    alone = message({"t": "no_game", "v": 14})
+    alone = message({"t": "no_game", "v": 15})
 
     def no_game(fields, body):
         rest = dict(fields)
         return (rest.pop("label").startswith("0.") and isinstance(rest.pop("lowered"), bool) and not body and
-                rest == {"t": "ready", "v": 14, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
+                rest == {"t": "ready", "v": 15, "game": None, "archives": 0, "usable": 0, "oodle": "not_found"})
 
     talk("a player's sound and no game", alone + their_sound(80) + piece(81, wav, 0, 100) + piece(82, wav[:4_044]) +
          their_sound(83) + message({"t": "check", "id": 84}) + message({"t": "speakers", "id": 85}) + their_sound(86, 1_000),
@@ -776,9 +776,9 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 14})),
-            ("not a full path", message({"t": "open", "v": 14}, b"agame.exe")),
-            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 14}, b"/a")),
+            ("no path", message({"t": "open", "v": 15})),
+            ("not a full path", message({"t": "open", "v": 15}, b"agame.exe")),
+            ("not opened first", message({"t": "check", "id": 1})), ("a path of no game", message({"t": "no_game", "v": 15}, b"/a")),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)
     for what, data in (("opened twice", start), ("then no game", alone), ("an unknown word", message({"t": "keys", "id": 1})),

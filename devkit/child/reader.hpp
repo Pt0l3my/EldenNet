@@ -106,6 +106,7 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Model& question);
   [[nodiscard]] messages::Answer reply(const messages::View& question);
   [[nodiscard]] messages::Answer reply(const messages::Lines& question);
+  [[nodiscard]] messages::Answer reply(const messages::Choices& question);
   [[nodiscard]] messages::Answer reply(const messages::Speakers& question);
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
   [[nodiscard]] messages::Answer reply(const messages::Sound& question);
