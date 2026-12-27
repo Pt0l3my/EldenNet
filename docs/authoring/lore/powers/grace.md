@@ -39,3 +39,11 @@ becomes a link to `tarnished`.
 - **Versions:** none.
 - **Leaves out:** how the Roundtable Hold is reached, which has a line of its own.
 - **Test questions:** how to travel fast; how to make time pass.
+
+### called_back: what brought the Tarnished back (B195)
+
+- **Held to be so:** [W, the page on the Tarnished] after the war grace called them back, the living and the dead.
+- **Leaves out:** who gives the grace, and to what end.
+- **Who would know it, and from when:** kind:faithful, kind:learned, kind:guided, kind:tarnished; folk and traders as
+  hearsay. From the start.
+- **Lexicon:** none.

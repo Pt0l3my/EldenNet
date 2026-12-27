@@ -13,6 +13,8 @@ seen on the hill road itself.
   - [GK s0] Wolves come down on the road in packs when the wind is up.
   - [GK s0] A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
   - [GK s0] Great carriages are hauled along the hill road by chained giants, under guard.
+- **Later (B191, 2026-12-27):** the road is told from the hill itself: north to the castle, south through the gate into
+  Limgrave. No new fact.
 - **Who would know it, and from when:** anyone of Limgrave who has been past the gate, the castle's soldiers, and
   road traders, from the start. Folk who have never left the grassland hold it as rumour.
 - **Versions:** none in B3. (What the soldiers and the carriages do once the castle is masterless is to be seen in
@@ -52,3 +54,9 @@ seen on the hill road itself.
   entry does.
 
 - **Later (2026-12-22, sheet B35, asked by name):** `hill#shack` gives the shack its name on the map.
+
+### way_out: the way out of Stormhill (B192)
+
+- **Held to be so:** nothing new: the hill's road as under "hill", told with the way down first.
+- **Who would know it, and from when:** anyone on the hill. From the start.
+- **Lexicon:** Stormhill, Stormgate, Limgrave, Stormveil Castle.

@@ -117,3 +117,18 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   - Demi-humans are about the Lux Ruins (as in `plateau#lux`).
 - **Rests on:** the two lines named.
 - **Who would know it, and from when:** as for `guard`. From the start. Corhyn for himself once he has left the Hold.
+
+### way_out: the ways down from the plateau (B192)
+
+- **Held to be so:** nothing new: the lift and the climb, told from above; the capital east, Mount Gelmir west.
+- **Who would know it, and from when:** as for the plateau. From the start.
+- **Lexicon:** Altus Plateau, Liurnia, Grand Lift of Dectus, Leyndell, Gelmir.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:** - [OWN] Leyndell and the king whom no one sees; after his fall, his death (level 2). Every fact
+  stands in the notes above or in the notes of its own land; that people talk of it is ours. - After the burning of
+  the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (the plateau, the capital); others by hearsay. From the
+  start.

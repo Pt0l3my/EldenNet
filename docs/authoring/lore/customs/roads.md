@@ -54,3 +54,17 @@ and no place.
 - **Versions:** none.
 - **Leaves out:** the heights in numbers; the cotton that softens a step.
 - **Test questions:** how deep one can fall; how to get down there.
+
+### deep_water: no swimming (B193)
+
+- **Held to be so:**
+  - [a guide found by a search] Whoever drops into deep water dies of it. Nobody can swim.
+  - [seen] Shallows are waded and ridden through: Liurnia's lake, Agheel Lake.
+- **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** none.
+
+### climbing: no climbing (B193)
+
+- **Held to be so:** [seen] The ways up are paths, ladders, lifts and, for a steed, the rising winds (told apart).
+- **Who would know it, and from when:** everybody, from the start.
+- **Lexicon:** none.

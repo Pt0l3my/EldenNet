@@ -188,3 +188,22 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Leaves out:** The weapon under the ruins. How Sellia's door is opened: the riddle has a line of its own
   (caelid.sellia).
 - **Who would know it, and from when:** as the region's own rule has it, from the start.
+
+### way_out: the way out of Caelid (B191)
+
+- **Held to be so:**
+  - [WIKI s0] Caelid lies east of Limgrave, and the Caelid Highway runs through the west of the land.
+  - [WIKI s0] The main road crosses the border: it runs east from Summonwater Village in Limgrave to the Smoldering
+    Church, which stands right at the border on Caelid's side. Going back is west.
+- **Leaves out:** the mine under the border (told already).
+- **Who would know it, and from when:** anyone of Caelid; road traders. From the start.
+- **Lexicon:** Limgrave.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:** - [OWN] the rot and the soldiers who burn it back; after the festival, the great general's death.
+  Every fact stands in the notes above or in the notes of its own land; that people talk of it is ours. - After the
+  burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (Caelid and the Dragonbarrow); others by hearsay. From the
+  start.
