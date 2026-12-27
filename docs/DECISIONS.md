@@ -4387,6 +4387,9 @@ player's model preset (off by default) is added only if testing shows misses tha
 decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
 talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.
 
+*Later (2026-12-27, O283, O284):* for memories, embeddings are wanted now, no longer "later, optional". The
+encyclopedia's entries stay picked by keys and rules, as decided here.
+
 ## O203
 
 **A country known only as told, in a character's [belongs]: a third list, `heard`?** · *Open since 2026-12-05
@@ -6983,3 +6986,42 @@ before stays under AI › Payloads, and the player's own record of a talk under 
 protocol 1.44, a window to edit a text from a row.
 
 **Follows from.** O43, O45; GraceUI's D13, which this replaces for EldenNet's pages.
+
+## O283
+
+**Every memory kept, and the right ones recalled for each reply** · *2026-12-27 · Decided by the owner*
+
+**Question.** A character keeps 8 memories of the Tarnished and 6 of others; the heaviest 7 stand in every prompt,
+whatever is talked of, and there is no search and no setting. Shall real recall be built, with a setting for how many?
+
+**Decision.** Yes, and more than was offered: many memories for each character, each with firm references, importance
+and subjects, and a search by meaning as SkyrimNet has, so that only the fitting ones come into a prompt.
+
+**Owner's words.** "Build memory recall"; then "yes we need a robust referencing system when embedding memories so we
+can allow a large sum of memories per NPC and not to worry that only the right ones get recalled every dialogue into the
+prompt. / I reckon we should also add importance scoring, subjects, and smart memory embedding system from SkyrimNet."
+(2026-12-27)
+
+**What we settle ourselves, unless the owner says otherwise.** Up to 5,000 memories a character; "Memories in a reply"
+from 3 to 16, 8 at first; the heaviest two and the protected one always in; the search on the player's own processor,
+with nothing to set up; the encyclopedia stays on keys and rules (O202).
+
+**What it changes.** Proposal 0023; MEM §2.3, §3.5, §4 and §8.7; the pages History › Memories, the setting beside "They
+remember you", and the pages on privacy; the roadmap's S12.1.f, which takes in S17.3.h.
+
+**Follows from.** O16, O84, O202 (amended), O282.
+
+## O284
+
+**May EldenNet carry the search model BGE-small-en-v1.5?** · *Open since 2026-12-27*
+
+**Question.** The search by meaning (O283) needs a small language model, which is a new thing to ship. It writes
+nothing: it only turns a text into numbers. MIT licence, by the Beijing Academy of Artificial Intelligence (BAAI).
+**Options:** (a) BGE-small, about 34 MB, inside the download: the package grows from about 17 MB to about 50 MB, and the
+game holds about as much more memory; it works from the first start, offline; (b) all-MiniLM-L6-v2, 23 MB, Apache-2.0,
+the one SkyrimNet began with: smaller, and weaker once a character has hundreds of memories (79 against 88 %); (c) the
+same model fetched at the first start: the download stays small, but one more thing can fail; (d) no model: words and
+references alone, which find about half.
+**Recommended:** (a).
+
+**Follows from.** O283; proposal 0023 §4 (WHY§2094).

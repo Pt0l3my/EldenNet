@@ -3664,6 +3664,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
     audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
     since slice 3 (engine 264572a), the game itself at S12.3.
+- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
+  - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, docs/proposals/0023-memory-recall.md
+  - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
+    setting for how many a reply gets. Six parts, R1 to R6 (0023 §6), for the package after prealpha.20. Waiting on the
+    owner for the search model alone (O284); the store, the memory job and the page don't need it.
 
 ### S12.2 GraceUI 0.3
 
@@ -5964,6 +5969,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O85, O46
 - h The recall gate: candidate memories gathered in code, one picked by a decision call, behind the Recall seam [idea]
   - refs: MEM§4.5, DESIGN§13, WHY§99
+  - gives: Later (2026-12-27, O283): merged into S12.1.f, which recalls without a gate at first; a gate comes back only if
+    the measure there asks for one.
 - i 3D renders of an NPC's, a place's or an object's model for the journey's steps, after alpha [idea]
   - refs: O213, O73, O74, O75, WHY§1122
   - gives: the owner's priority for a step's picture, put after alpha (O213): a render of the model where one applies,

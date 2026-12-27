@@ -2109,6 +2109,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2091 | 2026-12-27 | A page check that passes what the menu refuses: the check and the menu must ask the same question | METHOD | `#pages` `#graceui` |
 | 2092 | 2026-12-27 | Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step | METHOD | `#fakegame` `#packages` `#tests` |
 | 2093 | 2026-12-27 | The key that opens the chat box lost its letter the first time it was typed | FACT | `#graceui` `#input` `#chat` |
+| 2094 | 2026-12-27 | What finds the right memory: words miss half, a small model finds most, and hundreds are harder than a hundred | FACT | `#memory` `#recall` |
 
 ## Entries
 
@@ -29814,3 +29815,29 @@ still names the person or the place.
   with a key types that key's letter in the text.
 - Later (2026-12-27): EldenNet's stand-in game doesn't read the keyboard as the game does, through DirectInput, so its
   cases could not have shown this with any words. GraceUI's stand-in does, and the check is there now, with a real key.
+- Later (2026-12-27): the owner: "sometimes the B key doesn't register in chat when typing, coincidentally this is the
+  chat hotkey." That fits: the letter is lost at each opening, wherever in the line it first comes, and the box opens
+  anew for every line. A second, rarer way was found by reading: a key let go just before the box takes the keyboard,
+  while the game's last look still shows it down, lost its next press too, and so did a mouse button its first click.
+  Both are mended in GraceUI 0.2.192 (its D513 and D515), each with a test that fails without the mend.
+
+### 2094. What finds the right memory: words miss half, a small model finds most, and hundreds are harder than a hundred
+
+`2026-12-27` · FACT · `#memory` `#recall` · refs: O283, O284, O202, MEM§4.5, docs/proposals/0023-memory-recall.md
+
+- Asked for by the owner: many memories a character, only the right ones in a prompt, a search like SkyrimNet's. What
+  was there: at most 14 kept, the 7 heaviest in every prompt, no search. What fell out of the list still stands in the
+  journal's older versions in the player's file; a new one lighter than all kept was never stored.
+- The test: 110 invented memories of one trader with subjects and importance, 400 more on other matters, 150 lines a
+  player might type with the memories each should bring back (60 ours, 90 by a second hand that saw only the
+  memories), 33 lines that should bring none. Models run by our own numpy code from their published weights.
+- A right one among the first five, at 110 / 310 / 510 memories, on the second hand's lines: shared words 67 / 59 / 51
+  %; all-MiniLM-L6-v2 93 / 87 / 79 %; Bekko a8m 93 / 88 / 86 %; BGE-small-en-v1.5 96 / 91 / 88 %, and 92 % among the
+  first eight at 510. On our own lines at 510: 53, 82, 78, 82 %.
+- What helped: the memory embedded together with its subjects; the line searched both alone and with the talk before
+  it. What did not: words added to the score, importance added to the score, ranks joined, a second model reading line
+  and memory together (one point for twenty times the work).
+- A matrix kept in one byte a number instead of four finds the same (93 % both; the worst pair of vectors 0.999
+  alike), so a model's file is a quarter of its published size, and the vectors do as bytes too.
+- METHOD: a test on a hundred memories chose a model that a test on five hundred did not. A search is measured at the
+  size it will have to serve, and with lines that whoever wrote the first ones did not write.

@@ -825,6 +825,10 @@ The summary is never cut mid-sentence; at ≤ 160 tokens it always fits.
 
 ### 4.5 The `Recall` seam (DESIGN §13)
 
+*2026-12-27 (O283):* proposal 0023 is the plan for recall and takes the place of the v1.x part below: every memory in
+the store, the choice made anew for each reply by meaning, references and importance, no gate at first. The seam's two
+phases stand.
+
 The core is pure, so recall has two phases: what to read, then what to show. Its rule is WHY§99's: code gathers the
 records a call needs, by id, and a model only picks among them.
 

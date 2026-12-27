@@ -1,0 +1,134 @@
+# Proposal 0023: every memory kept, and the right ones recalled
+
+*2026-12-27 · Asked for by the owner (O283); the search model is a question of its own (O284). It changes O202's "later,
+optional" for embeddings, for memories only, and takes the place of MEM §4.5's `SceneRecall`. For the package after
+prealpha.20.*
+
+## 1. What the owner asked for
+
+"how does memory recall work? how are the memories reference for recalls? how many can be recalled (is there a limit, a
+setting)?" Then, to the offer to build it with a setting: "Build memory recall". Then: "yes we need a robust referencing
+system when embedding memories so we can allow a large sum of memories per NPC and not to worry that only the right ones
+get recalled every dialogue into the prompt. / I reckon we should also add importance scoring, subjects, and smart
+memory embedding system from SkyrimNet." (2026-12-27)
+
+Read sentence by sentence, that is: many memories for each character; references on each; a search by meaning; only the
+fitting ones in a prompt; importance as a score; subjects; and a setting for how many.
+
+## 2. What there is today
+
+- A journal holds the story so far and at most 8 memories of the Tarnished and 6 of other people. The lightest goes when
+  a new one comes. Up to 7 stand in every prompt, the heaviest first, whatever is being talked of. No setting.
+- What went still stands in the journal's older versions in the player's file, but nothing reads it. One that is lighter
+  than all 8 as it is written is never stored at all.
+- Each memory has references already, set by code: the lines and events it comes from, who was in them, the place, the
+  encyclopedia's subjects of those lines, when. The model gives its weight in one of three words, a feeling and two tags
+  from a list of ten.
+
+## 3. What SkyrimNet does
+
+One memory for each witness of a scene, in the first person, written so that it can be found again; importance from 0 to
+1 by a rubric; five to ten tags; an embedding of each, by a small model inside the mod, on the processor; thousands for
+each character. For a reply: a search with the player's line and one with the talk, a score of likeness, people, words,
+place, time and feeling, and five memories in the prompt as a rule, one to ten by a setting. An edited memory is
+embedded anew. We follow that structure; prompts, code and numbers are our own (O53, O84).
+
+## 4. What we measured (WHY§2094)
+
+One invented trader's 110 memories with subjects and importance, and 400 more of the same trader on other matters. 150
+lines a player might type (60 of ours; 90 written by a second hand that never saw ours), each with the memories it ought
+to bring back. The share of lines with a right memory among the first five:
+
+| Way | 110 memories | 310 | 510 | 510, among the first eight |
+|---|---|---|---|---|
+| Shared words alone | 65, 67 % | 63, 59 % | 53, 51 % | 60, 59 % |
+| all-MiniLM-L6-v2 (Apache-2.0, 23 MB) | 92, 93 % | 83, 87 % | 82, 79 % | 83, 86 % |
+| Bekko a8m (MIT, about 110 MB) | 90, 93 % | 80, 88 % | 78, 86 % | 80, 90 % |
+| BGE-small-en-v1.5 (MIT, about 34 MB) | 87, 96 % | 82, 91 % | 82, 88 % | 83, 92 % |
+
+(Our own lines first, then the second hand's.)
+
+- **BGE-small** holds up best as the memories grow, on the lines we did not write, and English is all that prompts and
+  memories are in (O16). Bekko's larger sibling is SkyrimNet's choice of today; its strength is other languages.
+- Meaning finds what words miss: "my mount is well" and a horse called by its name.
+- The subjects help: a memory is embedded with its subjects behind it. Words added to the score, or importance, change
+  little either way; a second model that reads each line and memory together costs twenty times as much for one point.
+- With hundreds of memories no search is certain. So the references and the talk itself have to narrow it (§5.4), and
+  eight in a prompt are better than five.
+- About a third of lines that call for no memory bring a weak one. That does no harm in a prompt that says these are
+  memories, but it is why the heaviest keep places of their own.
+
+These are the bounds of a test set of our own, not of play. R6 measures it again on the finished code.
+
+## 5. The plan
+
+### 5.1 The store
+
+Every memory is a row of its own from the moment it is written: text, basis, importance, feeling, subjects, and its
+references (the lines and events, people, place, subjects of the encyclopedia, when it was made and changed). The
+journal keeps its short list for the memory job to work on; what leaves that list stays in the store. At most 5,000 for
+a character and journey; past that the lightest and oldest go, never one marked "never forgotten". What an existing
+playthrough's older versions still hold is taken in at the first start. Rolling back, Forget, a new journey and the
+page's Edit and Delete (O282) hold for a row as they do for the journal.
+
+### 5.2 What the memory job writes
+
+- **To be found again:** each new memory names people, places and things instead of "it" and "there".
+- **Subjects:** two to five short phrases of its own words, beside the ten tags.
+- **Importance** by a rubric in words, as models pick words better than numbers: passing, kept, weighty, never
+  forgotten. Code turns the word into a number and moves it by what it knows: a blow, a death, a promise proved.
+- Up to five new ones a talk, not three. The job is also shown the older memories the talk touches, so that it changes
+  one instead of writing its twin.
+
+### 5.3 The search by meaning
+
+A small model turns a text into 384 numbers, so that texts of like meaning lie close together. It runs on the player's
+own processor inside EldenNet, on a thread of low priority, by our own code: no server, no download, nothing to set up,
+nothing sent anywhere. The vectors stand in the playthrough's file beside their memory, with a mark of the text they
+were made from, and are made anew when the text or the model changes. Without the model's file, recall works by words
+and references alone.
+
+### 5.4 Which ones a reply gets
+
+For each reply, in this order:
+1. **Always:** the protected one and the two heaviest, for what nobody would forget.
+2. **What this brings back:** the best by meaning (the line itself, and the line with the talk before it), raised when a
+   memory's people are here or named, when it shares a subject of the encyclopedia with the line, when it happened in
+   this place, by shared rare words, and a little by importance. Two that say the same count once. What the last turns
+   brought back stays near, so that a talk doesn't lose its thread.
+3. **Free places** go to the heaviest and newest, as today.
+
+They stand under "What this brings back to you", the best one last. The block's bound grows with the number set. The
+same choice serves lines spoken unasked, with the place, the people and the event in place of the player's line.
+
+### 5.5 What the player sees
+
+- **Settings:** "Memories in a reply", 3 to 16, 8 at first, beside "They remember you".
+- **History › Memories:** all of a character's memories, with a search, their subjects and importance; Edit and Delete
+  as now, importance and subjects to edit too.
+- The log says how many there are, how many were shown and by which of the three ways, and how long it took: never a
+  word of them.
+
+### 5.6 Knowledge stays as it is
+
+The encyclopedia's entries come with their references and are picked by keys and rules (O202). Only memories, which
+nobody can prepare, are searched by meaning.
+
+## 6. The parts
+
+| Part | What | Check |
+|---|---|---|
+| R1 | The model's code: words to pieces, the network, the vector | the same vectors as the published model; time on one core |
+| R2 | The store's rows, taking in the old ones, rollback, Forget, Edit | store tests, an old file of each version |
+| R3 | The memory job: subjects, importance, up to five, the older ones shown | the memory sets, before and after |
+| R4 | The choice in the core, the block, the setting | core tests, goldens, whole talks |
+| R5 | The page and its search | page tests, the stand-in game |
+| R6 | The test set in the repository, the measure again; a Jobrunner pack that asks for old matters | right memory shown; right answer |
+
+## 7. Bounds
+
+- No memory leaves the PC but in a prompt to the player's own provider, as today, and the pages on privacy say how many
+  a reply carries.
+- A vector is made from a memory's words: it goes when the memory goes.
+- The model's file is data with a pinned sum, credited in THIRD_PARTY and the notices; it is fetched for the build and
+  never committed.
