@@ -132,7 +132,7 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         Piece* p = piece(o.id);
         if (p == nullptr) break;
         if (p->job != 0) {
-          // Its words went by without it: the log says so, for nothing else would (WHY§2061).
+          // Its words went by without it: the log says so, for nothing else would (WHY§2062).
           speech_.drop(std::exchange(p->job, 0));
           SpeechNote note = p->asked;
           note.fault = Fault::Stopped;
@@ -189,7 +189,7 @@ bool ran_on(std::uint32_t length_ms, std::size_t letters) noexcept {
 }
 
 // Whether the same sentence may well come out at another try: a speech model draws lots at each, and one that ran past
-// the sentence's end is told as the server's own failure (WHY§2061).
+// the sentence's end is told as the server's own failure (WHY§2062).
 bool chance(Fault fault) noexcept {
   return fault == Fault::Server || fault == Fault::NoSound || fault == Fault::TooLarge;
 }

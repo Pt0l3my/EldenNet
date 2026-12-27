@@ -62,7 +62,7 @@ enum class JointLook : std::uint8_t { Good, OtherBody, NoTable, NoTurn, Neck, He
 inline constexpr std::size_t kJointLooks = 7;
 using JointCounts = std::array<std::uint64_t, kJointLooks>;
 [[nodiscard]] const char* to_string(JointLook l) noexcept;  // "good", "other_body", "no_table", "no_turn", ...
-// What the last look saw whose rows were read and refused, for the log (WHY§2062): the lengths of the head's three rows
+// What the last look saw whose rows were read and refused, for the log (WHY§2063): the lengths of the head's three rows
 // and the most that two of them lean to each other, in thousandths, then from the neck to the head, the head over the
 // feet and how far aside, in millimetres. Zero throughout: none was.
 inline constexpr std::array<const char*, 7> kJointSeen = {"row_a",   "row_b", "row_c",   "lean",

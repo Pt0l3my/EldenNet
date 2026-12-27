@@ -2218,7 +2218,7 @@ JointRow joint_row(const std::array<float, 12>& row) {
 }
 // Whether anything stands there at all. The three needn't be of one length nor at right angles: a body made taller or
 // broader than the common one draws its joints with it. In the owner's evening with 0.1.0-prealpha.17 not one of 12,788
-// looks at people of the common body held to that, though the player and one other had (WHY§2062). What tells a head
+// looks at people of the common body held to that, though the player and one other had (WHY§2063). What tells a head
 // from something else is where it stands: a neck's length from the neck, over the feet and near them.
 bool stands(const JointRow& j) {
   return finite3(j.at) && std::all_of(j.size.begin(), j.size.end(), [](float s) { return s > 0.1f && s < 10.0f; });

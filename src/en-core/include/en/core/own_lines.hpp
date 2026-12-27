@@ -102,7 +102,7 @@ inline constexpr Mono kOwnReadyMs = 30000;                  // a prepared line's
 // owner's session of 2026-12-25).
 inline constexpr Mono kOwnAwayMs = 4000;
 // A line that nobody asked for waits longer for its voice than an answer does (Voiced::kWaitMs): nobody knows that it
-// is to come, and without its sound it passes unnoticed, or as a voice that fails (the owner, 2026-12-27; WHY§2061).
+// is to come, and without its sound it passes unnoticed, or as a voice that fails (the owner, 2026-12-27; WHY§2062).
 // One that must be said by a time is said without, this long before it.
 inline constexpr Mono kOwnVoiceMs = 20000;
 inline constexpr Mono kOwnVoiceLeftMs = 500;
