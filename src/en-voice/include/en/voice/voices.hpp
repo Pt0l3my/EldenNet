@@ -59,9 +59,11 @@ struct SpeechNote {
   bool again = false;           // the second time this sentence was asked for
   std::string sample;           // the recording's own number (Sample::id): never logged
   std::uint32_t alone_ms = 0;   // of its time, what no sentence of ours before it took
+  bool behind = false;          // the one before it was let go: a server that makes that one to its end comes to it late
 };
 // Whether the model ran past this sentence's end: the server failed at it, or took far longer than its sound is long.
-// Nothing where the note doesn't tell: no answer to judge by, or one dropped before it was due.
+// Nothing where the note doesn't tell: no answer to judge by, one dropped before it was due, one that may have waited
+// for the server to end another, or the second try of a sentence, which counts once.
 [[nodiscard]] std::optional<bool> ran_past(const SpeechNote& note) noexcept;
 
 // The player's own try of the server, from the settings' page.
@@ -157,7 +159,8 @@ class Voices {
   std::uint64_t trial_job_ = 0;
   SpeechNote trial_asked_;
   int failures_ = 0;
-  std::uint64_t last_made_ms_ = 0;
+  std::uint64_t free_ms_ = 0;  // since when the server has had no sentence before the one it has now
+  bool let_go_ = false;        // the last one it had was let go
   std::uint64_t rest_until_ = 0;
   std::uint64_t ms_ = 0;
 };

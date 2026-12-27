@@ -47,6 +47,17 @@ struct Stage {
     }
     return std::nullopt;
   }
+  // Until the server has been asked for so many sentences.
+  bool server_has(std::size_t sentences) {
+    for (int i = 0; i < 800; ++i) {
+      {
+        const std::lock_guard lock(server.mutex);
+        if (server.asked.size() >= sentences) return true;
+      }
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return false;
+  }
   bool comes(proto::SpeechId id, At at, int within_ms = 4000) {
     const std::uint64_t until = ms() + static_cast<std::uint64_t>(within_ms);
     while (ms() < until) {
@@ -211,6 +222,7 @@ TEST_CASE("voices: a talk that ends before its voice has come says so, and how l
   s.server.wait_ms = 1'500;
   s.order(What::Make, 1, 100, "The ford is shut.");
   s.order(What::Make, 2, 100, "The bridge is down.");
+  REQUIRE(s.server_has(1));
   s.skipped += 9'000;
   s.voices.poll(s.ms());
   s.order(What::Forget, 0, 100);
@@ -224,6 +236,52 @@ TEST_CASE("voices: a talk that ends before its voice has come says so, and how l
   CHECK(notes[1].took_ms >= 9'000);
   CHECK(notes[1].alone_ms == 0);  // it waited behind the first
   CHECK_FALSE(ran_past(notes[1]).has_value());
+}
+
+TEST_CASE("voices: one sentence that the model ran on with isn't counted against those that waited behind it") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 1'500;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  REQUIRE(s.server_has(1));
+  s.skipped += 9'000;
+  s.voices.poll(s.ms());
+  s.order(What::Drop, 1, 100);  // its page has passed
+  REQUIRE(s.server_has(2));
+  s.voices.poll(s.ms());
+  s.order(What::Drop, 2, 100);
+  std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(ran_past(notes[0]) == true);
+  CHECK(notes[1].took_ms >= 9'000);
+  CHECK(notes[1].alone_ms < 3'000);  // the server had it since the first was let go
+  CHECK_FALSE(ran_past(notes[1]).has_value());
+
+  // Many a server makes the one that was let go to its end, and the next waits there: late, it tells nothing.
+  s.order(What::Make, 3, 100, "The mill is shut.");
+  s.server.wait_ms = 0;
+  s.server.sound_ms = 100;
+  REQUIRE(s.comes(3, At::Ready));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(ran_past(notes[0]) == false);
+  notes[0].alone_ms = 9'000;
+  CHECK_FALSE(ran_past(notes[0]).has_value());
+  s.order(What::Make, 4, 100, "The road is long.");
+  REQUIRE(s.comes(4, At::Ready));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);
+  notes[0].alone_ms = 9'000;
+  CHECK(ran_past(notes[0]) == true);
+}
+
+TEST_CASE("voices: a sentence that fails at both tries counts once against its sample") {
+  SpeechNote n;
+  n.fault = Fault::NoSound;
+  CHECK(ran_past(n) == true);
+  n.again = true;
+  CHECK_FALSE(ran_past(n).has_value());
 }
 
 TEST_CASE("voices: whether the model ran past a sentence's end shows in how long the server took over it") {

@@ -390,6 +390,10 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
       p.picked = e.use->player;
       p.choice = p.picked ? ov::SampleFacts::Choice::Player : ov::SampleFacts::Choice::EldenNet;
       p.ready = e.sample != nullptr && e.made == e.use->recording;
+    } else if (e.ours && e.sample) {  // chosen by the former rule: it speaks until the new choice has come
+      p.use_ms = e.sample->length_ms;
+      p.choice = ov::SampleFacts::Choice::EldenNet;
+      p.ready = true;
     }
     p.own_file = std::find(own_files.begin(), own_files.end(), e.id) != own_files.end();
     given(p);

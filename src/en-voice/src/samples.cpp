@@ -449,9 +449,9 @@ void SampleBook::settle(Entry& e, const Held& h) {
     use(e, *l, false);
   } else {
     e.use.reset();
-    e.none = e.ours && !e.sample;
+    e.none = e.ours;  // whatever file they have speaks on, and nothing more is asked for
     kept_[e.id].use.reset();
-    kept_[e.id].none = e.none;
+    kept_[e.id].none = e.ours && !e.sample;
     kept_changed_ = true;
   }
 }
@@ -511,7 +511,8 @@ void SampleBook::lines_here(std::uint32_t key, const std::vector<GameLine>& thei
       h.whole = true;
       if (!e.ours) continue;
       if (h.failed && (e.use || pick(e, h) == nullptr)) {
-        e.none = !e.sample;  // for now: what was chosen may be among those that couldn't be read
+        // For now: what was chosen may be among those that couldn't be read. Where nothing is, there is no more to ask.
+        e.none = !e.sample || !e.use;
       } else {
         settle(e, h);
       }

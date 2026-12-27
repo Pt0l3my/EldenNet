@@ -113,7 +113,11 @@ void Voices::let_go(Piece& p) {
   SpeechNote note = p.asked;
   note.fault = Fault::Stopped;
   note.took_ms = since(p.since_ms);
-  if (with_server) note.alone_ms = since(std::max(p.since_ms, last_made_ms_));  // it has one of ours at a time
+  if (with_server) {  // it has one of ours at a time
+    note.alone_ms = since(std::max(p.since_ms, free_ms_));
+    note.behind = std::exchange(let_go_, true);
+    free_ms_ = ms_;
+  }
   notes_.push_back(std::move(note));
 }
 
@@ -200,6 +204,8 @@ std::optional<bool> ran_past(const SpeechNote& note) noexcept {
   // By a speech server's own sheet of 10,693 sentences: 42 took longer than a second and a half and half their sound's
   // length, and most of those had been made anew (WHY§2075).
   const auto late = [&](std::uint64_t length_ms) { return note.alone_ms > 1'500 + length_ms / 2; };
+  if (note.again) return std::nullopt;
+  if (note.behind && late(note.fault == Fault::None ? note.length_ms : note.letters * 60)) return std::nullopt;
   switch (note.fault) {
     case Fault::None: return late(note.length_ms);
     case Fault::NoSound:
@@ -227,12 +233,14 @@ void Voices::judge(Fault fault) {
 }
 
 void Voices::took(Made& made) {
-  last_made_ms_ = ms_;
+  free_ms_ = ms_;
+  const bool behind = std::exchange(let_go_, false);
   const auto told = [&](SpeechNote note) {
     note.fault = made.reply.fault;
     note.status = made.reply.status;
     note.took_ms = static_cast<std::uint32_t>(made.reply.took.count());
     note.alone_ms = note.took_ms;  // asked of the server once those before it had come
+    note.behind = behind;
     note.length_ms = ms_of(made.reply.sound.seconds());
     if (note.fault == Fault::None && ran_on(note.length_ms, note.letters)) note.fault = Fault::TooLarge;
     return note;
