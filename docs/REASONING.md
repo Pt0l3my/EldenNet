@@ -29863,6 +29863,14 @@ still names the person or the place.
 - LIKELY both sounds serve everybody: they lie in the bank that is always loaded.
 - So the takeover needs no change of the game's loudness, which would silence everybody, and EldenNet decides how long
   the game waits on each line. Open: whether a list, and then a choice, still comes up after hidden lines.
+- Later (2026-12-27, Lodestar's rounds 63 and 64, packages 71 and 72; docs/ops/probes/2026-11-22-l5.md): both come up.
+  A list opened by itself after hidden lines, twice, and worked as ever; a choice inside a talk opened too, the answer
+  counted, and what follows on it came 8.5 s later. All was put back. Not seen: a choice right behind a hidden line, as
+  the line before it had not been heard yet and so was left as made.
+- When a talk is over (LIKELY, fits both rounds): it goes on while a list's or a choice's window is up, or while the
+  menus' number for a list is neither 0 nor all ones; then two seconds of silence count. After a choice inside a talk
+  the number goes to all ones and stays so: "until it is 0" would hide for ever. One look alone can read a line as over
+  in its middle, so an end needs more than one.
 
 ### 2096. To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one
 

@@ -130,6 +130,11 @@ well the line is neither seen nor heard and keeps that length. So EldenNet picks
 line, up to five seconds, and a talk is a run of them. What comes after hidden lines, a list or a choice, is the next to
 be tried (P5), a list first, beside another person.
 
+*Later the same day (packages 71 and 72, WHY§2095):* P5 is answered: a list opens by itself after hidden lines and works,
+and so does a choice inside a talk. A line is hidden only once it has been heard, or known beforehand, so a line met for
+the first time still comes as made. The talk is over once no list's or choice's window is up, the menus' number for a
+list is 0 or all ones, and two seconds have passed in silence, on more than one look.
+
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
 
