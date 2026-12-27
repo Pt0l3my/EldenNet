@@ -116,28 +116,19 @@ bool Director::take(const Ask& ask, std::int32_t* id) noexcept {
 }
 
 Ask Director::ask_of(const RowPlace& row, Place place, What what) const noexcept {
-  const RowPlace::Number& n = place == Place::LineText        ? row.text
-                              : place == Place::LineVoice     ? row.voice
-                              : place == Place::LineTextOther ? row.text_other
-                                                              : row.voice_other;
-  Ask a;
-  a.place = place;
-  a.guards = 2;
-  a.address = n.at;
-  a.rest = n.is;
-  const bool voice = place == Place::LineVoice || place == Place::LineVoiceOther;
+  const std::uint32_t is = ledger::number_of(row, place).is;
+  const bool voice = ledger::is_voice(place);
+  std::uint32_t ours = kNone;
   switch (what) {
     case What::Hush:
     case What::HushFar:
-    case What::HushBoth: a.ours = voice ? soundless(n.is, what == What::HushFar) : kNone; break;
+    case What::HushBoth: ours = voice ? soundless(is, what == What::HushFar) : kNone; break;
     case What::Mute:
-    case What::MuteBoth: a.ours = voice ? mutes_.longest : kNone; break;
-    case What::MuteShort: a.ours = voice ? mutes_.shorter : kNone; break;
-    default: a.ours = kNone; break;
+    case What::MuteBoth: ours = voice ? mutes_.longest : kNone; break;
+    case What::MuteShort: ours = voice ? mutes_.shorter : kNone; break;
+    default: break;
   }
-  a.guard[0] = {row.id_at, row.id, 4, 0};
-  a.guard[1] = {row.offset_at, row.offset, 8, 0};
-  return a;
+  return ledger::ask_of(row, place, ours);
 }
 
 void Director::look(const Seen& seen) noexcept {

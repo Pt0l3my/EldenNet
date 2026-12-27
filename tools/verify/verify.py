@@ -43,7 +43,8 @@ HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures
 # The trials' tree (O268): its own two DLLs, the devkit's reader that its package carries, what their cases run beside
 # them, and all four DLLs for eldennet_dll_checks.
 TRIAL_TARGETS = ["eldennet", "eldennet_probe", "eldennet_trial", "eldennet-trial", "eldennet-launcher",
-                 "eldennet-engine", "eldennet-devkit-child", "fakegame", "galtest", "vehprobe", "en_trial_tests"]
+                 "eldennet-engine", "eldennet-devkit-child", "fakegame", "galtest", "vehprobe", "en_trial_tests",
+                 "en_ledger_tests"]
 TRIAL_HAVE = HAVE + ",eldennet_trial,trial_writer,devkit_child"
 # What no build and no unit suite reads: the fake game's harness, and the packages' sheets and packer. A step that
 # passed on another commit still counts where the two differ in these alone. The jobs' files are not among them (the
