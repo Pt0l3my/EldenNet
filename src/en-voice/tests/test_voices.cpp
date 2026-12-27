@@ -258,6 +258,41 @@ TEST_CASE("voices: how long the server had a sentence leaves out the time of one
   CHECK_FALSE(ran_past(notes[1]).has_value());
 }
 
+TEST_CASE("voices: a late sentence behind one that was let go tells nothing about its sample") {
+  // Many a server makes the one that was let go to its end, and the next waits there.
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 1'500;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  REQUIRE(s.asked(1));
+  s.order(What::Drop, 1, 100);
+  (void)s.voices.notes();
+  s.server.wait_ms = 0;
+  s.server.sound_ms = 100;
+  const auto made = [&](proto::SpeechId id) {
+    s.order(What::Make, id, 100, "The mill is shut.");
+    REQUIRE(s.comes(id, At::Ready));
+    const std::vector<SpeechNote> notes = s.voices.notes();
+    REQUIRE(notes.size() == 1);
+    return notes[0];
+  };
+  SpeechNote note = made(2);
+  CHECK(ran_past(note) == false);  // in time, it counts
+  note.alone_ms = 9'000;
+  CHECK_FALSE(ran_past(note).has_value());
+  note = made(3);
+  note.alone_ms = 9'000;
+  CHECK(ran_past(note) == true);
+}
+
+TEST_CASE("voices: a sentence that fails at both tries counts once against its sample") {
+  SpeechNote n;
+  n.fault = Fault::NoSound;
+  CHECK(ran_past(n) == true);
+  n.again = true;
+  CHECK_FALSE(ran_past(n).has_value());
+}
+
 TEST_CASE("voices: whether the model ran past a sentence's end shows in how long the server took over it") {
   const auto note = [](Fault f, std::uint32_t alone_ms, std::uint32_t length_ms, std::size_t letters = 76) {
     SpeechNote n;
