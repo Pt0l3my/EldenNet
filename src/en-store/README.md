@@ -80,6 +80,17 @@ a session (WHY§689).
     `en_augur_audience_grep`). A persona's query joins on its own rows, so it never reads who else perceived an event.
     The store's one event of its own, a crashed conversation's ConversationEnded, gets its persona-only audience there
     too (`insert_own`).
+- **Every memory** (`memories.cpp`, migration 0006; O283, proposal 0023 §5). A journal version keeps a short list, up to
+  eight about the Tarnished, the keeper and the world and six about others; every memory it ever held has a row of its
+  own in `memories`: one row a wording, tied to the version that wrote it, its state (held, or over), text, weight,
+  subjects, people, references and place, as the journal's JSON has them. `memory_vectors` holds a row's numbers, made
+  by one search model whose name stands beside them. They are made by T9 on a quiet moment, a few rows at a time
+  (`Meaning`, given by the DLL; none in a tool or a test that gives none), from the text and its subjects, and go with
+  their row. A bundle carries all rows that are held, with their numbers, at most 5,000 a persona and journey; what is
+  over that goes, the lightest and oldest of those that are over first. A rollback takes the rows of the versions it
+  takes and gives back the wording before; Forget takes them all; an Edit, a Delete or another weight by the player
+  reaches the row and every version alike, and after a Delete neither the words nor the numbers are left in the file
+  (`secure_delete`). 0006 takes in what the versions of an older file hold.
 - **The bark pools' file** (`pools.hpp`; NPC §9.5; MEM §8.1, §8.4). `pool_line` and `pool_key` as NPC §9.5 has them,
   with `meta`. `put_pool_lines` keeps a validated batch (at most 16) for its key, skipping a norm the key holds
   (`UNIQUE (key, norm)`), and marks the key `ok`; `put_pool_key` writes a key's state (`ok`, `failed` with its
@@ -153,7 +164,7 @@ a session (WHY§689).
     of the timeline Keep kept stays as long as its version), and a journey with no epoch left takes its facts with it;
   - `facts_stale` is set for the core's refold, and the event counter stays, so no id is reused.
 - **`0001_init.sql`**: MEM §8.7's schema as written, with the reserved recall tables (`memories`, `memory_actors`,
-  `memories_fts` on FTS5, `embeddings`) and the seams (`npc_intents`, `decisions`). Ours on top of it: `meta` also holds
+  `memories_fts` on FTS5, `embeddings`; empty until 0006 put others in their place) and the seams (`npc_intents`, `decisions`). Ours on top of it: `meta` also holds
   `next_conv_id` (conversations' ids, the core's, never reused), `facts_stale` (set by a trim until the core's refold is
   written, WHY§689) and `account_pick` (MEM §8.2's reason for the account's folder, `one`, `newest` or `changed`, as
   each open gives it: the reason's word alone). Not ours: MEM §8.7's `steamid64` key, as the SteamID is never recorded

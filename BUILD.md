@@ -34,6 +34,13 @@ program, `eldennet-devkit.exe`; and `en_mp3`, dr_mp3 0.7.4 from its project's re
 (`cmake/mp3.cmake`): it reads the MP3 files that a player hands in for a voice, in the same program. Nothing else may
 link either.
 
+It also makes `search.model`, the file that finds memories by what they mean (O283; `cmake/search_model.cmake`): the
+published files of BGE-small-en-v1.5 (MIT) come from huggingface.co at one revision, each checked by its SHA-256, and
+`tools/recall/make_model.py` makes one byte a number of them, 34 MB, held to a sum of its own. It is kept once for every
+build folder on the PC, in `~/.cache/eldennet-search` (`EN_SEARCH_ROOT` names another place), and is never committed.
+With no network the build goes on without it: the tests that need it are left out, EldenNet finds memories by their
+words and references alone, and `tools/release/build.py` refuses to pack. `-DEN_WITH_SEARCH_MODEL=OFF` doesn't try.
+
 CTest also runs en-gal's decoder against LLVM's disassembler (`en_gal_x86_objects`: every instruction of the build's own
 `eldennet-engine` and `en_gal_tests`; `en_gal_x86_random`: 20,000 seeded random byte strings, assembled by the build's
 compiler), which need `llvm-objdump` and Python 3, and `en_tools_cli`, which runs `probe-exe` and `lint --report` on the
