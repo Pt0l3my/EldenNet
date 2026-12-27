@@ -21,7 +21,8 @@ Which character
 ---------------
 
   1-list.cmd: any character for whom MERCHANT KALE sits at the Church of Elleh, the grace of that name being lit.
-  2-question.cmd: a character for whom FIA still sits in her small bedroom in the Roundtable Hold.
+  2-question.cmd: a character for whom FIA still sits in her small bedroom in the Roundtable Hold. Far on in her story
+    she is gone from there. She is not on the bed? Quit the game, skip this job, and send nothing of it.
   3-heads.cmd: one who can meet Boc, Iron Fist Alexander and Blaidd, or as many of the three as you can. Two characters
     are fine: run the job once with each, and do only the rows of whom you meet.
 
@@ -158,9 +159,9 @@ The steps
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Both go into the packed file.
 
-6. TELL ME IN THE CHAT, in a line each. Kale: when you went up from his first line, did the light jump to the last one,
-   or stay? And down from the last? Fia: the same past her second answer; and did she ask again after your no? The
-   heads: did each one's head follow you, and did the body turn too? And did the game stutter?
+6. TELL ME IN THE CHAT only what no note of yours says already: in 3-heads.cmd, whether each one's head followed you and
+   the body turned too; and whether the game stuttered. What the light did past the ends you type in the box when it
+   happens (Scroll Lock), so there is nothing to remember.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line

@@ -30,17 +30,17 @@ expect = ["looks"]
 
 [[step]]
 do = "Talk to Kale until his list is open"
-detail = "Hear him out until his list of choices is up. ONE LINE of it is lit: that is the marker. It should stand on the FIRST line. If not, move it there. Choose nothing. Hands off, and press Pause."
+detail = "Hear him out until his list of choices is up. ONE LINE of it is lit. It should be the FIRST line. If not, go to the first with the keys. Choose nothing. Hands off, and press Pause."
 button = "List open, first line lit"
 expect = ["field:1", "marker:1"]
 
 [[step]]
 wait = 90
 title = "Hands off: the list open, the first line lit"
-detail = "Touch nothing. The program looks behind the list for the first time. If the list closes by itself, open it again and tell me in the chat."
+detail = "Touch nothing. The program looks behind the list for the first time. If the list closes by itself, open it again and write CLOSED in a note (Scroll Lock)."
 
 [[step]]
-do = "Marker ONE line down, to the second line"
+do = "Lit line ONE down, to the second"
 detail = "Press down ONCE, with the key or the controller. The second line is lit. Choose nothing. Hands off, and press Pause."
 button = "The second line is lit"
 expect = ["marker:2"]
@@ -50,7 +50,7 @@ wait = 10
 title = "Hands off: the second line lit"
 
 [[step]]
-do = "Marker ONE more line down, to the third line"
+do = "Lit line ONE more down, to the third"
 detail = "Press down ONCE. The third line is lit. Choose nothing. Hands off, and press Pause."
 button = "The third line is lit"
 expect = ["marker:3"]
@@ -60,7 +60,7 @@ wait = 10
 title = "Hands off: the third line lit"
 
 [[step]]
-do = "Marker back up to the FIRST line"
+do = "Lit line back up to the FIRST"
 detail = "Press up TWICE. The first line is lit again. Choose nothing. Hands off, and press Pause."
 button = "The first line is lit again"
 expect = ["marker:4"]
@@ -71,19 +71,19 @@ title = "Hands off: the first line lit"
 
 [[step]]
 do = "From the first line, press up ONCE more"
-detail = "Now you are at the top and go further up. Does the marker jump to the LAST line, or stay on the first? Count to three, then press Pause. Tell me in the chat which it was."
+detail = "Now you are at the top and go further up. Does the light jump to the LAST line, or stay on the first? Count to three. Scroll Lock, type JUMPED or STAYED, Enter; then press Pause."
 button = "I pressed up at the top"
 expect = ["looks"]
 
 [[step]]
 do = "Down line by line to the last, and once further"
-detail = "First bring the marker to the first line. Then press down again and again, ONE SECOND between the presses, until the LAST line is lit, and then once more. Does it jump to the first line? Count to three, and press Pause."
+detail = "First go back to the first line. Then press down again and again, ONE SECOND between the presses, until the LAST line is lit, and then once more. Does it jump to the first line? Count to three. Scroll Lock, type JUMPED or STAYED, Enter; then press Pause."
 button = "I went past the last line"
 expect = ["marker:5"]
 
 [[step]]
 do = "Open his wares, and leave them open"
-detail = "Bring the marker to the line for buying, and choose it. The shop is up, the list is not seen. BUY NOTHING. Count to five with the shop open, then press Pause."
+detail = "Go to the line for buying, and choose it. The shop is up, the list is not seen. BUY NOTHING. Count to five with the shop open, then press Pause."
 button = "The shop is open"
 expect = ["looks"]
 

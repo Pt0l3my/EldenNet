@@ -27,7 +27,7 @@ expect = ["looks"]
 
 [[step]]
 do = "Talk to Fia until she asks to hold you"
-detail = "Hear her out. When the answers are up, ONE of them is lit. It should be the first one; if not, move the marker there. DON'T ANSWER. Hands off, and press Pause. If she opens a longer list and asks nothing, choose the line that lets her hold you or ask you, and tell me in the chat."
+detail = "Hear her out. When the answers are up, ONE of them is lit. It should be the first one; if not, go to it. DON'T ANSWER. Hands off, and press Pause. If she opens a longer list and asks nothing, choose the line that lets her hold you or ask you, and write LIST in a note."
 button = "Answers up, first one lit"
 expect = ["field:1", "marker:1"]
 
@@ -37,7 +37,7 @@ title = "Hands off: the answers up, the first one lit"
 detail = "Touch nothing. The program looks behind the question for the first time."
 
 [[step]]
-do = "Marker to the SECOND answer"
+do = "Light the SECOND answer"
 detail = "One press, with the key or the controller. Don't answer. Hands off, and press Pause."
 button = "The second answer is lit"
 expect = ["marker:2"]
@@ -47,7 +47,7 @@ wait = 10
 title = "Hands off: the second answer lit"
 
 [[step]]
-do = "Marker back to the FIRST answer"
+do = "Light the FIRST answer again"
 detail = "One press back. Don't answer. Hands off, and press Pause."
 button = "The first answer is lit"
 expect = ["marker:3"]
@@ -57,7 +57,7 @@ wait = 10
 title = "Hands off: the first answer lit"
 
 [[step]]
-do = "Marker to the SECOND answer once more"
+do = "Light the SECOND answer once more"
 detail = "One press. Don't answer. Hands off, and press Pause."
 button = "The second is lit again"
 expect = ["marker:4"]
@@ -68,19 +68,19 @@ title = "Hands off: the second answer lit"
 
 [[step]]
 do = "One more press the SAME way, past the second"
-detail = "You are at the end and go further. Does the marker jump to the first answer, or stay? Count to three, and press Pause. Tell me in the chat which it was."
+detail = "You are at the end and go further. Does the light jump to the first answer, or stay? Count to three. Scroll Lock, type JUMPED or STAYED, Enter; then press Pause."
 button = "I pressed past the end"
 expect = ["looks"]
 
 [[step]]
 do = "Say NO to her, and hear her out"
-detail = "Choose the answer that refuses. When she is silent and you can walk, press Pause. (If you said yes by mistake: no harm, let the scene play and tell me.)"
+detail = "Choose the answer that refuses. When she is silent and you can walk, press Pause. (If you said yes by mistake: no harm, let the scene play, and write YES in a note.)"
 button = "I said no, she is silent"
 expect = ["marker:5"]
 
 [[step]]
 do = "Talk to her again until she asks once more"
-detail = "When the answers are up again, move the marker to the SECOND one. Count to three, and press Pause. If she doesn't ask again: press Pause and tell me in the chat."
+detail = "When the answers are up again, light the SECOND one. Count to three, and press Pause. If she doesn't ask again: press F10 instead of Pause, type NOT AGAIN, Enter."
 button = "She asks again, second lit"
 expect = ["looks"]
 
