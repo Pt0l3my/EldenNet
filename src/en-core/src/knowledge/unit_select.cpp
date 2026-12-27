@@ -1066,7 +1066,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
         return s.starts_with("npc:") && std::string_view(s).substr(4) == id;
       });
       if (!this_one) continue;
-      const KnowledgePersona::StageInfo& now = personas_[p].stages[view.personas[p]];
+      const auto& stages = personas_[p].stages;
+      if (stages.empty()) return true;
+      const KnowledgePersona::StageInfo& now = stages[std::min(view.personas[p], stages.size() - 1)];
       const std::string region = "region:" + (now.at == "here" ? now.named : now.at);
       return !now.dead && std::find(u.subjects.begin(), u.subjects.end(), region) != u.subjects.end();
     }

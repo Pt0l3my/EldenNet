@@ -1277,9 +1277,11 @@ TEST_CASE("B157: ruins are those at hand") {
 
 // ---- B167: who else is around here ----
 
-// The people of `figures.as_found` that a question brings to `speaker` in a region, once these steps have passed.
+// The people of `figures.as_found` that a question brings to `speaker` in a region, once these steps have passed. With
+// `past_the_end` the view names a stage that nobody has.
 std::string found_people(const UnitsWorld& w, const std::string& speaker, const std::string& line,
-                         const std::string& region, const std::vector<std::string>& steps = {}) {
+                         const std::string& region, const std::vector<std::string>& steps = {},
+                         bool past_the_end = false) {
   Moment m;
   m.player = {line};
   m.region = region;
@@ -1299,7 +1301,9 @@ std::string found_people(const UnitsWorld& w, const std::string& speaker, const 
     std::string out;
     const std::string of = "lore.figures.as_found.";
     const std::size_t who = units_subject(w, speaker);
-    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(who, fs, w.knowledge.derive(fs), talk)) {
+    WorldView view = w.knowledge.derive(fs);
+    if (past_the_end) std::fill(view.personas.begin(), view.personas.end(), std::size_t{999});
+    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(who, fs, view, talk)) {
       if (l.id.starts_with(of)) out += (out.empty() ? "" : " ") + l.id.substr(of.size());
     }
     return out;
@@ -1391,6 +1395,14 @@ TEST_CASE("B167: the dead are not around, and a person without a story is where 
   };
   CHECK(comes("limgrave"));
   CHECK_FALSE(comes("stormhill"));
+}
+
+TEST_CASE("B167: a stage past the end of a person's list reads as their last one") {
+  // The view and the content come from one build, so this never happens in the game; it must not read past the end.
+  const UnitsWorld w = units_world();
+  const std::string line = "Who else lives around here?";
+  CHECK_FALSE(among(found_people(w, "kale", line, "limgrave", {}, true), "blaidd"));
+  CHECK(among(found_people(w, "kale", line, "limgrave"), "blaidd"));
 }
 
 TEST_CASE("B167: only a person found in a land has `near` words") {
