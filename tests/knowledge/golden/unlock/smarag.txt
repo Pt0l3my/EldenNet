@@ -61,8 +61,8 @@ known topic rumour s0 text lore.peoples.commoners.folk#boards
     Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
     on to show their faith.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic rumour s0 text lore.peoples.jars.living_jars#potentate
     Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
 known topic rumour s0 text lore.peoples.misbegotten.servants
@@ -137,12 +137,18 @@ known topic rumour s0 v0 lore.places.altus.rule#lord
 known topic rumour s0 text lore.places.altus.peril
     On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
     stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
+known topic rumour s0 text lore.places.altus.way_out
+    The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the
+    cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -200,6 +206,9 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic rumour s0 text lore.things.wayside.pointing_statues
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb, and a light runs from it when it is touched.
 known topic fact s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
@@ -240,6 +249,11 @@ known topic fact s0 text lore.customs.roads.perils#caves
 known topic fact s0 text lore.customs.roads.perils#mist
     Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
     out until one of the two is dead.
+known topic fact s0 text lore.customs.roads.deep_water
+    Nobody swims in these lands: deep water is death to whoever goes in. What is shallow can be waded, or ridden across.
+known topic fact s0 text lore.customs.roads.climbing
+    Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
+    round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -263,6 +277,9 @@ known topic fact s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic fact s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic fact s0 text lore.figures.carian.made_anew
+    Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a
+    larval tear.
 known topic fact s0 v0 lore.figures.dragons.adula#seen
     About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
     Adula.
@@ -460,6 +477,9 @@ known topic fact s0 text lore.places.liurnia.wayside#artists_shack
 known topic fact s0 text lore.places.liurnia.wayside#moon_heights
     High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
     built there, long ago.
+known topic fact s0 text lore.places.liurnia.way_out
+    The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
+    Grand Lift of Dectus or a steep climb through the cliffs.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

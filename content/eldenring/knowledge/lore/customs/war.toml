@@ -122,3 +122,20 @@ text    = "Every weapon asks something of its bearer: strength, a quick hand, a 
   id      = "pair"
   topics  = ["two swords", "two blades", "two weapons", "sword in each hand", "blade in each hand", "second sword"]
   text    = "Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither hand is left to guard with."
+
+[[entry]]
+id      = "lore.customs.war.great_foes"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:trader", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["big foe", "huge foe", "giant foe", "big enemy", "something so big", "something that big", "anything that big", "bigger than me"]
+src     = ["lore-note:customs.war.great_foes"]
+content = "base"
+drafted = "assisted"
+review  = "B193-questions-that-missed-their-line"
+text    = "What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring it down, and then its head is in reach."
+
+  [[entry.part]]
+  id      = "flying"
+  topics  = ["something that flies", "things that fly", "flying foe", "flying enemy", "flying beast", "out of the air"]
+  text    = "What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it."

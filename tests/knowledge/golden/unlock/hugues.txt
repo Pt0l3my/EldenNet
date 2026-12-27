@@ -43,6 +43,11 @@ known topic fact s0 text lore.customs.roads.perils#caves
 known topic fact s0 text lore.customs.roads.perils#mist
     Walls of pale gold mist stand across some ways, and something terrible waits behind each. Whoever goes in is not let
     out until one of the two is dead.
+known topic fact s0 text lore.customs.roads.deep_water
+    Nobody swims in these lands: deep water is death to whoever goes in. What is shallow can be waded, or ridden across.
+known topic fact s0 text lore.customs.roads.climbing
+    Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
+    round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -234,6 +239,8 @@ known topic fact s0 text lore.places.caelid.wayside#swamp_tower
 known topic fact s0 text lore.places.caelid.wayside#gateway
     The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
     dogs roam there.
+known topic fact s0 text lore.places.caelid.way_out
+    The way out of Caelid is west: the highway runs over the border there into Limgrave.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -334,6 +341,9 @@ known topic rumour s0 text lore.figures.carian.rennala#left
     of it.
 known topic rumour s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic rumour s0 text lore.figures.carian.made_anew
+    Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a
+    larval tear.
 known topic rumour s0 v0 lore.figures.dragons.greyll#seen
     On the long bridge of the Dragonbarrow, on the way to the Bestial Sanctum, a grey dragon falls on whoever crosses.
     Its name is Greyll.
@@ -388,8 +398,8 @@ known topic rumour s0 text lore.peoples.commoners.folk#boards
     Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
     on to show their faith.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic rumour s0 text lore.peoples.misbegotten.servants
     The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic rumour s0 text lore.peoples.omens.horned
@@ -415,6 +425,11 @@ known topic rumour s0 text lore.places.dragonbarrow.traders
     A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
 known topic rumour s0 text lore.places.dragonbarrow.wayside#siofra_well
     In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
+known topic rumour s0 text lore.places.dragonbarrow.way_out
+    The way out of the Dragonbarrow goes down into Caelid, across the deep gorge that parts the two.
+known topic rumour s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -454,7 +469,7 @@ known topic rumour s0 text lore.places.limgrave.river
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
-    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+    West of Limgrave's road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic rumour s0 text lore.places.limgrave.summonwater
@@ -505,6 +520,9 @@ known topic rumour s0 text lore.places.limgrave.wayside#artists_shack
     of Liurnia, by a graveyard. Both are neglected, and the painter left a picture in each.
 known topic rumour s0 text lore.places.limgrave.wayside#siofra_well
     The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
+known topic rumour s0 text lore.places.limgrave.way_out
+    Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the
+    north-east, and south over the long bridge to the Weeping Peninsula.
 known topic rumour s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.manor#knights
@@ -547,6 +565,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Memory stones are told to be splinters of a black moon that hung over the city of the night people.
+known topic rumour s0 text lore.things.wayside.pointing_statues
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb, and a light runs from it when it is touched.
 
 == hugues @ after_mohg
 = as @ after_godrick

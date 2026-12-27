@@ -104,6 +104,11 @@ known topic fact s0 text lore.customs.roads.perils#mist
 known topic fact s0 text lore.customs.roads.heights
     A long drop hurts anybody, and past a certain height it kills the strong as surely as the weak. Whoever goes
     overladen comes off worse.
+known topic fact s0 text lore.customs.roads.deep_water
+    Nobody swims in these lands: deep water is death to whoever goes in. What is shallow can be waded, or ridden across.
+known topic fact s0 text lore.customs.roads.climbing
+    Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
+    round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -156,6 +161,9 @@ known topic fact s0 text lore.figures.carian.rennala#left
     of it.
 known topic fact s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic fact s0 text lore.figures.carian.made_anew
+    Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a
+    larval tear.
 known topic fact s0 v0 lore.figures.dragons.smarag#seen
     In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
     name is Smarag.
@@ -289,7 +297,7 @@ known topic fact s0 text lore.places.limgrave.river
 known topic fact s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic fact s0 text lore.places.limgrave.shore
-    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+    West of Limgrave's road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic fact s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic fact s0 text lore.places.limgrave.summonwater
@@ -345,6 +353,9 @@ known topic fact s0 text lore.places.limgrave.wayside#artists_shack
     of Liurnia, by a graveyard. Both are neglected, and the painter left a picture in each.
 known topic fact s0 text lore.places.limgrave.wayside#siofra_well
     The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
+known topic fact s0 text lore.places.limgrave.way_out
+    Three ways lead out of Limgrave: north through Stormveil Castle to Liurnia, east into Caelid by the main road in the
+    north-east, and south over the long bridge to the Weeping Peninsula.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -482,6 +493,9 @@ known topic fact s0 text lore.places.liurnia.wayside#artists_shack
 known topic fact s0 text lore.places.liurnia.wayside#moon_heights
     High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
     built there, long ago.
+known topic fact s0 text lore.places.liurnia.way_out
+    The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
+    Grand Lift of Dectus or a steep climb through the cliffs.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -571,6 +585,9 @@ known topic fact s0 text lore.things.gathered.crystal_buds
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
+known topic fact s0 text lore.things.wayside.pointing_statues
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb, and a light runs from it when it is touched.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
@@ -664,6 +681,11 @@ known topic rumour s0 text lore.customs.war.arms#bow
 known topic rumour s0 text lore.customs.war.arms#pair
     Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither
     hand is left to guard with.
+known topic rumour s0 text lore.customs.war.great_foes
+    What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring
+    it down, and then its head is in reach.
+known topic rumour s0 text lore.customs.war.great_foes#flying
+    What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
@@ -771,8 +793,8 @@ known topic rumour s0 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
 known topic rumour s0 text lore.peoples.homelands.this_land#lie
-    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
-    the capital. Caelid lies east.
+    Limgrave is the green country of the south. North of Limgrave lies Liurnia with its lake, and north of Liurnia the
+    high Altus Plateau with the capital. East of Limgrave lies Caelid.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -876,6 +898,9 @@ known topic rumour s0 v0 lore.places.altus.rule#lord
 known topic rumour s0 text lore.places.altus.peril
     On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
     stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
+known topic rumour s0 text lore.places.altus.way_out
+    The way down from the Altus Plateau is south, into Liurnia, by the Grand Lift of Dectus or a steep path through the
+    cliffs. Leyndell, the capital, lies east of the plateau, and the burnt mountain of Gelmir west of it.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -951,6 +976,11 @@ known topic rumour s0 text lore.places.caelid.wayside#swamp_tower
 known topic rumour s0 text lore.places.caelid.wayside#gateway
     The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
     dogs roam there.
+known topic rumour s0 text lore.places.caelid.way_out
+    The way out of Caelid is west: the highway runs over the border there into Limgrave.
+known topic rumour s0 text lore.places.gelmir.way_out
+    From the main door of Volcano Manor the way goes out onto Mount Gelmir, and down its east side, by ladders and the
+    Bridge of Iniquity, to the Altus Plateau.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -991,7 +1021,8 @@ known topic rumour s0 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
 known topic rumour s0 text lore.places.stormhill.hill
-    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
+    The road over Stormhill, bare and windy, climbs north to Stormveil Castle on the cliffs. South, it goes down through
+    the Stormgate into Limgrave.
 known topic rumour s0 text lore.places.stormhill.hill#shack
     The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic rumour s0 text lore.places.stormhill.hill#wolves
@@ -1007,6 +1038,9 @@ known topic rumour s0 text lore.places.stormhill.tower
     in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
     No one on the road can say how the Divine Tower is reached.
+known topic rumour s0 text lore.places.stormhill.way_out
+    The way out of Stormhill is south, down through the Stormgate into Limgrave. North, the road climbs to the gate of
+    Stormveil Castle.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge

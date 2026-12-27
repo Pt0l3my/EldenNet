@@ -11,7 +11,7 @@ audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]
-near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here", "do I leave", "out of here", "leave this land"]
+near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
@@ -353,3 +353,17 @@ review  = "B180-every-place-on-the-map"
   topics  = ["sellia gateway", "gateway to sellia"]
   lexicon = ["Sellia", "Gateway"]
   text    = "The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge dogs roam there."
+
+# B191: the way out, told from inside. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.caelid.way_out"
+when    = ["true"]
+spoiler = 0
+topics  = ["out of caelid", "leave caelid"]
+near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
+src     = ["lore-note:places.caelid.way_out"]
+lexicon = ["Limgrave"]
+content = "base"
+drafted = "assisted"
+review  = "B191-the-way-out-from-inside"
+text    = "The way out of Caelid is west: the highway runs over the border there into Limgrave."
