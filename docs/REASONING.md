@@ -2127,6 +2127,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2109 | 2026-12-27 | A name added to a description has to say whose it is | METHOD | `#lore` `#prompt` `#models` |
 | 2110 | 2026-12-27 | A line about nothing is known by lying near what people say to anybody | FACT | `#memory` `#recall` `#quarry` |
 | 2111 | 2026-12-27 | Two of a list's five lines for the player would have failed the search they were to show | METHOD | `#testing` `#recall` `#packages` |
+| 2112 | 2026-12-27 | The bigger search model needs twice the margin for small talk | FACT | `#memory` `#recall` |
 
 ## Entries
 
@@ -30150,3 +30151,17 @@ still names the person or the place.
   tells them to say, on the very model they will have.
 - What it says of the search itself: a small model knows that a mare is a horse, and doesn't reach from riding to a
   horse that ran off. That is its limit, and no rule of ours mends it.
+
+### 2112. The bigger search model needs twice the margin for small talk
+
+`2026-12-27` · FACT for the measures below (the recall sets, 150 lines and 33 idle ones, first five) · `#memory` `#recall` · refs: O283, O284, WHY§2099, WHY§2110
+
+- The bound of WHY§2110 works for the bigger model too, but its margin is the net's own: 0.08 for BGE-small, 0.16 for
+  Bekko, each the most that keeps every right memory. At 110 memories Bekko's strays go from 72 to 54 with it, and none
+  of 139 right ones is lost; at 0.12 one goes, at 0.08 four.
+- Half of what was left came by shared words, not by meaning: "Good morning." brought five memories with a morning in
+  them, "How old are you?" five with something old. A bound on meaning can't reach those. A memory that shares words
+  alone must now come within 0.05 of the net's bound by its numbers too, or share a name: without the names, that rule
+  lost lines about people (Quarry held it to 300 of them).
+- Both together, first eight, 110 and 510 memories: Bekko right for 143 and 135 of 150, strays 44 and 155; BGE-small
+  139 and 132, strays 60 and 147. Both stand in tests/recall by the same bars.

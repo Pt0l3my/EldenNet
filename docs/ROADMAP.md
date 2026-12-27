@@ -3682,6 +3682,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     owner's round with prealpha.20 passed but for one step: a talk of one line left no memory to edit. It does now, each
     row says what its memory is about, and a greeting brings nothing back. A third pack asks whether their models use
     well what is brought back among five hundred memories.
+    Later the same night (WHY§2110, WHY§2112, engine feat/support d0b895179): small talk brings back far less, with each
+    net's own margin, and R7 is on the head of the package after prealpha.20: both builds, every Linux suite, the
+    eval's set and the four recall cases on the stand-in game pass. Left: the package and the owner's round.
 
 ### S12.2 GraceUI 0.3
 
