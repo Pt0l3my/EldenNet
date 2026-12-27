@@ -2118,6 +2118,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2100 | 2026-12-27 | A memory's keys held who stood near and where, so company alone brought memories back | FACT | `#memory` `#recall` `#tests` |
 | 2101 | 2026-12-27 | What two models keep of a talk: eighty-four answers, and four things to mend | FACT | `#memory` `#recall` `#jobrunner` |
 | 2102 | 2026-12-27 | One answered line is a talk to remember, a greeting is none, and a row says what its memory is about | FACT | `#memory` `#recall` `#pages` `#owner` |
+| 2103 | 2026-12-27 | An answer that ended up in the Recall line is asked for again without that line | FACT | `#prompt` `#recall` `#memory` |
 
 ## Entries
 
@@ -30021,3 +30022,20 @@ still names the person or the place.
   asks.
 - The words over the big smith's head hung from his head's own place in every one of 6,086 looks (WHY§2080), and the
   voices all came: 36 sentences, 1.1 s as a rule and 1.6 s at most.
+
+### 2103. An answer that ended up in the Recall line is asked for again without that line
+
+`2026-12-27` · FACT · `#prompt` `#recall` `#memory` · refs: O181, NPC §8.4, WHY§2102
+
+- Before a character answers, the prompt asks for one line that says what of its memories and knowledge bears on the
+  matter, and the reader takes that line away. In Lore's run of V112 the smaller of the owner's two models put its
+  whole answer into that same line in 8 of 96 replies, 7 of them at one question. The larger never did. Over the
+  thirty sets before, it was 18 of 3,500 and 7 of 3,588.
+- Such a reply holds nothing to show. It was asked for once more, with the very same prompt, and what a prompt has
+  just led a model into it leads it into again. The second try now asks for no such line, as a greeting's prompt has
+  long done, so there is no line for an answer to be lost in. A reply that held interjections alone still gets the
+  same prompt again, for the line had no part in that.
+- V113 shows what may keep it from happening at all: "Then, on a new line, give only the spoken words." in place of
+  "After it give only the spoken words." Where the line quoted two sentences, the smaller model left out the break in
+  7 of 8 with the former and in 0 of 8 with the new words, and in 0 of 96 over both models. Lore makes that change;
+  the second try stays beside it.

@@ -2647,6 +2647,8 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 
 *Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or never closed (since 2026-12-25, WHY§1885), or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures.
 
+*2026-12-27, as built (WHY§2103):* where the reply held a Recall line and no answer, the second try asks for no Recall line, as a greeting's prompt does. After interjections alone it is the same prompt again.
+
 ### 8.5 Caps and byte caps
 
 - **Words:** keep whole sentences while the running total is ≤ `reply_words_max`. The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences (a held interjection and the sentence it leads count as two: WHY§805).

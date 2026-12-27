@@ -4229,8 +4229,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, O261's note): the game doesn't turn the bodies of the three people read, so there is nothing of
     its own to ask for; the head's look alone goes on, by that package. Recommended to the owner: no body's turn in the
     Beta.
-    Later (2026-12-27, O261's later note): the owner wants it tried: "Try turning people". First read-only jobs that find
-    what turns a body, then one standing person turned and turned back on a test character.
+    Later (2026-12-27, O261's later note): the owner wants it tried: "Try turning people". First read-only jobs that
+    find what turns a body, then one standing person turned and turned back on a test character.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
