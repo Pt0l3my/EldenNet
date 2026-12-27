@@ -237,7 +237,13 @@ known topic fact s0 v0 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps a shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts.
+known topic fact s0 text lore.places.altus.wayside#pastures
+    Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside
+    the village, and burning dead walk the eastern one.
+known topic fact s0 text lore.places.altus.wayside#lookout
+    A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers
+    hold the fields before it.
 known topic fact s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic fact s0 text lore.places.leyndell.capital#dragon
@@ -252,6 +258,12 @@ known topic fact s0 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 known topic fact s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic fact s0 text lore.places.leyndell.wayside#erdtree_church
+    The Minor Erdtree Church stands outside the western gate of Leyndell, in the capital's outskirts.
+known topic fact s0 text lore.places.leyndell.wayside#colosseum
+    The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city.
+known topic fact s0 text lore.places.leyndell.wayside#isolated_tower
+    The Isolated Divine Tower stands apart from the others, and no road goes there.
 known topic fact s0 text lore.places.mountaintops.snows#way
     The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
     Grand Lift of Rold.
@@ -335,8 +347,8 @@ known topic fact s0 text lore.things.gathered.root_resin
     Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
     such roots, and by some trees above ground.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -460,6 +472,9 @@ known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
 known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
+known topic rumour s0 text lore.places.leyndell.wayside#catacombs
+    The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
+    circles there.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord

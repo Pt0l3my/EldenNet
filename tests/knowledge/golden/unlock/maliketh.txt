@@ -230,6 +230,9 @@ known topic rumour s0 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
+known topic rumour s0 text lore.places.leyndell.wayside#catacombs
+    The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
+    circles there.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord

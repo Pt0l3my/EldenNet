@@ -270,7 +270,13 @@ known topic fact s0 v0 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps a shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts.
+known topic fact s0 text lore.places.altus.wayside#pastures
+    Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside
+    the village, and burning dead walk the eastern one.
+known topic fact s0 text lore.places.altus.wayside#lookout
+    A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers
+    hold the fields before it.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -394,8 +400,8 @@ known topic fact s0 text lore.things.gathered.root_resin
     Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
     such roots, and by some trees above ground.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
@@ -629,6 +635,15 @@ known topic rumour s0 text lore.places.gelmir.caves#grave
     through it.
 known topic rumour s0 text lore.places.gelmir.traders
     Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
+known topic rumour s0 text lore.places.gelmir.wayside#corpse_stench
+    The Corpse-Stench Shack stands low on Mount Gelmir, north-west of the Bridge of Iniquity. A dead troll hangs by its
+    feet beside it, and stray dogs are about.
+known topic rumour s0 text lore.places.gelmir.wayside#craftsmans
+    The Craftsman's Shack stands in the south of Mount Gelmir, beyond the fort and the molten rock. Nothing stirs there
+    now.
+known topic rumour s0 text lore.places.gelmir.wayside#hermits
+    The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a
+    bear hunts close by.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -639,6 +654,12 @@ known topic rumour s0 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic rumour s0 text lore.places.leyndell.wayside#erdtree_church
+    The Minor Erdtree Church stands outside the western gate of Leyndell, in the capital's outskirts.
+known topic rumour s0 text lore.places.leyndell.wayside#colosseum
+    The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city.
+known topic rumour s0 text lore.places.leyndell.wayside#isolated_tower
+    The Isolated Divine Tower stands apart from the others, and no road goes there.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -721,8 +742,8 @@ known topic rumour s0 text lore.places.liurnia.ruins#converted
 known topic rumour s0 text lore.places.liurnia.ruins#fringe
     The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia.
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
-    A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
-    at whoever comes near.
+    A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and
+    strikes at whoever comes near.
 known topic rumour s0 text lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
@@ -750,8 +771,21 @@ known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic rumour s0 text lore.places.liurnia.tombs#royal_grave
+    The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way
+    to it is through the house and out at the back.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
+known topic rumour s0 text lore.places.liurnia.wayside#ainsel_well
+    The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a golem
+    before it. A lift in it goes far down.
+known topic rumour s0 text lore.places.liurnia.wayside#temple_quarter
+    The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them.
+known topic rumour s0 text lore.places.liurnia.wayside#revenger
+    The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
+known topic rumour s0 text lore.places.liurnia.wayside#artists_shack
+    In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The painter left a
+    picture in it.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

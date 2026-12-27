@@ -287,8 +287,8 @@ known topic fact s0 text lore.places.liurnia.ruins#converted
 known topic fact s0 text lore.places.liurnia.ruins#fringe
     The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia.
 known topic fact s0 text lore.places.liurnia.ruins#lookout
-    A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
-    at whoever comes near.
+    A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and
+    strikes at whoever comes near.
 known topic fact s0 text lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
@@ -316,11 +316,24 @@ known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic fact s0 text lore.places.liurnia.tombs#royal_grave
+    The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way
+    to it is through the house and out at the back.
 known topic fact s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic fact s0 text lore.places.liurnia.traders
     In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
     the far end of the bridge that runs south-east from the academy's gate.
+known topic fact s0 text lore.places.liurnia.wayside#ainsel_well
+    The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a golem
+    before it. A lift in it goes far down.
+known topic fact s0 text lore.places.liurnia.wayside#temple_quarter
+    The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them.
+known topic fact s0 text lore.places.liurnia.wayside#revenger
+    The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
+known topic fact s0 text lore.places.liurnia.wayside#artists_shack
+    In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The painter left a
+    picture in it.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -411,8 +424,8 @@ known topic fact s0 text lore.things.gathered.root_resin
     Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
     such roots, and by some trees above ground.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -628,6 +641,8 @@ known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
+known topic rumour s0 text lore.places.limgrave.wayside#chapel
+    The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.

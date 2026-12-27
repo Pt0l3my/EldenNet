@@ -288,8 +288,8 @@ known topic fact s0 text lore.things.crafts.tailoring
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
-    in graveyards and catacombs.
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.wayside.lights
     Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
     keep both hands for a fight.
@@ -518,12 +518,17 @@ known topic rumour s0 text lore.places.limgrave.tombs#deathtouched
 known topic rumour s0 text lore.places.limgrave.tombs#fringefolk
     The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An
     imp's seal shuts its door, and a great chariot rolls up and down its passages.
-known topic rumour s0 text lore.places.limgrave.tombs#stormhill_gaol
+known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
 known topic rumour s0 text lore.places.limgrave.traders
     Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
     the road just east of the Saintsbridge.
+known topic rumour s0 text lore.places.limgrave.wayside#artists_shack
+    In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture
+    in it.
+known topic rumour s0 text lore.places.limgrave.wayside#siofra_well
+    The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -1020,6 +1025,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s0 text lore.places.roundtable.hold
 - known topic rumour s0 text lore.powers.fingers.two_fingers
@@ -1055,6 +1061,9 @@ known topic rumour s0 text lore.things.wayside.skulls
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s0 v1 lore.places.limgrave.tombs#stormhill_gaol
+    The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
+    in it no more. It is an empty ring of stone in the west of Stormhill.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within

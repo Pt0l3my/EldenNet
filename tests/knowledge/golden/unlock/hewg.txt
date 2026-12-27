@@ -323,8 +323,8 @@ known topic fact s0 text lore.things.gathered.golden_dung
     Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
     little too. They lie hidden in woods and thickets, and never dry out.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
-    in graveyards and catacombs.
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.gathered.hot_stones
     The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
     break. Another stone forms where giant ants live, and a mist made from it eats at armour.
@@ -351,8 +351,8 @@ known topic fact s0 text lore.things.gathered.root_resin
 known topic fact s0 text lore.things.gathered.smouldering_flower
     The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.

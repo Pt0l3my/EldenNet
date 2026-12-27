@@ -361,6 +361,18 @@ known topic fact s0 v0 lore.places.caelid.rule#lord
     Caelid is the general Radahn's land, and his soldiers hold it in his name.
 known topic fact s0 text lore.places.caelid.traders
     In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
+known topic fact s0 text lore.places.caelid.wayside#waypoint_ruins
+    In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of
+    stone coffins underneath.
+known topic fact s0 text lore.places.caelid.wayside#rotting_shack
+    The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead shuffle
+    about it, and one keeps to a corner inside.
+known topic fact s0 text lore.places.caelid.wayside#swamp_tower
+    The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond
+    its sealed door.
+known topic fact s0 text lore.places.caelid.wayside#gateway
+    The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
+    dogs roam there.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -447,8 +459,8 @@ known topic fact s0 text lore.places.liurnia.ruins#converted
 known topic fact s0 text lore.places.liurnia.ruins#fringe
     The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia.
 known topic fact s0 text lore.places.liurnia.ruins#lookout
-    A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
-    at whoever comes near.
+    A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and
+    strikes at whoever comes near.
 known topic fact s0 text lore.places.liurnia.caves#stillwater
     Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The water in it
     is poison, and a knight eaten by the scarlet rot holds the far end.
@@ -476,11 +488,24 @@ known topic fact s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
 known topic fact s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic fact s0 text lore.places.liurnia.tombs#royal_grave
+    The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way
+    to it is through the house and out at the back.
 known topic fact s0 v0 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic fact s0 text lore.places.liurnia.traders
     In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
     the far end of the bridge that runs south-east from the academy's gate.
+known topic fact s0 text lore.places.liurnia.wayside#ainsel_well
+    The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a golem
+    before it. A lift in it goes far down.
+known topic fact s0 text lore.places.liurnia.wayside#temple_quarter
+    The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them.
+known topic fact s0 text lore.places.liurnia.wayside#revenger
+    The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
+known topic fact s0 text lore.places.liurnia.wayside#artists_shack
+    In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The painter left a
+    picture in it.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -596,8 +621,8 @@ known topic fact s0 text lore.things.gathered.golden_dung
     Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
     little too. They lie hidden in woods and thickets, and never dry out.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
-    in graveyards and catacombs.
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.gathered.hot_stones
     The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
     break. Another stone forms where giant ants live, and a mist made from it eats at armour.
@@ -624,8 +649,8 @@ known topic fact s0 text lore.things.gathered.root_resin
 known topic fact s0 text lore.things.gathered.smouldering_flower
     The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.
@@ -836,7 +861,9 @@ known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.dragonbarrow.traders
-    A trader lives alone in a shack at the western end of the Dragonbarrow.
+    A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
+known topic rumour s0 text lore.places.dragonbarrow.wayside#siofra_well
+    In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -856,6 +883,15 @@ known topic rumour s0 text lore.places.gelmir.caves#seethewater
 known topic rumour s0 text lore.places.gelmir.caves#grave
     The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
     through it.
+known topic rumour s0 text lore.places.gelmir.wayside#corpse_stench
+    The Corpse-Stench Shack stands low on Mount Gelmir, north-west of the Bridge of Iniquity. A dead troll hangs by its
+    feet beside it, and stray dogs are about.
+known topic rumour s0 text lore.places.gelmir.wayside#craftsmans
+    The Craftsman's Shack stands in the south of Mount Gelmir, beyond the fort and the molten rock. Nothing stirs there
+    now.
+known topic rumour s0 text lore.places.gelmir.wayside#hermits
+    The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a
+    bear hunts close by.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -936,9 +972,16 @@ known topic rumour s0 text lore.places.limgrave.tombs#deathtouched
 known topic rumour s0 text lore.places.limgrave.tombs#fringefolk
     The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An
     imp's seal shuts its door, and a great chariot rolls up and down its passages.
-known topic rumour s0 text lore.places.limgrave.tombs#stormhill_gaol
+known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
+known topic rumour s0 text lore.places.limgrave.wayside#artists_shack
+    In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture
+    in it.
+known topic rumour s0 text lore.places.limgrave.wayside#siofra_well
+    The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
+known topic rumour s0 text lore.places.limgrave.wayside#chapel
+    The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.
@@ -1301,6 +1344,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
+- known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 + self - - s2 text at_the_body
     You are a hunter of witches, and you stand over the dead body of the sorceress Sellen, in a cellar on the Weeping
     Peninsula. You do not believe she is finished: you found the body empty, and expect her to appear again in another.
@@ -1357,8 +1401,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
-    Tarnished who kill their own kind.
+    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
+    kind, has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.edgar#seen
     The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v1 lore.figures.dragons.greyll#seen
@@ -1382,6 +1426,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     Gelmir, past the soldiers' camps.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s0 v1 lore.places.limgrave.tombs#stormhill_gaol
+    The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
+    in it no more. It is an empty ring of stone in the west of Stormhill.
 + known topic rumour s3 text lore.places.underground.blood_palace
     In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
     dynasty to begin.

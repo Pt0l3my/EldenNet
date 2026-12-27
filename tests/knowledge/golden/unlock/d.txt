@@ -435,12 +435,17 @@ known topic fact s0 text lore.places.limgrave.tombs#deathtouched
 known topic fact s0 text lore.places.limgrave.tombs#fringefolk
     The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An
     imp's seal shuts its door, and a great chariot rolls up and down its passages.
-known topic fact s0 text lore.places.limgrave.tombs#stormhill_gaol
+known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
 known topic fact s0 text lore.places.limgrave.traders
     Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
     the road just east of the Saintsbridge.
+known topic fact s0 text lore.places.limgrave.wayside#artists_shack
+    In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture
+    in it.
+known topic fact s0 text lore.places.limgrave.wayside#siofra_well
+    The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -634,8 +639,8 @@ known topic fact s0 text lore.things.gathered.golden_dung
     Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
     little too. They lie hidden in woods and thickets, and never dry out.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
-    in graveyards and catacombs.
+    Grave violets are purple flowers that grow in graveyards and catacombs. A pot with some in it sets angry spirits on
+    whoever it hits.
 known topic fact s0 text lore.things.gathered.hot_stones
     The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
     break. Another stone forms where giant ants live, and a mist made from it eats at armour.
@@ -662,8 +667,8 @@ known topic fact s0 text lore.things.gathered.root_resin
 known topic fact s0 text lore.things.gathered.smouldering_flower
     The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.
@@ -1061,7 +1066,13 @@ known topic rumour s0 v0 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic rumour s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps a shack in the north of the capital's outskirts.
+    trades keeps the Hermit Merchant's Shack in the north of the capital's outskirts.
+known topic rumour s0 text lore.places.altus.wayside#pastures
+    Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside
+    the village, and burning dead walk the eastern one.
+known topic rumour s0 text lore.places.altus.wayside#lookout
+    A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers
+    hold the fields before it.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -1127,6 +1138,18 @@ known topic rumour s0 v0 lore.places.caelid.rule#lord
     Caelid is the general Radahn's land, and his soldiers hold it in his name.
 known topic rumour s0 text lore.places.caelid.traders
     In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
+known topic rumour s0 text lore.places.caelid.wayside#waypoint_ruins
+    In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of
+    stone coffins underneath.
+known topic rumour s0 text lore.places.caelid.wayside#rotting_shack
+    The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead shuffle
+    about it, and one keeps to a corner inside.
+known topic rumour s0 text lore.places.caelid.wayside#swamp_tower
+    The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond
+    its sealed door.
+known topic rumour s0 text lore.places.caelid.wayside#gateway
+    The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it, and huge
+    dogs roam there.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
@@ -1139,7 +1162,9 @@ known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.dragonbarrow.traders
-    A trader lives alone in a shack at the western end of the Dragonbarrow.
+    A trader lives alone in the Isolated Merchant's Shack at the western end of the Dragonbarrow.
+known topic rumour s0 text lore.places.dragonbarrow.wayside#siofra_well
+    In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -1161,6 +1186,15 @@ known topic rumour s0 text lore.places.gelmir.caves#grave
     through it.
 known topic rumour s0 text lore.places.gelmir.traders
     Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
+known topic rumour s0 text lore.places.gelmir.wayside#corpse_stench
+    The Corpse-Stench Shack stands low on Mount Gelmir, north-west of the Bridge of Iniquity. A dead troll hangs by its
+    feet beside it, and stray dogs are about.
+known topic rumour s0 text lore.places.gelmir.wayside#craftsmans
+    The Craftsman's Shack stands in the south of Mount Gelmir, beyond the fort and the molten rock. Nothing stirs there
+    now.
+known topic rumour s0 text lore.places.gelmir.wayside#hermits
+    The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a
+    bear hunts close by.
 known topic rumour s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic rumour s0 text lore.places.haligtree.tale#maker
@@ -1181,6 +1215,15 @@ known topic rumour s0 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic rumour s0 text lore.places.leyndell.wayside#erdtree_church
+    The Minor Erdtree Church stands outside the western gate of Leyndell, in the capital's outskirts.
+known topic rumour s0 text lore.places.leyndell.wayside#colosseum
+    The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city.
+known topic rumour s0 text lore.places.leyndell.wayside#isolated_tower
+    The Isolated Divine Tower stands apart from the others, and no road goes there.
+known topic rumour s0 text lore.places.leyndell.wayside#catacombs
+    The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
+    circles there.
 known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.castle
@@ -1190,6 +1233,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.limgrave.wayside#chapel
+    The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -1255,6 +1300,12 @@ known topic rumour s0 v0 lore.places.mountaintops.caves#contender
     who once came close to being Elden Lord.
 known topic rumour s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
+known topic rumour s0 text lore.places.mountaintops.wayside#repose
+    The Church of Repose stands in the south of the Mountaintops, beyond the Guardians' Garrison, across a gorge that a
+    great chain spans.
+known topic rumour s0 text lore.places.mountaintops.wayside#lofty
+    The Shack of the Lofty stands in the north of the Mountaintops, below the cliffs beyond Stargazers' Ruins.
+    Misbegotten and great bats are about it.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -1348,15 +1399,20 @@ known topic rumour s0 text lore.places.weeping_peninsula.tombs#tombsward
 known topic rumour s0 text lore.places.weeping_peninsula.tombs#impaler
     The Impaler's Catacombs have their doors in the tall cliffs on the east side of the Weeping Peninsula. Imps climb
     the walls, and one floor rises to press whoever stands on it against spikes.
-known topic rumour s0 text lore.places.weeping_peninsula.tombs#weeping_gaol
+known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
     The Weeping Evergaol, a ring of stone, stands in the open in the north-west of the Weeping Peninsula. A warrior of
     Zamor, a town in the far snows, is held in it.
 known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
     The Weeping Peninsula is Godrick's, as Stormveil is, and Castle Morne at its far end was held in his name until the
     rising there.
 known topic rumour s0 text lore.places.weeping_peninsula.traders
-    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack
-    at the western end.
+    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in the
+    Isolated Merchant's Shack at the western end.
+known topic rumour s0 text lore.places.weeping_peninsula.wayside#fourth_church
+    The Fourth Church of Marika stands in the west of the Weeping Peninsula, beyond the Weeping Evergaol.
+known topic rumour s0 text lore.places.weeping_peninsula.wayside#forest_tower
+    The Forest Lookout Tower stands on the edge of a cliff in the north of the Weeping Peninsula, a little south-west of
+    the Bridge of Sacrifice. Soldiers keep about it.
 known topic rumour s0 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -1896,6 +1952,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
++ known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#albinauric_rise
+    Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone before its
+    door.
++ known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#derelict
+    The Apostate Derelict, an old church, stands in the far north-west of the Consecrated Snowfield, past a walking tomb
+    that is dangerous to come near.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -2068,6 +2130,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#snow_tomb
     The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the graves
     walks there, eaten with rot.
++ known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#albinauric_rise
+    Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone before its
+    door.
++ known topic rumour s3 text lore.places.mountaintops.wayside_snowfield#derelict
+    The Apostate Derelict, an old church, stands in the far north-west of the Consecrated Snowfield, past a walking tomb
+    that is dangerous to come near.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -2151,6 +2219,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.figures.as_found.varre#seen
 - known topic fact s0 v0 lore.figures.as_found.yura#seen
 - known topic fact s0 v0 lore.figures.as_found.boc#seen
+- known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
@@ -2173,6 +2242,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.mountaintops.caves#contender
+- known topic rumour s0 v0 lore.places.weeping_peninsula.tombs#weeping_gaol
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
@@ -2187,12 +2257,15 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
-    Tarnished who kill their own kind.
+    The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own
+    kind, has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s0 v1 lore.places.limgrave.tombs#stormhill_gaol
+    The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
+    in it no more. It is an empty ring of stone in the west of Stormhill.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -2281,6 +2354,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     dynasty to begin.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
+    The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
+    ring of stone in the north-west of the Weeping Peninsula.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
     Corhyn has left the Roundtable Hold.
 + known topic fact s3 text lore.figures.the_hold.gideon#left

@@ -1,0 +1,88 @@
+# V94: places asked for by the name that the map shows (B180), the lines that V93 found at fault, worded anew, two more
+# evergaols whose captives have fallen, and two places that we made up (docs/lore/reviews/V94 on docs/lore).
+#   eldennet-engine eval --set tests/v94/v94.toml --jobpack <folder>
+schema = 1
+name = "v94"
+
+[[run]]
+pack = "v94-places-by-name"
+code = "places"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-places-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "places"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-places-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "places"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-places-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "places"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-places-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "places"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-places-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "fallen"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-gaol-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "fallen"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-left-kale.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "string"
+kind = "test_question"
+scenario = "../scenarios/talk/b174-gathered-kale.toml"
+arms = ["positive"]
+turns = [3, 4]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "gone"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-left-kale.toml"
+arms = ["positive"]
+turns = [2, 3, 4]
+repeat = 8
+
+[[run]]
+pack = "v94-places-by-name"
+code = "nowhere"
+kind = "test_question"
+scenario = "../scenarios/talk/v94-nowhere-kale.toml"
+arms = ["positive"]
+repeat = 8

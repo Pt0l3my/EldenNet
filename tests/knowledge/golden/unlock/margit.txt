@@ -250,8 +250,8 @@ known topic fact s0 text lore.things.gathered.root_resin
     Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
     such roots, and by some trees above ground.
 known topic fact s0 text lore.things.gathered.string
-    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
-    can be flung behind one's back. Demi-humans often have some string on them.
+    String is good for grease and for pots: a lump of grease with a string to it is on the blade in a moment, though it
+    doesn't last, and a pot with one can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -457,12 +457,17 @@ known topic rumour s0 text lore.places.limgrave.tombs#deathtouched
 known topic rumour s0 text lore.places.limgrave.tombs#fringefolk
     The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An
     imp's seal shuts its door, and a great chariot rolls up and down its passages.
-known topic rumour s0 text lore.places.limgrave.tombs#stormhill_gaol
+known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
 known topic rumour s0 text lore.places.limgrave.traders
     Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
     the road just east of the Saintsbridge.
+known topic rumour s0 text lore.places.limgrave.wayside#artists_shack
+    In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture
+    in it.
+known topic rumour s0 text lore.places.limgrave.wayside#siofra_well
+    The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -718,6 +723,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
+- known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.
@@ -757,6 +763,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ground of the Dragonbarrow, above Sellia.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic rumour s0 v1 lore.places.limgrave.tombs#stormhill_gaol
+    The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is
+    in it no more. It is an empty ring of stone in the west of Stormhill.
 
 == margit @ midway
 = as @ after_godrick

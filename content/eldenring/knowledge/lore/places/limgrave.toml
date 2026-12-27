@@ -403,7 +403,14 @@ review  = "B154-caves-and-tombs-by-name"
   subjects = ["region:stormhill"]
   topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
   lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
-  text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.stormhill_prisoner')"]
+    text    = "The knight who was held in the Stormhill Evergaol, one of the old days who served Godfrey, the first Elden Lord, is in it no more. It is an empty ring of stone in the west of Stormhill."
 
 # B165: where the land's traders are to be found. The one in the Church of Elleh has a line of his own (B63).
 [[entry]]
@@ -420,3 +427,34 @@ content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
 text    = "Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by the road just east of the Saintsbridge."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.limgrave.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.limgrave.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "artists_shack"
+  topics  = ["artist's shack", "painter's shack", "shack with a painting"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Limgrave", "Summonwater", "Village", "Artist", "Shack"]
+  text    = "In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left a picture in it."
+
+  [[entry.part]]
+  id      = "siofra_well"
+  topics  = ["siofra river well", "siofra well", "well in the mistwood", "lift to the siofra"]
+  lexicon = ["Siofra", "River", "Well", "Mistwood", "Erdtree"]
+  text    = "The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far down."
+
+  [[entry.part]]
+  id      = "chapel"
+  audience = ["home:limgrave~rumour", "home:liurnia~rumour", "kind:guide~rumour", "kind:learned~rumour"]
+  topics  = ["chapel of anticipation"]
+  lexicon = ["Chapel", "Anticipation", "Liurnia"]
+  text    = "The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there."
