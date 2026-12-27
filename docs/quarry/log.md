@@ -3168,3 +3168,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **How it was found:** by the whole build in a tree of mine with the option off. The voice tests and the DLL alone would not have shown it.
 - **A build that stops leaves older files behind.** The three sound cases passed after it, with the launcher of an earlier build. A case counts only when what it starts was linked after the last change.
 - (METHOD) A change to the launcher is built with the option on and off before it is merged.
+
+### y1.201 A name that nobody knows: what the detector takes for one, asked with 20,000 words
+
+`2026-12-27` · FACT (counted with the shipped content of feat/lore 5fabbdce8) · METHOD · `#devkit` `#lore` `#knowledge` · refs: B182, V94, V95; branch test/name-asked
+
+- **What it is:** a question that names somebody whom no text of the content holds gets one line in the prompt, that the speaker knows nothing of them. It has to be sparing: a line about an everyday word would make a character deny a thing that everybody knows.
+- **Counted:** of 197 questions on the game's own names, the people and places of the base game are all known; unknown are the expansion's people, some items, and Serosh, Leonard and Polyanna. Of 380 questions as a player would type them, 24 named something, about a third of them rightly. Of the 3,000 most used English words about 290 pass for a name in small letters, nearly all of them words that nobody would ask a character about.
+- **What it costs:** 0.06 to 0.2 ms a question, 3 ms at the most.
+- **Two texts were missing** from what counts as told before: what somebody near has just said, and the game's own next line that a reply is to tell. The prompt could deny a name that stood in it. Mended, with a case.
+- (METHOD) A rule that looks at words is tried on a whole list of common words, and on questions as people type them. The list shows how large the gap is, the questions show whether it matters. The list itself (its data is under a share-alike licence) stays out of the repository.
