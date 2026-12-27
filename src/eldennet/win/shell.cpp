@@ -520,7 +520,15 @@ DWORD core_loop(void* param) noexcept {
 #else
     store_start(s, store_in);
 #endif
-    core->set_meaning(search_for_core());
+    // The search by meaning: the model that is open now, and the other one once it is chosen and has been read.
+    std::uint32_t search_seen = 0;
+    const auto take_search = [&] {
+      const std::uint32_t turn = search_turn();
+      if (turn == search_seen) return;
+      search_seen = turn;
+      core->set_meaning(search_for_core());
+    };
+    take_search();
     for (en::core::CoreInput& i : store_in) step(std::move(i), mono_ms());
     // Pause AI (D15): the pages' ask (ai_pause) or the tests' switch, taken by the core at once: the ladder to L2, or
     // back to what the rest of the state gives.
@@ -571,6 +579,7 @@ DWORD core_loop(void* param) noexcept {
         guards_told |= 1u << c;
         log(Line("guard").word("caught", en::proto::to_string(component)), LogLevel::Error);
       }
+      take_search();
       take_pause(now);
       // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
       if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
@@ -760,6 +769,7 @@ DWORD core_loop(void* param) noexcept {
         if (en::shell::edit_behaviour(b, e)) behaviour(b, "pages");
       }
       s.behaviour_edits.clear();
+      take_search();
       take_pause(now);    // asked by a command of this wake's
       take_prebake(now);  // likewise AI › Models and servers' Write lines now
       take_record();      // and Workshop's Record this session
