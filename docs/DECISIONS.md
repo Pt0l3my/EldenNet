@@ -6530,6 +6530,9 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 - Later (2026-12-26, the owner's yes, for package 67 alone): the voice's number led to one that no sound has, and the
   player's own voice volume and subtitle setting read. What it showed is in WHY§2053. To write how loud the voices play is
   outside this decision, and a question of its own if it is ever needed.
+- Later (2026-12-27, Lodestar's round 61): the save doesn't keep the change. The first job of package 67, played once
+  more, had the text's number of one line at none for 71 seconds while the game saved, and that part of the save was the
+  same in all four copies. FACT for a text's number in one line, LIKELY for a voice's.
 
 ## O269
 
@@ -6819,6 +6822,11 @@ their files' names, which stay on the PC as the files do.
 
 *Note (2026-12-27, the owner, after an evening with prealpha.17).* "all the NPCs worked with custom voice sample."
 
+*Note (2026-12-27, the owner, with prealpha.19 in hand).* A recording, the player's own or the game's, goes to the speech
+server under the character's name: "can you just use the NPC's name and that's it when sent to TTS?"; "whatever named
+file I set for an NPC, it's always <NPC name>.wav that gets sent to TTS. For the player: Tarnished.wav". Built so; what
+it means for a server that keeps the first recording under a name is in WHY§2083.
+
 ## O278
 
 **May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Decided by the owner*
@@ -6918,3 +6926,60 @@ EldenNet writes nothing, and what it changed goes back when the feature is turne
 packages alone.
 
 **Follows from.** O101; GraceUI's G16; GR178 and GR179.
+
+## O281
+
+**Where does the file go that a tester's last key packs?** · *2026-12-27 · Decided by the owner*
+
+**Question.** The owner asked Lodestar for one more key past the last step of a test list, for EldenNet's own lists too:
+it packs everything the round made into one 7z, named by what it is and the date, for the browser to download. A browser
+can only be reached while something serves the page, and the round's logs are whole only once the game has closed. May
+the file go straight into the player's Downloads folder, with Explorer open on it?
+
+**Decision.** Yes. **F7** is there once the list is at its end. The file is made when the game has closed and goes into
+the folder that Windows names as Downloads, wherever the player has moved it, and Explorer opens with it chosen. It
+replaces nothing: a second one of the day is `-2`. Where there is no such folder, or it can't be written to, it stays
+with the round's own files, and the console says so.
+
+**Owner's words.** "can you add another button F7 that becomes available at the end of the job and compresses all
+logs/pictures/other files into 7z compressed file and downloads it in browser. also make it automatically name itself
+what it is with date."; "tell this to engine as well, for their tests"; and, to the question, "Use Downloads folder"
+(all 2026-12-27, to Lodestar)
+
+**What stays.** What may be packed is what Pack all logs may pack (proposal 0020 §9), and of a job's folder only what
+the job itself wrote: never a save, a dump or the keys' file (WHY§2081). The folder's place stands in no log and on no
+console line, only "your Downloads folder". The file is the player's: EldenNet sends it nowhere, and no forget takes it.
+
+**Who does what.** Lodestar builds it for the packages that read or try the game; Engine Support for EldenNet's own
+lists, on the same key and the same words.
+
+**Follows from.** O258, O265, O268.
+
+## O282
+
+**Each memory by itself: to read, to edit, to delete** · *2026-12-27 · Decided by the owner*
+
+**Question.** History › Memories showed a character's journal as one text and their keepsakes in a table to look at, and
+the only thing to press was Forget this character, which takes everything. The first design had left editing out
+(GraceUI D13), so that a memory stays what the person took it for.
+
+**Decision.** Everything that a character remembers is listed one by one, and each can be opened, edited and deleted.
+
+**Owner's words.** "when I tried to delete memory from kale I got this error. also memories should be listed
+individually not kept as one unit that gets deleted, all the separate memories for the NPC should be listed and each
+should be able to view, edit, delete." (2026-12-27)
+
+**What we settle ourselves, unless the owner says otherwise.** What counts as a memory is whatever a prompt tells the
+character of themselves and the player: the story so far, each thing they kept, how they see somebody, what they want,
+what they learned, how they see themselves, how they speak with the player, the player's name, what the last talk left
+them feeling, and the last talk itself while it is told word for word. The last talk is a record: it can be deleted, not
+edited. New words have the length that the memory job itself has. A memory goes from every version of the journal; after
+any change the last talk is told word for word no more; one backup is taken before the first change of a session
+(WHY§2085). An earlier journey is read only, and with the game closed the page is for reading. What was sent to a model
+before stays under AI › Payloads, and the player's own record of a talk under History › Conversations.
+
+**What it changes.** The store's and the core's messages (`db::ChangeMemory`), the page History › Memories, two commands
+(`memory.edit`, `memory.delete`), the guide on privacy; MEM §9.5 and PAGES §4.6.5 have a note. GraceUI's side is its
+protocol 1.44, a window to edit a text from a row.
+
+**Follows from.** O43, O45; GraceUI's D13, which this replaces for EldenNet's pages.

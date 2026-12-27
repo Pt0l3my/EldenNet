@@ -2097,6 +2097,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
 | 2080 | 2026-12-27 | A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone | LIKELY | `#engine` `#lodestar` `#gal` `#overlay` |
 | 2081 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
+| 2082 | 2026-12-27 | A short opening joined to the next sentence makes the speech model run past the line's end | FACT, DECIDED | `#voice` `#speech` |
+| 2083 | 2026-12-27 | A recording goes to the speech server under its character's name | DECIDED | `#voice` `#speech` |
+| 2084 | 2026-12-27 | A page's button is tested with what the page sends, not with the command's own word | METHOD | `#pages` `#testing` |
+| 2085 | 2026-12-27 | What a memory deleted by hand must take with it | DECIDED | `#memory` `#pages` |
 
 ## Entries
 
@@ -29587,3 +29591,71 @@ still names the person or the place.
 - And (Quarry's QS78): names to keep back are the names that we thought of, and a tester may have put anything into the
   folder, a save packed by hand among it. So the caller may say which files are their own (`Ask::takes`); the others
   stay out and are counted, for the tester to be told.
+
+### 2082. A short opening joined to the next sentence makes the speech model run past the line's end
+
+`2026-12-27` · FACT, DECIDED · `#voice` `#speech` · refs: WHY§1954, WHY§1878, WHY§2062, WHY§2075; O260
+
+- The owner's report on a guide's late voice, by the agent of their speech proxy: the server failed one of her lines
+  because the model ran past its end, and each of her slow lines opened with a word or two and went on with a
+  sentence.
+- FACT, counted over 971 lines of that proxy's own logs: the model ran on in 6 of 144 lines whose first sentence is a
+  word or two with more behind it, in 3 of 48 with a longer first sentence, and in 5 of 779 single sentences. All four
+  of EldenNet's own that ran on had such an opening. Alone, 47 of 47 very short lines came out right, in half a
+  second.
+- The joining was ours: WHY§1954 has a sentence of fewer than three words said with the next one, so that a word alone
+  shouldn't sound clipped. It cost seconds of silence, and once the line.
+- DECIDED: every sentence is a request of its own, however short, in replies and in lines that are known whole. The
+  page keeps its words together, and the pause between two sentences of one voice stays 120 ms.
+- So WHY§2075's slow sample was at most a part of it: a line that ran on was counted against the sample. The rule that
+  gave a sample up for that is out again: it rested on this, and a server that keeps the first recording under a name
+  (WHY§2083) would never have heard the other one. The rule that prefers a briskly said recording stays.
+- A sentence that failed is asked for a second time only where the server refused within two seconds: a line that ran
+  on runs on again, while the player waits. A line that somebody says of their own accord gets its second try all the
+  same, since nobody waits for it; a stand-in case that had been there since WHY§2062 found that the new rule had
+  taken it away.
+
+### 2083. A recording goes to the speech server under its character's name
+
+`2026-12-27` · DECIDED · `#voice` `#speech` · refs: O277, O270, O278, WHY§2030
+
+- The owner's wish: "can you just use the NPC's name and that's it when sent to TTS?" A recording had gone out under a
+  number of its own contents, so that a server which keeps files never took one for another.
+- Now it is the name as the lists show it (never one the journey hasn't told), in plain letters, since the proxy makes
+  an underscore of any other. The player's is `Tarnished.wav`. The name of the player's own file goes nowhere.
+- FACT, read in that proxy's published source: a name that arrives with contents known under another name is refused
+  as a mix-up. Two characters may speak from one recording. So the lowest bit of one sample in 61 follows the name:
+  nobody can hear it, and the contents differ.
+- FACT, there too: what it holds under a name stays, and a later upload under that name with other contents is
+  ignored. After a change of somebody's voice, such a server speaks with the former one until its copy is deleted
+  there. The guide on voices says so, and the owner is told what one would change in their proxy. EldenNet can't cure
+  it while the name is to stay the same.
+
+### 2084. A page's button is tested with what the page sends, not with the command's own word
+
+`2026-12-27` · METHOD · `#pages` `#testing` · refs: O282, WHY§1958
+
+- The owner pressed Forget this character and read "That value is not allowed here." The page sends the row's key
+  under the word that its button names, `id`; the command looked for `key`. The unit tests and the stand-in case had
+  each sent `key` by hand, as the code did, and had passed since the day the button was made.
+- Now one test reads the page data and presses every button and form there is, on rows of the fixtures, with the
+  arguments as the page would make them, 40 and more; and it fails for a command that is unknown, not allowed or not
+  found. With the old command put back it was red with the owner's very words.
+- The stand-in case takes its keys from the rows it was sent, too.
+
+### 2085. What a memory deleted by hand must take with it
+
+`2026-12-27` · DECIDED · `#memory` `#pages` · refs: O282, WHY§1515, WHY§1876
+
+- A journal is written anew after each talk from the one before it, and every version is kept. Deleted in the newest
+  alone, a memory would be back after a save is loaded that goes behind that version. So it goes from every version;
+  new words for one of the kept things stand in every version too, while the story so far and the feeling, which each
+  version words for itself, change in the newest alone.
+- The last talk is told to the model word for word for a while. What the journal has already taken from it would come
+  back by that way, so any change by hand ends it. The player's own record of the talk stays.
+- A memory being written while the player changes one would be written from what they had held before: that call is
+  dropped and asked for again, on what they hold now.
+- The story so far is one text on everything. It may still tell of a memory that is gone, and no rule can cut one
+  thing out of it: the page says so where it is opened, and it can be edited or deleted like the others.
+- One backup before the first change of a session, not one for each: three are kept, and three small edits would have
+  pushed out the one that holds yesterday.

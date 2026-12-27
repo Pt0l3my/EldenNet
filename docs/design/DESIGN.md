@@ -3007,4 +3007,6 @@ table.
 | [O278](../DECISIONS.md#o278) | May a search find a character by a name that the journey hasn't told yet? | Yes, and the list still shows the first one | Decided 2026-12-27 |
 | [O279](../DECISIONS.md#o279) | May a test package lead one person's voice to a silent sound of the game's own, and put it back? | Yes, this one try, on one person; the loudness of all voices stays untouched | Decided 2026-12-27; Lodestar's package 69 |
 | [O280](../DECISIONS.md#o280) | May EldenNet move and hide the game's own compass? | Yes, its place and its visibility alone; a switch and X and Y under Settings › Interface, placed on the screen by arrows | Decided 2026-12-27; narrows O101; Lodestar finds the place first |
+| [O281](../DECISIONS.md#o281) | Where does the file go that a tester's last key packs? | Into the player's Downloads folder, once the game has closed, with Explorer open on it | Decided 2026-12-27 |
+| [O282](../DECISIONS.md#o282) | Each memory of a character by itself? | Yes: listed one by one, each to read, to edit and to delete | Decided 2026-12-27; replaces GraceUI's D13 for EldenNet's pages |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

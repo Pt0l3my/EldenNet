@@ -1940,6 +1940,21 @@ The RAM caches (bundle, facts, K-store audiences) drop P at once. Forgetting P a
 - P's rows in `memories` and what `decisions` holds about P go as well, and a test over the schema names every table
   with a journey or a persona, so that a later one is not left out unseen.
 
+*Since 2026-12-27 (the owner's O282; WHY§2085; engine wip/b34), one memory alone:* `db::ChangeMemory{journey, persona,
+item, text}` words one memory of P's anew, or without a text takes it away. The items are `summary`, `feeling`, `name`,
+`talk`, a keepsake's id (`k3`) and the lived layer's (`t1`, `a2`, `l1`, `s`, `m`).
+
+- Taken away, it goes from every version of the journal or of the lived layer in `j`, so that a rollback doesn't bring it
+  back. New words stand in every version too, those of the summary and the feeling in the newest alone; a keepsake or an
+  entry worded anew loses its `check_key`, since what verified it was the old words.
+- Any change ends the word-for-word telling of the lines that the newest journal has taken in (§4.3's last talk): P's
+  audience rows of those lines go, the transcript stays. `talk` takes all of P's direct lines so, and the memory jobs
+  waiting on that conversation are done.
+- One `pre-forget` backup before the first change of a session. A memory call of P's that is under way is cancelled and
+  asked for again on what P then holds. Refused like a Forget while someone talks or memory is busy; an item P no longer
+  has is answered as gone, and nothing is written.
+- The limits are the memory job's own: 900 bytes for the summary, 200 for the rest, 32 for the name.
+
 ### 9.6 Tests (DESIGN §14: trim at 3 cut points)
 
 **Oracle method:** `trim(full_db, cut)` must equal `replay(recording up to cut, then drain queued jobs with recorded replies)` on every table, ignoring wall times. The fixture is §2.8's recording.

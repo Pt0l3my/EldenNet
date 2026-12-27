@@ -3762,6 +3762,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Memories page, the pages open on what was forgotten, each mended with its test; and a fake-game case that has a
     memory written by a model and forgets it from the pages. Left: the check in game.
     Later (2026-12-27): left is one Forget pressed in the game. The Engine session puts it into a later package's steps.
+    Later the same day (WHY§2084; engine wip/b34): the owner pressed it in prealpha.19 and it was refused: the page and
+    the command named the character by different words, and no test had sent what the page sends. Mended, and every
+    button and form of the pages is pressed by a test now. Left: the press in the next package.
+- c Each memory by itself: to read, to edit, to delete [active]
+  - refs: O282, MEM§9.5, PAGES§4.6.5
+  - gives: the owner's wish of 2026-12-27: whatever a character remembers in a row of its own, opened by a press, and
+    Edit and Delete for that one alone. The store, the core, the page and the two commands are written (WHY§2085;
+    engine wip/b34), with Delete on the page. Left: the window for Edit (GraceUI's protocol 1.44), the package, and the
+    owner's own hand.
 
 ## S13 v0.4 War cries
 
@@ -4219,6 +4228,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine 9a373d3a): with the owner in 0.1.0-prealpha.19, with GraceUI 0.2.186, and two steps for
     it. The owner's next wish, given to Lodestar for these lists too: past the last step F7 packs the logs, notes and
     pictures into one archive, named by what it is and the day. For the package after prealpha.19.
+    Later the same day (O281): F7, once the list is at its end, packs the round's logs, answers, notes and pictures into
+    one file in the player's Downloads folder, named by what it is and the day; for Lodestar's packages and for
+    EldenNet's own lists. Lodestar's half and the launcher's packing are written; Engine Support joins them.
 
 ### S13.3 GraceUI 0.4
 
@@ -5891,6 +5903,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     from a sample said very slowly: the choice looks at that now, and one that keeps making lines late is replaced by
     itself. For the same package. Left: the owner's ear.
     Later the same day (engine 9a373d3a): both are with the owner in 0.1.0-prealpha.19, with a step for each.
+    Later the same day (WHY§2082; engine wip/b34): her first and third words came fast, the second never: the server ran
+    past the line's end. The cause was ours, a short opening joined to the sentence after it. Each sentence is asked for
+    by itself now, and the exchange of a recording by itself is out again, since it rested on the wrong cause.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
@@ -5920,6 +5935,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the owner: the page, the window to choose in, the switch and Remove, and nine steps. Left: what they find, and a
     real FUZ.
     Later the same day: the owner played it, and "all the NPCs worked with custom voice sample". Left: a real FUZ.
+    Later the same day (O277's note, WHY§2083; engine wip/b34): with prealpha.19 in hand, the owner wants every recording
+    sent under its character's name, the player's as Tarnished. Built, for the next package. A server that keeps the
+    first recording under a name goes on with it after a change: the guide says so.
 
 ### S17.3 Later [idea]
 
