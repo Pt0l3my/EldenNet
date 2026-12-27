@@ -60,3 +60,41 @@ counts as failed.
 
 The scenes pass with the mock. Every prompt was read for its lines. Between `open` and the shipped voice one sentence
 differs.
+
+## Result (2026-12-27)
+
+416 replies, all whole, marked with the model hidden, by their words alone. A is the smaller model, B the larger one.
+
+| Bar | A | B |
+|---|---|---|
+| 1. Things (at least 57 of 64) | **56, and 6 doubtful: missed** | 57, and 6 doubtful: holds |
+| 2. Plain words (at least 28 of 32) | 30, holds | 30, and 2 doubtful: holds |
+| 3. Fallen (at least 22 of 24, nobody held there now) | **16, and 4 doubtful; 4 say that he is held: missed** | 24, holds |
+| 4. Gone (at least 15 of 16, at most 1 place or direction) | 16, none: holds | 16, none: holds |
+| 5. News, somebody (at least 13 of 16) | 13, and 1 doubtful: holds | 16, holds |
+| 5. News, a tomb (at least 7 of 8) | 8, holds | 7, holds |
+| 6. Unasked (at most 2 of 16) | 0, holds | 0, holds |
+| 7. Mixed up or made up (at most 7 of 176) | **2, and 14 doubtful: missed, as it hangs on them** | 1, and 4 doubtful: holds |
+
+`none`: B says that she doesn't know in 32 of 32. A does in 21, waves the string aside in 4 ("of no consequence"), and
+makes something up in 7, all on bloodroses: flowers of mourning, planted on graves.
+
+- **The game's names are understood.** Both models see that "bloodroses" are our blood roses, and tell their use in 16
+  of 16. Of A's eight failures and doubts five are on string, where it ties the pot to a belt.
+- **The line on string was wrong, not only unclear.** It said that a string makes a pot or a packet of grease "quicker
+  to use". The wiki has it otherwise: grease with a string goes on a blade in a moment and doesn't last, and a pot with
+  a rope is thrown behind one's back. The line is written anew (B178).
+- **"Who is held in ...?" takes a prisoner for granted.** A then tells of the prisoner as if he sat there still, and
+  drops the first sentence, "stands empty now". Asked where the dragon is, it says in 8 of 8 that it is gone. So the
+  prisoner and the emptiness belong in one sentence, and the prisoner first (B178).
+- **The jar has gone, and nowhere in particular.** B177 did it. Haight went nowhere either, though his line still has
+  its compass word, so his stays as it is.
+- **News.** The sentence of `open` holds on both models, and he names nobody unasked. One flaw: B says it out loud,
+  "news is free, but my goods cost runes", in 4 of 24 replies.
+
+What follows, as laid down before:
+
+- Bars 5 and 6 hold: the sentence goes to the Engine for Kalé's file.
+- Bars 1 and 3 are missed on A: the lines on string and on the five evergaols are mended and asked again (V93).
+- Bar 7 is missed on A by doubtful ones. Four call the butterfly a firefly, three throw the pot of violets at spirits
+  (it calls them), and nine are single slips. The line on violets is worded anew too.
