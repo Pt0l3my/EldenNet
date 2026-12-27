@@ -7024,15 +7024,15 @@ same model fetched at the first start: the download stays small, but one more th
 references alone, which find about half.
 **Recommended:** (a).
 
-**Decision.** (a), and SkyrimNet's own model beside it as a choice: Bekko Embedding v1, the a25m size (MIT), fetched only
-when the player picks it.
+**Decision.** (a), and SkyrimNet's own model beside it as a choice: Bekko Embedding v1, the a25m size (MIT), fetched
+only when the player picks it.
 
 **Owner's words.** "yeah sure, can we also ship the bigger embedding model that SN has? / or have it downloaded when
 selected, that's okay too" (2026-12-27)
 
-**What we settle ourselves.** Fetched when selected, not shipped: it is about 230 MB, the package without it about 50. It
-comes from its author's page at a pinned revision and with a pinned sum, into EldenNet's own folder, and the page says
-so before it is picked; until it is there, and when it can't be had, BGE-small serves. Measured beside it: a right
+**What we settle ourselves.** Fetched when selected, not shipped: it is about 230 MB, the package without it about 50.
+It comes from its author's page at a pinned revision and with a pinned sum, into EldenNet's own folder, and the page
+says so before it is picked; until it is there, and when it can't be had, BGE-small serves. Measured beside it: a right
 memory among the first five in 94 against 91 % at 310 memories and 92 against 88 % at 510, on the second hand's lines;
 as much on ours at 510 (82 %).
 
