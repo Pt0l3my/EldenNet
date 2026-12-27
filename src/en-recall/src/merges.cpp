@@ -54,7 +54,8 @@ bool Merges::read(const Gguf& file) {
         return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
       };
       const int high = digit(p[3]), low = digit(p[4]);
-      if (high >= 0 && low >= 0) byte_[static_cast<std::size_t>(high * 16 + low)] = static_cast<std::int32_t>(n);
+      if (high < 0 || low < 0) continue;
+      byte_[static_cast<std::size_t>(high) * 16 + static_cast<std::size_t>(low)] = static_cast<std::int32_t>(n);
     }
   }
   at_.push_back(static_cast<std::uint32_t>(text_.size()));
