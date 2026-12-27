@@ -158,10 +158,39 @@ TEST_CASE("remind: each text has a bound of its own, where the net has a measure
   CHECK(reminded(all, at, &m, {}, 5).empty());
   at.line = "Will you sail again?";
   CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k2"});
-  // Shared words bring it back all the same.
-  at.before.clear();
-  at.line = "Their own baked bread?";
-  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k1"});
+}
+
+TEST_CASE("remind: shared words bring back what the net holds for near enough, and a name also what it doesn't") {
+  std::vector<Keepsake> ks = {keepsake("k1", "They bake their own bread."),
+                              keepsake("k2", "They heard that Halvren waits at the harbour gate."),
+                              keepsake("k3", "Orlaith never writes to them."),
+                              keepsake("k4", "Morning bells wake them."),
+                              keepsake("k5", "They walk by the wall every morning.")};
+  for (int i = 6; i <= 45; ++i) {
+    ks.push_back(keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i)));
+  }
+  const std::vector<Memory> all = kept(ks);
+  CHECK(all[1].names == std::vector<std::string>{"halvren"});
+  CHECK(all[2].names == std::vector<std::string>{"orlaith"});
+  CHECK(all[3].names.empty());  // another memory writes that word small
+  MeaningSearch m = net();
+  const auto brought = [&](const char* line) {
+    TalkMoment at;
+    at.line = line;
+    std::vector<Reminded> r = reminded(all, at, &m, {}, 5);
+    CHECK(std::ranges::all_of(r, [](const Reminded& x) { return x.by == RemindedBy::Words; }));
+    return ids(all, r);
+  };
+  // The net places neither name: to it these lines are about nothing that is kept.
+  CHECK(brought("Does Halvren still wait?") == std::vector<std::string>{"k2"});
+  CHECK(brought("does halvren still wait") == std::vector<std::string>{"k2"});
+  CHECK(brought("Does Orlaith write?") == std::vector<std::string>{"k3"});
+  CHECK(brought("Is the harbour gate open?").empty());
+  CHECK(brought("Good morning! What loud bells.").empty());
+  // A line that is said to anybody: near enough for the net's one bound, not for its own.
+  m.bound = [](std::span<const float>) { return 0.999f; };
+  CHECK(brought("A fine oven.").empty());
+  CHECK(brought("Did you bake that bread?") == std::vector<std::string>{"k1"});
 }
 
 TEST_CASE("remind: a line in letters that the net doesn't know has no numbers, and shared words still count") {

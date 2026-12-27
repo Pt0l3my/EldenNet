@@ -42,9 +42,10 @@ class Model {
   // or its opposite: nothing is ever dropped by it.
   [[nodiscard]] virtual float least() const noexcept = 0;
   [[nodiscard]] virtual float twin() const noexcept = 0;
-  // The likeness from which on a memory may be what this very text is about, by its numbers as `Side::Asked`: `least`, or
-  // more for one that lies near to what people say to anybody ("How much is that?"), which else brings back whatever
-  // lies nearest. It is `least` for a net whose file holds no measure for it, and until `learn_everyday` is done.
+  // The likeness from which on a memory may be what this very text is about, by its numbers as `Side::Asked`: `least`,
+  // or more for one that lies near to what people say to anybody ("How much is that?"), which else brings back
+  // whatever lies nearest. It is `least` for a net whose file holds no measure for it, and until `learn_everyday` is
+  // done.
   [[nodiscard]] virtual float bound(std::span<const float> asked) const noexcept = 0;
   // Makes the numbers `bound` goes by, a hundred texts' worth of work (two seconds of one processor at the slowest that
   // the game runs on), once: whoever opens the model calls it, and others may ask all the while.

@@ -1,6 +1,6 @@
 #pragma once
-// What people say to anybody: prices, the way, the weather, how are you. A line that lies near these is about no memory,
-// however near one happens to lie, so what it brings back must lie nearer than it does for other lines
+// What people say to anybody: prices, the way, the weather, how are you. A line that lies near these is about no
+// memory, however near one happens to lie, so what it brings back must lie nearer than it does for other lines
 // (Model::bound). In our own words, and none of them from tests/recall, which they are measured with. More kinds of
 // small talk make it better; questions about the land made it worse (docs/quarry/log.md, y1.212).
 #include <array>

@@ -89,7 +89,7 @@ def main():
     ap.add_argument("--least", type=float, required=True, help="from here on a text may be what a line is about")
     ap.add_argument("--twin", type=float, required=True, help="from here on two texts tell the same thing")
     ap.add_argument("--everyday", type=float, help="a line's own bound is its likeness to the three nearest of "
-                    "src/en-recall/src/everyday.hpp, less this (never below --least); left out: one bound for every line")
+                    "src/en-recall/src/everyday.hpp, less this, and never below --least; left out: one bound for all")
     ap.add_argument("--places", type=int, default=256, help="the longest text, in pieces")
     ap.add_argument("--heads", type=int, default=12)
     args = ap.parse_args()
