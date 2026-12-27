@@ -157,7 +157,7 @@ TEST_CASE("pack: a full log that its writer puts aside meanwhile is no forget") 
   bool once = false;
   a.tell = [&](std::uint64_t, std::uint64_t) {
     if (std::exchange(once, true)) return;
-    // Out of the way first: Wine, as Windows before 2018, puts nothing in an open file's place.
+    // Out of the way first: Wine puts nothing in an open file's place.
     if (anew) CHECK(MoveFileExW((w.at / "logs" / "requests.1.log").c_str(), (w.at / "gone").c_str(), 0) != 0);
     CHECK(MoveFileExW((w.at / "logs" / "requests.log").c_str(), (w.at / "logs" / "requests.1.log").c_str(),
                       MOVEFILE_REPLACE_EXISTING) != 0);
