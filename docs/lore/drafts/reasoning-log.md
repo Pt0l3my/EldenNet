@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2089 (2026-12-27). Four wait.
+The last numbered one is WHY 2089 (2026-12-27). Five wait.
 
 **2026-12-27 · METHOD · A direction names the place that it is counted from, and the way out has a line of its own.** `#lore #prompt #models`
 A library line is told in every land where somebody holds it. "To the north lies X" is true where its writer stood and
@@ -38,5 +38,15 @@ Sentences of one's own after a "Recall:" line need its line break, or the player
 thirty packs it was missing in 25: 18 with the smaller model, at least 11 of them after a line that quotes two
 sentences or more, where 162 of its 3,482 sound replies do so. At one question whose whole answer was two short
 sentences it was missing in 7 of 8, and the second asking would likely fail as often. A new library line that answers
-one plain question is written as one sentence until V113 shows more. A reader of replies must count such a reply as none,
-though the text looks right (V112).
+one plain question is written as one sentence. A reader of replies must count such a reply as none, though the text
+looks right (V112). V113: written as one sentence, or with "Then, on a new line, give only the spoken words." in the
+task, the break was missing in none of 8 where the control missed it in 7 of 8; over both models in none of 160 as
+shipped and in none of 96 with that sentence.
+
+**2026-12-27 · METHOD · A name added to a description has to say whose it is.** `#lore #prompt #models`
+A line that keeps a name back describes somebody by their looks and is closed with the name once the player has said
+it. For one who has left, the closing words were "X is there no longer." At one question the smaller model made two
+people of that in 4 of 8 replies: X has moved on, and so has the man with the spear. With "That was X, who is there no
+longer." it did so in none of 56, and the larger model in none with either. The closing words must say that the name
+belongs to the one described; that both sentences are true isn't enough. The same as with two true lines side by side,
+which the smaller model joins into one false one: what belongs together has to be said. Lore's sheets V113 and V114.

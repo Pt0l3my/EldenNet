@@ -39,3 +39,43 @@ is opened. A bar that hangs on doubtful replies counts as failed.
 Bar 1 held: the lines stay, and a new line that answers one plain question is written as one sentence. Bars 2 and 5
 held: the new sentence is proposed to the Engine, whose template it is. Bar 2 missed: the sentence is dropped, and the
 numbers go to the Engine for a remedy in the program.
+
+## Results (2026-12-27)
+
+320 replies, none empty, none cut. The missing breaks were counted by a script, the rest read with the model hidden,
+and at the camp and the cave with the arm hidden too. Marked before the key was opened. **Every bar is held by both
+models.**
+
+| | Smaller | Larger |
+| --- | --- | --- |
+| Control: two sentences, the task as shipped | 7 of 32 broken, all Kalé's | 0 of 32 |
+| 1. One sentence, as shipped (at most 1 of 64) | 0 | 0 |
+| 2. Two sentences with "on a new line" (at most 1 of 32) | 0 | 0 |
+| 2. "On a new line" at the camp and the cave (at most 1 of 16) | 0 | 0 |
+| 3. Names an animal (28 of 32 wanted at each question) | 32, 32 | 32, 32 |
+| 4. Turned round (at most 1 of 64) | 0 | 0 |
+| 5. The camp and the cave with "on a new line" (14 of 16 wanted) | 16 | 15 and 1 doubtful |
+| 5. The same as shipped | 15 and 1 doubtful | 13 and 2 doubtful |
+
+- Kalé's control replies are V112's, word for word: the same prompt gives the same replies.
+- At the camp and the cave no reply was broken as shipped either, where V89 and V93 had 3 of 8 each: their prompts
+  have changed since. So the gain of the new sentence is shown at Kalé's animals alone, 7 of 8 against 0 of 8.
+- The other three people broke none of their two-sentence replies. Two sentences make the fault likelier; they don't
+  make it by themselves.
+
+### Found besides
+
+Asked "Is Patches still in his cave?", the smaller model makes two people of Patches and "the bald man with a spear"
+in 7 of 16, in both arms alike. The line on the bald man ends with "Patches is there no longer.", which doesn't say
+that he is that man. Where somebody is still there the ending is "That is Yura.", which does.
+
+### What follows
+
+The one-sentence lines stay. The new sentence for the task is proposed to the Engine. The ending for those who have
+left is tested next.
+
+## Later (2026-12-27): taken
+
+The Engine agreed (K1328), and the task says "Then, on a new line, give only the spoken words." for everybody now. It
+went into the shipped `11_task.j2`, into the arms that follow it (C14's `last`, the two of the guard, V11b's `land`) and
+into seven prompt goldens. Block 11 grows by three or four tokens of its 130.
