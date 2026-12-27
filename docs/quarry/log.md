@@ -3230,3 +3230,22 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What came of it: nothing yet.** The shipped model's widest row is 1,536. In 140 texts its largest sum was 14.2 % of what 32 bits hold. Another net could give a wrong number without a word, and the search would only seem a little worse. Now the eight are added up in 64 bits.
 - **The lesson:** a bound that a note proves for one step says nothing of the step after it. The test for it is the largest input at each width, held against the plain way; the comparison with the published numbers could not have shown it.
 - **Beside it:** room was made for what a file's head says before the file was asked whether it holds it. A head of 200 bytes could ask for terabytes and end in an exception instead of a refusal.
+
+### y1.207 A list of memories that the file refused whole, and three lesser faults in what is remembered
+
+`2026-12-27` · FACT · `#memory` `#store` `#method` · refs: MEM §2.3; 0023 §5.1; O283; test/journal-eight 6059aba02, test/journal-wide 9f8d0475d; QY284 to QY286, K1292
+
+- **The fault:** since e0b1a41f8 (2026-12-22) the memory job could hand over eight memories and up to six of others beside them, while the file's own check on `npc_journal` takes eight in all. A list of nine was refused as a whole version, so the character kept nothing of that talk. `StorePath::commit_journal` doesn't look at the answer, so nobody was told. In the owner's logs of five sessions it never came up (K1292).
+- **The mend in two steps:** prealpha.20 drops the least of all beyond eight. With the memories as rows of their own, migration 0006 makes the table anew and takes fourteen.
+- **Why no test saw it:** the cases of the job end at its answer, and the store's cases began with lists of their own. Neither gave the job's largest answer to a real store. The new case does.
+- **New memories had no numbers in the next talk:** the core reads a character's memories right after they are kept, and the store numbers them for the search later, in idle time, without telling anybody. The core now asks again after a second, then after twice as long each time, eight times at most. Asking at the next talk's start would be too late for that talk's first line.
+- **What is never forgotten could be named over:** the memory model may say that a memory no longer holds, and only one of the Tarnished was spared. Now every memory of a weight of 0.7 or more is. And one that is over leaves a full room first, whatever it weighed.
+
+### y1.208 The witch's first talk at the church: which of its flags brings the same lines back
+
+`2026-12-27` · FACT for what the scripts ask and set (en-0082, en-0092, en-0095, en-0109; game 2.7.2.0); LIKELY for what it means · `#devkit` `#talk` `#quests` · refs: y1.72, y1.80, y1.205; Lodestar 64, 65
+
+- **Three roads, chosen by 1042369407 and 1042369408:** both clear, the first talk, which sets 408, 407, 405 and 406; 408 alone, a road of its own, which sets 407, 410 and 1042362732; 407 set, which sets 409, 410 and 1042362732. So the second question isn't a part of the first talk, and only after the second or third road she goes.
+- **Nothing asked tells that the first lines were heard:** 406, set by the time the question is up, is asked nowhere in this talk, and 412 only for her call. So quitting to the title with the question up LIKELY brings the first talk again from its beginning, as long as 407 and 408 are clear. After a no it doesn't come again.
+- **408 isn't a part of a yes:** in play, over the talk that gave the bell, 407 was set and 408 never was (FACT for one talk, Lodestar 65, its round 45). So it stands for the no, or for leaving her.
+- **Not known:** whether walking away ends the talk, and whether that sets 408. How far off the player is is no flag, and the runs leave it out.
