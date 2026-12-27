@@ -102,8 +102,9 @@ TEST_CASE("a reader that stops is started once more, one that can't answer is no
   r.process.open = false;  // it is gone
   r.step();
   CHECK(r.ask.state() == State::Asking);
-  CHECK(r.process.starts == 1);
-  r.step(1'100);
+  r.step(SilentAsk::kAgainMs - 1);
+  CHECK(r.process.starts == 1);  // not at once
+  r.step(1);
   CHECK(r.process.starts == 2);
   r.process.ready("9.9.9");
   r.step();
