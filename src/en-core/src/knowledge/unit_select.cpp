@@ -180,21 +180,49 @@ bool of_yourself(std::vector<std::string> line, const std::vector<std::vector<st
   return nothing_named || std::any_of(words.begin(), words.end(), [&](const auto& p) { return phrase_in(p, line); });
 }
 
-// Whether one of an alias's own words stands in `words`.
-bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
-  if (a.says_words.size() == a.says.size()) {  // split at load (TopicAlias)
-    return std::any_of(a.says_words.begin(), a.says_words.end(),
-                       [&](const std::vector<std::string>& says) { return phrase_in(says, words); });
+// Whether `held` has one of an alias's own phrases: of those that end in a full stop (B199), or of the others.
+template <typename Held>
+bool one_said(const TopicAlias& a, bool stopped, const Held& held) {
+  const bool split = a.says_words.size() == a.says.size();  // at load (TopicAlias); not in an alias built by hand
+  for (std::size_t i = 0; i < a.says.size(); ++i) {
+    if (a.says[i].ends_with('.') != stopped) continue;
+    if (split ? held(a.says_words[i]) : held(topic_words(a.says[i]))) return true;
   }
-  return std::any_of(a.says.begin(), a.says.end(),  // an alias built by hand
-                     [&](const std::string& says) { return phrase_in(topic_words(says), words); });
+  return false;
 }
 
-// Small words that may follow a question and leave it what it was: "Any news today?", "Any news for me, friend?".
-bool trails(std::string_view w) {
+// Whether one of an alias's own words stands in `words`. A phrase with a full stop never does: it wants the end of a
+// sentence, which words alone don't show (Spoken::ends_in).
+bool alias_in(const TopicAlias& a, std::span<const std::string> words) {
+  return one_said(a, false, [&](const std::vector<std::string>& says) { return phrase_in(says, words); });
+}
+
+// How many words at the end of what is said may follow a question and leave it what it was: "Any news today?", "any
+// news for me lol", "any news around here", or a name the two call each other by (`names`), typed with no comma before
+// it: "any news kale". The first word is never one of them.
+std::size_t trailing(std::span<const std::string> said, std::span<const std::string> names) {
+  static constexpr std::size_t kLongest = 3;
   static constexpr auto kTrailing = std::to_array<std::string_view>(
-      {"for", "friend", "here", "lately", "me", "now", "then", "today", "tonight", "with", "yet", "you"});
-  return std::find(kTrailing.begin(), kTrailing.end(), w) != kTrailing.end();
+      {"again", "anyway", "around", "around these parts", "at all", "bro", "btw", "buddy", "dude", "eh", "for",
+       "friend", "from around here", "from here", "haha", "here", "huh", "in general", "in the land",
+       "in these lands", "in these parts", "in this land", "lately", "lol", "man", "mate", "me", "merchant",
+       "my friend", "my lady", "my lord", "now", "of late", "out there", "pal", "please", "pls", "plz", "recently",
+       "right now", "sir", "so far", "stranger", "tell me", "then", "these days", "though", "to share", "to tell",
+       "today", "tonight", "traveler", "traveller", "with", "yet", "you"});
+  const auto one_of = [](const auto& among, std::string_view w) {
+    return std::find(among.begin(), among.end(), w) != among.end();
+  };
+  std::size_t kept = said.size();
+  for (bool cut = true; cut && kept > 1;) {
+    cut = false;
+    for (std::size_t n = std::min(kLongest, kept - 1); n > 0 && !cut; --n) {  // the longest first: "my friend"
+      std::string tail = said[kept - n];
+      for (std::size_t k = kept - n + 1; k < kept; ++k) tail += " " + said[k];
+      cut = one_of(kTrailing, tail) || (n == 1 && tail != "of" && tail != "the" && one_of(names, tail));
+      if (cut) kept -= n;
+    }
+  }
+  return said.size() - kept;
 }
 
 // A line of the talk, ready to be asked for many terms: its words, and the topics whose aliases it holds. A turn asks
@@ -207,7 +235,8 @@ struct Spoken {
   std::vector<std::vector<std::string>> stands;  // each a topic's words
   std::vector<std::vector<std::string>> closes;  // each sentence's words, without what may trail after a question
 
-  // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as a name.
+  // `spelling`: for the Tarnished's own lines, whose names may be misspelled; `leave`, the words never read as another
+  // name, those of the two who speak and of whoever is near.
   Spoken(std::string_view text, std::span<const TopicAlias> aliases, const NameSpelling* spelling = nullptr,
          std::span<const std::string> leave = {})
       : words(topic_words(text)) {
@@ -215,7 +244,7 @@ struct Spoken {
     for (std::size_t from = 0; from < text.size();) {
       const std::size_t to = std::min(text.find_first_of(".?!,;:\n", from), text.size());
       std::vector<std::string> said = topic_words(text.substr(from, to - from));
-      while (said.size() > 1 && trails(said.back())) said.pop_back();
+      said.resize(said.size() - trailing(said, leave));
       if (!said.empty()) closes.push_back(std::move(said));
       from = to + 1;
     }
@@ -228,7 +257,8 @@ struct Spoken {
       }
     }
     for (const TopicAlias& a : aliases) {
-      if (alias_in(a, words) || (!typed.empty() && alias_in(a, typed))) {
+      if (alias_in(a, words) || (!typed.empty() && alias_in(a, typed)) ||
+          one_said(a, true, [&](const std::vector<std::string>& says) { return ends_in(says); })) {
         stands.push_back(a.topic_words.empty() ? topic_words(a.topic) : a.topic_words);
       }
     }
@@ -238,7 +268,7 @@ struct Spoken {
     return std::any_of(stands.begin(), stands.end(), [&](const std::vector<std::string>& t) { return same_phrase(t, term); });
   }
   // A search word that ends in a full stop ("any news."; Lore's B196) holds where a sentence ends in it: "Any news,
-  // friend?", and not "Any news of the castle?", which asks for the castle.
+  // friend?" and "any news around here pls" (B199), and not "Any news of the castle?", which asks for the castle.
   [[nodiscard]] bool ends_in(std::span<const std::string> term) const {
     return std::any_of(closes.begin(), closes.end(), [&](const std::vector<std::string>& s) {
       return s.size() >= term.size() && same_phrase(term, std::span(s).last(term.size()));
@@ -1689,7 +1719,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const bool said = phrase_in(name, newest.words) ||  // where a misspelled name was read as this one
                       std::any_of(talk.player.begin(), talk.player.end(),
                                   [&name](const std::string& line) { return phrase_in(name, topic_words(line)); });
-    if (said) l.text += u->left ? " " + u->named + " is there no longer." : " That is " + u->named + ".";
+    // "Yura is there no longer." alone is read as a second person beside the one the line describes (V113, V114).
+    if (said) l.text += u->left ? " That was " + u->named + ", who is there no longer." : " That is " + u->named + ".";
   }
   return out;
 }

@@ -1391,3 +1391,9 @@ topic = "who else lives"
 [[alias]]
 says  = ["sky gold", "sky so gold", "sky look gold", "sky golden", "golden sky", "gold sky", "so much light", "so bright"]
 topic = "gold over the land"
+
+# B199: other ways of asking for the news. A full stop: only where a sentence ends in it, as with "news." itself.
+[[alias]]
+says  = ["anything new.", "any gossip.", "what have you heard.", "heard anything.", "going on.", "happening.", "latest.",
+         "do people say."]
+topic = "people talk about"

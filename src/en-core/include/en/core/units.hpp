@@ -111,7 +111,7 @@ struct KnVersion {
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
   // Of a part with a `named`: this version tells that whom it is about has gone from where they were (V95). The name is
-  // then added as "Yura is there no longer." and not as "That is Yura."
+  // then added as "That was Yura, who is there no longer." and not as "That is Yura."
   bool left = false;
 };
 

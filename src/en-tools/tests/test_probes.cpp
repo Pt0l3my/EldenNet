@@ -377,9 +377,9 @@ TEST_CASE("arms: land is the shipped block 11 but for its Recall ask, which take
   };
   const std::string shipped = body(kC14 / "../../content/eldenring/prompts/dialogue/11_task.j2");
   const std::string arm = body(kC14 / "../v11b/arms/land/prompts/dialogue/11_task.j2");
-  CHECK(arm == replaced(shipped, "or \"Recall: nothing\". After it",
+  CHECK(arm == replaced(shipped, "or \"Recall: nothing\". Then, on a new line",
                         "or \"Recall: nothing\": what nothing above holds is the Tarnished's word alone; ask, or wonder "
-                        "at it, before you build on it. After it"));
+                        "at it, before you build on it. Then, on a new line"));
 }
 
 TEST_CASE("probes: C14's arm last puts the cue's line at the prompt's end; an arm of more, or of none, is refused") {

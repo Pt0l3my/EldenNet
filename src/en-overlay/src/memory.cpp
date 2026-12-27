@@ -744,7 +744,7 @@ std::vector<Memory> memories_of(const MemberFacts& m, const JourneyFacts& j) {
                                              : "You said: \"" + m.talk->said + "\"";
     const std::uint32_t more = m.talk->lines > 1 && !m.talk->said.empty() ? m.talk->lines - 1 : 0;
     if (more != 0) words += more == 1 ? " And one more line." : " And " + std::to_string(more) + " more lines.";
-    Memory t{std::string(proto::db::kTalkItem), "Your last talk, word for word", std::move(words), m.talk->pt};
+    Memory t{std::string(proto::db::kTalkItem), "Your last talk", std::move(words), m.talk->pt};
     t.talk = true;
     out.push_back(std::move(t));
   }
@@ -1489,7 +1489,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     std::size_t bytes = 0;
     for (const Memory& x : held) {
       const std::string id = std::string(*key) + "." + x.item;
-      json r = {{"id", id}, {"about", x.title}, {"text", row_text(x.text)}, {"when", x.pt ? play_clock(*x.pt) : std::string()}};
+      json r = {{"id", id}, {"about", x.title}, {"text", row_text(x.text)}};
       if (x.keepsake != nullptr) {
         r["stays"] = stays_word(x.keepsake->stays);
         if (!x.keepsake->subjects.empty()) r["subjects"] = x.keepsake->subjects;  // the search's alone
@@ -1506,8 +1506,9 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
       memories.push_back(std::move(r));
     }
     const std::size_t listed = memories.size();
-    json columns = json::array({column("about", "About"), column("text", "Memory"),
-                                column("stays", "How much it matters"), column("when", "Play time")});
+    // Three columns, for the memory's own words need the room (in game a table's first column keeps a third of the
+    // width, GraceUI D262): when it was is told in the opened row.
+    json columns = json::array({column("about", "About"), column("text", "Memory"), column("stays", "Matters")});
     if (const std::size_t all = count_of(*m, *f->journey(k_of->first)); all > listed && !m->others.empty()) {
       item("Memories", grouped(all) + ", of which the newest are listed");
     }

@@ -551,7 +551,7 @@ struct TurnTalk {
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
 // rendered.
 struct TopicAlias {
-  std::vector<std::string> says;  // the words or phrases that stand for it
+  std::vector<std::string> says;  // the words or phrases that stand for it; "any gossip.": where a sentence ends in it
   std::string topic;
   std::size_t line = 0;           // its table's line in the file, for the lint (KN11)
   // Both split by topic_words once, when the file is loaded, since every turn matches them: `says_words` holds one

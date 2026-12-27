@@ -667,7 +667,7 @@ TEST_CASE("V95: a line on one who has left says so with the name") {
     });
   };
   const std::string gone = "A stranger who waited by the castle road has gone from there.";
-  CHECK(told("    left    = true\n", "Do you know Orven?") == gone + " Orven is there no longer.");
+  CHECK(told("    left    = true\n", "Do you know Orven?") == gone + " That was Orven, who is there no longer.");
   CHECK(told("", "Do you know Orven?") == gone + " That is Orven.");
 }
 
@@ -1066,7 +1066,8 @@ std::string folk_entry(const std::string& id, const std::string& topic, const st
 constexpr const char* kLooks = "looks = [\"wimpled\", \"gnomon\", \"brindled\", \"quern\"]\n";
 
 // The speaker is told all of it, but with `told` off.
-UnitsWorld folk_world(const std::string& figures, const std::string& things = {}, bool told = true) {
+UnitsWorld folk_world(const std::string& figures, const std::string& things = {}, bool told = true,
+                      const std::string& aliases = {}) {
   std::string links;
   const std::string both = figures + things;
   for (std::size_t at = both.find("\nid = "); told && at != std::string::npos; at = both.find("\nid = ", at + 1)) {
@@ -1077,7 +1078,7 @@ UnitsWorld folk_world(const std::string& figures, const std::string& things = {}
       if (f.path == "knowledge/npcs/test_stake.toml" && !links.empty()) {
         f.text += "\n[[segment]]\nid = \"folk\"\nwhen = [\"true\"]\nspoiler = 0\ncertainty = \"fact\"\nlink = [" + links + "]\n";
       }
-      if (f.path == kAliasesPath) f.text = "schema = 1\ndescribed = 3\n";
+      if (f.path == kAliasesPath) f.text = "schema = 1\ndescribed = 3\n" + aliases;
       if (f.path != "personas/test_stake.toml") continue;
       const std::string base = "at = \"limgrave\"\n";
       const std::size_t from = f.text.find(base);
@@ -1124,6 +1125,61 @@ TEST_CASE("B196: a search word with a full stop holds only where a sentence ends
     CAPTURE(asked);
     CHECK(folk_asked(w, {asked}).empty());
   }
+}
+
+TEST_CASE("B199: what trails after a question as people type it, and the name of whoever is spoken to") {
+  const std::string tidings = folk_entry("figures.test_folk.tidings", "any tidings.", "", "A sluice broke upstream.");
+  const UnitsWorld w = folk_world(tidings);
+  for (const char* asked : {"any tidings my friend", "any tidings please", "any tidings around here",
+                            "any tidings at all", "any tidings of late", "got any tidings for me lol",
+                            "any tidings in these parts, then",
+                            "any tidings to share with me my lord", "Any tidings from here?",
+                            "any tidings from around here pal"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}) == "tidings");
+  }
+  for (const char* asked : {"any tidings of you", "any tidings of my friend", "any tidings of the merchant",
+                            "any tidings around the castle", "any tidings about the road at all"}) {
+    CAPTURE(asked);
+    CHECK(folk_asked(w, {asked}).empty());
+  }
+  // The names of the two who speak and of whoever is near, as the talk hands them over.
+  const std::vector<std::string> names = {"Wren", "Wat, Keeper of the Sluice"};
+  const auto called = [&](const std::string& line) {
+    Moment m;
+    m.player = {line};
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      TurnTalk t = talk;
+      t.leave = names;
+      const auto lines = w.knowledge.knowledge_lines(units_subject(w, "test_stake"), fs, w.knowledge.derive(fs), t);
+      return std::any_of(lines.begin(), lines.end(), [](const KnowledgeLine& l) { return l.id.ends_with(".tidings"); });
+    });
+  };
+  CHECK(called("any tidings wat"));
+  CHECK(called("any tidings Wat pls"));
+  CHECK_FALSE(called("any tidings of wat"));
+  CHECK_FALSE(called("any tidings of the sluice"));
+  CHECK_FALSE(called("any tidings nan"));  // not a name of theirs: it may be whom the question is about
+}
+
+TEST_CASE("B199: an alias's phrase with a full stop holds only where a sentence ends in it") {
+  const auto topic = [](const std::string& asked, bool split) {
+    TopicAlias a{{"any gossip.", "hearsay"}, "tidings"};
+    if (split) {
+      a.topic_words = topic_words(a.topic);
+      for (const std::string& s : a.says) a.says_words.push_back(topic_words(s));
+    }
+    return topic_words_in(topic_words("tidings"), topic_words(asked), std::vector<TopicAlias>{a});
+  };
+  for (const bool split : {true, false}) {
+    CHECK(topic("Is it hearsay of the castle?", split));
+    CHECK_FALSE(topic("Any gossip?", split));  // words alone don't show where a sentence ends
+  }
+  const std::string tidings = folk_entry("figures.test_folk.tidings", "tidings", "", "A sluice broke upstream.");
+  const UnitsWorld w = folk_world(tidings, {}, true, "[[alias]]\nsays = [\"any gossip.\"]\ntopic = \"tidings\"\n");
+  CHECK(folk_asked(w, {"any gossip around here lol"}) == "tidings");
+  CHECK(folk_asked(w, {"Hello. Any gossip?"}) == "tidings");
+  CHECK(folk_asked(w, {"Any gossip of the castle?"}).empty());
 }
 
 TEST_CASE("B142: somebody described by their looks and not named") {
