@@ -2089,6 +2089,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2071 | 2026-12-27 | Keys that guard secrets age with the library | FACT | `#spoilers` `#knowledge` |
 | 2072 | 2026-12-27 | A question in plain words misses a line that would answer it | FACT | `#knowledge` `#search` |
 | 2073 | 2026-12-27 | A line that describes somebody and leaves out the name is lost on the smaller model | FACT | `#knowledge` `#models` |
+| 2075 | 2026-12-27 | A voice sample said very slowly makes the voice late | LIKELY | `#voice` |
+| 2076 | 2026-12-27 | What stands on another program's screen has an end of its own | METHOD | `#launcher` `#testing` |
 
 ## Entries
 
@@ -29444,3 +29446,34 @@ still names the person or the place.
   with 7 doubtful (Lore's sheets V90 and V91).
 - Later the same day (engine wip/b34): built as a key of the library's entries, `named` (MEM §12). Lore sets it by hand,
   person by person, and for nobody who goes by two names.
+
+### 2075. A voice sample said very slowly makes the voice late
+
+`2026-12-27` · LIKELY · `#voice` · refs: O270, WHY 2012, WHY 2062
+
+- In the owner's evening with prealpha.18 a guide's words came fast and her voice seconds after them. One sentence took
+  the server 6.2 s for 5.1 s of sound; the one before it had no voice after more than ten seconds, when the talk had
+  ended. Others in the same evening had theirs in 0.8 s as a rule.
+- The sample EldenNet had chosen for her holds 45 letters in 7.5 s, 6 a second: the nearest to eight seconds, which was
+  the only thing the rule asked for. Over 10,693 lines and 123 samples that the owner's speech server has counted, a
+  line was made anew or came far too slowly for about 11 in 100 where the sample had 6 to 10 letters a second, and for
+  about 1 in 100 from 13 up. From a slow sample the speech model runs on past the end of the sentence, and the server
+  makes the line again.
+- A sentence whose talk ended before its voice came left no line in the log. It says `failed=stopped` now, with how long
+  the server had had it: what is late enough is dropped, so the worst waits were the ones that nobody could count.
+- Built (engine wip/b34): a slow sample counts as far from eight seconds, by its letters a second. One that EldenNet
+  chose, and with which two of the last five lines ran on while the others' didn't, gives way to the next, twice at the
+  most. What the player chose stays. Whether it's enough is for the next evening to show.
+
+### 2076. What stands on another program's screen has an end of its own
+
+`2026-12-27` · METHOD · `#launcher` `#testing` · refs: O265, WHY 1986, WHY 2031, WHY 2045
+
+- The tester's note is written in the game's own picture now, as the owner asked. The launcher's field is there without
+  being seen: it has the keyboard and does all the editing, and the list draws its words, their lines and the mark.
+- The first pictures of it showed an empty box that went on saying "Your note waits" after the note was kept. The case
+  had passed: it asked for the note in its file, for the log's lines and for the answers, and all were right. The fault
+  stood in the picture alone. The case looks for the box in five frames now, there while a note is and gone after it.
+- So a case for something that is drawn asks the picture both ways, for when it is there and for when it is gone.
+- The list can't be dragged by the mouse: over the menu GraceUI has the pointer, beside it the game has. F7 moves it to
+  the other side.
