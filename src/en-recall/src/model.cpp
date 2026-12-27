@@ -284,7 +284,7 @@ proto::Expected<std::shared_ptr<const Model>, std::string> Model::open_file(cons
   std::string bytes(static_cast<std::size_t>(size), '\0');
   if (!read(0, bytes)) return proto::Unexpected{std::string("the file can't be read")};
   if (!bytes.starts_with("GGUF")) return open(std::move(bytes), way);
-  return open_modern(bytes, read, way == Way::Plain ? plain_kernels() : best_kernels());
+  return open_modern(bytes, read, way == Way::Plain ? plain_kernels() : best_kernels(), path.stem().string());
 }
 
 std::string pack(std::span<const float> v) {

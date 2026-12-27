@@ -8,14 +8,16 @@
 #include <unordered_map>
 #include <vector>
 
+#include "kernels.hpp"
+
 namespace en::recall {
 
 class Gguf {
  public:
   // The kinds of numbers that are read here: a float, and one byte a number with a scale for every 32 of them.
   enum class Kind : std::uint32_t { Float = 0, Bytes = 8 };
-  static constexpr std::size_t kBlock = 32;          // numbers in a block of Kind::Bytes
-  static constexpr std::size_t kBlockSize = 2 + 32;  // its scale, a float of 16 bits, and the numbers
+  // A block of Kind::Bytes: its scale, a float of 16 bits, and its numbers.
+  static constexpr std::size_t kBlockSize = 2 + kBlock;
 
   struct Tensor {
     Kind kind = Kind::Float;
@@ -29,7 +31,7 @@ class Gguf {
 
   // What the head says under a name; empty or nothing when it says nothing, or something of another kind.
   [[nodiscard]] std::string_view text(std::string_view key) const;
-  [[nodiscard]] std::optional<std::uint64_t> whole(std::string_view key) const;  // a whole number, or yes (1) and no (0)
+  [[nodiscard]] std::optional<std::uint64_t> whole(std::string_view key) const;  // yes is 1, no is 0
   [[nodiscard]] std::optional<float> number(std::string_view key) const;
   [[nodiscard]] std::vector<std::string_view> texts(std::string_view key) const;
   [[nodiscard]] std::vector<float> numbers(std::string_view key) const;

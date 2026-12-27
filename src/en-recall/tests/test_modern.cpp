@@ -3,6 +3,7 @@
 #include <doctest.h>
 
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -35,6 +36,21 @@ float alike(const std::vector<float>& a, const std::vector<float>& b) {
   return dot / std::sqrt(x * y);
 }
 
+void as_published(const Model& m, const char* rows, float least) {
+  const nlohmann::json all = nlohmann::json::parse(bytes_of(kFixtures / rows));
+  REQUIRE(all.size() >= 6);
+  for (const auto& row : all) {
+    const std::string text = row.at("text").get<std::string>();
+    CAPTURE(text);
+    CHECK(m.cut(text, Side::Kept) == row.at("pieces").get<Pieces>());
+    const std::vector<float> v = m.embed(text, Side::Asked);  // the net makes no difference between the sides
+    CHECK(alike(v, row.at("numbers").get<std::vector<float>>()) > least);
+    float length = 0;
+    for (const float f : v) length += f * f;
+    CHECK(length == doctest::Approx(1.0F).epsilon(0.001));
+  }
+}
+
 // A net out of these bytes, its rows read from them.
 auto open_bytes(const std::string& bytes) {
   return open_modern(
@@ -44,29 +60,33 @@ auto open_bytes(const std::string& bytes) {
         std::copy_n(bytes.begin() + static_cast<std::ptrdiff_t>(from), to.size(), to.begin());
         return true;
       },
-      plain_kernels());
+      plain_kernels(), "x");
 }
 
 }  // namespace
 
 TEST_CASE("the bigger net's kind gives the numbers its reference gives, by either way of multiplying") {
-  const nlohmann::json rows = nlohmann::json::parse(bytes_of(kFixtures / "tiny-modern.json"));
-  REQUIRE(rows.size() >= 6);
   for (const Way way : {Way::Best, Way::Plain}) {
     const auto m = Model::open_file(kFixtures / "tiny-modern.model", way);
     REQUIRE(m);
     CHECK((*m)->name() == "tiny-modern");
     CHECK((*m)->dims() == 32);
-    for (const auto& row : rows) {
-      const std::string text = row.at("text").get<std::string>();
-      CAPTURE(text);
-      CHECK((*m)->cut(text, Side::Kept) == row.at("pieces").get<Pieces>());
-      const std::vector<float> v = (*m)->embed(text, Side::Asked);
-      CHECK(alike(v, row.at("numbers").get<std::vector<float>>()) > 0.9995F);
-      float length = 0;
-      for (const float f : v) length += f * f;
-      CHECK(length == doctest::Approx(1.0F).epsilon(0.001));
-    }
+    as_published(**m, "tiny-modern.json", 0.99999F);
+  }
+}
+
+// EN_BIG_SEARCH_MODEL=<the file as its author publishes it> looks at the real one too: 137 MB that no build fetches.
+TEST_CASE("the bigger model itself gives the published one's numbers") {
+  const char* path = std::getenv("EN_BIG_SEARCH_MODEL");
+  if (path == nullptr) {
+    MESSAGE("EN_BIG_SEARCH_MODEL names no file: not looked at");
+    return;
+  }
+  for (const Way way : {Way::Best, Way::Plain}) {
+    const auto m = Model::open_file(path, way);
+    REQUIRE(m);
+    CHECK((*m)->dims() == 384);
+    as_published(**m, "bekko-embedding-v1-a25m.json", 0.9994F);
   }
 }
 
@@ -85,9 +105,9 @@ TEST_CASE("the bigger net's cutter: spaces, letters it has no piece for, bytes t
   CHECK(cut("the river") == cut(" \t the \r\n\n  river\n"));
   CHECK(cut("\xFF\xC3 the\xE2 riv\x80" "er") == cut("the river"));
   CHECK(cut("\xED\xA0\x80\xC0\xAF\xF5") == cut(""));
-  CHECK(cut("\xC3\xA9") == Pieces{2, 5, 6, 1});      // its two bytes
-  CHECK(cut("\xE2\x82\xAC") == Pieces{2, 7, 3, 1});  // a byte that has a piece, and one that has none
-  CHECK(cut("<bos>") != Pieces{2, 2, 1});            // a sign of the net's own typed out is letters
+  CHECK(cut("\xC3\xA9") == Pieces{2, 40, 5, 6, 1});      // its two bytes, behind the space before a word
+  CHECK(cut("\xE2\x82\xAC") == Pieces{2, 40, 7, 3, 1});  // a byte that has a piece, and one that has none
+  CHECK(cut("<bos>").size() > 4);                        // a sign of the net's own typed out is letters
   std::string text;
   for (int i = 0; i < 4000; ++i) text += "the river ";
   const Pieces most = cut(text);
@@ -135,7 +155,7 @@ TEST_CASE("when the bigger net's file can't be read any more, a text is like not
         if (there) std::copy_n(whole.begin() + static_cast<std::ptrdiff_t>(from), to.size(), to.begin());
         return there;
       },
-      best_kernels());
+      best_kernels(), "x");
   REQUIRE(m);
   const std::vector<float> before = (*m)->embed("the river", Side::Kept);
   CHECK(alike(before, before) == doctest::Approx(1.0F));

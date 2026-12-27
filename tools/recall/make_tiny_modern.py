@@ -93,6 +93,7 @@ def head(tokens):
         ("tokenizer.ggml.unknown_token_id", u32, struct.pack("<I", 3)),
         ("tokenizer.ggml.add_bos_token", yes, b"\1"),
         ("tokenizer.ggml.add_eos_token", yes, b"\1"),
+        ("tokenizer.ggml.add_space_prefix", yes, b"\1"),
     ]
     return len(said), b"".join(text(k) + struct.pack("<I", kind) + body for k, kind, body in said)
 
@@ -100,7 +101,7 @@ def head(tokens):
 def cut(tokens, line):
     """Joins the two neighbours whose piece stands highest, the first of equals, until none is left to join."""
     number = {p: i for i, (p, kind) in enumerate(tokens) if kind == NORMAL}
-    parts = list(SPACE.join(line.split()))
+    parts = list("".join(SPACE + word for word in line.split()))
     while True:
         found = [(number[a + b], i) for i, (a, b) in enumerate(zip(parts, parts[1:])) if a + b in number]
         if not found:

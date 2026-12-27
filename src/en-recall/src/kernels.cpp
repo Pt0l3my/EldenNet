@@ -46,6 +46,24 @@ void multiply_plain(const float* x, std::size_t n, std::size_t in, const std::in
   }
 }
 
+void blocks_plain(const float* x, std::size_t n, std::size_t in, const std::int8_t* w, const float* scale,
+                  std::size_t out, float* y) {
+  const std::size_t blocks = in / kBlock;
+  for (std::size_t o = 0; o < out; ++o, w += in, scale += blocks) {
+    for (std::size_t t = 0; t < n; ++t) {
+      float all = 0;
+      for (std::size_t b = 0; b < blocks; ++b) {
+        const float* at = x + t * in + b * kBlock;
+        const std::int8_t* row = w + b * kBlock;
+        float s = 0;
+        for (std::size_t i = 0; i < kBlock; ++i) s += at[i] * static_cast<float>(row[i]);
+        all += s * scale[b];
+      }
+      y[t * out + o] = all;
+    }
+  }
+}
+
 #ifdef EN_RECALL_X64
 #define EN_RECALL_FAST __attribute__((target("avx2,fma")))
 
@@ -149,6 +167,47 @@ EN_RECALL_FAST void multiply_fast(const float* x, std::size_t n, std::size_t in,
   }
 }
 
+// A block's products with x's whole numbers, brought to their size and added to what is there.
+EN_RECALL_FAST __m256 add_block(__m256 sum, __m256i low, __m256i high, __m256 scale, const std::int16_t* x) {
+  const __m256i s = add_products(add_products(_mm256_setzero_si256(), low, x), high, x + 16);
+  return _mm256_fmadd_ps(_mm256_cvtepi32_ps(s), scale, sum);
+}
+
+EN_RECALL_FAST void blocks_fast(const float* x, std::size_t n, std::size_t in, const std::int8_t* w,
+                                const float* scale, std::size_t out, float* y) {
+  const std::size_t blocks = in / kBlock;
+  std::vector<std::int16_t> whole(n * in);
+  std::vector<float> step(n);
+  for (std::size_t t = 0; t < n; ++t) step[t] = whole_numbers(x + t * in, in, whole.data() + t * in);
+  for (std::size_t o = 0; o < out; ++o, w += in, scale += blocks) {
+    std::size_t t = 0;
+    for (; t + 4 <= n; t += 4) {
+      const std::int16_t* a = whole.data() + t * in;
+      __m256 sa = _mm256_setzero_ps(), sb = sa, sc = sa, sd = sa;
+      for (std::size_t b = 0; b < blocks; ++b, a += kBlock) {
+        const __m256i low = sixteen(w + b * kBlock), high = sixteen(w + b * kBlock + 16);
+        const __m256 by = _mm256_set1_ps(scale[b]);
+        sa = add_block(sa, low, high, by, a);
+        sb = add_block(sb, low, high, by, a + in);
+        sc = add_block(sc, low, high, by, a + in * 2);
+        sd = add_block(sd, low, high, by, a + in * 3);
+      }
+      y[t * out + o] = sum_of(sa) * step[t];
+      y[(t + 1) * out + o] = sum_of(sb) * step[t + 1];
+      y[(t + 2) * out + o] = sum_of(sc) * step[t + 2];
+      y[(t + 3) * out + o] = sum_of(sd) * step[t + 3];
+    }
+    for (; t < n; ++t) {
+      const std::int16_t* a = whole.data() + t * in;
+      __m256 s = _mm256_setzero_ps();
+      for (std::size_t b = 0; b < blocks; ++b, a += kBlock) {
+        s = add_block(s, sixteen(w + b * kBlock), sixteen(w + b * kBlock + 16), _mm256_set1_ps(scale[b]), a);
+      }
+      y[t * out + o] = sum_of(s) * step[t];
+    }
+  }
+}
+
 // AVX2 and FMA, and a system that keeps their registers (XCR0's bits 1 and 2).
 __attribute__((target("xsave"))) bool keeps_wide() { return (_xgetbv(0) & 6) == 6; }
 
@@ -161,10 +220,10 @@ bool fast_here() {
   return keeps_wide();
 }
 
-constexpr Kernels kFast{multiply_fast, dot_fast};
+constexpr Kernels kFast{multiply_fast, dot_fast, blocks_fast};
 #endif
 
-constexpr Kernels kPlain{multiply_plain, dot_plain};
+constexpr Kernels kPlain{multiply_plain, dot_plain, blocks_plain};
 
 }  // namespace
 

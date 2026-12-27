@@ -21,7 +21,7 @@ constexpr std::size_t kPlaces = 256;  // the longest text, in pieces; the net it
 
 struct Matrix {
   std::vector<std::int8_t> w;
-  Floats scale, none;  // a scale a row; the net adds nothing
+  Floats scale;  // one for every kBlock numbers of a row
 };
 
 struct Layer {
@@ -29,15 +29,13 @@ struct Layer {
   Matrix qkv, o, up, down;
 };
 
-// A row's numbers as they were before they were made bytes.
-void widen(std::string_view row, float* to) {
-  for (std::size_t at = 0; at + Gguf::kBlockSize <= row.size(); at += Gguf::kBlockSize) {
+// A row out of the file: its numbers, and a scale for every kBlock of them.
+void unpack(std::string_view row, std::int8_t* w, float* scale) {
+  for (std::size_t at = 0; at + Gguf::kBlockSize <= row.size(); at += Gguf::kBlockSize, w += kBlock) {
     std::uint16_t half = 0;
     std::memcpy(&half, row.data() + at, sizeof half);
-    const float scale = from_half(half);
-    for (std::size_t i = 0; i < Gguf::kBlock; ++i) {
-      *to++ = scale * static_cast<float>(static_cast<std::int8_t>(row[at + sizeof half + i]));
-    }
+    *scale++ = from_half(half);
+    std::memcpy(w, row.data() + at + sizeof half, kBlock);
   }
 }
 
@@ -55,7 +53,8 @@ void normalise(float* x, std::size_t n, std::size_t dims, const Floats& stretch,
 
 class Modern final : public Model {
  public:
-  Modern(Rows rows, const Kernels& kernels) : rows_(std::move(rows)), kernels_(kernels) {}
+  Modern(Rows rows, const Kernels& kernels, std::string name)
+      : rows_(std::move(rows)), kernels_(kernels), name_(std::move(name)) {}
 
   std::optional<std::string> read(std::string_view bytes) {
     Gguf file;
@@ -67,7 +66,6 @@ class Modern final : public Model {
     };
     const std::string_view curve = file.text(std::string(kArch) + ".hidden_activation");
     if (!curve.empty() && curve != "gelu") return "a net this version doesn't know";
-    name_ = file.text("general.name");
     dims_ = said(".embedding_length");
     inner_ = said(".feed_forward_length");
     heads_ = said(".attention.head_count");
@@ -114,10 +112,13 @@ class Modern final : public Model {
     const std::vector<std::int32_t> ids = cut(text, side);
     const std::size_t n = ids.size();
     Floats x(n * dims_);
-    std::string row(dims_ / Gguf::kBlock * Gguf::kBlockSize, '\0');
+    std::string row(dims_ / kBlock * Gguf::kBlockSize, '\0');
+    std::vector<std::int8_t> w(dims_);
+    Floats scale(dims_ / kBlock);
     for (std::size_t t = 0; t < n; ++t) {
       if (!rows_(word_at_ + static_cast<std::uint64_t>(ids[t]) * row.size(), row)) return Floats(dims_);
-      widen(row, x.data() + t * dims_);
+      unpack(row, w.data(), scale.data());
+      for (std::size_t d = 0; d < dims_; ++d) x[t * dims_ + d] = static_cast<float>(w[d]) * scale[d / kBlock];
     }
     normalise(x.data(), n, dims_, first_, least_);
     Floats y(n * dims_), all(n * dims_ * 3), up(n * inner_ * 2), half(n * inner_), share(n);
@@ -158,7 +159,7 @@ class Modern final : public Model {
 
  private:
   void multiply(const Matrix& m, const Floats& x, std::size_t n, std::size_t in, std::size_t out, Floats& y) const {
-    kernels_.multiply(x.data(), n, in, m.w.data(), m.scale.data(), m.none.data(), out, y.data());
+    kernels_.multiply_blocks(x.data(), n, in, m.w.data(), m.scale.data(), out, y.data());
   }
 
   // How far each half pair of a head's numbers is turned at each place: its cosine and its sine.
@@ -222,25 +223,12 @@ class Modern final : public Model {
     std::memcpy(to.data(), t->body.data(), t->body.size());
     return true;
   }
-  // As the loops want it: one scale a row in place of one for every 32 numbers.
   static bool matrix(const Gguf& file, const std::string& name, std::size_t rows, std::size_t cols, Matrix& m) {
     const Gguf::Tensor* t = file.tensor(name);
     if (t == nullptr || t->kind != Gguf::Kind::Bytes || t->rows != rows || t->cols != cols) return false;
-    const std::size_t size = cols / Gguf::kBlock * Gguf::kBlockSize;
     m.w.resize(rows * cols);
-    m.scale.resize(rows);
-    m.none.resize(rows);
-    Floats row(cols);
-    for (std::size_t r = 0; r < rows; ++r) {
-      widen(t->body.substr(r * size, size), row.data());
-      float most = 0;
-      for (const float f : row) most = std::max(most, std::fabs(f));
-      if (!(most > 0)) continue;
-      m.scale[r] = most / 127.0F;
-      for (std::size_t c = 0; c < cols; ++c) {
-        m.w[r * cols + c] = static_cast<std::int8_t>(std::lround(row[c] / most * 127.0F));
-      }
-    }
+    m.scale.resize(rows * cols / kBlock);
+    unpack(t->body, m.w.data(), m.scale.data());
     return true;
   }
 
@@ -259,8 +247,8 @@ class Modern final : public Model {
 }  // namespace
 
 proto::Expected<std::shared_ptr<const Model>, std::string> open_modern(std::string_view bytes, Rows rows,
-                                                                      const Kernels& kernels) {
-  auto net = std::make_shared<Modern>(std::move(rows), kernels);
+                                                                      const Kernels& kernels, std::string name) {
+  auto net = std::make_shared<Modern>(std::move(rows), kernels, std::move(name));
   if (auto wrong = net->read(bytes)) return proto::Unexpected{std::move(*wrong)};
   return std::shared_ptr<const Model>(std::move(net));
 }

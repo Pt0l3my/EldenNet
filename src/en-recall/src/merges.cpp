@@ -30,6 +30,7 @@ std::size_t letter(std::string_view s, std::size_t i) {
 
 bool Merges::read(const Gguf& file) {
   if (file.text("tokenizer.ggml.model") != "llama") return false;
+  if (file.whole("tokenizer.ggml.add_space_prefix").value_or(1) == 0) return false;
   const std::vector<std::string_view> pieces = file.texts("tokenizer.ggml.tokens");
   const std::vector<std::int32_t> kinds = file.wholes("tokenizer.ggml.token_type");
   score_ = file.numbers("tokenizer.ggml.scores");
@@ -78,14 +79,14 @@ std::int32_t Merges::find(std::string_view p) const {
 }
 
 std::vector<std::int32_t> Merges::cut(std::string_view text, std::size_t most) const {
-  // The text as the list has it: one sign for each stretch of spaces, none at its ends.
+  // The text as the list has it: one sign before each word.
   std::string s;
   struct Part {
     std::size_t at, size;
     float with_next;  // how high the piece of this one and the next stands
   };
   std::vector<Part> parts;
-  bool gap = false;
+  bool gap = true;
   for (std::size_t i = 0; i < text.size() && parts.size() < most * kLettersAPiece;) {
     const std::size_t n = letter(text, i);
     if (n == 0) {
@@ -94,7 +95,7 @@ std::vector<std::int32_t> Merges::cut(std::string_view text, std::size_t most) c
     }
     const auto b = static_cast<unsigned char>(text[i]);
     if (n == 1 && (b <= 0x20 || b == 0x7F)) {
-      gap = !parts.empty();
+      gap = true;
     } else {
       if (gap) {
         parts.push_back({s.size(), kSpace.size(), 0});

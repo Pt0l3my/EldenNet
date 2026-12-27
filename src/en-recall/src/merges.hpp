@@ -1,7 +1,8 @@
 #pragma once
 // Cuts a text into the pieces of a published word list as SentencePiece's lists have it: every letter begins as a
-// piece of its own, a space as the sign U+2581, and again and again the two neighbours whose piece together stands
-// highest in the list become one. Large and small letters differ, and every language is in one list.
+// piece of its own, the space before a word (the first too) as the sign U+2581, and again and again the two neighbours
+// whose piece together stands highest in the list become one. Large and small letters differ, and every language is in
+// one list.
 #include <cstdint>
 #include <string>
 #include <string_view>

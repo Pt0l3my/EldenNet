@@ -9,3 +9,6 @@
 - `tiny-modern.model`, `tiny-modern.json`: a net of the bigger model's kind, of chance numbers and words of our own, in
   the form in which that one is published (GGUF), and what a reference in another language gives for some texts, in
   doubles. `tools/recall/make_tiny_modern.py` makes both.
+- `bekko-embedding-v1-a25m.json`: what the bigger model gives for texts of our own: the pieces by the published
+  tokenizer, the numbers by the published net in whole 32-bit floats (its ONNX form). The test looks at it where
+  `EN_BIG_SEARCH_MODEL` names the model's file.
