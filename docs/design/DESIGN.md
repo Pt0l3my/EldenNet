@@ -3010,5 +3010,5 @@ table.
 | [O281](../DECISIONS.md#o281) | Where does the file go that a tester's last key packs? | Into the player's Downloads folder, once the game has closed, with Explorer open on it | Decided 2026-12-27 |
 | [O282](../DECISIONS.md#o282) | Each memory of a character by itself? | Yes: listed one by one, each to read, to edit and to delete | Decided 2026-12-27; replaces GraceUI's D13 for EldenNet's pages |
 | [O283](../DECISIONS.md#o283) | Every memory kept, and the right ones recalled? | Yes: many memories a character, with references, importance, subjects and a search by meaning; how many a reply gets is a setting | Decided 2026-12-27; proposal 0023; amends O202 for memories |
-| [O284](../DECISIONS.md#o284) | May EldenNet carry a small search model? | Recommended: BGE-small (MIT, about 34 MB), inside the download | Open since 2026-12-27 |
+| [O284](../DECISIONS.md#o284) | May EldenNet carry a small search model? | Yes: BGE-small (MIT, about 34 MB) inside the download; SkyrimNet's Bekko a25m (MIT) as a choice, fetched when it is picked | Decided 2026-12-27; proposal 0023 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

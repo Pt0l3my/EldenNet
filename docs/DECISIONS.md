@@ -7013,7 +7013,7 @@ remember you", and the pages on privacy; the roadmap's S12.1.f, which takes in S
 
 ## O284
 
-**May EldenNet carry the search model BGE-small-en-v1.5?** · *Open since 2026-12-27*
+**May EldenNet carry the search model BGE-small-en-v1.5?** · *2026-12-27 · Decided by the owner, as recommended, and wider*
 
 **Question.** The search by meaning (O283) needs a small language model, which is a new thing to ship. It writes
 nothing: it only turns a text into numbers. MIT licence, by the Beijing Academy of Artificial Intelligence (BAAI).
@@ -7023,5 +7023,17 @@ the one SkyrimNet began with: smaller, and weaker once a character has hundreds 
 same model fetched at the first start: the download stays small, but one more thing can fail; (d) no model: words and
 references alone, which find about half.
 **Recommended:** (a).
+
+**Decision.** (a), and SkyrimNet's own model beside it as a choice: Bekko Embedding v1, the a25m size (MIT), fetched only
+when the player picks it.
+
+**Owner's words.** "yeah sure, can we also ship the bigger embedding model that SN has? / or have it downloaded when
+selected, that's okay too" (2026-12-27)
+
+**What we settle ourselves.** Fetched when selected, not shipped: it is about 230 MB, the package without it about 50. It
+comes from its author's page at a pinned revision and with a pinned sum, into EldenNet's own folder, and the page says
+so before it is picked; until it is there, and when it can't be had, BGE-small serves. Measured beside it: a right
+memory among the first five in 94 against 91 % at 310 memories and 92 against 88 % at 510, on the second hand's lines;
+as much on ours at 510 (82 %).
 
 **Follows from.** O283; proposal 0023 §4 (WHY§2094).

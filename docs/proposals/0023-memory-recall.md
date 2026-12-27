@@ -45,11 +45,14 @@ to bring back. The share of lines with a right memory among the first five:
 | all-MiniLM-L6-v2 (Apache-2.0, 23 MB) | 92, 93 % | 83, 87 % | 82, 79 % | 83, 86 % |
 | Bekko a8m (MIT, about 110 MB) | 90, 93 % | 80, 88 % | 78, 86 % | 80, 90 % |
 | BGE-small-en-v1.5 (MIT, about 34 MB) | 87, 96 % | 82, 91 % | 82, 88 % | 83, 92 % |
+| Bekko a25m (MIT, about 230 MB to fetch) | 90, 94 % | 87, 94 % | 82, 92 % | 85, 92 % |
 
 (Our own lines first, then the second hand's.)
 
-- **BGE-small** holds up best as the memories grow, on the lines we did not write, and English is all that prompts and
-  memories are in (O16). Bekko's larger sibling is SkyrimNet's choice of today; its strength is other languages.
+- **BGE-small** holds up best among the small ones as the memories grow, on the lines we did not write, and English is
+  all that prompts and memories are in (O16). It ships. **Bekko a25m**, SkyrimNet's choice of today, is a little better
+  with hundreds of memories, several times the size, and knows other languages too: a choice, fetched when it is picked
+  (O284, decided the same day).
 - Meaning finds what words miss: "my mount is well" and a horse called by its name.
 - The subjects help: a memory is embedded with its subjects behind it. Words added to the score, or importance, change
   little either way; a second model that reads each line and memory together costs twenty times as much for one point.
@@ -83,8 +86,10 @@ page's Edit and Delete (O282) hold for a row as they do for the journal.
 ### 5.3 The search by meaning
 
 A small model turns a text into 384 numbers, so that texts of like meaning lie close together. It runs on the player's
-own processor inside EldenNet, on a thread of low priority, by our own code: no server, no download, nothing to set up,
-nothing sent anywhere. The vectors stand in the playthrough's file beside their memory, with a mark of the text they
+own processor inside EldenNet, on a thread of low priority, by our own code: no server, nothing to set up, nothing sent
+anywhere. BGE-small comes with EldenNet. A setting beside the number picks the bigger Bekko in its place: the page says
+its size and where it comes from, fetches it once at the player's press, checks its sum, and serves on with BGE-small
+until it is ready. The vectors stand in the playthrough's file beside their memory, with a mark of the text they
 were made from, and are made anew when the text or the model changes. Without the model's file, recall works by words
 and references alone.
 
@@ -123,7 +128,8 @@ nobody can prepare, are searched by meaning.
 | R3 | The memory job: subjects, importance, up to five, the older ones shown | the memory sets, before and after |
 | R4 | The choice in the core, the block, the setting | core tests, goldens, whole talks |
 | R5 | The page and its search | page tests, the stand-in game |
-| R6 | The test set in the repository, the measure again; a Jobrunner pack that asks for old matters | right memory shown; right answer |
+| R6 | The test set in the repository, the measure again; a Jobrunner pack that asks for old matters | right memory, right answer |
+| R7 | The bigger model as a choice: its network and its way to cut words, the fetch, the page | same vectors as published; a cut-off fetch |
 
 ## 7. Bounds
 

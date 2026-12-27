@@ -3667,8 +3667,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
   - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, docs/proposals/0023-memory-recall.md
   - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
-    setting for how many a reply gets. Six parts, R1 to R6 (0023 §6), for the package after prealpha.20. Waiting on the
-    owner for the search model alone (O284); the store, the memory job and the page don't need it.
+    setting for how many a reply gets. Seven parts, R1 to R7 (0023 §6), for the package after prealpha.20. The owner said
+    yes to BGE-small in the download the same day, and SkyrimNet's bigger model comes as a choice that fetches it (O284).
 
 ### S12.2 GraceUI 0.3
 
