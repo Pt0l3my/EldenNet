@@ -240,7 +240,7 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   CHECK(schema["required"].size() == 7);
   CHECK(schema["properties"]["keepsakes"]["maxItems"] == 10);  // five new ones, and as many reworded
   CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
-        json::array({"passing", "kept", "weighty", "never forgotten"}));
+        json::array({"passing", "lasting", "weighty", "never forgotten"}));
 }
 
 TEST_CASE("memory job: a weight is one of four words, shown and answered; the word shown leaves it as it was") {
@@ -256,7 +256,7 @@ TEST_CASE("memory job: a weight is one of four words, shown and answered; the wo
   };
   // What was done to them weighs a little more than its word, but never as much as what they never forget.
   CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.4));
-  CHECK(of("kept").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("lasting").keepsakes[0].weight == doctest::Approx(0.6));
   CHECK(of("weighty").keepsakes[0].weight == doctest::Approx(0.65));
   CHECK(of("never forgotten").keepsakes[0].weight == doctest::Approx(0.9));
   CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.6));  // no word of the four
@@ -273,7 +273,7 @@ TEST_CASE("memory job: a weight is one of four words, shown and answered; the wo
   CHECK(all.find("0.6") == std::string::npos);
   CHECK(of("weighty", "k1").keepsakes[0].weight == doctest::Approx(0.6));
   CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.6));
-  CHECK(of("kept", "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("lasting", "k1").keepsakes[0].weight == doctest::Approx(0.5));
   CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.8));
   CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.4));
   CHECK(protected_keepsake(of("never forgotten", "k1")).has_value());

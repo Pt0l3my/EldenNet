@@ -111,7 +111,7 @@ struct WeightWord {
   double written;  // the weight it writes
 };
 inline constexpr std::array<WeightWord, 4> kWeightWords = {
-    {{"passing", 0.0, 0.3}, {"kept", 0.45, 0.5}, {"weighty", 0.6, 0.65}, {"never forgotten", 0.7, 0.9}}};
+    {{"passing", 0.0, 0.3}, {"lasting", 0.45, 0.5}, {"weighty", 0.6, 0.65}, {"never forgotten", 0.7, 0.9}}};
 [[nodiscard]] std::string_view weight_word(double weight) noexcept;
 [[nodiscard]] std::optional<double> weight_of(std::string_view word) noexcept;  // null for any other word
 

@@ -315,9 +315,8 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   CHECK(rows[0]["text"] == "A traveller who asks after the lamp, and listens to the answer.");  // in their own words
   CHECK(j["card"].dump().find("Their journal") == std::string::npos);
   CHECK(j["card"].dump().find("Memory work") == std::string::npos);  // nothing is being written
-  CHECK(MemoryPages::body("memory.one/1.lantern_keeper.k1", world()).dump().find("How long it stays: always, the one they "
-                                                                                 "hold on to before any other.") !=
-        std::string::npos);
+  CHECK(MemoryPages::body("memory.one/1.lantern_keeper.k1", world()).dump().find(
+            "How much it matters to them: most of all, the one they hold on to before any other.") != std::string::npos);
   CHECK(MemoryPages::body("journal/1.ferry_warden", world())["memories"]["rows"].empty());
   // How they came by it, in words: from the Tarnished, or from others (MEM §2.5).
   const auto basis = [](Learned how) {
@@ -498,7 +497,7 @@ TEST_CASE("memory pages: every memory is listed, those beside the short list too
     return json();
   };
   CHECK(rows().size() == 3);
-  CHECK(listed()["count"] == "5 memories");
+  CHECK(listed()["memories"] == "5 memories");
   KeepsakeFacts horse{"They lost their horse in the marsh.", Stays::Weighty, Learned::Told, "You", false, 700000};
   horse.item = "k9";
   horse.subjects = {"horse", "marsh"};
@@ -513,14 +512,14 @@ TEST_CASE("memory pages: every memory is listed, those beside the short list too
   CHECK(rows()[3]["stays"] == "Weighty");
   CHECK(rows()[3]["delete"] == "2.lantern_keeper.k9");
   CHECK_FALSE(rows()[4].contains("subjects"));
-  CHECK(listed()["count"] == "5 memories");
+  CHECK(listed()["memories"] == "5 memories");
   CHECK(MemoryPages::body("memory.one/2.lantern_keeper.k9", &f).dump().find("What brings it back: horse, marsh.") !=
         std::string::npos);
   const auto newest = [&] { return MemoryPages::body("journal/2.lantern_keeper", &f).dump().find("of which the newest"); };
   CHECK(newest() == std::string::npos);
   keeper.kept = 1204;  // more than a page holds
   CHECK(newest() != std::string::npos);
-  CHECK(listed()["count"] == "1,206 memories");
+  CHECK(listed()["memories"] == "1,206 memories");
   // They are read as a view turns to somebody, once, and again when it comes back.
   MemoryPages pages;
   const std::vector<MemoryRequest> asks = {MemoryRequest{MemoryRequest::Kind::Kept, 2, "lantern_keeper", 0}};

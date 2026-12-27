@@ -2034,7 +2034,7 @@
         "steps": [
           "Choose a journey at the top: the current one shows first; an earlier one is read only.",
           "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
-          "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it.",
+          "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it. If several tell of the same thing, delete each: from one that stays they may write it down again.",
           "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
           "A backup is taken before you change or forget anything; Backups says how many are kept."
         ]
@@ -2067,7 +2067,7 @@
         {
           "id": "memories",
           "title": "What they remember",
-          "description": "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it. If several tell of the same thing, delete each: from one that stays they may write it down again.",
+          "description": "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.",
           "blocks": [
             {
               "kind": "component",

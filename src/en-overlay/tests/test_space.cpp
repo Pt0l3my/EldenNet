@@ -3554,7 +3554,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people"}) topics[topic] = s.body(topic, f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people", "memory.weights"}) topics[topic] = s.body(topic, f);
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);
