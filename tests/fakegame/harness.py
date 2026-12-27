@@ -18307,9 +18307,13 @@ def check_read_job(file, more):
         if os.path.exists(page):
             with open(page, encoding="utf-8") as f:
                 html = f.read()
-        need(code == 0 and "page=foes-sheet.html" in out and
-             all("shots/shot-%09d-press.jpg" % m["at_ms"] in html for m in presses if m["press"] in pictured),
-             "the job's sheet: exit %s %s %s" % (code, out[-200:], err[-200:]), failures)
+        listed = run_engine(result.args, result.env, [])
+        if "foes-sheet" in listed[1] + listed[2]:
+            need(code == 0 and "page=foes-sheet.html" in out and
+                 all("shots/shot-%09d-press.jpg" % m["at_ms"] in html for m in presses if m["press"] in pictured),
+                 "the job's sheet: exit %s %s %s" % (code, out[-200:], err[-200:]), failures)
+        else:  # a tool built without the probe option has no such command, as in check_foes_sheet
+            need(code == 2 and not html, "a tool without the probe option made the job's sheet: %s" % code, failures)
         print("    %s: presses pictured %s of %d, %d pictures, tape %d bytes" % (
             job, pictured, marks, len(shots),
             os.path.getsize(os.path.join(folder, "lodestar-tape.bin")) if
