@@ -2129,6 +2129,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2111 | 2026-12-27 | Two of a list's five lines for the player would have failed the search they were to show | METHOD | `#testing` `#recall` `#packages` |
 | 2112 | 2026-12-27 | The bigger search model needs twice the margin for small talk | FACT | `#memory` `#recall` |
 | 2113 | 2026-12-27 | Two passes that weren't: an empty function that fell back, and a program that ended with success halfway | METHOD | `#memory` `#tests` |
+| 2114 | 2026-12-27 | The game's own words in a prompt: four places of ours would have kept them | METHOD | `#privacy` `#prompt` `#memory` `#pages` |
 
 ## Entries
 
@@ -30181,3 +30182,20 @@ still names the person or the place.
 - A read-only job with GraceUI installed, which is how players have it, had no case of its own; Lodestar's packages
   were only tried without it. It has one now: the list stands in the picture, no window beside it, and GraceUI opens
   no port.
+
+### 2114. The game's own words in a prompt: four places of ours would have kept them
+
+`2026-12-27` · METHOD · `#privacy` `#prompt` `#memory` `#pages` · refs: O285, O240, O258, WHY§2090
+
+- The entries of a person's own list may go to the player's dialogue model, and into no file. Following one entry
+  through the engine found four places that would have written it down: the request as sent (`requests.log`), the
+  reply where the model says it again or names it in its "Recall:" line (`replies.log`), the player's own line in the
+  store once they click it, and from there every later talk and the memory job's prompt.
+- The store keeps a stand-in for such a line, so all that is made from the store has the stand-in too. The two logs
+  leave each entry out by looking for it as the prompt quotes it; a long one is also looked for bare, a short one
+  isn't, for a word like "Talk" stands in many a plain sentence.
+- The note that a page was shown was a fifth for an hour: it had been given the entries so that the log could be
+  cleaned of them, and it goes to the store. Whoever adds words to a record asks where the record ends, not only where
+  it begins.
+- The reader of talk scripts is a process of its own. It used to run only with the takeover's switch on; for this it
+  runs from the first person met until two minutes after the last, so somebody who only fights never has it.

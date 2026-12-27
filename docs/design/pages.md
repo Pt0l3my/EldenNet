@@ -200,6 +200,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `memory.search_model` | How memories are found: EldenNet's own small model, or the bigger one | Behaviour › Awareness (2026-12-27, O284) | | Now: the bigger one once it is there |
 | `features.labels` | Floating Text (else the foot of the screen and the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
 | `features.game_talks` | EldenNet speaks the game's talks (O267), off at first; on the pages of a build that does something with them, and there alone | Settings › Interface until Voice › Text and subtitles is built | — | Next moment |
+| `features.offers` | What you can ask of them (O285): the entries of a person's own list in their prompt and as buttons in the chat box, on at first | Settings › Interface, under A person's own menu | | Next moment |
 | `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
 | `autonomy.with_you_s` | Time between a companion's thoughts | Behaviour › Speaking up | | Next moment |

@@ -74,6 +74,22 @@ In the prompt they are one line, among what the person knows of the moment: what
 It says what is there, never that they have to offer it. A person then answers "What do you sell?" as somebody who
 does sell, and doesn't offer what they have no row for.
 
+*2026-12-27, as built in the engine (O285; not yet tried on a real person's list):*
+
+- **Whose.** The partner's while a talk is open, else that of the one whom the talk key would reach. With them gone
+  the entries are let go.
+- **How they are read.** The reader is asked which flags the script asks about, the flags are read in the running game,
+  and it is asked again until none is new. While somebody is wanted the flags are looked at every three seconds, and a
+  change asks anew. It runs from the first person met until two minutes after the last.
+- **What is told.** Entries that hold, at most twelve, without those that only close the list. Block 9 of the prompt
+  ends with one line of them, with room of its own (12 tokens an entry), so nothing else is cut for it.
+- **In the chat box** each is a button over the keys' hints; a click says it, as if it had been typed.
+- **The game's words stay out of every file.** What the journey keeps of a chosen entry is "(asked for something on
+  their list)", and `requests.log` and `replies.log` leave out every entry, also where the model says one again.
+- **A switch**, What you can ask of them (`features.offers`), on Settings › Interface, on at first. With it off nothing
+  is read, shown or sent.
+- The answers of a question inside a talk come with §9.
+
 ## 4. The screen
 
 GraceUI's part is GraceUI's own proposal 0023, which the owner has decided (G54, "Build floating menu"): how the

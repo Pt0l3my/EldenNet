@@ -5668,6 +5668,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     goods, each told only while all that is asked on its way holds. Begun: the reader's half with Quarry, the engine's
     half (what holds now, the prompt's line, the choices in the chat box) here, on invented rows. Then the screen, then
     the goods. Whatever changes the game stays a question of its own.
+    Later (2026-12-27, WHY§2114): the engine's half stands on invented rows (wip/b36): the line in the prompt, a button
+    an entry in the chat box, a switch, the game's words in no file. Next is Quarry's reading of the real lists.
 
 ### S15.2 GraceUI 0.6
 
