@@ -154,6 +154,38 @@ TEST_CASE("job file: package 64's jobs and 68's look for the points that move wi
   CHECK(job->points_from == 0x3B0);
 }
 
+TEST_CASE("job file: package 70's job looks for what turns with the view, a stage a step") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kBothWords);
+    REQUIRE(job);
+    CHECK(job->turns == (name == "p70-compass"));
+    if (!job->turns) continue;
+    ++seen;
+    std::vector<std::uint32_t> stages;
+    for (const Step& s : job->steps) {
+      for (const Ask& a : s.expect) {
+        if (a.what == Expect::Turned) stages.push_back(a.watch);
+      }
+    }
+    CHECK(stages == std::vector<std::uint32_t>{1, 2, 3, 4, 5});
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->marks() == 10);
+    check_limits(*job, false);
+    std::string no(text);
+    no.replace(no.find("turns = true\n"), 13, "");
+    CHECK(refusal(no).find("step[2].expect: asks for the numbers that turn, and seek.turns is not set") != std::string::npos);
+    for (const char* stage : {"turned:0", "turned:6", "turned:", "turned:11"}) {
+      std::string odd(text);
+      odd.replace(odd.find("turned:1"), 8, stage);
+      CAPTURE(stage);
+      CHECK_FALSE(read_job(odd));
+    }
+  }
+  CHECK(seen == 1);
+}
+
 TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
   std::uint32_t seen = 0;
   for (const auto& [name, text] : kAllJobs) {
@@ -371,6 +403,7 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x3B4\n[[watch]]", "seek.points_from: must be a multiple of 8"},
       {"[[watch]]", "[seek]\npoints = true\npoints_from = 0x1000\n[[watch]]", "seek.points_from: must be between 8 and 4088"},
       {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
+      {"[[watch]]", "[seek]\nturns = 1\n[[watch]]", "seek.turns"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},

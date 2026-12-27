@@ -1,0 +1,120 @@
+"""Tests for tools/tape/turns.py: what it reads out of a file, and what it refuses.
+
+  python3 -I -m unittest discover -s tools/tape
+
+The files here are made by hand from the format's description, with invented values.
+"""
+import contextlib
+import io
+import math
+import pathlib
+import struct
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import turns  # noqa: E402
+
+HEAD = turns.MAGIC + struct.pack("<II", 1, 16)
+
+
+def look(ms, heading, stage=4, marks=1):
+    return struct.pack("<BIBBf", turns.LOOK, ms, marks, stage, heading)
+
+
+def one_pass(which=2, heading=190.0):
+    return struct.pack("<BBf5I", turns.PASS, which, heading, 900, 3, 40, 0, 1)
+
+
+def node(k, parent, word, depth):
+    return struct.pack("<BIIHB", turns.NODE, k, parent, word, depth)
+
+
+def number(k, offset, form=0, way=0, read=(-400.0, -760.0, -1120.0, -404.0)):
+    return struct.pack("<BIHBB4f", turns.NUMBER, k, offset, form, way, *read)
+
+
+def moves(ones):
+    return struct.pack("<BH", turns.MOVES, len(ones)) + b"".join(struct.pack("<Hf", *one) for one in ones)
+
+
+def still(k, ones):
+    return struct.pack("<BIH", turns.STILL, k, len(ones)) + b"".join(struct.pack("<HBi", *one) for one in ones)
+
+
+# (Node 0 is the third part of the HUD's object: its words are counted from 0x1000.)
+WAYS = node(0, turns.ROOT, 4, 0) + node(4, 0, 67, 1) + node(9, 4, 8, 2) + node(9, 0, 12, 2)
+
+
+def turning():
+    data = HEAD + look(0, 100.0, 0) + one_pass() + WAYS + number(9, 0x20) + number(9, 0x40, read=(0.98, -0.17, -0.9, 0.97))
+    data += struct.pack("<BHIH", turns.ALSO, 0, 4, 0x120) + still(4, [(0x30, 0, 19200), (0x40, 2, -6250)])
+    for i in range(80):
+        h = (100.0 + 10 * i) % 360
+        data += look(100 * (i + 1), h) + moves([(0, -4.0 * h), (1, round(math.sin(math.radians(h)), 6))])
+    return data
+
+
+class Reads(unittest.TestCase):
+    def test_a_file(self):
+        f = turns.File(turning())
+        self.assertEqual(f.way(9), (0, 0x1218, 64))
+        self.assertEqual(turns.said(f, f.numbers[0]), "hud 0x1218 0x40 +0x20 f32")
+        own = turns.File(HEAD + WAYS + node(1, turns.ROOT, 1, 0) + number(0, 0x74) + number(1, 0x74))
+        self.assertEqual([turns.said(own, n) for n in own.numbers], ["hud  +0x1074 f32", "menus  +0x74 f32"])
+        self.assertEqual(f.numbers[0].second, (4, 0x120))
+        self.assertEqual(f.still[4], [(0x30, 0, 960.0), (0x40, 2, -312.5)])
+        by, share, steps, jump = turns.fit(f.numbers[0])
+        self.assertAlmostEqual(by, -4.0, 4)
+        self.assertGreater(share, 0.95)
+        self.assertEqual(steps, 79)
+        self.assertAlmostEqual(jump, 1440.0, 2)
+        self.assertLess(turns.fit(f.numbers[1])[1], 0.6)
+
+    def test_gone(self):
+        f = turns.File(HEAD + look(0, 100.0) + WAYS + number(9, 0x20) + moves([(0, turns.GONE)]))
+        self.assertEqual(f.numbers[0].values, [None])
+        self.assertIsNone(turns.fit(f.numbers[0]))
+
+    def test_the_commands(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "t.bin"
+            path.write_bytes(turning())
+            for args, code, words in ((["check"], 0, "turns: ok"), (["info"], 0, "pass 2"), (["fit"], 0, "1 of 2 numbers"),
+                                      (["fit", "0"], 0, "2 of 2 numbers"), (["still", "4"], 0, "+0x30 f32 960.00"),
+                                      (["still"], 2, ""), (["info", "1"], 2, ""), (["what"], 2, "")):
+                with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out, \
+                        contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(turns.main(["turns.py", args[0], str(path)] + args[1:]), code)
+                    self.assertIn(words, out.getvalue())
+            path.write_bytes(turning() + b"\xff")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(turns.main(["turns.py", "check", str(path)]), 1)
+
+
+class Refuses(unittest.TestCase):
+    def test_what_the_format_does_not_allow(self):
+        text = struct.unpack("<f", b"WALK")[0]
+        for what, data in (
+                ("the head", b"ENPTS\0\0\1" + HEAD[8:]), ("the schema", turns.MAGIC + struct.pack("<II", 2, 16)),
+                ("the end", HEAD + look(0, 1.0)[:-1]), ("a heading", HEAD + look(0, 361.0)), ("a look", HEAD + look(0, 1.0, 6)),
+                ("a look", HEAD + look(5, 1.0) + look(4, 1.0)), ("a pass", HEAD + one_pass(5)),
+                ("a node", HEAD + node(3, 0, 9, 13)), ("a node", HEAD + node(3, turns.ROOT, 64, 0)),
+                ("a number's place", HEAD + number(9, 0x20)), ("a number's place", HEAD + WAYS + number(9, 0x22)),
+                ("a number that turned", HEAD + WAYS + number(9, 0x20, read=(1.0, 2.0, 1.0, 1.0))),
+                ("a number that turned", HEAD + WAYS + number(9, 0x20, read=(1.0, text, 3.0, 1.0))),
+                ("a number that turned", HEAD + WAYS + number(9, 0x20, 1, read=(1.5, 2.0, 3.0, 1.0))),
+                ("a move", HEAD + WAYS + number(9, 0x20) + moves([(1, 2.0)])),
+                ("a move", HEAD + WAYS + number(9, 0x20) + moves([(0, text)])),
+                ("a number that stands still", HEAD + WAYS + still(4, [(0x200, 0, 40)])),
+                ("a number that stands still", HEAD + WAYS + still(4, [(0x10, 0, 0)])),
+                ("a number that stands still", HEAD + WAYS + still(4, [(0x10, 1, 40)])),
+                ("an object that stands still", HEAD + WAYS + still(4, []) + still(4, [])),
+                ("a record of no kind", HEAD + b"\x09")):
+            with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
+                turns.File(data)
+
+
+if __name__ == "__main__":
+    unittest.main()

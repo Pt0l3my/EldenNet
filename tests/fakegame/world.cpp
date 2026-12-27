@@ -85,6 +85,8 @@ struct NpcMotion {
 
 struct WorldState {
   std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
+  std::uint8_t* compass = nullptr;  // --view-turns: the block of 64 KiB that begins with the board
+  std::uint8_t* strip = nullptr;    // --view-turns: the strip three pointers behind it
   std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
@@ -894,6 +896,24 @@ void world_create_singletons() {
       std::memcpy(kids + std::size_t{i} * 0x400 + 0x10, &number, sizeof number);
     }
     state().hud_kid = kids + 5 * 0x400;
+  } else if (!options().view_turns.empty()) {
+    // --view-turns: the board, then a film (0x1078, beside the heading), its clip (0x40, with the size of its room beside
+    // it) and the clip's strip (0x18).
+    auto* room = static_cast<std::uint8_t*>(alloc_block(0x10000));
+    fg_static_gauges = new (room) FG::GaugeBoardImp();
+    std::array<std::uint8_t*, 3> behind{};
+    for (auto*& one : behind) one = static_cast<std::uint8_t*>(alloc_block(0x200));
+    std::uint8_t* from = room;
+    for (std::size_t i = 0; i < behind.size(); ++i) {
+      // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+      const auto at = reinterpret_cast<std::uintptr_t>(behind[i]);
+      std::memcpy(from + std::array{0x1078, 0x40, 0x18}[i], &at, sizeof at);
+      from = behind[i];
+    }
+    const std::array<float, 2> size{1920.0f, 1080.0f};
+    std::memcpy(behind[1] + 0x30, size.data(), sizeof size);
+    state().compass = room;
+    state().strip = behind[2];
   } else {
     fg_static_gauges = make<FG::GaugeBoardImp>();
   }
@@ -1937,6 +1957,33 @@ void FG::SettleTask::run(const FrameInfo* frame) {
   if (w.hud_kid != nullptr) std::memcpy(w.hud_kid + 0x48, &gauges->bars[0], 12);
 }
 
+namespace {
+
+// --view-turns: the heading at this second of the world, the switch, and the strip's place: four units a degree, from 640
+// on, beginning again after a whole turn; and something small beside it that counts on whatever the view does.
+void turn_the_view(float world_s, bool shown) {
+  auto& w = fakegame::state();
+  const auto& at = fakegame::options().view_turns;
+  float degrees = static_cast<float>(at[1]);
+  for (std::size_t i = 2; i < at.size(); i += 2) {
+    const float from = static_cast<float>(at[i - 2]) / 10, to = static_cast<float>(at[i]) / 10;
+    if (world_s < from) break;
+    const float part = to > from ? std::min(1.0f, (world_s - from) / (to - from)) : 1.0f;
+    degrees = static_cast<float>(at[i - 1]) + part * (static_cast<float>(at[i + 1]) - static_cast<float>(at[i - 1]));
+  }
+  const float heading = std::fmod(degrees, 360.0f), place = 640.0f - 4.0f * heading;
+  const std::uint8_t on = shown ? 1 : 0;
+  std::memcpy(w.compass + 0x1074, &heading, sizeof heading);
+  std::memcpy(w.compass + 0x1070, &on, 1);
+  std::memcpy(w.strip + 0x20, &place, sizeof place);
+  std::uint32_t count = 0;
+  std::memcpy(&count, w.strip + 0x28, sizeof count);
+  ++count;
+  std::memcpy(w.strip + 0x28, &count, sizeof count);
+}
+
+}  // namespace
+
 void FG::MenuTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
   if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) {
@@ -1945,6 +1992,7 @@ void FG::MenuTask::run(const FrameInfo* frame) {
     for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
       if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
     }
+    if (w.compass != nullptr) turn_the_view(w.phase == Phase::World ? w.world_s : 0.0f, gauges->hud_state == 3);
   }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;

@@ -1532,6 +1532,92 @@ class PointsSeek {
   std::unique_ptr<Impl> impl_;
 };
 
+// The numbers that turn with the view (lodestar.hpp's TurnsFound; the compass, the owner's O280; Engine's K1214). The
+// HUD's object holds the compass's heading; what draws it hangs somewhere behind the HUD's and the menus' pointers. The
+// search goes through the objects there, breadth first, and keeps what is another in each of three directions of the view
+// and is back at its first value when the view is back. It begins with the tester's first press, once they stand where
+// they will stay; from then on it goes by the heading it reads itself, never by a press:
+//   1 the objects met are copied once and again while the view stands still: what differs already then is left out;
+//   2 and 3 the view stands still 45 degrees away at least, twice: what differs each time goes on;
+//   4 the view is back within kBack degrees: what is as near its first value as the view is to its first direction;
+//   5 those numbers are followed ten times a second, with the heading, until the round ends (reached at 300 degrees).
+// A pass during which the view moves is begun anew; and all of it, where another HUD's object stands (after a loading)
+// before its fourth stage. After that the numbers are let go.
+//
+// What holds such a number is told too (Engine's K1215): of the objects on the way to one, the numbers in their first
+// 512 bytes that could be a place, once, in whole twentieths.
+//
+// What is told of the game's memory is these numbers and the ways to them, no other byte; so no text can be. The save
+// data's object and the character's sheet are not entered. What a static of the image points to (the world, the
+// characters, the stores) is entered last, if there is room: from there everything can be reached. Read-only, through
+// the guarded reader, on the reader's thread, each look within its share of time. The caps on steps, objects and bytes
+// are told when they are met.
+//
+// The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1), u32 the head's
+// size (16). Then records, each a u8 type and its payload:
+//   1 look     u32 ms since the first look, u8 the marks passed, u8 the stage reached, f32 the heading (-1: not read)
+//   2 pass     u8 which (1 the second copy of the first direction, to 4), f32 the heading, u32 objects read, u32 refused,
+//              u32 numbers that go on, u32 beyond the room for them, u32 objects that have moved
+//   3 node     u32 node, u32 parent, u16 the parent's word (of eight bytes) that leads to it, u8 the steps from the root.
+//              A node may come again with another parent. Parent 0xFFFFFFFF: a part of a root's own object, which is read
+//              in parts of kKeep bytes; the word is then the root's place among the roots and twice the part's number.
+//   4 number   u32 node, u16 its offset, u8 form (kF32...), u8 1 where the object is found by its way at every look, then
+//              4 f32: its values in the directions. Numbers are counted from 0 in the order they come.
+//   5 heading  f32, once more within a look
+//   6 moves    u16 n, then n of: u16 the number, f32 its value now (kGone: it did not read, or is none any more)
+//   8 still    u32 node, u16 n, then n of: u16 the offset, u8 form (kF32 or kF64), i32 the number in twentieths
+//   7 also     u16 the number, u32 node, u16 its offset: the same number from the object that begins next before
+class TurnSeek {
+ public:
+  static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
+                               kMaxEntries = std::size_t{1} << 20, kMaxFollowed = 8192, kRoots = 2,
+                               kMaxBytes = std::size_t{64} << 20, kMaxStatics = std::size_t{1} << 20,
+                               kMaxHolders = 4096;
+  static constexpr std::uint32_t kDepth = 12, kSpan = 0x1000, kKeep = 0x800, kLeastSpan = 0x40, kHolderSpan = 0x200, kMaxOthers = 3,
+                                 kStepReads = 2048, kStillLooks = 8, kNotRead = 0xFFFF'FFFFu;
+  static constexpr std::uint64_t kEveryUs = 100'000, kBetweenUs = 2'000'000;  // from the first copy to the second
+  static constexpr float kSteady = 0.25f, kApart = 45.0f, kBack = 10.0f, kEnough = 300.0f, kGone = -1e30f;
+  static constexpr float kLeast = 1e-3f, kMost = 1e7f;  // a number that could be a place, a turn or a frame's
+  static constexpr double kStillLeast = 0.05, kStillMost = 1e5;
+  static constexpr std::int32_t kMostWhole = 1'000'000;
+  enum Form : std::uint8_t { kF32 = 0, kI32 = 1, kF64 = 2, kI16 = 3 };
+  // How a walk ended: its room for objects was full, or nothing was left, or its time was up.
+  enum How : std::uint32_t { kFull = 0, kWhole = 1, kLate = 2 };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0, image_size = 0;
+    struct Part {
+      std::uint32_t rva = 0, size = 0;
+    };
+    std::vector<Part> data;                        // the image's written parts, where its statics lie
+    std::array<std::uint32_t, kRoots> roots{};     // the statics of the HUD's object and of the menus' (0: none)
+    std::array<std::uint32_t, kRoots> root_spans{0x10000, 0x4000};  // the bytes of them: the HUD's elements are built in
+    std::uint32_t heading_at = 0;                  // in the first
+    std::uint32_t save_slot = 0, sheet_word = kNotRead;  // what is not entered: the save data's object, and the sheet
+    std::uint64_t lowest = 0x1'0000'0000;          // no object of the game's stands below
+    std::uint32_t look_us = 70'000;                // what a look may take, by `clock`
+    std::uint64_t walk_most_us = 45'000'000;       // the walk ends after this, with what it has met
+    std::size_t objects = kMaxObjects, kept = kMaxKept;
+    std::uint64_t (*clock)(void*) = nullptr;       // null: by kStepReads a look
+    void* clock_self = nullptr;
+  };
+  explicit TurnSeek(Options options);
+  ~TurnSeek();
+  TurnSeek(const TurnSeek&) = delete;
+  TurnSeek& operator=(const TurnSeek&) = delete;
+
+  void mark() noexcept;                                         // the next span begins; any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] std::uint32_t stage() const noexcept;           // 0 to 5, as above; the stepping thread's
+  [[nodiscard]] TurnsFound found() const;
+  [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 // The survey of the game's two stores of tables (lodestar.hpp's TablesFound; plan 20, the first focused job;
 // Engine's K303). A walker of the probe's own, which shares no code with EldenNet's reader of text and params: it
 // assumes no shape and finds one by strict checks of the numbers themselves, so that what it finds is a second

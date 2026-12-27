@@ -193,6 +193,7 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
     if (!out.points) errors.add(seek.where("points_from"), "needs points");
     out.points_from = static_cast<std::uint32_t>(*from);
   }
+  out.turns = seek.boolean("turns", false).value_or(false);
   out.talk_words = seek.boolean("talk_words", false).value_or(false);
   seek.done();
 }
@@ -258,6 +259,10 @@ std::optional<Ask> ask_of(std::string_view text) {
   if (text == "fewer") return Ask{Expect::Fewer, 0};
   if (text == "points:player") return Ask{Expect::Player, 0};
   if (text == "points:talker") return Ask{Expect::Talker, 0};
+  if (constexpr std::string_view turned = "turned:"; text.size() == turned.size() + 1 && text.substr(0, turned.size()) == turned &&
+                                                      static_cast<std::uint32_t>(text.back() - '1') < kTurnStages) {
+    return Ask{Expect::Turned, static_cast<std::uint32_t>(text.back() - '0')};
+  }
   constexpr std::string_view changed = "changed:", field = "field:";
   const bool of_field = text.substr(0, field.size()) == field;
   if (!of_field && text.substr(0, changed.size()) != changed) return std::nullopt;
@@ -537,6 +542,8 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
       if ((a.what == Expect::Player || a.what == Expect::Talker) && !out.points) {
         errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for a body's points, and seek.points is not set");
+      } else if (a.what == Expect::Turned && !out.turns) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "asks for the numbers that turn, and seek.turns is not set");
       }
     }
   }

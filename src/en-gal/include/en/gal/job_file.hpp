@@ -93,11 +93,13 @@ enum class Expect : std::uint8_t {
   Fewer,    // the job's list of goods holds fewer of an item than a look before
   Player,   // [seek] points: the player's body has been walked, and its points were followed ("points:player")
   Talker,   // likewise somebody near who can speak ("points:talker")
+  Turned,   // [seek] turns: the search has come to this stage of its five, 1 to 5 ("turned:1")
 };
+inline constexpr std::uint32_t kTurnStages = 5;
 struct Ask {
   Expect what = Expect::Looks;
   std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
-                            // of the fields, likewise ("field:1")
+                            // of the fields, likewise ("field:1"); Turned: the stage, 1 to 5
   friend bool operator==(const Ask&, const Ask&) = default;
 };
 
@@ -165,6 +167,9 @@ struct JobFile {
   // (a multiple of 8, below 0x1000). It needs `points`. 0: every pointer. With it places further from the feet count too:
   // 4 m aside and 8 m above, for a body greater than a person's.
   std::uint32_t points_from = 0;
+  // [seek] turns: the numbers behind the HUD's and the menus' pointers that turn with the view (lodestar_trial.hpp's
+  // TurnSeek). It goes by the heading, never by the presses.
+  bool turns = false;
   // [seek] talk_words: the sheet of the talk's lines and their texts, proved by EldenNet's own reader, and each line
   // spoken looked up once (lodestar_trial.hpp's WordsProof). Counts alone go into the report.
   bool talk_words = false;

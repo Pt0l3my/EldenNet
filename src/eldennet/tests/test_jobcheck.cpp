@@ -124,6 +124,12 @@ TEST_CASE("job check: a line and a bar count in their span, and in the one befor
   s.points(3, 40'000, false, true);
   CHECK(s.players() == 0b100);
   CHECK(s.talkers() == 0b1100);      // the press itself counts for the step before it
+  CHECK(s.stages() == JobSigns::Stages{});
+  s.turned(3, 40'000, 2);            // the search has come to its second stage: the first is behind it
+  CHECK(s.stages() == JobSigns::Stages{0b1100, 0b1100, 0, 0, 0});
+  s.turned(4, 60'000, 5);
+  s.turned(4, 70'000, 5);
+  CHECK(s.stages() == JobSigns::Stages{0b11100, 0b11100, 0b11000, 0b11000, 0b11000});
   s.look(40, 41'000, true, false);  // more marks than there are spans: the last, and nothing past it
   CHECK((s.lines() >> 15) == 1);
 }
@@ -182,6 +188,27 @@ TEST_CASE("job check: a field read through the table: its own looks, and its own
   x.fields = {};
   x.fields_by = {};  // the reader was never made
   for (std::uint32_t m = 1; m <= 3; ++m) CHECK(of(m) == w::kNotGathered);
+}
+
+TEST_CASE("job check: what turns with the view: a stage reached counts for its step and those after it") {
+  const job::JobFile f = [&] {
+    auto r = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\nturns = true\n" + press("\"turned:1\"") +
+                           press("\"turned:2\"") + press("\"turned:5\""));
+    REQUIRE(r.has_value());
+    return std::move(*r);
+  }();
+  JobFacts x;
+  const auto of = [&](std::uint32_t mark) { return w::gathered_of(job_verdicts(f, x), mark); };
+  x.marks = 1;
+  x.open = 0b1;
+  CHECK(of(1) == w::kGatherUntold);  // the search may still come to it
+  x.open = 0;
+  CHECK(of(1) == w::kNotGathered);
+  x.stages = {0b111, 0b010, 0, 0, 0};
+  x.marks = 3;
+  CHECK(of(1) == w::kGathered);
+  CHECK(of(2) == w::kGathered);
+  CHECK(of(3) == w::kNotGathered);
 }
 
 TEST_CASE("job check: a body's points: untold while the walk may still end, then yes or no") {

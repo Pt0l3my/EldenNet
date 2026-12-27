@@ -498,7 +498,7 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-heads.cmd", "p68-heads", False),
+    ("1-compass.cmd", "p70-compass", False),
 ]
 # The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 69's (the yes of
 # 2026-12-27): one person's voice led to a silent sound of the game's own, which the devkit's reader looks up.

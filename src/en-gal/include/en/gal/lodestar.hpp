@@ -1627,6 +1627,30 @@ struct PointsFound {
   std::vector<std::uint32_t> walked, under_way;
 };
 
+// The numbers that turn with the view (the compass, O280; Engine's K1214; lodestar_trial.hpp's TurnSeek): counts alone;
+// the numbers themselves are in the file beside this report.
+//   walked: rows of 4, a root each and then what the image's statics point to: the objects met, those read, those refused,
+//     and how it ended (0 the room for objects was full, 1 whole, 2 its time was up).
+//   by_depth: the objects met, by their steps from the root.
+//   passes: rows of 6: which (1 to 4), the objects read, refused, the numbers that went on, those beyond the room, and the
+//     objects that had moved.
+struct TurnsFound {
+  std::uint32_t looks = 0, unread = 0;  // looks; and those in which the heading did not read
+  std::uint32_t stage = 0, again = 0;   // the stage reached; and passes begun anew, as the view had moved
+  std::uint32_t statics = 0;            // objects the image's statics point to: entered last
+  std::uint32_t late_left = 0;          // ways to one of them that were not taken
+  std::uint64_t kept_bytes = 0;         // copied of the objects met
+  std::uint32_t kept_more = 0;          // objects beyond the room for copies
+  bool deepest = false;                 // the cap on steps was met: something lay beyond it
+  std::uint32_t followed = 0, followed_more = 0;  // numbers followed; and those beyond the room
+  std::uint32_t holders = 0, holders_more = 0;    // objects on the way to one whose still numbers were read; and beyond the room
+  std::uint32_t turned = 0;                       // degrees the view has turned while they were
+  std::uint64_t changes = 0, bytes = 0;           // new values written; the file's bytes
+  std::uint32_t cut = 0;                          // looks whose time did not reach every number followed
+  bool full = false;                              // the file's cap was met
+  std::vector<std::uint32_t> walked, by_depth, passes;
+};
+
 // The proof of the talk's words by EldenNet's own reader (lodestar_trial.hpp's WordsProof): counts alone. No number of a
 // line or of a text, and no word.
 //   state: ErBackend::TalkWordsSeen's (0 unasked, 1 proving, 2 ready, 3 off), with what failed: the sheet's ParamMiss,
@@ -1825,6 +1849,7 @@ struct Found {
   std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
   std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
   std::optional<PointsFound> points;  // the points that move with a body (the head's job)
+  std::optional<TurnsFound> turns;    // the numbers that turn with the view (the compass)
   std::optional<TrialsFound> trials;  // the trials that write (O268)
   std::optional<WordsFound> words;    // the talk's words, proved by EldenNet's own reader
   std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)

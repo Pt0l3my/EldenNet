@@ -557,6 +557,15 @@ class Body final : public en::gal::TaskBody {
                           held.talker);
       }
     }
+    // The numbers that turn with the view (the compass, O280; Engine's K1214): ten looks a second, each within its time.
+    if (auto* turns = turns_.load(std::memory_order_acquire); turns != nullptr && turns->due(quiet_.now_us())) {
+      quiet_.asks().across_now(true);
+      turns->step(gt, reader_, quiet_.now_us());
+      quiet_.asks().across_now(false);
+      if (foes_zero_us_ != 0 && frame.qpc_now_us >= foes_zero_us_) {
+        job_signs_.turned(world_marks_.load(std::memory_order_acquire), (frame.qpc_now_us - foes_zero_us_) / 1000, turns->stage());
+      }
+    }
     // The focused jobs' two (Engine's K303): the watch of small numbers, one copy of each of its objects ten times
     // a second (plan 21), and the tables' survey, a share of its walk a step (plan 20).
     if (auto* small = small_.load(std::memory_order_acquire); small != nullptr && small->due(quiet_.now_us())) {
@@ -1105,6 +1114,7 @@ class Body final : public en::gal::TaskBody {
   void set_tables(lodestar::TablesSeek* tables) noexcept { tables_.store(tables, std::memory_order_release); }
   void set_small(lodestar::SmallWatch* small) noexcept { small_.store(small, std::memory_order_release); }
   void set_points(lodestar::PointsSeek* points) noexcept { points_.store(points, std::memory_order_release); }
+  void set_turns(lodestar::TurnSeek* turns) noexcept { turns_.store(turns, std::memory_order_release); }
   void set_words(lodestar::WordsProof* words) noexcept { words_.store(words, std::memory_order_release); }
 #if EN_TRIAL
   void set_trials(Trials* trials) noexcept { trials_.store(trials, std::memory_order_release); }
@@ -1272,6 +1282,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::TablesSeek*> tables_{nullptr};
   std::atomic<lodestar::SmallWatch*> small_{nullptr};
   std::atomic<lodestar::PointsSeek*> points_{nullptr};
+  std::atomic<lodestar::TurnSeek*> turns_{nullptr};
   std::atomic<lodestar::WordsProof*> words_{nullptr};
 #if EN_TRIAL
   std::atomic<Trials*> trials_{nullptr};
@@ -3018,6 +3029,7 @@ class Round {
       }
     }
     if (job_->points && points_ == nullptr && !points_tried_ && discovery_ != nullptr) make_points();
+    if (job_->turns && turns_ == nullptr && !turns_tried_ && discovery_ != nullptr) make_turns();
     if (job_->talk_words && words_ == nullptr) {
       words_ = new lodestar::WordsProof();  // lives for the process
       body_->set_words(words_);
@@ -3087,6 +3099,40 @@ class Round {
       body_->set_points(points_);
     }
     log(Line("read").word("stage", "points").flag("made", made).num("marks", marks_seen_).num("from", job_->points_from),
+        made ? LogLevel::Info : LogLevel::Warn);
+  }
+
+  // The numbers that turn with the view (the compass, O280; Engine's K1214), made once the build's table is bound. Without
+  // the heading's place, or the way to the character's sheet, it is not made (fail closed), and the log says so.
+  void make_turns() {
+    turns_tried_ = true;
+    namespace roles = en::gal::roles;
+    const std::uint64_t base = s_.sys->module_base();
+    const auto save = discovery_->address(roles::Item::SaveData), hud = discovery_->address(roles::Item::Hud),
+               menus = discovery_->address(roles::Item::Menus);
+    const en::gal::FieldLayout *sheet = discovery_->bound().field(roles::Fld::SavePlayerData),
+                               *heading = discovery_->bound().field(roles::Fld::CompassHeading);
+    const bool made = save && *save >= base && hud && *hud >= base && sheet != nullptr && heading != nullptr && image_ != nullptr;
+    if (made) {
+      lodestar::TurnSeek::Options o;
+      o.image = &s_.sys->image();
+      o.image_base = base;
+      o.image_size = s_.sys->image().size();
+      for (const en::gal::Section& part : image_->sections) {
+        if ((part.characteristics & en::gal::kSectionWrite) == 0 || (part.characteristics & en::gal::kSectionExecute) != 0) continue;
+        o.data.push_back({part.rva, part.mapped_size()});
+      }
+      o.roots = {static_cast<std::uint32_t>(*hud - base), menus && *menus >= base ? static_cast<std::uint32_t>(*menus - base) : 0};
+      o.heading_at = heading->off;
+      o.save_slot = static_cast<std::uint32_t>(*save - base);
+      o.sheet_word = sheet->off;
+      o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
+      o.clock_self = s_.sys;
+      turns_ = new lodestar::TurnSeek(std::move(o));  // lives for the process
+      for (std::uint32_t m = 0; m < marks_seen_; ++m) turns_->mark();
+      body_->set_turns(turns_);
+    }
+    log(Line("read").word("stage", "turns").flag("made", made).flag("menus", menus.has_value()).num("marks", marks_seen_),
         made ? LogLevel::Info : LogLevel::Warn);
   }
 
@@ -3360,7 +3406,8 @@ class Round {
     for (; tape_ != nullptr && tape_marks_ < marks_seen_; ++tape_marks_) tape_->mark(marks_kept_[tape_marks_]);
   }
 
-  // The two files a round writes as it goes, lodestar-tape.bin and a head's job's lodestar-points.bin in probe\: each
+  // The files a round writes as it goes, lodestar-tape.bin, a head's job's lodestar-points.bin and the compass's
+  // lodestar-turns.bin in probe\: each
   // made anew with the round's first bytes and appended to after. Bytes a file refused are kept and tried again with
   // the next.
   struct Written {
@@ -3373,6 +3420,7 @@ class Round {
   void write_tape() {
     if (tape_ != nullptr) write_more(tape_written_, tape_->drain());
     if (points_ != nullptr) write_more(points_written_, points_->drain());
+    if (turns_ != nullptr) write_more(turns_written_, turns_->drain());
   }
   void write_more(Written& to, const std::vector<std::byte>& more) {
     if (more.empty() && to.waiting.empty()) return;
@@ -4003,6 +4051,7 @@ class Round {
       facts.fewer = body_ != nullptr ? body_->job_signs().fewer() : 0;
       facts.players = body_ != nullptr ? body_->job_signs().players() : 0;
       facts.talkers = body_ != nullptr ? body_->job_signs().talkers() : 0;
+      if (body_ != nullptr) facts.stages = body_->job_signs().stages();
       if (left_us_ == 0 && marks_seen_ <= en::shell::kJobSpans && !marks_kept_.empty() &&
           (s_.sys->now_us() - marks_kept_.back()) / 1000 <= en::shell::job_late_ms(*job_)[marks_seen_ - 1]) {
         facts.open = 1u << (marks_seen_ - 1);
@@ -4993,6 +5042,7 @@ class Round {
     if (tables_ != nullptr) found_.tables = tables_->found();
     if (small_ != nullptr) found_.small = small_->found();
     if (points_ != nullptr) found_.points = points_->found();
+    if (turns_ != nullptr) found_.turns = turns_->found();
     if (words_ != nullptr) found_.words = words_->found();
 #if EN_TRIAL
     if (trials_ != nullptr) found_.trials = trials_->found();
@@ -5447,6 +5497,7 @@ class Round {
           // makes a second pass at the first press, in the world.
           if (small_ != nullptr) small_->mark();
           if (points_ != nullptr) points_->mark();
+          if (turns_ != nullptr) turns_->mark();
           if (layout_watch_ != nullptr) layout_watch_->mark();
           make_job_seeks();  // (one made now has the marks gone by, this one among them)
           if (tables_ != nullptr && marks_seen_ == 1) tables_->again();
@@ -5671,6 +5722,9 @@ class Round {
 #endif
   lodestar::PointsSeek* points_ = nullptr;          // the head's job (Engine's K915): the points that move with a body
   Written points_written_{L"lodestar-points.bin", "points", {}};
+  lodestar::TurnSeek* turns_ = nullptr;  // the compass's job (O280): the numbers that turn with the view
+  bool turns_tried_ = false;
+  Written turns_written_{L"lodestar-turns.bin", "turns", {}};
   bool points_tried_ = false;                       //   and whether its making was tried (once)
   lodestar::WordsProof* words_ = nullptr;           // a job's talk_words
   std::uint32_t tables_said_ = 0;                   // the survey's passes told on the log

@@ -128,8 +128,10 @@ enum class Fld : std::uint8_t {
   // Where the head of the common human body is: the way to the table of its joints, and the two at its top (round 55's
   // tapes; roles.cpp).
   ChrFigure, FigurePoseAt, PoseJoints,
+  // The compass's heading, and a switch beside it that is LIKELY its own (round 38's tape; the owner's O280; roles.cpp).
+  CompassHeading, CompassOn,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::PoseJoints) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::CompassOn) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

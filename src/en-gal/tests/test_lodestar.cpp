@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 54") != std::string::npos);
+  CHECK(text->find("\"schema\": 55") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -834,6 +834,32 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
         CHECK(moving->find(word) != std::string::npos);
       }
       with.points.reset();
+      // The numbers that turn with the view (package 70): counts alone.
+      lodestar::TurnsFound turns;
+      turns.looks = 1'200;
+      turns.stage = 4;
+      turns.again = 2;
+      turns.statics = 310;
+      turns.kept_bytes = 90'000'000;
+      turns.deepest = true;
+      turns.followed = 77;
+      turns.holders = 31;
+      turns.turned = 290;
+      turns.walked = {190'000, 180'000, 4, 1, 60, 58, 2, 1, 900, 900, 0, 0};
+      turns.by_depth = {2, 270, 4'000};
+      turns.passes = {1, 180'000, 3, 5'100, 0, 0};
+      with.turns = turns;
+      const auto turning = lodestar::write_report(with);
+      REQUIRE(turning.has_value());
+      for (const std::string_view word :
+           {"\"turn_looks\": 1200", "\"turn_stage\": 4", "\"turn_again\": 2", "\"turn_statics\": 310",
+            "\"turn_kept_bytes\": 90000000", "\"turn_deepest\": true", "\"turn_followed\": 77", "\"turn_holders\": 31",
+            "\"turn_degrees\": 290", "\"turn_full\": false", "\"turn_walks\": [190000, 180000, 4, 1, 60, 58, 2, 1, 900, 900, 0, 0]",
+            "\"turn_by_depth\": [2, 270, 4000]", "\"turn_passes\": [1, 180000, 3, 5100, 0, 0]"}) {
+        CAPTURE(word);
+        CHECK(turning->find(word) != std::string::npos);
+      }
+      with.turns.reset();
       // The talk's words as EldenNet's own reader proved them (package 65): counts alone.
       lodestar::WordsFound words;
       words.looks = 800;
@@ -960,7 +986,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 54);
+  CHECK(v.schema == 55);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);
