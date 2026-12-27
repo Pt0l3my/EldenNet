@@ -1,12 +1,13 @@
 # en-ledger: the ledger of the few numbers in the game's memory that EldenNet may change for a while (O268, O267;
 # docs/ops/spikes/2026-12-25-first-writes.md §6), shared by the files that do so, each with its own rules.
 # - en_ledger_abi, the header alone. It holds no code that writes.
-# - en_ledger, the ledger: portable, tested in every build, and without hands.
+# - en_ledger, the ledger, and whole rows of the list of lines held by it: portable, tested in every build, and
+#   without hands.
 # - en_ledger_hands, the one place that writes (Windows). It is built for whoever links it and never by itself: today
 #   eldennet-trial.dll alone, with EN_TRIAL on (src/en-trial). eldennet.dll and the launcher never reach it.
 add_library(en_ledger_abi INTERFACE)
 target_include_directories(en_ledger_abi INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-add_library(en_ledger STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/ledger.cpp)
+add_library(en_ledger STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/ledger.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/rows.cpp)
 target_link_libraries(en_ledger PUBLIC en_ledger_abi)
 en_link_rule(en_ledger ALLOW en_ledger_abi)
 set(_en_ledger en_ledger)
@@ -22,7 +23,8 @@ foreach(_en_no_writer eldennet eldennet_probe eldennet-launcher)
 endforeach()
 
 if(EN_BUILD_TESTS)
-  add_executable(en_ledger_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk.cpp)
+  add_executable(en_ledger_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_rows.cpp)
   target_link_libraries(en_ledger_tests PRIVATE en_ledger en_doctest)
   add_test(NAME en_ledger_tests COMMAND en_ledger_tests)
 endif()
