@@ -332,6 +332,10 @@ world item and `c:<conversation id>` for a "just now" line; a journal's older L,
 rewrite. A turn's keys are stored in its reply's NpcSaid payload (`keys`), since the Tarnished's line is committed
 before the pick runs, and the job gives that line the keys of the reply that answered it. The knowledge model's three
 functions (a turn's keys, an event's, a context line's) are unset until it builds them, so no `keys` are stored yet.
+*2026-12-27 (O283; WHY§2100; engine wip/b35):* a reply stores only the keys its talk is about: the subjects of the
+lines the talk touches, the event that made the character speak, the news they raise themselves. Who stands near, the
+region and what is new in the land are part of them only where such a line is about them, and recall takes no `region:`
+key for a subject at all.
 
 **The protected keepsake.** After every validation, the heaviest keepsake with `about = Tarnished` and `weight ≥ 0.7` (ties: the older `since_pt`) is **protected** (DESIGN §10.2; P1 §7.4). If the previous version's protected keepsake is missing from a job's output, code re-inserts it unchanged.
 
@@ -387,6 +391,10 @@ A **claim** is a keepsake with `basis = said`: what the Tarnished told the NPC. 
 
 Code never strengthens a claim: an existing `said` keepsake can never become `seen`. A rewrite that cites nothing new
 keeps its basis (WHY§1511).
+
+*2026-12-27 (WHY§2101; engine wip/b35):* a new keepsake about the Tarnished that cites only the character's own lines
+takes the Tarnished's answer beside them, when the very next line of the talk agrees or speaks of the same thing and
+neither asks nor denies. It is `said` then, whatever the model wrote: what the two agreed on is the Tarnished's word.
 
 *Another NPC's word (built 2026-12-22, WHY§1509).* A third basis, `heard`, is what one NPC said to another, in the
 keeper's hearing or to it. Code sets it when a talk between NPCs is all a keepsake cites, whatever the model wrote;

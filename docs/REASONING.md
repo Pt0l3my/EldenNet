@@ -2115,6 +2115,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2097 | 2026-12-27 | Recall measured through the very code: added words and weights hardly help, and a line in other letters fools the net | FACT | `#memory` `#recall` `#eval` |
 | 2098 | 2026-12-27 | A list the core lets grow longer than the file takes loses the whole version | FACT | `#memory` `#store` `#method` |
 | 2099 | 2026-12-27 | The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones | FACT | `#memory` `#recall` |
+| 2100 | 2026-12-27 | A memory's keys held who stood near and where, so company alone brought memories back | FACT | `#memory` `#recall` `#tests` |
+| 2101 | 2026-12-27 | What two models keep of a talk: eighty-four answers, and four things to mend | FACT | `#memory` `#recall` `#jobrunner` |
 
 ## Entries
 
@@ -29938,3 +29940,40 @@ still names the person or the place.
 - 60,000 damaged copies of a small file of the same kind, read with memory checks: no fault, each refused or read.
 - METHOD: a published model is compared with its own reference on hundreds of ordinary texts, not on a handful: the
   wrong first piece showed at once, the scale only in the tail.
+
+### 2100. A memory's keys held who stood near and where, so company alone brought memories back
+
+`2026-12-27` · FACT · `#memory` `#recall` `#tests` · refs: O283, O202, WHY§2097, MEM§2.3, docs/proposals/0023-memory-recall.md
+
+- Found by an old set of questions, not by recall's own tests: with a memory of the castle's lord in the journal,
+  every one of C11's twenty prompts brought it back under "You remember of this:", "Do you remember my name?" among
+  them. Quarry measured the same on its own.
+- The cause: a reply stores the keys its turn's pick worked with, and those hold the whole moment: who stands near,
+  the region, what is new in the land. A memory takes them from the lines it cites, and the moment to be answered had
+  them too. Whoever always stands beside a character made each memory "about" them.
+- Now the pick also says which keys the talk itself is about: the subjects of the lines it touches, the event that
+  made the character speak, the news they raise themselves. Those alone are stored with a reply, and those alone look
+  for memories. A region's key never brings one back, also where a line was about it.
+- Checked: each of the twenty but the two that speak of the lord holds no such heading any more; a unit test of the
+  pick, one of the recall with a shared region.
+- METHOD: recall's own sets put invented memories into an invented talk with nobody near, so they couldn't show it. A
+  search is tried in a full scene as well, with the company and the place a real one has.
+
+### 2101. What two models keep of a talk: eighty-four answers, and four things to mend
+
+`2026-12-27` · FACT · `#memory` `#recall` `#jobrunner` · refs: O283, O142, MEM§2.5, MEM§3.5, tests/recall/talks.toml
+
+- Lore's fourteen talks, three answers each from the 31B and the 26B model the owner runs. All 84 are taken at once.
+  The longest has 526 tokens and took 2.6 s; the usual one takes about 1.5 s. Three idle talks leave nothing in 18
+  of 18.
+- A right memory was lost to a rule of ours, three times of three: "The Tarnished owes me sixty runes for a lantern",
+  which the 31B model rests on the seller's own line. A character's own words prove nothing about the Tarnished, so it
+  was dropped. Now the Tarnished's next line stands beside it when it agrees or speaks of the same thing, and neither
+  asks nor denies; what the two agreed on is then the Tarnished's word. The same 84 answers read again: those three
+  more, and nothing else moved.
+- A story told otherwise the second time took the first one's place in 6 of 6. The job asks now that a changed memory
+  holds both.
+- The names the player gave a horse and a sword weighed "passing" in 6 of 6. They are named under "lasting" now.
+- Many texts began "The Tarnished said" or "told me". A memory says the thing itself now, since its basis tells whose
+  word it is; what every text begins with tells a search nothing.
+- Not measured yet: the new wording. A second pack is with the owner.
