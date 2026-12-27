@@ -288,8 +288,8 @@ page history.memories:
   Details
   Memory What it is Play time
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min Delete
-  They said they would bring oil for the lamp. A memory 10 min Delete
+  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
+  They said they would bring oil for the lamp. A memory 10 min EditDelete
   All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
   How they feel
@@ -708,8 +708,8 @@ page history.memories:
   Details
   Memory What it is Play time
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min Delete
-  They said they would bring oil for the lamp. A memory 10 min Delete
+  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
+  They said they would bring oil for the lamp. A memory 10 min EditDelete
   All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
   How they feel
@@ -1137,8 +1137,8 @@ page history.memories:
   Details
   Memory What it is Play time
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min Delete
-  They said they would bring oil for the lamp. A memory 10 min Delete
+  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
+  They said they would bring oil for the lamp. A memory 10 min EditDelete
   All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
   How they feel

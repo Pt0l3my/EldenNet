@@ -227,7 +227,7 @@ segment ink.faint      42,1021    8x4    r1 w2 ^
 segment ink.faint      42,1026    0x9    w2 v
 text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
-text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
+text    ink.faint     353,  15  278x25   glyphs 29 "Search pages, settings and people"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
@@ -246,27 +246,27 @@ text    gold          365, 221  115x20   clip1 glyphs 11 "Your journey"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 fill    graph.ground  365, 266 1490x648  clip1
-polyline graph.floor   988, 759  240x116  w1 a200 clip2 points 41
-polyline graph.floor   861, 717  489x240  w1 a200 clip2 points 41
-polyline graph.floor   720, 683  759x385  w1 a200 clip2 points 41
-polyline graph.floor   553, 654 1068x571  w1 a198 clip2 points 41
-polyline graph.floor   345, 630 1445x835  w1 a139 clip2 points 41
-polyline graph.floor    56, 608 1953x1268 w1 a47 clip2 points 41
-polyline graph.floor   144, 707 1540x275  w2 a230 clip2 points 2
-polyline graph.floor  1180, 758   64x75   w1 a230 clip2 points 2
-polyline graph.tone.1  981, 381  247x12   w3 clip2 points 2
-circle  graph.plate  1204, 362   43x43   clip2
-stroke  graph.tone.1 1204, 362   43x43   r21 w2 clip2
-circle  graph.plate   961, 367   47x47   clip2
-stroke  graph.tone.3  961, 367   47x47   r23 w2 clip2
-circle  graph.plate  1085, 707   48x48   clip2
-stroke  graph.tone.1 1085, 707   48x48   r24 w2 clip2
-fill    graph.plate  1223, 854   67x25   r5 clip2
-text    graph.label  1231, 854   51x25   clip2 glyphs 5 "12 min"
-fill    graph.plate   987, 760  244x25   r5 clip2
-text    graph.label   995, 760  228x25   clip2 glyphs 22 "A sentinel at the old tower"
-fill    graph.plate   828, 418  312x25   r5 clip2
-text    graph.label   836, 418  295x25   clip2 glyphs 31 "Fought beside Oswin the Lamplighter"
+polyline graph.floor  1013, 777  237x119  w1 a200 clip2 points 41
+polyline graph.floor   889, 735  481x246  w1 a200 clip2 points 41
+polyline graph.floor   751, 699  747x394  w1 a200 clip2 points 41
+polyline graph.floor   592, 670 1049x582  w1 a198 clip2 points 41
+polyline graph.floor   395, 644 1415x847  w1 a139 clip2 points 41
+polyline graph.floor   129, 622 1900x1274 w1 a47 clip2 points 41
+polyline graph.floor   191, 725 1505x282  w2 a230 clip2 points 2
+polyline graph.floor  1200, 777   67x77   w1 a230 clip2 points 2
+polyline graph.tone.1 1011, 409  241x15   w3 clip2 points 2
+circle  graph.plate  1228, 391   42x42   clip2
+stroke  graph.tone.1 1228, 391   42x42   r21 w2 clip2
+circle  graph.plate   991, 398   46x46   clip2
+stroke  graph.tone.3  991, 398   46x46   r23 w2 clip2
+circle  graph.plate  1113, 734   47x47   clip2
+stroke  graph.tone.1 1113, 734   47x47   r23 w2 clip2
+fill    graph.plate  1245, 875   67x25   r5 clip2
+text    graph.label  1253, 875   51x25   clip2 glyphs 5 "12 min"
+fill    graph.plate  1015, 786  244x25   r5 clip2
+text    graph.label  1023, 786  228x25   clip2 glyphs 22 "A sentinel at the old tower"
+fill    graph.plate   858, 449  312x25   r5 clip2
+text    graph.label   866, 449  295x25   clip2 glyphs 31 "Fought beside Oswin the Lamplighter"
 stroke  rule          365, 266 1490x648  w1 clip1
 fill    ground.1      365, 955 1490x60   r3 clip1
 stroke  edge          365, 955 1490x60   r3 w1 clip1
@@ -352,4 +352,4 @@ stroke  edge          575,1044   42x28   r3 w1
 text    ink.body      583,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     624,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 263 1496x654  r5 w3 clip1
-# 297 items, 10364 vertices, 38076 indices, 6 commands; check_draw_list: passes
+# 297 items, 10390 vertices, 38109 indices, 6 commands; check_draw_list: passes

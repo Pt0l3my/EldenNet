@@ -2709,7 +2709,7 @@ confirm_after_ms = 1000
 [[page.sections]]
 id = "memories"
 title = "What they remember"
-description = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone."
+description = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again."
 
 [[page.sections.blocks]]
 kind = "component"

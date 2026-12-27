@@ -176,7 +176,7 @@ page characters.journey:
   Turn left
   Turn right
   Whole graph
-  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Drag to turn the graph; drag with the mouse wheel, the right button or Shift held to move it any way; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
   1
@@ -659,7 +659,7 @@ page characters.journey:
   Turn left
   Turn right
   Whole graph
-  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Drag to turn the graph; drag with the mouse wheel, the right button or Shift held to move it any way; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
   1
@@ -1144,7 +1144,7 @@ page characters.journey:
   Turn left
   Turn right
   Whole graph
-  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Drag to turn the graph; drag with the mouse wheel, the right button or Shift held to move it any way; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
   1
