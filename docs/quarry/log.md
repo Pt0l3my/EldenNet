@@ -3210,3 +3210,57 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **An old version doesn't say why a memory left it:** as the lightest, or let go by the model because it no longer matters. The second kind, such as a paid debt, would come back as if it still held, if all are taken in. One that left while its group had room was not put out for its weight.
 - **A row has one wording, a journal has versions.** A row made before the cut of a rollback and changed after it would keep the later words.
 - (METHOD) I had told Engine that a number is never given again, from the design's sentence and the stored field, without looking for the place that reads the field. A field that is written and never read is worth a search of its own.
+- *Later (2026-12-27):* the mend trusts the number stored, and the old code had stored it too low once the newest memory had left. So a playthrough begun before it can still give a number that an older version holds. The migration of proposal 0023 has to set the next number past the highest in any version, and an edit has to find its memory by number and `since_pt` together (QY280; by reading, not tried).
+
+### y1.205 The first offers of the guide and of the witch: what a no leaves open, by the flags alone
+
+`2026-12-27` · FACT for what the scripts ask and set (en-0092, en-0096, en-0109; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` · refs: y1.72, y1.78, y1.80; DP52 to DP54; Lodestar 62
+
+- **The guide:** the road where she comes by herself needs 4681 clear, and no script that was read clears 4681 again. So her first offer LIKELY comes once. 4680, her accord, has a second road, with 4655 and 1042379200 set and 4653 and 4654 clear: LIKELY the entry for her in a grace's list, where the offer stands until it is taken.
+- **The witch at the church:** her talk sets 1042369408 while 1042369407 is clear, LIKELY by a no, and 1042369407 can still come after it. So she LIKELY asks twice. 1042369410 ends it, and what a second no does isn't known.
+- **Leaving with the question up,** if the game has saved: the guide's first offer LIKELY doesn't come again, the witch's talk LIKELY does, without her call (it asks for 1042369412 clear).
+- **Not answered by any run:** how many lines stand before a question, whether chance picks among them, and the same for Kale, Fia and Sellen. The reader's `lines` could tell in play (0013 §20.11), or a count that the owner allows.
+- **Silent sounds in play (Lodestar 62, its package 69):** for one person and three lines, a line whose voice leads to one of them isn't heard, nothing else sounds, none is skipped, and it stands as long as the sound lasts, within 0.07 s. Both lay in the common bank, so LIKELY they do for everybody (y1.193).
+
+### y1.206 The search model's fast way added a wide row up in 32 bits, which need not hold it
+
+`2026-12-27` · FACT · `#recall` `#method` · refs: 0023 §5.3; O283, O284; test/recall-wide 3fe8d4b56; QY282
+
+- **What was wrong:** `multiply_fast` takes a row of numbers as whole ones up to 32,000, times one byte. The note at it reckoned one of the eight sums, which holds 4,096 numbers. The eight are then added up, in 32 bits as well, and from 529 numbers on that need not fit. With every number at its largest a row of 544 gave -65,130 for 69,088.
+- **What came of it: nothing yet.** The shipped model's widest row is 1,536. In 140 texts its largest sum was 14.2 % of what 32 bits hold. Another net could give a wrong number without a word, and the search would only seem a little worse. Now the eight are added up in 64 bits.
+- **The lesson:** a bound that a note proves for one step says nothing of the step after it. The test for it is the largest input at each width, held against the plain way; the comparison with the published numbers could not have shown it.
+- **Beside it:** room was made for what a file's head says before the file was asked whether it holds it. A head of 200 bytes could ask for terabytes and end in an exception instead of a refusal.
+
+### y1.207 A list of memories that the file refused whole, and three lesser faults in what is remembered
+
+`2026-12-27` · FACT · `#memory` `#store` `#method` · refs: MEM §2.3; 0023 §5.1; O283; test/journal-eight 6059aba02, test/journal-wide 9f8d0475d; QY284 to QY286, K1292
+
+- **The fault:** since e0b1a41f8 (2026-12-22) the memory job could hand over eight memories and up to six of others beside them, while the file's own check on `npc_journal` takes eight in all. A list of nine was refused as a whole version, so the character kept nothing of that talk. `StorePath::commit_journal` doesn't look at the answer, so nobody was told. In the owner's logs of five sessions it never came up (K1292).
+- **The mend in two steps:** prealpha.20 drops the least of all beyond eight. With the memories as rows of their own, migration 0006 makes the table anew and takes fourteen.
+- **Why no test saw it:** the cases of the job end at its answer, and the store's cases began with lists of their own. Neither gave the job's largest answer to a real store. The new case does.
+- **New memories had no numbers in the next talk:** the core reads a character's memories right after they are kept, and the store numbers them for the search later, in idle time, without telling anybody. The core now asks again after a second, then after twice as long each time, eight times at most. Asking at the next talk's start would be too late for that talk's first line.
+- **What is never forgotten could be named over:** the memory model may say that a memory no longer holds, and only one of the Tarnished was spared. Now every memory of a weight of 0.7 or more is. And one that is over leaves a full room first, whatever it weighed.
+
+### y1.208 The witch's first talk at the church: which of its flags brings the same lines back
+
+`2026-12-27` · FACT for what the scripts ask and set (en-0082, en-0092, en-0095, en-0109; game 2.7.2.0); LIKELY for what it means · `#devkit` `#talk` `#quests` · refs: y1.72, y1.80, y1.205; Lodestar 64, 65
+
+- **Three roads, chosen by 1042369407 and 1042369408:** both clear, the first talk, which sets 408, 407, 405 and 406; 408 alone, a road of its own, which sets 407, 410 and 1042362732; 407 set, which sets 409, 410 and 1042362732. So the second question isn't a part of the first talk, and only after the second or third road she goes.
+- **Nothing asked tells that the first lines were heard:** 406, set by the time the question is up, is asked nowhere in this talk, and 412 only for her call. So quitting to the title with the question up LIKELY brings the first talk again from its beginning, as long as 407 and 408 are clear. After a no it doesn't come again.
+- **408 isn't a part of a yes:** in play, over the talk that gave the bell, 407 was set and 408 never was (FACT for one talk, Lodestar 65, its round 45). So it stands for the no, or for leaving her.
+- **Not known:** whether walking away ends the talk, and whether that sets 408. How far off the player is is no flag, and the runs leave it out.
+
+### y1.209 What a character with many memories costs: reading them on the core's thread is the largest part
+
+`2026-12-27` · FACT for the build and PC here (GCC, one thread, the least of three or four goes); LIKELY for a player's PC · `#memory` `#recall` `#performance` · refs: 0023 §5; test/recall-numbers f3007dc35; y1.207
+
+| Memories | The store keeps the first list | The store reads all | The core takes them in | Choosing eight for a line | A new journal version |
+|---|---|---|---|---|---|
+| 100 | 1.1 ms | 0.2 ms | 1.9 ms | 0.3 ms | 0.4 ms |
+| 1,000 | 5.2 ms | 1.1 ms | 19 ms | 3 ms | 0.5 ms |
+| 5,000 | 25 ms | 5.6 ms | 100 ms | 18 ms | 8.4 ms |
+
+- Invented memories of 18 words and three subjects, numbers of 384 each. The time the model takes for the line itself isn't in it.
+- **Taking them in** is reading each one's JSON and cutting its words to their stems, 20 µs a memory. It comes with every read: an approach, a talk, a kept journal, and now up to eight goes more until the numbers are there. All of it is on a thread of EldenNet's own, so no frame waits for it.
+- **Memories that say nearly the same** double the choice at 5,000 (36 ms), since each is held against those already told.
+- **What it means:** a talk writes five new ones at most, so 1,000 are 200 talks with one person. No change is needed. Should it ever be, what was taken in once could stay as long as the row's text is the same. The row's number alone doesn't tell that: a change by hand puts other words into the same row.
