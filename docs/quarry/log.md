@@ -3314,3 +3314,30 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Tried and worse:** how far the best memory stands above the others (four ways), numbers with their mean taken off, memories that lie near to everything, a direction learned from half of the lines, and a longer list with 100 or more questions about the land.
 - **Not settled:** the margin of 0.08 is bge-small's own, and another model needs another. Half of the list gives half of the gain. Whether stray memories do harm in a reply is a question to the models (pack m3).
 - **Courtesies as people type them** ("ty", "hiya", "goodnight", "ok bye", "hello?") were no courtesies to the reading of fd4a47462: 47 of 64 tried lines passed it by.
+
+### y1.213 Each text needs a bound of its own, and shared words a floor that only a name goes under
+
+`2026-12-27` · FACT for the measures (bge-small, tests/recall, the first eight); built and tested on `test/everyday-lines` 2a00ed234 · `#memory` `#recall` · refs: y1.212; K1323, K1327; ESQ58, QS80, QS81, QY294
+
+- **The line and "the line with the one before it" are asked for separately.** Where both are held to the line's own bound, short follow-ups lose their thread, as "Tell me more." is an everyday line: 938 of 1,404 found, against 1,067 with the fixed bound. With a bound for each text: 1,087.
+- **110 everyday lines do better than 66:** the test talks' lines bring 3.42 memories each instead of 3.83, with as many right ones kept.
+- **What was left came by shared words** (Engine Support's finding). "Good morning." brought five memories with "morning" in them, whatever their numbers said. So a memory that only shared words bring must come near the net's fixed bound too.
+- **That floor alone loses people.** A net can't place an invented name. Of 200 lines about invented people that found their memory at 510 memories, a floor 0.05 below the bound loses 5, one at the bound 28. A name is therefore let through: a word with a capital amid a sentence of the memory, or a sentence's first word that no memory writes small. Then none of them is lost.
+- **Floor 0.05 below, or at the bound?** At the bound the strays at 510 memories fall to 109 instead of 147, and one more right line is lost ("Any news of your boy?"), which is under the bar that tests/recall had. Taken: 0.05.
+
+| Memories | Right, of 150: before, now | Strays for 33 idle lines: before, now |
+|---|---|---|
+| 110 | 140, 139 | 142, 60 |
+| 510 | 132, 132 | 231, 147 |
+
+- **A caution:** the margin, the floor and the bars were chosen on the same 183 lines. Real talk may do a little worse.
+- **A pitfall:** the search model's file is kept once for all build folders. Two branches whose files differ make it anew in turns, 133 MB each time. A folder of its own by `EN_SEARCH_ROOT` ends that.
+
+### y1.214 A shop's grid of pictures: the low icons are enough, and a hundred take two seconds at most
+
+`2026-12-27` · FACT for the sizes and the times named; LIKELY for all kinds of goods · `#devkit` `#images` `#graceui` · refs: y1.76, y1.86; proposal 0024 §6; K1330, QY295; en-0088
+
+- **Size:** all 200 icons that were opened are squares, 1,024 pixels a side in high quality and 512 in low. Every 30th pack was opened, so a kind of thing with another size would LIKELY have shown.
+- **Reading:** on the owner's PC the keys, the lists, 200 icons and 200 characters' packs took 2.8 s together. An icon takes 14 ms at the very most.
+- **Unpacking and making smaller to 256 a side,** here on one processor: 6 ms from the low picture, 17 to 19 ms from the high one. So 40 icons take 0.8 s at most from the low pack, 100 take 2.0 s. Kept in memory they are 256 KB each.
+- **Not known:** how many goods a shop holds, the order and the tabs. The devkit reads no data table and DataPiler has none of the shops. EldenNet's own look at that table in play can tell.
