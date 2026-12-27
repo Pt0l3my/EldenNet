@@ -109,3 +109,7 @@ Seen besides, without a bar:
 2. D gets his two names on his card as soon as the Engine's key for them is pushed.
 3. V85 tries D's question when he has just been struck, on fresh draws, and Corhyn's two mines with the place named
    before the mine.
+
+**Later (2026-12-27):** the Engine built the value (`struck_first`), and the wording of v84-living is in
+`prompts/pool/02_task.j2`. As a fight begins it stands only in the first fifteen seconds after the blow. At a heavy blow
+and when badly hurt it stands for as long as the fight goes on.
