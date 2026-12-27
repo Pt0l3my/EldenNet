@@ -403,6 +403,7 @@ Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c) 
     j->bind(1, *c.job);
     if (auto r = j->run(); !r) return r;
   }
+  if (auto r = keep_memories(pt, c); !r) return r;
   return put_proofs(pt, v, c.facts);
 }
 
@@ -566,14 +567,14 @@ Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
   };
   // A list of the core's JSON objects: the one with the id gone, or with other words. A claim's check belongs to the
   // words it was made of (MEM §2.5), so new ones have none.
-  const auto listed = [&](const std::string& table, const std::string& column) {
+  const auto listed = [&](const std::string& table, const std::string& column, const std::string& and_is = {}) {
     const std::string of = " FROM json_each(" + table + "." + column + ") k";
-    const std::string is = "json_extract(k.value, '$.id') = ?3";
+    const std::string is = "(json_extract(k.value, '$.id') = ?3" + and_is + ")";
     const std::string rest = c.text ? "(SELECT json_group_array(json(CASE WHEN " + is +
                                           " THEN json_remove(json_set(k.value, '$.text', ?4), '$.check_key') "
                                           "ELSE k.value END) ORDER BY k.key)" + of + ")"
                                     : "(SELECT json_group_array(json(k.value) ORDER BY k.key)" + of +
-                                          " WHERE json_extract(k.value, '$.id') IS NOT ?3)";
+                                          " WHERE " + is + " IS NOT 1)";
     return update(table, column + " = " + rest, "EXISTS (SELECT 1" + of + " WHERE " + is + ")");
   };
   const auto single = [&](const std::string& column) {
@@ -603,9 +604,19 @@ Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
     if (auto r = j->run(); !r) return r;
   } else {
     switch (c.item.front()) {
-      case 'k':
-        changed = listed("npc_journal", "keepsakes");
+      case 'k': {
+        // A number was given twice in playthroughs begun before 2026-12-27: the newest memory of it is meant, and the
+        // other one in an old version, told apart by when it was first written, stays as it was.
+        const std::string since = "(SELECT json_extract(m.body, '$.since_pt') FROM memories m WHERE m.journey = ?1 AND "
+                                  "m.persona = ?2 AND m.item = ?3 ORDER BY m.version DESC LIMIT 1)";
+        changed = listed("npc_journal", "keepsakes",
+                         " AND (" + since + " IS NULL OR json_extract(k.value, '$.since_pt') IS " + since + ")");
+        if (!changed) break;
+        auto rows = change_rows(pt, c);  // one that left the list stands there alone
+        if (!rows) return Unexpected{rows.error()};
+        *changed += *rows;
         break;
+      }
       case 't':
         changed = listed("npc_lived", "towards");
         break;
@@ -706,6 +717,9 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
   auto n = events::count_seen_by(pt.db, q.journey, q.persona, *w);
   if (!n) return Unexpected{n.error()};
   out.pending_count = *n;
+  auto m = memories_of(pt.db, q.journey, q.persona);
+  if (!m) return Unexpected{m.error()};
+  out.memories = std::move(*m);
   return out;
 }
 

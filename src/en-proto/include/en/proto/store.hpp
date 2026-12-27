@@ -156,6 +156,18 @@ struct JournalVersion {
   friend bool operator==(const JournalVersion&, const JournalVersion&) = default;
 };
 
+// One memory of a character in its newest wording (proposal 0023 §5.1, §8.7's `memories`): every one the journal ever
+// kept, on its short list still or not. `body` is the core's JSON of one keepsake.
+struct MemoryRow {
+  RowId row = 0;              // one a wording: another wording is another row
+  std::string item;           // its number, "k12"
+  std::uint32_t version = 0;  // the journal version that wrote this wording
+  std::string body;
+  std::string model;  // what its vector was made with; empty while it has none
+  std::string vec;    // one byte a number, for the search by meaning (en-recall)
+  friend bool operator==(const MemoryRow&, const MemoryRow&) = default;
+};
+
 // A lived version (MEM §13, §8.7's `npc_lived`): its parts are the core's JSON.
 struct LivedVersion {
   std::uint16_t journey = 1;
@@ -268,6 +280,11 @@ struct CommitJournal {
   JournalVersion version;
   std::optional<RowId> job;
   std::vector<FactRow> facts;
+  // Beside the version's own list, whose memories the store takes into its rows by itself (MemoryRow): those the job
+  // wrote that found no room on it, in the same JSON, and the numbers of those that no longer hold, which are never
+  // recalled again. One that only left the list is neither.
+  std::string beyond = "[]";
+  std::vector<std::string> over;
 };
 struct CommitLived {
   LivedVersion version;
@@ -593,6 +610,7 @@ struct BundleResult {
   std::optional<RowId> prev_conv;
   std::string prev_shown;           // that conversation's `shown_context`; without one, the newest before it that has
   std::uint32_t pending_count = 0;  // events above the watermark visible to the persona
+  std::vector<MemoryRow> memories;  // every one it holds, by number
 };
 struct JobInputResult {
   MemoryJob job;
