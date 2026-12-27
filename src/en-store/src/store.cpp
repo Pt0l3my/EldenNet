@@ -637,7 +637,10 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::ChangeMemory& c) -> proto::DbResult {
                           if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
                           if (auto b = undo_copy(); !b) return failed(seq, b.error());
-                          return write([&] { return change_memory(*pt_, c); });
+                          proto::DbResult r = write([&] { return change_memory(*pt_, c); });
+                          // As after a Forget: the old words do not linger in the WAL.
+                          if (!std::holds_alternative<db::Failed>(r.result)) (void)checkpoint(pt_->db, true);
+                          return r;
                         },
                         [&](const db::Checkpoint&) -> proto::DbResult {
                           // Passive: it never waits for a reader. A failed sync or write is a fault like any other.
