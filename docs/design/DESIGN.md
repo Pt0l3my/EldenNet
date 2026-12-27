@@ -2037,7 +2037,7 @@ bookkeeping stays in code; thinking is a last resort (WHY§99).
 | `bark_live` | Call-out replies; generic autonomy ticks (§9.8) | 32 | 0.9 | 1.5 s | 3 s | 0 | Seed |
 | `bark_pool` | Pool batches | 600 | 1.0 | 15 s | 60 s | 1 | Keep seeds |
 | `bark_fight` | One line of one fighter, as it happens (O262); on Combat's provider | 40 | 1.0 | 1.5 s | 3 s | 0 | Seed |
-| `memory` | Journal job; the lived layer's update (MEM §13.8) | 500 | 0.3 | 20 s | 60 s | 2, then requeue | Keep the journal, or the lived version |
+| `memory` | Journal job; the lived layer's update (MEM §13.8) | 1,200 (500 before O283) | 0.3 | 20 s | 120 s | 2, then requeue | Keep the journal, or the lived version |
 | `selftest` | Wizard | 32 | 0 | 10 s | 20 s | 0 | Show the error |
 | `draft` | The profile helper: one draft per click (§7.7) | 500 | 0.7 | 20 s | 60 s | 0 | Show the error; nothing is written |
 | `decisions` | Decision calls (ARCH §11.8): in v1 the next speaker at a shared place and whom it addresses, silence always offered (§9.7), and whom the player's line addresses when two or more may answer (§8.1; O97); later the recall gate (§10.1); at most 12 options, the top 5 logprobs where offered | 100 | 0 | 1.5 s (3 s local) | 5 s | 0 (a System One call: one chat-format retry, O96) | The rules fallback, after a System One call's chat retry on the fallback model (O96) |

@@ -2863,7 +2863,7 @@ otherwise; No model for a job with none (PAGES §4.6.2).
 | `bark_live` | Call-out replies; generic autonomy ticks (DESIGN §9.8) | 32 | 0.9 | 1.5 s | 3 s | 0 | Seed |
 | `bark_pool` | Pool batches | 600 | 1.0 | 15 s | 60 s | 1 | Keep seeds |
 | `bark_fight` | One line of one fighter, as something happens to them (O262, since 2026-12-25) | 40 | 1.0 | 1.5 s | 3 s | 0 | Seed |
-| `memory` | Journal job; the lived layer's update (MEM §13.8) | 500 | 0.3 | 20 s | 60 s | 2, then requeue | Keep the journal, or the lived version |
+| `memory` | Journal job; the lived layer's update (MEM §13.8) | 1,200 (500 before O283) | 0.3 | 20 s | 120 s | 2, then requeue | Keep the journal, or the lived version |
 | `selftest` | Wizard | 32 | 0 | 10 s | 20 s | 0 | Show the error |
 | `draft` | The profile helper: one draft per click (DESIGN §7.7; NPC §4.7) | 500 | 0.7 | 20 s | 60 s | 0 | Show the error; nothing is written |
 | `decisions` | Decision calls (§11.8): in v1 the next speaker and whom it addresses, and whom the player's line addresses when two or more may answer (O97); the recall gate after v1; at most 12 options, the top 5 logprobs where offered (§11.1) | 100 | 0 (impl) | 1.5 s (3 s local, impl) | 5 s | 0 (a `system_one` call: one chat-format retry, O96) | The rules fallback: the task's rule (§11.8), after a `system_one` call's chat retry on the fallback model (O96) |

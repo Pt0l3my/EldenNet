@@ -3174,8 +3174,8 @@ and a version that leaves something out of block 3 costs one cache-B miss. With 
 ### 13.8 Budget and slot
 
 - **Slot:** `memory` (DESIGN §11.2; ARCH §11.4), shared with the journal job and queued behind it, one memory request
-  at a time, with the slot's model, temperature, timeouts and retries. Of its 500 `max_tokens`, a reply uses about 60
-  to 300 (EST), since it lists only what changes.
+  at a time, with the slot's model, temperature, timeouts and retries. Of its 1,200 `max_tokens` (500
+  before O283), a reply uses about 60 to 300 (EST), since it lists only what changes.
 - **Input:** target ≤ 1,300 tokens, hard cap 1,800 (§13.3).
 - **Frequency:** at most one update per NPC per 2 hours of play, at quiet moments only; a few an hour at a hub with many
   profiled NPCs, fewer elsewhere (EST).
