@@ -68,3 +68,11 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
 - **Leaves out:** What lies below, and that the river's upper reach is another than the one under Limgrave.
 - **Who would know it, and from when:** those of the land; Caelid's folk and the learned as hearsay. From the start.
+
+### way_out: the way out of the Dragonbarrow (B191)
+
+- **Held to be so:**
+  - [WIKI s0] From Caelid one comes up over the hills east of the Caelem Ruins, across a chasm.
+- **Leaves out:** the sending gate in Limgrave that leads to the Bestial Sanctum: a way in, and one that is told on.
+- **Who would know it, and from when:** the Dragonbarrow's own people; Caelid and far travellers as hearsay.
+- **Lexicon:** Dragonbarrow.

@@ -13,6 +13,8 @@ seen on the hill road itself.
   - [GK s0] Wolves come down on the road in packs when the wind is up.
   - [GK s0] A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
   - [GK s0] Great carriages are hauled along the hill road by chained giants, under guard.
+- **Later (B191, 2026-12-27):** the road is told from the hill itself: north to the castle, south through the gate into
+  Limgrave. No new fact.
 - **Who would know it, and from when:** anyone of Limgrave who has been past the gate, the castle's soldiers, and
   road traders, from the start. Folk who have never left the grassland hold it as rumour.
 - **Versions:** none in B3. (What the soldiers and the carriages do once the castle is masterless is to be seen in
