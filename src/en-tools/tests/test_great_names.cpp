@@ -16,6 +16,7 @@
 
 #include <toml.hpp>
 
+#include "en/core/light_check.hpp"
 #include "eval_guard.hpp"
 #include "golden_run.hpp"
 
@@ -31,8 +32,8 @@ std::string lower(std::string s) {
 
 // The prompt's own line on what was asked about and nothing is held on, which has the name and says the opposite.
 void drop_unknown(std::string& prompt) {
-  constexpr std::string_view kUnknown = "You know nothing of this yourself:";
-  for (std::size_t at = prompt.find(kUnknown); at != std::string::npos; at = prompt.find(kUnknown, at)) {
+  for (std::size_t at = prompt.find(en::core::kUnknownLine); at != std::string::npos;
+       at = prompt.find(en::core::kUnknownLine, at)) {
     prompt.erase(at, std::min(prompt.find('\n', at), prompt.size()) - at);
   }
 }
