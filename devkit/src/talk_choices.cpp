@@ -21,7 +21,7 @@ using Leads = TalkChoices::Leads;
 // What isn't known and is no flag stands in the ways as a flag of its own: no script's number is as high.
 constexpr std::uint32_t kOpenFrom = 0xf000'0000;
 constexpr std::size_t kMostOpen = 100'000;
-constexpr int kMostRounds = 3;  // of a machine, where a list goes up behind the state that asks about it
+constexpr int kMostRounds = 3;  // of a machine, where a way back finds something new
 constexpr std::uint32_t kStart = 0xffff'ffff;  // instead of a list: from the talk's beginning, or a machine's
 
 bool nothing_asked(const Ways& w) { return w.each().size() == 1 && w.each()[0].empty() && !w.vague(); }
@@ -82,8 +82,9 @@ class Walk {
     std::uint32_t depth;
     Gone& gone;
     std::map<std::uint32_t, Here> at;
-    std::map<std::uint32_t, Here> again;  // reached by a way back, with a list up that nothing was asked about yet
+    std::map<std::uint32_t, Here> again;  // reached by a way back: for the first time, or with a list up not asked about yet
     std::map<std::uint32_t, Here> after;  // likewise, with a choice since which nothing has happened
+    std::set<std::uint32_t> been;
   };
   struct Called {
     std::uint32_t machine;
@@ -128,7 +129,7 @@ class Walk {
   }
   Ways both(const Ways& a, const Ways& b) {
     if (!a.any() || !b.any()) return Ways::none();
-    return spend(size(a) * b.each().size() + size(b) * a.each().size()) ? a.both(b) : Ways::none();
+    return spend(size(a) * b.each().size() + size(b) * a.each().size()) ? a.after(b) : Ways::none();
   }
   void join(Ways& a, const Ways& b) {
     if (nothing_asked(a) || nothing_asked(b)) {
@@ -308,13 +309,13 @@ class Walk {
     if (depth > limits_.max_depth || !going_.insert({machine, given}).second) return out_.cut_short = true, Gone{};
     Gone gone;
     const TalkOrder& order = order_[machine];
-    Machine m{machine, given, depth, gone, {}, {}, {}};
+    Machine m{machine, given, depth, gone, {}, {}, {}, {}};
     here.kept = {};
     if (!order.states.empty()) m.again[order.states.front()] = std::move(here);
     const auto once = [&] {
       for (const std::uint32_t state : order.states) {
         Here there = std::move(m.at[state]);
-        if (there.ways.any() && spend(1)) go_on(m, state, std::move(there));
+        if (there.ways.any() && spend(1)) m.been.insert(state), go_on(m, state, std::move(there));
       }
     };
     for (int round = 0; round < kMostRounds && !m.again.empty(); ++round) m.at = std::exchange(m.again, {}), once();
@@ -393,19 +394,22 @@ class Walk {
   // With each answer that may have been given, where the state asks for it.
   void go_on(Machine& m, std::uint32_t state, const Case& c) {
     std::map<Pick, Ways> given;
-    bool open = false;  // the list is up, and nothing chosen
+    bool open = false;               // a list is up, and nothing chosen
+    std::set<std::int64_t> open_on;  // and which questions are about it
     if (const auto asks = asks_.find(state); asks != asks_.end()) {
       for (const std::int64_t asked : asks->second) {
-        bool up = false;
         for (const std::uint32_t l : c.here.up) {
           if (question(l) != asked) continue;
-          up = open = true;
+          open = true, open_on.insert(asked);
           asked_.insert(l);
           for (const Row& r : lists_[l].rows) join(given.try_emplace(Pick{l, r.answer}, Ways::none()).first->second, r.ways);
         }
-        if (up) continue;
+        // Chosen on the way here. That answer was there, though the state may be reached without it as well.
         for (const Pick& p : c.here.picked) {
-          if (question(p.list) == asked) given.emplace(p, Ways::free());
+          if (question(p.list) != asked) continue;
+          for (const Row& r : lists_[p.list].rows) {
+            if (r.answer == p.answer) join(given.try_emplace(p, Ways::none()).first->second, r.ways);
+          }
         }
       }
     }
@@ -426,6 +430,7 @@ class Walk {
     }
     if (open || given.empty()) {
       Case none = c;
+      std::erase_if(none.here.picked, [&](const Pick& p) { return open_on.contains(question(p.list)); });
       take(m, state, none);
       undecided = std::move(none.went);
     }
@@ -514,7 +519,7 @@ class Walk {
     on.ways.wait(), on.kept = c.kept;
     if (!round) {
       join(m.at[to], on);
-    } else if (!on.to.empty()) {
+    } else if (!on.to.empty() || !m.been.contains(to)) {
       join(m.again[to], on);
     } else if (!on.fresh.empty()) {
       join(m.after[to], on);
@@ -683,7 +688,7 @@ class Walk {
     for (std::size_t l = 0; l < lists_.size(); ++l) {
       // One that was taken down before any state asked about it is nothing that anybody sees.
       const auto its = static_cast<std::uint32_t>(l);
-      const bool seen = asked_.contains(its) || seen_.contains(its) || !taken_down_.contains(its);
+      const bool seen = limits_.unseen || asked_.contains(its) || seen_.contains(its) || !taken_down_.contains(its);
       if (seen && !lists_[l].rows.empty()) place[l] = count++;
     }
     for (std::uint32_t l = 0; l < lists_.size(); ++l) {

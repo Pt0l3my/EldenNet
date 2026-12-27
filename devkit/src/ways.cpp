@@ -9,19 +9,25 @@ namespace {
 
 using Way = Ways::Way;
 
-auto place_of(Way& way, std::uint32_t flag) {
-  return std::lower_bound(way.begin(), way.end(), flag, [](const Need& n, std::uint32_t f) { return n.flag < f; });
-}
+bool before(const Need& a, const Need& b) noexcept { return a.flag != b.flag ? a.flag < b.flag : a.again < b.again; }
 
-// False when the way already needs the flag to be otherwise. What it needed before the event waited gives way.
-bool add(Way& way, const Need& need) {
-  const auto at = place_of(way, need.flag);
+// False when the way already needs the flag to be otherwise. What it needed before the event waited gives way, or with
+// `keep` stays, and the need of now stands beside it.
+bool add(Way& way, Need need, bool keep) {
+  const auto at = std::lower_bound(way.begin(), way.end(), need, before);
   if (at == way.end() || at->flag != need.flag) {
     way.insert(at, need);
     return true;
   }
-  if (at->set != need.set && !at->past) return false;
-  *at = need;
+  const auto next = std::next(at);
+  const auto last = next != way.end() && next->flag == need.flag ? next : at;
+  if (last->set != need.set && !last->past) return false;
+  if (keep && !last->again && last->set != need.set) {
+    need.again = true;
+    way.insert(next, need);
+  } else {
+    last->set = need.set, last->past = need.past;
+  }
   return true;
 }
 
@@ -36,8 +42,8 @@ Beside beside(const Way& a, const Way& b) {
   std::optional<std::size_t> turned;
   std::size_t at = 0;
   for (const Need& n : a) {
-    while (at < b.size() && b[at].flag < n.flag) ++at;
-    if (at == b.size() || b[at].flag != n.flag || (b[at].set != n.set && turned)) return {};
+    while (at < b.size() && before(b[at], n)) ++at;
+    if (at == b.size() || before(n, b[at]) || (b[at].set != n.set && turned)) return {};
     if (b[at].set != n.set) turned = at;
   }
   return {!turned, turned};
@@ -51,7 +57,9 @@ void Ways::wait() {
   }
 }
 
-Ways Ways::both(const Ways& now) const {
+Ways Ways::both(const Ways& now) const { return with(now, false); }
+Ways Ways::after(const Ways& now) const { return with(now, true); }
+Ways Ways::with(const Ways& now, bool keep) const {
   const auto asks_nothing = [](const Ways& w) { return w.ways_.size() == 1 && w.ways_[0].empty() && !w.vague_; };
   if (asks_nothing(now)) return *this;
   if (asks_nothing(*this)) return now;
@@ -59,7 +67,7 @@ Ways Ways::both(const Ways& now) const {
   for (const Way& other : now.ways_) {
     Ways some = none();
     for (Way way : ways_) {
-      if (std::all_of(other.begin(), other.end(), [&](const Need& n) { return add(way, n); }))
+      if (std::all_of(other.begin(), other.end(), [&](const Need& n) { return add(way, n, keep); }))
         some.ways_.push_back(way);
     }
     some.vague_ = vague_ || now.vague_;
