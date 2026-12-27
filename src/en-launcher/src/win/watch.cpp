@@ -59,9 +59,10 @@ constexpr int kPictureHotkey = 0x4552;  // and the tester's own picture's
 #endif
 constexpr int kWrongHotkey = 0x4550, kSkipHotkey = 0x4551;  // "it went wrong" and "skip" (answers.hpp)
 constexpr int kMoveHotkey = 0x4553;  // the list to the screen's other side, where the game's own picture has it
-constexpr std::uint64_t kSaidMs = 4000;  // what a key has just done stands in the list for so long
 
 #if defined(EN_LAUNCHER_SHOTS)
+constexpr std::uint64_t kSaidMs = 4000;  // what a key has just done stands in the list for so long
+
 // The list out of the game's own picture for as long as a picture of the game is taken, as the panel's window is left
 // out of it: EldenNet draws nothing in its place once asked, and counts each frame without it. Three such frames have
 // taken the last one with it off the screen; where none come, a sixth of a second is enough.
@@ -272,13 +273,15 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   StepsPlace steps_place;         // whether the list stands in the game's picture or in the panel's window
   std::optional<bool> in_game;    // the picture has the list: as last told
   bool list_left = false;         // the tester has put it at the screen's left
-  bool writing = false;           // the list shows the note the tester writes: no picture is to have that in it
   std::string said;               // what a key has just done, in the list for kSaidMs
   std::uint64_t said_until = 0;
+#if defined(EN_LAUNCHER_SHOTS)
+  bool writing = false;           // the list shows the note the tester writes: no picture is to have that in it
   const auto tell_said = [&](std::string text) {
     said = std::move(text);
     said_until = mono_ms() + kSaidMs;
   };
+#endif
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
     TaskRow row = tasks->rows(at)[tasks->current()];
@@ -780,7 +783,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (what == More::Pack && more.packs && !more.pack_asked && at_end(tasks->rows(now))) {
       more.pack_asked = r.pack_asked = true;
       say("pack asked=1 by=%s", by);
+#if defined(EN_LAUNCHER_SHOTS)
       if (!panel.is_open()) tell_said(std::string(kPackAsked));  // else it stands at the list's foot
+#endif
     }
 #if defined(EN_LAUNCHER_SHOTS)
     if (what == More::Picture && more.picture) own_picture(by, now);
