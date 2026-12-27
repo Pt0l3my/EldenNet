@@ -1,7 +1,9 @@
 // What goes into the archive of all logs and what never does, on a disk (win/pack.cpp). That the archive itself gives
 // back what went in is test_archive.cpp's; here its header's names are read.
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -212,4 +214,116 @@ TEST_CASE("pack: a log that another program holds for itself is left out and cou
   CHECK(p.ok);
   CHECK(p.files == 1);
   CHECK(p.unread == 1);
+}
+
+TEST_CASE("pack: a round's folder goes in whole, its folders too, and never a save, a dump or the keys") {
+  const World w;
+  w.write("logs/eldennet.log", "ELDENNET start\n");
+  w.write("probe/invented-round/answers.jsonl", "{}\n");
+  w.write("probe/invented-round/report.json", "{}\n");
+  w.write("probe/invented-round/shots/step-1.jpg", std::string(700, 'j'));
+  w.write("probe/invented-round/again-2/report.json", "{}\n");
+  w.write("probe/invented-round/again-2/shots/step-1.jpg", std::string(800, 'j'));
+  w.write("probe/invented-round/ER0000.sl2", "a save");
+  w.write("probe/invented-round/before/er0000.SL2.bak", "a save");
+  w.write("probe/invented-round/game.dmp", "a dump");
+  w.write("probe/invented-round/secrets.toml", "key = 'invented'\n");
+  w.write("probe/invented-round/old.7z", "an old one");
+  w.write("probe/other-round/report.json", "{}\n");
+  Ask a = ask(w);
+  a.places.round = (w.at / "probe" / "invented-round").wstring();
+  const Packed p = pack(a);
+  REQUIRE(p.ok);
+  CHECK(p.files == 6);
+  CHECK(p.pictures == 2);
+  CHECK(look(a.places).files == 6);
+  const std::string made = w.read(p.file);
+  for (const char* const in : {"eldennet.log", "round/answers.jsonl", "round/report.json", "round/shots/step-1.jpg",
+                               "round/again-2/report.json", "round/again-2/shots/step-1.jpg"}) {
+    CAPTURE(in);
+    CHECK(holds(made, in));
+  }
+  for (const char* const never : {".sl2", ".SL2.bak", ".dmp", "secrets.toml", ".7z"}) {
+    CAPTURE(never);
+    CHECK_FALSE(holds(made, never));
+  }
+}
+
+TEST_CASE("pack: by a name and in a folder of the caller's it takes no other file's place, and none is removed") {
+  const World w;
+  w.write("logs/eldennet.log", "ELDENNET start\n");
+  w.write("logs/EldenNet-logs-0.0.1-2020-01-01-000000.7z", "one of ours");
+  w.write("out/EldenNet-invented.7z", "the player's");
+  const auto in_out = [&] {
+    std::vector<std::string> names;
+    for (const auto& e : fs::directory_iterator(w.at / "out")) names.push_back(e.path().filename().string());
+    std::sort(names.begin(), names.end());
+    return names;
+  };
+  Ask a = ask(w);
+  a.name = "EldenNet-invented";
+  SUBCASE("in a folder") {
+    a.folder = (w.at / "out").wstring();
+    const Packed second = pack(a), third = pack(a);
+    REQUIRE(second.ok);
+    REQUIRE(third.ok);
+    CHECK(second.file == "EldenNet-invented-2.7z");
+    CHECK(third.file == "EldenNet-invented-3.7z");
+    CHECK(in_out() == std::vector<std::string>{"EldenNet-invented-2.7z", "EldenNet-invented-3.7z",
+                                               "EldenNet-invented.7z"});
+    CHECK(fs::file_size(w.at / "out" / "EldenNet-invented.7z") == 12);
+    CHECK(fs::file_size(w.at / "out" / second.file) == second.bytes);
+    CHECK(w.archives() == std::vector<std::string>{"EldenNet-logs-0.0.1-2020-01-01-000000.7z"});  // nor a part of it
+    remove_archives(a.places.logs);
+    CHECK(in_out().size() == 3);
+  }
+  SUBCASE("in the logs folder") {
+    CHECK(pack(a).file == "EldenNet-invented.7z");
+    CHECK(pack(a).file == "EldenNet-invented-2.7z");
+    CHECK(w.archives().size() == 1);
+  }
+  SUBCASE("in a folder, by our own name") {
+    a.name.clear();
+    a.folder = (w.at / "out").wstring();
+    const Packed p = pack(a);
+    REQUIRE(p.ok);
+    CHECK(p.file.starts_with("EldenNet-logs-0.1.0-invented.1-20"));
+    CHECK(in_out().size() == 2);
+    CHECK(w.archives().size() == 1);
+  }
+  SUBCASE("a folder that isn't there") {
+    a.folder = (w.at / "none").wstring();
+    CHECK_FALSE(pack(a).ok);
+    CHECK_FALSE(fs::exists(w.at / "none"));
+    CHECK(w.archives().size() == 1);
+  }
+  SUBCASE("a forget meanwhile takes it from there too") {
+    a.folder = (w.at / "out").wstring();
+    w.write("logs/requests.log", "invented words\n");
+    a.tell = [&](std::uint64_t, std::uint64_t) { DeleteFileW((w.at / "logs" / "requests.log").c_str()); };
+    CHECK_FALSE(pack(a).ok);
+    CHECK(in_out() == std::vector<std::string>{"EldenNet-invented.7z"});
+    CHECK(w.archives().size() == 1);
+  }
+}
+
+TEST_CASE("pack: the most of the pictures, in bytes, or all of them") {
+  const World w;
+  w.write("logs/eldennet.log", "ELDENNET start\n");
+  for (int i = 0; i < 6; ++i) {
+    w.write(("steps/invented-1/shots/" + std::to_string(i) + ".jpg").c_str(), std::string(1000, 'j'));
+  }
+  Ask a = ask(w);
+  a.places.round = (w.at / "round").wstring();
+  w.write("round/shots/a.jpg", std::string(1000, 'j'));
+  a.pictures_most = 2500;
+  const Packed some = pack(a);
+  REQUIRE(some.ok);
+  CHECK(some.pictures == 2);
+  CHECK(some.left == 5);
+  a.pictures_most = std::nullopt;
+  const Packed all = pack(a);
+  REQUIRE(all.ok);
+  CHECK(all.pictures == 7);
+  CHECK(all.left == 0);
 }

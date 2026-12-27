@@ -234,3 +234,28 @@ TEST_CASE("archive: a disk that takes no more, a stop, and a file that can't be 
   REQUIRE(m.has_value());
   CHECK(m->unpacked == 10);  // as far as it was read
 }
+
+TEST_CASE("archive: what a folder that goes in whole keeps back, by the name alone") {
+  for (const char* const never : {"ER0000.sl2", "er0000.SL2", "ER0000.sl2.bak", "ER0000.sl2-before", "ER0000.co2",
+                                  "game.dmp", "x.MDMP", "secrets.toml", "Secrets.toml.new", "old.7z", "old.zip",
+                                  "a.part"}) {
+    CAPTURE(never);
+    CHECK(kept_back(never));
+  }
+  for (const char* const in : {"answers.jsonl", "report.json", "job.toml", "eldennet.log", "step-1.jpg", "notes.txt",
+                               "no-secrets.txt", "7z", ""}) {
+    CAPTURE(in);
+    CHECK_FALSE(kept_back(in));
+  }
+}
+
+TEST_CASE("archive: a file's name from somebody's words") {
+  CHECK(file_stem("EldenNet-p70-compass-2026-12-28") == "EldenNet-p70-compass-2026-12-28");
+  CHECK(file_stem("a list: of steps / two") == "a-list-of-steps-two");
+  CHECK(file_stem("..\\..\\up") == "up");
+  CHECK(file_stem("CON:") == "CON");  // a caller's names begin with ours
+  CHECK(file_stem("caf\xC3\xA9 one") == "caf-one");
+  CHECK(file_stem(" -. ").empty());
+  CHECK(file_stem("").empty());
+  CHECK(file_stem(std::string(300, 'x')).size() == 100);
+}

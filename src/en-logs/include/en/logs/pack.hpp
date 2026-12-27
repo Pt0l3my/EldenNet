@@ -8,7 +8,11 @@
 // - **A test build's steps** (O265) go with them: what the tester answered, their notes and the pictures they took, by
 //   the launcher's own folder for each start (`steps\<list>-<n>`), the newest starts and pictures first, as many as
 //   leave room for the browser's most. The answer says how many pictures there are, and how many were too many.
-// - **One archive stands in the folder**, the last: the one before it goes, and a part file that a closed program left.
+// - **A round's folder** (a focused job's) goes in whole, its folders too, less what no archive of ours holds, by its
+//   name (kept_back, archive.hpp): a copy of a save, a dump, the keys' file.
+// - **One archive stands in the logs folder**, the last: the one before it goes, and a part file that a closed program
+//   left. One by a name or in a folder of the caller's is its owner's: it takes no other file's place (`-2`, `-3` and
+//   so on behind its name), and nothing of ours removes it later. Till it is whole it stands in the logs folder.
 // - **A forget meanwhile** makes it come to nothing, in this program or another one: the calls' files in it hold what
 //   was said. A log that stood there at the start and is gone at the end is the sign of one, and so is another file by
 //   its name, unless the log was only full and put aside.
@@ -17,6 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -28,6 +33,7 @@ struct Places {  // folders; an empty one, or one that isn't there, brings nothi
   std::wstring crashes;
   std::wstring steps;
   std::wstring grace;    // GraceUI's own logs: Game\GraceUI\user
+  std::wstring round{};  // a focused job's own, which goes in whole
 };
 
 struct There {  // what a pack would take now
@@ -41,23 +47,28 @@ struct Packed {
   std::string file;          // the archive's name
   std::size_t files = 0;     // in it
   std::size_t unread = 0;    // there, and not to be opened
-  std::size_t pictures = 0;  // of the files, a test's pictures (O265)
+  std::size_t pictures = 0;  // of the files, a test's pictures (O265) and a round's
   std::size_t left = 0;      // and those there was no room for
   std::uint64_t bytes = 0;   // the archive's
   std::uint64_t unpacked = 0;
   std::vector<std::uint8_t> data;  // the archive, where it was asked for in memory; empty: it stands in the folder
 };
 
+inline constexpr std::uint64_t kPicturesMost = std::uint64_t{44} << 20;  // in the browser's most, beside the logs
+
 struct Ask {
   Places places;
   std::string label;      // the version that packs: in the archive's name, so that a report says which it is of
+  std::wstring folder;    // one that is there, for the archive; empty: the logs folder
+  std::string name;       // the archive's, without its `.7z`, as file_stem makes it; empty: one of ours, by the time
+  std::optional<std::uint64_t> pictures_most = kPicturesMost;  // bytes; none: all of the last starts' and the round's
   std::size_t in_memory = 0;  // the most bytes to hand over in place of a file; one past them goes into the folder
   std::function<bool()> stop;  // asked now and then: true makes it come to nothing
   std::function<void(std::uint64_t done, std::uint64_t whole)> tell;  // how far it is, in the files' bytes
 };
 [[nodiscard]] Packed pack(const Ask& ask);
 
-// The archives in the logs folder, whole or in part.
+// The archives of ours in the logs folder, whole or in part.
 void remove_archives(const std::wstring& logs);
 
 }  // namespace en::logs
