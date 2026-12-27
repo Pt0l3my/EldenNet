@@ -68,6 +68,17 @@ checked against its SHA-256 when the build is configured.
   Both read on 2026-12-26, with no clause on AI use. Neither asks for a notice; a program that holds it comes with the
   text all the same.
 
+## Bekko Embedding v1 a25m (not shipped)
+
+[bekko-embedding-v1-a25m](https://huggingface.co/hotchpotch/bekko-embedding-v1-a25m) by hotchpotch, MIT: the bigger
+search model (O284). EldenNet holds none of it. Where the player picks it on Behaviour › Awareness, the DLL fetches
+`bekko-embedding-v1-a25m-Q8_0.gguf` from the author's page
+[hotchpotch/bekko-embedding-v1-a25m-GGUF](https://huggingface.co/hotchpotch/bekko-embedding-v1-a25m-GGUF) at revision
+`e66a79ccc629ecce20a9c54c55bf3d5a8d7a4b13`, 137,000,384 bytes, held to SHA-256
+`f905325002c0ac60729f0abefaf5ea515a8e233f74fe07445ec2a613b5694795` (`src/eldennet/src/search_model.cpp`), and reads it
+with code of its own (`src/en-recall`). `tests/fixtures/recall/bekko-embedding-v1-a25m.json` holds the published net's
+numbers for a few invented lines.
+
 ## System libraries (not vendored)
 
 | Library | Licence | Use |
