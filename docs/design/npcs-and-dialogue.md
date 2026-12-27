@@ -2027,7 +2027,7 @@ the keys' once a key is pressed without Steam's keyboard. The call-out's box doe
 
 On end:
 1. write `ConversationEnded{reason}` and update facts;
-2. queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines (DESIGN §8.6);
+2. queue a memory job if there were ≥ 1 player line, more than a greeting, and ≥ 2 committed lines (DESIGN §8.6);
 3. advance the input epoch and set `barks_quiet_until = now + 3 s`.
 
 F5 does not open the menu while a conversation is open: its first press shows GraceUI's notice that the conversation

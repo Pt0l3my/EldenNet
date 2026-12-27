@@ -7004,6 +7004,13 @@ protocol 1.44, a window to edit a text from a row.
 
 **Follows from.** O43, O45; GraceUI's D13, which this replaces for EldenNet's pages.
 
+*Later (2026-12-27, WHY§2102):* the owner tried it in prealpha.20: "there was only 1 issue, the edit button for the
+memory was missing so couldn't do the memory manipulation step (Baker > Fisher). but after deleting the memory, Kale did
+not know my trade anymore. / also a suggestion: more subject oriented memory short description." In their notes: "I
+think there should be better memory title, there should be a subject for each memory e.g. "I learned that the tarnished
+used to be a baker"." The memory was missing because one line was too short a talk to leave any: it leaves one now. Each
+row begins with what the memory is about.
+
 ## O283
 
 **Every memory kept, and the right ones recalled for each reply** · *2026-12-27 · Decided by the owner*

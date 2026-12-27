@@ -1491,7 +1491,7 @@ On a hard-lint hit in sentence 1, regenerate once with a one-line reminder, then
 | Native talk with this NPC | End at once | `native_talk` |
 | 120 s without a player line or any typing | End | `idle` |
 
-On end: write `ConversationEnded` and update facts. Queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines. Own-initiative lines stay quiet for 3 s.
+On end: write `ConversationEnded` and update facts. Queue a memory job if a line of the player's was answered and one of them was more than a greeting (≥ 1 player line and ≥ 2 committed since 2026-12-27, WHY§2102; it was ≥ 2 and ≥ 4). Own-initiative lines stay quiet for 3 s.
 
 ### 8.7 Never talking over the game
 

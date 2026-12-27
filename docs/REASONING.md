@@ -2117,6 +2117,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2099 | 2026-12-27 | The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones | FACT | `#memory` `#recall` |
 | 2100 | 2026-12-27 | A memory's keys held who stood near and where, so company alone brought memories back | FACT | `#memory` `#recall` `#tests` |
 | 2101 | 2026-12-27 | What two models keep of a talk: eighty-four answers, and four things to mend | FACT | `#memory` `#recall` `#jobrunner` |
+| 2102 | 2026-12-27 | One answered line is a talk to remember, a greeting is none, and a row says what its memory is about | FACT | `#memory` `#recall` `#pages` `#owner` |
 
 ## Entries
 
@@ -29992,3 +29993,31 @@ still names the person or the place.
 - What is left is the smaller model's: who promised whom. Of the message to be passed on, the 31B holds it whole in 3
   of 3; the 26B once turned the promise round, once gave it to the wrong person and once lost the message. For
   memories the larger model is the better choice.
+
+### 2102. One answered line is a talk to remember, a greeting is none, and a row says what its memory is about
+
+`2026-12-27` · FACT · `#memory` `#recall` `#pages` `#owner` · refs: O282, O283, MEM §3.1, WHY§2083, WHY§2094
+
+- The owner's round with prealpha.20: eight of nine steps as they should be. The ninth, wording a memory anew, could
+  not be done: "there is no Edit button for the memory, only Delete." Their file has the cause. The step asked for one
+  line told to the trader, and a talk became memories only from two of the Tarnished's lines and four in all. So
+  nothing was ever written of it, and the page showed the talk word for word, which has no Edit. The rule came from
+  another framework's least number of messages, before memories were anything a player could see. A test step of ours
+  that no build could have passed is our fault twice: the stand-in case beside it tells two lines.
+- Now one line that was answered is enough, for people tell the greatest things in passing ("I was a baker before I
+  came here."). In the test of that very line the memory is asked for three seconds after the talk. A talk of nothing
+  but greetings, thanks and farewells asks no model. The rule stands once, in the store's own header, for the core and
+  the file alike.
+- Their other note: "there should be a subject for each memory". Each has had subjects since O283, and the page kept
+  them for its search alone. The first column now says what a memory is about, by the first three of them, leaving out
+  the Tarnished and the character itself, who are in nearly every one; "A memory", which said nothing, is gone. The
+  last talk's row shows the player's first line of it. The filter by what a row is goes with that column: every row
+  would be a choice of its own.
+- A greeting brings nothing back any more. To the search model "Good morning." lies near all that ever happened of a
+  morning: with 500 memories it brought back five, a neighbour's dead child among them. The measure over all the
+  recall sets says that no bound mends the rest of it: the best memory for a line about nothing lies at 0.59 (middle
+  of 33 lines), the right one for a line about something at 0.61 (middle of 150). A higher bound takes as many right
+  ones away as wrong ones. Whether the lines too many do harm is a question to the owner's models, which the pack m3
+  asks.
+- The words over the big smith's head hung from his head's own place in every one of 6,086 looks (WHY§2080), and the
+  voices all came: 36 sentences, 1.1 s as a rule and 1.6 s at most.

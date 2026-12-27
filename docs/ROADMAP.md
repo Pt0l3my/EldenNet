@@ -3678,6 +3678,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine wip/b35 27a55b77): R1 to R6 are on one branch with Lore's newest lines, and the suites
     pass on Linux. The memories and lines it was measured on, and fourteen talks for the memory job, are in the
     repository; the talks went to the owner as a Jobrunner pack. Left: Windows, the two stand-in cases, R7, the package.
+    Later that evening (WHY§2101, WHY§2102): the owner's models keep the right things of a talk (84 answers), and the
+    owner's round with prealpha.20 passed but for one step: a talk of one line left no memory to edit. It does now, each
+    row says what its memory is about, and a greeting brings nothing back. A third pack asks whether their models use
+    well what is brought back among five hundred memories.
 
 ### S12.2 GraceUI 0.3
 
