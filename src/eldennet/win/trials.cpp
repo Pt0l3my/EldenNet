@@ -28,6 +28,9 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
       case en::gal::job::Trial::Hush: s.what = trial::What::Hush; break;
       case en::gal::job::Trial::HushFar: s.what = trial::What::HushFar; break;
       case en::gal::job::Trial::HushBoth: s.what = trial::What::HushBoth; break;
+      case en::gal::job::Trial::Mute: s.what = trial::What::Mute; break;
+      case en::gal::job::Trial::MuteShort: s.what = trial::What::MuteShort; break;
+      case en::gal::job::Trial::MuteBoth: s.what = trial::What::MuteBoth; break;
     }
     s.mark = t.mark;
     s.from_ms = t.from_ms;

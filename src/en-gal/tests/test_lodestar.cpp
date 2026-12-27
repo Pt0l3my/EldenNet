@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 53") != std::string::npos);
+  CHECK(text->find("\"schema\": 54") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -793,6 +793,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       trials.looks = 1200;
       trials.stopped = true;
       trials.sheet = 2;
+      trials.sound = {2, 1, 9'500, 2, 3'200};
       trials.spans = {0, 1, 1, 1, 0, 0, 1, 0, 0, 15'040};
       trials.places = {0, 1, 3, 10'001, 9'400, 9'990, 12, 9'978, 40};
       trials.lines = {2, 1, 1, 0, 2'480, 2, 2, 2, 2'500, 3'110};
@@ -801,6 +802,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       REQUIRE(tried.has_value());
       for (const std::string_view word :
            {"\"trials\"", "\"trial_looks\": 1200", "\"trial_stopped\": true", "\"trial_sheet\": 2",
+            "\"trial_sound\": [2, 1, 9500, 2, 3200]",
             "\"trial_spans\": [0, 1, 1, 1, 0, 0, 1, 0, 0, 15040]",
             "\"trial_places\": [0, 1, 3, 10001, 9400, 9990, 12, 9978, 40]",
             "\"trial_lines\": [2, 1, 1, 0, 2480, 2, 2, 2, 2500, 3110]"}) {
@@ -958,7 +960,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 53);
+  CHECK(v.schema == 54);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

@@ -3,9 +3,10 @@
 //
 // A job names spans of its own steps and one of the owner's three changes in each: a person's look at the Tarnished;
 // the last row of the game's list of lines with no number for its text, while the game saves; and a talk already
-// heard with its lines' texts, voices or both at none, or with their voices led to a number that no sound has. For the
-// talk the rows are learned from the talk as it is, in memory alone: no number of a row, of a text or of a voice is in a
-// report, a log or a message, and the soundless number is made from the row's own by a rule.
+// heard with its lines' texts, voices or both at none, or with their voices led to a number that no sound has, or to a
+// silent sound of the game's own. For the talk the rows are learned from the talk as it is, in memory alone: no number
+// of a row, of a text or of a voice is in a report, a log or a message. The soundless number is made from the row's own
+// by a rule, and the silent sound's comes from the reader of the player's files (give).
 #pragma once
 
 #include <array>
@@ -20,8 +21,9 @@
 namespace en::trial {
 
 // Hush: the voice led to a number near its own that no sound has (round 58: with none at all the game skips the line);
-// HushFar: to one far from any; HushBoth: as Hush, and the text at none.
-enum class What : std::uint8_t { Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth };
+// HushFar: to one far from any; HushBoth: as Hush, and the text at none. Mute: the voice led to the longest silent sound
+// of the game's own (first-writes §7); MuteShort: to a shorter one; MuteBoth: as Mute, and the text at none.
+enum class What : std::uint8_t { Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth };
 [[nodiscard]] std::string_view to_string(What what) noexcept;
 
 inline constexpr std::uint32_t kUntilNext = 0xFFFFFFFF;
@@ -68,6 +70,7 @@ class Hands {
   virtual std::int32_t open(const Ask& ask) noexcept = 0;
   virtual void close(std::int32_t id) noexcept = 0;
   virtual void close_all() noexcept = 0;
+  virtual bool give(const Mutes& mutes) noexcept = 0;
 };
 class Rows {
  public:
@@ -86,7 +89,7 @@ class Director {
   static constexpr std::uint32_t kTries = 200;             // of a place that is refused, a look each
 
   // Why a span came to nothing or ended before its time.
-  enum class Why : std::uint8_t { None, Busy, Nobody, Far, NoRow, NothingLearned, Strayed, Refused };
+  enum class Why : std::uint8_t { None, Busy, Nobody, Far, NoRow, NothingLearned, Strayed, Refused, NoSound };
   struct SpanTold {
     What what = What::Look;
     bool begun = false, ended = false;
@@ -113,6 +116,11 @@ class Director {
     const std::uint32_t to = afar ? 999'999'999 : voice - voice % 1000 + 999;
     return to != voice ? to : to - 1;
   }
+  // What the asking for silent sounds came to: the sounds, once, as Ledger::give, or none (a longest of 0). False
+  // without one, or when the hands refused them. A step that wants one waits for this, until somebody speaks.
+  bool give(const Mutes& mutes) noexcept;
+  // The first line of the talk learned: whose voice is asked about. 0 while none is.
+  [[nodiscard]] std::uint32_t learned() const noexcept { return talk_.empty() ? 0 : talk_.front(); }
   // One look of the reader's.
   void look(const Seen& seen) noexcept;
   // The line spoken now, 0 for none, asked for far more often than a look comes: how long each one stands.
@@ -137,7 +145,7 @@ class Director {
   bool take(const Ask& ask, std::int32_t* id) noexcept;
   bool open_row(std::uint32_t at) noexcept;
   void close_rows_before(std::uint32_t at) noexcept;
-  [[nodiscard]] static Ask ask_of(const RowPlace& row, Place place, What what) noexcept;
+  [[nodiscard]] Ask ask_of(const RowPlace& row, Place place, What what) const noexcept;
 
   Hands& hands_;
   Rows& rows_;
@@ -149,6 +157,8 @@ class Director {
   std::uint64_t person_ = 0;
   std::vector<std::uint32_t> talk_;  // the rows learned, in their order
   std::vector<Open> open_;
+  Mutes mutes_;                      // as the hands took them
+  bool answered_ = false;            // the asking for them is over
   std::uint32_t line_ = 0;           // the line of the last look that had one
   std::uint64_t line_us_ = 0;
   std::uint32_t next_ = 0;           // the first row of the talk not yet asked for

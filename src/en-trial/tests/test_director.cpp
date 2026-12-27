@@ -26,6 +26,12 @@ struct FakeHands final : Hands {
   }
   void close(std::int32_t id) noexcept override { open_now.erase(id); }
   void close_all() noexcept override { open_now.clear(); }
+  Mutes mutes;
+  bool takes = true;
+  bool give(const Mutes& m) noexcept override {
+    if (takes) mutes = m;
+    return takes;
+  }
   std::size_t of(std::uint32_t row) const {
     std::size_t n = 0;
     for (const auto& [id, a] : open_now) n += a.guard[0].value == row ? 1u : 0u;
@@ -257,6 +263,89 @@ TEST_CASE("a voice led to a number that no sound has: near its own or far from a
   CHECK(p.hands.open_now.empty());
 }
 
+TEST_CASE("a voice led to a silent sound: the longest, a shorter one, or the longest and the text at none") {
+  const std::vector<Span> spans{{What::Learn, 1, 0, kUntilNext},
+                                {What::Mute, 2, 0, kUntilNext},
+                                {What::MuteShort, 3, 0, kUntilNext},
+                                {What::MuteBoth, 4, 0, kUntilNext}};
+  const auto voices = [](const Play& p) {
+    std::map<std::uint32_t, std::uint32_t> out;  // by the number they are led to
+    for (const auto& [id, a] : p.hands.open_now) {
+      if (a.place == Place::LineVoice || a.place == Place::LineVoiceOther) ++out[static_cast<std::uint32_t>(a.ours)];
+    }
+    return out;
+  };
+  const auto heard = [](Play& p) {
+    p.press();
+    CHECK(p.d.learned() == 0);
+    for (const std::uint32_t line : {100u, 101u, 102u}) p.run(1000, line);
+    p.run(2000);
+    CHECK(p.d.learned() == 100);
+  };
+  using Voices = std::map<std::uint32_t, std::uint32_t>;
+  Play p(spans);
+  heard(p);
+  REQUIRE(p.d.give({777'001, 777'002}));
+  p.press();
+  p.run(500);
+  CHECK(voices(p) == Voices{{777'001, 6}});
+  CHECK(p.hands.open_now.size() == 6);
+  p.press();
+  p.run(500);
+  CHECK(voices(p) == Voices{{777'002, 6}});
+  CHECK(p.hands.open_now.size() == 6);
+  p.press();
+  p.run(500);
+  CHECK(voices(p) == Voices{{777'001, 6}});
+  CHECK(p.hands.open_now.size() == 12);
+  for (const auto& [id, a] : p.hands.open_now) {
+    if (a.place == Place::LineText || a.place == Place::LineTextOther) CHECK(a.ours == Director::kNone);
+    CHECK(may_stand(a.place, a.ours, p.hands.mutes));
+  }
+  p.press();
+  CHECK(p.hands.open_now.empty());
+
+  // Its step waits for the answer, and changes the talk once it has come; one who speaks before that is left alone.
+  Play waits(spans), late(spans);
+  for (Play* q : {&waits, &late}) {
+    heard(*q);
+    q->press();
+    q->run(3000);
+    CHECK(q->hands.asks.empty());
+    CHECK_FALSE(q->d.told()[1].ended);
+  }
+  REQUIRE(waits.d.give({777'001, 777'002}));
+  waits.run(100);
+  CHECK(voices(waits) == Voices{{777'001, 6}});
+  late.run(100, 100);
+  CHECK(late.d.told()[1].why == Why::NoSound);
+  REQUIRE(late.d.give({777'001, 777'002}));
+  late.run(100, 100);
+  CHECK(late.hands.asks.empty());
+
+  // Without a sound nothing is changed; without a shorter one its step alone is not.
+  Play none(spans), refused(spans), one(spans);
+  heard(none);
+  CHECK_FALSE(none.d.give({}));
+  heard(refused);
+  refused.hands.takes = false;
+  CHECK_FALSE(refused.d.give({777'001, 777'002}));
+  heard(one);
+  REQUIRE(one.d.give({777'001, 0}));
+  for (Play* q : {&none, &refused, &one}) {
+    for (int i = 0; i < 3; ++i) {
+      q->press();
+      q->run(500);
+    }
+  }
+  for (const Play* q : {&none, &refused}) {
+    CHECK(q->hands.asks.empty());
+    for (std::size_t i = 1; i < 4; ++i) CHECK(q->d.told()[i].why == Why::NoSound);
+  }
+  CHECK(one.hands.asks.size() == 18);
+  CHECK(one.d.told()[2].why == Why::NoSound);
+}
+
 TEST_CASE("how long each line of a talk stands, by its press and its place in the talk learned, and by no number") {
   Play p({{What::Learn, 2, 0, kUntilNext}, {What::Voice, 3, 0, kUntilNext}, {What::Look, 4, 0, 10'000}});
   using Stood = Director::Stood;
@@ -310,7 +399,7 @@ TEST_CASE("without a talk learned nothing is changed, and a refusal is told by i
   CHECK(p.d.told()[1].refused == -5);
   p.d.leave();
   for (const What w : {What::Look, What::Row, What::Learn, What::Text, What::Voice, What::Both, What::Hush,
-                       What::HushFar, What::HushBoth}) {
+                       What::HushFar, What::HushBoth, What::Mute, What::MuteShort, What::MuteBoth}) {
     CHECK_FALSE(to_string(w).empty());
   }
 }

@@ -260,7 +260,8 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
                               press("trial = \"row\"\nsave = \"changed\"\n") + press("save = \"back\"\n") +
                               press("trial = \"learn\"\n") + press("trial = \"text\"\n") + press("trial = \"both\"\n") +
                               press("trial = \"hush\"\n") + press("trial = \"hush_far\"\n") +
-                              press("trial = \"hush_both\"\n"));
+                              press("trial = \"hush_both\"\n") + press("trial = \"mute\"\n") +
+                              press("trial = \"mute_short\"\n") + press("trial = \"mute_both\"\n"));
   const auto r = read_job(all, kWrite);
   CHECK_MESSAGE(r, refusal(all, kWrite));
   REQUIRE(r);
@@ -280,14 +281,15 @@ TEST_CASE("job file: the trials' steps need a word of their own, and each its ki
   says(job("[[step]]\nwait = 11\ntitle = \"Look\"\ntrial = \"look\"\n"), "look is only for a wait of at most 10 seconds");
   says(job(press("trial = \"look\"\n")), "look is only for a wait of at most 10 seconds");
   says(job("[[step]]\nwait = 9\ntitle = \"Learn\"\ntrial = \"learn\"\n"), "is only for a step of the tester's, but for look");
-  for (const char* const word : {"text", "voice", "both", "hush", "hush_far", "hush_both"}) {
+  for (const char* const word :
+       {"text", "voice", "both", "hush", "hush_far", "hush_both", "mute", "mute_short", "mute_both"}) {
     CAPTURE(word);
     says(job(press("trial = \"" + std::string(word) + "\"\n")), "needs an earlier step that learns the talk");
   }
   says(job(press("trial = \"row\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"changed\"\n")), "row and the save \"changed\" go together");
   says(job(press("save = \"first\"\n")), "has a first one already");
-  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far or hush_both");
+  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short or mute_both");
   says(with("button = \"Here\"\n", "button = \"Here\"\nsave = \"back\"\n"), "needs an earlier step with the first one");
   says(with("button = \"Here\"\n", "button = \"Here\"\ntrial = \"learn\"\n"), "is only for a step after the first press");
 }

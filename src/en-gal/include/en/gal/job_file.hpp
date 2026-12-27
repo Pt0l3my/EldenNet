@@ -105,7 +105,14 @@ struct Ask {
 // Tarnished; the last row of the game's list of lines with no number for its text; or a talk already heard, first
 // learned as it is, then with its lines' texts, voices or both at none, or with their voices led to a number that no
 // sound has: one near the row's own (Hush), one far from any (HushFar), or the near one and the text at none (HushBoth).
-enum class Trial : std::uint8_t { None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth };
+// Or their voices are led to a silent sound of the game's own: the longest (Mute), a shorter one (MuteShort), or the
+// longest and the text at none (MuteBoth).
+enum class Trial : std::uint8_t {
+  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth
+};
+[[nodiscard]] constexpr bool is_mute(Trial t) noexcept {
+  return t == Trial::Mute || t == Trial::MuteShort || t == Trial::MuteBoth;
+}
 // What the launcher does with the save that the game writes during a step (save_compare.hpp): keeps it as the first,
 // or compares it with the first, while nothing is changed ("again"), while a row is ("changed") and after it ("back").
 enum class SaveLook : std::uint8_t { None, First, Again, Changed, Back };

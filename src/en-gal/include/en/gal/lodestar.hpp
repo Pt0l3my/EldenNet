@@ -1645,7 +1645,8 @@ struct WordsFound {
 // The trials that change something in the game for a moment (O268; en-trial): counts and times alone, with no address,
 // no handle and no number of a line.
 //   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
-//     3 its texts, 4 its voices, 5 both), its press, whether it began and ended, why it ended early (Director::Why),
+//     3 its texts, 4 its voices, 5 both, 6 its voices at a number near that no sound has, 7 at one far off, 8 as 6 and the
+//     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone), its press, whether it began and ended, why it ended early (Director::Why),
 //     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
 //     and when after its press it began.
 //   places: rows of kPlaceColumns, a place taken each: its span's row, the place's kind, how it ended (End), how long
@@ -1654,11 +1655,15 @@ struct WordsFound {
 //   lines: rows of kLineColumns, a line spoken in a step of the talk's each, never by its number: the press before it,
 //     which it is of the lines since that press (from 1), its place in the talk learned (from 1; 0 for another), when it
 //     began after the first one there, and how long it stood, in ms.
+//   sound: the silent sounds, never by their numbers: how the asking went (0 no step wants one, 1 not asked or not yet
+//     answered, 2 found, 3 there is none, 4 no answer), then of the longest and of the shorter one each where it lies
+//     (0 there is none, 1 with the person's own voices, 2 in the common ones) and how long it lasts, in ms.
 struct TrialsFound {
   static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5;
   std::uint32_t looks = 0;
   bool stopped = false;  // the tester's key
   std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
+  std::array<std::uint32_t, 5> sound{};
   std::vector<std::uint32_t> spans, places, lines;
 };
 

@@ -276,15 +276,18 @@ std::optional<T> one_of(const std::array<std::pair<std::string_view, T>, N>& wor
   return std::nullopt;
 }
 
-constexpr std::array<std::pair<std::string_view, Trial>, 9> kTrials{{{"look", Trial::Look},
-                                                                     {"row", Trial::Row},
-                                                                     {"learn", Trial::Learn},
-                                                                     {"text", Trial::Text},
-                                                                     {"voice", Trial::Voice},
-                                                                     {"both", Trial::Both},
-                                                                     {"hush", Trial::Hush},
-                                                                     {"hush_far", Trial::HushFar},
-                                                                     {"hush_both", Trial::HushBoth}}};
+constexpr std::array<std::pair<std::string_view, Trial>, 12> kTrials{{{"look", Trial::Look},
+                                                                      {"row", Trial::Row},
+                                                                      {"learn", Trial::Learn},
+                                                                      {"text", Trial::Text},
+                                                                      {"voice", Trial::Voice},
+                                                                      {"both", Trial::Both},
+                                                                      {"hush", Trial::Hush},
+                                                                      {"hush_far", Trial::HushFar},
+                                                                      {"hush_both", Trial::HushBoth},
+                                                                      {"mute", Trial::Mute},
+                                                                      {"mute_short", Trial::MuteShort},
+                                                                      {"mute_both", Trial::MuteBoth}}};
 constexpr std::array<std::pair<std::string_view, SaveLook>, 4> kSaves{{{"first", SaveLook::First},
                                                                        {"again", SaveLook::Again},
                                                                        {"changed", SaveLook::Changed},
@@ -301,7 +304,8 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
   if (const auto word = s.text("trial", false)) {
     const auto trial = one_of(kTrials, *word);
     if (!trial) {
-      errors.add(s.where("trial"), "must be look, row, learn, text, voice, both, hush, hush_far or hush_both");
+      errors.add(s.where("trial"),
+                 "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short or mute_both");
       return;
     }
     step.trial = *trial;
