@@ -51,6 +51,19 @@ Asked ask(const UnitsWorld& w, const FlagState& fs, const std::string& line, con
 
 }  // namespace
 
+TEST_CASE("B182: how many letters turn one word into another") {
+  CHECK(plain_letters("varr\u00e9") == "varre");
+  CHECK(letters_off("varre", "varre", 1));
+  CHECK(letters_off("stormveil", "stormvil", 1));   // lost
+  CHECK(letters_off("stormveil", "stormveeil", 1)); // added
+  CHECK(letters_off("marica", "marika", 1));        // changed
+  CHECK(letters_off("rogeir", "rogier", 1));        // swapped with the next
+  CHECK_FALSE(letters_off("stromvail", "stormveil", 1));
+  CHECK(letters_off("stromvail", "stormveil", 2));
+  CHECK_FALSE(letters_off("marrowdale", "morne", 2));
+  CHECK_FALSE(letters_off("edgar", "gedra", 1));    // the same letters in another order
+}
+
 TEST_CASE("B87: a word one slip from a name is read as it") {
   const NameSpelling s = invented();
   CHECK(read(s, "Who is Osiel?") == "who is ossiel");            // a letter lost, and the same by sound

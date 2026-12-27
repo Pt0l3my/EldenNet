@@ -41,6 +41,7 @@
 #include <vector>
 
 #include "en/core/content.hpp"
+#include "en/core/name_asked.hpp"
 #include "en/core/spelling.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
@@ -430,6 +431,7 @@ struct OpenUnit {
   std::string named{};                 // a library unit that describes somebody: the name to add once it was said
   std::vector<std::string> at_hand;    // a place's unit: its `near`, search words in its own land alone (B140); a
                                        // person's: while the person is there too (B167)
+  bool left = false;                   // beside `named`: they have gone from where the text has them (KnVersion::left)
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
@@ -453,7 +455,7 @@ struct KnowledgeLine {
 // titles of the records it names, a leading "The" in lower case, at most kAskedMax of each. Facts about what the speaker
 // holds, and nothing of what it doesn't: a title is the Tarnished's own word.
 struct TurnAsked {
-  std::vector<std::string> unknown;  // the speaker holds no line on it
+  std::vector<std::string> unknown;  // the speaker holds no line on it; last a name that nothing holds (name_asked.hpp)
   std::vector<NameReading> read{};   // the names read for what was typed (spelling.hpp): for the pages alone
   std::vector<std::string> told{};   // the records' ids, when it is a question and the speaker holds a line on them
 
@@ -787,7 +789,8 @@ class Knowledge {
   [[nodiscard]] std::string record_title(std::string_view id) const;
   [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
                                      std::string_view newest, std::span<const Seen> seen = {},
-                                     const Recall& recall = {}, std::span<const std::string> leave = {}) const;
+                                     const Recall& recall = {}, std::span<const std::string> leave = {},
+                                     std::span<const SaidBefore> before = {}) const;
   // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
@@ -830,6 +833,7 @@ class Knowledge {
   [[nodiscard]] std::size_t described() const noexcept { return described_; }
   // The names of knowledge/aliases.toml and the words that are none (spelling.hpp), for a line typed in a hurry.
   [[nodiscard]] const NameSpelling& spelling() const noexcept { return spelling_; }
+  [[nodiscard]] const WordsHeld& words_held() const noexcept { return held_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
@@ -916,6 +920,8 @@ class Knowledge {
   void index_texts();
   NameSpelling spelling_;
   void index_names();  // the words that are no misspelled name: what the library writes small, and every search word
+  WordsHeld held_;
+  void index_words(const ContentPack& pack);  // every word any text of the content holds (name_asked.hpp)
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
   std::vector<BookText> book_texts_;  // by record, by its entries' order, then its notes

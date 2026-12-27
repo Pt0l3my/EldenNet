@@ -775,6 +775,26 @@ struct Conversation::Impl {
     std::vector<std::string> people;
     TurnAsked asked;  // what the newest line names (proposal 0015 §6)
   };
+  // What stands before the Tarnished's newest line, oldest first: the memories this prompt shows, the earlier talk it
+  // shows and this one. A name told in any of them is no name the speaker has never heard (name_asked.hpp).
+  [[nodiscard]] std::vector<SaidBefore> said_before(const DialogueContext& ctx) const {
+    std::vector<SaidBefore> out;
+    if (const TarnishedBlock* b = ctx.tarnished; b != nullptr) {
+      out.push_back({b->looks});
+      for (const auto* lines : {&b->facts, &b->lived}) {
+        for (const std::string& l : *lines) out.push_back({l});
+      }
+      out.push_back({b->summary});
+      for (const auto* lines : {&b->seen, &b->proved, &b->said, &b->heard, &b->others}) {
+        for (const TarnishedBlock::Line& l : *lines) out.push_back({l.text});
+      }
+    }
+    for (const Turn& turn : ctx.earlier) out.push_back({turn.text, turn.who == Turn::Who::Tarnished});
+    for (const Turn& turn : conv->turns) out.push_back({turn.text, turn.who == Turn::Who::Tarnished});
+    while (!out.empty() && !out.back().tarnished) out.pop_back();
+    if (!out.empty()) out.pop_back();  // the newest line itself
+    return out;
+  }
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
     const KnowledgeView* k = in->world.knowledge;
@@ -819,7 +839,10 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave);
+    if (!player.empty()) {
+      const std::vector<SaidBefore> before = said_before(ctx);
+      t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall, leave, before);
+    }
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";
