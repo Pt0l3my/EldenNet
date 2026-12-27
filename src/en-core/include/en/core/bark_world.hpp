@@ -120,7 +120,7 @@ struct BarkActor {
   bool shut_in = false;   // one of those who takes in nothing (O252; Presence::witnesses): a thought is all it begins with
   bool visiting = false;  // one of those, come for a while (O245; visits.hpp): its visit's line is its only one unasked
   bool hostile = false;   // to the Tarnished (teams.toml)
-  bool sideless = false;  // its live team names no side: a soldier's until he notices somebody (WHY§1771)
+  bool sideless = false;  // its live team names no side: some soldiers' until they notice somebody (WHY§1771)
   augur::SideId side;     // the Tarnished's (none but the Tarnished before S7), its card, or its live team
   bool engaged = false;   // in a fight: an engagement's subject or opponent at 0.6 or more
   Mono engaged_last = 0;  // the last time it was (0: never), kept by the scheduler

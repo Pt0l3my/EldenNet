@@ -494,7 +494,7 @@ TEST_CASE("core barks: a soldier who hasn't noticed anybody has no side yet, and
     }
     return std::string("no call");
   };
-  CHECK(told(0) == "Struck first: <>");             // seen in play: 0 until he notices, then 48
+  CHECK(told(0) == "Struck first: <>");             // seen in play of some: 0 until he notices, then 48
   CHECK(told(kFriendly) == "Struck first: <now>");  // one who stood in peace
   CHECK(told(48) == "Struck first: <>");
 }
