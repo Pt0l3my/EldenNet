@@ -2420,6 +2420,23 @@ TEST_CASE("chat: a clicked name in hearing replies to them, replacing the line's
   CHECK(draft_at_close(s) == "@Lantern-Keeper there");
 }
 
+TEST_CASE("chat: an entry of the partner's own list is said to them by a click, and the line begun stays (O285)") {
+  Session s(0, true, true);
+  s.open();
+  proto::UiModel m = heard_box();
+  m.chat.offers = {"See the lamps", "Ask after the ford"};  // invented
+  REQUIRE(redraw(s, m).empty());
+  s.g.type("hello");
+  (void)s.poll();
+  REQUIRE(redraw(s, m).empty());
+  click(s, hit(s, surfaces::HitKind::Ask, 1));
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "Ask after the ford");
+  CHECK(sent->to == (m.chat.partner == "Lantern-Keeper" ? "lantern_keeper" : ""));
+  CHECK(draft_at_close(s) == "hello");
+}
+
 TEST_CASE("chat: \"+N more\" lists every name in hearing; a row of the list completes it; a hint does its key's deed") {
   Session s(0, true, true);
   s.open();

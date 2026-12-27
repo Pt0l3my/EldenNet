@@ -967,6 +967,13 @@ void Surfaces::click(const surfaces::Hit& h, std::vector<proto::UiEvent>& out) {
       complete(list);
       return;
     }
+    case K::Ask:  // an entry of the partner's own list (O285): said to them as it stands; the line begun is kept
+      if (!last_box_ || h.index >= last_box_->offers.size()) return;
+      if (heard_names_.empty() || heard_names_.front() != last_box_->partner) return;  // they don't hear the player now
+      out.emplace_back(proto::UiEvent::Submit{last_box_->offers[h.index], heard_keys_.front(), !style_.stay});
+      if (history_.back != 0) ++history_moves_;
+      history_.latest();
+      return;
     case K::Reset:  // the first place and size (§3.9), kept as a drag's
       style_ = surfaces::homed(style_);
       placed_ = style_;

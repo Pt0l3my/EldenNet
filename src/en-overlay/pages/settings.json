@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "0007b4d6962dd7fa"
+    "hash": "3015634e1a1d1522"
   },
   "settings": [
     {
@@ -114,6 +114,28 @@
       "availability": "live",
       "locked": false,
       "sensitive": true
+    },
+    {
+      "key": "features.offers",
+      "type": "bool",
+      "default": true,
+      "label": "What you can ask of them",
+      "help": "The chat box shows what a person's own menu in the game holds at that moment, and a click on an entry says it to them. They know of it as they answer. EldenNet reads the menu from your game's files. Its entries go to the AI model you use for dialogue. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "options",
+        "choices",
+        "entries",
+        "purchase",
+        "wares",
+        "talk",
+        "chat box",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "features.game_talks",

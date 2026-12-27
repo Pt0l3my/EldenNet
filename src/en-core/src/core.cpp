@@ -1038,6 +1038,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                    taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers)}});
                  },
+                 [&](CoreInput::Rows& r) {
+                   rows_ = std::move(r.rows);
+                   rows_->rows = offered(std::move(rows_->rows));
+                 },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1863,6 +1867,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
+  if (behaviour_.features.offers && rows_ && !rows_->rows.empty()) w.rows = &*rows_;
   w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
@@ -1928,6 +1933,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   }
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
+  want_rows(out);
   if (const auto who = conversation_.bodiless()) show_portrait(*who, out);
   choice_model(at, out);
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
@@ -1948,6 +1954,19 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
       return n.what == CallNote::What::Sent || n.what == CallNote::What::Decision;
     });
   }
+}
+
+// Whose own list is wanted now (O285): the partner's while a talk is open, else that of the one the talk key would open
+// on. What is known of anybody else's is let go: it may have changed by the time they are asked again.
+void Core::want_rows(Outputs& out) {
+  if (behaviour_.features.offers && content_loaded_ && state_.phase == Phase::InWorld) {
+    if (const proto::ChrHandle body = conversation_.body(); body.raw != 0) {
+      out.rows_want = body;
+    } else if (out.ui.hint && out.ui.hint->verb != proto::HintVerb::CallOut) {
+      out.rows_want = out.ui.hint->target;
+    }
+  }
+  if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
 }
 
 // PersonaAway's points (DESIGN §6.5): each met persona's last-seen point that has not fired yet, from the open file's
@@ -2823,6 +2842,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   world_was_.clear();
   met_named_ = 0;
   game_talk_ = {};
+  rows_.reset();
   taken_.clear();
   conversation_.start_playthrough();
   // Another life goes by its own play time, and nothing recorded by the last one's is of it.

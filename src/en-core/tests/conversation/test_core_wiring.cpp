@@ -66,6 +66,14 @@ struct Session {
   }
 };
 
+CoreInput rows_of(std::uint64_t body, std::vector<TalkRow> rows) {
+  return CoreInput{CoreInput::Rows{TalkRows{proto::ChrHandle{body}, std::move(rows)}}};
+}
+
+const std::vector<TalkRow> kLampwright = {{1, "See the\nlamps ", TalkRow::Leads::Shop},
+                                          {2, "Ask after the ford", TalkRow::Leads::Talk},
+                                          {9, "Go on your way", TalkRow::Leads::Leave}};
+
 }  // namespace
 
 TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown and committed") {
@@ -440,4 +448,65 @@ TEST_CASE("content loaded anew while a conversation is open ends it, its request
   CHECK(o.cancels[0] == said.requests[0].id);
   s.world(20);  // the targets come back from the new content
   CHECK(s.last.ui.hint.has_value());
+}
+
+TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and goes with them") {
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  CHECK_FALSE(s.last.rows_want);  // no world yet
+  s.world(30);
+  REQUIRE(s.last.ui.hint);  // before a talk: of the one the key would reach
+  CHECK(s.last.rows_want == s.last.ui.hint->target);
+  CHECK(s.last.rows_want == proto::ChrHandle{0x500});
+  (void)s.feed(rows_of(0x500, kLampwright));
+  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  CHECK(o.rows_want == proto::ChrHandle{0x500});
+  CHECK(o.ui.chat.offers == std::vector<std::string>{"See the lamps", "Ask after the ford"});
+
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"See the lamps"}}});
+  REQUIRE(o.requests.size() == 1);
+  // The game's words are in the prompt and in the box alone: what is kept says that something of the list was asked for,
+  // and the call's record names them, for the files to leave out.
+  REQUIRE(o.commits.size() == 1);
+  CHECK(o.commits[0].text == kFromTheList);
+  CHECK(o.ui.chat.history.back().text == "See the lamps");
+  CallRecord calls;
+  for (const CallNote& n : o.calls) calls.note(n, 1000);
+  const auto titles = calls.game_titles(o.requests[0].id);  // the stub's prompt tells no list: the one chosen alone
+  REQUIRE(titles.size() == 1);
+  CHECK(titles[0] == "See the lamps");
+
+  // What has changed counts from the next step; what is another's is nobody's here.
+  o = s.feed(rows_of(0x500, {kLampwright[1]}));
+  CHECK(o.ui.chat.offers == std::vector<std::string>{"Ask after the ford"});
+  o = s.feed(rows_of(0x501, kLampwright));
+  CHECK(o.ui.chat.offers.empty());
+  o = s.feed(rows_of(0x500, kLampwright));
+  CHECK(o.ui.chat.offers.size() == 2);
+
+  // Another world: nothing of it is kept.
+  s.t += 250;
+  o = s.feed(in(loading(s.t)));
+  CHECK_FALSE(o.rows_want);
+  CHECK(o.ui.chat.offers.empty());
+}
+
+TEST_CASE("with the switch off nobody's list is asked for or told") {
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  Behaviour b;
+  b.features.offers = false;
+  s.core.set_behaviour(b);
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  CHECK_FALSE(s.last.rows_want);
+  (void)s.feed(rows_of(0x500, kLampwright));
+  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  CHECK(o.ui.chat.offers.empty());
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
 }

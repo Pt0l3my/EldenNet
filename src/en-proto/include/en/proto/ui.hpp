@@ -132,6 +132,9 @@ struct ChatBox {
   // Proposal 0012 §3.5: each name in `heard_by`, in its order, as its persona's id: the `@` list's and a sent line's
   // addressee.
   std::vector<std::string> heard_keys;
+  // What the partner's own list holds now, in the game's words and its order (O285): shown over the input, and one that
+  // is clicked is said. Empty: nothing, or not known.
+  std::vector<std::string> offers;
   std::vector<HistoryLine> history;
   // The text the input holds when the box opens (a kept draft, NPC §5.4): the overlay takes it each time the view
   // becomes Open or the conversation changes, and keeps its own text from then on.

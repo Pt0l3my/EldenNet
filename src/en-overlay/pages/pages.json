@@ -721,6 +721,18 @@
           ]
         },
         {
+          "id": "their_menu",
+          "title": "A person's own menu",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.offers"
+              ]
+            }
+          ]
+        },
+        {
           "id": "game_talk",
           "title": "The game's own talks",
           "blocks": [

@@ -871,7 +871,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
                 {"features.fight_lines", true},
-                {"features.game_talks", false},
+                {"features.game_talks", false}, {"features.offers", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"memory.lines", 8}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
@@ -895,11 +895,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 102);
+  CHECK(s.values().size() == 103);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 102);
+  CHECK(body["description"].size() == 103);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

@@ -252,6 +252,10 @@ struct Active {
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
+  // The entries of the partner's own list that this talk has shown (O285), and those that the Tarnished has chosen: the
+  // game's words, which no file of ours takes (kFromTheList stands in the store, the requests' notes name them).
+  std::vector<std::string> titles;
+  std::vector<std::string> titles_said;
   GearSeen gear;  // what the Tarnished had on them, as the partner last saw it
   // Block 7's knowledge units shown in this conversation (proposal 0006 §5: by id, never by text): id, version and
   // certainty word; and the ids of the last reply's lines, which the next turn's selection reads (MEM §5.4).
@@ -798,6 +802,7 @@ struct Conversation::Impl {
       }
     }
     for (const std::string& l : ctx.scene.just_now) out.push_back({l});  // what somebody by has just said
+    for (const std::string& l : ctx.scene.offers) out.push_back({l});  // the game's own words for what they can be asked
     if (ctx.passage != nullptr) {
       for (const GameLine& l : ctx.passage->lines) out.push_back({l.text});  // the game's own, to be told now
     }
@@ -1614,6 +1619,15 @@ struct Conversation::Impl {
     return v;
   }
 
+  // What the partner's own list holds now (talk_rows.hpp), in the game's words.
+  [[nodiscard]] std::vector<std::string> offers() const {
+    std::vector<std::string> out;
+    const TalkRows* rows = in->world.rows;
+    if (!conv || rows == nullptr || conv->handle.raw == 0 || rows->body != conv->handle) return out;
+    for (const TalkRow& row : rows->rows) out.push_back(row.words);
+    return out;
+  }
+
   [[nodiscard]] Scene scene() const {
     // The place, the hour, the others near and the Tarnished, as the partner sees them (here.hpp).
     Scene s = conv && in->world.here ? in->world.here(conv->persona) : Scene{};
@@ -1626,6 +1640,7 @@ struct Conversation::Impl {
     }
     // What the partner heard said lately (MEM §1.4): at most three lines.
     if (conv && in->world.just_now) s.just_now = in->world.just_now(conv->persona);
+    s.offers = offers();
     return s;
   }
 
@@ -1877,9 +1892,13 @@ struct Conversation::Impl {
     if (!known.asked.told.empty()) conv->reply_told[r.id] = known.asked.told;
     r.request = next_request++;
     r.live = true;
+    std::vector<std::string> titles = std::move(rendered->titles);  // and those chosen before, in the talk's turns
+    for (const std::string& t : conv->titles_said) {
+      if (std::find(titles.begin(), titles.end(), t) == titles.end()) titles.push_back(t);
+    }
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
     out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name,
-                                  r.passage ? r.passage->text() : std::string()});
+                                  r.passage ? r.passage->text() : std::string(), {}, std::move(titles)});
     for (const NameReading& n : known.asked.read) {
       out->calls.push_back(CallNote{CallNote::What::NameRead, r.request, conv->id, r.id, {}, {}, n.typed, n.name});
     }
@@ -2069,6 +2088,12 @@ struct Conversation::Impl {
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
     c.text = line;
+    if (std::find(conv->titles.begin(), conv->titles.end(), line) != conv->titles.end()) {
+      c.text = kFromTheList;
+      if (std::find(conv->titles_said.begin(), conv->titles_said.end(), line) == conv->titles_said.end()) {
+        conv->titles_said.push_back(line);
+      }
+    }
     c.chosen = chosen.how;
     c.of = static_cast<std::uint8_t>(chosen.of);  // never above kAddresseeMaxOptions
     chosen = {};
@@ -3076,6 +3101,7 @@ struct Conversation::Impl {
       box.heard_keys.push_back(conv->persona_id);
     }
     heard(box, conv->hearing);
+    box.offers = offers();
     // With the box gone and nothing on its way, the key brings it back: the hint says so, as before a talk. Not for one
     // who travels with the Tarnished, over whom it would stand for good (key_target).
     if (const Candidate* c = candidate_of(conv->handle); c != nullptr && !conv->box_open && st == proto::ConvState::Open &&
@@ -3225,6 +3251,11 @@ struct Conversation::Impl {
     listen();
     o.nobody = !conv && !free && input.world.chat_held.empty() && !near_target();  // the call-out goes before one who travels along
     o.ui = model();
+    if (conv) {
+      for (const std::string& t : o.ui.chat.offers) {
+        if (std::find(conv->titles.begin(), conv->titles.end(), t) == conv->titles.end()) conv->titles.push_back(t);
+      }
+    }
     order_voices();
     in = nullptr;
     out = nullptr;

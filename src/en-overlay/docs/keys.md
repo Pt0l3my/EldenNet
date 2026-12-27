@@ -30,10 +30,15 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 | Skip to the next page of a reply | Tab | None |
 | Earlier lines, and back | PgUp and PgDn | LB and RB |
 | The box's settings | The gear | Y |
+| Ask for something on their list | A click on it | None |
 
 With nobody that close, **B** opens the box all the same, with no name on it. Whoever hears you may answer, up to 16
 metres away. If several do, EldenNet takes your words, whom you look at and whom you last spoke with, and works out whom
 you mean: type **@** and a name to choose for yourself. If nobody hears you, your line stays in the box.
+
+Over the line you type stand the entries of the character's own menu in the game, as they are at that moment. Click one
+to say it, or ask in your own words: they know of it either way, and answer in theirs. The wares of a trader still open
+in the game's own way. **What you can ask of them**, on **Settings › Interface**, turns this off.
 
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
