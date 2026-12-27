@@ -1008,6 +1008,13 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   much it matters and a bar to search (its words and its subjects) and to filter by kind and by weight. A row of the
   journey being played has a third button, Matters (`memory.weigh`): Passing, Ordinary, Weighty or Never forgotten. The
   document also says what brings a memory back.
+- *2026-12-27, evening (the owner; WHY§2102; engine wip/b35):* the first column is About, in the place of What it is: the
+  first three of the phrases a memory is found by, without the Tarnished and the character itself, who are in nearly
+  every one ("Trade, bakery"); for the rest our own words (The story so far, How they see you). The last talk's row
+  shows the player's first line of it. The filter by What it is went with its column.
+- *2026-12-27, night (engine ea295c59):* three columns are left: About, Memory and Matters. In the game a table's first
+  column keeps a third of the width, and with four of them the memory itself had room for a few words alone; when it was
+  is told in the row's document.
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
   Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are

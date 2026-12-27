@@ -2117,6 +2117,17 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2099 | 2026-12-27 | The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones | FACT | `#memory` `#recall` |
 | 2100 | 2026-12-27 | A memory's keys held who stood near and where, so company alone brought memories back | FACT | `#memory` `#recall` `#tests` |
 | 2101 | 2026-12-27 | What two models keep of a talk: eighty-four answers, and four things to mend | FACT | `#memory` `#recall` `#jobrunner` |
+| 2102 | 2026-12-27 | One answered line is a talk to remember, a greeting is none, and a row says what its memory is about | FACT | `#memory` `#recall` `#pages` `#owner` |
+| 2103 | 2026-12-27 | An answer that ended up in the Recall line is asked for again without that line | FACT | `#prompt` `#recall` `#memory` |
+| 2104 | 2026-12-27 | A direction names the place that it is counted from, and the way out has a line of its own | METHOD | `#lore` `#prompt` `#models` |
+| 2105 | 2026-12-27 | A search phrase that is a whole question in itself may only stand at a sentence's end | METHOD | `#lore` `#knowledge` |
+| 2106 | 2026-12-27 | Search words that are common things weigh on what is found by its looks | METHOD | `#lore` `#knowledge` |
+| 2107 | 2026-12-27 | Asked for news that the prompt does not hold, a talkative speaker makes some up | FACT | `#lore` `#prompt` `#models` |
+| 2108 | 2026-12-27 | A note quoted in two sentences swallows the answer after it | METHOD | `#lore` `#prompt` `#recall` |
+| 2109 | 2026-12-27 | A name added to a description has to say whose it is | METHOD | `#lore` `#prompt` `#models` |
+| 2110 | 2026-12-27 | A line about nothing is known by lying near what people say to anybody | FACT | `#memory` `#recall` `#quarry` |
+| 2111 | 2026-12-27 | Two of a list's five lines for the player would have failed the search they were to show | METHOD | `#testing` `#recall` `#packages` |
+| 2112 | 2026-12-27 | The bigger search model needs twice the margin for small talk | FACT | `#memory` `#recall` |
 
 ## Entries
 
@@ -29992,3 +30003,165 @@ still names the person or the place.
 - What is left is the smaller model's: who promised whom. Of the message to be passed on, the 31B holds it whole in 3
   of 3; the 26B once turned the promise round, once gave it to the wrong person and once lost the message. For
   memories the larger model is the better choice.
+
+### 2102. One answered line is a talk to remember, a greeting is none, and a row says what its memory is about
+
+`2026-12-27` · FACT · `#memory` `#recall` `#pages` `#owner` · refs: O282, O283, MEM §3.1, WHY§2083, WHY§2094
+
+- The owner's round with prealpha.20: eight of nine steps as they should be. The ninth, wording a memory anew, could
+  not be done: "there is no Edit button for the memory, only Delete." Their file has the cause. The step asked for one
+  line told to the trader, and a talk became memories only from two of the Tarnished's lines and four in all. So
+  nothing was ever written of it, and the page showed the talk word for word, which has no Edit. The rule came from
+  another framework's least number of messages, before memories were anything a player could see. A test step of ours
+  that no build could have passed is our fault twice: the stand-in case beside it tells two lines.
+- Now one line that was answered is enough, for people tell the greatest things in passing ("I was a baker before I
+  came here."). In the test of that very line the memory is asked for three seconds after the talk. A talk of nothing
+  but greetings, thanks and farewells asks no model. The rule stands once, in the store's own header, for the core and
+  the file alike.
+- Their other note: "there should be a subject for each memory". Each has had subjects since O283, and the page kept
+  them for its search alone. The first column now says what a memory is about, by the first three of them, leaving out
+  the Tarnished and the character itself, who are in nearly every one; "A memory", which said nothing, is gone. The
+  last talk's row shows the player's first line of it. The filter by what a row is goes with that column: every row
+  would be a choice of its own.
+- A greeting brings nothing back any more. To the search model "Good morning." lies near all that ever happened of a
+  morning: with 500 memories it brought back five, a neighbour's dead child among them. The measure over all the
+  recall sets says that no bound mends the rest of it: the best memory for a line about nothing lies at 0.59 (middle
+  of 33 lines), the right one for a line about something at 0.61 (middle of 150). A higher bound takes as many right
+  ones away as wrong ones. Whether the lines too many do harm is a question to the owner's models, which the pack m3
+  asks.
+- The words over the big smith's head hung from his head's own place in every one of 6,086 looks (WHY§2080), and the
+  voices all came: 36 sentences, 1.1 s as a rule and 1.6 s at most.
+- Later (2026-12-27, WHY§2110): a bound that moves with the line does part them. No fixed one does.
+
+### 2103. An answer that ended up in the Recall line is asked for again without that line
+
+`2026-12-27` · FACT · `#prompt` `#recall` `#memory` · refs: O181, NPC §8.4, WHY§2102
+
+- Before a character answers, the prompt asks for one line that says what of its memories and knowledge bears on the
+  matter, and the reader takes that line away. In Lore's run of V112 the smaller of the owner's two models put its
+  whole answer into that same line in 8 of 96 replies, 7 of them at one question. The larger never did. Over the
+  thirty sets before, it was 18 of 3,500 and 7 of 3,588.
+- Such a reply holds nothing to show. It was asked for once more, with the very same prompt, and what a prompt has
+  just led a model into it leads it into again. The second try now asks for no such line, as a greeting's prompt has
+  long done, so there is no line for an answer to be lost in. A reply that held interjections alone still gets the
+  same prompt again, for the line had no part in that.
+- V113 shows what may keep it from happening at all: "Then, on a new line, give only the spoken words." in place of
+  "After it give only the spoken words." Where the line quoted two sentences, the smaller model left out the break in
+  7 of 8 with the former and in 0 of 8 with the new words, and in 0 of 96 over both models. Lore makes that change;
+  the second try stays beside it.
+
+### 2104. A direction names the place that it is counted from, and the way out has a line of its own
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#models` · refs: MEM §5.4
+
+- A library line is told in every land where somebody holds it. "To the north lies X" is true where its writer stood
+  and false further on, and the smaller model repeats it as it stands: 9 of 64 replies had a wrong direction, all from
+  one line. With each direction counted from a named land, none of 56 had one.
+- The larger model had none either way. And the way out is asked for from inside: a line that tells the way in doesn't
+  answer it well, and a part of a busy entry brings its neighbours along. One short line of its own for each land was
+  told in 112 of 112 replies, seven speakers over both models. (Lore's sheets V106 and V107; B191 and B192.)
+
+### 2105. A search phrase that is a whole question in itself may only stand at a sentence's end
+
+`2026-12-27` · METHOD · `#lore` `#knowledge` · refs: MEM §5.4
+
+- "Any news?" is a question of its own; "Any news of the castle?" asks for the castle. A phrase found anywhere in the
+  line can't tell the two apart, and leaving out phrases loses the short question.
+- So a search word may end in a full stop, and then holds only where a sentence ends in it, a few small words aside
+  ("today", "friend", "for me"). Before, 19 questions of the harm comparison changed; with it, 11, and the four that
+  ask for news are meant to. Lore's sheet B196, `unit_select.cpp`.
+
+### 2106. Search words that are common things weigh on what is found by its looks
+
+`2026-12-27` · METHOD · `#lore` `#knowledge` · refs: MEM §5.4
+
+- What is asked for by its looks is found by rare words, counted over the topics and texts of all lines. One new line
+  with eight topics on the sky and the light made both words common, and a city in the sky and a blue light that one
+  steps into were found no more.
+- In an alias the same words weigh nothing. So a new line's everyday words belong in an alias, and the comparison
+  before and after is run on every new line. Lore's sheet B196.
+
+### 2107. Asked for news that the prompt does not hold, a talkative speaker makes some up
+
+`2026-12-27` · FACT · `#lore` `#prompt` `#models` · refs: MEM §5.4, WHY§2086
+
+- "Any news?" was asked of three speakers with and without a line on what is talked of in their land, 16 replies each
+  over both models. Without it a trader made up news in 7 of 16, and 3 more were doubtful: roads blocked, beasts,
+  strangers. With it he made up none, and told the line in 15.
+- One who trades in secrets turned the question round and made nothing up either way, and one whose standing news held
+  a death told that. So what everybody may be asked gets a standing line, and the more readily a character talks, the
+  more it is needed. Lore's sheet V111.
+
+### 2108. A note quoted in two sentences swallows the answer after it
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#recall` · refs: O181, WHY§2103
+
+- Sentences of one's own after a "Recall:" line need its line break, or the player sees nothing. Over 7,088 replies of
+  thirty packs it was missing in 25: 18 with the smaller model, at least 11 of them after a line that quotes two
+  sentences or more, where 162 of its 3,482 sound replies do so. At one question whose whole answer was two short
+  sentences it was missing in 7 of 8, and the second asking would likely fail as often.
+- A new library line that answers one plain question is written as one sentence. A reader of replies must count such a
+  reply as none, though the text looks right (V112). V113: written as one sentence, or with "Then, on a new line, give
+  only the spoken words." in the task, the break was missing in none of 8 where the control missed it in 7 of 8; over
+  both models in none of 160 as shipped and in none of 96 with that sentence.
+
+### 2109. A name added to a description has to say whose it is
+
+`2026-12-27` · METHOD · `#lore` `#prompt` `#models` · refs: MEM §5.4, WHY§2087
+
+- A line that keeps a name back describes somebody by their looks and is closed with the name once the player has said
+  it. For one who has left, the closing words were "X is there no longer." At one question the smaller model made two
+  people of that in 4 of 8 replies: X has moved on, and so has the man with the spear.
+- With "That was X, who is there no longer." it did so in none of 56, and the larger model in none with either. The
+  closing words must say that the name belongs to the one described; that both sentences are true isn't enough. The
+  same as with two true lines side by side, which the smaller model joins into one false one: what belongs together
+  has to be said. Lore's sheets V113 and V114.
+
+### 2110. A line about nothing is known by lying near what people say to anybody
+
+`2026-12-27` · FACT · `#memory` `#recall` `#quarry` · refs: O283, O284, WHY§2094, WHY§2100, WHY§2102
+
+- No fixed bound parts a line about nothing ("Good morning.", "How much is that?") from a line about something: both
+  lie about as near to some memory. Quarry found what does. The search model now also holds the numbers of 110 lines
+  that people say to anybody: prices, the weather, the way, how are you. A line that lies near these has to lie nearer
+  to a memory before that memory counts: its own bound is its mean likeness to the three nearest of them, less a
+  margin measured for each model, and never below the model's fixed bound.
+- The line said before is held to a bound of its own. With one bound for both, "Tell me more." lost its thread: it is
+  an everyday line, and what it is about stands in the line before.
+- What small talk still brought came by shared words ("morning"). A memory that shared words alone bring must now lie
+  almost at the model's bound, or one of the shared words must be a name in it, for no search model has met an
+  invented name.
+- Measured at 110 and at 510 memories, the first eight: right ones 139 and 132 of 150 (before: 140 and 132), and the
+  33 idle lines bring 60 and 147 memories (before: 142 and 231).
+- A caution of Quarry's: the margin and the bars were chosen on the same 183 lines they are measured with, so real
+  talk may do a little worse. The log's counts of what is brought back will tell.
+- The numbers of the everyday lines are made once at each start, on a thread of the lowest priority, about two seconds
+  of one processor here. Until they are there the fixed bound holds.
+
+### 2111. Two of a list's five lines for the player would have failed the search they were to show
+
+`2026-12-27` · METHOD · `#testing` `#recall` `#packages` · refs: WHY§2094, WHY§2102
+
+- prealpha.21's list has the player tell a character four things and then bring them back "by what you say", with
+  words that aren't in them. The lines had been written by feeling. Tried on the shipped model before the package was
+  built, "I miss riding." lay at 0.48 from the lost horse and "Should I learn to swim?" at 0.48 from the fear of deep
+  water, both under the bound of 0.53. The player would have seen a feature fail that works.
+- "My mare is gone." (0.63), "The sea frightens me." (0.73) and "The cloth I wear is from home." (0.62) do it, on the
+  bigger model as well. This is WHY 2102's rule at work: a step for the player is tried with exactly the lines it
+  tells them to say, on the very model they will have.
+- What it says of the search itself: a small model knows that a mare is a horse, and doesn't reach from riding to a
+  horse that ran off. That is its limit, and no rule of ours mends it.
+
+### 2112. The bigger search model needs twice the margin for small talk
+
+`2026-12-27` · FACT for the measures below (the recall sets, 150 lines and 33 idle ones, first five) · `#memory` `#recall` · refs: O283, O284, WHY§2099, WHY§2110
+
+- The bound of WHY§2110 works for the bigger model too, but its margin is the net's own: 0.08 for BGE-small, 0.16 for
+  Bekko, each the most that keeps every right memory. At 110 memories Bekko's strays go from 72 to 54 with it, and none
+  of 139 right ones is lost; at 0.12 one goes, at 0.08 four.
+- Half of what was left came by shared words, not by meaning: "Good morning." brought five memories with a morning in
+  them, "How old are you?" five with something old. A bound on meaning can't reach those. A memory that shares words
+  alone must now come within 0.05 of the net's bound by its numbers too, or share a name: without the names, that rule
+  lost lines about people (Quarry held it to 300 of them).
+- Both together, first eight, 110 and 510 memories: Bekko right for 143 and 135 of 150, strays 44 and 155; BGE-small
+  139 and 132, strays 60 and 147. Both stand in tests/recall by the same bars.

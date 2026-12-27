@@ -6311,6 +6311,16 @@ Tarnished with the head. So there is no turn of the game's own to ask for, and t
 doesn't allow. Recommended: leave the body's turn out of the Beta, and look at the head's alone when the package of O268 (a)
 has been played.
 
+*Later (2026-12-27, the owner).* To "Should the Beta leave out people turning their bodies to you?", told that turning
+a body would mean EldenNet moving people in the running game and that leaving it out was recommended: "Try turning
+people". So the recommendation of the note above is not taken, and a turned body is tried. What the yes covers:
+finding the way by read-only jobs, then a test package on a character made for tests, in which one standing person at
+peace is turned to the Tarnished for moments and turned back, within O268's bounds (offline, the test build alone, a
+closed list of places, the saves copied first, everything put back at every way out, one key stops it). What it
+doesn't cover, and what comes back to the owner: a call of the game's own code or a hook, should the way need one
+(O65), and the turn in EldenNet itself, which is shown to them with its risks first, as the decision says. Whether it
+is in the Beta depends on what the trial shows.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
@@ -6481,6 +6491,11 @@ belongs to its speaker, with its text at none and its voice led to a silent reco
 of all voices is what is left if they fail. What is said above of foes and of those without a profile holds for that way
 alone.
 
+*Note (2026-12-27).* This left the game's dialogue choices alone, in the owner's words of 25 December. That evening they
+wrote what they wish for in the end: the choices on a floating screen or in the chat box, answered by what the player
+says, and not through the game's own window (proposal 0024 §9). Until that has its own yes and has been tried, the
+choices stay the game's, as decided here.
+
 ## O268
 
 **The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*
@@ -6536,6 +6551,8 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 - Later (2026-12-27, Lodestar's round 61): the save doesn't keep the change. The first job of package 67, played once
   more, had the text's number of one line at none for 71 seconds while the game saved, and that part of the save was the
   same in all four copies. FACT for a text's number in one line, LIKELY for a voice's.
+- Later (2026-12-27, the owner's "Try turning people", O261): one standing person's body turned to the Tarnished for
+  moments and turned back is tried too, by a test package, within the bounds above.
 
 ## O269
 
@@ -7004,6 +7021,13 @@ protocol 1.44, a window to edit a text from a row.
 
 **Follows from.** O43, O45; GraceUI's D13, which this replaces for EldenNet's pages.
 
+*Later (2026-12-27, WHY§2102):* the owner tried it in prealpha.20: "there was only 1 issue, the edit button for the
+memory was missing so couldn't do the memory manipulation step (Baker > Fisher). but after deleting the memory, Kale did
+not know my trade anymore. / also a suggestion: more subject oriented memory short description." In their notes: "I
+think there should be better memory title, there should be a subject for each memory e.g. "I learned that the tarnished
+used to be a baker"." The memory was missing because one line was too short a talk to leave any: it leaves one now. Each
+row begins with what the memory is about.
+
 ## O283
 
 **Every memory kept, and the right ones recalled for each reply** · *2026-12-27 · Decided by the owner*
@@ -7074,3 +7098,9 @@ but nobody could then speak of their rows before the player pressed the key; (c)
 **Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
 
 **Follows from.** DP52, O41; proposal 0024 §3.
+
+*Note (2026-12-27).* The owner's wish has grown the same evening (proposal 0024 §9): a question inside a talk on the
+floating screen too, a setting that hides the screen, the choices always in the chat box, and the player's own words as
+the answer, "and not through traditional game UI and menus". The rows' and answers' titles are what all of it rests on,
+so this stays the first question. Pressing the game's keys for the player, and putting the game's own window out of
+sight, are questions of their own.

@@ -2027,7 +2027,7 @@ the keys' once a key is pressed without Steam's keyboard. The call-out's box doe
 
 On end:
 1. write `ConversationEnded{reason}` and update facts;
-2. queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines (DESIGN §8.6);
+2. queue a memory job if there were ≥ 1 player line, more than a greeting, and ≥ 2 committed lines (DESIGN §8.6);
 3. advance the input epoch and set `barks_quiet_until = now + 3 s`.
 
 F5 does not open the menu while a conversation is open: its first press shows GraceUI's notice that the conversation
@@ -2646,6 +2646,8 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - Provider failures (timeouts, 429, auth) follow DESIGN §2.7. They are not lint, so they produce no deflection.
 
 *Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or never closed (since 2026-12-25, WHY§1885), or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures.
+
+*2026-12-27, as built (WHY§2103):* where the reply held a Recall line and no answer, the second try asks for no Recall line, as a greeting's prompt does. After interjections alone it is the same prompt again.
 
 ### 8.5 Caps and byte caps
 

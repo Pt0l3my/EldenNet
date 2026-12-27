@@ -3678,6 +3678,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine wip/b35 27a55b77): R1 to R6 are on one branch with Lore's newest lines, and the suites
     pass on Linux. The memories and lines it was measured on, and fourteen talks for the memory job, are in the
     repository; the talks went to the owner as a Jobrunner pack. Left: Windows, the two stand-in cases, R7, the package.
+    Later that evening (WHY§2101, WHY§2102): the owner's models keep the right things of a talk (84 answers), and the
+    owner's round with prealpha.20 passed but for one step: a talk of one line left no memory to edit. It does now, each
+    row says what its memory is about, and a greeting brings nothing back. A third pack asks whether their models use
+    well what is brought back among five hundred memories.
+    Later the same night (WHY§2110, WHY§2112, engine feat/support d0b895179): small talk brings back far less, with each
+    net's own margin, and R7 is on the head of the package after prealpha.20: both builds, every Linux suite, the
+    eval's set and the four recall cases on the stand-in game pass. Left: the package and the owner's round.
+    That night (WHY§2111, engine ea295c59): it is with the owner in 0.1.0-prealpha.21, with GraceUI 0.2.193, in seven
+    steps of its list; 36 cases passed on the packed files. The third pack for their models went beside it.
 
 ### S12.2 GraceUI 0.3
 
@@ -4180,6 +4189,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     works as ever. Silence alone doesn't end a talk: an open list is silent as well. A choice inside a talk is
     package 72, with the owner since the evening. Engine Support plans the part that hides the lines in EldenNet
     itself, a file of its own that holds all that EldenNet may write into the game, loaded for its switch alone.
+    That night (engine ea295c59): 0.1.0-prealpha.21 has the switch in its dry form: the game's talk runs as made, and
+    the log holds which lines were named before the game began them and when a version of each would have been ready.
+    Two steps of the owner's list turn it on for one talk and off again.
     Later that evening: package 72 is played, and a choice inside a talk opens after hidden lines too. What had to be
     learnt from tests is learnt; when a talk is over stands in WHY§2095. Next is EldenNet's own part, and a package of
     its own kind that hides lines goes to the owner as a question first.
@@ -4225,6 +4237,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-26, O261's note): the game doesn't turn the bodies of the three people read, so there is nothing of
     its own to ask for; the head's look alone goes on, by that package. Recommended to the owner: no body's turn in the
     Beta.
+    Later (2026-12-27, O261's later note): the owner wants it tried: "Try turning people". First read-only jobs that
+    find what turns a body, then one standing person turned and turned back on a test character.
+    Later (2026-12-27, Lodestar 468): the reading is done already: in round 56 the game's own order to face somebody
+    turned nobody. What is left is the body's heading, turned in small steps; the feet will LIKELY not step, and the
+    owner judges it by eye.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5643,6 +5660,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day: the screen is decided (GraceUI's G54), and the owner wishes for more: that a person begins with
     one of their rows, that the player's own words find a row, and that quests go on that way. Recommended for the last:
     the game's own keys pressed for the player, so that the game plays the row itself (0024 §7), as a question of its own.
+    That evening the wish grew (0024 §9): a question inside a talk on the same screen, a setting that hides the screen,
+    the choices always in the chat box, the player's own words as the answer, and the game's own window out of sight.
+    And the merchant's goods as the game's own grid, with the items' pictures (0024 §6, the owner's words; GraceUI's
+    G55): read and shown, nothing bought.
 
 ### S15.2 GraceUI 0.6
 

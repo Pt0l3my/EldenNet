@@ -3221,6 +3221,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Leaving with the question up,** if the game has saved: the guide's first offer LIKELY doesn't come again, the witch's talk LIKELY does, without her call (it asks for 1042369412 clear).
 - **Not answered by any run:** how many lines stand before a question, whether chance picks among them, and the same for Kale, Fia and Sellen. The reader's `lines` could tell in play (0013 §20.11), or a count that the owner allows.
 - **Silent sounds in play (Lodestar 62, its package 69):** for one person and three lines, a line whose voice leads to one of them isn't heard, nothing else sounds, none is skipped, and it stands as long as the sound lasts, within 0.07 s. Both lay in the common bank, so LIKELY they do for everybody (y1.193).
+- **Later (2026-12-27, Lodestar 70, its round 64; FACT for one play):** the witch says seven lines before her question, and the first six were the same in the same order when she began anew. The number in the menus' memory that tells which entry of a list was chosen held nothing at her question, before or after the answer. So it can be held against the numbers on offer for a list alone, never for a box with a question.
 
 ### y1.206 The search model's fast way added a wide row up in 32 bits, which need not hold it
 
@@ -3249,6 +3250,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Nothing asked tells that the first lines were heard:** 406, set by the time the question is up, is asked nowhere in this talk, and 412 only for her call. So quitting to the title with the question up LIKELY brings the first talk again from its beginning, as long as 407 and 408 are clear. After a no it doesn't come again.
 - **408 isn't a part of a yes:** in play, over the talk that gave the bell, 407 was set and 408 never was (FACT for one talk, Lodestar 65, its round 45). So it stands for the no, or for leaving her.
 - **Not known:** whether walking away ends the talk, and whether that sets 408. How far off the player is is no flag, and the runs leave it out.
+- **Later (2026-12-27, Lodestar 70, its round 64; FACT for one play):** running off while she speaks ends the talk and does not set 408. After the title and a loading she began anew, with the same six lines in the same order. So 408 is LIKELY for the no alone. With a yes the flags came in this order: 415 as the player drew near, 406 and 412 as the talk began, then after the answer 407 with 60110, 405, then 409 and 410 while 415 was cleared, and last 413. That fits the roads above: 407 first, and 409 and 410 by the road that asks for it.
 
 ### y1.209 What a character with many memories costs: reading them on the core's thread is the largest part
 
@@ -3285,3 +3287,57 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Forget and delete while numbers are made:** nothing found. The store does it all on one thread, one after the other. It reads the words afresh for each, never gives a row's number again, and the numbers go with their row.
 - **Found by the tools' own tests, which hadn't run on the new memories yet (135 cases, 7 failed):** the oracle (MEM §9.6) read columns that migration 0006 dropped. With the new ones it holds: a trimmed file has the memories of a replay up to the cut, and the third goes with the version that wrote it. The five others are C11's probes, below. And the command took C11 for the new set of talks, since both say `kind = "memory"`.
 - **A memory came back for every line, whatever was said.** Without the search model, all 20 of C11's prompts, "Do you remember my name?" among them, held the castle's lord under "You remember of this:". A memory counted as kin to the line when it shared a key with the whole situation. In a trial without those keys it came back for the two lines that ask about him and for none of the other 18, by their words alone.
+
+### y1.211 A no that was kept as a yes
+
+`2026-12-27` · FACT for the code at fd4a47462 (each shown by a case or a trial on invented talk) · `#memory` `#llm` `#knowledge` · refs: 0023 §5; WHY 2100, 2101; test/answer-no; K1314, QY291
+
+- A memory of the Tarnished that cites the character's own line ("Sixty runes, when you have them.") takes the Tarnished's next line beside it where that line agrees. **One word was enough to agree, wherever it stood:** nine answers that refuse or say nothing passed for a yes, "nah im good", "sixty runes is robbery" and "i will kill you" among them, and the debt was kept as the Tarnished's word.
+- **The answer to a talk's last line could come from the next talk.** One job may read two talks, and its lines stood in one row with nothing between them, so a greeting ("Aye, evening.") answered what had been asked the time before.
+- The reading that is offered: a word of refusal always wins; "will" counts as "I will" with nothing or a payment after it; good, right, fine and done count in the shortest answers alone; a line that opens a talk answers nothing. It errs to the other side: "no problem, I'll pay" is no yes, and that debt is lost.
+- **Players type without marks.** "any news kale" and "any news please" find no talk of the land, where "Any news, Kale?" does: a word that must end its sentence needs to know what players hang on behind it.
+
+### y1.212 No fixed bound parts small talk from a line about something, a bound that moves with the line does it twice as well
+
+`2026-12-27` · FACT for the measures below (bge-small, the recall sets, 1,873 lines of the test talks); a trial outside the code · `#memory` `#recall` · refs: 0023 §4, §5.4; WHY 2094, 2102; O283; K1322, QY292
+
+- **The question:** "Good morning." or "How much is that?" lies as near to some memory (0.58 in the middle of 33 lines) as a line about something lies to the right one (0.64 in the middle of 150). A higher bound takes right ones and wrong ones alike.
+- **What parts them:** a list of 66 everyday lines (prices, weather, the way, who are you, farewells). A line's own bound is the larger of 0.53 and the mean of its three nearest everyday lines less 0.08.
+
+| Right memories lost, of 133 | Stray ones for 33 idle lines, fixed bound | Moving bound |
+|---|---|---|
+| none, as today | 175 | |
+| 1 | 159 | 84 |
+| 4 | 138 | 60 |
+
+- **The fair test:** lines from the test talks, which the list was not made from, bring 3.83 memories each instead of 4.85, and those of six words or fewer 2.69 instead of 4.08. For long questions about the land it gains little more than a fixed 0.55.
+- **Tried and worse:** how far the best memory stands above the others (four ways), numbers with their mean taken off, memories that lie near to everything, a direction learned from half of the lines, and a longer list with 100 or more questions about the land.
+- **Not settled:** the margin of 0.08 is bge-small's own, and another model needs another. Half of the list gives half of the gain. Whether stray memories do harm in a reply is a question to the models (pack m3).
+- **Courtesies as people type them** ("ty", "hiya", "goodnight", "ok bye", "hello?") were no courtesies to the reading of fd4a47462: 47 of 64 tried lines passed it by.
+
+### y1.213 Each text needs a bound of its own, and shared words a floor that only a name goes under
+
+`2026-12-27` · FACT for the measures (bge-small, tests/recall, the first eight); built and tested on `test/everyday-lines` 2a00ed234 · `#memory` `#recall` · refs: y1.212; K1323, K1327; ESQ58, QS80, QS81, QY294
+
+- **The line and "the line with the one before it" are asked for separately.** Where both are held to the line's own bound, short follow-ups lose their thread, as "Tell me more." is an everyday line: 938 of 1,404 found, against 1,067 with the fixed bound. With a bound for each text: 1,087.
+- **110 everyday lines do better than 66:** the test talks' lines bring 3.42 memories each instead of 3.83, with as many right ones kept.
+- **What was left came by shared words** (Engine Support's finding). "Good morning." brought five memories with "morning" in them, whatever their numbers said. So a memory that only shared words bring must come near the net's fixed bound too.
+- **That floor alone loses people.** A net can't place an invented name. Of 200 lines about invented people that found their memory at 510 memories, a floor 0.05 below the bound loses 5, one at the bound 28. A name is therefore let through: a word with a capital amid a sentence of the memory, or a sentence's first word that no memory writes small. Then none of them is lost.
+- **Floor 0.05 below, or at the bound?** At the bound the strays at 510 memories fall to 109 instead of 147, and one more right line is lost ("Any news of your boy?"), which is under the bar that tests/recall had. Taken: 0.05.
+
+| Memories | Right, of 150: before, now | Strays for 33 idle lines: before, now |
+|---|---|---|
+| 110 | 140, 139 | 142, 60 |
+| 510 | 132, 132 | 231, 147 |
+
+- **A caution:** the margin, the floor and the bars were chosen on the same 183 lines. Real talk may do a little worse.
+- **A pitfall:** the search model's file is kept once for all build folders. Two branches whose files differ make it anew in turns, 133 MB each time. A folder of its own by `EN_SEARCH_ROOT` ends that.
+
+### y1.214 A shop's grid of pictures: the low icons are enough, and a hundred take two seconds at most
+
+`2026-12-27` · FACT for the sizes and the times named; LIKELY for all kinds of goods · `#devkit` `#images` `#graceui` · refs: y1.76, y1.86; proposal 0024 §6; K1330, QY295; en-0088
+
+- **Size:** all 200 icons that were opened are squares, 1,024 pixels a side in high quality and 512 in low. Every 30th pack was opened, so a kind of thing with another size would LIKELY have shown.
+- **Reading:** on the owner's PC the keys, the lists, 200 icons and 200 characters' packs took 2.8 s together. An icon takes 14 ms at the very most.
+- **Unpacking and making smaller to 256 a side,** here on one processor: 6 ms from the low picture, 17 to 19 ms from the high one. So 40 icons take 0.8 s at most from the low pack, 100 take 2.0 s. Kept in memory they are 256 KB each.
+- **Not known:** how many goods a shop holds, the order and the tabs. The devkit reads no data table and DataPiler has none of the shops. EldenNet's own look at that table in play can tell.

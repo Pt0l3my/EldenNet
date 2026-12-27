@@ -474,8 +474,9 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
 
 ### 3.1 Trigger and merge
 
-- **Created** on `ConversationEnded` with ≥ 2 player lines and ≥ 4 committed lines (DESIGN §8.6), for the NPC the
-  Tarnished spoke with.
+- **Created** on `ConversationEnded` with ≥ 1 player line and ≥ 2 committed lines (DESIGN §8.6), for the NPC the
+  Tarnished spoke with, unless all the Tarnished said was a greeting, thanks or a farewell. *(2026-12-27, WHY§2102: it
+  was ≥ 2 and ≥ 4, and "I was a baker before I came here." never became a memory.)*
 - **Witnesses** (roadmap S8.1.f; WHY§99): every profiled NPC that perceived a scene writes its own first-person memory
   of it, in a job of its own, and no memory is copied from one NPC to another (§2.3). Besides the NPC spoken with, a
   job is created for an NPC that overheard ≥ 2 of the conversation's player lines, and for one that gained a witnessed
@@ -860,6 +861,7 @@ numbers the search model made of it, and `remind.hpp` chooses among them in RAM 
   brings back, under "You remember of this:", the best one last. "Memories in a reply" (Behaviour, `memory.lines`, 3 to
   16, 8 at first) says how many there are in all; the block's cap grows by 40 tokens for each one brought back.
 - **Unasked lines** and the game's own lines told anew bring memories back in the same way.
+- **A greeting** brings nothing back, nor does a thank-you or a farewell (`courtesy.hpp`; WHY§2102).
 
 The core is pure, so recall has two phases: what to read, then what to show. Its rule is WHY§99's: code gathers the
 records a call needs, by id, and a model only picks among them.
@@ -1102,8 +1104,9 @@ text or its topics, without those any question has. They choose nothing and give
   ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
   added after the choice and changes no score. The name must be one of the line's search words and stand in none of
   its versions (KN17). Whoever goes by two names gets the key for neither, or the line would tie one to the other.
-  A version of a text may hold `left = true` beside `named`: the line ends with "<name> is there no longer." then
-  (Lore's sheet B182). Without a `named` it is refused.
+  A version of a text may hold `left = true` beside `named`: the line ends with "That was <name>, who is there no
+  longer." then (Lore's sheets B182 and V114: with the shorter "<name> is there no longer." the smaller model made two
+  people of one in 5 of 56 replies). Without a `named` it is refused.
 - **A name nobody knows (since 2026-12-27; Lore's sheets B182 and B183; WHY§2086 to §2088):** where the newest line
   asks after a name that nothing in the content holds, up to two such names stand last among the subjects the speaker
   knows nothing of. `everyday` in `aliases.toml` lists the words that make no name of a line: common English words, and

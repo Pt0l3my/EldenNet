@@ -1491,7 +1491,7 @@ On a hard-lint hit in sentence 1, regenerate once with a one-line reminder, then
 | Native talk with this NPC | End at once | `native_talk` |
 | 120 s without a player line or any typing | End | `idle` |
 
-On end: write `ConversationEnded` and update facts. Queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines. Own-initiative lines stay quiet for 3 s.
+On end: write `ConversationEnded` and update facts. Queue a memory job if a line of the player's was answered and one of them was more than a greeting (≥ 1 player line and ≥ 2 committed since 2026-12-27, WHY§2102; it was ≥ 2 and ≥ 4). Own-initiative lines stay quiet for 3 s.
 
 ### 8.7 Never talking over the game
 
@@ -2987,7 +2987,7 @@ table.
 | [O258](../DECISIONS.md#o258) | All logs of a session in one download? | Yes, a button on System › Logs, one `.7z`, on this PC only | Decided 2026-12-25 |
 | [O259](../DECISIONS.md#o259) | The date and the time on every row of every log? | Yes, `[2026-12-25 01:29:10.685]` | Decided 2026-12-25 |
 | [O260](../DECISIONS.md#o260) | When do the characters get voices? | Now, as a try-out, off by default, and v1.0 doesn't wait (recommended); or after v1.0, as O8 has it | Decided 2026-12-25: now |
-| [O261](../DECISIONS.md#o261) | Does the one spoken to turn to the Tarnished? | Yes, and is attentive while the talk lasts: the one act v1 makes. How is shown to the owner after a spike | Decided 2026-12-25; the way open |
+| [O261](../DECISIONS.md#o261) | Does the one spoken to turn to the Tarnished? | Yes, and is attentive while the talk lasts: the one act v1 makes. How is shown to the owner after a spike | Decided 2026-12-25; a turned body to be tried ("Try turning people", 2026-12-27); the way open |
 | [O262](../DECISIONS.md#o262) | Fight lines written ahead in batches, or one at a time? | One at a time, for one fighter, as something happens near the Tarnished | Decided 2026-12-25 |
 | [O263](../DECISIONS.md#o263) | A version for each test build, and in the logs? | Yes, `0.1.0-prealpha.N` from 8 on, in every log | Decided 2026-12-25 |
 | [O264](../DECISIONS.md#o264) | May the words of the game's own lines go to the dialogue model, to be retold? | Yes, with the switch saying so (recommended); only to a model on the player's own network; or no | Decided 2026-12-25: yes, off by default |
