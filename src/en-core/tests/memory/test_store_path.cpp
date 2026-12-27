@@ -1900,7 +1900,7 @@ TEST_CASE("store path: a single line that was answered becomes a memory, seconds
   CHECK(s.commits() == 1);
   // A talk of nothing but a greeting leaves none, and asks no model.
   s.memory_id.reset();
-  s.talk("Good evening, friend.", "Evening.");
+  s.talk("ah, hello friend", "Evening.");
   (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
   s.world(80);
   CHECK_FALSE(s.memory_id);

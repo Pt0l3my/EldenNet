@@ -148,6 +148,7 @@ const JobLine* answer_to(const std::vector<const JobLine*>& cited, const JobInpu
   static constexpr auto kAgrees = std::to_array<std::string_view>(
       {"agreed", "alright", "aye", "certainly", "deal", "gladly", "k", "ok", "okay", "promise", "sure", "swear",
        "thank", "thanks", "thx", "true", "ty", "ye", "yea", "yeah", "yep", "yes"});
+  static constexpr auto kNoMatter = std::to_array<std::string_view>({"bother", "doubt", "problem", "trouble", "worries"});
   static constexpr auto kPays = std::to_array<std::string_view>({"bring", "do", "give", "pay", "repay", "return"});
   const auto agrees = [](const std::vector<std::string>& said) {
     for (std::size_t w = 0; w < said.size(); ++w) {
@@ -174,6 +175,11 @@ const JobLine* answer_to(const std::vector<const JobLine*>& cited, const JobInpu
       } else if (c != '\'' && !word.empty()) {  // "don't" is one word
         spoken.push_back(std::exchange(word, {}));
       }
+    }
+    // "No problem, I'll pay": the word of refusal refuses nothing here.
+    for (std::size_t w = 0; w + 1 < spoken.size(); ++w) {
+      if (spoken[w] != "no" || !listed(kNoMatter, spoken[w + 1])) continue;
+      spoken.erase(spoken.begin() + static_cast<std::ptrdiff_t>(w));
     }
     if (std::ranges::any_of(spoken, [](const std::string& w) { return listed(kDenials, w); })) continue;
     if (spoken.size() > 1 && spoken[0] == "keep" && spoken[1] == "your") continue;  // "Keep your lantern."

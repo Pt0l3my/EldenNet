@@ -2596,9 +2596,12 @@ struct Conversation::Impl {
     c.reason = why;
     c.player_lines = conv->player_lines;
     c.committed = conv->committed;
-    c.told = std::ranges::any_of(conv->turns, [&](const Turn& t) {
+    // Where the persona spoke first, "Thanks." may be the answer to something.
+    const auto matter = [&](const Turn& t) {
       return t.who == Turn::Who::Tarnished && !only_courtesy(t.text, conv->name);
-    });
+    };
+    c.told = (!conv->turns.empty() && conv->turns.front().who != Turn::Who::Tarnished) ||
+             std::ranges::any_of(conv->turns, matter);
     c.shown_context = shown_context_json();
     c.known = known_json();
     commit(std::move(c));

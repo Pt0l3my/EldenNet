@@ -564,7 +564,7 @@ TEST_CASE("memory job: what the two agreed on is the Tarnished's word too, where
   };
   for (const char* answer :
        {"so i owe you 60", "deal", "Aye.", "lol ok", "I will", "A fine lantern, that.", "ill pay you tomorrow",
-        "All right.", "Done.", "well i will do that then", "fair enough, thank you"}) {
+        "All right.", "Done.", "well i will do that then", "fair enough, thank you", "No problem, I'll pay."}) {
     CAPTURE(answer);
     const auto k = kept(answer);
     CHECK(k.has_value());
@@ -577,7 +577,7 @@ TEST_CASE("memory job: what the two agreed on is the Tarnished's word too, where
        {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up.",
         "nah im good", "keep your lantern", "I don\xE2\x80\x99t owe you", "you arent getting sixty runes",
         "thanks, but I have a lantern", "sixty runes is robbery", "Good evening.", "i will kill you",
-        "you will pay for this", "60", "..."}) {
+        "you will pay for this", "60", "...", "no problem of mine"}) {
     CAPTURE(answer);
     CHECK_FALSE(kept(answer).has_value());
   }

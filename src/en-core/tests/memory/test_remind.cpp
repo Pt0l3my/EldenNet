@@ -317,11 +317,15 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
   CHECK(left == std::vector<std::string>{"k3", "k4", "k5", "k6", "k7"});
   CHECK(b.cap == kBlock8Cap + 3 * kRemindedRoom);
   CHECK(block_tokens(b) <= b.cap);
-  // Three at most: those that are there for their weight, and nothing beside them.
+  // Three at most: the heaviest one for its weight, and the two that the line brings back.
   b = tarnished_block(&met, &j, now);
-  CHECK(remind(b, all, at, &m, 3, nullptr).ids.empty());
-  CHECK(b.reminded.empty());
-  CHECK(b.seen.size() + b.said.size() == 3);
+  CHECK(remind(b, all, at, &m, 3, nullptr).ids.size() == 2);
+  CHECK(b.reminded.back().id == "k20");
+  CHECK(b.seen.size() + b.said.size() == 1);
+  CHECK(b.seen[0].id == "k7");
+  CHECK(always_shown(5) == 2);
+  CHECK(always_shown(6) == 3);
+  CHECK(always_shown(16) == 3);
   // One on the list that the line is about moves over, and isn't told twice.
   j.keepsakes[3].text = "They were born on a ship, bake bread and buried two brothers.";
   every[3].text = j.keepsakes[3].text;

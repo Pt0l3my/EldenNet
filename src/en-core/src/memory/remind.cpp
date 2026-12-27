@@ -269,7 +269,7 @@ RemindNote remind(TarnishedBlock& b, std::span<const Memory> all, const TalkMome
   {
     TarnishedBlock heaviest = b;
     while (heaviest.seen.size() + heaviest.proved.size() + heaviest.said.size() + heaviest.heard.size() >
-               kAlwaysShown &&
+               always_shown(most) &&
            drop_lightest(heaviest)) {
     }
     for (const auto* g : {&heaviest.seen, &heaviest.proved, &heaviest.said, &heaviest.heard}) {
