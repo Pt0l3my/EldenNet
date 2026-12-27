@@ -1066,6 +1066,13 @@ text or its topics, without those any question has. They choose nothing and give
   ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
   added after the choice and changes no score. The name must be one of the line's search words and stand in none of
   its versions (KN17). Whoever goes by two names gets the key for neither, or the line would tie one to the other.
+  A version of a text may hold `left = true` beside `named`: the line ends with "<name> is there no longer." then
+  (Lore's sheet B182). Without a `named` it is refused.
+- **A name nobody knows (since 2026-12-27; Lore's sheets B182 and B183; WHY§2086 to §2088):** where the newest line
+  asks after a name that nothing in the content holds, up to two such names stand last among the subjects the speaker
+  knows nothing of. `everyday` in `aliases.toml` lists the words that make no name of a line: common English words, and
+  the words that the game's own names are made of, so that a real name which our texts don't hold is not denied. A name
+  made of such words alone, or within two letters of one we hold, is left out.
 - **Whom a line points at (since 2026-12-26; Lore's sheet B138):** "Who is his mother?" holds no search word that
   pairs a name with a matter. The newest line is read once more with the one name it points at in the place of the
   word that points, and a phrase that reaches over that name counts as if the line had named it.
