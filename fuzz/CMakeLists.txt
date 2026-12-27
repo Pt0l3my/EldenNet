@@ -67,6 +67,9 @@ en_fuzz_target(dk_next_lines en_devkit_next_lines)  # what follows a talk script
 en_fuzz_target(dk_next_answer en_devkit_next_lines en_dk_messages)  # and what the reader's process answers of them
 target_sources(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/next.cpp)
 target_include_directories(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
+en_fuzz_target(dk_choices en_devkit_next_lines en_dk_messages)  # and of a person's lists
+target_sources(en_fuzz_dk_choices PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/choices.cpp)
+target_include_directories(en_fuzz_dk_choices PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
 en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
 en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
 en_fuzz_target(dk_voice_sound en_devkit_sound)      # the voices' decoder, with libvorbis behind it

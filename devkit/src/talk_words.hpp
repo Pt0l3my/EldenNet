@@ -29,6 +29,7 @@ struct Lack {
 };
 struct Unknown {
   std::int64_t question = 0;  // what asked the game for it, by its number, when nothing was reckoned with it since
+  std::uint64_t given = 0;    // and the numbers it was asked with, mixed into one
   friend bool operator==(const Unknown&, const Unknown&) = default;
 };
 // What a machine that was called came back with: the ways to each number, and to one that isn't known.
@@ -61,6 +62,14 @@ struct TalkHeld {
 // What is known of the game while one way through a script is run (en/dk/next_lines.hpp). Without it a flag is a
 // condition, and all else that is asked isn't known.
 struct TalkKnown {
+  // Something that isn't known and that words hang on: what was asked, and how it is held against what. Question 0: it came
+  // from words that can't be read, or was reckoned with.
+  struct Open {
+    std::int64_t question = 0;
+    std::uint64_t given = 0;
+    TalkHow how = TalkHow::Bare;
+    std::optional<double> with;
+  };
   struct Answer {
     std::optional<std::int64_t> with;
     TalkHalt lacks = TalkHalt::Asks;  // where there is none
@@ -71,6 +80,8 @@ struct TalkKnown {
   std::function<std::optional<Clock>(std::int64_t question)> clock;
   std::function<std::optional<double>(std::size_t turn)> part;  // of the numbers handed: one with a part behind the point
   std::optional<bool> out;  // whether the machine that was called is still at it
+  // For one that goes every way that may be: what stands for it. A flag that isn't known then stands for itself.
+  std::function<Condition(const Open&)> open;
 };
 
 // A value that words kept for others, with what the words that it came from had asked.
@@ -124,6 +135,7 @@ class TalkWords {
                     bool so_b);                     // for `held`
   void lack(std::uint8_t byte);                     // that put something not known on the pile
   Value cleared(Value v, std::uint8_t byte);        // of what this byte worked out: a lack of its own is told
+  Value opened(Value v, std::uint8_t how, const Value& a, const Value& b) const;  // of a held against b
   [[nodiscard]] KeptPlaces& places() noexcept { return places_ != nullptr ? *places_ : own_; }
 
   const Given& given_;

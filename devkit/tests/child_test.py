@@ -340,8 +340,6 @@ def voices_alone(work, name, words, bodies, talks, plays, common=()):
     talks below a million lie in the file that is no map's, as in the game. `common` is of voices likewise, in the bank that goes
     by no number, each with its recording or with the seconds that it is silent for; `plays` may have such pairs too."""
     h, lib = helpers("cli_test"), helpers("library_test")
-    rng = random.Random(17)
-    key = h.pair(rng)
     files = {"/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(["x"])), ("B.fmg", h.text_table(words[1], words[0]))]),
              "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
                  ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in bodies]),
@@ -353,6 +351,13 @@ def voices_alone(work, name, words, bodies, talks, plays, common=()):
              "/enus/wem/12/123456.wem": silence(4)}
     if common:
         files["/enus/vcmain.bnk"] = lib.sound_bank(common)
+    return small_game(work, name, files)
+
+
+def small_game(work, name, files):
+    h = helpers("cli_test")
+    rng = random.Random(17)
+    key = h.pair(rng)
     folder = os.path.join(work, name)
     os.makedirs(folder)
     bhd, bdt = h.archive(rng, files, key)
@@ -360,6 +365,26 @@ def voices_alone(work, name, words, bodies, talks, plays, common=()):
         with open(os.path.join(folder, "agame" + end), "wb") as f:
             f.write(data)
     return os.path.join(folder, "agame.exe")
+
+
+def with_a_list(work, name, menus):
+    """A game with one person alone, whose list has five rows: one with a line behind it, one behind a flag, one that opens
+    something with two numbers, one that hangs on something that is no flag, and one that only leaves. Behind the second is
+    a question. `menus` are the tables of the menus' texts, by number: a first number, and the texts from there on."""
+    h, lib = helpers("cli_test"), helpers("library_test")
+    p, asks = lib.plain, lib.asks
+    texts = {} if menus is None else {"/msg/engus/menu.msgbnd.dcx": h.binder(
+        [("T%d.fmg" % n, h.text_table(some, first), n) for n, (first, some) in menus.items()])}
+    states = [([(asks(56, 1), 1)], []),
+              ([(asks(23, 1), 2), (asks(23, 2), 4), (asks(23, 3), 3), (asks(203, 1), 5)],
+               [(1, 20, ()), (1, 19, (p(1), p(900), p(-1))), (5, 19, (lib.is_set(3_443), p(2), p(901), p(-1))),
+                (1, 19, (p(3), p(902), p(-1))), (5, 19, (asks(16, 1), p(4), p(903), p(-1))), (1, 19, (p(99), p(904), p(-1)))]),
+              ([(p(1), 0)], [lib.says(5_000)]), ([(p(1), 0)], [(1, 22, (p(100_500), p(100_549)))]),
+              ([(asks(22, 1), 2), (asks(22, 2), 0)], [(1, 17, (p(8), p(31), p(3), p(4), p(2)))]), ([], [])]
+    return small_game(work, name, {
+        **texts, "/map/mapstudio/m12_01_00_00.msb.dcx": lib.placement(
+            ["c0000"], [(2, 0, 77, (12, 712_000_010), (0, 0, 0), (0, 0, 0))]),
+        "/script/talk/m12_01_00_00.talkesdbnd.dcx": h.binder([("x\\t712000010.esd", lib.talk_script(states))])})
 
 
 def cut(pixels, columns):
@@ -409,6 +434,11 @@ def main():
     hushed = voices_alone(os.path.abspath(a.work), "silent voices", (712_000_000, ["fen"]), [(77, 41, 712_000_010)],
                           [(712_000_010, [71_200_000])], [712_000_000, (8_000, 3.5), (8_001, 0.25)],
                           [(9_000, 12.0), (9_001, 3.5), (9_002, 123_456), (9_003, 61.0)])
+    # The game's own table first, then the expansion's; and one of the same numbers that is no list's.
+    listed = with_a_list(os.path.abspath(a.work), "a list", {
+        1: (900, ["never"] * 5), 33: (900, ["Quillonberry", "", None, "Marrow \u2014 fen"]),
+        366: (900, ["never", "Westfennel", "Härrow", "never"]), 466: (31, ["Fen?"])})
+    unread = with_a_list(os.path.abspath(a.work), "a list without texts", None)
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
     soon = a.soon or (5 if a.wine else 1)  # seconds to end in
@@ -623,6 +653,37 @@ def main():
             lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
             lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]
     talk("the next lines", start + b"".join(q for q, _ in said) + questions[1], [ready, *(w for _, w in said), answers[1]], 0)
+    # A person's lists (0013 section 25): with the words of what is sure.
+    def lists(id_, of, talk_=0, on=(), off=(), known=(), found=(), under=(), rows=(), asks=(), opens=(), needs=(), words="", **who):
+        body = {"map": 0, "entity": 0, "row": 0, "talk": 0, **who}
+        return (message({"t": "choices", "id": id_, **body, "on": list(on), "off": list(off), "known": [list(k) for k in known]}),
+                ({"t": "choices", "id": id_, "of": of, "talk": talk_, "lists": list(found), "under": list(under),
+                  "rows": list(rows), "asks": list(asks), "opens": list(opens), "needs": list(needs), "more": False},
+                 words.encode()))
+
+    def answer_rows(second, fourth):
+        """The five rows: of the second and the fourth how many bytes of words, none when they aren't sure."""
+        return [[0, 1, 900, True, 12, "lines"], [0, 2, 901, second is not None, second or 0, "list"], [0, 3, 902, True, 7, "calls"],
+                [0, 4, 903, fourth is not None, fourth or 0, "leaves"], [0, 99, 904, True, 0, "leaves"]]
+
+    mine, shop, box = "talk", [[2, 22, 100_500, 100_549, True]], ["list", True, None, 0]
+    choices = [lists(20, mine, 712_000_010, found=[box, ["box", False, 31, 0]], under=[[1, 0, 2]], opens=shop, needs=[3_443],
+                     rows=[*answer_rows(None, None), [1, 1, None, False, 0, "lines"], [1, 2, None, False, 0, "nothing"]],
+                     asks=[[3, 16]], words="QuillonberryHärrow", entity=77, row=12, **here_),
+               lists(21, mine, 712_000_010, on=[3_443], known=[(16, 1)], opens=shop, under=[[1, 0, 2]],
+                     found=[box, ["box", False, 31, 4]],
+                     rows=[*answer_rows(10, 14), [1, 1, None, True, 0, "lines"], [1, 2, None, True, 0, "nothing"]],
+                     words="Fen?QuillonberryWestfennelHärrowMarrow \u2014 fen", talk=712_000_010),
+               lists(22, "unknown", entity=78, row=12, **here_)]
+    talk("a person's lists", opening(listed) + b"".join(q for q, _ in choices),
+         [lambda fields, body: fields["t"] == "ready", *(w for _, w in choices)], 0)
+    # Of the other game: a talk whose texts no table has, and somebody without a talk. And one without the menus' texts.
+    choices = [lists(20, mine, 712_000_010, found=[box], rows=[[0, 1, 900, True, 0, "lines"], [0, 2, 777, True, 0, "nothing"]],
+                     talk=712_000_010),
+               lists(21, "silent", row=14, **here_)]
+    talk("lists without words", start + b"".join(q for q, _ in choices), [ready, *(w for _, w in choices)], 0)
+    talk("lists without texts", opening(unread) + lists(23, mine, talk=712_000_010)[0],
+         [lambda fields, body: fields["t"] == "ready", {"t": "fault", "id": 23, "why": "not_found"}], 0)
     # Everybody with a voice, by the texts and the banks alone: one speaker, whose bodies stand on one map.
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),

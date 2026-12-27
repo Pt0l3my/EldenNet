@@ -214,7 +214,8 @@ struct Choices {
   std::uint32_t id = 0;
   std::uint32_t talk = 0, map = 0, entity = 0, row = 0;  // whose, and all else, as Lines has it
   std::vector<std::uint32_t> on, off;
-  std::vector<Known> known;
+  std::vector<Known> known;  // only what stays so for good is of use, such as something that is carried: what the player
+                             // settles by standing there, a key or a moment's wait may be either, whatever is told of it
   friend bool operator==(const Choices&, const Choices&) = default;
 };
 // Everybody whose voice the game has, for a list to choose a sample from, for the player's own voice server (0013 §21.7,

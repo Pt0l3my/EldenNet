@@ -1,6 +1,7 @@
 #include "talk_calls.hpp"
 
 #include <array>
+#include <set>
 
 namespace en::dk {
 namespace {
@@ -32,6 +33,18 @@ std::optional<std::uint32_t> TalkMachines::of(const Talk::Call& c) const {
   if (c.bank != kTalkMachines) return std::nullopt;
   const auto at = by_number_.find(kRules[rule_](c.kind));
   return at == by_number_.end() ? std::nullopt : std::optional(at->second);
+}
+
+std::optional<std::uint32_t> first_machine(const Talk& talk, const TalkMachines& machines) {
+  const auto& all = talk.machines();
+  std::set<std::uint32_t> called;
+  for (const Talk::Call& c : talk.calls()) {
+    if (const auto m = machines.of(c)) called.insert(*m);
+  }
+  for (std::uint32_t m = 0; m < all.size(); ++m) {
+    if (!called.contains(m) && all[m].states.count != 0) return m;
+  }
+  return all.empty() || all[0].states.count == 0 ? std::nullopt : std::optional<std::uint32_t>(0);
 }
 
 }  // namespace en::dk
