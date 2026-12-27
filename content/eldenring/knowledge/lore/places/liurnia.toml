@@ -128,7 +128,7 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
 
   [[entry.part]]
   id      = "lobsters"
-  topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
+  topics  = ["lobster", "great lobster", "jet of water", "lake beasts", "crayfish"]
   near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
 
@@ -310,7 +310,7 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 id      = "lore.places.liurnia.three_sisters"
 when    = ["true"]
 spoiler = 0
-topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower"]
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower", "ranni's chamber"]
 near    = ["tower"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]

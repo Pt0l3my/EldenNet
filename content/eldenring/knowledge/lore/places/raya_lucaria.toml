@@ -27,6 +27,6 @@ text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates have s
   audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:learned~rumour"]
   subjects = ["region:raya_lucaria"]
   when    = ["reached('raya_lucaria')"]
-  topics  = ["inside the academy", "in the academy", "academy like inside", "academy's halls", "lecture room", "classroom"]
+  topics  = ["inside the academy", "in the academy", "academy like inside", "academy's halls", "lecture room", "classroom", "debate parlor"]
   near    = ["library", "lectures"]
   text    = "Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a graveyard where the dead walk."

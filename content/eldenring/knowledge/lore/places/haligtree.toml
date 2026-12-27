@@ -28,7 +28,7 @@ text    = "The demigod Miquella raised the Haligtree in the far north as a refug
 
   [[entry.part]]
   id      = "knights"
-  topics  = ["knights of the haligtree", "rotting knights", "city under the tree", "elphael"]
+  topics  = ["knights of the haligtree", "rotting knights", "city under the tree", "elphael", "drainage channel"]
   near    = ["the knights", "these knights", "those knights", "city", "town"]
   lexicon = ["Haligtree", "Caelid"]
   text    = "The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on."

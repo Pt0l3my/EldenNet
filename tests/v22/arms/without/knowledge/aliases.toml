@@ -786,7 +786,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]
@@ -1129,3 +1129,8 @@ topic = "catacombs under the city"
 [[alias]]
 says = ["leyndell colosseum"]
 topic = "royal colosseum"
+
+# B183: a beast by the name that players know; its line has no room for one more search word.
+[[alias]]
+says  = ["silver sphere"]
+topic = "silver ball"

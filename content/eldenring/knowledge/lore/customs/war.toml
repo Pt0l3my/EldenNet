@@ -50,6 +50,13 @@ text    = "A great round arena stands in the north of Limgrave, and there are ot
   topics  = ["rite of battle", "fights in the arena", "gladiator", "duelist"]
   text    = "The fights once held in the great arenas were a rite as much as a contest."
 
+  # B183: what became of some who fought there.
+  [[entry.part]]
+  id      = "wardens"
+  topics  = ["grave warden", "grave warden duelist", "hammers on chains", "hammer on a chain"]
+  looks   = ["huge", "bare", "hammers", "swinging"]
+  text    = "Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave wardens. They swing great hammers on chains."
+
 # B144: what a stranger asks of anyone who has fought.
 [[entry]]
 id      = "lore.customs.war.fighting"
