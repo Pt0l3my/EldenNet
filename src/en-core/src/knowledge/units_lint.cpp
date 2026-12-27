@@ -903,9 +903,10 @@ std::vector<UnitFinding> lint_light_keys(const LightList& light, std::span<const
     const LightKeys* keys = light.of(p.id);
     if (keys == nullptr) continue;
     // Where each key stands: the profile first, then the lines in their own order; the first is the one named. A key of
-    // several forms is one key: named by the form met first, and let stand by any form's id.
+    // several forms is one key: named by the first it is written with, whichever of them stands there, and let stand by
+    // any form's id.
     struct Stand {
-      std::vector<std::string> forms;  // short ids, the one met first in front
+      std::vector<std::string> forms;  // short ids, as the list has them
       std::vector<std::string> where;
     };
     std::vector<Stand> stands;
@@ -916,13 +917,12 @@ std::vector<UnitFinding> lint_light_keys(const LightList& light, std::span<const
           return std::find(s.forms.begin(), s.forms.end(), id) != s.forms.end();
         });
         if (it == stands.end()) {
-          Stand s{{id}, {}};
+          Stand s;
           for (const std::vector<std::string>& g : keys->groups) {
             if (std::find(g.begin(), g.end(), fingerprint) == g.end()) continue;
-            for (const std::string& form : g) {
-              if (form != fingerprint) s.forms.push_back(form.substr(0, kLightShortId));
-            }
+            for (const std::string& form : g) s.forms.push_back(form.substr(0, kLightShortId));
           }
+          if (s.forms.empty()) s.forms.push_back(id);
           stands.push_back(std::move(s));
           it = stands.end() - 1;
         }
