@@ -19,7 +19,8 @@ constexpr double kByWeight = 0.02;
 constexpr double kPeople = 0.03, kSubject = 0.03, kThread = 0.03, kPlace = 0.01;
 constexpr double kWordsAlone = 0.12;  // for a memory without numbers: as much as many rare words may lift it
 constexpr double kWordsLeast = 0.15;  // it takes this much of shared words to be reminded by them alone,
-constexpr double kWordsStrong = 0.4;  // and this much where its numbers say that it is about something else
+constexpr double kWordsStrong = 0.4;  // and this much where its numbers say that it is about something else,
+constexpr double kWordsNear = 0.05;   // by no more than this below the net's bound; or a name, which no net knows
 constexpr double kWordsFull = 8.0;    // the score of a few shared rare words
 
 // Whether most of a text's letters are Chinese, Japanese or Korean. A net that knows only words of Latin letters gives
@@ -72,8 +73,14 @@ std::uint32_t times(const Memory& m, const std::string& word) {
   return it != m.words.end() && it->first == word ? it->second : 0;
 }
 
+// What a memory shares of a text's words: how much, and whether a name is among them.
+struct Shared {
+  double much = 0;
+  bool name = false;
+};
+
 // How much each memory shares of a text's words, a rare one counting more (BM25), into `out`, `by` times over.
-void add_words(std::span<const Memory> all, std::string_view text, double by, std::vector<double>& out) {
+void add_words(std::span<const Memory> all, std::string_view text, double by, std::vector<Shared>& out) {
   std::vector<std::string> asked = stems_of(text);
   std::ranges::sort(asked);
   asked.erase(std::ranges::unique(asked).begin(), asked.end());
@@ -95,17 +102,28 @@ void add_words(std::span<const Memory> all, std::string_view text, double by, st
     const double rare = std::log(1.0 + (count - holders + 0.5) / (holders + 0.5));
     for (std::size_t i = 0; i < all.size(); ++i) {
       if (has[i] == 0) continue;
-      out[i] += by * rare * has[i] * 2.2 / (has[i] + 1.2 * (0.25 + 0.75 * length[i] / usual));
+      out[i].much += by * rare * has[i] * 2.2 / (has[i] + 1.2 * (0.25 + 0.75 * length[i] / usual));
+      out[i].name = out[i].name || std::ranges::binary_search(all[i].names, w);
     }
   }
 }
 
-}  // namespace
+struct Word {
+  std::string stem;
+  bool capital = false;  // written with one
+  bool first = false;    // of its sentence, where every word has one
+};
 
-std::vector<std::string> stems_of(std::string_view text) {
-  std::vector<std::string> out;
+std::vector<Word> words_of(std::string_view text) {
+  std::vector<Word> out;
   std::string word;
+  bool first = true;
   const auto end = [&] {
+    if (word.empty()) return;
+    Word one;
+    one.capital = (word[0] >= 'A' && word[0] <= 'Z') ||
+                  (word.size() > 1 && word[0] == '\xC3' && static_cast<unsigned char>(word[1]) <= 0x9E);
+    one.first = std::exchange(first, false);
     // Small letters, the accented ones of two bytes (U+00C0 to U+00DE) too.
     for (std::size_t i = 0; i < word.size(); ++i) {
       const auto b = static_cast<unsigned char>(word[i]);
@@ -116,8 +134,8 @@ std::vector<std::string> stems_of(std::string_view text) {
     word.clear();
     std::erase_if(w, [](char c) { return c < 'a' || c > 'z'; });
     if (w.size() < 2 || common(w)) return;
-    w = stem(std::move(w));
-    if (!w.empty()) out.push_back(std::move(w));
+    one.stem = stem(std::move(w));
+    if (!one.stem.empty()) out.push_back(std::move(one));
   };
   for (std::size_t i = 0; i < text.size(); ++i) {
     const char c = text[i];
@@ -135,14 +153,25 @@ std::vector<std::string> stems_of(std::string_view text) {
     }
     end();
     if (c == '\'' && i + 1 < text.size() && text[i + 1] == 's') ++i;
+    first = first || c == '.' || c == '!' || c == '?';
   }
   end();
+  return out;
+}
+
+}  // namespace
+
+std::vector<std::string> stems_of(std::string_view text) {
+  std::vector<std::string> out;
+  for (Word& w : words_of(text)) out.push_back(std::move(w.stem));
   return out;
 }
 
 std::vector<Memory> memories_of(const std::vector<proto::MemoryRow>& rows) {
   std::vector<Memory> out;
   out.reserve(rows.size());
+  std::vector<std::string> small;                           // the words that some memory writes without a capital
+  std::vector<std::pair<std::size_t, std::string>> firsts;  // the first words of sentences, and whose
   for (const proto::MemoryRow& r : rows) {
     auto k = keepsake_of(nlohmann::json::parse(r.body, nullptr, false));
     if (!k) continue;
@@ -150,9 +179,20 @@ std::vector<Memory> memories_of(const std::vector<proto::MemoryRow>& rows) {
     m.k = std::move(*k);
     m.model = r.model;
     m.vec = r.vec;
-    std::string all = m.k.text;
-    for (const std::string& s : m.k.subjects) all += " " + s;
-    std::vector<std::string> words = stems_of(all);
+    std::vector<std::string> words;
+    for (Word& w : words_of(m.k.text)) {
+      words.push_back(w.stem);
+      if (!w.capital) {
+        small.push_back(std::move(w.stem));
+      } else if (w.first) {
+        firsts.emplace_back(out.size(), std::move(w.stem));
+      } else {
+        m.names.push_back(std::move(w.stem));
+      }
+    }
+    for (const std::string& s : m.k.subjects) {
+      for (std::string& w : stems_of(s)) words.push_back(std::move(w));
+    }
     std::ranges::sort(words);
     for (std::string& w : words) {
       if (!m.words.empty() && m.words.back().first == w) {
@@ -162,6 +202,15 @@ std::vector<Memory> memories_of(const std::vector<proto::MemoryRow>& rows) {
       }
     }
     out.push_back(std::move(m));
+  }
+  // A sentence's first word is a name where no memory writes it small.
+  std::ranges::sort(small);
+  for (auto& [at, w] : firsts) {
+    if (!std::ranges::binary_search(small, w)) out[at].names.push_back(std::move(w));
+  }
+  for (Memory& m : out) {
+    std::ranges::sort(m.names);
+    m.names.erase(std::ranges::unique(m.names).begin(), m.names.end());
   }
   return out;
 }
@@ -186,28 +235,41 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
       of.of = texts;
     }
   }
-  std::vector<double> words(all.size());
+  std::vector<Shared> words(all.size());
   add_words(all, moment.line, 1.0, words);
   if (!moment.before.empty()) add_words(all, moment.before, 0.5, words);
   const double least = numbered ? meaning->least : 0.0;
+  // Each text by a bound of its own: "Tell me more." is near to what is said to anybody, and with the line before it
+  // it is about that.
+  const auto bound_of = [&](const std::vector<float>& text) {
+    return numbered && meaning->bound && !text.empty() ? std::max(least, static_cast<double>(meaning->bound(text)))
+                                                       : least;
+  };
+  const double line_least = bound_of(of.line), whole_least = bound_of(of.whole);
   std::vector<Reminded> found;
   for (std::size_t i = 0; i < all.size(); ++i) {
     const Memory& m = all[i];
     if (std::ranges::find(shown, m.k.id) != shown.end()) continue;
-    const double word = std::min(words[i] / kWordsFull, 1.0);
+    const double word = std::min(words[i].much / kWordsFull, 1.0);
     const bool has = numbered && said && m.model == meaning->model && !(of.line.empty() && of.whole.empty());
     double like = 0;
-    for (const std::vector<float>* text : {&of.line, &of.whole}) {
-      if (has && !text->empty()) like = std::max(like, static_cast<double>(meaning->like(*text, m.vec)));
-    }
+    bool near = false;
+    const auto held = [&](const std::vector<float>& text, double from) {
+      if (!has || text.empty()) return;
+      const double by = meaning->like(text, m.vec);
+      like = std::max(like, by);
+      near = near || by >= from;
+    };
+    held(of.line, line_least);
+    held(of.whole, whole_least);
     // The land two things lie in is no subject of either: it would bring back all that was ever said there.
     const bool subject = std::ranges::any_of(m.k.keys, [&](const std::string& k) {
       return !k.starts_with("region:") && std::ranges::find(moment.keys, k) != moment.keys.end();
     });
     Reminded r{i, 0, RemindedBy::Meaning};
-    if (has && like >= least) {
+    if (near) {
       r.score = like;
-    } else if (word >= (has ? kWordsStrong : kWordsLeast)) {
+    } else if (has ? word >= kWordsStrong && (like >= least - kWordsNear || words[i].name) : word >= kWordsLeast) {
       r.score = has ? std::max(like, least) : least + kWordsAlone * word;
       r.by = RemindedBy::Words;
     } else if (subject) {

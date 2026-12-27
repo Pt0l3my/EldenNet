@@ -25,6 +25,28 @@ std::atomic<std::uint32_t> g_turn{0};
 std::atomic<std::uint64_t> g_took_us{0};
 std::atomic<bool> g_missing{false};
 
+// The everyday lines' numbers, a second or two of work: on a short thread of their own, since the core opens the net.
+// Until they are there every line has the same bound.
+DWORD WINAPI learn_main(void* param) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    const std::unique_ptr<std::shared_ptr<const en::recall::Model>> model{
+        static_cast<std::shared_ptr<const en::recall::Model>*>(param)};
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
+    const std::uint64_t from = mono_ms();
+    (*model)->learn_everyday();
+    log(Line("search").word("state", "everyday").num("ms", mono_ms() - from));
+  });
+  return 0;
+}
+
+void learn(std::shared_ptr<const en::recall::Model> model) {
+  auto own = std::make_unique<std::shared_ptr<const en::recall::Model>>(std::move(model));
+  HANDLE t = CreateThread(nullptr, 0, &learn_main, own.get(), 0, nullptr);
+  if (t == nullptr) return;  // the bound stays the same for every line
+  (void)own.release();       // the thread's now
+  CloseHandle(t);
+}
+
 }  // namespace
 
 void search_open(const std::wstring& dll_dir) noexcept {
@@ -43,6 +65,7 @@ void search_open(const std::wstring& dll_dir) noexcept {
       return;
     }
     log(Line("search").word("state", "on").word("model", (*model)->name()).num("bytes", size).num("ms", mono_ms() - from));
+    learn(*model);
     auto* kept = new std::shared_ptr<const en::recall::Model>(std::move(*model));
     AcquireSRWLockExclusive(&g_lock);
     std::swap(g_model, kept);
@@ -99,6 +122,7 @@ std::optional<en::core::MeaningSearch> search_for_core() {
     g_took_us.fetch_add(mono_us() - from, std::memory_order_relaxed);
     return of;
   };
+  m.bound = [model](std::span<const float> line) { return model->bound(line); };
   m.like = [](std::span<const float> line, std::string_view kept) { return en::recall::likeness(line, kept); };
   m.alike = [](std::string_view a, std::string_view b) { return en::recall::likeness(a, b); };
   return m;

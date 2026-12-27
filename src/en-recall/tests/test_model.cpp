@@ -2,8 +2,10 @@
 // kind worked out beforehand (tests/fixtures/recall/README.md), and a file that isn't whole is refused.
 #include <doctest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iterator>
 #include <nlohmann/json.hpp>
@@ -151,6 +153,41 @@ TEST_CASE("what is kept of a text is one byte a number, and is as alike as the t
   CHECK(pack(std::vector<float>(4, 0.0F)) == std::string(4, '\0'));
 }
 
+TEST_CASE("a text's own bound: more near to everyday lines once they are learned, the same for all without a measure") {
+  // The tiny net's file with a measure in its head.
+  std::string file = fixture("tiny.model");
+  std::uint32_t head = 0;
+  std::memcpy(&head, file.data() + 12, 4);
+  nlohmann::json told = nlohmann::json::parse(file.substr(16, head));
+  const auto with = [&](double everyday) {
+    told["everyday"] = everyday;
+    std::string h = told.dump();
+    h.resize((h.size() + 16 + 63) / 64 * 64 - 16, ' ');
+    const auto size = static_cast<std::uint32_t>(h.size());
+    std::string out = file.substr(0, 12) + std::string(4, '\0') + h + file.substr(16 + head);
+    std::memcpy(out.data() + 12, &size, 4);
+    auto m = Model::open(std::move(out));
+    REQUIRE(m);
+    return *m;
+  };
+  const auto plain = *Model::open(file);
+  const std::vector<float> v = plain->embed("the old ferryman", Side::Asked);
+  plain->learn_everyday();
+  CHECK(plain->bound(v) == plain->least());
+
+  const auto one = with(0.01);
+  CHECK(one->bound(v) == one->least());  // nothing learned yet
+  one->learn_everyday();
+  one->learn_everyday();
+  const float high = one->bound(v);  // to so small a net all lines are near to each other
+  CHECK(high > one->least());
+  CHECK(high < 1);
+  const auto more = with(0.02);
+  more->learn_everyday();
+  CHECK(more->bound(v) == doctest::Approx(std::max(more->least(), high - 0.01F)));
+  CHECK(one->bound(std::vector<float>(3, 0.5F)) == one->least());  // another net's numbers
+}
+
 // The shipped model, where the build has it (cmake/search_model.cmake).
 TEST_CASE("the shipped model gives the published one's numbers") {
   const std::string path = EN_SEARCH_MODEL_FILE;
@@ -164,6 +201,11 @@ TEST_CASE("the shipped model gives the published one's numbers") {
   CHECK((*m)->least() == doctest::Approx(0.53));
   CHECK((*m)->twin() == doctest::Approx(0.9));
   CHECK((*m)->dims() == 384);
+  const auto bound = [&](const char* text) { return (*m)->bound((*m)->embed(text, Side::Asked)); };
+  CHECK(bound("How much is that lantern?") == (*m)->least());
+  (*m)->learn_everyday();
+  CHECK(bound("How much is that lantern?") > (*m)->least() + 0.03F);
+  CHECK(bound("Do you still think of my brother's hanging?") == (*m)->least());
   as_published(**m, "bge-small-en-v1.5.json", 0.998F);
   // And it does what it is for: the line that asks after a memory lies nearest to it.
   const std::vector<std::string> kept = {"The Tarnished gave me a silver ring and asked for nothing in return.",
