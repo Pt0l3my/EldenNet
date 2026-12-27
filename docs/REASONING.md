@@ -2108,6 +2108,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2090 | 2026-12-27 | What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game | FACT | `#memory` `#store` `#privacy` |
 | 2091 | 2026-12-27 | A page check that passes what the menu refuses: the check and the menu must ask the same question | METHOD | `#pages` `#graceui` |
 | 2092 | 2026-12-27 | Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step | METHOD | `#fakegame` `#packages` `#tests` |
+| 2093 | 2026-12-27 | The key that opens the chat box lost its letter the first time it was typed | FACT | `#graceui` `#input` `#chat` |
 
 ## Entries
 
@@ -29785,3 +29786,18 @@ still names the person or the place.
   as prealpha.19's did, because the cases about the list bring their own; that is why they were green, and not that its
   first step was shorter. This time the trial folder still had the list. The narrower place to look at makes the four
   cases pass with it too (run on the trial folder), and the finished package's cases go on without it.
+
+### 2093. The key that opens the chat box lost its letter the first time it was typed
+
+`2026-12-27` · FACT · `#graceui` `#input` `#chat` · refs: WHY 1857, WHY 2062
+
+- The owner told a merchant that they had been a baker, and "aker" reached EldenNet; the b of a later word came through.
+  It looked like a slip of the hand. The talk key is B.
+- FACT, by a test that failed first: the chat box took input while B was still down for the readers of the keyboard, so
+  B counted as the opening press, which does nothing until it is let go. Its release went the way of the hotkey's own
+  press and never ended that. So the next b was dropped, and every one after it typed.
+- LIKELY that this is what the owner met: one line shows it.
+- Mended in GraceUI by one line, for 0.2.191. Grace found the same in the menu: a page key lost its letter in the search,
+  and so did a key whose release another window took.
+- The stand-in cases that talk type "Good evening", which has no b. So nothing had asked. A case that opens something
+  with a key types that key's letter in the text.
