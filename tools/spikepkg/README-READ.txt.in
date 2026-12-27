@@ -43,7 +43,7 @@ Before you start
     that backup. What you do in the game is real: it saves as it always does.
   - The game runs offline, without Easy Anti-Cheat. Use a save you are happy to play offline, and never take a save
     played with mods into online play.
-  - Windows or your security software may warn about an unsigned program. Allow it only if the SHA-256 values match
+  - Windows or your security software may ask about an unknown publisher. Allow it only if the SHA-256 values match
     ("Check the files", below); otherwise stop and tell us.
   - If a character of yours has a name of ONE SINGLE LETTER, do not run with it, and tell me: the guard that takes
     your name out of the files cannot catch a single letter.

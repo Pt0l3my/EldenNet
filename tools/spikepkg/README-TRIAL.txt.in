@@ -56,7 +56,7 @@ Before you start
   - The launcher backs up your saves before each start (%APPDATA%\EldenNet\save-backups) and does not run without
     that backup.
   - The game runs offline, without Easy Anti-Cheat. Never take a save played with mods into online play.
-  - Windows or your security software may warn about an unsigned program. Allow it only if the SHA-256 values match
+  - Windows or your security software may ask about an unknown publisher. Allow it only if the SHA-256 values match
     ("Check the files", below); otherwise stop and tell us.
   - If a character of yours has a name of ONE SINGLE LETTER, do not run with it, and tell me: the guard that takes
     your name out of the files cannot catch a single letter.
