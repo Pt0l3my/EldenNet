@@ -1452,7 +1452,8 @@ npc_param_ids  = []
   runtime class names only as `singleton` values, and its text tables only in `[fmg]`, so the code holds no name of the
   game's. `register_abi` is a table of registers, not a variant's name, because the derivation reports registers, and a
   variant in code would need a table of the game's argument orders in code (WHY§123).
-- **Field types:** `u8`, `u16`, `u32`, `u64`, `i32`, `f32`, `bool8`, `bit`, `ptr`, `handle`, `vec3f`, `mat4f`, `utf16[n]`,
+- **Field types:** `u8`, `u16`, `u32`, `u64`, `i32`, `f32`, `bool8`, `bit`, `ptr`, `handle`, `vec3f`, `vec4f` (a turn; since
+  2026-12-27), `mat4f`, `utf16[n]`,
   `dlvector`, `dlmap`, `array{elem, len, stride}`. A group checks a field by its kind (a whole number of any width, a
   pointer, a bit, a float, ...), not one exact type, so the layout says what the game holds and the reader widens it.
   *Since 2026-11-23 (Lodestar; step L6's seventh round).* One more type, `bits{word, shift, width}`: a run of bits

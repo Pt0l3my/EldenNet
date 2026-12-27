@@ -4095,6 +4095,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     words kept the height by the table. The check held joints for plain turns, which not everybody's are. Mended on
     wip/b33, and the log tells what a refused look saw. To judge again with the next package.
     Later the same day (engine 00209bc28): with the owner in 0.1.0-prealpha.18, with GraceUI 0.2.186, and a step for it.
+    Later the same day: the owner walked round somebody with it, and the words stayed over the head; all 4,520 frames of
+    the log took the head's own place. That settles it for the common body.
+    Later the same day (WHY§2080; engine wip/b34): the giant smith's row and the merchant's are in, by a second table of
+    their joints. For the package after prealpha.19. Left: the owner's look at those two.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
