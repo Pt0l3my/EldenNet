@@ -4231,6 +4231,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O281): F7, once the list is at its end, packs the round's logs, answers, notes and pictures into
     one file in the player's Downloads folder, named by what it is and the day; for Lodestar's packages and for
     EldenNet's own lists. Lodestar's half and the launcher's packing are written; Engine Support joins them.
+    Done the same day (engine feat/support): the two halves are one. For EldenNet's lists the launcher's window comes
+    back once the game has closed, packs, and opens the folder with the file chosen; two stand-in cases read the file
+    back. For the package after prealpha.19.
 
 ### S13.3 GraceUI 0.4
 
