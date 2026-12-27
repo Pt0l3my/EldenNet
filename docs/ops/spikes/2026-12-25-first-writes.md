@@ -445,3 +445,30 @@ loudness (v2) is not needed.
 **If it works,** the takeover has its way for the voice for everybody at once, with no write of a new kind, and nobody
 else falls silent. How long EldenNet's own line may then last hangs on question 2. **If it doesn't,** what is left is
 the running loudness (v2), which needs a yes of its own.
+
+## 8. What the game does after hidden lines: a list, then a choice (P5; 2026-12-27)
+
+**A list first (package 71).** The owner's yes of 2026-12-27 names one person more, Merchant Kalé at the Church of
+Elleh, with the change of section 7 and none beside it: the repeatable list with his wares in it. A choice inside a talk
+is not covered by it. Round 34 found that such a list opens only once the lines before it are over, so it should open
+when the silent sounds have run out (LIKELY). The job hears his repeated words twice, in one step, for each such step
+begins its list of lines anew. Then no voice and no subtitle, twice: for the words that open the list, and for those
+that the entry Talk starts in it. The menus' number for a person's list (`npc_menu`, a lead) and the HUD's state tell
+when it is up. A run opens 64 places in all, and a line with both gone takes four: so two changes, of eight lines each
+at the most.
+
+**A choice inside a talk (proposed by the owner, 2026-12-27; their yes to it is still to be given).** They name two
+scenes for a new test character: the guide's first offer at a grace, and after it the witch's first meeting at the
+ruined church. Round 45 read both. Engine's advice (K1281), and the plan: the witch alone. The takeover leaves the guide
+at a grace alone as things are, for her one placed body has no talk number, so her lines can't be told ahead (QY224).
+Her offer is taken as ever, for the witch comes only after the steed's gift. What is different from section 7:
+
+- **A first meeting is spoken once,** and the program changes only lines that it has heard. By Quarry's reading of the
+  scripts (their 76), the witch LIKELY asks once more at the next word with her after a no: 1042369408 is set by the
+  no, and the gift can still come with it. So one character LIKELY does: her talk heard as it is and answered no, then
+  once more with her lines hidden and answered yes. If the second talk has lines that the first had not, the program
+  lets go by itself, and the report says so. Two characters in one run of the game are the other way: lines learned
+  stay in memory until the next learning step.
+- **Lines after the choice.** The change ends when nobody has spoken for a second, and an open choice is just that. So
+  what follows the answer is heard as ever. That will do for the first try: the question is whether the choice opens,
+  at the right moment, and whether the answer counts (the bell, 60110, with 1042369407).
