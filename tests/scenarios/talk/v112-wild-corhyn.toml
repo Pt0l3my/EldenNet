@@ -37,4 +37,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["live on the Altus Plateau, and harm nobody"]
+prompt_has = ["hares of the Altus Plateau are harmless"]

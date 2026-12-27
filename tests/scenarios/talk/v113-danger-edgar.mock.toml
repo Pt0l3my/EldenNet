@@ -1,0 +1,13 @@
+# The replies of v113-danger-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Bats and wolves."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Sheep. And bats."
+first_token_ms = 600
+chunk_ms = 40

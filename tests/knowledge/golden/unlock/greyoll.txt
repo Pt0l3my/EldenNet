@@ -427,7 +427,7 @@ known topic rumour s0 text lore.places.limgrave.way_out
 known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 known topic rumour s0 text lore.places.limgrave.animals
-    Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood.
+    The sheep, deer and hares of Limgrave are harmless, but its wolves and the bears of the Mistwood are not.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -436,8 +436,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#academy
 known topic rumour s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic rumour s0 text lore.places.liurnia.animals
-    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
-    lobsters.
+    The deer and tortoises about Liurnia's lake are harmless, but the huge crabs and great lobsters in its water are
+    not.
 known topic rumour s0 text lore.places.mountaintops.animals
     What lives on the Mountaintops of the Giants is seldom tame: there are wolves, great dogs and great crows in the
     snow.
@@ -453,7 +453,7 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
 known topic rumour s0 text lore.places.weeping_peninsula.animals
-    Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats.
+    The sheep and tortoises of the Weeping Peninsula are harmless, but its wolves and great bats are not.
 known topic rumour s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
