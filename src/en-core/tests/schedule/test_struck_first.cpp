@@ -65,6 +65,41 @@ TEST_CASE("struck first: not one who turned with no blow before it, nor one who 
   CHECK(unread.at(100, true, std::nullopt) == When::No);
 }
 
+TEST_CASE("struck first: no side is no peace, but for one of the people we know, some of whom wait with none") {
+  const auto crept_up_on = [](bool known) {
+    StruckFirst f;
+    BarkActor a;
+    a.handle = proto::ChrHandle{0x11};
+    a.ref.kind = known ? augur::ActorRef::Kind::Persona : augur::ActorRef::Kind::Card;
+    a.sideless = true;
+    a.hp = 1.0f;
+    f.step(std::span(&a, 1), 1000);
+    a.sideless = false;
+    a.hostile = true;
+    a.hp = 0.6f;
+    f.step(std::span(&a, 1), 1100);
+    return f.of(a.handle, 1100);
+  };
+  CHECK(crept_up_on(false) == When::No);
+  CHECK(crept_up_on(true) == When::Now);
+
+  // And one who was struck in peace stays so while the side is gone in between.
+  StruckFirst f;
+  BarkActor a;
+  a.handle = proto::ChrHandle{0x11};
+  a.ref.kind = augur::ActorRef::Kind::Card;
+  a.hp = 1.0f;
+  f.step(std::span(&a, 1), 1000);
+  a.hostile = true;
+  a.hp = 0.6f;
+  f.step(std::span(&a, 1), 1100);
+  REQUIRE(f.of(a.handle, 1100) == When::Now);
+  a.hostile = false;
+  a.sideless = true;
+  f.step(std::span(&a, 1), 20'000);
+  CHECK(f.of(a.handle, 20'000) == When::Earlier);
+}
+
 TEST_CASE("struck first: over with their peace, their death, a minute out of sight or the core's word") {
   const auto begun = [] {
     Look l;

@@ -1478,6 +1478,7 @@ BarkWorld Core::bark_world(Mono at) const {
       a.shut_in = directory_.persona(who).shut_in(persona_stage(who));
     }
     a.hostile = wm.hostile(tr.chr);
+    a.sideless = wm.sideless(tr.chr);
     a.side = augur::WorldModel::side_of(tr);
     a.engaged = augur::WorldModel::combatant(tr);
     a.squad = tr.eng.squad;

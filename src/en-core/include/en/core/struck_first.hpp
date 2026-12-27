@@ -1,7 +1,10 @@
 // en-core: whom the Tarnished struck first (WHY§2047; Lore's V84). A fighter's line as the fight goes is told that the
 // Tarnished began it, but only where the game showed it: somebody who stood there without enmity, whose health fell,
 // and who is a foe from then on. One who turned by a story of their own, with no blow before it, isn't one, nor is one
-// who was a foe from the first look on. Pure; its keeper is barks.cpp, on every step.
+// who was a foe from the first look on. A soldier or a beast whose live team names no side stands in no peace: seen in
+// play, soldiers have none until they notice somebody, and 48 from then on (WHY§1771), so that whoever crept up on one
+// would have struck a man without a quarrel. Of the people we know, some who wait in peace have none as well: with
+// them it counts as peace. Pure; its keeper is barks.cpp, on every step.
 #pragma once
 
 #include <cstddef>

@@ -280,6 +280,8 @@ class WorldModel {
   [[nodiscard]] Value sample_world(SignalId id) const noexcept;
 
   [[nodiscard]] bool hostile(const proto::Chr& c) const noexcept;
+  // Whether its live team names no side: a soldier's until he notices somebody, and that of some who wait in peace.
+  [[nodiscard]] bool sideless(const proto::Chr& c) const noexcept { return c.team == facts_.no_team; }
   // A character's side (§8.7): its card, or its live team when it is no card. The Tarnished's side holds the Tarnished
   // and whoever was called to a fight; S7 is to show which live teams fight beside it.
   [[nodiscard]] static SideId side_of(const Tracker& t) noexcept;
