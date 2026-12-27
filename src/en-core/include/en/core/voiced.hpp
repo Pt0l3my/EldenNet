@@ -22,6 +22,9 @@ namespace en::core {
 [[nodiscard]] std::size_t solid(std::string_view text) noexcept;
 // The text past its first `n` of those.
 [[nodiscard]] std::string past(std::string_view text, std::size_t n);
+// Where the first sentence of a text ends, one past its marks and closing quotes; 0 where none does. Dots before a
+// small letter are a pause in it, the dot of a "St. Maren" belongs to the name, and marks alone are no sentence.
+[[nodiscard]] std::size_t sentence_end(std::string_view text) noexcept;
 
 class Voiced {
  public:
@@ -30,11 +33,8 @@ class Voiced {
   static constexpr Mono kWaitMs = 2000;
   static constexpr Mono kAfterMs = 250;      // from the last sound to the next page
   static constexpr Mono kLeastMs = 1000;     // a page is up at least so long, however short its sound
-  // Said with the next: a sentence of fewer letters and marks, or of fewer words. A voice makes little of a word alone,
-  // and one reply in seven has one (Lore's sheet B128).
-  static constexpr std::size_t kShort = 12;
-  static constexpr std::size_t kWords = 3;
-  static constexpr Mono kNextMs = 500;  // a page that needs such a sentence waits so long for the next to come
+  // A page whose text so far ends where no sentence does ("St."), or in marks alone, waits so long for what follows.
+  static constexpr Mono kNextMs = 500;
 
   // A page's part of the text.
   struct Share {
@@ -44,7 +44,9 @@ class Voiced {
   // `voice` and the sentences after it take their numbers from `next`, which outlives this.
   Voiced(proto::SpeechId& next, std::string persona, proto::ChrHandle body);
 
-  // The text as it now stands, whole, ending with a sentence; `ended`: nothing more comes.
+  // The text as it now stands, whole, ending with a sentence; `ended`: nothing more comes. Each sentence is said by
+  // itself, however short: a speech model that is given "Aye. The ford is shut." in one goes on past its end now and
+  // then, and with a slow voice each time; a word alone it says at once (WHY§2082).
   void text(std::string_view whole, bool ended);
   void told(std::span<const proto::SpeechState> lines);
 
@@ -74,7 +76,7 @@ class Voiced {
     bool given_up = false;
   };
   [[nodiscard]] static bool touches(const Line& l, Share p) noexcept { return l.from < p.to && l.to > p.from; }
-  void make(std::size_t to);
+  void make(std::size_t bytes);
   void give_up(Line& l);
   void play();
   void order(proto::SpeechOrder::What what, proto::SpeechId id);
@@ -83,7 +85,7 @@ class Voiced {
   proto::SpeechId voice_ = 0;
   std::string persona_;
   proto::ChrHandle body_;
-  std::string pending_;    // sentences too short to be said alone, waiting for the next
+  std::string pending_;    // what no order holds yet
   std::size_t made_ = 0;   // the text is ordered up to here
   std::size_t taken_ = 0;  // and known up to here
   bool ended_ = false;     // nothing more comes

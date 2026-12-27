@@ -73,9 +73,9 @@ enum class Cls : std::uint8_t {
   HudLeads,
   GripNode,
   Animation,
-  Figure, FigurePose,
+  Figure, FigurePose, FigureRig,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::FigurePose) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::FigureRig) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -85,7 +85,7 @@ inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::FigurePos
 
 // What a field may be: a whole number of any width (u8 to u64, i32, bool8, handle), a pointer, a bit, a float, three
 // floats, sixteen floats, UTF-16 text, an array, or a DL vector or map header.
-enum class Kind : std::uint8_t { Int, Ptr, Bit, F32, Vec3, Mat4, Text, Array, Vector, Map };
+enum class Kind : std::uint8_t { Int, Ptr, Bit, F32, Vec3, Vec4, Mat4, Text, Array, Vector, Map };
 
 enum class Fld : std::uint8_t {
   HubGroups, HubGroupCount, GroupName,
@@ -128,8 +128,11 @@ enum class Fld : std::uint8_t {
   // Where the head of the common human body is: the way to the table of its joints, and the two at its top (round 55's
   // tapes; roles.cpp).
   ChrFigure, FigurePoseAt, PoseJoints,
+  // The second way, to a table in the body's own axes, and the turn that brings those into the world's (round 60's
+  // file; roles.cpp).
+  FigureRigAt, RigJoints, BodyTurn,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::PoseJoints) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::BodyTurn) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

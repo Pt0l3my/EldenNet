@@ -114,9 +114,10 @@ to delete, and so is a copy you put elsewhere.
 ## Voices
 
 The recordings you put into the voices folder are yours: EldenNet reads them, and sends one to your own speech server
-with what a character says, once you gave its address. No log, report or packed file holds a recording, a file's
-name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
-its file. Your server may have a copy of its own.
+with what a character says, once you gave its address. It is sent under the character's name, and yours as
+`Tarnished.wav`, never under your file's own name. No log, report or packed file holds a recording, a file's name, a
+spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete its file.
+Your server may have a copy of its own, under the character's name.
 
 **Voices from your game** reads the recordings of your own game on this PC, once you gave a speech server or open
 Voice › Voice samples. It keeps the one in use for each character, with a list of who has recordings, in `voices\game`.
@@ -124,7 +125,7 @@ They go to your speech server and nowhere else. Turn it off, and the recordings 
 
 **Custom voices** you add on Voice › Custom voice samples are read by a program beside the game. What is kept of them,
 up to a minute of sound each, lies in `voices\custom` under the file's own name, which the pages show you. It is used as
-the recordings above are, and goes nowhere else: your speech server isn't told the name, and no log or report holds it.
+the recordings above are, and goes nowhere else: your speech server isn't told that name, and no log or report holds it.
 **Remove** on that page deletes it. A file you put into the folder by hand lies in the folder **taken** once it is used,
 and stays until you delete it yourself, also after Remove. Add a voice only if it is yours, or if whoever speaks there
 agreed.

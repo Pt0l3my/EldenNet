@@ -531,16 +531,16 @@ TEST_CASE("memory pages: the event cards' words, their bounds, and the open jour
 TEST_CASE("memory pages: the forgets, confirmed, on the open journey only, through the one command path") {
   MemoryPages pages;
   const json yes = {{"confirm", true}};
-  CHECK(pages.command(kForgetNpc, json{{"key", "2.lantern_keeper"}}, world()) == "confirm_required");
-  CHECK(pages.command(kForgetNpc, json{{"key", "1.lantern_keeper"}, {"confirm", true}}, world()) == "read_only");
-  CHECK(pages.command(kForgetNpc, json{{"key", "2.ferry_warden"}, {"confirm", true}}, world()) == "not_found");
-  CHECK(pages.command(kForgetNpc, json{{"key", "2/lantern_keeper"}, {"confirm", true}}, world()) == "invalid_value");
+  CHECK(pages.command(kForgetNpc, json{{"id", "2.lantern_keeper"}}, world()) == "confirm_required");
+  CHECK(pages.command(kForgetNpc, json{{"id", "1.lantern_keeper"}, {"confirm", true}}, world()) == "read_only");
+  CHECK(pages.command(kForgetNpc, json{{"id", "2.ferry_warden"}, {"confirm", true}}, world()) == "not_found");
+  CHECK(pages.command(kForgetNpc, json{{"id", "2/lantern_keeper"}, {"confirm", true}}, world()) == "invalid_value");
   CHECK(pages.command(kForgetJourney, yes, nullptr) == "not_now");
   MemoryFacts busy = *world();
   busy.can_forget = false;
   CHECK(pages.command(kForgetJourney, yes, &busy) == "busy");
   CHECK(pages.take_requests().empty());
-  CHECK(pages.command(kForgetNpc, json{{"key", "2.lantern_keeper"}, {"confirm", true}}, world(), 4).empty());
+  CHECK(pages.command(kForgetNpc, json{{"id", "2.lantern_keeper"}, {"confirm", true}}, world(), 4).empty());
   CHECK(pages.command(kForgetJourney, yes, world(), 5).empty());
   const auto r = pages.take_requests();
   REQUIRE(r.size() == 2);

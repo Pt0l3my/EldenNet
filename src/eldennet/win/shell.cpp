@@ -487,7 +487,7 @@ DWORD core_loop(void* param) noexcept {
       // the same step: opened before what this step asks, shut once its cancels are in.
       const bool allowed = may_call(s, *core);
       if (allowed) ai_gate(s, true);
-      conversation_out(s, out);
+      conversation_out(s, *core, out);
       if (!allowed) ai_gate(s, false);
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
       overlay_pictures(s, *core, out.db, out.forgot,

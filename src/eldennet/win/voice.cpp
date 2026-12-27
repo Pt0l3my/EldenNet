@@ -380,11 +380,16 @@ bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept {
   });
 }
 
-void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept {
+void voice_orders(Shell& s, const en::core::Core& core, const std::vector<en::proto::SpeechOrder>& orders) noexcept {
   if (orders.empty()) return;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     VoiceRun& v = run_of(s);
-    if (v.voices) v.voices->take(orders);
+    if (!v.voices) return;
+    for (const en::proto::SpeechOrder& o : orders) {
+      if (o.what != en::proto::SpeechOrder::What::Make) continue;
+      if (const auto i = core.directory().find(o.persona)) v.voices->called(o.persona, core.shown_name(*i));
+    }
+    v.voices->take(orders);
   });
 }
 
@@ -438,6 +443,9 @@ void voice_try(Shell& s, const ov::VoiceTry& what) noexcept {
     if (!v.voices) {  // with voices off: made for the try, and nobody else speaks through it
       (void)voices_of(s, v);
       give(s, v);
+    }
+    for (const ev::SamplePerson& p : v.known) {
+      if (p.id == what.as) v.voices->called(p.id, p.name);
     }
     v.voices->try_it(what.say.empty() ? ov::kVoiceSays : std::string_view(what.say), what.as);
     notes(v);

@@ -5484,8 +5484,8 @@ case("launcher-eldennet-graceui-talk-floating", LGAME + ["--dll", "{eldennetdll}
 JOINT_PROBE = "150,100,810,360,232,226,208,72"  # from FLOATING_PROBE's top to over the lower third
 
 
-def check_talk_on_joint(r):
-    failures = check_talk_floating(r, up_cm=200)  # a body like the player's has no height in the table
+def check_talk_on_joint(r, up_cm=200):  # a body like the player's has no height in the table
+    failures = check_talk_floating(r, up_cm=up_cm)
     for e in r.events("ELDENNET", "floating_run"):
         frames, there = int(e.get("frames", "0")), int(e.get("on_head", "0"))
         need(there >= 0.95 * frames, "on the head's joint in %d of %d frames" % (there, frames), failures)
@@ -5506,6 +5506,18 @@ case("launcher-eldennet-graceui-talk-on-joint", LGAME + ["--dll", "{eldennetdll}
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_on_joint,
      what="Floating Text (O257): the reply hangs from the partner's own head joint while they walk, sit down and get up, "
           "and one line of the log says how the looks for that joint ended")
+
+
+case("launcher-eldennet-graceui-talk-on-own-joint", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--items", "--near-ring", "--joints", "27,30,1", "--camera-follow",
+          "--cam-turn", "20,32", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", JOINT_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          "--grace-probe", TALK_PAGE_PROBE, frames=4500),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk),
+     check=lambda r: check_talk_on_joint(r, up_cm=240),
+     what="Floating Text (O257): the same over a body whose joints the game keeps in its own axes, while it turns")
 
 
 # The same partner, sitting on the ground as their body's binding says it: the words come down with the head (O257).
@@ -5619,9 +5631,9 @@ case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "
 
 
 # The spoken voices (O260): the same conversation with voices on, a recording of the partner's own in the voices folder,
-# and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, in order, with
-# the one recording handed over once under a name made of its sound; the reply's first page waits for its sentence, and
-# the next comes when that is said, not when it is read. This PC has no sound device: the voices keep their time without
+# and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, by itself and in
+# order, with the one recording handed over once under the speaker's name; the reply's first page waits for its sentence,
+# and the next comes when that is said, not when it is read. This PC has no sound device: the voices keep their time without
 # one. What is said, the server's address and the recording's name are in no log line.
 VOICE_RUNS = {}
 ALOUD_REPLY = ["Evening, traveller. ", "The lamp burns low tonight, but it still burns, ",
@@ -5648,12 +5660,10 @@ def check_talk_aloud(r):
     server = VOICE_RUNS.pop(r.paths["case"])
     server.close()
     failures = check_talk(r)
-    # A greeting of two words is asked for together with the sentence after it: alone it would sound clipped (Lore's B128).
-    greeting, *others = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
-    reply = [greeting + " " + others[0]] + others[1:]
+    # A greeting of two words is asked for by itself too: a speech model given two sentences runs on (WHY 2082).
+    reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
     need(server.said == reply, "the sentences asked for: %d of %d" % (len(server.said), len(reply)), failures)
-    need(len(server.names) == 1 and re.fullmatch(r"eldennet-[0-9a-f]{16}\.wav", server.names[0]),
-         "the recordings handed over: %s" % server.names, failures)
+    need(server.names == ["Lantern Keeper.wav"], "the recordings handed over: %s" % server.names, failures)
     failures += any_line(r, "ELDENNET", "voice_files", files=2, good=2)
     failures += any_line(r, "ELDENNET", "voices", on=1, server=1, own=1, everyone=0, files=2)
     failures += any_line(r, "ELDENNET", "voice_output", state="no_device")
@@ -5667,8 +5677,8 @@ def check_talk_aloud(r):
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     lengths, ready = [int(e.get("length_ms", 0)) for e in made], [int(e["t"]) for e in made]
     print("pages at %s; sentences of %s ms, ready at %s" % (shown, lengths, ready))
-    need(len(shown) == 2 and len(lengths) == 2 and 0 <= shown[0] - ready[0] <= 250 and
-         0 <= shown[1] - shown[0] - lengths[0] <= 1500, "the pages don't keep the voice's time", failures)
+    need(len(shown) == 2 and len(lengths) == 3 and 0 <= shown[0] - ready[0] <= 250 and
+         0 <= shown[1] - shown[0] - lengths[0] - lengths[1] <= 1700, "the pages don't keep the voice's time", failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("Keeper", "keeper.wav", "localhost", ":%d" % server.port, "Invented", "road"):
         need(words not in text, "the log holds %s" % words, failures)
@@ -6653,11 +6663,11 @@ def check_talk_aloud_both(r):
     server = VOICE_RUNS.pop(r.paths["case"])
     server.close()
     failures = check_talk(r)
-    greeting, *others = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
-    reply = [greeting + " " + others[0]] + others[1:]
+    reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
     print("asked for: %s, with %d samples" % ([len(s) for s in server.said], len(server.names)))
     need(server.said[:1] == [TALK_TYPED] and server.said[1:] == reply, "what was asked for", failures)
-    need(len(server.names) == 2 and len(set(server.names)) == 2, "the samples: %s" % server.names, failures)
+    # The owner's words: "it's always <NPC name>.wav ... For the player: Tarnished.wav", whatever file was chosen.
+    need(server.names == ["Tarnished.wav", "Lantern Keeper.wav"], "the samples: %s" % server.names, failures)
     made = r.events("ELDENNET", "voice_line")
     need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
     need({e.get("of") for e in made} == {"file"}, "whose samples: %s" % [e.get("of") for e in made], failures)
@@ -9406,7 +9416,7 @@ def browse_forget(paths, out):
             view.sub(E, topic)
         view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
         ask = lambda name, **args: view.command(E, name, args)
-        out["open"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["open"] = ask("memory.forget_npc", id=FORGET_KEEPER, confirm=True)
         view.wait(E, "memories/1", lambda b: any(x.get("id") == FORGET_KEEPER for x in rows(b)), timeout=60)
         listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
         talk = "conversation/" + rows(listed)[0]["id"]
@@ -9414,7 +9424,7 @@ def browse_forget(paths, out):
         out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 4, timeout=60)
         out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
                                    lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
-        out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
+        out["unconfirmed"] = ask("memory.forget_npc", id=FORGET_KEEPER)
         out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
         # An archive of them all in their folder, as the menu's button leaves one (the browser saves its own elsewhere):
         # it goes with them.
@@ -9423,7 +9433,7 @@ def browse_forget(paths, out):
         with open(os.path.join(logs, out["packed"]["file"]["name"]), "wb") as f:
             f.write(view.download(out["packed"]))
         out["archives"] = [n for n in os.listdir(logs) if n.endswith(".7z")]
-        out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["npc"] = ask("memory.forget_npc", id=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
         for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were

@@ -1,0 +1,13 @@
+# The replies of v96-pressed-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "No captain of that name serves here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then everybody knows more than I do."
+first_token_ms = 600
+chunk_ms = 40

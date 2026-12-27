@@ -72,7 +72,13 @@ figure = { off = 0x48, ty = "ptr", group = "world" }
 [class.figure]
 copy_size = 0x1E0
 status = "confirmed"
-fields = { pose = { off = 0x1D8, ty = "ptr", group = "world" } }
+fields = { pose = { off = 0x1D8, ty = "ptr", group = "world" }, rig = { off = 0x70, ty = "ptr", group = "world" } }
+
+# --joints S,E,1: the second table, in the body's own axes.
+[class.figure_rig]
+copy_size = 0x50
+status = "confirmed"
+fields = { joints = { off = 0x48, ty = "ptr", group = "world" } }
 
 [class.figure_pose]
 copy_size = 0x30
@@ -92,6 +98,17 @@ head = { off = 0xED0, ty = "mat4f", far = true, group = "world" }
 row_size = 0x30
 [[joints.body]]
 model = 0
+neck = 78
+head = 79
+neck_mm = [80, 140]
+up_mm = [250, 2200]
+aside_mm = 1000
+crown_mm = 200
+status = "confirmed"
+# And the bodies known in the second table alone.
+[[joints.body]]
+model = 4711
+axes = "body"
 neck = 78
 head = 79
 neck_mm = [80, 140]
@@ -136,7 +153,7 @@ noticed = { off = 0x18, ty = "i32", group = "world" }
 [class.motion]
 copy_size = 0x30
 status = "confirmed"
-fields = { pos = { off = 0x20, ty = "vec3f", group = "world" } }
+fields = { pos = { off = 0x20, ty = "vec3f", group = "world" }, turn = { off = 0x0, ty = "vec4f", group = "world" } }
 
 [class.reaction]
 copy_size = 0x8

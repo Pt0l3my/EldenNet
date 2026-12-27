@@ -6,9 +6,11 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <set>
 #include <sstream>
@@ -3691,6 +3693,161 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
     CHECK(have.str() == text);
   }
 #endif
+}
+
+// Every button and form of the pages, pressed as GraceUI presses it: a row's action sends the row's own member under
+// its `key`, a section's and a form's the chosen row's id, a destructive one `confirm`, a choice its `value`. In the
+// owner's prealpha.19 Forget this character sent its row as `id` while the command read `key`, so it was refused each
+// time; the tests sent the command's word, and passed. What a page sends is read from the page here.
+TEST_CASE("space: every button and form of the pages is taken by its command, sent as the page sends it") {
+  const json pages = json::parse(en::overlay::space_pages());
+  // In the world first, then at the title, where a server of the player's own stands on the list.
+  const std::array<std::pair<const char*, json>, 2> at_states = {
+      {{"world", fixture_topics("world")}, {"title", fixture_topics("title")}}};
+  struct Row {
+    const char* state;
+    json row;
+  };
+  struct Try {
+    const char* state;
+    json args;
+  };
+  struct Body {
+    const char* state;
+    json body;
+  };
+  // A topic's bodies: its own, or its family's members.
+  const auto bodies = [&](const std::string& topic) {
+    std::vector<Body> out;
+    for (const auto& [state, topics] : at_states) {
+      for (const auto& [name, body] : topics.items()) {
+        if (name == topic || name.starts_with(topic + "/")) out.push_back(Body{state, body});
+      }
+    }
+    return out;
+  };
+  const auto rows_of = [&](const std::string& topic, const std::string& field) {
+    std::vector<Row> out;
+    for (const Body& b : bodies(topic)) {
+      if (!field.empty() && (!b.body.is_object() || !b.body.contains(field))) continue;
+      const json& table = field.empty() ? b.body : b.body[field];
+      const json none = json::array();
+      const json rows = table.is_object() ? table.value("rows", none) : table.is_array() ? table : none;
+      for (const json& row : rows) out.push_back(Row{b.state, row});
+    }
+    return out;
+  };
+  int pressed = 0;
+  // One press after another, each on a space of its own, until one is taken: a row of an earlier journey, or one that
+  // has nothing to give, may be refused, though never for how it was asked.
+  const auto press = [&](const std::string& where, const std::string& command, const std::vector<Try>& tries) {
+    INFO(where << " · " << command);
+    CHECK_FALSE(tries.empty());
+    bool taken = false;
+    std::string refusals;
+    for (const auto& [state, args] : tries) {
+      Space s;
+      feed(s, state);
+      s.set_value("debug.panel", true);
+      SpaceFacts f = facts_of(state);
+      f.ai_paused = false;
+      s.sync(f);
+      (void)s.take_notes();
+      const std::string said = s.command(cmd(args, command), f);
+      const std::vector<SpaceNote> notes = s.take_notes();
+      const std::string result = notes.empty() ? std::string() : notes.back().result;
+      INFO(state << ": sent " << args.dump() << ", answered " << said);
+      CHECK_FALSE(result.empty());  // the log tells how each ended
+      CHECK(result != "unknown_command");
+      CHECK(result != "invalid_value");
+      CHECK(result != "not_found");
+      CHECK(result != "confirm_required");
+      if (result == "ok") taken = true;
+      else refusals.append(" ").append(result);
+      if (taken) break;
+    }
+    INFO("refused:" << refusals);
+    CHECK(taken);
+    ++pressed;
+  };
+  const auto given = [&](const json& action, const char* state, json args) {
+    if (action.value("tone", std::string()) == "destructive") args["confirm"] = true;
+    if (!action.contains("choices_from")) return std::vector<Try>{Try{state, args}};
+    std::vector<Try> out;
+    for (const Body& b : bodies(action["choices_from"].get<std::string>())) {
+      if (b.state != state) continue;
+      for (const json& c : b.body["choices"]) {
+        out.push_back(Try{state, args});
+        out.back().args["value"] = c["value"];
+      }
+    }
+    return out;
+  };
+  const auto chosen = [&](const json& page) {  // the ids a master list's rows have
+    std::vector<std::pair<const char*, std::string>> out;
+    if (!page.contains("master")) return out;
+    for (const char* topic : {"topic", "unscoped"}) {
+      const auto at = page["master"].find(topic);
+      if (at == page["master"].end() || !at->is_string()) continue;
+      for (const auto& [state, row] : rows_of(at->get<std::string>(), {})) {
+        out.emplace_back(state, row["id"].get<std::string>());
+      }
+    }
+    return out;
+  };
+  const auto one = [&](const json& page, const std::string& where, const json& action) {
+    if (action.contains("place") || action.contains("state")) return;  // settings of the player's own
+    std::vector<Try> tries;
+    if (action.contains("key")) {
+      const std::string key = action["key"].get<std::string>();
+      for (const auto& [state, row] : chosen(page)) {
+        for (Try& a : given(action, state, json{{key, row}})) tries.push_back(std::move(a));
+      }
+    } else {
+      tries = given(action, "world", json::object());
+    }
+    press(where, action["command"].get<std::string>(), tries);
+  };
+  std::function<void(const json&, const std::string&, const json&)> sections =
+      [&](const json& page, const std::string& at, const json& of) {
+        for (const json& a : of.value("actions", json::array())) one(page, at, a);
+        for (const json& tab : of.value("tabs", json::array())) sections(page, at + " / " + tab.value("id", ""), tab);
+        for (const json& sec : of.value("sections", json::array())) {
+          const std::string where = at + " / " + sec.value("id", "");
+          for (const json& a : sec.value("actions", json::array())) one(page, where, a);
+          for (const char* list : {"blocks", "advanced"}) {
+            for (const json& b : sec.value(list, json::array())) {
+              for (const json& a : b.value("row_actions", json::array())) {
+                const std::string key = a["key"].get<std::string>();
+                std::vector<Try> tries;
+                for (const auto& [state, row] :
+                     rows_of(b["topic"].get<std::string>(), b.value("props", json::object()).value("field", ""))) {
+                  if (!row.contains(key) || row[key] == "") continue;  // no button on such a row (GraceUI D209)
+                  for (Try& t : given(a, state, json{{key, row[key]}})) tries.push_back(std::move(t));
+                }
+                press(where, a["command"].get<std::string>(), tries);
+              }
+              if (b["kind"] != "form") continue;
+              json args = json::object();
+              for (const json& field : b["fields"]) {
+                args[field["id"].get<std::string>()] = field.value("example", std::string("A lamp by the ferry."));
+              }
+              std::vector<Try> tries;
+              if (b.contains("key")) {
+                for (const auto& [state, row] : chosen(page)) {
+                  tries.push_back(Try{state, args});
+                  tries.back().args[b["key"].get<std::string>()] = row;
+                }
+              } else {
+                tries.push_back(Try{"world", args});
+              }
+              press(where, b["command"].get<std::string>(), tries);
+            }
+          }
+        }
+      };
+  for (const json& page : pages["pages"]) sections(page, page["id"].get<std::string>(), page);
+  CHECK(pressed >= 40);
 }
 
 // Invariant 1 (PAGES §3) and its one exception (O183): a prompt as sent, a reasoning and a Recall line, which no view

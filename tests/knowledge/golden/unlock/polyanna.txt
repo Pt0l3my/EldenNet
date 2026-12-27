@@ -250,8 +250,8 @@ known topic fact s0 text lore.places.caelid.wayside#waypoint_ruins
     In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a hall of
     stone coffins underneath.
 known topic fact s0 text lore.places.caelid.wayside#rotting_shack
-    The Shack of the Rotting stands far to the west of Sellia, just past the border with Limgrave and south of the main
-    road. Nobody lives there: rotting dead shuffle about it, and one keeps to a corner inside.
+    The Shack of the Rotting is a hut where nobody lives, far to the west of Sellia, just past the border with Limgrave
+    and south of the main road. Rotting dead shuffle about it, and one keeps to a corner inside.
 known topic fact s0 text lore.places.caelid.wayside#swamp_tower
     The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the town, beyond
     its sealed door.

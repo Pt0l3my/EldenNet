@@ -69,6 +69,13 @@ Voices::Piece* Voices::piece(proto::SpeechId id) {
 Line Voices::line_of(const std::string& persona, std::string text) const {
   Line l;
   l.text = std::move(text);
+  if (persona == proto::kPlayerVoice) {
+    l.called = "Tarnished";
+  } else if (const auto who = called_.find(persona); who != called_.end()) {
+    l.called = who->second;
+  } else {
+    l.called = persona;
+  }
   if (const auto it = cast_.samples.find(persona); it != cast_.samples.end()) {
     l.sample = it->second;
   } else {
@@ -217,7 +224,7 @@ std::optional<bool> ran_past(const SpeechNote& note) noexcept {
 }
 
 // Whether the same sentence may well come out at another try: a speech model draws lots at each (WHY§2062). Where the
-// server broke down over it (Fault::Server), Client::speak has asked twice already.
+// server broke down over it (Fault::Server), Client::speak has asked twice already, or it took seconds to.
 bool chance(Fault fault) noexcept { return fault == Fault::NoSound || fault == Fault::TooLarge; }
 
 // A sentence refused for its own sake (one without sound, say) doesn't count against the server.

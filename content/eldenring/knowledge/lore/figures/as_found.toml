@@ -38,6 +38,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('bernahl.at_manor')"]
     spoiler = 2
+    left    = true
     text    = "The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his silver helm, and gave lessons in the arts of battle."
 
 [[entry]]
@@ -85,6 +86,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('kenneth.at_fort')"]
     spoiler = 1
+    left    = true
     text    = "The nobleman in a rich robe, of the house of Haight, who called down to passers-by from a ruin in the east of Limgrave has gone from there."
 
 [[entry]]
@@ -114,6 +116,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('patches.lake')"]
     spoiler = 1
+    left    = true
     text    = "The bald man with a spear and a shield who used to rob those who came into Murkwater Cave has gone from there."
 
     [[entry.part.version]]
@@ -149,6 +152,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('roderika.in_hold')"]
     spoiler = 1
+    left    = true
     text    = "The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there."
 
 [[entry]]
@@ -179,6 +183,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('blaidd.sworn')"]
     spoiler = 2
+    left    = true
     text    = "The tall warrior with the head of a wolf who hunted a man at the old ruins in the Mistwood has gone from there."
 
 [[entry]]
@@ -209,6 +214,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('jerren.at_the_body')"]
     spoiler = 2
+    left    = true
     text    = "The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there."
 
 [[entry]]
@@ -275,6 +281,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('rya.on_plateau') || passed('rya.at_home')"]
     spoiler = 2
+    left    = true
     text    = "The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there."
 
 [[entry]]
@@ -321,6 +328,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('varre.audience')"]
     spoiler = 2
+    left    = true
     text    = "The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been there of late."
 
 [[entry]]
@@ -368,6 +376,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('yura.near_academy')"]
     spoiler = 1
+    left    = true
     text    = "The warrior of a far country who camped under a ruined road by Agheel Lake, hunting Tarnished who kill their own kind, has gone from there."
 
 [[entry]]
@@ -396,6 +405,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('boc.collapsed') || passed('boc.things_back') || passed('boc.attendant')"]
     spoiler = 1
+    left    = true
     text    = "The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late."
 
 [[entry]]
@@ -442,6 +452,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('alexander.tunnel') || passed('alexander.festival')"]
     spoiler = 2
+    left    = true
     text    = "The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there."
 
 [[entry]]
@@ -470,6 +481,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["flag('boss.godrick') && !passed('nepheli.lord')"]
     spoiler = 1
+    left    = true
     text    = "The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from there."
 
 [[entry]]
@@ -497,6 +509,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["flag('boss.godrick')"]
     spoiler = 1
+    left    = true
     text    = "The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there."
 
 [[entry]]
@@ -526,6 +539,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('thops.dead')"]
     spoiler = 2
+    left    = true
     text    = "The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of late."
 
 [[entry]]
@@ -573,6 +587,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('boggart.at_moat')"]
     spoiler = 2
+    left    = true
     text    = "The rough man in an iron mask who long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows, has gone from there."
 
 [[entry]]
@@ -620,6 +635,7 @@ review  = "B173-gone-said-first"
     [[entry.part.version]]
     when    = ["passed('hyetta.at_door') && passed('irina.letter_taken') && reached('liurnia')"]
     spoiler = 3
+    left    = true
     text    = "The blind young woman who was met here and there about Liurnia's lake, asking travellers for a certain fruit, has gone from there."
 
 # B172: two whom the Tarnished asks for by name. The second goes on with his follower (`further_on`).

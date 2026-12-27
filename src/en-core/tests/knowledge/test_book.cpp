@@ -534,6 +534,42 @@ TEST_CASE("Nobody is said to know nothing of those whom their own profile names 
   CHECK(asked("fia", "Who is Edgar?") == std::vector<std::string>{"Edgar"});  // nobody she has a word on
 }
 
+TEST_CASE("B182: a name that nothing of the content holds is told as unknown, by the shipped lists") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  auto fs = k->fixture(test_file("tests/fixtures/flagstates/fresh.toml"));
+  REQUIRE(fs.has_value());
+  const auto who =
+      std::find_if(pack->personas.begin(), pack->personas.end(), [](const Persona& p) { return p.id == "kale"; });
+  REQUIRE(who != pack->personas.end());
+  const auto at = static_cast<std::size_t>(who - pack->personas.begin());
+  using Names = std::vector<std::string>;
+  const auto asked = [&](std::string_view line, const std::vector<SaidBefore>& before = {}) {
+    return k->turn_asked(at, *fs, k->derive(*fs), line, {}, {}, {}, before).unknown;
+  };
+  CHECK(asked("Where is the Gallows Mill?") == Names{"the Gallows Mill"});
+  CHECK(asked("Do you know a woman called Aldith?") == Names{"Aldith"});
+  CHECK(asked("who is marrowdale") == Names{"marrowdale"});
+  // Told of by the Tarnished, now or in a memory that the prompt shows: no longer unknown.
+  CHECK(asked("Do you know Aldith?", {{"My horse is called Aldith.", true}}).empty());
+  CHECK(asked("Do you know Aldith?", {{"The Tarnished named their horse Aldith."}}).empty());
+  // The Tarnished's own name, and that of somebody within hearing.
+  const std::vector<std::string> by = {"Aldith of Marrowdale"};
+  CHECK(k->turn_asked(at, *fs, k->derive(*fs), "Do you know Aldith?", {}, {}, by).unknown.empty());
+  // As players write the names that we do hold.
+  for (const std::string& line : std::vector<std::string>{
+           "who is varre", "where is stormveil", "do you know marica?", "Where is the Round Table?",
+           "Who is Godrick the grafted?", "where is the blaksmith", "Where is the Magic School?",
+           "What is the Capital City?", "Where is the nearest tavern?"}) {
+    INFO(line);
+    CHECK(asked(line) == Names{});
+  }
+  // One of the book's records on whom he holds nothing goes by its title, however it was typed.
+  CHECK(asked("Who is Melinia?") == Names{"Melina"});
+}
+
 TEST_CASE("The shipped encyclopedia: its records read, and its golden is the committed one") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());

@@ -2783,6 +2783,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         notes_.back().result = "ok";
         return {};
       }
+      notes_.back().result = error;
       return answer(id, error, error == "busy"             ? kForgetBusy
                                : error == "read_only"      ? "An earlier journey is read only."
                                : error == "not_now"        ? "Load a character first."

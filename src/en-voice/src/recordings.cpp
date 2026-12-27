@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <optional>
+#include <utility>
+
+#include "en/proto/blake3.hpp"
 
 namespace en::voice {
 
@@ -49,6 +52,43 @@ bool letter_before(std::string_view s, std::size_t i) noexcept {
 }
 
 }  // namespace
+
+std::string voice_name(std::string_view name) {
+  std::string out;
+  bool lost = false, gap = false;
+  for (std::size_t i = 0; i < name.size() && out.size() < 60;) {
+    const char first = name[i];
+    char c = first;
+    if (static_cast<unsigned char>(first) >= 0x80) {
+      std::size_t at = i;
+      c = next_plain(name, at);
+      const bool latin = static_cast<unsigned char>(first) == 0xC3 && at > i + 1 && c != '_';
+      if (!latin) {
+        lost = lost || (static_cast<unsigned char>(first) >= 0xC3 && static_cast<unsigned char>(first) != 0xE2);
+        c = ' ';
+        ++i;
+      } else {
+        // The capitals stand in the first half of the letters.
+        if (static_cast<unsigned char>(name[i + 1]) < 0xA0) c = static_cast<char>(c - ('a' - 'A'));
+        i = at;
+      }
+    } else {
+      ++i;
+    }
+    if (c == '\'') continue;
+    if (c != '-' && !letter_at(std::string_view(&c, 1), 0)) {
+      gap = !out.empty();
+      continue;
+    }
+    if (std::exchange(gap, false)) out += ' ';
+    out += c;
+  }
+  if (!lost && !out.empty()) return out;
+  proto::Blake3 hash;
+  hash.update(name);
+  const proto::Blake3::Digest d = hash.finish();
+  return "Voice " + std::to_string(d[0] * 65536u + d[1] * 256u + d[2]);
+}
 
 Recording judge_recording(std::string_view name, std::string_view wav, std::string_view words) {
   Recording r;

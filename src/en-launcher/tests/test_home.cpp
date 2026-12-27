@@ -281,6 +281,10 @@ TEST_CASE("the Logs page: what is there, and how a packing went") {
   CHECK(logs_there(2, 1024 * 1024) == "2 files, 1.0 MB");
   LogsPacked p{true, false, "EldenNet-logs-1.7z", 23, 0, 0, 3 * 1024 * 1024 + 200 * 1024};
   CHECK(logs_said(p) == "Packed: EldenNet-logs-1.7z, 3.2 MB, with 23 files in it.");
+  p.downloads = true;
+  CHECK(logs_said(p) == "Packed: EldenNet-logs-1.7z, 3.2 MB, with 23 files in it. It is in your Downloads folder.");
+  p.downloads = false;
+  CHECK(steps_pack_name("0.1.0-prealpha.20", "2026-12-28") == "EldenNet-0.1.0-prealpha.20-steps-2026-12-28");
   p.unread = 1;
   p.left = 1;
   CHECK(logs_said(p) ==

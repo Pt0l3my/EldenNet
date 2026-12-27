@@ -619,6 +619,7 @@ void apply_session() {
 void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG::ActorParts* parts) {
   a.a.entity_id = 20000 + index;
   a.a.model = options().joints.empty() ? 0x1100 + 0x10 * (index % 5) : 0;  // --joints: the common human body
+  if (options().joints.size() == 3 && options().joints[2] == 1 && index != 0) a.a.model = FG::kFrameModel;
   a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   if (index == 3 && !options().near_rig.empty()) a.a.npc_param_id = 523'990'000;  // --near-rig: of a kind that can speak
@@ -675,7 +676,7 @@ void pose_rig(FG::Actor& actor, bool sits) {
     actor.a.rig = make<FG::Rig>();
     actor.a.rig->joints = static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kRigJoints>>()));
     actor.a.rig->mark = make<FG::RigMark>();
-    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
+    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, 0x20 before its place: none, (0, 0, 0, 1)
     actor.a.parts->motion->spare[14] = 0x80;
   }
   const float head = sits ? 0.85f : 1.6f;
@@ -704,6 +705,25 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
                                             : 0.01f * static_cast<float>(k);
     actor.a.figure->stance->joints[k] = {{{c, 0.0f, s, pos[0] + 0.03f}, {0.0f, 1.0f, 0.0f, pos[1] + up},
                                           {-s, 0.0f, c, pos[2] + 0.02f}}};
+  }
+}
+
+// --joints S,E,1: the same for a body of the second table, which turns about its own feet with its joints.
+void place_frame(FG::Actor& actor, bool sits, float turn) {
+  if (actor.a.figure == nullptr) {
+    actor.a.figure = make<FG::Figure>();
+    actor.a.figure->frame = make<FG::Frame>();
+    actor.a.figure->frame->joints =
+        static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kStanceJoints>>()));
+  }
+  const std::array<float, 4> turned{0.0f, std::sin(turn / 2.0f), 0.0f, std::cos(turn / 2.0f)};
+  std::memcpy(actor.a.parts->motion->spare, turned.data(), sizeof turned);  // 0x20 before its place, as in the game
+  const float head = sits ? 0.65f : 1.48f;
+  for (std::uint32_t k = 0; k < FG::kStanceJoints; ++k) {
+    const float up = k == FG::kStanceHead   ? head
+                     : k == FG::kStanceNeck ? head - 0.105f
+                                            : 0.01f * static_cast<float>(k);
+    actor.a.figure->frame->joints[k] = {{0.0f, up, 0.25f, 1.0f}, {0.0f, 0.6f, 0.0f, 0.8f}, {1.0f, 1.0f, 1.0f, 1.0f}};
   }
 }
 
@@ -1875,7 +1895,10 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   if (!o.joints.empty()) {
     const bool sits = w.world_s >= static_cast<float>(o.joints[0]) && w.world_s < static_cast<float>(o.joints[1]);
     fakegame::place_joints(*w.player, false, w.world_s);
-    for (std::size_t i = 0; i < w.npcs.size(); ++i) fakegame::place_joints(*w.npcs[i], sits && i == 0, w.world_s);
+    for (std::size_t i = 0; i < w.npcs.size(); ++i) {
+      const auto place = o.joints.size() == 3 && o.joints[2] == 1 ? fakegame::place_frame : fakegame::place_joints;
+      place(*w.npcs[i], sits && i == 0, w.world_s);
+    }
   }
   // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
   // a line at each change.

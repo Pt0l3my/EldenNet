@@ -41,6 +41,11 @@ struct Recording {
 // A name as it is compared: small letters, accents off, `_` for a space, a hyphen or any other mark between words.
 [[nodiscard]] std::string plain_name(std::string_view name);
 
+// A character's name as a speech server is told it, for it takes a file's name for the voice's (the owner, 2026-12-27:
+// "it's always <NPC name>.wav"): letters without accents, digits, spaces and hyphens alone, since a server puts a mark
+// of its own in the place of anything else. One in other letters is told by a number, so that no two become one voice.
+[[nodiscard]] std::string voice_name(std::string_view name);
+
 // One who may speak: the persona's id, and the name they are shown by.
 struct Person {
   std::string id;
