@@ -3041,6 +3041,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **So a line lasts exactly as long as the sound its number leads to.** What could silence it and hold it is a sound that is there, is silent and is long enough.
 - **Such sounds LIKELY are there.** Of the 11,577 sounds in the voices' banks 72 are no recording: they are made as they play. A maker of silence is one such kind, a maker of tones another; which these are wasn't counted. And 27 rows of the talk sheet lead to a sound's entry with no recording behind it, by the ordinary rule for a voice's name.
 - **What isn't known:** the kind, the lengths, and in how many banks they lie. LIKELY each lies in its own map's bank, and is of use beside that speaker alone. A count of these would be a new question to the owner. It waits: the voices' loudness, which Lodestar has found as one number, comes first.
+- *Later, 2026-12-27:* counted: all 72 are LIKELY silence, and one of 5 to 15 s lies in the bank that LIKELY is always loaded: y1.193.
 
 ### y1.189 A silent recording is told by its head, and what a hostile script could cost
 
@@ -3093,3 +3094,14 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **It isn't so for people we know:** Tragoth, Okina and Jerren stood in peace on 0 in the festival's fight, before anybody called them and after the general's fall. With a persona 0 still counts as peace.
 - **The mend (a trial, offered on `test/struck-first`):** a look at a card on a team that names no side is neither peace nor enmity, and what was seen before it holds. So a soldier struck in peace stays so when his side is gone for a while in between.
 - **Not covered:** a kind of foe on a team that is in no hostile set still counts as at peace until it strikes. The set isn't known to be whole (WHY§1771).
+
+### y1.193 The game has silent sounds for its voices: three that rows lead to, two of them 5 to 15 s long
+
+`2026-12-27` · FACT for the counts, LIKELY that they are silence and that the one bank is always loaded · `#devkit` `#datapiler` `#voices` `#talk` · refs: O267, proposal 0018, WHY§2053, y1.188, y1.189, 0013 §21.12, DataPiler DP65, `en-0120`
+
+- **72 of the voices' 11,577 sounds have no recording, and all are of one maker,** the one taken for silence. 69 of them last under 3 s, lie in one bank, and no row of the talk sheet leads there. One lasts 3 to 5 s (19 rows) and two 5 to 15 s (9 rows), none longer.
+- **The two long ones lie in two banks,** and one of these is the bank that goes by no number, LIKELY loaded everywhere. Five of the 52 people asked about have a voice in one of the two.
+- **No recording is silent or nearly so:** each of the 9,825 with a head holds more than 4,000 bytes a second. y1.188 thought of a second maker, of tones; there is none.
+- **What it means for the takeover:** a line made to lead to the long one of the common bank would LIKELY stand unheard for 5 to 15 s, whoever speaks. 74% of the recordings last under 5 s, so for the time of most lines that is enough. The voices' loudness can stay alone.
+- **A sign that a sound outside the speaker's own bank plays:** in Lodestar's round a number that looked free played an effect of 7.8 s (y1.188).
+- **Not known:** the exact lengths (on the PC the reader sees them), whether a row leads to that very one, and whether the bank is there in play. A trial in the game settles the last.

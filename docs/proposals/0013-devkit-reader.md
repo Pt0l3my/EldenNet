@@ -1916,6 +1916,26 @@ owner's yes and for the next run they make anyway.
   look in the bank of the one who speaks, and hand over a number or say that there is none.
 - If there is none, what is left is the voices' loudness (Lodestar's first way), which quietens everybody who speaks just then.
 
+**Counted (job `en-0120`, DataPiler 0.2.77, game 2.7.2.0, 2026-12-27).** There are such sounds, few and short of a quarter of a minute.
+
+| Silent sounds | Sounds | In banks | Rows of the talk sheet that lead there |
+|---|---|---|---|
+| Under 3 s | 69 | 1 | 0 |
+| 3 to 5 s | 1 | 1 | 19 |
+| 5 to 15 s | 2 | 2, one of them the one that goes by no number | 9 |
+| Longer | 0 | | |
+
+- **All 72 sounds without a recording come from the maker 101**, each with 12 bytes of settings in an entry of its own, and every first setting reads as a length that makes
+  sense. So the lead above stands well (LIKELY still, until one is played), and there is no maker of tones.
+- **No recording is silent, or nearly:** all 9,825 with a head hold more than 4,000 bytes a second and a largest packet above 128 bytes.
+- **How far 5 to 15 s reaches.** 7,281 of the 9,825 recordings (74%) last under 5 s, 2,537 last 5 to 15 s and 7 longer. The exact length of the two isn't in the count; the
+  reader sees it on the PC.
+- **The one that matters lies in the bank that goes by no number,** as that one is LIKELY loaded everywhere. Of 52 people asked about, 5 have a voice in one of the two banks.
+- **Not told:** whether any of the 9 rows leads to that very one, as they are counted for both together. Without a row its number isn't known, but any number whose name has the
+  same sum would do as well for the game, and those can be tried out.
+- **Next** is a trial in the game: a line of somebody far from both banks' people, with that number for its voice. It stands unheard for as long as the sound lasts, or it is
+  passed over at once, and then that bank isn't there.
+
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
 `leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
