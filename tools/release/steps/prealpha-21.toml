@@ -1,0 +1,84 @@
+# What to test in 0.1.0-prealpha.21, drawn in the game's own picture (O265): one line told in passing becomes a memory of
+# its own, named by what it is about, to be worded anew (WHY 2102); what is said brings back the memories it is about
+# (O283), with the bigger search model too, fetched when picked (O284); and the game's own talk, only read (O267). In a
+# copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and none takes more
+# than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-21"
+what = "One line remembered, and brought back"
+
+[[step]]
+title = "Tell Kale your trade"
+where = "Limgrave, the grace Church of Elleh. Merchant Kale sits by the fire in the ruined church there."
+do = "Press B and tell him only this: I was a baker before I came here. When he has answered, press Escape and wait beside him for ten seconds."
+should = "He answers you. One line is enough now for him to remember it."
+button = "Told him"
+minutes = 1
+
+[[step]]
+title = "Baker becomes fisher"
+where = "The menu, F5: History, Memories."
+do = "Choose Kale. Find the row about your trade and press Edit on it. Write fisher in place of baker and press Enter. Close the menu, press B beside him and ask: What was my trade?"
+should = "The row begins with what it is about, such as Baker. It shows your new words, and he says that you were a fisher."
+button = "A fisher"
+minutes = 2
+
+[[step]]
+title = "A greeting is no memory"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press B and say only: Hello! When he has answered, press Escape and wait ten seconds. Then look at his rows again: F5, History, Memories, Kale."
+should = "No new memory of the greeting. The last talk may have a row of its own."
+button = "No new memory"
+minutes = 1
+
+[[step]]
+title = "Tell him three more things"
+where = "Beside Merchant Kale, at the grace Church of Elleh."
+do = "Press B and tell him, each once he has answered: My horse Bramble ran off in a storm. My sister weaves cloth in the north. I am afraid of deep water. Then press Escape and wait ten seconds."
+should = "He answers each. Under History, Memories, there is a row for each of the three, or nearly."
+button = "Told him all three"
+minutes = 2
+
+[[step]]
+title = "Brought back by what you say"
+where = "The menu, F5: Behaviour, Awareness, the card Their memory. Then Merchant Kale."
+do = "Set Memories in a reply to 3 and close the menu. Press B beside him and say: I miss riding. Then ask: Should I learn to swim?"
+should = "First he thinks of your horse, then of your fear of deep water, though he may carry only three memories into a reply now."
+button = "He remembered both"
+minutes = 2
+
+[[step]]
+title = "The bigger search model"
+where = "The menu, F5: Behaviour, Awareness, How memories are found."
+do = "Choose A bigger one. It is fetched once, 137 MB from huggingface.co. Wait until its row says In use. Then close the menu, press B beside Kale and say: The cloth I wear is from home."
+should = "The row counts up while it is fetched. He thinks of your sister who weaves."
+button = "In use, and she came up"
+minutes = 2
+
+[[step]]
+title = "How much it matters"
+where = "The menu, F5: History, Memories, with Kale chosen."
+do = "Press Matters on the row about your horse and choose Never forgotten. Then set Memories in a reply back to 8 under Behaviour, Awareness."
+should = "The row shows Never forgotten at once."
+button = "It shows the new word"
+minutes = 1
+
+[[step]]
+title = "The game's own talk, only read"
+where = "The menu, F5: Settings, Interface. Then Merchant Kale, at the grace Church of Elleh."
+do = "Turn on EldenNet speaks the game's talks and close the menu. Talk to him with the GAME'S OWN talk key until his list is up. Choose an entry that makes him speak and hear him out. Leave the list, and do the same once more."
+should = "All is as ever: his own voice, his own words, his list and his shop. EldenNet only reads along this time."
+button = "Talked to him twice"
+minutes = 2
+
+[[step]]
+title = "Turn it off again"
+where = "The menu, F5: Settings, Interface."
+do = "Turn EldenNet speaks the game's talks off."
+should = "The switch is grey and says Off."
+button = "Off"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F7 now, then close the game. Everything of this round is packed into one file in your Downloads folder: send me that one. No voice file of yours is in it, nor its name."
