@@ -239,7 +239,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   }
   std::set<std::string> offered;
   for (const CheckOffer& c : in.checks) offered.insert(c.key);
-  std::uint32_t next = 1;
+  std::uint32_t next = std::max(old.next_keepsake, 1u);
   for (const Keepsake& k : old.keepsakes) {
     std::uint32_t n = 0;  // "k12"'s number; an id of another form takes none
     if (k.id.size() > 1) (void)std::from_chars(k.id.data() + 1, k.id.data() + k.id.size(), n);
@@ -489,7 +489,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   evict(kOthersMax, [](const Keepsake& k) { return !about_npc(k).empty(); });
   evict(8, [](const Keepsake& k) { return about_npc(k).empty(); });
   j.keepsakes = std::move(out);
-  v.next_keepsake = next;
+  j.next_keepsake = v.next_keepsake = next;
   // 7. Promotion: each check key as it stands now.
   for (const Keepsake& k : j.keepsakes) {
     if (k.check_key && ctx.proved && ctx.proved(*k.check_key)) {
