@@ -188,6 +188,11 @@ end the steps that were not gathered by number, with a second run of the job, wh
   player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
   spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
   text.
+  A field is told as one of texts when at least half of its numbers above nothing are ids of some text table, the 24 with
+  the most different ones; and as one of flags when it holds eight different flags or more and is not mostly other
+  numbers. A plain number (a price) and anything of one or two bytes are not told. It needs no step of its own: the walk
+  runs at the title and again after the first press, there a second or two in round 41, so it can ride in any job
+  (package 73's list job does).
 - `[seek.items]`, with `tables = true` (since package 56): the names of the game's items by their numbers. `goods`,
   `weapons`, `armour`, `talismans` and `ashes` each name up to three entries of the text's store, in the order they are
   searched; `list = { at, off, step, len }` says where a list of goods is: in the sheet itself (`at` left out or 0), or
