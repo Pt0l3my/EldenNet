@@ -3131,3 +3131,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Mended by the order:** the second try goes before all that waits. It costs the page one sentence's time and no longer that of the whole reply.
 - **A line's two limits must know each other.** A line of their own waits for its voice up to 20 s, and is good for 30 s after it was written. One that first waits 10 s or more for something else, such as the game's own text on the screen, came to its end while it still waited for a voice that never came, and wasn't shown at all. The wait ends half a second before the line does now, as it did already for lines with a time to be said by.
 - (METHOD) A new wait is held against every other limit that runs at the same time, with a test each.
+
+### y1.197 The ten gaols end their fights by one shared event, so two more falls are known
+
+`2026-12-27` · FACT for the numbers and for the name on Stormhill's bar, LIKELY for the peninsula's prisoner · `#devkit` `#flags` `#lore` · refs: en-0067, en-0065, y1.114, y1.127; asked by Lore (68)
+
+- **Two falls for the catalogue, both from en-0067:** the prisoner of the Stormhill Evergaol is body 1042370800 on `m60_42_37`, and 1042370800 is set when that prisoner falls. The one of the Weeping Evergaol is body 1042330800 on `m60_42_33`, and 1042330800 is set in the same way.
+- **Why these are the gaols:** the fights in the gaols share events of their own (90005880 for the fall, 90005882 for the bar; the plateau's has its own in place of the first). Ten fights in the whole game use them, as many as there are Evergaols, one on each map. On the peninsula's maps and on Stormhill's there is one each.
+- **Who they are:** the name on Stormhill's bar holds "crucible knight" (en-0065). The name on the peninsula's was never asked. The body's model is 7100, and that this is a warrior of Zamor is a lead from outside.
+- **`boss.gaol_prisoner` is Darriwil, in the Forlorn Hound Evergaol:** the name on the bar of 1044350800 holds his (`leads/bar-names.json`), and the map is `m60_44_35`, in the south of Limgrave. "By the lake" in the catalogue's note misleads.
+- **Taken back?** Seven of the ten were asked about in en-0104 and never are. These two were not asked. The event is the same, so LIKELY neither are they.
