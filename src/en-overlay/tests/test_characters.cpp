@@ -111,12 +111,12 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
   // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263). A voice tried or a
-  // recording heard sounds on this PC.
+  // recording heard sounds on this PC; and the bigger search model is fetched onto its disk (O284).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
                                             "memory.forget_journey", "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack",
                                             "voice.try", "voice.folder", "voice.hear", "voice.remove",
-                                            "voice.add"});
+                                            "voice.add", "search.fetch", "search.stop", "search.remove"});
   CHECK(pages["file_commands"] == json{"voice.add"});  // a sound file of the player's own (O277)
   CHECK(pages["minor"] == 44);  // the floor's (GraceUI 0.2.190, D511), on 1.43's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
@@ -124,15 +124,15 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   }
   // Sensitive settings: EldenNet itself (turned off from another device, no device could turn it on), the developer
   // view, the recordings and the journey's pictures (what is written to this PC's disk, WHY§1130), where recordings and
-  // sentences are sent to be spoken (O260), and nothing else
-  // (S11.4.e).
+  // sentences are sent to be spoken (O260), the bigger search model, which is fetched when it is picked (O284), and
+  // nothing else (S11.4.e).
   std::vector<std::string> sensitive;
   const json description = json::parse(settings_description());
   for (const json& s : description["settings"]) {
     if (s.value("sensitive", false)) sensitive.push_back(s["key"]);
   }
   CHECK(sensitive == std::vector<std::string>{"enabled", "debug.panel", "debug.record_sessions", "journey.pictures",
-                                              "voice.server"});
+                                              "voice.server", "memory.search_model"});
 }
 
 TEST_CASE("characters: the list and a general profile hold what a first meeting shows, in our labels") {

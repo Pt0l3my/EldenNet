@@ -3521,7 +3521,7 @@
             "value": "Read"
           },
           {
-            "label": "All 100",
+            "label": "All 101",
             "value": "As shipped"
           }
         ],
@@ -3638,6 +3638,33 @@
         "now": "Cannot be read",
         "played": "14 September 2026, 18:00",
         "slot": "Slot 3"
+      }
+    ]
+  },
+  "search.model": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Model",
+        "tag": "mark",
+        "tag_tone": "tone"
+      },
+      {
+        "id": "state",
+        "label": "State"
+      }
+    ],
+    "rows": [
+      {
+        "id": "small",
+        "name": "EldenNet's own",
+        "state": "In use"
+      },
+      {
+        "id": "bigger",
+        "name": "The bigger one",
+        "remove": "bigger",
+        "state": "On this PC, not in use"
       }
     ]
   },

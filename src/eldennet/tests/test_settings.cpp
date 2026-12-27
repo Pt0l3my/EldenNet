@@ -838,6 +838,24 @@ TEST_CASE("settings: what changed by hand between two readings of the file, each
   CHECK(off == 1);
 }
 
+TEST_CASE("settings: memory.search_model, one of two words, written back as one (O284)") {
+  CHECK_FALSE(parse_settings("", false).settings.bigger_search);
+  CHECK(parse_settings("[memory]\nsearch_model = \"bigger\"\n", false).settings.bigger_search);
+  CHECK_FALSE(parse_settings("memory = { search_model = \"small\" }\n", false).refused);
+  for (const char* wrong : {"memory = { search_model = \"huge\" }\n", "memory = { search_model = true }\n",
+                            "memory = { model = \"small\" }\n"}) {
+    CHECK(parse_settings(wrong, false).refused);
+  }
+  const auto written = edit_settings("schema = 2\n", {SettingsEdit{"memory.search_model", true, false, "bigger", false, 0}}, false);
+  REQUIRE(written.ok);
+  const Settings back = parse_settings(written.text, false).settings;
+  CHECK(back.bigger_search);
+  const auto by_hand = changed_by_hand(back, Settings{});
+  REQUIRE(by_hand.size() == 1);
+  CHECK(by_hand[0].key == "memory.search_model");
+  CHECK(by_hand[0].text == "small");
+}
+
 TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
   CHECK(parse_settings("", false).settings.journey_pictures == 300);
   LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);

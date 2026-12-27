@@ -2433,7 +2433,12 @@
             "value": "Read"
           },
           {
-            "label": "All 100",
+            "code": true,
+            "label": "Changed by you",
+            "value": "memory.search_model = \"bigger\""
+          },
+          {
+            "label": "The other 100",
             "value": "As shipped"
           }
         ],
@@ -2507,6 +2512,33 @@
     "share": {
       "blocked": "Say what happened first: write it above, then press Add to the report."
     }
+  },
+  "search.model": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Model",
+        "tag": "mark",
+        "tag_tone": "tone"
+      },
+      {
+        "id": "state",
+        "label": "State"
+      }
+    ],
+    "rows": [
+      {
+        "id": "small",
+        "name": "EldenNet's own",
+        "state": "In use"
+      },
+      {
+        "id": "bigger",
+        "name": "The bigger one",
+        "state": "41 of 137 MB are here",
+        "stop": "bigger"
+      }
+    ]
   },
   "search.people": {
     "rows": [

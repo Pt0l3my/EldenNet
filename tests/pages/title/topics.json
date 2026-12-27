@@ -1594,7 +1594,7 @@
             "value": "Read"
           },
           {
-            "label": "All 100",
+            "label": "All 101",
             "value": "As shipped"
           }
         ],
@@ -1660,6 +1660,33 @@
     "share": {
       "blocked": "Say what happened first: write it above, then press Add to the report."
     }
+  },
+  "search.model": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Model",
+        "tag": "mark",
+        "tag_tone": "tone"
+      },
+      {
+        "id": "state",
+        "label": "State"
+      }
+    ],
+    "rows": [
+      {
+        "id": "small",
+        "name": "EldenNet's own",
+        "state": "In use"
+      },
+      {
+        "id": "bigger",
+        "name": "The bigger one",
+        "remove": "bigger",
+        "state": "On this PC, not in use"
+      }
+    ]
   },
   "search.people": {
     "rows": [

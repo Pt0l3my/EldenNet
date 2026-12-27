@@ -21,6 +21,7 @@
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
 #include "samples_fixture.hpp"
+#include "search_fixture.hpp"
 #include "voice_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "saved_fixture.hpp"
@@ -327,6 +328,9 @@ const char* const kClosed = "off_game";
 // The log lines a state's session wrote, invented in the log's own vocabulary, each at the level the DLL writes it
 // (the fixtures': their topics.json, compared in the Linux builds alone, and invariant 1's check, in every build).
 void feed(Space& s, std::string_view state) {
+  if (const auto* f = en::overlay::test::search_fixture(state); f != nullptr && f->picked) {
+    s.set_value(en::overlay::kSearchModelKey, "bigger");
+  }
   constexpr LogLevel info = LogLevel::Info;
   constexpr LogLevel warning = LogLevel::Warning;
   if (state == kClosed) {
@@ -413,6 +417,7 @@ SpaceFacts facts_of(std::string_view state) {
     f.payloads = en::overlay::test::payloads_fixture("title");
     f.voice = en::overlay::test::voice_fixture("title");
     f.samples = en::overlay::test::samples_fixture("title");
+    f.search_model = en::overlay::test::search_fixture("title");
     f.memory = en::overlay::test::saved_memory_fixture();
     f.saved = &en::overlay::test::saved_fixture();
     static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
@@ -437,6 +442,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
   f.voice = en::overlay::test::voice_fixture(state);            // Voice › Text-to-speech (voice_fixture.hpp)
   f.samples = en::overlay::test::samples_fixture(state);        // Voice › Voice samples (samples_fixture.hpp)
+  f.search_model = en::overlay::test::search_fixture(state);    // Behaviour › Awareness' search model
   return f;
 }
 
@@ -605,7 +611,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
                                           "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again",
                                           "voice.choose", "voice.turn", "voice.take_off", "voice.part",
-                                          "voice.words", "voice.remove", "voice.add"}));
+                                          "voice.words", "voice.remove", "voice.add", "search.fetch", "search.stop",
+                                          "search.remove"}));
   // The floor's minor, GraceUI 0.2.190's (D264: register_pages refuses a newer one): 1.44's window for a row's words
   // (D511), on 1.43's own things in the search at
   // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
@@ -674,10 +681,13 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           ++row_actions;
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
-                 command.starts_with("memory.") || command.starts_with("voice.")));
+                 command.starts_with("memory.") || command.starts_with("voice.") || command.starts_with("search.")));
           CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" ||
-                                                 command == "memory.delete" || command == "voice.remove"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command == "memory.edit" || (command.starts_with("voice.") && command != "voice.remove")));
+                                                 command == "memory.delete" || command == "voice.remove" ||
+                                                 command == "search.remove"));
+          CHECK(a.value("confirm", std::string()).empty() ==
+                (command == "models.list" || command == "memory.edit" || command == "search.fetch" ||
+                 command == "search.stop" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -699,7 +709,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   // Three on each of the two tables of Models and servers, Memories' Edit, Delete and Forget this character, eight on Voice
   // samples and four on Custom voice samples.
-  CHECK(row_actions == 21);
+  CHECK(row_actions == 24);  // and three on the search model's
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -850,7 +860,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   Space s;
   REQUIRE(s.valid());
   json defaults{{"enabled", true}, {"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
-                {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
+                {"journey.pictures", 300}, {"memory.search_model", "small"}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
                 {"chat.stay", false},
                 {"pools.max_jobs_per_session", 0}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
@@ -884,11 +894,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 100);
+  CHECK(s.values().size() == 101);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 100);
+  CHECK(body["description"].size() == 101);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3554,7 +3564,9 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people"}) topics[topic] = s.body(topic, f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people", "search.model"}) {
+    topics[topic] = s.body(topic, f);
+  }
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);
@@ -3716,9 +3728,11 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 // time; the tests sent the command's word, and passed. What a page sends is read from the page here.
 TEST_CASE("space: every button and form of the pages is taken by its command, sent as the page sends it") {
   const json pages = json::parse(en::overlay::space_pages());
-  // In the world first, then at the title, where a server of the player's own stands on the list.
-  const std::array<std::pair<const char*, json>, 2> at_states = {
-      {{"world", fixture_topics("world")}, {"title", fixture_topics("title")}}};
+  // In the world first, then at the title, where a server of the player's own stands on the list, and with others,
+  // where the bigger search model is on its way.
+  const std::array<std::pair<const char*, json>, 3> at_states = {{{"world", fixture_topics("world")},
+                                                                  {"title", fixture_topics("title")},
+                                                                  {"multiplayer", fixture_topics("multiplayer")}}};
   struct Row {
     const char* state;
     json row;
