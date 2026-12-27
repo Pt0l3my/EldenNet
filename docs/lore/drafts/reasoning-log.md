@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2089 (2026-12-27). One waits.
+The last numbered one is WHY 2089 (2026-12-27). Three wait.
 
 **2026-12-27 · METHOD · A direction names the place that it is counted from, and the way out has a line of its own.** `#lore #prompt #models`
 A library line is told in every land where somebody holds it. "To the north lies X" is true where its writer stood and
@@ -12,3 +12,16 @@ line. With each direction counted from a named land, none of 56 had one. The lar
 way out is asked for from inside: a line that tells the way in doesn't answer it well, and a part of a busy entry
 brings its neighbours along. One short line of its own for each land was told in 112 of 112 replies, seven speakers
 over both models. (Lore's sheets V106 and V107; B191 and B192.)
+
+**2026-12-27 · METHOD · A search phrase that is a whole question in itself may only stand at a sentence's end.** `#lore #knowledge`
+"Any news?" is a question of its own; "Any news of the castle?" asks for the castle. A phrase found anywhere in the
+line can't tell the two apart, and leaving out phrases loses the short question. So a search word may end in a full
+stop, and then holds only where a sentence ends in it, a few small words aside ("today", "friend", "for me"). Before,
+19 questions of the harm comparison changed; with it, 11, and the four that ask for news are meant to. Lore's sheet
+B196, `unit_select.cpp`.
+
+**2026-12-27 · METHOD · Search words that are common things weigh on what is found by its looks.** `#lore #knowledge`
+What is asked for by its looks is found by rare words, counted over the topics and texts of all lines. One new line
+with eight topics on the sky and the light made both words common, and a city in the sky and a blue light that one
+steps into were found no more. In an alias the same words weigh nothing. So a new line's everyday words belong in an
+alias, and the comparison before and after is run on every new line. Lore's sheet B196.

@@ -88,3 +88,12 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Leaves out:** the ways by which one can be carried to the manor.
 - **Who would know it, and from when:** the mountain's and the manor's own people; others as hearsay.
 - **Lexicon:** Volcano Manor, Mount Gelmir, Altus Plateau, Bridge of Iniquity.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:** - [OWN] the manor and the Tarnished whom it takes in; after its lord's fall, his death (level 2).
+  Every fact stands in the notes above or in the notes of its own land; that people talk of it is ours. - After the
+  burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (the mountain and the manor); others by hearsay. From the
+  start.

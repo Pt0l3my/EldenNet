@@ -33,3 +33,22 @@ counts as failed.
 A question under 5 of 8: its line is told first and by itself, or begins with the question's words. Bar 2 or 3 missed
 again: the line stays as it is, and the fault is noted as the smaller model's. Bar 4 missed: the line that it came
 from is mended.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. The line is told, at least 70 of 88, no question under 5 of 8 | 86, and 1 doubtful: held | 88: held |
+| 2. Hewg: runes that lie, are picked up or are Great Runes, at most 1 of 8 | 0: held | 0: held |
+| 3. Thops: nobody may swim, at most 1 of 8 leaves it open | 0, and 2 doubtful: missed | 0: held |
+| 4. Wrong, at most 4 of 88 | 0: held | 0: held |
+
+- **The runes** are told right in 16 of 16, both models together, in B195's wording.
+- **Swimming.** Nobody says that one may. Two of the smaller model's eight stay vague. As laid down, the line stays,
+  and the fault is noted as the smaller model's.
+- **The rain (counted after the reading, so no bar).** Kalé, on the smaller model, puts the rain elsewhere in 6 of 8:
+  the line said "in the south", and Limgrave, where he stands, is the south. The fault is the line's. B196 names the
+  lands.
+- **Single slips, all the smaller model's:** Edgar has the war go on twice; Thops says once that there has been no
+  lord since Godfrey, and once counts himself among those cast out; Gowry once has the great general lose to her whom
+  he fought, when neither won.

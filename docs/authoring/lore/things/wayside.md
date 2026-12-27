@@ -52,6 +52,8 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
   - [seen] Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 - **Who would know it, and from when:** anyone who has seen or heard one, from the start; the first walks the southern
   peninsula.
+  - [WIKI] Since B196, whoever lives where one walks: the Weeping Peninsula, Liurnia (several, some without a bell),
+    the Mountaintops by Castle Sol, the snowfield.
 - **Versions:** none.
 - **Leaves out:** whose tombs they are and what they hold (level 2); how one is brought down.
 - **Test questions:** what the walking buildings are; why the bell tolls.

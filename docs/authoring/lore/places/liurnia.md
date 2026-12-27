@@ -266,3 +266,12 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Leaves out:** the lift's medallion (told with the lift), and the ways that are somebody's secret.
 - **Who would know it, and from when:** anyone of Liurnia. From the start.
 - **Lexicon:** Liurnia, Stormveil Castle, Altus Plateau, Grand Lift of Dectus.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:** - [OWN] the academy and its shut gates; after its queen's fall, that she was brought low in her
+  own hall. Every fact stands in the notes above or in the notes of its own land; that people talk of it is ours. -
+  After the burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (the lake country and the academy); others by hearsay.
+  From the start.

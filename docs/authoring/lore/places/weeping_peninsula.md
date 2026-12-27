@@ -114,3 +114,11 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
 - **Leaves out:** What stands in the church to be found.
 - **Who would know it, and from when:** as the region's own rule has it, from the start.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:** - [OWN] Castle Morne, whose servants rose against their masters and took it. Every fact stands in
+  the notes above or in the notes of its own land; that people talk of it is ours. - After the burning of the Erdtree,
+  that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (the peninsula); others by hearsay. From the start.

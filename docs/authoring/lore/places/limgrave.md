@@ -236,3 +236,12 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** the way round the castle by the cliff, which is a find, and every sending gate.
 - **Who would know it, and from when:** anyone of Limgrave; road folk. From the start.
 - **Lexicon:** Limgrave, Stormveil Castle, Liurnia, Caelid, Weeping Peninsula.
+
+### talk: what is talked of there (B196)
+
+- **Held to be so:** - [OWN] the lord up at Stormveil, those who go up to serve him and do not come down whole; after
+  his fall, his death and the open road. Every fact stands in the notes above or in the notes of its own land; that
+  people talk of it is ours. - After the burning of the Erdtree, that alone (level 2).
+- **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
+- **Who would know it, and from when:** whoever lives there (Limgrave, Stormhill and the castle); others by hearsay.
+  From the start.
