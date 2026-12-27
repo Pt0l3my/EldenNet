@@ -1,0 +1,18 @@
+# The replies of v95-left-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Gone from the lake, and he left no word."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not lately. His fire is cold."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not since he left the woods."
+first_token_ms = 600
+chunk_ms = 40

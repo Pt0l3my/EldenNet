@@ -403,7 +403,8 @@ text    = "Old ruins stand in the shallows and along the shores of Liurnia's lak
   [[entry.part]]
   id      = "lookout"
   topics  = ["lookout tower", "highway lookout tower", "watchtower"]
-  text    = "A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes at whoever comes near."
+  lexicon = ["Highway", "Lookout", "Tower", "Liurnia"]
+  text    = "A Highway Lookout Tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes at whoever comes near."
 
 # B123: where to go, asked in the lake country, which lies north of the castle that a newcomer is sent to first.
 [[entry]]
@@ -518,6 +519,12 @@ review  = "B154-caves-and-tombs-by-name"
     spoiler = 1
     text    = "The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on the high ground in the south of Liurnia, looking over the lake."
 
+  [[entry.part]]
+  id      = "royal_grave"
+  topics  = ["royal grave evergaol", "royal grave", "evergaol by the manor"]
+  lexicon = ["Royal", "Grave", "Evergaol", "Liurnia"]
+  text    = "The Royal Grave Evergaol, a ring of old stone, lies behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back."
+
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]
 id      = "lore.places.liurnia.rule"
@@ -556,3 +563,41 @@ content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
 text    = "In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near the far end of the bridge that runs south-east from the academy's gate."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.liurnia.wayside"
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.liurnia.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "ainsel_well"
+  topics  = ["ainsel river well", "ainsel well", "lift to the ainsel"]
+  near    = ["this well", "that well", "old well", "a lift down"]
+  lexicon = ["Ainsel", "River", "Well", "Liurnia"]
+  text    = "The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a golem before it. A lift in it goes far down."
+
+  [[entry.part]]
+  id      = "temple_quarter"
+  topics  = ["temple quarter"]
+  lexicon = ["Temple", "Quarter", "Albinaurics"]
+  text    = "The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them."
+
+  [[entry.part]]
+  id      = "revenger"
+  topics  = ["revenger's shack", "shack of the revenger"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Revenger", "Shack", "Liurnia", "Erdtree"]
+  text    = "The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree."
+
+  [[entry.part]]
+  id      = "artists_shack"
+  topics  = ["artist's shack in liurnia", "artist's shack of liurnia", "painter's shack in liurnia"]
+  near    = ["artist's shack", "painter's shack", "shack with a painting", "that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Liurnia", "Artist", "Shack"]
+  text    = "The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a picture in it."

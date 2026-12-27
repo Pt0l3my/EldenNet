@@ -1,0 +1,13 @@
+# The replies of v94-places-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "South-west of the drowned village, and nobody home."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A hole with a lift in it, over in the Mistwood."
+first_token_ms = 600
+chunk_ms = 40

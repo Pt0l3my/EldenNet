@@ -1,0 +1,13 @@
+# The replies of v94-places-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Misbegotten, I am sorry to say."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "High in the west of the city."
+first_token_ms = 600
+chunk_ms = 40

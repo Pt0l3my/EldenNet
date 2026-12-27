@@ -927,7 +927,27 @@ ng = "unknown"
 src = ["en-0067", "y1.114"]
 verified = false
 spoiler = 0
-note = "The prisoner of the gaol by the lake in Limgrave defeated."
+note = "The prisoner of the gaol in the far south of Limgrave defeated."
+
+[[flag]]
+alias = "boss.stormhill_prisoner"
+id = 1042370800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.197"]
+verified = false
+spoiler = 0
+note = "The prisoner of the gaol on Stormhill defeated."
+
+[[flag]]
+alias = "boss.weeping_prisoner"
+id = 1042330800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0067", "y1.197"]
+verified = false
+spoiler = 0
+note = "The prisoner of the gaol on the Weeping Peninsula defeated."
 
 [[flag]]
 alias = "boss.cellar_keeper"

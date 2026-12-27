@@ -1,0 +1,10 @@
+# The peninsula after the one in its evergaol has fallen (V94; docs/lore/reviews on
+# docs/lore). Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v94_headland"
+journey = 1
+region = "weeping_peninsula"
+reached = ["limgrave", "weeping_peninsula"]
+
+[flags]
+"boss.weeping_prisoner" = true

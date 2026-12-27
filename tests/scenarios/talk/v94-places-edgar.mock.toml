@@ -1,0 +1,13 @@
+# The replies of v94-places-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A watch over the bridge, on the cliff's edge."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "West of here, past the ring of stone."
+first_token_ms = 600
+chunk_ms = 40

@@ -127,3 +127,36 @@ content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
 text    = "Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders."
+
+# B180: huts, wells, towers and other places that the map names and no line did.
+[[entry]]
+id      = "lore.places.gelmir.wayside"
+audience = ["home:gelmir", "home:volcano_manor~rumour", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wayside landmarks", "landmarks by the wayside"]
+src     = ["lore-note:places.gelmir.wayside"]
+content = "base"
+drafted = "assisted"
+review  = "B180-every-place-on-the-map"
+
+  [[entry.part]]
+  id      = "corpse_stench"
+  topics  = ["corpse-stench shack", "corpse stench", "shack that stinks"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Corpse-Stench", "Shack", "Mount", "Gelmir", "Bridge", "Iniquity"]
+  text    = "The Corpse-Stench Shack stands low on Mount Gelmir, north-west of the Bridge of Iniquity. A dead troll hangs by its feet beside it, and stray dogs are about."
+
+  [[entry.part]]
+  id      = "craftsmans"
+  topics  = ["craftsman's shack", "craftsman"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Craftsman", "Shack", "Mount", "Gelmir"]
+  text    = "The Craftsman's Shack stands in the south of Mount Gelmir, beyond the fort and the molten rock. Nothing stirs there now."
+
+  [[entry.part]]
+  id      = "hermits"
+  topics  = ["hermit's shack"]
+  near    = ["that shack", "old shack", "any shacks", "that hut"]
+  lexicon = ["Hermit", "Shack", "Mount", "Gelmir"]
+  text    = "The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into it, and a bear hunts close by."
