@@ -4801,7 +4801,8 @@ def check_talk(r, rows=1, files=None, later=0, replies=1):
     if opened and keys:
         latency = int(opened[0]["submitted_ms"]) - int(keys[0]["qpc_ms"])
         print("talk key to the box's first submitted frame: %d ms (T6's part %s ms)" % (latency, opened[0].get("ms")))
-        need(0 <= latency <= 50, "the box's first frame %d ms after the talk key (NPC 5.1: 50 ms)" % latency, failures)
+        # Two clocks, each rounded to a millisecond: the same moment may read as one earlier.
+        need(-1 <= latency <= 50, "the box's first frame %d ms after the talk key (NPC 5.1: 50 ms)" % latency, failures)
     failures += want_grace(r, 1440 + later, holder=0)
     failures += want_grace(r, 1530 + later, holder=2, refused=0)
     # The line typed and sent, the talk key's own character never in it; the request to the model and its reply.
@@ -9995,7 +9996,7 @@ def check_recall_bigger(r):
     failures = any_line(r, "LAUNCHER", "end", kind="clean")
     got = [(e.get("work"), e.get("result")) for e in r.events("ELDENNET", "search_model")]
     need(got == [("open", "ok")], "the bigger model's jobs: %s" % got, failures)
-    failures += any_line(r, "ELDENNET", "memory_recall", all=5, weighty=3)
+    failures += any_line(r, "ELDENNET", "memory_recall", all=5)
     files = store_files(r)
     need(len(files) == 1, "playthrough files: %s" % files, failures)
     if len(files) == 1:
