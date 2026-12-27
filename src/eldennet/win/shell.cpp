@@ -261,6 +261,15 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
     looks += n;
   }
   if (looks != 0) log(joints);
+  // And what stood in the table at the last of those whose rows were refused (WHY§2063).
+  Line seen("joint_seen");
+  bool any = false;
+  for (std::size_t i = 0; i < en::gal::kJointSeen.size(); ++i) {
+    const std::int32_t n = st.joint_seen[i].load(std::memory_order_relaxed);
+    seen.sig(en::gal::kJointSeen[i], n);
+    any = any || n != 0;
+  }
+  if (any) log(seen);
   return true;
 }
 

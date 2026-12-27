@@ -547,6 +547,10 @@ class Core {
   // persona's name on screen: as the game names the row it was last seen by in this playthrough, else its record's.
   void set_name_tables(NameTables t);
   [[nodiscard]] std::string shown_name(std::size_t persona) const;
+  // What else a player may look for a persona by, whom a list shows as `shown` (O278): the names it tells at any stage,
+  // the game's own, and its id's words, since many are listed by how they look until the game has named them. For a
+  // list's search alone: no page draws one, no log or prompt holds one. The player's own have the game's name alone.
+  [[nodiscard]] std::vector<std::string> other_names(std::size_t persona, std::string_view shown) const;
   [[nodiscard]] const NpcNames& names() const noexcept { return names_; }
   // How somebody near is where they are found, by the content's row for their body; whoever fights, was called to a fight
   // or is not one of the content's people stands.

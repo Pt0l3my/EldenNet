@@ -42,6 +42,7 @@ static_assert(static_cast<int>(ov::VoiceFile::Is::Unread) == static_cast<int>(ev
 
 constexpr std::size_t kWordsMax = 4096;                  // a recording's words
 constexpr std::size_t kNamesMax = 64 * 1024;             // names.txt
+constexpr std::uint64_t kNamesMs = 2'000;                // between two looks at what everybody is called
 constexpr std::size_t kAllMax = std::size_t{256} << 20;  // of all recordings together
 
 // T6's, made once and kept for the process (R14).
@@ -53,6 +54,8 @@ struct VoiceRun {
   ev::Given given;
   std::vector<std::string> own_files;  // who has one of the player's recordings
   bool samples_page = false;           // somebody looks at Voice samples
+  std::vector<ev::SamplePerson> known;  // whom the samples were told of last
+  std::uint64_t names_due = 0;          // when their names are looked at again
   std::vector<ev::Person> people;
   std::uint64_t content = 0;  // the load `people` are of
   bool changed = true;        // what the voices were last given is no longer so
@@ -75,27 +78,47 @@ VoiceRun& run_of(Shell& s) {
 
 ov::VoiceTrouble trouble_of(ev::Fault f) noexcept { return static_cast<ov::VoiceTrouble>(f); }
 
-void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
-  if (v.content == s.content_view.revision) return;
-  v.content = s.content_view.revision;
-  v.people.clear();
+// Everybody EldenNet speaks for, by the names they are shown by now.
+std::vector<ev::SamplePerson> known_of(const en::core::Core& core) {
   const en::core::Directory& d = core.directory();
   std::vector<ev::SamplePerson> known;
   for (std::size_t i = 0; i < d.size(); ++i) {
     const en::core::PersonaRow* const row = d.pack().row(d.persona(i).id);
     // The self-test's own person: nobody meets them in the game, but the tests' realm does.
     if (row != nullptr && row->test_only && d.index().realm() != en::core::Realm::Eval) continue;
-    v.people.push_back({d.persona(i).id, d.persona(i).display_name_fallback});
     ev::SamplePerson p{d.persona(i).id, core.shown_name(i), {}, 0};
     if (row != nullptr) {
       p.talk_code = row->talk_code.value_or(0);
       p.own = row->own;
+      p.also = core.other_names(i, p.name);
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
       p.rows.insert(p.rows.end(), row->voice_rows.begin(), row->voice_rows.end());
     }
     known.push_back(std::move(p));
   }
-  samples_people(known);
+  return known;
+}
+
+void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core, std::uint64_t now) {
+  if (v.content == s.content_view.revision) {
+    // The game tells some names later, and some people tell another of theirs: looked at while the list is on screen.
+    if (!v.samples_page || now < v.names_due) return;
+    v.names_due = now + kNamesMs;
+    std::vector<ev::SamplePerson> known = known_of(core);
+    if (known == v.known) return;
+    v.known = std::move(known);
+    samples_people(v.known);
+    return;
+  }
+  v.content = s.content_view.revision;
+  v.known = known_of(core);
+  v.people.clear();
+  for (const ev::SamplePerson& p : v.known) {
+    if (const auto i = core.directory().find(p.id)) {
+      v.people.push_back({p.id, core.directory().persona(*i).display_name_fallback});
+    }
+  }
+  samples_people(v.known);
   v.changed = true;
 }
 
@@ -191,7 +214,8 @@ void notes(VoiceRun& v) {
               .num("length_ms", n.length_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
-              .num("sample_ms", n.sample_ms));
+              .num("sample_ms", n.sample_ms)
+              .flag("again", n.again));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
       std::vector<std::uint32_t> sorted = v.took;
@@ -206,9 +230,11 @@ void notes(VoiceRun& v) {
               .num("took_ms", n.took_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
-              .num("sample_ms", n.sample_ms),
+              .num("sample_ms", n.sample_ms)
+              .flag("again", n.again),
           LogLevel::Warn);
-      v.facts.trouble = trouble_of(n.fault);
+      // One no longer wanted (its words went by, or the player went on) says nothing about the server.
+      if (n.fault != ev::Fault::Stopped) v.facts.trouble = trouble_of(n.fault);
     }
   }
   if (const bool rests = v.voices->resting(); rests != v.resting) {
@@ -374,7 +400,7 @@ const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core, const en:
           v.read = std::move(read);
           v.changed = true;
         }
-        people_of(v, s, core);
+        people_of(v, s, core, now);
         const bool own = own_tick(s);
         const bool others = samples_tick(s, core, samples_wanted(v), now) || own;
         if (std::exchange(v.changed, false)) {

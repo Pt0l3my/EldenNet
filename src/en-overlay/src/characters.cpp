@@ -249,6 +249,7 @@ json Characters::listed(const CharacterFacts* facts, const JourneyFacts* journey
     for (const ProfileRow& r : facts->rows) {
       const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
       json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : as_line(r.role)}};
+      if (!r.also.empty()) row["also"] = r.also;  // for the search alone: no column names it (O278)
       // One of the player's own, by what its heading does not say already.
       if (r.own && group == 1) {
         row["role"] = written(r) ? kOwnRole : std::string_view("Not written yet");

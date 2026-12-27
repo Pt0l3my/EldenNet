@@ -330,7 +330,8 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
 
   f = samples_world();
   const auto tried = [&](const char* person) { return s.body(std::string("voice.person/") + person, now())["tried"]; };
-  CHECK(tried("lantern_keeper").empty());
+  constexpr const char* kBefore = "Try it has your speech server say a sentence in this voice.";
+  CHECK(tried("lantern_keeper")["sentence"] == kBefore);
   v.tried = VoiceFacts::Try::Running;
   v.tried_as = "lantern_keeper";
   CHECK(tried("lantern_keeper")["sentence"] == "Your server is making the sentence.");
@@ -340,7 +341,7 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
   v.try_length_ms = 3100;
   CHECK(tried("lantern_keeper")["sentence"] == "Made in 1.6 s, 3.1 s long: you should hear it now.");
   v.tried_as = "ferry_warden";
-  CHECK(tried("lantern_keeper").empty());
+  CHECK(tried("lantern_keeper")["sentence"] == kBefore);
 }
 
 TEST_CASE("samples page: a file's id and another's voice name their person too") {
@@ -394,6 +395,25 @@ TEST_CASE("samples page: the player stands first, and a custom voice is named be
   std::ranges::find(f.people, "lantern_keeper", &SampleFacts::Person::id)->unread = true;
   rows = rows_of(samples_people_body(f), {"count"});
   CHECK(rows[1].starts_with("46 recordings · “Old Marrec” can't be read"));
+}
+
+TEST_CASE("samples page: a name not told yet is there for the search alone (O278)") {
+  const SampleFacts f = files_world();
+  const json list = samples_people_body(f), custom = voice_custom_body(f)["files"];
+  CHECK(list["rows"][1]["name"] == "Lantern-Keeper");
+  CHECK(list["rows"][1]["also"] == json::array({"Oswin", "keeper of the lantern"}));
+  CHECK_FALSE(list["rows"][0].contains("also"));  // the player
+  CHECK(custom["rows"][1]["used"] == "Lantern-Keeper");
+  CHECK(custom["rows"][1]["also"] == json::array({"Oswin", "keeper of the lantern"}));
+  CHECK_FALSE(custom["rows"][0].contains("also"));
+  for (const json* t : {&list, &custom}) {
+    for (const json& c : (*t)["columns"]) CHECK(c["id"] != "also");
+    for (const json& r : (*t)["rows"]) {
+      for (const auto& [key, value] : r.items()) {
+        if (key != "also") CHECK(value.dump().find("Oswin") == std::string::npos);
+      }
+    }
+  }
 }
 
 TEST_CASE("samples page: the custom voices in one place, with whoever speaks with each") {
@@ -503,6 +523,7 @@ TEST_CASE("samples page: the player's own voice is a custom one, or that of anyb
   CHECK_FALSE(b.contains("part"));
   CHECK(b["custom"]["rows"].empty());
   CHECK(b["now"]["rows"].empty());
+  CHECK(b["tried"].empty());  // no voice to try, so no section How it sounds
   CHECK(rows_of(b["others"], {"id", "name", "mark", "use"}) ==
         std::vector<std::string>{"you.like.ferry_warden | Ferry-Warden | - | you.like.ferry_warden",
                                  "you.like.lantern_keeper | Lantern-Keeper | - | you.like.lantern_keeper",
@@ -512,6 +533,7 @@ TEST_CASE("samples page: the player's own voice is a custom one, or that of anyb
   f.people[0].other = "weir_ghost";
   b = samples_person_body(f, "you");
   CHECK(b["sentence"] == "Your lines are spoken with this voice.");
+  CHECK(b["tried"]["sentence"] == "Try it has your speech server say a sentence in this voice.");
   CHECK(rows_of(b["now"], {"id", "words", "by", "back"}) ==
         std::vector<std::string>{"you | The voice of Weir-Ghost | You | you"});
   CHECK(rows_of(b["others"], {"name", "mark", "use"})[2] == "Weir-Ghost | In use | -");

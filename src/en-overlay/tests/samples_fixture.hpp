@@ -21,6 +21,8 @@ inline SampleFacts samples_world() {
               {"speaker-70", "Bellwether", false, 70, 31, 0, Choice::None, false, false},
               {"speaker-71", "", false, 71, 1, 0, Choice::None, false, false}};
   f.people[1].picked = true;
+  f.people[1].also = {"Oswin", "keeper of the lantern"};
+  f.people[2].also = {"Ansel"};
   f.open = "lantern_keeper";
   f.lines_there = true;
   f.lines = {{301, 0, 1'900, false, "Mind the step."},

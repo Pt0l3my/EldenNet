@@ -247,6 +247,9 @@
     ],
     "rows": [
       {
+        "also": [
+          "lantern keeper"
+        ],
         "ended": "You travelled",
         "id": "7",
         "lines": "6 lines",
@@ -2263,6 +2266,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -2313,6 +2320,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -2363,6 +2374,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -7438,6 +7453,10 @@
           "used": "Toll-Boy (off)"
         },
         {
+          "also": [
+            "Oswin",
+            "keeper of the lantern"
+          ],
           "at": 1,
           "id": "file.2",
           "length": "1:00",
@@ -7498,12 +7517,19 @@
         "name": "You"
       },
       {
+        "also": [
+          "Oswin",
+          "keeper of the lantern"
+        ],
         "count": "46 recordings · “Old Marrec”",
         "group": "With a custom voice",
         "id": "lantern_keeper",
         "name": "Lantern-Keeper"
       },
       {
+        "also": [
+          "Ansel"
+        ],
         "count": "18 recordings",
         "group": "With a custom voice",
         "id": "weir_ghost",
@@ -7674,6 +7700,85 @@
       "sentence": "0:12 to 0:20: Come in out of the rain."
     },
     "sentence": "Their answers are made with this custom voice.",
+    "tried": {
+      "sentence": "Try it has your speech server say a sentence in this voice."
+    }
+  },
+  "voice.person/you": {
+    "custom": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Voice",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        },
+        {
+          "id": "on",
+          "label": "In use",
+          "switch": {
+            "command": "voice.turn",
+            "key": "id",
+            "off": "Off",
+            "on": "On"
+          }
+        }
+      ],
+      "rows": []
+    },
+    "file": "",
+    "id": "you",
+    "now": {
+      "columns": [
+        {
+          "id": "words",
+          "label": "Voice"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        },
+        {
+          "id": "by",
+          "label": "Chosen by"
+        }
+      ],
+      "rows": []
+    },
+    "others": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Name",
+          "tag": "mark",
+          "tag_tone": "tone"
+        }
+      ],
+      "rows": [
+        {
+          "id": "you.like.ferry_warden",
+          "name": "Ferry-Warden",
+          "use": "you.like.ferry_warden"
+        },
+        {
+          "id": "you.like.lantern_keeper",
+          "name": "Lantern-Keeper",
+          "use": "you.like.lantern_keeper"
+        },
+        {
+          "id": "you.like.weir_ghost",
+          "name": "Weir-Ghost",
+          "use": "you.like.weir_ghost"
+        }
+      ]
+    },
+    "sentence": "Your lines aren't spoken. Choose a custom voice, or take another's, and they will be.",
     "tried": {}
   },
   "wizard": {

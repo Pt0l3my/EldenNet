@@ -198,6 +198,9 @@
     ],
     "rows": [
       {
+        "also": [
+          "lantern keeper"
+        ],
         "ended": "You travelled",
         "id": "7",
         "lines": "6 lines",
@@ -2548,6 +2551,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -2579,6 +2586,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
@@ -2610,6 +2621,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",

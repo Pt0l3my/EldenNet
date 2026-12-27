@@ -1432,6 +1432,35 @@ std::string Core::shown_name(std::size_t persona) const {
   return name.empty() || !NpcNames::drawable(name) ? record_name(persona) : std::string(name);
 }
 
+std::vector<std::string> Core::other_names(std::size_t persona, std::string_view shown) const {
+  std::vector<std::string> out;
+  if (persona >= directory_.size()) return out;
+  const auto lower = [](std::string_view of) {
+    std::string s(of);
+    for (char& c : s) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    return s;
+  };
+  const std::string on_screen = lower(shown);
+  // What the shown name or another of these holds already finds nothing more.
+  const auto add = [&](std::string name) {
+    const std::string l = lower(name);
+    if (l.empty() || on_screen.find(l) != std::string::npos) return;
+    for (const std::string& o : out) {
+      if (lower(o).find(l) != std::string::npos) return;
+    }
+    out.push_back(std::move(name));
+  };
+  const Persona& p = directory_.persona(persona);
+  add(shown_name(persona));
+  // The player's own have the game's name alone: their profile's is a stock phrase, and their id a number.
+  if (const PersonaRow* const row = directory_.pack().row(p.id); row != nullptr && row->own) return out;
+  for (std::string& n : p.names()) add(std::move(n));
+  std::string words = p.id;
+  std::replace(words.begin(), words.end(), '_', ' ');
+  add(std::move(words));
+  return out;
+}
+
 // ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
 
 BarkWorld Core::bark_world(Mono at) const {
@@ -1478,6 +1507,7 @@ BarkWorld Core::bark_world(Mono at) const {
       a.shut_in = directory_.persona(who).shut_in(persona_stage(who));
     }
     a.hostile = wm.hostile(tr.chr);
+    a.sideless = wm.sideless(tr.chr);
     a.side = augur::WorldModel::side_of(tr);
     a.engaged = augur::WorldModel::combatant(tr);
     a.squad = tr.eng.squad;

@@ -112,7 +112,9 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         p.voice = o.voice;
         Line line = line_of(o.persona, as_said(to_say(o.text), cast_.names));
         p.asked = note_of(line);
-        if (!line.text.empty() && cast_.on && !cast_.server.base.empty()) p.job = speech_.ask(std::move(line));
+        if (!line.text.empty() && cast_.on && !cast_.server.base.empty()) p.job = speech_.ask(line);
+        if (p.job != 0) p.line = std::move(line);
+        p.since_ms = ms_;
         if (p.job == 0) p.state.at = At::Failed;  // nothing to say, or nobody to say it
         pieces_.push_back(std::move(p));
         break;
@@ -129,7 +131,15 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
       case What::Drop: {
         Piece* p = piece(o.id);
         if (p == nullptr) break;
-        if (p->job != 0) speech_.drop(std::exchange(p->job, 0));
+        if (p->job != 0) {
+          // Its words went by without it: the log says so, for nothing else would (WHY§2062).
+          speech_.drop(std::exchange(p->job, 0));
+          SpeechNote note = p->asked;
+          note.fault = Fault::Stopped;
+          note.took_ms = static_cast<std::uint32_t>(std::min<std::uint64_t>(ms_ - p->since_ms, 3'600'000));
+          notes_.push_back(note);
+        }
+        p->line = {};
         p->sound = {};
         p->dropped = true;
         break;
@@ -178,6 +188,10 @@ bool ran_on(std::uint32_t length_ms, std::size_t letters) noexcept {
   return length_ms > Voices::kLongestMs + Voices::kLetterMs * static_cast<std::uint64_t>(letters);
 }
 
+// Whether the same sentence may well come out at another try: a speech model draws lots at each (WHY§2062). Where the
+// server broke down over it (Fault::Server), Client::speak has asked twice already.
+bool chance(Fault fault) noexcept { return fault == Fault::NoSound || fault == Fault::TooLarge; }
+
 // A sentence refused for its own sake (one without sound, say) doesn't count against the server.
 void Voices::judge(Fault fault) {
   if (fault == Fault::None) {
@@ -216,14 +230,17 @@ void Voices::took(Made& made) {
     if (it == pieces_.end()) return;
     it->job = 0;
     note = told(it->asked);
+    Line line = std::exchange(it->line, {});
     if (note.fault == Fault::None) {
       it->state.at = At::Ready;
       it->state.length_ms = note.length_ms;
       it->sound = std::move(made.reply.sound);
     } else {
-      it->state.at = At::Failed;
+      if (chance(note.fault) && !line.text.empty()) it->job = speech_.ask(std::move(line), true);
+      it->asked.again = it->job != 0;
+      if (it->job == 0) it->state.at = At::Failed;
     }
-    judge(note.fault);
+    if (it->job == 0) judge(note.fault);  // one bad sentence counts once
   }
   notes_.push_back(note);
 }

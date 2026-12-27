@@ -1425,7 +1425,8 @@
           "search": {
             "columns": [
               "name",
-              "role"
+              "role",
+              "also"
             ],
             "label": "Find a character"
           }
@@ -1705,7 +1706,8 @@
         "filter_bar": {
           "search": {
             "columns": [
-              "with"
+              "with",
+              "also"
             ],
             "label": "Find a person"
           }
@@ -3868,7 +3870,8 @@
         "filter_bar": {
           "search": {
             "columns": [
-              "name"
+              "name",
+              "also"
             ],
             "label": "Find a character"
           }
@@ -3914,14 +3917,23 @@
                   "tone": "secondary"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "id": "sounds",
+          "title": "How it sounds",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "tried"
+          },
+          "blocks": [
             {
               "kind": "component",
               "component": "computed_sentence",
               "topic": "voice.person",
               "props": {
-                "field": "tried",
-                "empty": "Try it has your speech server say a sentence in this voice."
+                "field": "tried"
               }
             },
             {
@@ -4233,7 +4245,8 @@
                 "search": {
                   "columns": [
                     "name",
-                    "used"
+                    "used",
+                    "also"
                   ],
                   "label": "Find a voice"
                 },

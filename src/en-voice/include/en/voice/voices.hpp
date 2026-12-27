@@ -56,6 +56,7 @@ struct SpeechNote {
   std::size_t letters = 0;
   Of of = Of::Any;
   std::uint32_t sample_ms = 0;  // how long the recording handed over is
+  bool again = false;           // the second time this sentence was asked for
 };
 
 // The player's own try of the server, from the settings' page.
@@ -115,6 +116,8 @@ class Voices {
     proto::SpeechId voice = 0;
     std::uint64_t job = 0;  // 0: not with the server
     SpeechNote asked;  // its letters, and whose voice it was asked for in
+    Line line;         // to ask once more with; empty when that has been done
+    std::uint64_t since_ms = 0;  // asked for
     Sound sound;
     bool dropped = false;
   };

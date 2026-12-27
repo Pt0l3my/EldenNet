@@ -153,12 +153,77 @@ TEST_CASE("voices: a sound that runs on far past its sentence is left out, and t
     REQUIRE(s.comes(id, At::Failed));
   }
   const std::vector<SpeechNote> notes = s.voices.notes();
-  REQUIRE(notes.size() == 4);
-  CHECK(notes[3].fault == Fault::TooLarge);
+  REQUIRE(notes.size() == 8);  // each asked for twice
+  CHECK_FALSE(notes[6].again);
+  CHECK(notes[7].again);
+  CHECK(notes[7].fault == Fault::TooLarge);
   CHECK_FALSE(s.voices.resting());
   s.server.sound_ms = 2'000;
   s.order(What::Make, 5, 100, "The ford is shut.");
   CHECK(s.comes(5, At::Ready));
+}
+
+TEST_CASE("voices: a sound that ran on is asked for once more; a server that broke down was asked twice already") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.sound_ms = 20'000;
+  s.server.wait_ms = 300;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  std::vector<SpeechNote> notes;
+  const auto told = [&] {
+    for (int i = 0; i < 800 && notes.empty(); ++i) {
+      s.voices.poll(s.ms());
+      notes = s.voices.notes();
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return !notes.empty();
+  };
+  REQUIRE(told());
+  s.server.sound_ms = 2'000;
+  CHECK(notes[0].fault == Fault::TooLarge);
+  CHECK_FALSE(notes[0].again);
+  CHECK(s.line(1)->at == At::Making);  // it isn't given up
+  REQUIRE(s.comes(1, At::Ready));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].fault == Fault::None);
+  CHECK(notes[0].again);
+  s.server.status = 500;
+  s.order(What::Make, 3, 100, "The ford is shut.");
+  REQUIRE(s.comes(3, At::Failed));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);  // by the client's own second try, and by no more than that
+  CHECK(notes[0].fault == Fault::Server);
+  // Wanted no longer: said so in the log, and not asked for again.
+  s.order(What::Make, 2, 100, "The ford is shut.");
+  s.order(What::Drop, 2, 100);
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].fault == Fault::Stopped);
+  CHECK_FALSE(s.comes(2, At::Making, 700));
+  CHECK(s.voices.notes().empty());
+  CHECK_FALSE(s.voices.resting());
+}
+
+TEST_CASE("voices: the second try goes before the sentences after it, which wait for it to be said") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.sound_ms = 20'000;
+  s.server.wait_ms = 200;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  s.order(What::Make, 3, 100, "The road is long.");
+  std::vector<SpeechNote> notes;
+  for (int i = 0; i < 800 && notes.empty(); ++i) {
+    s.voices.poll(s.ms());
+    notes = s.voices.notes();
+    if (notes.empty()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  REQUIRE_FALSE(notes.empty());
+  s.server.sound_ms = 2'000;
+  REQUIRE(s.comes(1, At::Ready));
+  CHECK(s.line(3)->at == At::Making);
+  CHECK(s.comes(3, At::Ready));
 }
 
 TEST_CASE("voices: a server that fails three times on end rests, and nobody has a voice until it has") {

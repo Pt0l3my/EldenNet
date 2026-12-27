@@ -128,6 +128,14 @@ TEST_CASE("pack: a forget while it is made, by this program or another, and noth
   Ask a = ask(w);
   a.tell = [&](std::uint64_t, std::uint64_t) { DeleteFileW((w.at / "logs" / "requests.log").c_str()); };
   SUBCASE("in the folder") {}
+  SUBCASE("and a new one by its name at once") {  // (moved off here, for Wine keeps an open file's name as it goes)
+    bool once = false;
+    a.tell = [&, once](std::uint64_t, std::uint64_t) mutable {
+      if (std::exchange(once, true)) return;
+      CHECK(MoveFileExW((w.at / "logs" / "requests.log").c_str(), (w.at / "gone").c_str(), 0) != 0);
+      w.write("logs/requests.log", "a new call\n");
+    };
+  }
   SUBCASE("in memory") { a.in_memory = 1u << 20; }
   const Packed p = pack(a);
   CHECK_FALSE(p.ok);
@@ -139,12 +147,21 @@ TEST_CASE("pack: a forget while it is made, by this program or another, and noth
 TEST_CASE("pack: a full log that its writer puts aside meanwhile is no forget") {
   const World w;
   w.write("logs/requests.log", "invented words\n");
+  bool anew = false;
+  SUBCASE("the first") {}
+  SUBCASE("with one put aside before, and a new one begun") {
+    w.write("logs/requests.1.log", "older words\n");
+    anew = true;
+  }
   Ask a = ask(w);
   bool once = false;
   a.tell = [&](std::uint64_t, std::uint64_t) {
     if (std::exchange(once, true)) return;
+    // Out of the way first: Wine puts nothing in an open file's place.
+    if (anew) CHECK(MoveFileExW((w.at / "logs" / "requests.1.log").c_str(), (w.at / "gone").c_str(), 0) != 0);
     CHECK(MoveFileExW((w.at / "logs" / "requests.log").c_str(), (w.at / "logs" / "requests.1.log").c_str(),
                       MOVEFILE_REPLACE_EXISTING) != 0);
+    if (anew) w.write("logs/requests.log", "a new call\n");
   };
   const Packed p = pack(a);
   CHECK(p.ok);

@@ -77,7 +77,7 @@ void Voiced::give_up(Line& l) {
   if (l.state.at != At::Failed) order(What::Drop, l.id);
 }
 
-bool Voiced::ready(Share page, Mono now) {
+bool Voiced::ready(Share page, Mono now, Mono wait) {
   if (taken_ > made_ && page.to > made_) {
     // A word or two, and the reply goes on: the next sentence is most likely on its way.
     if (!waits_since_) waits_since_ = now;
@@ -91,7 +91,7 @@ bool Voiced::ready(Share page, Mono now) {
     return true;
   }
   if (!waits_since_) waits_since_ = now;
-  if (now - *waits_since_ < kWaitMs) return false;
+  if (now - *waits_since_ < wait) return false;
   waits_since_.reset();
   return true;
 }

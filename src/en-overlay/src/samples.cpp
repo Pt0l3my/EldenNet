@@ -86,6 +86,15 @@ std::string users_of(const SampleFacts& f, std::uint32_t number) {
   return n > 3 ? out + " and " + std::to_string(n - 3) + " more" : out;
 }
 
+// What else those users_of names may be looked for by (O278).
+std::vector<std::string> also_of(const SampleFacts& f, std::uint32_t number) {
+  std::vector<std::string> out;
+  for (const SampleFacts::Person& p : f.people) {
+    if (number != 0 && p.file == number) out.insert(out.end(), p.also.begin(), p.also.end());
+  }
+  return out;
+}
+
 std::optional<std::uint32_t> number(std::string_view text) {
   std::uint32_t n = 0;
   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), n);
@@ -166,6 +175,7 @@ json samples_people_body(const SampleFacts& f) {
     const int rank = rank_of(*p);
     rows.push_back(json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)},
                         {"group", rank == 4 && unread ? kUnread : kGroups[rank]}});
+    if (!p->also.empty()) rows.back()["also"] = p->also;  // for the search alone: no column names it (O278)
   }
   return json{{"columns", json::array({column("name", "Name"), column("count", "Recordings")})},
               {"rows", std::move(rows)}};
@@ -185,6 +195,7 @@ json voice_custom_body(const SampleFacts& f) {
              {"at", at++}};
     if (x.parts > 1) row["part"] = row["id"];
     if (x.unread) row["mark"] = "Can't be read", row["tone"] = "ember";
+    if (std::vector<std::string> also = also_of(f, x.number); !also.empty()) row["also"] = std::move(also);
     rows.push_back(std::move(row));
   }
   // Their folder, for the player to fill by hand: the way in the game's own menu, which takes no file.
@@ -306,13 +317,15 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
   if (p->ours && !before && p->unsure && p->recordings != 0) {
     s += " EldenNet isn't sure that all of these are theirs. Listen, and choose another if the voice is wrong.";
   }
+  if (tried.empty()) tried = "Try it has your speech server say a sentence in this voice.";
+  const bool sounds = !now.empty();  // there is a voice to try
   json b{
       {"id", std::string(id)},
       {"sentence", std::move(s)},
       {"now", json{{"columns", json::array({column("words", "Voice"), column("length", "Length", {{"numeric", true}}),
                                             column("by", "Chosen by")})},
                    {"rows", std::move(now)}}},
-      {"tried", tried.empty() ? json::object() : json{{"sentence", std::move(tried)}}},
+      {"tried", sounds ? json{{"sentence", std::move(tried)}} : json::object()},
       {"samples", json{{"columns", json::array({column("words", "Words", {{"tag", "mark"}, {"tag_tone", "tone"}}),
                                                 column("length", "Length", {{"numeric", true}})})},
                        {"rows", std::move(rows)}}}};

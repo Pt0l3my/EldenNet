@@ -46,13 +46,13 @@ void Speech::use(Server server) {
   client_ = std::move(client);  // the running one holds the former until it has seen the stop
 }
 
-std::uint64_t Speech::ask(Line line) {
+std::uint64_t Speech::ask(Line line, bool first) {
   std::uint64_t number = 0;
   {
     const std::lock_guard lock(mutex_);
     if (ending_ || !client_ || !thread_.joinable() || waiting_.size() >= kQueueMost) return 0;
     number = next_++;
-    waiting_.push_back({number, std::move(line)});
+    waiting_.insert(first ? waiting_.begin() : waiting_.end(), Job{number, std::move(line)});
   }
   wake_.notify_one();
   return number;

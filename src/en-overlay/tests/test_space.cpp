@@ -3545,6 +3545,9 @@ json fixture_topics(const char* state) {
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);
+    SampleFacts you = *f.samples;  // the row that the page opens on
+    you.open = kVoiceYou, you.lines.clear();
+    topics["voice.person/" + you.open] = samples_person_body(you, you.open);
   }
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);

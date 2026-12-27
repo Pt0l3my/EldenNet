@@ -21,6 +21,7 @@ void StruckFirst::step(std::span<const BarkActor> actors, Mono now) {
     if (a.hp && m.hp && *a.hp < *m.hp) m.hurt = now;
     if (a.hp) m.hp = a.hp;
     if (!a.hostile) {
+      if (a.sideless && !a.is_persona()) continue;  // neither at peace nor a foe: what was seen before holds
       m.calm = true;
       m.turned.reset();
       m.struck = false;

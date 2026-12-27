@@ -1,0 +1,52 @@
+# What to test in 0.1.0-prealpha.18, drawn in the game's own picture (O265): a line that nobody asked for waits for its
+# voice (WHY 2062), words that hang from the head's own joint (WHY 2063), names found without their accents (GraceUI
+# 0.2.186), a character listed under the name the journey has told, and who has left the place of their line (Lore's
+# B171). In a copy of the game without other mods alone (O272). Every step says where, who and the nearest grace, and
+# none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-18"
+what = "voices that wait, words on the head"
+
+[[step]]
+title = "Find a name without its accent"
+where = "The menu in the game or the browser page: Voice, Voice samples."
+do = "Type kale in the search, then varre, both without an accent."
+should = "Each search finds them: Merchant Kale, and White Mask Varre."
+button = "Both found"
+minutes = 1
+
+[[step]]
+title = "Somebody greets you"
+where = "Limgrave, the grace The First Step. White Mask Varre stands beside it. If he has gone, take anyone you know who stands alone."
+do = "Walk away until they are small, turn, and run back to them. Press no key and stop five steps before them. Wait half a minute."
+should = "If they speak first, you hear them as their words come up. Nobody speaks each time: come back once more if they stay silent."
+button = "Heard with the words"
+minutes = 2
+
+[[step]]
+title = "Words on a head that moves"
+where = "Beside the same person, three steps before them."
+do = "Press B and ask: What is this place? While the words are up walk once around them, and press F9 for a picture."
+should = "The words stand just over the head and go with it when it turns or nods."
+button = "They go with the head"
+minutes = 2
+
+[[step]]
+title = "Melina by herself"
+where = "A site of grace in the open, with nobody else near. Best is one in a land where this character has hardly been."
+do = "Stand beside the grace for a minute and press nothing. Then press B, ask her: How do you like it here? and press Enter."
+should = "Whatever she says, asked or not, you hear it as the words come up. Her first words may take up to twenty seconds."
+button = "I heard her"
+minutes = 2
+
+[[step]]
+title = "Ask after somebody who has left"
+where = "Limgrave, the grace Church of Elleh. Merchant Kale sits by the fire in the ruined church there."
+do = "Ask him: Where can I find the girl in the red hood from the Stormhill Shack? If she still sits there on this character, press F8."
+should = "He says that she has gone on, and doesn't send you to the shack. He needn't know where she is now."
+button = "He knows she left"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Close the game. In EldenNet's own window open Logs and press Pack all logs, then send me that one file. No voice file of yours is in it, nor its name."

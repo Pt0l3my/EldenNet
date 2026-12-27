@@ -32,7 +32,8 @@ def tone(seconds, rate=24000, pitch=220.0):
 class FakeVoices:
     MS_A_LETTER = 90
 
-    def __init__(self, takes_s=0.3, port=0):
+    def __init__(self, takes_s=0.3, port=0, breaks=0, breaks_after_s=0.0):
+        """The first `breaks` sentences end in the server's own error, `breaks_after_s` after they were asked for."""
         self.said, self.names, self.unknown = [], [], []
         self.lock = threading.Lock()
         self.sounds, self.kept = {}, {}
@@ -66,6 +67,9 @@ class FakeVoices:
                     self.nothing()
                 elif file:
                     self.give(200, sound, "audio/wav")
+                elif int(event[1], 16) <= breaks:
+                    threading.Event().wait(breaks_after_s)
+                    self.give(500, {"error": "the model ran past the end"})
                 else:
                     threading.Event().wait(takes_s)
                     made = json.dumps([{"path": "/made/%s.wav" % event[1], "meta": {"_type": "gradio.FileData"}}])

@@ -6335,7 +6335,8 @@ def check_voice_samples(r):
     channels, rate, seconds = d.get("sample") or (0, 0, 0)
     need(channels == 1 and 16000 <= rate <= 48000 and 3 <= seconds <= 7.1, "the sample: %s" % (d.get("sample"),),
          failures)
-    need(d.get("before") == {} and "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
+    need("Try it has your" in (d.get("before") or {}).get("sentence", "") and
+         "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
          "the try in their voice: %s, then %s" % (d.get("before"), (d.get("went") or {}).get("tried")), failures)
     for step in ("server", "heard", "tried", "as_them", "own_words", "use", "off"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
@@ -10280,6 +10281,44 @@ case("launcher-eldennet-graceui-speaks-from-afar", LGAME + ["--dll", "{eldennetd
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_afar), check=check_speaks_from_afar,
      what="Somebody in view speaks first to the Tarnished who runs up to them, through GraceUI's test build: asked as one seen "
           "some way off, and on the screen before the last 8 m, with no key pressed and no word of it in the log")
+# The same, said aloud, and the speech server breaks down over the sentence after four seconds (the owner, 2026-12-27,
+# of such a line: "her voice would not reach"; WHY 2062). Nobody waits for a line of their own: it waits for its voice,
+# which the client asks for once more, and comes up with the sound.
+LATE_BREAKS_S = 4.0
+
+
+def install_afar_aloud(paths):
+    install_afar(paths)
+    server = VOICE_RUNS[paths["case"]] = fake_voices.FakeVoices(breaks=1, breaks_after_s=LATE_BREAKS_S)
+    en = os.path.join(paths["appdata"], "EldenNet")
+    with open(os.path.join(en, "config", "settings.toml"), "a") as f:
+        f.write('\n[voice]\non = true\nserver = "localhost:%d"\n' % server.port)
+    os.makedirs(os.path.join(en, "voices"))
+    with open(os.path.join(en, "voices", "everyone.wav"), "wb") as f:
+        f.write(fake_voices.tone(5, rate=22050))
+
+
+def check_speaks_aloud_late(r):
+    voices = VOICE_RUNS.pop(r.paths["case"])
+    voices.close()
+    failures = check_speaks_from_afar(r)
+    made = [(e.get("failed"), int(e.get("took_ms", 0)), int(e["t"])) for e in r.events("ELDENNET", "voice_line")]
+    shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
+    print("asked for %d; made: %s; shown at %s" % (len(voices.said), made, shown))
+    need(len(voices.said) == 2 and len(set(voices.said)) == 1, "the sentence's tries: %d" % len(voices.said), failures)
+    need(made and made[0][0] is None and made[0][1] >= 1000 * LATE_BREAKS_S, "the voice's time: %s" % made, failures)
+    need(made and shown and 0 <= shown[0] - made[0][2] <= 300, "the line didn't wait for its voice", failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-speaks-aloud-late", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "60", "--comes-near", "40,900,2", "--grace-report",
+          AFAR_REPORTS, frames=2100),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_afar_aloud), check=check_speaks_aloud_late,
+     what="Somebody speaks first while the speech server breaks down over their sentence after four seconds, through "
+          "GraceUI's test build: the line waits, its voice is asked for once more, and both come together")
 # And with nobody in hearing (--ring-from 30): the box opens, and the line sent comes back to it, which stays open with
 # Enter though the shipped box goes then. No model is asked, and nothing is kept.
 ALONE_KEYS = "1500:b,1620:return,1900:escape"

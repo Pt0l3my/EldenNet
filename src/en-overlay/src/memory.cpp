@@ -1237,6 +1237,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
         rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name}, {"when", play_clock(c.started_pt)},
                             {"lines", std::to_string(c.lines) + (c.lines == 1 ? " line" : " lines")},
                             {"ended", end_word(c.end_reason)}});
+        if (!c.also.empty()) rows.back()["also"] = c.also;
       }
     }
     // Whom with is the heading and the search's alone: a member no column names, or each row would repeat its heading.

@@ -273,23 +273,60 @@ text    ink.mute      365, 968  110x25   clip2 glyphs 12 "31 recordings"
 text    ink.hi        365,1010  197x28   clip2 glyphs 19 "Somebody unnamed (71)"
 text    ink.mute      365,1038   93x25   clip2 glyphs 10 "1 recording"
 fill    edge          856, 301    4x627  r2 clip2
-fill    ground.2      894, 201  986x163  r5 clip1
-stroke  rule          894, 201  986x163  r5 w1 clip1
-text    gold          919, 221   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 251  453x1    clip1
-text    ink.hi        934, 261  188x28   clip1 glyphs 18 "Custom voice samples"
-text    ink.mute      934, 289  413x25   clip1 glyphs 41 "Voices you bring yourself, for any character and "
-text    ink.mute      934, 314   68x25   clip1 glyphs 7 "for you."
-segment gold         1340, 275   14x0    w2 clip1 v
-segment gold         1349, 270    5x5    w2 clip1 v
-segment gold         1349, 275    5x5    r1 w2 clip1 ^
-line    rule         1402, 251  453x1    clip1
-text    ink.hi       1417, 261  131x28   clip1 glyphs 14 "Text-to-speech"
-text    ink.mute     1417, 289  424x25   clip1 glyphs 42 "Characters heard as well as read, through a speech "
-text    ink.mute     1417, 314  160x25   clip1 glyphs 16 "server of your own."
-segment gold         1823, 275   14x0    w2 clip1 v
-segment gold         1832, 270    5x5    w2 clip1 v
-segment gold         1832, 275    5x5    r1 w2 clip1 ^
+fill    ground.2      894, 201  986x170  r5 clip1
+stroke  rule          894, 201  986x170  r5 w1 clip1
+text    gold          919, 221   58x20   clip1 glyphs 5 "In use"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
+text    ink.body      919, 261  717x25   clip1 glyphs 71 "Your lines aren't spoken. Choose a custom voice, or take another's, and they will be."
+line    rule          919, 296  936x1    clip1
+text    ink.mute      919, 311  127x25   clip1 glyphs 12 "None is in use."
+fill    ground.2      894, 391  986x173  r5 clip1
+stroke  rule          894, 391  986x173  r5 w1 clip1
+text    gold          919, 420  182x20   clip1 glyphs 17 "Custom voice sample"
+segment ink.mute     1843, 428    4x4    w2 clip1 ^
+segment ink.mute     1847, 428    4x4    r1 w2 clip1 v
+fill    gold         1672, 413  148x35   r3 clip1
+text    on.gold      1687, 418  118x25   clip1 glyphs 12 "Choose a voice"
+text    ink.mute      919, 454  810x25   clip1 glyphs 77 "One of the voices you added under Custom voice samples. While it is on, it is the only one used."
+line    rule          919, 489  936x1    clip1
+text    ink.mute      919, 504  101x25   clip1 glyphs 11 "None chosen."
+fill    ground.2      894, 584  986x230  r5 clip1
+stroke  rule          894, 584  986x230  r5 w1 clip1
+text    gold          919, 604  144x20   clip1 glyphs 14 "Another's voice"
+segment ink.mute     1843, 612    4x4    w2 clip1 ^
+segment ink.mute     1847, 612    4x4    r1 w2 clip1 v
+text    ink.mute      919, 629  380x25   clip1 glyphs 37 "Or speak with the voice of somebody you know."
+line    rule          919, 664  936x1    clip1
+text    ink.hi        919, 673  112x28   clip1 glyphs 12 "Ferry-Warden"
+fill    gold         1800, 669   55x35   r3 clip1
+text    on.gold      1815, 674   25x25   clip1 glyphs 3 "Use"
+line    rule          919, 709  936x1    clip1
+text    ink.hi        919, 718  131x28   clip1 glyphs 14 "Lantern-Keeper"
+fill    gold         1800, 714   55x35   r3 clip1
+text    on.gold      1815, 719   25x25   clip1 glyphs 3 "Use"
+line    rule          919, 754  936x1    clip1
+text    ink.hi        919, 763   94x28   clip1 glyphs 10 "Weir-Ghost"
+fill    gold         1800, 759   55x35   r3 clip1
+text    on.gold      1815, 764   25x25   clip1 glyphs 3 "Use"
+fill    ground.2      894, 834  986x163  r5 clip1
+stroke  rule          894, 834  986x163  r5 w1 clip1
+text    gold          919, 854   67x20   clip1 glyphs 7 "Related"
+line    rule          919, 884  453x1    clip1
+text    ink.hi        934, 894  188x28   clip1 glyphs 18 "Custom voice samples"
+text    ink.mute      934, 922  413x25   clip1 glyphs 41 "Voices you bring yourself, for any character and "
+text    ink.mute      934, 947   68x25   clip1 glyphs 7 "for you."
+segment gold         1340, 908   14x0    w2 clip1 v
+segment gold         1349, 903    5x5    w2 clip1 v
+segment gold         1349, 908    5x5    r1 w2 clip1 ^
+line    rule         1402, 884  453x1    clip1
+text    ink.hi       1417, 894  131x28   clip1 glyphs 14 "Text-to-speech"
+text    ink.mute     1417, 922  424x25   clip1 glyphs 42 "Characters heard as well as read, through a speech "
+text    ink.mute     1417, 947  160x25   clip1 glyphs 16 "server of your own."
+segment gold         1823, 908   14x0    w2 clip1 v
+segment gold         1832, 903    5x5    w2 clip1 v
+segment gold         1832, 908    5x5    r1 w2 clip1 ^
+fill    edge         1912,  61    4x957  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -308,4 +345,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 307 items, 9666 vertices, 31539 indices, 6 commands; check_draw_list: passes
+# 344 items, 11486 vertices, 35919 indices, 6 commands; check_draw_list: passes

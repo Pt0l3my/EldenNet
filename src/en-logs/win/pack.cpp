@@ -125,11 +125,42 @@ bool there(const std::wstring& path) {
   return why != ERROR_FILE_NOT_FOUND && why != ERROR_PATH_NOT_FOUND;
 }
 
-// A log that was deleted. One that was only put aside for a new one, as its writer does with a full one, stands beside
-// it as `<name>.1.log`.
-bool deleted(const std::wstring& log) {
+// Which file it is, whatever its name. None on a drive that doesn't say.
+struct Which {
+  DWORD volume = 0;
+  std::uint64_t index = 0;
+  bool operator==(const Which&) const = default;
+};
+
+std::optional<Which> which(HANDLE h) {
+  BY_HANDLE_FILE_INFORMATION info{};
+  if (GetFileInformationByHandle(h, &info) == 0) return std::nullopt;
+  return Which{info.dwVolumeSerialNumber, std::uint64_t{info.nFileIndexHigh} << 32 | info.nFileIndexLow};
+}
+
+std::optional<Which> stands_at(const std::wstring& path) {
+  const File now(CreateFileW(path.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                             nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
+  return now.up() ? which(now.get()) : std::nullopt;
+}
+
+struct Said {  // a log that was opened
+  std::wstring path;
+  std::optional<Which> file;
+};
+
+// Whether one of them was deleted meanwhile. The name alone doesn't tell: a log's writer makes a new one by the old
+// name at once. A full log that its writer put aside stands beside the new one as `<name>.1.log`, and what stood there
+// before has gone for it.
+bool one_deleted(const std::vector<Said>& said) {
   constexpr std::wstring_view kLog = L".log";
-  return !there(log) && !there(log.substr(0, log.size() - kLog.size()) + L".1.log");
+  return std::any_of(said.begin(), said.end(), [&](const Said& s) {
+    const std::wstring aside = s.path.substr(0, s.path.size() - kLog.size()) + L".1.log";
+    if (!s.file) return !there(s.path) && !there(aside);
+    const std::optional<Which> now = stands_at(s.path);
+    if (now == s.file || stands_at(aside) == s.file) return false;
+    return !now || std::none_of(said.begin(), said.end(), [&](const Said& other) { return other.file == now; });
+  });
 }
 
 }  // namespace
@@ -165,7 +196,7 @@ Packed pack(const Ask& ask) {
   for (const Found& f : all) whole += f.weighs.bytes;
   std::vector<std::unique_ptr<File>> held;
   std::vector<ArchiveFile> files;
-  std::vector<const Found*> said;  // the logs that were opened
+  std::vector<Said> said;
   for (std::size_t i = 0; i < all.size(); ++i) {
     const Found& f = all[i];
     // Shared with its writer in every way: neither waits for the other.
@@ -176,7 +207,7 @@ Packed pack(const Ask& ask) {
       ++out.unread;
       continue;
     }
-    if (i < logs) said.push_back(&f);
+    if (i < logs) said.push_back({f.path, which(held.back()->get())});
     ArchiveFile a;
     a.name = f.name;
     a.stored = f.picture;
@@ -200,7 +231,7 @@ Packed pack(const Ask& ask) {
   // A forget deletes the calls' files first and an archive after them, so one that is seen here had its look too early.
   const auto forgotten = [&] {
     held.clear();  // a file that is held is there until it is let go
-    return stop() || std::any_of(said.begin(), said.end(), [](const Found* f) { return deleted(f->path); });
+    return stop() || one_deleted(said);
   };
   const auto finish = [&](const ArchiveMade& made) {
     out.ok = true;
