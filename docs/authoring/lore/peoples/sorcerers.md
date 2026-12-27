@@ -65,3 +65,14 @@ Cuckoos, and the academy let them make war as they chose. Known to whoever knows
 - **Versions:** none.
 - **Leaves out:** the name of their school.
 - **Test questions:** whether sorcerers fight in wars.
+
+### starcallers: those who dig where a star fell (B183)
+- **Held to be so:**
+  - [WIKI s0, the page on them] In black robes, by the craters in the north-east of the Weeping Peninsula and in Altus,
+    and by the Ainsel. They look for the stones that a fallen star leaves, which hold a heavy magic, and throw rocks.
+    The name is their own. They are in need.
+- **Who would know it, and from when:** kind:sorcery; the learned, travellers and folk of those two lands as a rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** the lords of stone, whom some tie to them; the beast that may wake beside a crater.
+- **Test questions:** who digs in the crater; what a starcaller is.

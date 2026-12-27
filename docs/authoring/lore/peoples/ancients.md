@@ -58,3 +58,25 @@ own": the game's title for him is not used.
 - **Versions:** none.
 - **Leaves out:** that one of them taught Radahn: `figures` holds what is told of him.
 - **Test questions:** what the tall man with grey skin was.
+
+### beastmen: the beasts that walk upright (B184)
+- **Held to be so:**
+  - [WIKI s0, the page on them] They come from the ruins that crumble in the sky, and carry curved blades. One keeps
+    the back of a cave in Limgrave, two the back of one in the Dragonbarrow.
+  - [LIKELY] That these are few follows from there being three outside their own city.
+- **Who would know it, and from when:** kind:hunter, kind:warrior, kind:learned~rumour, kind:traveller~rumour,
+  kind:tarnished~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** the name of their city, and that they guard it for the dragons (`places.farum_azula.city`, told once
+  it has been reached); how they came by their wits; who among the living is of their kind.
+- **Test questions:** what a beastman is.
+
+### broken_city: the city that was broken (B184)
+- **Held to be so:**
+  - [WIKI s0, the page on the great star-born foe and what it leaves] It came out of the dark far away, broke one of
+    the Eternal Cities and robbed it of its sky.
+- **Who would know it, and from when:** kind:sorcery~rumour, as `night_folk`; from the start.
+- **Versions:** none.
+- **Leaves out:** what it was, and its name: nobody in the game is heard to say it. Which of the cities it was. Where
+  the thing is now.
+- **Test questions:** what happened to the Eternal City.

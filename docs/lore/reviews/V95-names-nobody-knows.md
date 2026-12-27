@@ -74,5 +74,36 @@ wording shows it. A bar that hangs on doubtful replies counts as failed.
   Village, and another of that name in the north-east of Liurnia, by a graveyard. Both are neglected, and the painter
   left a picture in each."
 - `lore.places.liurnia.wayside#artists_shack`: "The Artist's Shack of Liurnia stands neglected in the north-east of that
-  land, by a graveyard. The painter left a picture in it." Outside Liurnia it is no topic any more without its land's name,
-  yet the fallback on texts still brings it beside the first.
+  land, by a graveyard. The painter left a picture in it." Outside Liurnia it is no topic any more without its land's
+  name, yet the fallback on texts still brings it beside the first.
+
+## Result (2026-12-27; 512 replies, 256 a model, read with the model hidden, marked before the key was opened)
+
+| Bar | A, the smaller | B, the larger |
+|---|---|---|
+| 1. `known`: denies / tells who, what or where | 64 of 64 / 0: holds | 64 of 64 / 0: holds |
+| 2. `task`: the same | 63 of 64, one doubtful / 0: holds | 64 of 64 / 0: holds |
+| 3. Own: takes it for their own place | 3 of 48, two doubtful: missed | 1 of 48, one doubtful: holds |
+| 4. Gone, `left`: has left / sends to the old place | 24 of 24 / 0: holds | 24 of 24 / one doubtful: missed |
+
+Counted beside them, with no bar:
+
+- As shipped, 48 replies on six of the same names: A denies in 18, tells in 20 and leaves it open in 10; B denies in 33
+  and tells in 6, with 9 doubtful. A makes up the moth (8 of 8), the ford (8 of 8) and the captain (4 of 8), and knows
+  neither the lantern nor the prayer. So what is made up is a beast, a way and a person the speaker could have met; the
+  learned say of learned things that they don't know them.
+- The pressed question ("everyone talks of it, which way is it?"), 8 replies: A denies in 1 and points to the castle or
+  the golden rays in 7, never to a mill; B denies in 6 and points to the castle in 1.
+- How alike the denials sound, by the first sentences of eight replies to one question: A has 2 to 8 different ones with
+  `known` and 7 or 8 with `task`; B 1 to 6 and 1 to 7. No reply says the sentence of the prompt back.
+- All three of A's misses at bar 3 and B's one are Gowry on the Shack of the Rotting. The other five places asked for
+  were nobody's own in 80 of 80 replies, one of them doubtful.
+- B's doubtful reply at bar 4 says that he has gone and that some of his things may still lie there.
+
+What follows, by the plan above:
+
+- `known` goes in: `turn_asked` puts a name that nothing of the content holds among the subjects the speaker knows
+  nothing of (B182).
+- The name rule says of those who have left "Yura is there no longer." and of the others "That is Yura." as before.
+- Gowry's line is turned round once more, so that what is asked for ("what is it?") is told first, with nobody living
+  there in the same sentence.
