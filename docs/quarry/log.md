@@ -3114,3 +3114,11 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The sum can be undone:** it is a multiplication and an exclusive or for each letter, and both go backwards. Half of the nine digits forwards from the beginning, the other half backwards from the end, and where the two meet is the number: 200,000 steps instead of a thousand million, some ms.
 - **Any number with the sum does,** as the game looks an event up by the sum alone. By chance about every fourth sum has a second number of nine digits. The one that a text of the talks has is taken, else the lowest.
 - **Built as one more question of the reader's process** (version 13), asked with one voice of the person and answered with up to eight numbers, their lengths, and whether they lie in that person's bank or in the common one. The numbers stay in memory.
+
+### y1.195 An event with an entry that couldn't be read isn't called silent
+
+`2026-12-27` · FACT · `#devkit` `#voices` · refs: y1.194, en-0111, en-0120, 0013 §21.13
+
+- **The gap** (Engine Support's, from reading the change): the bank's reader passes over an entry that is shorter than it says, and counts it. When that was what an event does, or a sound in the group that it plays, the rest of the event could look like silence alone, though something in it wasn't known.
+- **Not so in the game's files:** on the owner's PC (2.7.2.0) every one of the 50,552 entries in the 74 banks was read, and no event plays anything outside its bank. So nothing told so far changes. After a game update it may.
+- **Mended:** such an event is told to play more than was read, and is no silent one. A sound under more groups than are followed (32) counts in the same way. The tests fail on the reader as it was.

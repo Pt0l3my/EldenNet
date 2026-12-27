@@ -1945,7 +1945,9 @@ Lodestar's next trial puts such a number into one person's rows and looks how lo
 | Asked | `silence`: any voice of that person's, as their row of the talk sheet has it |
 | Told | At most 8 voices to stand there instead: the number, how long it lasts in ms, and `own` (it lies in a bank that the asked voice plays from) or `common` (in the one that goes by no number). The longest first, own before common at the same length, each length once of either. None when there is none |
 
-- **What counts as silent:** an event all of whose sounds come from the maker 101, each with a length that is told. One that also plays a recording, something that isn't in its bank, or more than the reader follows, doesn't count. Of
+- **What counts as silent:** an event all of whose sounds come from the maker 101, each with a length that is told. One that also plays a recording, something that isn't in its bank, or more than the reader follows, doesn't count.
+  Nor does one with an entry on its way that couldn't be read, or that plays a group of a bank where a sound or a group
+  couldn't (Engine Support's find, y1.195; the game's banks have no such entry today). Of
   several sounds the shortest is told. None is longer than a minute, so that no line can hang.
 - **The number.** An event has only its name's sum in the bank. The sum can be undone letter by letter, so the reader goes from both ends of the nine digits to the middle and has the number in some ms. The game goes by the sum alone,
   so a number that has it by chance does as well: about every fourth sum has a second one. A number that a text has goes first, then the lowest. So the rows aren't needed any more, and that answers the open point of §21.12.
