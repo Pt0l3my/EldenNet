@@ -2416,6 +2416,120 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(bent.pos.has_value());
 }
 
+TEST_CASE("backend: where a body's heading stands is told with the words that lead to it, the copies where the table "
+          "has them, and no snapshot reads the way to them") {
+  FakeWorld w;
+  w.world();
+  const auto swap = [](std::string& layout, const std::string& from, const std::string& to) {
+    const std::size_t at = layout.find(from);
+    REQUIRE(at != std::string::npos);
+    layout.replace(at, from.size(), to);
+  };
+  const std::string turn = "{ off = 0x20, ty = \"array\", elem = \"turn\", len = 2, stride = 0x10, group = \"world\" }";
+  std::string plain = w.layout;
+  swap(plain, "[class.motion]\ncopy_size = 0x20", "[class.motion]\ncopy_size = 0x40");
+  swap(plain, "fields = { pos = { off = 0x10, ty = \"vec3f\", group = \"world\" } }",
+       "fields = { pos = { off = 0x10, ty = \"vec3f\", group = \"world\" }, turns = " + turn + " }");
+  plain += "\n[class.turn]\ncopy_size = 0x10\nstatus = \"confirmed\"\n";
+  std::string copies = plain;
+  const std::string grip = "grip = { off = 0x18, ty = \"ptr\", group = \"combat\" }\n";
+  swap(copies, grip, grip + "turn_copies = { off = 0x60, ty = \"ptr\", far = true, group = \"world\" }\n");
+  copies += "\n[class.turn_copies]\ncopy_size = 0\nstatus = \"confirmed\"\n[class.turn_copies.fields]\n"
+            "turns = { off = 0x3A0, ty = \"array\", far = true, elem = \"turn\", len = 2, stride = 0x10, group = \"world\" }\n";
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  // The second person's parts are longer, and their motion part too, with the two headings; and the other part.
+  const std::uint64_t who = w.npcs[1], old_parts = w.mem.get<std::uint64_t>(who + 0x30), parts = w.mem.alloc(0x80);
+  for (std::uint64_t at = 0; at < 0x28; at += 8) w.mem.put<std::uint64_t>(parts + at, w.mem.get<std::uint64_t>(old_parts + at));
+  const std::uint64_t old_motion = w.mem.get<std::uint64_t>(old_parts + 0x8), motion = w.mem.alloc(0x40), copied = w.mem.alloc(0x400);
+  for (std::uint64_t at = 0; at < 0x20; at += 8) w.mem.put<std::uint64_t>(motion + at, w.mem.get<std::uint64_t>(old_motion + at));
+  w.mem.put<std::uint64_t>(parts + 0x8, motion);
+  w.mem.put<std::uint64_t>(parts + 0x60, copied);
+  w.mem.put<std::uint64_t>(who + 0x30, parts);
+  const auto heading = [&](std::uint64_t at, float y, float z) {
+    const std::array<float, 4> q{0.0f, y, 0.0f, z};
+    for (std::size_t i = 0; i < 4; ++i) w.mem.put<float>(at + i * 4, q[i]);
+  };
+  heading(motion + 0x20, 0.6f, 0.8f);
+  heading(motion + 0x30, 0.0f, 1.0f);
+  heading(copied + 0x3A0, 0.8f, 0.6f);
+  heading(copied + 0x3B0, 1.0f, 0.0f);
+  const auto gt = en::proto::GameThread::issue();
+  const auto with = [&](const std::string& layout, auto check) {
+    const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+    if (!d.has_value()) {
+      for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+    }
+    REQUIRE(d.has_value());
+    ErBackend backend(*w.sys, *d);
+    (void)backend.first_tick(gt, false);
+    check(backend);
+  };
+  with(copies, [&](ErBackend& backend) {
+    const auto place = backend.turn_place(gt, who);
+    REQUIRE(place.has_value());
+    CHECK(place->handle == w.mem.get<std::uint64_t>(who + 0x8));
+    CHECK(place->copies == 4);
+    CHECK(place->at == std::array<std::uint64_t, 4>{motion + 0x20, motion + 0x30, copied + 0x3A0, copied + 0x3B0});
+    CHECK(place->is[0] == std::array<float, 4>{0.0f, 0.6f, 0.0f, 0.8f});
+    CHECK(place->is[3] == std::array<float, 4>{0.0f, 1.0f, 0.0f, 0.0f});
+    CHECK(w.mem.get<std::uint64_t>(place->motion_at) == place->motion);
+    CHECK(place->motion == motion);
+    CHECK(w.mem.get<std::uint64_t>(place->copied_at) == place->copied);
+    CHECK(place->copied == copied);
+    CHECK(place->pos[0] == w.mem.get<float>(motion + 0x10));
+    // The other part away, or what stands there no numbers: the two of the first part are told alone.
+    w.mem.put<float>(copied + 0x3B0, std::numeric_limits<float>::quiet_NaN());
+    auto two = backend.turn_place(gt, who);
+    REQUIRE(two.has_value());
+    CHECK(two->copies == 2);
+    CHECK(two->copied == 0);
+    heading(copied + 0x3B0, 1.0f, 0.0f);
+    w.mem.put<std::uint64_t>(parts + 0x60, 0);
+    two = backend.turn_place(gt, who);
+    REQUIRE(two.has_value());
+    CHECK(two->copies == 2);
+    w.mem.put<std::uint64_t>(parts + 0x60, copied);
+    // No numbers in the first part, or nobody: nothing.
+    w.mem.put<float>(motion + 0x24, std::numeric_limits<float>::infinity());
+    CHECK_FALSE(backend.turn_place(gt, who).has_value());
+    heading(motion + 0x20, 0.6f, 0.8f);
+    CHECK_FALSE(backend.turn_place(gt, 0x18).has_value());
+  });
+  // No other look reads the way to the copies: a word for it where nothing can be read costs the player's parts nothing.
+  std::string away = copies;
+  swap(away, "turn_copies = { off = 0x60,", "turn_copies = { off = 0xFF000,");
+  with(away, [&](ErBackend& backend) {
+    CHECK(backend.world_alone(gt).hp == en::proto::Meter{1100, 1200});
+    const auto two = backend.turn_place(gt, who);
+    REQUIRE(two.has_value());
+    CHECK(two->copies == 2);
+  });
+  // A table that has one heading there, and not two, is not what this reads.
+  std::string one_copied = copies;
+  const std::string in_part = "turns = { off = 0x3A0, ty = \"array\", far = true, elem = \"turn\", len = ";
+  swap(one_copied, in_part + "2", in_part + "1");
+  with(one_copied, [&](ErBackend& backend) {
+    const auto two = backend.turn_place(gt, who);
+    REQUIRE(two.has_value());
+    CHECK(two->copies == 2);
+    CHECK(two->copied == 0);
+  });
+  std::string one = copies;
+  const std::string in_motion = "turns = { off = 0x20, ty = \"array\", elem = \"turn\", len = ";
+  swap(one, in_motion + "2", in_motion + "1");
+  with(one, [&](ErBackend& backend) { CHECK_FALSE(backend.turn_place(gt, who).has_value()); });
+  with(plain, [&](ErBackend& backend) {
+    const auto place = backend.turn_place(gt, who);
+    REQUIRE(place.has_value());
+    CHECK(place->copies == 2);
+  });
+  with(w.layout, [&](ErBackend& backend) { CHECK_FALSE(backend.turn_place(gt, who).has_value()); });
+}
+
 TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom a character speaks to) are read "
           "through the layout, the offer only where the build places its two statics, and the snapshot carries "
           "the offer") {

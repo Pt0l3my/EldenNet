@@ -174,6 +174,16 @@ struct Options {
   // every frame and emptied after it (all ones), so that it holds only what is written there again. Without it the
   // game reads it and leaves it alone. Either way a line tells when a character begins and ends to look at the player.
   bool look_emptied = false;
+  // turns (the owner's "Try turning people"): the third character near stands still in the middle of the player's own
+  // small circle, a metre and a half from the player, who is behind them at first and goes a quarter of a metre and more
+  // a second round them between walk_from_s and walk_to_s. Their body has its heading in four places: twice in the
+  // motion part and twice in a part of its own. In each frame the game draws the body, and brings all four up to it:
+  // 1, by the first place; 2, by a heading of its own, which nobody can change; 3, by the last place alone. A line
+  // tells how far the body as drawn is turned from where it stood, at each 15 degrees and when it is back.
+  std::uint32_t turns = 0;
+  // walk_turn (with turns): the player goes round them while they are turned for the Nth time, from an eighth round on and
+  // whenever that is, and is back at the first place soon after; and stands otherwise.
+  std::uint32_t walk_turn = 0;
   // The trials' list of lines (O268), with talk_record. line_sheet: the rows of the lines' sheet have the number of a
   // voice too (at 0x8), and both numbers for the other body (at 0x0 and 0xC); the game reads the row of each line as it
   // begins and tells whether it had a text and a voice, and tells each time the sheet differs from what it was at the
@@ -533,6 +543,7 @@ void status_open(const std::wstring& file);
 void status(const char* fmt, ...);
 void status_raw(const char* text, std::size_t size);  // a line already formatted, newline included
 void status_flush();
+bool body_turned();    // --turns: the body is drawn turned by an eighth of a round and more
 bool sheet_changed();  // --line-sheet: the lines' sheet differs from what it was made as, at the frame before
 
 // --- The task hub ---------------------------------------------------------------------------------------------------------

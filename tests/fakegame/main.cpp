@@ -469,6 +469,8 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
     else if (n == L"--look-emptied") o.look_emptied = true;
+    else if (n == L"--turns") ok = p.number(o.turns) && o.turns >= 1 && o.turns <= 3;
+    else if (n == L"--walk-turn") ok = p.number(o.walk_turn) && o.walk_turn != 0;
     else if (n == L"--line-sheet") o.line_sheet = true;
     else if (n == L"--end-on-change") ok = p.number(o.end_on_change);
     else if (n == L"--save-keeps") o.save_keeps = true;
@@ -793,7 +795,7 @@ void print_usage() {
       "  --needs-appid-file  --steam-after-ms N  --as-steam-ms N  --stay-ms N",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --joints S,E  --look-emptied  --line-sheet  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-list F,T,HOW[,...]  --near-rig S,E  --joints S,E  --look-emptied  --turns HOW  --walk-turn N  --line-sheet  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
       "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
@@ -919,7 +921,9 @@ int run(HINSTANCE instance) {
       press_key_into(window, k.vk, k.scan, k.hold);
       by_hand = true;
     }
-    if (o.end_on_change != 0 && change_frame == 0 && fakegame::sheet_changed()) change_frame = frame;
+    if (o.end_on_change != 0 && change_frame == 0 && (fakegame::sheet_changed() || fakegame::body_turned())) {
+      change_frame = frame;
+    }
     if (change_frame != 0 && frame == change_frame + o.end_on_change && window != nullptr) {
       press_key_into(window, VK_END, 0x4F, 0);
     }

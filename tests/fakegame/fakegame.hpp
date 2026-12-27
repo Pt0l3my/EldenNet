@@ -460,7 +460,7 @@ struct AnimPart {             // the animation the actor is in (--near-life)
   std::int32_t spare1;        // 0x14
 };
 struct MotionPart {
-  std::uint8_t spare[0x20];
+  float turns[2][4];          // 0x00: the body's heading, twice (--turns); nothing without it
   float pos[4];               // 0x20: x, y, z, 1
 };
 struct ReactPart {
@@ -736,6 +736,14 @@ class SpeakPart {
   std::uint8_t more[0x20]{};                    // 0x08
   std::uint64_t spoken_to = ~std::uint64_t{0};  // 0x28: the main player's handle through a talk, else all ones
   std::uint64_t looks_at = ~std::uint64_t{0};   // 0x30: whom the character is asked to look at (--look-emptied)
+};
+
+// --turns: the part of a character with two copies more of the body's heading. An object with a class, as every part is.
+class TurnPart {
+ public:
+  virtual std::uint32_t turn_kind() const;
+  std::uint8_t more[0x398]{};  // 0x08
+  float turns[2][4]{};         // 0x3A0
 };
 
 struct PopupState {

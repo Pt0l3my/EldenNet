@@ -1,0 +1,109 @@
+# Package 74 (the owner's "Try turning people", 2026-12-27; Engine's K1326; docs/ops/spikes/2026-12-25-first-writes.md
+# section 9): Varre's body turned to the Tarnished and back. First by the one place of its heading that LIKELY leads, then by
+# all four at once, which the walk round him and the talk use, having the better chance. The two parts that hold the
+# heading are on the tape: which place the game puts back, and whether the copies follow the first by themselves.
+schema = 1
+id = "p74-turn"
+what = "Varre turned to you: standing, walking, talking"
+
+[seek]
+fields = ["speech_a.offer_kind", "talk_record.speaker", "menus.screen_state", "animation.number"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x100
+part = 13
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+part = 24
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 6 MINUTES, no fight. BRING: a character made for tests, for whom White Mask Varre still stands at the start. WHERE: the grace The First Step, the first one in the open, in the south-west of Limgrave. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Stand BEHIND Varre, without talking"
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. Stand behind his back, so near that the game offers the talk. NO TALK KEY. See his feet and his head, then press Pause. Not there? Quit, and tell me. AFTER THE PRESS THE FIRST CHANGE: for twelve seconds the program turns his body to you."
+button = "I am behind him, talk offered"
+expect = ["looks"]
+
+[[step]]
+wait = 12
+title = "CHANGE 1: Varre is turned to you"
+detail = "Stand still. Does he turn? Watch his FEET, his robe and his head. End, above the arrow keys, stops it at once."
+trial = "turn"
+mark = true
+
+[[step]]
+wait = 8
+title = "He is turned back: stand still and watch"
+detail = "Does he stand as before?"
+mark = true
+
+[[step]]
+wait = 12
+title = "CHANGE 2: the same, done another way"
+detail = "Stand still. Does he turn now, and does it look the same as before? End stops it at once."
+trial = "turn_all"
+mark = true
+
+[[step]]
+wait = 8
+title = "He is turned back: stand still and watch"
+mark = true
+
+[[step]]
+do = "Stand behind him again, without talking"
+detail = "So near that the game offers the talk. Press Pause, then WALK slowly round him, past his front and on to his back, two steps from him. AFTER THE PRESS THE CHANGE once more: he should turn after you, a piece at a time."
+button = "I am behind him, talk offered"
+expect = ["looks"]
+
+[[step]]
+wait = 25
+title = "CHANGE: walk slowly once round him"
+detail = "Two steps from him. Does he come after you? End stops it at once."
+trial = "turn_all"
+mark = true
+
+[[step]]
+wait = 8
+title = "He is turned back: stand still and watch"
+mark = true
+
+[[step]]
+do = "Behind him again: press Pause, THEN talk"
+detail = "So near that the game offers the talk. Press Pause FIRST, then the talk key at once. Stay behind him while he speaks, and skip nothing. FIVE SECONDS AFTER THE PRESS THE CHANGE: he is turned to you while he speaks."
+button = "Now I talk to him"
+expect = ["looks"]
+
+[[step]]
+wait = 5
+title = "Talk to him now, and stay behind him"
+
+[[step]]
+wait = 20
+title = "CHANGE: he is turned while he speaks"
+detail = "Do his voice and his lines go on as ever? Does his head still look at you? End stops it at once."
+trial = "turn_all"
+expect = ["line"]
+mark = true
+
+[[step]]
+do = "Let him finish, then look at him"
+detail = "Nothing is changed any more. When he is silent and stands still, press Pause. Has he turned back, and does he stand as at first?"
+button = "He is silent and stands still"
+expect = ["looks"]
+
+[[step]]
+do = "Travel by the map to The First Step"
+detail = "Open the map, choose the very grace you stand at, and travel there: the loading screen is what matters. Then look at Varre once more. Does he stand where and as he stood at first? Press Pause."
+button = "I am back and see him"
+expect = ["looks"]

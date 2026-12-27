@@ -553,6 +553,20 @@ class ErBackend final : public proto::GameBackend {
     std::uint64_t player = 0;  // the main player's handle, as world_alone last read it; 0 for not read
   };
   [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
+  // Where a character's heading stands and what stands there (motion.turns and turn_copies.turns), with the words that
+  // lead to the two parts, their place and what they do: as look_place, for the probe's trials alone. `copies`: how many
+  // places were read, 2 or 4. Nothing where the layout binds no row of the way, or a place holds no numbers.
+  struct TurnPlace {
+    static constexpr std::size_t kCopies = 4;
+    std::uint64_t handle = 0;
+    std::uint32_t copies = 0;
+    std::array<std::uint64_t, kCopies> at{};
+    std::array<std::array<float, 4>, kCopies> is{};
+    std::uint64_t motion = 0, motion_at = 0, copied = 0, copied_at = 0;
+    std::array<float, 3> pos{};
+    std::optional<std::int64_t> animation;
+  };
+  [[nodiscard]] std::optional<TurnPlace> turn_place(const proto::GameThread& gt, std::uint64_t at);
   // Where the four numbers of a line of the talk's sheet stand ([talk_words.sheet]), for the DLL of the trials alone
   // (O268; line_places.cpp): a round's own look, outside a snapshot. The sheet is proved first, over the looks that ask.
   struct LinePlace {

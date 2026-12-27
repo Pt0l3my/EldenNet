@@ -307,7 +307,7 @@ std::optional<T> one_of(const std::array<std::pair<std::string_view, T>, N>& wor
   return std::nullopt;
 }
 
-constexpr std::array<std::pair<std::string_view, Trial>, 12> kTrials{{{"look", Trial::Look},
+constexpr std::array<std::pair<std::string_view, Trial>, 14> kTrials{{{"look", Trial::Look},
                                                                       {"row", Trial::Row},
                                                                       {"learn", Trial::Learn},
                                                                       {"text", Trial::Text},
@@ -318,7 +318,9 @@ constexpr std::array<std::pair<std::string_view, Trial>, 12> kTrials{{{"look", T
                                                                       {"hush_both", Trial::HushBoth},
                                                                       {"mute", Trial::Mute},
                                                                       {"mute_short", Trial::MuteShort},
-                                                                      {"mute_both", Trial::MuteBoth}}};
+                                                                      {"mute_both", Trial::MuteBoth},
+                                                                      {"turn", Trial::Turn},
+                                                                      {"turn_all", Trial::TurnAll}}};
 constexpr std::array<std::pair<std::string_view, SaveLook>, 4> kSaves{{{"first", SaveLook::First},
                                                                        {"again", SaveLook::Again},
                                                                        {"changed", SaveLook::Changed},
@@ -336,7 +338,8 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
     const auto trial = one_of(kTrials, *word);
     if (!trial) {
       errors.add(s.where("trial"),
-                 "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short or mute_both");
+                 "must be look, row, learn, text, voice, both, hush, hush_far, hush_both, mute, mute_short, mute_both, "
+                 "turn or turn_all");
       return;
     }
     step.trial = *trial;
@@ -345,10 +348,14 @@ void read_trial(Table& s, const ReadOptions& options, Errors& errors, const JobF
       if (!step.wait || step.seconds > kMaxLookS) {
         errors.add(s.where("trial"), "look is only for a wait of at most " + std::to_string(kMaxLookS) + " seconds");
       }
+    } else if (turns(*trial)) {
+      if (!step.wait || step.seconds > kMaxTurnS) {
+        errors.add(s.where("trial"), *word + " is only for a wait of at most " + std::to_string(kMaxTurnS) + " seconds");
+      }
     } else if (step.wait) {
-      errors.add(s.where("trial"), "is only for a step of the tester's, but for look");
+      errors.add(s.where("trial"), "is only for a step of the tester's, but for look, turn and turn_all");
     }
-    if (*trial != Trial::Look && *trial != Trial::Row && *trial != Trial::Learn &&
+    if (*trial != Trial::Look && !turns(*trial) && *trial != Trial::Row && *trial != Trial::Learn &&
         !had([](const Step& p) { return p.trial == Trial::Learn; })) {
       errors.add(s.where("trial"), "needs an earlier step that learns the talk");
     }

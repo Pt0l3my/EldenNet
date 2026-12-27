@@ -217,6 +217,59 @@ std::optional<ErBackend::LookPlace> ErBackend::look_place(const GameThread& gt, 
                    self_handle_seen_};
 }
 
+std::optional<ErBackend::TurnPlace> ErBackend::turn_place(const GameThread& gt, std::uint64_t at) {
+  const FieldLayout* const handle = b_.field(Fld::ChrHandle);
+  const FieldLayout* const parts_word = b_.field(Fld::ChrParts);
+  const FieldLayout* const motion_word = b_.field(Fld::PartsMotion);
+  const FieldLayout* const pos = b_.field(Fld::Pos);
+  const FieldLayout* const turns = b_.field(Fld::Turns);
+  for (const FieldLayout* f : {handle, parts_word, motion_word, pos, turns}) {
+    if (f == nullptr || f->is_far) return std::nullopt;
+  }
+  // Two headings stand in either part, each of four floats.
+  const auto two = [](const FieldLayout& f) { return f.len == 2 && f.stride == sizeof(float) * 4; };
+  if (!two(*turns)) return std::nullopt;
+  const auto chr = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);
+  const std::uint64_t parts_at = chr ? chr->ptr(parts_word).value_or(0) : 0;
+  const auto h = chr ? chr->u64(handle) : std::nullopt;
+  if (!h || !plausible(parts_at)) return std::nullopt;
+  const auto parts = object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false);
+  if (!parts) return std::nullopt;
+  TurnPlace out;
+  out.handle = *h;
+  out.motion = parts->ptr(motion_word).value_or(0);
+  out.motion_at = parts_at + motion_word->off;
+  out.animation = animation_of(gt, *parts);
+  if (!plausible(out.motion)) return std::nullopt;
+  const auto motion = object(gt, Group::World, Cls::Motion, out.motion, kMotion, nullptr, false);
+  if (!motion) return std::nullopt;
+  for (std::size_t i = 0; i < 3; ++i) {
+    out.pos[i] = motion->f32(pos, i).value_or(NAN);
+    if (!std::isfinite(out.pos[i])) return std::nullopt;
+  }
+  const auto take = [&](std::uint64_t place) {
+    const auto is = reader_.copy<std::array<float, 4>>(gt, Group::World, place);
+    if (!is || !std::all_of(is->begin(), is->end(), [](float x) { return std::isfinite(x); })) return false;
+    out.at[out.copies] = place;
+    out.is[out.copies++] = *is;
+    return true;
+  };
+  if (!take(out.motion + turns->off) || !take(out.motion + turns->off + turns->stride)) return std::nullopt;
+  // The copies in the other part, where the layout has them: both or neither.
+  const FieldLayout* const copies_word = b_.field(Fld::PartsTurnCopies);
+  const FieldLayout* const copied = b_.field(Fld::TurnsCopied);
+  if (copies_word == nullptr || copied == nullptr || !two(*copied)) return out;
+  const auto part = reader_.copy<std::uint64_t>(gt, Group::World, parts_at + copies_word->off);
+  if (!part || !plausible(*part)) return out;
+  out.copied = *part;
+  out.copied_at = parts_at + copies_word->off;
+  if (!take(*part + copied->off) || !take(*part + copied->off + copied->stride)) {
+    out.copies = 2;
+    out.copied = out.copied_at = 0;
+  }
+  return out;
+}
+
 bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
                        Follow how) {
   const auto c = object(gt, Group::World, Cls::Character, at, kChr, nullptr, false);

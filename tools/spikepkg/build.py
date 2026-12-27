@@ -502,15 +502,17 @@ READ_JOBS = [
     ("2-question.cmd", "p73-question", False),
     ("3-heads.cmd", "p73-heads", False),
 ]
-# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 72's (the yes of
-# 2026-12-27 for one person more): package 69's change, on lines that end in a question with two answers.
+# The jobs of the package of the trials (O268), each with the owner's own yes and none beside it. Package 74's (the owner's
+# "Try turning people" of 2026-12-27): one person's body turned to the player and back.
 TRIAL_JOBS = [
-    ("1-choice.cmd", "p72-choice", False),
+    ("1-turn.cmd", "p74-turn", False),
 ]
-# Package 71's (the yes of 2026-12-27 for one more person: lines that go over into a list), package 69's (the yes of the
+# Package 72's (the yes of 2026-12-27 for one person more: package 69's change, on lines that end in a question with two
+# answers), package 71's (the yes of 2026-12-27 for one more person: lines that go over into a list), package 69's (the yes of the
 # same day: one person's voice led to a silent sound of the game's own, which the devkit's reader looks up), package 67's two that write (of 2026-12-26) and package 66's (of 2026-12-25), in no package now: the
 # harness still runs them. The compare of the saves came before the talk: a change that a save kept would be no temporary one.
 TRIAL_PROOF_JOBS = [
+    ("1-choice.cmd", "p72-choice", False),
     ("1-list.cmd", "p71-list", False),
     ("1-mute.cmd", "p69-mute", False),
     ("1-save.cmd", "p67-save", False),

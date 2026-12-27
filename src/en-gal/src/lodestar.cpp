@@ -1220,6 +1220,8 @@ constexpr auto kKeys = std::to_array<Key>({
     B("turn_by_marks"), B("turn_missed"), U("turn_stirs"),
     // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
     O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"), AU("trial_lines"),
+    // Since schema 56 too (package 74; the owner's "Try turning people"): the bodies turned.
+    AU("trial_turns"),
     // Since schema 54 (package 69): the game's own silent sounds, by where they lie and how long they last.
     AU("trial_sound"),
     // And the talk's words as EldenNet's own reader proved and found them (lodestar.hpp's WordsFound): counts alone.
@@ -3044,6 +3046,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "trial_spans", f.spans);
     numbers(w, "trial_places", f.places);
     numbers(w, "trial_lines", f.lines);
+    numbers(w, "trial_turns", f.turns);
     w.end_object();
   }
   if (found.words) {

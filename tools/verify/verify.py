@@ -136,12 +136,35 @@ def warnings_in(text):
     return len(re.findall(r"warning:", text))
 
 
+# The suites that run in so many parts under Wine: the core's lasts longer than all the others together, and as one
+# program it once ran past its time limit with no fault in it.
+SPLIT = {"en_core_tests": 4}
+
+
 def doctest_line(text):
     """(cases, passed, failed) of a doctest program's last lines, or None where it did not get that far."""
     m = None
     for m in re.finditer(r"test cases:\s*(\d+)\s*\|\s*(\d+) passed\s*\|\s*(\d+) failed", text):
         pass
     return tuple(int(x) for x in m.groups()) if m else None
+
+
+def doctest_total(text):
+    """How many cases a doctest program has, by its answer to --count."""
+    m = re.search(r"filters:\s*(\d+)", text)
+    return int(m.group(1)) if m else 0
+
+
+def doctest_ran(text):
+    """How many cases a doctest program ran, by the time it tells for each (--duration). Its last lines don't say it: of
+    a part they tell every case of the suite."""
+    return len(re.findall(r"^\d+\.\d+ s: ", text, re.M))
+
+
+def parts_of(total, parts):
+    """The cases 1 to `total` in so many runs of neighbours, as (first, last)."""
+    ends = [total * k // parts for k in range(parts + 1)]
+    return [(a + 1, b) for a, b in zip(ends, ends[1:]) if b > a]
 
 
 def junit(path):
@@ -358,16 +381,37 @@ class Run:
             raise errors[0]
 
     def wine(self, st):
-        """Every unit suite of a Windows tree, under Wine."""
+        """Every unit suite of a Windows tree, under Wine; the longest in parts, side by side (SPLIT)."""
         exes, results = sorted(p for d in ("src", "devkit") for p in (self.tree(st) / d).rglob("*_tests.exe")), {}
 
-        def one(_, prefix, exe):
-            log = self.logs / ("%s-wine-%s.log" % (st.name, exe.stem))
+        def ask(prefix, exe, log, *more):
             env = dict(self.env, WINEDEBUG="-all", WINEPREFIX=str(prefix))
-            code = self.call([self.args.wine, "./" + exe.name], log, cwd=exe.parent, env=env, timeout=1800)
-            results[exe.stem] = (code, doctest_line(self.text(log)))
-        self.lanes(one, exes, self.args.lanes)
+            code = self.call([self.args.wine, "./" + exe.name, *more], log, cwd=exe.parent, env=env, timeout=1800)
+            return code, self.text(log)
+
+        long, totals = [e for e in exes if e.stem in SPLIT], {}
+
+        def count(_, prefix, exe):
+            code, said = ask(prefix, exe, self.logs / ("%s-wine-%s-count.log" % (st.name, exe.stem)), "--count")
+            totals[exe] = doctest_total(said) if code == 0 else 0
+        if long:
+            self.lanes(count, long, 1)
+        # (No count, no parts: the suite runs whole.) The parts first: they are the longest.
+        todo = [(e, "-part%d" % n, ("--duration=true", "--first=%d" % a, "--last=%d" % b)) for e in long
+                for n, (a, b) in enumerate(parts_of(totals[e], SPLIT[e.stem]), 1)]
+        todo += [(e, "", ()) for e in exes if not totals.get(e)]
+
+        def one(_, prefix, item):
+            exe, part, more = item
+            code, said = ask(prefix, exe, self.logs / ("%s-wine-%s%s.log" % (st.name, exe.stem, part)), *more)
+            told = doctest_line(said)
+            results[exe.stem + part] = (code, (doctest_ran(said), *told[1:]) if part and told else told)
+        self.lanes(one, todo, self.args.lanes)
         bad = [n for n, (code, d) in sorted(results.items()) if code != 0 or d is None or d[2] != 0]
+        for e, total in totals.items():
+            ran = sum(d[0] for n, (_, d) in results.items() if d and n.startswith(e.stem + "-part"))
+            if total and ran != total:
+                bad.append("%s: %d of %d cases ran" % (e.stem, ran, total))
         cases = sum(d[0] for _, d in results.values() if d)
         return bool(exes) and not bad, "%d suites, %d cases%s" % (
             len(exes), cases, "; failed: " + ", ".join(bad) if bad else "")

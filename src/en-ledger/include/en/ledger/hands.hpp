@@ -14,6 +14,8 @@ class Process final : public Memory {
   [[nodiscard]] bool plain(std::uint64_t address, std::uint32_t size) noexcept override;
   [[nodiscard]] bool read(std::uint64_t address, std::uint32_t size, std::uint64_t& value) noexcept override;
   bool write(std::uint64_t address, std::uint32_t size, std::uint64_t value) noexcept override;
+  [[nodiscard]] bool read_heading(std::uint64_t address, Heading& value) noexcept override;
+  bool write_heading(std::uint64_t address, const Heading& value) noexcept override;
 };
 
 }  // namespace en::ledger

@@ -18005,7 +18005,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
                 "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6, "p73-list": [1] * 11, "p73-question": [1] * 9,
-                "p73-heads": [1] * 9}
+                "p73-heads": [1] * 9, "p74-turn": [1] * 13}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -19302,7 +19302,17 @@ JOB_CASES = {
     "p60-liurnia": ("5", ["--lock-spans", "10,20,45,55"], 7200, job_kinds("p60-liurnia", [1, 5], 9)),
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
-JOB_PACKS = ("p70-compass", "p73-list", "p73-question")  # F7 at their last row: the title's wait, their own steps, and it (check_pack)
+# F7 at their last row: the title's wait, their own steps, and it (check_pack).
+JOB_PACKS = ("p70-compass", "p73-list", "p73-question", "p74-turn")
+
+
+def job_env(job):
+    """The environment of a job's case: with F7 at its last row, where the job is one of those that pack."""
+    if job not in JOB_PACKS:
+        return EN_ENV
+    return dict(EN_ENV, ELDENNET_TEST_ANSWERS="%d=pack" % (len(PACKAGE.read_job(job)[2]["step"]) + 2))
+
+
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]
     case("launcher-eldennet-read-job%d" % number,
@@ -19310,7 +19320,7 @@ for number, job in enumerate(READ_JOBS, 1):
          start_file_line(job, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
          program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), timeout=300, cwd="{case}",
-         env=dict(EN_ENV, ELDENNET_TEST_ANSWERS="%d=pack" % (len(PACKAGE.read_job(job)[2]["step"]) + 2)) if job in JOB_PACKS else EN_ENV,
+         env=job_env(job),
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else read_foes_gal,
                                   then=with_job_file(job)),
@@ -19995,7 +20005,27 @@ def trial_args(text, *more, frames=2700, word=True):
 TRIAL_SAVES = ("EldenRing", "76500000000000042", "ER0000.sl2")
 
 
-def install_trial(text, writer=True, job=None, more=None):
+def turn_gal(gal):
+    """The trials' gal/ with the four places of a body's heading, as the game's own table has them (package 74)."""
+    read_lines_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    turns = 'turns = { off = %s, ty = "array", %selem = "turn", len = 2, stride = 0x10, group = "world", status = "lead" }'
+    for old, new in (('fields = { pos = { off = 0x20, ty = "vec3f", group = "world" } }\n',
+                      'fields = { pos = { off = 0x20, ty = "vec3f", group = "world" }, ' + turns % ("0x0", "") + ' }\n'),
+                     ('[class.character_parts.fields]\n', '[class.character_parts.fields]\n'
+                      'turn_copies = { off = 0x58, ty = "ptr", far = true, group = "world", status = "lead" }\n')):
+        assert body.count(old) == 1, old
+        body = body.replace(old, new, 1)
+    body += ('\n[class.turn]\ncopy_size = 0x10\nstatus = "lead"\n'
+             '\n[class.turn_copies]\ncopy_size = 0\nstatus = "lead"\n[class.turn_copies.fields]\n' +
+             turns % ("0x3A0", "far = true, ") + '\n')
+    with open(layout, "w") as f:
+        f.write(body)
+
+
+def install_trial(text, writer=True, job=None, more=None, gal=None):
     def then(paths):
         (with_job_file(job) if job else with_own_job(text))(paths)
         shutil.copy2(paths["eldennet_trial"], paths["eldennetdll"])
@@ -20003,10 +20033,12 @@ def install_trial(text, writer=True, job=None, more=None):
             shutil.copy2(paths["trial_writer"], os.path.join(paths["endir"], "eldennet-trial.dll"))
         if more:
             more(paths)
-    return install_eldennet(None, probe=True, gal_change=read_lines_gal, then=then)
+    return install_eldennet(None, probe=True, gal_change=gal or read_lines_gal, then=then)
 
 
 SPAN_COLUMNS = ("what", "mark", "begun", "ended", "why", "refused", "opened", "lines", "learned", "begun_ms")
+TURN_COLUMNS = ("span", "end", "copies", "open_ms", "leaving_ms", "looks", "writes", "farthest", "aims") + tuple(
+    "%s%d" % (word, n) for n in range(1, 5) for word in ("held", "rest", "other"))
 PLACE_COLUMNS = ("span", "place", "end", "open_ms", "writes", "looks", "held", "emptied", "leaving_ms")
 
 
@@ -20095,6 +20127,135 @@ def job_trial_look(result, d, foes, pictured, folder):
     """Varre's head: the two looks of the job are begun after their presses, taken once each and let go, and the tape has
     his speech part."""
     return check_trial_look(True, marks=(2, 5), d=d)(result)
+
+
+# How the stand-in's game takes a heading (--turns): by the first place, by one of its own, or by the last place alone.
+TURN_FIRST, TURN_OWN, TURN_LAST = "1", "2", "3"
+# Somebody stands in the middle of the player's own small circle, with their back to the player at first (--turns).
+TURN_NEAR = ["--near-life", "1,3,0,0", "--walk-from-s", "9000", "--walk-to-s", "9001"]
+
+
+def turned_ways(result):
+    """How far the body was drawn turned, by the game's own word: each time from rest to rest, the ways between."""
+    ways, runs = [int(e["off"]) for e in result.events("FAKEGAME", "faces")], [[]]
+    for off in ways:
+        runs[-1].append(off)
+        if off == 0:
+            runs.append([])
+    print("    the body as drawn: %s" % runs)
+    return runs[:-1] if not runs[-1] else runs
+
+
+def check_turns(d, result, failures, want):
+    """The report's turns: `want` has, for each step, (what, how many of the four places are led, whether the body as drawn
+    turns). The game's own word tells of as many turns, each half a round, or less where the player walked on, and back."""
+    told, spans, places = trial_report(result, failures, d)
+    need([(s["what"], s["begun"], s["why"], s["opened"]) for s in spans] == [(w[0], 1, 0, 1) for w in want], "the steps: %s" %
+         spans, failures)
+    need(not places and told.get("trial_sheet") == 0, "places of another trial: %s, sheet %s" % (places, told.get("trial_sheet")),
+         failures)
+    turns = [dict(zip(TURN_COLUMNS, r)) for r in rows_by(told.get("trial_turns", []), len(TURN_COLUMNS))]
+    need([(t["span"], t["end"], t["copies"]) for t in turns] == [(n, 2, w[1]) for n, w in enumerate(want)], "the turns: %s" %
+         turns, failures)
+    for t in turns:
+        print("    turn: %s" % t)
+        need(1750 <= t["farthest"] <= 1801 and t["writes"] > 60 and 1000 <= t["leaving_ms"] <= 2600 and
+             t["open_ms"] > t["leaving_ms"] and t["looks"] > 1000, "a turn: %s" % t, failures)
+    seen = turned_ways(result)
+    need(len(seen) == sum(w[2] for w in want) and all(r[-1] == 0 and max(abs(o) for o in r) >= 160 for r in seen),
+         "the turns by the game's own word: %s" % seen, failures)
+    return turns, seen
+
+
+def job_trial_turn(result, d, foes, pictured, folder):
+    """Somebody with their back to the player is turned to them, half a round, and back again, four times: by the first
+    place of their heading, by all four, while the player walks round them, and while they speak; by the game's own word."""
+    failures = job_fields(d, PACKAGE.read_job("p74-turn")[0].decode())[0]
+    turns, seen = check_turns(d, result, failures, [(12, 1, True)] + [(13, 4, True)] * 3)
+    if len(turns) == 4:
+        # The walk: new ways are asked for on the way; and in the talk, whose line is spoken as ever.
+        need([t["aims"] > 1 for t in turns] == [False, False, True, False], "ways asked for: %s" % [t["aims"] for t in turns],
+             failures)
+    return failures
+
+
+def check_trial_turn(want, more=None):
+    def check(result):
+        failures = any_line(result, "ELDENNET", "read", stage="trials", loaded=1, why="none")
+        failures += any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+        turns = check_turns(None, result, failures, want)[0]
+        return failures + (more(turns) if more else [])
+    return check
+
+
+def check_turn_end(result):
+    """The End key, struck half a second after the body is an eighth round away: it stands as it stood in the next
+    frame, and nothing is changed again."""
+    failures = any_line(result, "ELDENNET", "read", stage="left", reader_parked=1)
+    told, spans, _ = trial_report(result, failures)
+    turns = [dict(zip(TURN_COLUMNS, r)) for r in rows_by(told.get("trial_turns", []), len(TURN_COLUMNS))]
+    need(told.get("trial_stopped") is True and len(turns) == 1 and turns[0]["end"] == 2 and turns[0]["leaving_ms"] == 0,
+         "the key: stopped %s, turns %s" % (told.get("trial_stopped"), turns), failures)
+    need([s["opened"] for s in spans] == [1, 0], "the steps: %s" % spans, failures)
+    seen = turned_ways(result)
+    need(len(seen) == 1 and seen[0][-1] == 0 and abs(seen[0][-2]) >= 45, "by the game's own word: %s" % seen, failures)
+    return failures
+
+
+TRIAL_TURN = """schema = 1
+id = "own-again"
+what = "the harness's own: a turn"
+
+[seek]
+fields = ["animation.number"]
+
+[[step]]
+do = "Stand behind somebody"
+detail = "When the game offers a talk, press Pause."
+button = "A talk is offered"
+
+[[step]]
+wait = 10
+title = "They are turned, by one place"
+trial = "turn"
+mark = true
+
+[[step]]
+wait = 10
+title = "They are left alone"
+mark = true
+
+[[step]]
+wait = 10
+title = "They are turned, by all four"
+trial = "turn_all"
+mark = true
+
+[[step]]
+do = "Walk away"
+detail = "Then press Pause."
+button = "I walked away"
+"""
+
+
+def turn_ignored(turns):
+    """A place that the game fills with its own heading in every frame: found so again and again, and written anew."""
+    failures = []
+    need(turns and turns[0]["rest1"] > 60, "the first place, as the game puts it back: %s" % turns, failures)
+    return failures
+
+
+for _name, _how, _check, _what in (
+        ("own", TURN_OWN, check_trial_turn([(12, 1, False), (13, 4, False)], turn_ignored),
+         "a game that keeps a body's heading elsewhere and writes its own into every place each frame: nobody turns, our file "
+         "gives it all back, and the report tells how often the game's own stood there"),
+        ("last", TURN_LAST, check_trial_turn([(12, 1, False), (13, 4, True)], turn_ignored),
+         "a game that draws a body by the last place alone: the first place turns nobody, all four do"),
+        ("end", TURN_FIRST, check_turn_end, " ".join(check_turn_end.__doc__.split()))):
+    case("launcher-eldennet-trial-turn-" + _name,
+         trial_args(TRIAL_TURN, *TRIAL_NEAR, *TURN_NEAR, "--turns", _how, *(["--end-on-change", "30"] if _name == "end" else [])),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+         prepare=install_trial(TRIAL_TURN, gal=turn_gal), check=_check, what="a trial (O268): " + _what)
 
 
 def sheet_changes(result):
@@ -20332,6 +20493,9 @@ TRIAL_CASES = {
                  job_trial_save(["the same", "the same", "not told", "the same"],
                                 "and the End key, struck a second into the change, puts the number back before the rest: "
                                 "that save tells nothing of a change, and the launcher says so.", stopped=True)),
+    "job-turn": ("p74-turn", "5", ["--turns", TURN_FIRST, "--near-life", "1,3,0,0", "--walk-turn", "3",
+                                   "--talk-lines", "--talk-who", "0", "--talk-spans", "58,68", "--prompt", "--prompt-spans",
+                                   "2,100"], 5400, job_trial_turn),
     "job-talk": ("p66-talk", "8", talk_of((8, 16, 24, 32, 40, 48)), 4500, job_trial_talk),
 }
 for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
@@ -20339,8 +20503,8 @@ for _name, (_job, _pace, _happen, _close_at, _more) in TRIAL_CASES.items():
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line(_job, "eldennet-launcher.exe") + ["--read-pace-s", _pace] + PACE_MS +
          game(*JOB_GAME, *_happen, "--close-window-at", str(_close_at), frames=_close_at + 120),
-         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
-         prepare=install_trial(None, job=_job), check=check_read_job(_job, _more),
+         program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=job_env(_job), timeout=300, cwd="{case}",
+         prepare=install_trial(None, job=_job, gal=turn_gal if _job == "p74-turn" else None), check=check_read_job(_job, _more),
          what="the package of the trials' job %s, by its start file's own line: %s" % (_job, " ".join(_more.__doc__.split())))
 for _name, _more, _game in (("mute", job_trial_mute, silent_game), ("mute-none", job_trial_no_sound, no_silent_game)):
     case("launcher-eldennet-trial-" + _name,

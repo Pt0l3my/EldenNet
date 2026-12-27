@@ -41,6 +41,7 @@ std::uint32_t FieldPlotImp::plot_kind() const { return 0x404; }
 std::uint32_t ActorRosterImp::roster_kind() const { return 0x405; }
 std::uint32_t LobbyWardenImp::lobby_kind() const { return 0x406; }
 std::uint32_t SpeakPart::speak_kind() const { return 0x40F; }
+std::uint32_t TurnPart::turn_kind() const { return 0x410; }
 std::uint32_t MenuDeskImp::menu_kind() const { return 0x407; }
 std::uint32_t GaugeBoardImp::gauge_kind() const { return 0x408; }
 std::uint32_t VeilKeeperImp::veil_kind() const { return 0x409; }
@@ -682,8 +683,7 @@ void pose_rig(FG::Actor& actor, bool sits) {
     actor.a.rig = make<FG::Rig>();
     actor.a.rig->joints = static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kRigJoints>>()));
     actor.a.rig->mark = make<FG::RigMark>();
-    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
-    actor.a.parts->motion->spare[14] = 0x80;
+    actor.a.parts->motion->turns[0][3] = 1.0f;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
   }
   const float head = sits ? 0.85f : 1.6f;
   for (std::uint32_t k = 0; k < FG::kRigJoints; ++k) {
@@ -718,6 +718,51 @@ void place_joints(FG::Actor& actor, bool sits, float turn) {
   }
 }
 
+bool g_body_turned = false;
+bool g_body_away = false;       // anywhere but at rest
+std::uint32_t g_body_out = 0;  // so many times it has got an eighth round away
+
+// --turns: the third character near in the middle of the player's circle, their back to the player at first, and the
+// four places of their body's heading, read and brought up to the body as drawn once a frame (program.hpp).
+void turn_body(FG::Actor& actor, std::uint32_t how, std::uint64_t frame) {
+  FG::ActorParts* const parts = actor.a.parts;
+  auto* const part = static_cast<FG::TurnPart*>(parts->more[6]);
+  constexpr std::array<float, 4> kRest{0.0f, 0.70710677f, 0.0f, 0.70710677f};  // a quarter round
+  static const void* whose = nullptr;
+  static std::array<float, 4> drawn{}, last{};  // the body as drawn now, and in the frame before
+  static int told = 0;
+  static bool counted = false;
+  float* const pos = parts->motion->pos;
+  pos[0] = 100.0f, pos[1] = 12.0f, pos[2] = 200.0f;
+  const auto put = [](float (&to)[4], const std::array<float, 4>& is) { std::copy(is.begin(), is.end(), to); };
+  if (whose != part) {
+    whose = part;
+    drawn = last = kRest;
+    told = 0;
+    put(part->turns[1], kRest);
+  } else if (how == 1) {
+    std::copy_n(parts->motion->turns[0], 4, drawn.begin());
+  } else if (how == 3 && !std::equal(last.begin(), last.end(), part->turns[1])) {
+    std::copy_n(part->turns[1], 4, drawn.begin());
+  }
+  put(parts->motion->turns[0], drawn);
+  put(part->turns[0], drawn);
+  put(parts->motion->turns[1], how == 1 ? last : drawn);
+  put(part->turns[1], how == 1 ? last : drawn);
+  last = drawn;
+  float off = 2.0f * (std::atan2(drawn[1], drawn[3]) - std::atan2(kRest[1], kRest[3])) * 180.0f / kPi;
+  off -= 360.0f * std::round(off / 360.0f);
+  const int now = static_cast<int>(std::lround(off));
+  g_body_away = drawn != kRest;
+  if (std::abs(now) >= 45 && !counted) ++g_body_out;
+  counted = g_body_away && (counted || std::abs(now) >= 45);
+  g_body_turned = std::abs(now) >= 45;
+  if (std::abs(now - told) >= 15 || (now == 0 && told != 0 && drawn == kRest)) {
+    told = now;
+    status("faces who=3 off=%d frame=%llu", now, static_cast<unsigned long long>(frame));
+  }
+}
+
 void spawn() {
   WorldState& w = state();
   ++w.generation;
@@ -742,6 +787,7 @@ void spawn() {
     fill_actor(*npc, i + 1, w.generation, parts);
     // --offer: the two characters the talks are held with have a speech part of their own (the parts' 0x50).
     if (options().offer && (i == 2 || i == 3)) parts->more[5] = make<FG::SpeakPart>();
+    if (options().turns != 0 && i == 2) parts->more[6] = make<FG::TurnPart>();  // --turns: the parts' 0x58
     if (hp == 0) npc->a.flags = static_cast<std::uint8_t>(npc->a.flags | (1u << FG::kActorDeadBit));
     w.npcs.push_back(npc);
     w.parts.push_back(parts);
@@ -1167,6 +1213,7 @@ std::vector<ClassSample> class_samples() {
   return unique;
 }
 
+bool body_turned() { return g_body_turned; }
 bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
 
 }  // namespace fakegame
@@ -1863,11 +1910,18 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   const fakegame::Options& o = fakegame::options();
   const bool walks = (o.walk_from_s == 0 && o.walk_to_s == 0) ||
                      (w.world_s >= static_cast<float>(o.walk_from_s) && w.world_s < static_cast<float>(o.walk_to_s));
-  if (walks) w.player_angle += 0.05f * frame->dt;
+  if (o.walk_turn == 0) {
+    if (walks) w.player_angle += (o.turns != 0 ? 0.3f : 0.05f) * frame->dt;
+  } else if (fakegame::g_body_out == o.walk_turn && fakegame::g_body_away) {
+    w.player_angle += 0.3f * frame->dt;  // --walk-turn: round the one who is turned, and back once they stand as at first
+  } else {
+    w.player_angle = std::max(0.0f, w.player_angle - frame->dt);
+  }
+  const float round = o.turns != 0 ? 1.5f : 20.0f;  // --turns: about the third character near
   float* pp = w.player->a.parts->motion->pos;
-  pp[0] = 100.0f + 20.0f * std::cos(w.player_angle);
+  pp[0] = 100.0f + round * std::cos(w.player_angle);
   pp[1] = 12.0f;
-  pp[2] = 200.0f + 20.0f * std::sin(w.player_angle);
+  pp[2] = 200.0f + round * std::sin(w.player_angle);
   std::memcpy(w.player->p.map_pos, pp, sizeof w.player->p.map_pos);  // one map, whose origin is the world's
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
@@ -1879,6 +1933,7 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
   }
+  if (o.turns != 0 && w.npcs.size() > 2) fakegame::turn_body(*w.npcs[2], o.turns, w.world_frames);
   // --near-rig S,E: where everybody's joints and the mark over the head are now.
   if (!o.near_rig.empty()) {
     const bool sits = w.world_s >= static_cast<float>(o.near_rig[0]) && w.world_s < static_cast<float>(o.near_rig[1]);

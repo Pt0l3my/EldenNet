@@ -21,6 +21,7 @@ using en::proto::ffi_guard;
 struct State {
   en::ledger::Process memory;
   Ledger ledger{memory};
+  en::ledger::Turner turner{memory, en::ledger::kTrialTurn};
   SRWLOCK lock = SRWLOCK_INIT;
   HANDLE wake = nullptr;
   std::int64_t per_second = 1;
@@ -42,7 +43,7 @@ class Held {
   Held& operator=(const Held&) = delete;
 };
 
-// While a look is open about a thousand times a second, else forty times: the rows' and the key's step.
+// While a look is open or somebody is turned about a thousand times a second, else forty times: the rows' and the key's step.
 void keep_rows() {
   // The key counts while it is down, and when it was struck and let go since the look before (the low bit; what it holds
   // from before this file was loaded is taken off here).
@@ -53,9 +54,13 @@ void keep_rows() {
     {
       const Held held;
       const std::uint64_t now = now_us();
-      if ((GetAsyncKeyState(VK_END) & 0x8001) != 0 && !g_state->ledger.stopped()) g_state->ledger.stop(now);
+      if ((GetAsyncKeyState(VK_END) & 0x8001) != 0 && !g_state->ledger.stopped()) {
+        g_state->ledger.stop(now);
+        g_state->turner.stop(now);
+      }
       g_state->ledger.tick(now);
-      fast = g_state->ledger.look_open();
+      g_state->turner.tick(now);
+      fast = g_state->ledger.look_open() || g_state->turner.open_now();
     }
     LARGE_INTEGER in{};
     in.QuadPart = -10'000;  // a millisecond, in steps of 100 ns
@@ -88,11 +93,15 @@ void api_close(std::int32_t id) noexcept {
 }
 void api_close_all() noexcept {
   const Held held;
-  g_state->ledger.close_all(now_us());
+  const std::uint64_t now = now_us();
+  g_state->ledger.close_all(now);
+  g_state->turner.back(true, now);
 }
 void api_heard() noexcept {
   const Held held;
-  g_state->ledger.heard(now_us());
+  const std::uint64_t now = now_us();
+  g_state->ledger.heard(now);
+  g_state->turner.heard(now);
 }
 std::uint32_t api_stopped() noexcept {
   const Held held;
@@ -115,8 +124,40 @@ std::uint32_t api_give(std::uint32_t longest, std::uint32_t shorter) noexcept {
   return g_state->ledger.give({longest, shorter}) ? 1u : 0u;
 }
 
+std::int32_t api_turn(const TurnAsk* ask) noexcept {
+  if (ask == nullptr) return static_cast<std::int32_t>(No::Unknown);
+  const TurnAsk copy = *ask;
+  std::int32_t id = 0;
+  {
+    const Held held;
+    id = g_state->turner.open(copy, now_us());
+  }
+  if (id >= 0) SetEvent(g_state->wake);
+  return id;
+}
+void api_turn_aim(float to) noexcept {
+  const Held held;
+  g_state->turner.aim(to);
+}
+void api_turn_back(std::uint32_t now) noexcept {
+  const Held held;
+  g_state->turner.back(now != 0, now_us());
+}
+std::uint32_t api_turn_open() noexcept {
+  const Held held;
+  return g_state->turner.open_now() ? 1u : 0u;
+}
+std::uint32_t api_turn_told(std::int32_t id, TurnTold* out) noexcept {
+  if (out == nullptr) return 0;
+  const Held held;
+  if (id < 0 || static_cast<std::uint32_t>(id) >= g_state->turner.count()) return 0;
+  *out = g_state->turner.told(id);
+  return 1;
+}
+
 constexpr Api kApi{kAbi,       sizeof(Api),  &api_open,  &api_close, &api_close_all,
-                   &api_heard, &api_stopped, &api_count, &api_told,  &api_give};
+                   &api_heard, &api_stopped, &api_count, &api_told,  &api_give,
+                   &api_turn,  &api_turn_aim, &api_turn_back, &api_turn_open, &api_turn_told};
 
 }  // namespace
 

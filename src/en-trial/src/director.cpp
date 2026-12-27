@@ -1,6 +1,7 @@
 #include "en/trial/director.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace en::trial {
 
@@ -9,6 +10,16 @@ namespace {
 constexpr std::uint64_t kNobody = ~std::uint64_t{0};
 
 bool empty_handle(std::uint64_t h) noexcept { return h == 0 || h == kNobody; }
+
+// How far somebody has moved. The game shifts the world's origin by whole steps of 8 m now and then: no move of theirs.
+float moved(const std::array<float, 3>& from, const std::array<float, 3>& to) noexcept {
+  float sum = 0;  // (not std::hypot of three, which may tell nought where one of them is no number)
+  for (std::size_t i = 0; i < to.size(); ++i) {
+    const float by = std::remainder(to[i] - from[i], 8.0f);
+    sum += by * by;
+  }
+  return std::sqrt(sum);
+}
 
 }  // namespace
 
@@ -26,6 +37,8 @@ std::string_view to_string(What what) noexcept {
     case What::Mute: return "mute";
     case What::MuteShort: return "mute_short";
     case What::MuteBoth: return "mute_both";
+    case What::Turn: return "turn";
+    case What::TurnAll: return "turn_all";
   }
   return "";
 }
@@ -52,7 +65,7 @@ void Director::heard(std::uint32_t marks, std::uint32_t line, std::uint64_t now_
   if (line == heard_) return;
   heard_ = 0;
   const bool talk = std::any_of(spans_.begin(), spans_.end(), [&](const Span& s) {
-    return s.mark == marks && s.what != What::Look && s.what != What::Row;
+    return s.mark == marks && s.what != What::Look && s.what != What::Row && !turns(s.what);
   });
   if (line == 0 || !talk || stood_.size() == kStood) return;
   const bool first = heard_mark_ != marks || stood_.empty();
@@ -84,14 +97,20 @@ void Director::begin(std::size_t i, const Seen& seen) noexcept {
   t.begun_ms = seen.since_mark_ms;
   if (t.what == What::Learn) talk_.clear();
   t.learned = static_cast<std::uint32_t>(talk_.size());
-  if (t.what != What::Look && t.what != What::Row && t.what != What::Learn && talk_.empty()) finish(Why::NothingLearned);
+  if (t.what != What::Look && t.what != What::Row && t.what != What::Learn && !turns(t.what) && talk_.empty()) {
+    finish(Why::NothingLearned);
+  }
 }
 
 // Everything of the span's goes back; the span stays the current one until its time is over.
 void Director::finish(Why why) noexcept {
   if (now_ == SIZE_MAX || told_[now_].ended) return;
   SpanTold& t = told_[now_];
-  if (t.what != What::Learn) hands_.close_all();
+  if (turns(t.what)) {
+    hands_.turn_back(why != Why::None);  // softly when the step is over, at once for any other reason
+  } else if (t.what != What::Learn) {
+    hands_.close_all();
+  }
   t.ended = true;
   t.why = why;
   open_.clear();
@@ -147,6 +166,8 @@ void Director::look(const Seen& seen) noexcept {
   if (seen.busy) return finish(Why::Busy);
   switch (told_[now_].what) {
     case What::Look: return step_look(seen);
+    case What::Turn:
+    case What::TurnAll: return step_turn(seen);
     case What::Row: return step_row();
     case What::Learn: return learn(seen);
     case What::Text:
@@ -185,6 +206,50 @@ void Director::step_look(const Seen& seen) noexcept {
     done_ = true;
     person_ = p->handle;
   }
+}
+
+// Somebody who speaks may be turned: that is what it is for.
+void Director::step_turn(const Seen& seen) noexcept {
+  SpanTold& t = told_[now_];
+  const Person* const p = seen.person;
+  if (done_) {
+    if (!hands_.turn_open()) return finish(Why::LetGo);
+    if (p == nullptr || p->handle != person_ || !p->fit || p->distance_cm > kLeaveCm) return finish(Why::Far);
+    const Stance& s = p->stance;
+    if (s.copies == 0) return;  // not read in this look: the hands look for themselves
+    if (s.rests || !(moved(stood_at_, s.place) <= kMovedM)) return finish(Why::Moved);
+    // (Not the ledger's round_to: eldennet.dll has this plan and none of the ledger's program.)
+    if (s.to_told && std::abs(std::remainder(s.to - to_, 6.2831853f)) > kTurnAgain) {
+      to_ = s.to;
+      hands_.turn_aim(to_);
+    }
+    return;
+  }
+  if (++tries_ > kTries) return finish(t.refused != 0 ? Why::Refused : Why::Nobody);
+  if (p == nullptr || !p->fit || p->distance_cm > kReachCm || seen.me == 0 || p->handle == seen.me ||
+      empty_handle(p->handle) || p->stance.copies == 0 || p->stance.rests || !p->stance.to_told) {
+    return;
+  }
+  const Stance& s = p->stance;
+  TurnAsk a;
+  a.copies = t.what == What::Turn ? 1 : s.copies;
+  a.guards = 1 + s.guards;
+  a.guard[0] = {p->handle_at, p->handle, 8, 0};
+  std::copy(s.part.begin(), s.part.end(), a.guard.begin() + 1);
+  a.address = s.at;
+  a.rest = s.is;
+  a.to = s.to;
+  const std::int32_t got = hands_.turn(a);
+  if (got < 0) {
+    t.refused = got;
+    return;
+  }
+  ++t.opened;
+  t.turn = got;
+  done_ = true;
+  person_ = p->handle;
+  stood_at_ = s.place;
+  to_ = s.to;
 }
 
 void Director::step_row() noexcept {

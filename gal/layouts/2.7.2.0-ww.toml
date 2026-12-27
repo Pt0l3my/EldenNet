@@ -628,6 +628,9 @@ reaction = { off = 0x8, ty = "ptr", group = "combat", status = "confirmed" }
 grip = { off = 0x88, ty = "ptr", group = "combat", status = "confirmed" }
 # The part that leads to the animation the character is in (the class `animation`, below). CONFIRMED by round 50.
 animation = { off = 0x18, ty = "ptr", group = "world", status = "confirmed" }
+# A lead (rounds 52 to 60's tapes, read again on 2026-12-27): the part at slot 24, which holds two copies of the
+# body's heading (the class `turn_copies`, below). For the trials' look alone.
+turn_copies = { off = 0xC0, ty = "ptr", far = true, group = "world", status = "lead" }
 
 # The number is one for as long as a character reels from a hit, and nothing otherwise: no kind of a hit, so it has a
 # name of its own (Engine's K446), and the older name, recv_dmg_type, has no place. CONFIRMED by round 41, where
@@ -693,6 +696,23 @@ copy_size = 0x80
 status = "lead"
 [class.motion.fields]
 pos = { off = 0x70, ty = "vec3f", group = "world", status = "confirmed" }
+# LEADS (rounds 52 to 60's tapes, read again on 2026-12-27; the owner's "Try turning people"): the heading of the body
+# as an upright quaternion (0, y, 0, w), twice. A heading of 0 looks along the negative third axis: whoever walks goes
+# the way of the heading turned by half a round (792 of 874 strides). While somebody turns the second is that of the same
+# look or lies behind it, three times as often as ahead: LIKELY the first leads. No snapshot reads them.
+turns = { off = 0x50, ty = "array", elem = "turn", len = 2, stride = 0x10, group = "world", status = "lead" }
+
+# One heading.
+[class.turn]
+copy_size = 0x10
+status = "lead"
+
+# Two copies more: the first is nearly always the motion part's first of the same look, the second about half the time.
+[class.turn_copies]
+copy_size = 0
+status = "lead"
+[class.turn_copies.fields]
+turns = { off = 0x3A0, ty = "array", far = true, elem = "turn", len = 2, stride = 0x10, group = "world", status = "lead" }
 
 [class.characters]
 copy_size = 0

@@ -61,12 +61,17 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   bool row(std::uint32_t id, en::trial::RowPlace& out) noexcept override;
   bool last(en::trial::RowPlace& out) noexcept override;
   bool give(const en::trial::Mutes& mutes) noexcept override { return api_.give(mutes.longest, mutes.shorter) == 1; }
+  std::int32_t turn(const en::trial::TurnAsk& ask) noexcept override { return api_.turn(&ask); }
+  void turn_aim(float to) noexcept override { api_.turn_aim(to); }
+  void turn_back(bool now) noexcept override { api_.turn_back(now ? 1u : 0u); }
+  bool turn_open() noexcept override { return api_.turn_open() != 0; }
   void hand_sounds() noexcept;
   void tell(en::gal::lodestar::TrialsFound& out) const;
   [[nodiscard]] bool row_stands() const noexcept;  // a number of a row is ours in the game now, by the file's own look
 
   const en::trial::Api& api_;
   std::vector<en::trial::Span> spans_;
+  bool turns_ = false;  // a step turns somebody: how they stand is read too
   en::trial::Director director_;
   const en::proto::GameThread* gt_ = nullptr;  // of the look under way
   en::gal::ErBackend* backend_ = nullptr;

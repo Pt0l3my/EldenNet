@@ -1672,7 +1672,9 @@ struct WordsFound {
 // no handle and no number of a line.
 //   spans: rows of kSpanColumns, a step of the job each: what it tries (0 a look, 1 the last row, 2 the talk learned,
 //     3 its texts, 4 its voices, 5 both, 6 its voices at a number near that no sound has, 7 at one far off, 8 as 6 and the
-//     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone), its press, whether it began and ended, why it ended early (Director::Why),
+//     texts gone, 9 its voices at the longest silent sound, 10 at a shorter one, 11 as 9 and the texts gone, 12 a
+//     body turned by its heading's first place, 13 by all of them), its press, whether it began and ended, why it ended
+//     early (Director::Why),
 //     why a place was refused last (0 never; No, without its sign), places taken, lines met, lines learned before it,
 //     and when after its press it began.
 //   places: rows of kPlaceColumns, a place taken each: its span's row, the place's kind, how it ended (End), how long
@@ -1681,16 +1683,20 @@ struct WordsFound {
 //   lines: rows of kLineColumns, a line spoken in a step of the talk's each, never by its number: the press before it,
 //     which it is of the lines since that press (from 1), its place in the talk learned (from 1; 0 for another), when it
 //     began after the first one there, and how long it stood, in ms.
+//   turns: rows of kTurnColumns, a body turned each (first-writes §9): its span's row, how it ended (TurnEnd), the places
+//     of the heading that were led, how long it was open and of that on the way back in ms, the file's looks, those after
+//     which we wrote, how far it went from rest in tenths of a degree, and the ways asked for; then of each of four
+//     places the looks that found ours there, what stood there before, and another heading.
 //   sound: the silent sounds, never by their numbers: how the asking went (0 no step wants one, 1 not asked or not yet
 //     answered, 2 found, 3 there is none, 4 no answer), then of the longest and of the shorter one each where it lies
 //     (0 there is none, 1 with the person's own voices, 2 in the common ones) and how long it lasts, in ms.
 struct TrialsFound {
-  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5;
+  static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9, kLineColumns = 5, kTurnColumns = 21;
   std::uint32_t looks = 0;
   bool stopped = false;  // the tester's key
   std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
   std::array<std::uint32_t, 5> sound{};
-  std::vector<std::uint32_t> spans, places, lines;
+  std::vector<std::uint32_t> spans, places, lines, turns;
 };
 
 struct TapeFound {

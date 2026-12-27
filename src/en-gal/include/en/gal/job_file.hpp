@@ -109,10 +109,12 @@ struct Ask {
 // learned as it is, then with its lines' texts, voices or both at none, or with their voices led to a number that no
 // sound has: one near the row's own (Hush), one far from any (HushFar), or the near one and the text at none (HushBoth).
 // Or their voices are led to a silent sound of the game's own: the longest (Mute), a shorter one (MuteShort), or the
-// longest and the text at none (MuteBoth).
+// longest and the text at none (MuteBoth). Or a person's body is turned to the Tarnished and back, by the first place of
+// its heading alone (Turn) or by every place of it (TurnAll).
 enum class Trial : std::uint8_t {
-  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth
+  None, Look, Row, Learn, Text, Voice, Both, Hush, HushFar, HushBoth, Mute, MuteShort, MuteBoth, Turn, TurnAll
 };
+[[nodiscard]] constexpr bool turns(Trial t) noexcept { return t == Trial::Turn || t == Trial::TurnAll; }
 [[nodiscard]] constexpr bool is_mute(Trial t) noexcept {
   return t == Trial::Mute || t == Trial::MuteShort || t == Trial::MuteBoth;
 }
@@ -120,6 +122,7 @@ enum class Trial : std::uint8_t {
 // or compares it with the first, while nothing is changed ("again"), while a row is ("changed") and after it ("back").
 enum class SaveLook : std::uint8_t { None, First, Again, Changed, Back };
 inline constexpr std::uint32_t kMaxLookS = 10;  // a look's step, in seconds: the owner's yes is for ten
+inline constexpr std::uint32_t kMaxTurnS = 30;  // a turn's: the file with the hands turns them back after 60
 
 struct Step {
   bool wait = false;          // a timed step; otherwise the tester's, confirmed by a press

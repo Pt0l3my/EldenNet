@@ -42,7 +42,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
-    "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose"};
+    "hud_leads",   "grip_node",  "animation",  "figure",      "figure_pose",
+    "turn",        "turn_copies"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -256,6 +257,12 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     // degrees, and a byte beside it that reads nothing while the HUD is put away and in a great foe's fight.
     {Cls::HudLeads, "compass_heading", Kind::F32, kUi, true},
     {Cls::HudLeads, "compass_on", Kind::Int, kUi, true},
+    // Rounds 52 to 60's tapes, leads all: a body's heading as an upright quaternion (0, y, 0, w), twice in the part that
+    // moves it, and twice more in the part at slot 24. 0 looks along the negative third axis. No snapshot reads them:
+    // they are for the trials' own look alone (turn_place).
+    {Cls::Motion, "turns", Kind::Array, kWorld, true},
+    {Cls::Parts, "turn_copies", Kind::Ptr, kWorld, true},
+    {Cls::TurnCopies, "turns", Kind::Array, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};
