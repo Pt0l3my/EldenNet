@@ -491,7 +491,8 @@ TEST_CASE("memory pages: every memory is listed, those beside the short list too
   keeper.kept = 3;
   const auto rows = [&] { return MemoryPages::body("journal/2.lantern_keeper", &f)["memories"]["rows"]; };
   const auto listed = [&] {
-    for (const json& r : MemoryPages::body("memories/2", &f)["rows"]) {
+    const json body = MemoryPages::body("memories/2", &f);
+    for (const json& r : body["rows"]) {
       if (r["id"] == "2.lantern_keeper") return r;
     }
     return json();
@@ -520,6 +521,20 @@ TEST_CASE("memory pages: every memory is listed, those beside the short list too
   keeper.kept = 1204;  // more than a page holds
   CHECK(newest() != std::string::npos);
   CHECK(listed()["memories"] == "1,206 memories");
+  // 400 of the longest with their subjects are more than a topic holds (GraceUI's 256 KiB): the newest that fit stand.
+  MemoryFacts many = f;
+  KeepsakeFacts longest = horse;
+  longest.text = std::string(200, 'm');
+  longest.subjects = std::vector<std::string>(5, std::string(40, 's'));
+  std::vector<KeepsakeFacts>& others = many.journeys[1].members[0].others;
+  others.assign(400, longest);
+  for (std::size_t i = 0; i < others.size(); ++i) others[i].item = "k" + std::to_string(900 - i);
+  const json full = MemoryPages::body("journal/2.lantern_keeper", &many);
+  CHECK(full.dump().size() <= 256 * 1024);
+  CHECK(full["memories"]["rows"].size() > 250);
+  CHECK(full["memories"]["rows"].size() < 403);
+  CHECK(full["memories"]["rows"][3]["id"] == "2.lantern_keeper.k900");
+  CHECK(full.dump().find("of which the newest") != std::string::npos);
   // They are read as a view turns to somebody, once, and again when it comes back.
   MemoryPages pages;
   const std::vector<MemoryRequest> asks = {MemoryRequest{MemoryRequest::Kind::Kept, 2, "lantern_keeper", 0}};

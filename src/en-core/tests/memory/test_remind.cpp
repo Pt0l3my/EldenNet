@@ -188,6 +188,11 @@ TEST_CASE("remind: a net's numbers are asked for once a line, also when a reply 
   m.model = "another";
   CHECK(ids(all, reminded(all, at, &m, {}, 5, &n)) == std::vector<std::string>{"k1"});
   CHECK(asked == 4);
+  // Once they have, the same line is asked for anew: the numbers in hand are the other net's, though as many.
+  std::vector<Memory> anew = all;
+  for (Memory& one : anew) one.model = "another";
+  CHECK(reminded(anew, at, &m, {}, 5, &n).size() == 1);
+  CHECK(asked == 6);
 }
 
 TEST_CASE("remind: without numbers a shared rare word brings a memory back, a common one doesn't") {
@@ -294,9 +299,9 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
   REQUIRE(b.reminded.size() == 3);
   CHECK(b.reminded.back().text == "Their ship was lost at sea.");
   CHECK(b.reminded.back().whose.empty());
-  CHECK(b.reminded.front().id == "k21");
-  CHECK(b.reminded.front().whose == "their word, and it proved true");
-  CHECK(b.reminded[1].whose == "so others told you");
+  CHECK(b.reminded.front().id == "k22");  // as near as the next, and it matters less
+  CHECK(b.reminded.front().whose == "so others told you");
+  CHECK(b.reminded[1].whose == "their word, and it proved true");
   CHECK(n.ids.size() == 3);
   CHECK(n.by[static_cast<std::size_t>(RemindedBy::Meaning)] == 3);
   // Eight in all: the five heaviest beside them.

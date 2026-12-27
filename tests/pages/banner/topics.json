@@ -884,6 +884,30 @@
   "memory.state": {
     "can_forget": false
   },
+  "memory.weights": {
+    "choices": [
+      {
+        "label": "Passing",
+        "note": "The first to go when they hold too many",
+        "value": "Passing"
+      },
+      {
+        "label": "Ordinary",
+        "note": "Comes back when a talk touches it",
+        "value": "Ordinary"
+      },
+      {
+        "label": "Weighty",
+        "note": "Before others, when several could come back",
+        "value": "Weighty"
+      },
+      {
+        "label": "Never forgotten",
+        "note": "They keep it, whatever else they forget",
+        "value": "Never forgotten"
+      }
+    ]
+  },
   "met/1.persona.ferryman": {},
   "met/1.persona.weaver": {},
   "met/2.persona.ferryman": {},
@@ -1390,7 +1414,7 @@
             "value": "Refused: EldenNet uses its defaults"
           },
           {
-            "label": "All 100",
+            "label": "All 101",
             "value": "As shipped"
           }
         ],

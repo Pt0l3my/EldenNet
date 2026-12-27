@@ -181,7 +181,8 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
   TalkNumbers& of = numbers != nullptr ? *numbers : own;
   if (numbered && said) {
     const std::string both = moment.before.empty() ? std::string() : moment.before + " / " + moment.line;
-    if (const std::string texts = moment.line + "\n" + both; of.of != texts) {
+    // The model's name with them: two models' numbers may be as many, and nothing would tell them apart.
+    if (const std::string texts = meaning->model + "\n" + moment.line + "\n" + both; of.of != texts) {
       const auto numbers_of = [&](const std::string& text) {
         return text.empty() || (!meaning->cjk && mostly_cjk(text)) ? std::vector<float>() : meaning->line(text);
       };

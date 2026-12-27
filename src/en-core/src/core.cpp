@@ -16,12 +16,12 @@
 
 #include <nlohmann/json.hpp>
 
-#include "content/wording.hpp"  // the lexicon's banned words, for the memory job's hygiene
 #include "en/augur/audience.hpp"  // tell_alone
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"
+#include "en/core/memory_hygiene.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -2634,7 +2634,7 @@ void Core::send_memory(Mono at, Outputs& out) {
 void Core::memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const {
   if (builtin_ && builtin_->lint.current) {
     const SpeechLint* lint = builtin_->lint.current.get();
-    banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
+    banned = [lint](std::string_view s) { return holds_banned_word(lint->lexicon(), s); };
   }
   for (const CatalogueFlag& f : knowledge_.catalogue().flags) aliases.push_back(f.alias);
 }

@@ -57,7 +57,7 @@ struct Reminded {
 // The numbers of a moment's two texts (its line, and its line with what came before), so that a reply asked for again
 // needs none made anew.
 struct TalkNumbers {
-  std::string of;  // the texts they were made from
+  std::string of;  // the model and the texts they were made from
   std::vector<float> line, whole;
 };
 
