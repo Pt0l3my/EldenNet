@@ -1,0 +1,13 @@
+# The replies of v90-left-melina.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Few enough, and none who would sit with you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You could walk a good way and find an answer."
+first_token_ms = 600
+chunk_ms = 40
