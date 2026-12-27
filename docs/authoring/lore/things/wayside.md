@@ -136,3 +136,13 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Versions:** none.
 - **Leaves out:** who set them up. Nothing in the game says so.
 - **Lexicon:** Marika.
+
+### skulls: the skulls with a light in them (B170)
+- **Held to be so:**
+  - [WIKI s0] Skulls with glowing eyes lie about in many lands. Broken, they give up a small golden rune.
+- **Rests on:** the wiki's page on golden runes, read on 2026-12-27.
+- **Who would know it, and from when:** travellers, Tarnished, robbers and traders; common folk by hearsay. From the
+  start.
+- **Versions:** none.
+- **Leaves out:** why there is a light in them: nothing tells it.
+- **Test questions:** what the glowing skulls are.

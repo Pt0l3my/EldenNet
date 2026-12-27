@@ -69,3 +69,8 @@ step on. Rests on each one's page on the wiki, read on 2026-12-27, and on the st
   From `boggart.at_moat`.
 - **Versions:** none.
 - **Leaves out:** whom he fears there, and what becomes of him.
+
+**The second reading (K1179, 2026-12-27).** Every line opens and closes with the person's own stage: `rya` until
+`rya.at_home`, `boggart` until `boggart.dying`, `millicent_in_the_snow` until `millicent.at_tree`, `corhyn_in_the_snow`
+until `corhyn.in_ash` or `corhyn.lost`. The line on the capital waits until `corhyn.on_bridge` is out, and the one on
+the snow until `corhyn.not_gone` is out: the game moves him at a load, and until then he stands in the old place.
