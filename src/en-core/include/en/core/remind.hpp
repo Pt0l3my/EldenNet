@@ -32,6 +32,9 @@ struct MeaningSearch {
   bool cjk = false;  // it knows Chinese, Japanese and Korean; to one that doesn't, such a line is like everything
   float twin = 1;   // from here on two may be one thing told twice: the second waits for room
   std::function<std::vector<float>(std::string_view line)> line;
+  // `least` for this very text, by its numbers: more for one that is near to what people say to anybody. Empty: the
+  // net has no such measure.
+  std::function<float(std::span<const float> line)> bound;
   std::function<float(std::span<const float> line, std::string_view kept)> like;
   std::function<float(std::string_view kept, std::string_view other)> alike;
 };

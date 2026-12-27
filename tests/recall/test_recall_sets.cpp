@@ -52,6 +52,7 @@ std::shared_ptr<const recall::Model> shipped() {
   if (std::string_view(EN_SEARCH_MODEL_FILE).empty() || !in.good()) return nullptr;
   auto model = recall::Model::open(std::string(std::istreambuf_iterator<char>(in), {}));
   REQUIRE(model.has_value());
+  (*model)->learn_everyday();
   return *model;
 }
 
@@ -61,6 +62,7 @@ core::MeaningSearch search_of(const std::shared_ptr<const recall::Model>& model)
   m.least = model->least();
   m.twin = model->twin();
   m.line = [model](std::string_view line) { return model->embed(line, recall::Side::Asked); };
+  m.bound = [model](std::span<const float> line) { return model->bound(line); };
   m.like = [](std::span<const float> line, std::string_view kept) { return recall::likeness(line, kept); };
   m.alike = [](std::string_view a, std::string_view b) { return recall::likeness(a, b); };
   return m;

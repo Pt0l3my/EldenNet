@@ -2,13 +2,16 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <cmath>
 #include <cstring>
+#include <mutex>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <utility>
 
+#include "everyday.hpp"
 #include "kernels.hpp"
 #include "pieces.hpp"
 
@@ -96,6 +99,7 @@ class Net final : public Model {
     ask_ = text("ask");
     least_ = share("least");
     twin_ = share("twin");
+    everyday_ = share("everyday");
     words_ = side("words");
     dims_ = side("dims");
     places_ = side("places");
@@ -141,6 +145,33 @@ class Net final : public Model {
   std::size_t dims() const noexcept override { return dims_; }
   float least() const noexcept override { return least_; }
   float twin() const noexcept override { return twin_; }
+
+  float bound(std::span<const float> asked) const noexcept override {
+    if (asked.size() != dims_ || !learned_.load(std::memory_order_acquire)) return least_;
+    std::array<float, 3> near{-1.0F, -1.0F, -1.0F};  // the three nearest, the farthest of them first
+    for (std::size_t at = 0; at + dims_ <= everyday_lines_.size(); at += dims_) {
+      const float like = kernels_->dot(asked.data(), everyday_lines_.data() + at, dims_);
+      if (like <= near[0]) continue;
+      near[0] = like;
+      if (near[0] > near[1]) std::swap(near[0], near[1]);
+      if (near[1] > near[2]) std::swap(near[1], near[2]);
+    }
+    return std::max(least_, (near[0] + near[1] + near[2]) / 3.0F - everyday_);
+  }
+
+  void learn_everyday() const override {
+    if (everyday_ <= 0) return;
+    std::call_once(learning_, [&] {
+      Floats all;
+      all.reserve(kEveryday.size() * dims_);
+      for (const std::string_view line : kEveryday) {
+        const Floats of = embed(line, Side::Asked);
+        all.insert(all.end(), of.begin(), of.end());
+      }
+      everyday_lines_ = std::move(all);
+      learned_.store(true, std::memory_order_release);
+    });
+  }
 
   std::vector<std::int32_t> cut(std::string_view text, Side side) const override {
     return side == Side::Asked && !ask_.empty() ? pieces_.cut(ask_ + std::string(text), places_)
@@ -276,7 +307,10 @@ class Net final : public Model {
   bool whole_ = true;
   std::size_t read_ = 0;  // how far into the body the parts read reach
   std::string name_, ask_;
-  float least_ = 0, twin_ = 0;
+  float least_ = 0, twin_ = 0, everyday_ = 0;
+  mutable std::once_flag learning_;
+  mutable std::atomic<bool> learned_{false};
+  mutable Floats everyday_lines_;  // the numbers of each of kEveryday, one after the other, once `learned_`
   std::size_t words_ = 0, dims_ = 0, places_ = 0, inner_ = 0, heads_ = 0;
   Matrix word_;
   Floats place_;
