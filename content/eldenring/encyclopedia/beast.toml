@@ -190,7 +190,7 @@ themes = ["dragons", "stars"]
 regions = ["liurnia"]
 entries = ["lore.figures.dragons.adula"]
 see = ["beast.dragons", "place.three_sisters"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "adula"
@@ -234,7 +234,7 @@ themes = ["dragons"]
 regions = ["mountaintops"]
 entries = ["lore.figures.road.borealis"]
 see = ["beast.dragons", "place.mountaintops_of_the_giants"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "borealis"

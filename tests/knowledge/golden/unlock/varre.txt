@@ -664,7 +664,7 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.figures.road.niall
     The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg.
-known topic rumour s0 text lore.figures.road.borealis
+known topic rumour s0 v0 lore.figures.road.borealis#seen
     A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its
     breath is ice.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk
@@ -841,7 +841,7 @@ known topic rumour s0 text lore.places.altus.tombs#unsightly
 known topic rumour s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic rumour s0 text lore.places.altus.tombs#auriza
+known topic rumour s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic rumour s0 text lore.places.altus.tombs#side_tomb
@@ -850,7 +850,7 @@ known topic rumour s0 text lore.places.altus.tombs#side_tomb
 known topic rumour s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
+known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic rumour s0 v0 lore.places.altus.rule#lord
@@ -905,7 +905,7 @@ known topic rumour s0 text lore.places.caelid.caves#gaol_cave
 known topic rumour s0 text lore.places.caelid.caves#crystal_tunnel
     The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
     and a beast that came down with a star lies at the bottom.
-known topic rumour s0 text lore.places.caelid.caves#caelem
+known topic rumour s0 v0 lore.places.caelid.caves#caelem
     The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that
     spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
 known topic rumour s0 text lore.places.caelid.caves#forsaken
@@ -928,7 +928,7 @@ known topic rumour s0 text lore.places.dragonbarrow.heights
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
-known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.dragonbarrow.traders
@@ -943,7 +943,7 @@ known topic rumour s0 text lore.places.gelmir.mountain#fire
 known topic rumour s0 text lore.places.gelmir.mountain#camps
     The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
     the first of them.
-known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.
 known topic rumour s0 text lore.places.gelmir.caves#seethewater
@@ -1039,7 +1039,7 @@ known topic rumour s0 text lore.places.mountaintops.caves#giants_tomb
 known topic rumour s0 text lore.places.mountaintops.caves#conquering_grave
     The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's
     seal bars part of it, and a warrior of Zamor guards the tomb.
-known topic rumour s0 text lore.places.mountaintops.caves#contender
+known topic rumour s0 v0 lore.places.mountaintops.caves#contender
     The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it
     who once came close to being Elden Lord.
 known topic rumour s0 text lore.places.mountaintops.traders
@@ -1891,9 +1891,16 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic rumour s0 v0 lore.figures.as_found.edgar#seen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.figures.road.borealis#seen
+- known topic rumour s0 v0 lore.places.altus.tombs#auriza
+- known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic rumour s0 v0 lore.places.caelid.caves#caelem
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
+- known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy
+- known topic rumour s0 v0 lore.places.mountaintops.caves#contender
 + self - - s2 text loyalty
     You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights.
     This one has doubted the Fingers to your face, and you have begun to prove them.
@@ -1953,15 +1960,37 @@ known topic rumour s0 text lore.things.wayside.skulls
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s2 v1 lore.figures.road.borealis#seen
+    The dragon Borealis is seen no more on the frozen lake of the Mountaintops. A freezing fog went with it, and its
+    breath was ice.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
+    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
+    Godrick's own family was held in it, who grafted as he did.
++ known topic rumour s1 v1 lore.places.caelid.caves#caelem
+    The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
+    stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
+    watch.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
+    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
+    battlemages was held in its ring.
 + known topic rumour s3 text lore.places.farum_azula.city
     Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in the sky and breaking apart in a storm.
 + known topic rumour s3 text lore.places.farum_azula.city#beastmen
     Beastmen keep Farum Azula and revere its dragons; it is told that their kind did not always have the wit they have
     now.
++ known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
+    The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount
+    Gelmir, past the soldiers' camps.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 v1 lore.places.mountaintops.caves#contender
+    The Lord Contender's Evergaol stands empty now, on the shore of the frozen lake on the Mountaintops. A Tarnished was
+    held in it who once came close to being Elden Lord.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

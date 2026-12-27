@@ -227,7 +227,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["auriza hero's grave", "auriza"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Auriza", "Hero", "Grave", "Godfrey"]
-  text    = "The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its passages, and two knights who served Godfrey guard the tomb."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its passages, and two knights who served Godfrey guard the tomb."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.ordovis')"]
+    spoiler = 2
+    text    = "The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the outskirts of the capital, on the east side, and great chariots thunder along its passages."
 
   [[entry.part]]
   id      = "side_tomb"
@@ -247,7 +255,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "lineage_gaol"
   topics  = ["golden lineage evergaol", "golden lineage"]
   lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
-  text    = "The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family is held in it, who grafted as he did."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family is held in it, who grafted as he did."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.godefroy')"]
+    spoiler = 2
+    text    = "The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family was held in it, who grafted as he did."
 
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]

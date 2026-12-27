@@ -539,7 +539,7 @@ known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 known topic rumour s0 v0 lore.figures.dragons.smarag#seen
     In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
     name is Smarag.
-known topic rumour s0 text lore.figures.dragons.adula
+known topic rumour s0 v0 lore.figures.dragons.adula#seen
     About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
     Adula.
 known topic rumour s0 v0 lore.figures.dragons.makar#seen
@@ -730,7 +730,7 @@ known topic rumour s0 text lore.places.altus.tombs#unsightly
 known topic rumour s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic rumour s0 text lore.places.altus.tombs#auriza
+known topic rumour s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic rumour s0 text lore.places.altus.tombs#side_tomb
@@ -739,7 +739,7 @@ known topic rumour s0 text lore.places.altus.tombs#side_tomb
 known topic rumour s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
+known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic rumour s0 v0 lore.places.altus.rule#lord
@@ -889,10 +889,10 @@ known topic rumour s0 text lore.places.liurnia.tombs#black_knife
 known topic rumour s0 text lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
-known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
+known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
     Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a
     troll who was a knight of Caria.
-known topic rumour s0 text lore.places.liurnia.tombs#malefactor
+known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -1191,11 +1191,16 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 v0 lore.figures.as_found.thops#seen
 - known topic rumour s0 v0 lore.figures.as_found.boggart#seen
 - known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+- known topic rumour s0 v0 lore.figures.dragons.adula#seen
 - known topic rumour s0 v0 lore.figures.dragons.makar#seen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.tombs#auriza
+- known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
+- known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 + self - - s1 text told
     This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can
     follow the light, and as the price of becoming a maiden of the Fingers.
@@ -1239,6 +1244,9 @@ known topic rumour s0 text lore.things.wayside.stakes
     from there.
 + known topic rumour s1 v1 lore.figures.dragons.ekzykes#seen
     The dragon Ekzykes, which lay rotting beside the highway in the south of Caelid, is seen there no more.
++ known topic rumour s3 v1 lore.figures.dragons.adula#seen
+    The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
+    breath was cold.
 + known topic rumour s1 v1 lore.figures.dragons.makar#seen
     The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
 + known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
@@ -1259,9 +1267,21 @@ known topic rumour s0 text lore.things.wayside.stakes
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
+    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
+    Godrick's own family was held in it, who grafted as he did.
 + known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
+    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
+    held in it was a troll who had been a knight of Caria.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
+    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
+    thief was held in it who stole forbidden fire.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

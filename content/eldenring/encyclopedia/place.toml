@@ -705,7 +705,7 @@ themes = ["travel", "danger"]
 regions = ["altus"]
 entries = ["lore.places.altus.caves", "lore.places.altus.tombs"]
 see = ["place.altus_plateau"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_caelid"
@@ -715,7 +715,7 @@ themes = ["travel", "danger"]
 regions = ["caelid"]
 entries = ["lore.places.caelid.caves", "lore.places.caelid.tombs"]
 see = ["place.caelid"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_gelmir"
@@ -725,7 +725,7 @@ themes = ["travel", "danger"]
 regions = ["gelmir"]
 entries = ["lore.places.gelmir.caves"]
 see = ["place.mount_gelmir"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_limgrave"
@@ -745,7 +745,7 @@ themes = ["travel", "danger"]
 regions = ["liurnia"]
 entries = ["lore.places.liurnia.caves", "lore.places.liurnia.tombs"]
 see = ["place.liurnia_of_the_lakes"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_the_dragonbarrow"
@@ -755,7 +755,7 @@ themes = ["travel", "danger"]
 regions = ["dragonbarrow"]
 entries = ["lore.places.dragonbarrow.caves"]
 see = ["place.dragonbarrow"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_the_mountaintops"
@@ -765,7 +765,7 @@ themes = ["travel", "danger"]
 regions = ["mountaintops"]
 entries = ["lore.places.mountaintops.caves"]
 see = ["place.mountaintops_of_the_giants"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "place.caves_of_the_peninsula"
