@@ -117,6 +117,9 @@ known topic fact s0 text lore.history.shattering.war#since_the_war
 known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
     The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
     great wolves.
+known topic fact s0 text lore.peoples.ancients.beastmen
+    Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
+    land. They are said to have come from the same place as the ruins that fell from above.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
 known topic fact s0 text lore.peoples.giants.trolls
@@ -138,7 +141,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again

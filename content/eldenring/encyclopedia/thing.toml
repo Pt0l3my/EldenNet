@@ -9,7 +9,7 @@ kind = "thing"
 title = "Stones from the sky"
 themes = ["dragons", "travel"]
 entries = ["lore.things.wayside.sky_stones", "lore.things.gathered.light_stones"]
-see = ["place.crumbling_farum_azula", "thing.storied_arms"]
+see = ["place.crumbling_farum_azula", "thing.storied_arms", "people.beastmen"]
 opens = "start"
 
 [[record]]

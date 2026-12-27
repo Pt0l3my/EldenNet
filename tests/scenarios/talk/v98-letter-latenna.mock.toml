@@ -1,0 +1,13 @@
+# The replies of v98-letter-latenna.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Then carry it, and leave me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Your uncle, stranger."
+first_token_ms = 600
+chunk_ms = 40

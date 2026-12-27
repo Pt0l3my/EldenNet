@@ -62,6 +62,9 @@ known topic rumour s0 text lore.history.shattering.malenias_march#godrick
 known topic rumour s0 text lore.peoples.ancients.stone_lords
     There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
+known topic rumour s0 text lore.peoples.ancients.beastmen
+    Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
+    land. They are said to have come from the same place as the ruins that fell from above.
 known topic rumour s0 text lore.peoples.commoners.folk#few
     Few folk are left along the roads since the war, and most of those no longer know themselves.
 known topic rumour s0 text lore.peoples.commoners.folk#children

@@ -118,6 +118,9 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#haven
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.peoples.ancients.beastmen
+    Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
+    land. They are said to have come from the same place as the ruins that fell from above.
 known topic rumour s0 text lore.peoples.clergy.fire_monks
     The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
     wilds.

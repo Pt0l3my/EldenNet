@@ -366,6 +366,9 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.peoples.ancients.broken_city
+    One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
+    and its own stars went out.
 known topic rumour s0 text lore.peoples.commoners.folk#few
     Few folk are left along the roads since the war, and most of those no longer know themselves.
 known topic rumour s0 text lore.peoples.commoners.folk#children

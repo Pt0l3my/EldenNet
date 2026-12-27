@@ -1,0 +1,13 @@
+# The replies of v98-cloak-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A fine colour, traveller."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Red, you said."
+first_token_ms = 600
+chunk_ms = 40
