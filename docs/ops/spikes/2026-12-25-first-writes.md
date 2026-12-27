@@ -401,16 +401,24 @@ long ones lies in the bank that goes by no number, LIKELY always loaded. Nobody 
 
 1. The program learns the person's rows from the talk as it is, as before.
 2. It asks the reader of the player's own files (`eldennet-devkit.exe`, a process of its own, over its pipe) with one
-   voice's number of theirs. The answer is a number, its length, and whether it lies in a bank of that person's voices
-   or in the common one; or none.
+   voice's number of theirs. The answer is up to eight numbers, the longest sound first, each with its length and
+   whether it lies in a bank of that person's voices or in the common one; or none (proposal 0013, §21.13). Kept are the
+   first of them and the first after it that lasts half as long at most.
 3. The number stays in memory: it is in no report, log, message or file. The report says own, common or none, the
    length, and how long each line then stood.
 4. `eldennet-trial.dll` takes such numbers once, two at most, before the first row is open, and none after that. It
    writes a voice's number only to one of these, to none, or to one of the soundless kind. All else stays as in
    section 6: the guards, the look before each write, the times, the End key, everything put back at every way out.
-5. It asks while the person speaks for the first time, a step or two before the first change. A step that begins before
-   the answer is there waits for it. If the person speaks before that, or if there is no such sound, the step changes
-   nothing, and the report says so.
+5. The reader's process is started as soon as the sheet of lines is proved, so that it has the game's files open before
+   anybody speaks. It is asked while the person speaks for the first time, and it goes with its answer. A row of twenty
+   quiet seconds lies between that and the first change. A step that begins before the answer is there waits for it. If
+   the person speaks before that, or if there is no such sound, the step changes nothing, and the report says so.
+
+**How a line that passes at once is to be read.** A bank holds only the sum of a sound's name, and the reader undoes it: the
+number it tells has the right sum, and nothing says that a line of the game ever had that number. If the game picks the
+bank to load by the number's first digits, such a number leads to no bank, and the line passes although the sound is
+there. So "passed over, with a sound of the common bank" says "not heard this way" and no more. The second change, with
+another sound, is the second try.
 
 **The job,** about 6 minutes beside White Mask Varre, with the test character: his repeated words as they are; led to
 the long silent sound; led to the shorter one; the long one with the text gone as well; and as they are once more. The
