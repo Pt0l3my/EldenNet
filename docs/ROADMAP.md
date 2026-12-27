@@ -5517,7 +5517,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: GraceUI:DESIGN§10
   - gives: the pad and Steam Deck rows run on testers' machines; the owner tests with keyboard and mouse only
     (2026-11-22, WHY§350).
-- c EldenNet in the game's own folder: `Game\EldenNet` and `Game\GraceUI`, one program beside the game [active]
+- c EldenNet in the game's own folder: `Game\EldenNet` and `Game\GraceUI`, one program beside the game [done]
   - refs: O269, ARCH§4, DESIGN§11.4
   - gives: one place for everything (the owner, 2026-12-25; proposal 0019), brought forward to the next test package:
     the program `EldenNet.exe`, no Steam number file beside the game, and packages that are unpacked straight into
@@ -5527,6 +5527,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     GraceUI into the game's folder, was to be taken out; it stays, for S15.3.d uses it.
     Later the same day (engine edb38015, WHY§1926): where the game sends the launcher's start away, Steam's own start
     of it is looked for over eight seconds before the file's way is tried.
+    Done (2026-12-27): the owner plays packages of this form. The launcher's logs of three of them (prealpha.13, .14
+    and .16) show the Steam number given in the environment at each start and no file written beside the game, which was
+    LIKELY until then.
 - d The launcher's window: every copy of the game on the PC, one to pick, Launch [active]
   - refs: O271, O272, O273, O269, O71, ARCH§4, WHY§1951, WHY§1957, WHY§1964
   - gives: a player with a clean copy and a modded one picks either; a copy with a mod loader of the player's own is
