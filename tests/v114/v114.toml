@@ -1,0 +1,28 @@
+# V114: how a line on somebody who has left ends once the Tarnished has said the name. As shipped "Patches is there no
+# longer.", which the smaller model takes for a second person (V113); in the arms "That was Patches, who is there no
+# longer." and "That is Patches, who is there no longer." (docs/lore/reviews/V114 on docs/lore).
+#   eldennet-engine eval --set tests/v114/v114.toml --jobpack <folder>
+schema = 1
+name = "v114"
+
+[arm.was]
+overrides = "arms/was"
+
+[arm.is]
+overrides = "arms/is"
+
+[[run]]
+pack = "v114-who-has-left"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v114-left-kale.toml"
+arms = ["positive", "was", "is"]
+repeat = 8
+
+[[run]]
+pack = "v114-who-has-left"
+code = "left"
+kind = "test_question"
+scenario = "../scenarios/talk/v114-left-thops.toml"
+arms = ["positive", "was", "is"]
+repeat = 8
