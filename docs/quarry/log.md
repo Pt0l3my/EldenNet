@@ -3341,3 +3341,15 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Reading:** on the owner's PC the keys, the lists, 200 icons and 200 characters' packs took 2.8 s together. An icon takes 14 ms at the very most.
 - **Unpacking and making smaller to 256 a side,** here on one processor: 6 ms from the low picture, 17 to 19 ms from the high one. So 40 icons take 0.8 s at most from the low pack, 100 take 2.0 s. Kept in memory they are 256 KB each.
 - **Not known:** how many goods a shop holds, the order and the tabs. The devkit reads no data table and DataPiler has none of the shops. EldenNet's own look at that table in play can tell.
+
+### y1.215 What a person's list holds: every way through the script at once, and a second reader as the judge
+
+`2026-12-27` · FACT for the invented scripts; LIKELY for the game's own, of which none was read this way yet · `#devkit` `#talk` · refs: 0013 §25; O285; proposal 0024; y1.176; K1344 to K1351, QY298, QY299
+
+- **Going one way isn't enough.** `next_lines` halts at the first thing it doesn't know, so it can't say what a list holds. The new walk takes every way, and carries what isn't known along as a condition. Two opposite answers cancel out where their ways meet: a greeting that only some players hear doesn't make the list behind it unsure.
+- **Two readings of one script check each other.** Wherever the older one comes to a choice, the new one has to have those answers as sure rows. Scripts made up by chance found what my own examples hadn't: a pointer without a value, an answer asked for by a branch within a branch, a list that goes up behind the state that asks about it, an answer that goes back to the beginning and is met there by a line, and lists that a state puts up and asks about at once.
+- **A pitfall:** the pointer without a value crashed with one compiler's plain build alone. The sanitizers of both compilers passed it, since their memory happened to hold a zero there. Clang's memory sanitizer would tell, but needs its own standard library.
+- **Leaving is told by what it does.** The entry that only takes leave does what closing the list does. So no words have to be known for it, in no language.
+- **A list can be put up, taken down and put up anew** before anybody sees it. Only one that a state asks about counts.
+- **Faults put in on purpose:** 35 in the walk as it stands, all caught. Eight had got by at first: seven have a case now, and the eighth showed a line that did nothing, which is gone.
+- **Time:** 5 ms for a person with 60 rows and ten states behind each.
