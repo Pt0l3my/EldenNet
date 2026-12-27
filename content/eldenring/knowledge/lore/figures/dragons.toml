@@ -99,7 +99,18 @@ lexicon = ["Caria", "Manor", "Adula"]
 content = "base"
 drafted = "assisted"
 review  = "B172-asked-by-name"
-text    = "About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is Adula."
+
+  [[entry.part]]
+  id      = "seen"
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is Adula."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.adula')"]
+    spoiler = 3
+    text    = "The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its breath was cold."
 
 [[entry]]
 id      = "lore.figures.dragons.makar"
@@ -151,6 +162,6 @@ review  = "B172-asked-by-name"
     text    = "On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning for a blade. Her name is Lansseax."
 
     [[entry.part.version]]
-    when    = ["flag('boss.lansseax')"]
+    when    = ["flag('boss.lansseax') || flag('boss.lansseax_road')"]
     spoiler = 1
     text    = "The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no more."

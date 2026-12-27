@@ -101,7 +101,7 @@ known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-known topic fact s0 text lore.figures.road.borealis
+known topic fact s0 v0 lore.figures.road.borealis#seen
     A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its
     breath is ice.
 known topic fact s0 text lore.history.shattering.war
@@ -197,7 +197,7 @@ known topic fact s0 text lore.places.mountaintops.caves#giants_tomb
 known topic fact s0 text lore.places.mountaintops.caves#conquering_grave
     The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's
     seal bars part of it, and a warrior of Zamor guards the tomb.
-known topic fact s0 text lore.places.mountaintops.caves#contender
+known topic fact s0 v0 lore.places.mountaintops.caves#contender
     The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it
     who once came close to being Elden Lord.
 known topic fact s0 text lore.places.mountaintops.traders
@@ -268,6 +268,8 @@ known topic fact s0 text lore.things.crafts.grease
 known topic fact s0 text lore.things.crafts.thrown
     Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
     strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.gathered.smouldering_flower
+    The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -302,7 +304,7 @@ known topic rumour s0 v0 lore.figures.dragons.greyll#seen
 known topic rumour s0 v0 lore.figures.dragons.smarag#seen
     In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
     name is Smarag.
-known topic rumour s0 text lore.figures.dragons.adula
+known topic rumour s0 v0 lore.figures.dragons.adula#seen
     About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
     Adula.
 known topic rumour s0 v0 lore.figures.dragons.makar#seen
@@ -414,7 +416,7 @@ known topic rumour s0 text lore.places.dragonbarrow.heights
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
-known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.gelmir.mountain
@@ -427,7 +429,7 @@ known topic rumour s0 text lore.places.gelmir.mountain#fire
 known topic rumour s0 text lore.places.gelmir.mountain#camps
     The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
     the first of them.
-known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.
 known topic rumour s0 text lore.places.gelmir.caves#seethewater
@@ -668,6 +670,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == niall @ late_on
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.road.borealis#seen
+- known topic fact s0 v0 lore.places.mountaintops.caves#contender
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.jerren#seen
@@ -675,10 +679,19 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
 - known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+- known topic rumour s0 v0 lore.figures.dragons.adula#seen
 - known topic rumour s0 v0 lore.figures.dragons.makar#seen
 - known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
+- known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
++ known topic fact s2 v1 lore.figures.road.borealis#seen
+    The dragon Borealis is seen no more on the frozen lake of the Mountaintops. A freezing fog went with it, and its
+    breath was ice.
++ known topic fact s2 v1 lore.places.mountaintops.caves#contender
+    The Lord Contender's Evergaol stands empty now, on the shore of the frozen lake on the Mountaintops. A Tarnished was
+    held in it who once came close to being Elden Lord.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -693,6 +706,9 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     The dragon Ekzykes, which lay rotting beside the highway in the south of Caelid, is seen there no more.
 + known topic rumour s1 v1 lore.figures.dragons.greyll#seen
     The grey dragon Greyll, which kept the long bridge on the way to the Bestial Sanctum, is seen there no more.
++ known topic rumour s3 v1 lore.figures.dragons.adula#seen
+    The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
+    breath was cold.
 + known topic rumour s1 v1 lore.figures.dragons.makar#seen
     The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
 + known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
@@ -705,6 +721,12 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
+    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
+    battlemages was held in its ring.
++ known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
+    The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount
+    Gelmir, past the soldiers' camps.
 
 == niall @ midway
 = as @ after_godrick

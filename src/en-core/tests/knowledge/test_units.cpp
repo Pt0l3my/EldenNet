@@ -309,6 +309,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
+    // Sheet B174: what the things one gathers are good for.
+    const bool b174 = in(".things.gathered.");
     // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
     static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "thops",
                                                 "miriel", "boggart", "gowry", "hyetta"};
@@ -424,6 +426,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
+                        : b174 ? "B174-what-it-is-good-for"
                         : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : in(".rays") ? "B123-which-way-from-here"
                         : in(".dung_eater") ? "B127-the-one-in-the-locked-room"
@@ -644,7 +647,19 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
                    "lore.things.from_the_land.lightning_flowers", "lore.things.from_the_land.sunflowers",
                    "lore.things.from_the_land.game", "lore.things.from_the_land.bones",
-                   "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies", "lore.things.keys_and_tokens.imp_seals",
+                   "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies",
+                   "lore.things.gathered.butterflies", "lore.things.gathered.blood_roses",
+                   "lore.things.gathered.centipedes", "lore.things.gathered.cracked_crystal",
+                   "lore.things.gathered.crystal_buds", "lore.things.gathered.dragonflies",
+                   "lore.things.gathered.dragon_gravel", "lore.things.gathered.golden_dung",
+                   "lore.things.gathered.grave_violets", "lore.things.gathered.hot_stones",
+                   "lore.things.gathered.hunted_blood", "lore.things.gathered.light_stones",
+                   "lore.things.gathered.lilies", "lore.things.gathered.poison_flowers",
+                   "lore.things.gathered.red_leaves",
+                   "lore.things.gathered.roe_and_eggs", "lore.things.gathered.root_resin",
+                   "lore.things.gathered.smouldering_flower", "lore.things.gathered.string",
+                   "lore.things.gathered.yellow_fruit",
+                   "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.keys_and_tokens.memory_stones", "lore.things.keys_and_tokens.rune_arcs",
                    "lore.things.keys_and_tokens.bell_bearings",

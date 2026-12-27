@@ -88,7 +88,15 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["volcano cave"]
   near    = ["any caves", "caves are there", "are there caves", "caves around", "caves nearby", "is there a cave", "find a cave", "know of a cave"]
   lexicon = ["Volcano", "Cave", "Mount", "Gelmir"]
-  text    = "Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of their own."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of their own."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.margot')"]
+    spoiler = 2
+    text    = "The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount Gelmir, past the soldiers' camps."
 
   [[entry.part]]
   id      = "seethewater"

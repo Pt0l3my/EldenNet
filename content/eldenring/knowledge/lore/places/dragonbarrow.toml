@@ -93,7 +93,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "sellia_gaol"
   topics  = ["sellia evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
-  text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.hugues')"]
+    spoiler = 1
+    text    = "The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages was held in its ring."
 
 # B165: where the land's traders are to be found.
 [[entry]]

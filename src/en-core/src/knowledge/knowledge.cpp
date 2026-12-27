@@ -3406,6 +3406,7 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       }
       o.subjects = unit_subjects(entry, part);
       if (!part.called.empty()) o.names.push_back(Call{entry.about, part.called});
+      o.named = part.named;
       for (const std::string& ref : entry.see) {
         if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
       }

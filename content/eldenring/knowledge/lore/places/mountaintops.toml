@@ -172,7 +172,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "contender"
   topics  = ["lord contender's evergaol", "lord contender"]
   lexicon = ["Lord", "Contender", "Evergaol", "Mountaintops", "Tarnished", "Elden"]
-  text    = "The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it who once came close to being Elden Lord."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it who once came close to being Elden Lord."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.vyke')"]
+    spoiler = 2
+    text    = "The Lord Contender's Evergaol stands empty now, on the shore of the frozen lake on the Mountaintops. A Tarnished was held in it who once came close to being Elden Lord."
 
 # B165: where the land's traders are to be found.
 [[entry]]

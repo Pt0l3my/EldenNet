@@ -1032,3 +1032,92 @@ topic = "tolling bell"
 [[alias]]
 says  = ["find armour", "find armor", "buy armour", "buy armor", "new armour", "new armor"]
 topic = "buy goods"
+
+# What a newcomer asks in the first hours, in words that no topic holds (B175).
+[[alias]]
+says  = ["call on the spirits", "call on a spirit", "spirits of the dead", "call up the dead", "spirits help me", "spirit to help me"]
+topic = "call spirits"
+
+[[alias]]
+says  = ["anywhere safe", "a safe place", "rest tonight", "make camp", "catch my breath"]
+topic = "place to rest"
+
+[[alias]]
+says  = ["woman on the statue", "who is the statue", "statue broken", "broken statue", "whose statue", "woman of stone"]
+topic = "statue of a woman"
+
+[[alias]]
+says  = ["head is filled with fire", "fire in my head", "head is on fire", "voice in my head", "losing my mind", "eyes are burning"]
+topic = "madness"
+
+[[alias]]
+says  = ["below the ground", "beneath the ground", "under this land", "below this land", "beneath this land", "deep below us"]
+topic = "underground"
+
+[[alias]]
+says  = ["red and rotten", "rotten ground", "ground rotten", "ground so red", "rotten land", "red swamp", "everything rotting"]
+topic = "scarlet rot"
+
+[[alias]]
+says  = ["see through that", "see through him", "see through her", "see through them", "see through those", "half there"]
+topic = "pale shade"
+
+[[alias]]
+says  = ["my eyes different", "wrong with my eyes", "colour of my eyes", "color of my eyes", "colour are my eyes", "my eyes so dull"]
+topic = "golden eyes"
+
+[[alias]]
+says  = ["there no children", "any children here", "any children about", "no children here", "see no children"]
+topic = "children around"
+
+[[alias]]
+says  = ["other side of the sea", "off this land", "away from this land", "past the sea", "find a ship", "any ships"]
+topic = "beyond the sea"
+
+[[alias]]
+says  = ["sharpen my", "blunt blade", "edge is blunt"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["against fire", "against the fire", "against lightning", "resist fire", "resist magic"]
+topic = "dried meat"
+
+[[alias]]
+says  = ["brew a remedy", "make a remedy", "make medicine", "herbs heal", "plants heal"]
+topic = "healing plant"
+
+[[alias]]
+says  = ["walking bell", "giant bell", "bell on legs", "bell with legs", "bell walking"]
+topic = "walking tomb"
+
+[[alias]]
+says  = ["cold and slow", "freezing to death", "body so cold"]
+topic = "frostbite"
+
+[[alias]]
+says  = ["you filled with", "them filled with", "they filled with"]
+topic = "inside a jar"
+
+[[alias]]
+says  = ["black fire", "men made of skin", "skin people", "skin folk", "people of skin"]
+topic = "godskin"
+
+[[alias]]
+says  = ["silver people", "silver folk", "crawling people", "people who crawl"]
+topic = "albinauric"
+
+[[alias]]
+says  = ["flying city", "floating city", "city in the sky", "city in the storm"]
+topic = "floating in the sky"
+
+[[alias]]
+says  = ["two husbands", "both husbands", "husbands did the queen", "the queen marry", "marika marry"]
+topic = "marika's husband"
+
+[[alias]]
+says  = ["tear stone", "stone tear", "tear made of stone"]
+topic = "crystal tear"
+
+[[alias]]
+says  = ["better skill", "new skill", "skill for my sword", "skill for my axe", "sword skill"]
+topic = "weapon skill"

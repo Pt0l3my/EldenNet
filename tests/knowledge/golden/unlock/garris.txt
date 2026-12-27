@@ -182,7 +182,7 @@ known topic fact s0 text lore.places.altus.tombs#unsightly
 known topic fact s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic fact s0 text lore.places.altus.tombs#auriza
+known topic fact s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic fact s0 text lore.places.altus.tombs#side_tomb
@@ -191,7 +191,7 @@ known topic fact s0 text lore.places.altus.tombs#side_tomb
 known topic fact s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic fact s0 text lore.places.altus.tombs#lineage_gaol
+known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic fact s0 v0 lore.places.altus.rule#lord
@@ -379,7 +379,7 @@ known topic rumour s0 text lore.places.gelmir.fort_laiedd
 known topic rumour s0 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
-known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.
 known topic rumour s0 text lore.places.gelmir.caves#seethewater
@@ -504,10 +504,10 @@ known topic rumour s0 text lore.places.liurnia.tombs#black_knife
 known topic rumour s0 text lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
-known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
+known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
     Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a
     troll who was a knight of Caria.
-known topic rumour s0 text lore.places.liurnia.tombs#malefactor
+known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -826,6 +826,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 - known topic fact s0 v0 lore.figures.dragons.makar#seen
 - known topic fact s0 v0 lore.figures.dragons.lansseax#seen
 - known topic fact s0 v0 lore.places.altus.shaded_castle#holder
+- known topic fact s0 v0 lore.places.altus.tombs#auriza
+- known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
@@ -833,8 +835,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
+- known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v1 lore.figures.dragons.makar#seen
     The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
@@ -852,6 +857,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Erdtree-Gazing Hill, travelling alone.
 + known topic fact s2 v1 lore.places.altus.shaded_castle#holder
     Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
++ known topic fact s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic fact s2 v1 lore.places.altus.tombs#lineage_gaol
+    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
+    Godrick's own family was held in it, who grafted as he did.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -870,10 +881,19 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
+    The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount
+    Gelmir, past the soldiers' camps.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
+    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
+    held in it was a troll who had been a knight of Caria.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
+    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
+    thief was held in it who stole forbidden fire.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad

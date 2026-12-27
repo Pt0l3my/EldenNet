@@ -377,6 +377,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     ov::SampleFacts::Person p;
     p.id = e.id;
     p.name = e.name;
+    p.also = e.also;
     p.ours = e.ours;
     p.unsure = e.unsure;
     p.number = e.keys.empty() ? 0 : e.keys.front();

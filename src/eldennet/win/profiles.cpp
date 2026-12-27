@@ -270,6 +270,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     ov::ProfileRow r;
     r.key = std::string(p.character ? kCharacterKey : kPersonaKey) + p.id;
     r.name = p.display_name_fallback;
+    if (const auto i = core.directory().find(p.id)) r.also = core.other_names(*i, r.name);
     r.title = p.title;
     r.what_they_are = string_at(p.record, {"public", "what_they_are"});
     r.role = string_at(p.record, {"public", "role"});

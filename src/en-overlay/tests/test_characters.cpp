@@ -140,6 +140,12 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   CHECK(list["rows"][0] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"},
                                 {"role", "A ferryman on the grey river"}, {"group", "Others who can talk"}});
   CHECK(list["columns"][0]["id"] == "name");
+  // A name not told yet, or what a file calls them, is there for the search alone (O278): no column, no other body.
+  CHECK(list["rows"][1]["name"] == "Ysolde");
+  CHECK(list["rows"][1]["also"] == json::array({"Isaura", "the weaver"}));
+  for (const json& c : list["columns"]) CHECK(c["id"] != "also");
+  CHECK(Characters::general_body(f, "persona.weaver").dump().find("Isaura") == std::string::npos);
+  CHECK(Characters::document_body(f, "persona.weaver").dump().find("Isaura") == std::string::npos);
   const json general = Characters::general_body(f, "persona.ferryman");
   REQUIRE(general["items"].size() == 5);
   CHECK(general["items"][0]["label"] == "What anyone sees of them");

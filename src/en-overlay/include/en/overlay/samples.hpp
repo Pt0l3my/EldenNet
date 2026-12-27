@@ -74,6 +74,7 @@ struct SampleFacts {
     bool unsure = false;    // some of the recordings may be another's
     bool unread = false;    // the custom voice couldn't be read: they speak as without it
     bool picked = false;    // the recording in use is the player's pick, whatever goes before it
+    std::vector<std::string> also = {};  // what else they may be looked for by: the lists' search alone (O278)
   };
   struct Line {
     std::uint32_t voice = 0, which = 0;

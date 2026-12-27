@@ -6326,6 +6326,14 @@ def check_voice_samples(r):
          "those with a recording: %s" % voiced, failures)
     need(len(people) > 40 and all(v[1] == "No recording in your game" for v in people.values() if v[0] == "None"),
          "the others: %s" % people, failures)
+    # Whatever the list calls somebody, the search knows the name of their file (O278); no column names that member.
+    page = d.get("people") or {}
+    listed = [x for x in page.get("rows", []) if x["id"] != "you" and not x["id"].startswith("speaker-")]
+    lost = [x["id"] for x in listed
+            if x["id"].replace("_", " ") not in "\n".join([x["name"], *x.get("also", [])]).lower()]
+    print("found by another name than the one shown: %d of %d" % (sum("also" in x for x in listed), len(listed)))
+    need(listed and not lost, "not found by their name: %s" % lost, failures)
+    need(all(c["id"] != "also" for c in page.get("columns", [])), "the page draws other names", failures)
     rows = (d.get("person") or {}).get("samples", {}).get("rows", [])
     need([(x["length"], "mark" in x) for x in rows] == [("7.0 s", True), ("9.5 s", False), ("2.0 s", False)],
          "the recordings: %s" % rows, failures)

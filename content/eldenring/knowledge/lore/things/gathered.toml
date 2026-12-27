@@ -1,0 +1,249 @@
+# The library: things / gathered (proposals 0006 §3 and 0015 §7; B174, what the gathered things are good for). Our own
+# words, written from the research note docs/authoring/lore/things/gathered.md and never from the game's text. Each
+# line opens on what the thing is good for, since that is what is asked. The game's own names are search words and
+# stand in no line. The commoner ones are in from_the_land.toml.
+schema = 1
+
+[[entry]]
+id      = "lore.things.gathered.butterflies"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "home:caelid"]
+when    = ["true"]
+spoiler = 0
+topics  = ["butterfly", "butterflies", "burning butterfly", "scarlet butterfly"]
+src     = ["lore-note:things.gathered.butterflies"]
+lexicon = ["Swamp", "Aeonia"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it."
+
+[[entry]]
+id      = "lore.things.gathered.blood_roses"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["bloodrose", "blood rose", "red rose", "sacramental bud"]
+src     = ["lore-note:things.gathered.blood_roses"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A grease made with blood roses lets a blade draw more blood, and arrows are made with them too. They are red, and grow where blood has soaked into the ground."
+
+[[entry]]
+id      = "lore.things.gathered.centipedes"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "kind:death_wise"]
+when    = ["true"]
+spoiler = 0
+topics  = ["centipede", "golden centipede"]
+src     = ["lore-note:things.gathered.centipedes"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Dried centipedes with a golden shine go into a remedy for the blight of death. They turn up about churches, and hunters of the risen dead carry them as charms."
+
+[[entry]]
+id      = "lore.things.gathered.cracked_crystal"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "home:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["cracked crystal", "poor crystal", "crystal dart"]
+src     = ["lore-note:things.gathered.cracked_crystal"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Poor, cracked crystal serves for throwing darts, and for arrowheads that splinter. It lies about in the crystal tunnels."
+
+[[entry]]
+id      = "lore.things.gathered.crystal_buds"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "home:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["crystal bud", "crystal plant", "plants of crystal"]
+src     = ["lore-note:things.gathered.crystal_buds"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "The buds that have turned to crystal put magic into a blade's grease. They stand about Liurnia's lake, on young plants that never came to open."
+
+[[entry]]
+id      = "lore.things.gathered.dragonflies"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["dragonfly", "dragonflies", "dragonfly head"]
+src     = ["lore-note:things.gathered.dragonflies"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "The heads of large dragonflies go into cures for poison, and into cured meat that guards against it. Hunters keep them for that."
+
+[[entry]]
+id      = "lore.things.gathered.dragon_gravel"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["gravel stone", "gravel", "dragon gravel"]
+src     = ["lore-note:things.gathered.dragon_gravel"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A grease against dragons is made with a small, sharp gravel, found where ancient dragons once fought. Many hold it to be the dragons' own scales."
+
+[[entry]]
+id      = "lore.things.gathered.golden_dung"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["excrement", "gold tinged", "golden droppings", "fetid pot"]
+src     = ["lore-note:things.gathered.golden_dung"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a little too. They lie hidden in woods and thickets, and never dry out."
+
+[[entry]]
+id      = "lore.things.gathered.grave_violets"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "kind:spirit_wise"]
+when    = ["true"]
+spoiler = 0
+topics  = ["grave violet", "violet", "purple flower", "graveyard flower"]
+src     = ["lore-note:things.gathered.grave_violets"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple flowers, and grow in graveyards and catacombs."
+
+[[entry]]
+id      = "lore.things.gathered.hot_stones"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "home:gelmir"]
+when    = ["true"]
+spoiler = 0
+topics  = ["volcanic stone", "smoking stone", "formic rock", "formic", "acid stone"]
+src     = ["lore-note:things.gathered.hot_stones"]
+lexicon = ["Mount", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they break. Another stone forms where giant ants live, and a mist made from it eats at armour."
+
+[[entry]]
+id      = "lore.things.gathered.hunted_blood"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["beast blood", "old fang", "beast fang", "beast horn", "budding horn"]
+src     = ["lore-note:things.gathered.hunted_blood"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "The blood of hunting beasts goes into lures for other beasts, and into greases against dragons. Now and then one is found with a horn that its kind never has, or several fangs from one root, and those are wanted for food and pots."
+
+[[entry]]
+id      = "lore.things.gathered.light_stones"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sanctuary stone", "warming stone", "stone gives warmth"]
+src     = ["lore-note:things.gathered.light_stones"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A stone that makes whatever shines beside it shine the stronger is worked into others that give off warmth, and mend whoever stands by them. It is rare, and lies among the pieces of fallen ruins."
+
+[[entry]]
+id      = "lore.things.gathered.lilies"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lily", "lilies", "water lily", "purple lily", "bewitching branch", "sleep pot"]
+src     = ["lore-note:things.gathered.lilies"]
+lexicon = ["Saint", "Trina"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A pale purple lily, sacred to those who follow Saint Trina, goes into pots and arrows that put a foe to sleep. One of a fading gold is rarer still, and a branch worked with it wins an enemy over for a while."
+
+[[entry]]
+id      = "lore.things.gathered.poison_flowers"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["poisonbloom", "poison flower", "poisonous flower"]
+src     = ["lore-note:things.gathered.poison_flowers"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Poisons for pots, arrows and blades are made with a flower that grows about foul water. Some hold that it can serve as the cure too."
+
+[[entry]]
+id      = "lore.things.gathered.red_leaves"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["arteria", "red leaf", "red leaves", "exalted flesh"]
+src     = ["lore-note:things.gathered.red_leaves"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A rare plant with swollen, dark red leaves goes into food and perfumers' smoke that lend strength for a fight."
+
+[[entry]]
+id      = "lore.things.gathered.roe_and_eggs"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["octopus ovary", "ovary", "octopus roe", "slumbering egg", "owl egg", "egg never hatched", "stop bleeding", "stop the bleeding", "making me bleed", "makes me bleed"]
+src     = ["lore-note:things.gathered.roe_and_eggs"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "The roe of a land octopus goes into a remedy that helps to stop bleeding. An owl's egg that never hatches goes into one that keeps sleep away."
+
+[[entry]]
+id      = "lore.things.gathered.root_resin"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["root resin", "resin", "make grease"]
+src     = ["lore-note:things.gathered.root_resin"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among such roots, and by some trees above ground."
+
+[[entry]]
+id      = "lore.things.gathered.smouldering_flower"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter", "home:mountaintops"]
+when    = ["true"]
+spoiler = 0
+topics  = ["fire blossom", "smouldering flower", "smoldering flower", "flower that burns"]
+src     = ["lore-note:things.gathered.smouldering_flower"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up."
+
+[[entry]]
+id      = "lore.things.gathered.string"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["string for", "this string", "find string", "any string", "piece of string", "drawstring", "roped pot"]
+src     = ["lore-note:things.gathered.string"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "Plain string, tied about a pot or a packet of grease, makes the thing quicker to use. Demi-humans often have some on them."
+
+[[entry]]
+id      = "lore.things.gathered.yellow_fruit"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["yelough", "yellow fruit", "overripe fruit"]
+src     = ["lore-note:things.gathered.yellow_fruit"]
+content = "base"
+drafted = "assisted"
+review  = "B174-what-it-is-good-for"
+text    = "A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been, and still goes into a remedy for that madness."

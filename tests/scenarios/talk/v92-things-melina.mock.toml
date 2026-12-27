@@ -1,0 +1,23 @@
+# The replies of v92-things-melina.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That I cannot tell you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do not know what it was meant for."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You would do better to ask a smith."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have only seen them grow."
+first_token_ms = 600
+chunk_ms = 40
