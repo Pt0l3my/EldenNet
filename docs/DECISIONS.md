@@ -7054,3 +7054,7 @@ memory among the first five in 94 against 91 % at 310 memories and 92 against 88
 as much on ours at 510 (82 %).
 
 **Follows from.** O283; proposal 0023 §4 (WHY§2094).
+
+*Later (2026-12-27):* it is 137 MB, not 230: the model's author publishes it with one byte a number too, and our own
+code gives the published net's numbers from that file (WHY§2099). It comes from huggingface.co, into
+`%APPDATA%\EldenNet\search`. Picking it begins the fetch, and no start of the game ever does.

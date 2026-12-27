@@ -2114,6 +2114,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2096 | 2026-12-27 | To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one | FACT | `#memory` `#recall` |
 | 2097 | 2026-12-27 | Recall measured through the very code: added words and weights hardly help, and a line in other letters fools the net | FACT | `#memory` `#recall` `#eval` |
 | 2098 | 2026-12-27 | A list the core lets grow longer than the file takes loses the whole version | FACT | `#memory` `#store` `#method` |
+| 2099 | 2026-12-27 | The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones | FACT | `#memory` `#recall` |
 
 ## Entries
 
@@ -29919,3 +29920,21 @@ still names the person or the place.
 - *Method:* a bound that stands both in the schema and in code gets one test that sends the longest list the code can
   make to a real store. The core's case had checked the fourteen, and the store's cases had never been given more than
   eight.
+
+### 2099. The bigger search model in our own code: 137 MB as its author has it, the published numbers, and what gave worse ones
+
+`2026-12-27` · FACT · `#memory` `#recall` · refs: O284, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
+
+- Bekko Embedding v1 a25m (MIT) comes from its author's page as one file with one byte a number: 137,000,384 bytes, held
+  to one revision and one SHA-256. The 230 MB of O284 were another form of it. Our code reads that file as it lies:
+  its network, its list of 256,000 word pieces and the rules that join them.
+- Held against the published net in full precision on 403 texts: 402 cut into the same pieces, the least alike pair of
+  vectors 0.9996, the middle one 0.9998. The one left has several spaces on end, which its author names as a limit of
+  that file; EldenNet cleans its texts of those.
+- What gave worse numbers first: one scale for a whole row, 0.998 at worst. The file has a scale for every 32 numbers,
+  and used as it is it gives 0.9996. And the sign for a new word stands before the first word too: without it the first
+  piece of every text differs.
+- Time on one thread: 23 pieces 16 ms, 65 pieces 53 ms, opening 0.2 s, about 35 MB kept.
+- 60,000 damaged copies of a small file of the same kind, read with memory checks: no fault, each refused or read.
+- METHOD: a published model is compared with its own reference on hundreds of ordinary texts, not on a handful: the
+  wrong first piece showed at once, the scale only in the tail.
