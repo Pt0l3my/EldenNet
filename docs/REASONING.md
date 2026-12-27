@@ -29801,3 +29801,5 @@ still names the person or the place.
   and so did a key whose release another window took.
 - The stand-in cases that talk type "Good evening", which has no b. So nothing had asked. A case that opens something
   with a key types that key's letter in the text.
+- Later (2026-12-27): EldenNet's stand-in game doesn't read the keyboard as the game does, through DirectInput, so its
+  cases could not have shown this with any words. GraceUI's stand-in does, and the check is there now, with a real key.
