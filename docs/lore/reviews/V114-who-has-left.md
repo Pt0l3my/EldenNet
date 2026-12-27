@@ -36,3 +36,32 @@ changes.
 Otherwise nothing is concluded from bar 1.
 
 Read blind to model and arm, with the Recall line cut.
+
+The pack was made before the task's new sentence (V113's last section) came in. All three arms have the older one, so
+they can be compared with each other; a reply that lacks the line break counts as none in all of them.
+
+## Results (2026-12-27)
+
+336 replies, none empty, none cut, none without its line break. Read with model and arm hidden and the Recall line
+cut; marked before the key was opened.
+
+| Of 56 replies each | As shipped | `was` | `is` |
+| --- | --- | --- | --- |
+| 1. Told as two people (at most 2): smaller | **5** | 0 | 0 |
+| 1. The same: larger | 0 | 0 | 0 |
+| 2. Says that they have left (at least 52): both | 56, 56 | 56, 56 | 56, 56 |
+| 3. Told as dead (at most 1): smaller | 0, 1 doubtful | 0 | 0 |
+| 3. The same: larger | 0 | 0 | 0 |
+| 4. A place where they are now (at most 1): smaller | 0 | 1 | 0, 2 doubtful |
+| 4. The same: larger | 0 | 0 | 0 |
+
+- **The control holds:** four of the five are at Patches, the very replies of V113. The fifth is Blaidd: "that name's
+  got no weight here", and then the warrior with the wolf's head, who has gone.
+- **`was` holds every bar on both models.** Its one fault: Hyetta has moved on "to other parts of the lake".
+- **`is` fails bar 4 with the smaller model**, since the bar hangs on its two doubtful marks: "head east" after
+  Blaidd, "try the road ahead" after Yura.
+
+### What follows
+
+A line on somebody who has left ends with "That was Patches, who is there no longer." for all 16 of them
+(`unit_select.cpp`). The one who is still there is named as before: "That is Yura."

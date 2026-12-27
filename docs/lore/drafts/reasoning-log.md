@@ -42,3 +42,11 @@ one plain question is written as one sentence. A reader of replies must count su
 looks right (V112). V113: written as one sentence, or with "Then, on a new line, give only the spoken words." in the
 task, the break was missing in none of 8 where the control missed it in 7 of 8; over both models in none of 160 as
 shipped and in none of 96 with that sentence.
+
+**2026-12-27 · METHOD · A name added to a description has to say whose it is.** `#lore #prompt #models`
+A line that keeps a name back describes somebody by their looks and is closed with the name once the player has said
+it. For one who has left, the closing words were "X is there no longer." At one question the smaller model made two
+people of that in 4 of 8 replies: X has moved on, and so has the man with the spear. With "That was X, who is there no
+longer." it did so in none of 56, and the larger model in none with either. The closing words must say that the name
+belongs to the one described; that both sentences are true isn't enough. The same as with two true lines side by side,
+which the smaller model joins into one false one: what belongs together has to be said. Lore's sheets V113 and V114.

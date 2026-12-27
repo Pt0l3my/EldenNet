@@ -60,3 +60,8 @@ said, in another order.
 Held against the game's own lists, the rule as it stands above would have denied 1,074 of 3,553 real names, since our
 library doesn't hold them. The `everyday` list has the words of those names now, and a title after a comma belongs to
 the one named before it. The measures above came out the same with both.
+
+## Later (2026-12-27, V114)
+
+The ending for one who has left is "That was Yura, who is there no longer." now. With "Yura is there no longer." the
+smaller model took the one asked for and the one described for two people in 5 of 56 replies, 4 of them at one question.

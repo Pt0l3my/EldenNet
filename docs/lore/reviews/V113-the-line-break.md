@@ -73,3 +73,9 @@ that he is that man. Where somebody is still there the ending is "That is Yura."
 
 The one-sentence lines stay. The new sentence for the task is proposed to the Engine. The ending for those who have
 left is tested next.
+
+## Later (2026-12-27): taken
+
+The Engine agreed (K1328), and the task says "Then, on a new line, give only the spoken words." for everybody now. It
+went into the shipped `11_task.j2`, into the arms that follow it (C14's `last`, the two of the guard, V11b's `land`) and
+into seven prompt goldens. Block 11 grows by three or four tokens of its 130.
