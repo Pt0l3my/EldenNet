@@ -35,11 +35,13 @@
 // - KN19 The private self (lint_self_block): what block 3 holds of a character, at each of its stages, fits the block.
 // - KN20 Looks: a word of a library text's `looks` is one of aliases.toml's names, which would slip in as a look; or
 //   (warning) another shipped entry's search word, so that a question that names the one would bring the other.
+// - KN22 The light check (lint_light_keys; warning): a key that its own character may say from the start of a journey.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -47,6 +49,7 @@
 
 #include "en/core/content.hpp"
 #include "en/core/knowledge.hpp"
+#include "en/core/light_check.hpp"
 
 namespace en::core {
 
@@ -98,6 +101,22 @@ struct UnitLintOptions {
 // `people` in the order the knowledge was built from.
 [[nodiscard]] std::vector<UnitFinding> lint_self_block(std::span<const Persona> people, const Knowledge& k,
                                                        std::span<const LintState> states);
+
+// KN22 (O224): each key of the light check that its character's own words hold at `first`, the state a journey starts
+// in: in their profile, which every prompt shows, so that the key never fires; or in a line they may tell from the
+// start, so that it is silent in a turn that brings it. The library grows and the keys do not, so a guarded thing that
+// has become common knowledge shows here. `known` are those that stand there on purpose (parse_light_open's), and one
+// of them that no longer does is a finding too. A key is named by its short id alone (kLightShortId), never by its
+// word; a key of several forms by the form met first. `people` in the order the knowledge was built from.
+struct LightOpen {
+  std::string persona, id;
+  friend bool operator==(const LightOpen&, const LightOpen&) = default;
+};
+[[nodiscard]] std::vector<UnitFinding> lint_light_keys(const LightList& light, std::span<const Persona> people,
+                                                       const Knowledge& k, const LintState& first,
+                                                       std::span<const LightOpen> known = {});
+// `<persona> = ["<short id>", ...]` lines of TOML (tests/knowledge/light_open.toml); nothing for any other text.
+[[nodiscard]] std::optional<std::vector<LightOpen>> parse_light_open(std::string_view text);
 
 // PL10 (release, report): who of the shipped cast nothing in the game reaches yet, one finding for the profiles with no
 // verified row, placement or bar, and one for the great foes of the journey (knowledge/foes.toml) no bar of ours

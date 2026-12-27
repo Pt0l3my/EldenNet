@@ -8,6 +8,7 @@
 //   }
 //
 // The numbers of rows, voices and recordings stay in the process that reads them: whoever counts gives counts.
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <map>
@@ -80,9 +81,18 @@ class VoiceBanks {
   struct Plays {
     std::vector<std::uint32_t> recordings, made;
     std::uint32_t bank = 0;  // which of banks(): the first that has the event
+    std::vector<std::uint32_t> others = {};  // and those after it that have it as well
+    bool more = false;                       // it plays something else too, SoundBank::Event's
+    [[nodiscard]] bool in(std::uint32_t b) const noexcept {
+      return bank == b || std::find(others.begin(), others.end(), b) != others.end();
+    }
   };
   [[nodiscard]] const Plays* plays(std::int32_t voice) const;
   [[nodiscard]] const std::map<std::uint32_t, Plays>& every() const noexcept { return *events_; }  // by its name's hash
+  // The number of a voice whose event has a name with this hash: one of nine digits, or a longer one behind the beginning
+  // that learn() found. The sound engine goes by the hash alone, so a number that has it by chance does as well. Of several
+  // the first that is one of `known`, such as the texts' own numbers, and else the lowest.
+  [[nodiscard]] std::optional<std::int32_t> number_of(std::uint32_t event, std::span<const std::int32_t> known = {}) const;
   struct Event {
     std::uint32_t name = 0;  // its hash
     std::uint32_t bank = 0;  // which of banks(): the first that has it

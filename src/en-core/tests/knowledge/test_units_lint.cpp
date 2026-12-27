@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "en/core/speech_content.hpp"  // kLightPath
 #include "en/core/units_lint.hpp"
 #include "units_rig.hpp"
 
@@ -735,7 +736,8 @@ TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {
 }
 
 TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the committed one") {
-  auto pack = load_content(builtin_content());
+  const std::vector<ContentFile> builtin = builtin_content();
+  auto pack = load_content(builtin);
   REQUIRE(pack.has_value());
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
@@ -751,6 +753,55 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
     if (f.rule == "KN16" && std::find(waiting.begin(), waiting.end(), f.file) != waiting.end()) continue;
     CHECK_MESSAGE(f.level == LintLevel::Report, describe(f));  // KN9: the profiles still without a file
   }
+  // KN22: no key of the light check stands in a line that its character may tell from the start, but for those that
+  // light_open.toml lets stand there. A finding: the thing is common knowledge now, so the key goes or is written anew.
+  const auto keys_file = std::find_if(builtin.begin(), builtin.end(),
+                                      [](const ContentFile& f) { return f.path == kLightPath; });
+  REQUIRE(keys_file != builtin.end());
+  const auto light = parse_light(keys_file->text);
+  REQUIRE(light.has_value());
+  const auto open = parse_light_open(test_file("tests/knowledge/light_open.toml"));
+  REQUIRE(open.has_value());
+  const auto fresh = std::find_if(states.begin(), states.end(), [](const LintState& s) { return s.name == "fresh"; });
+  REQUIRE(fresh != states.end());
+  for (const UnitFinding& f : lint_light_keys(*light, pack->personas, *k, *fresh, *open)) {
+    CHECK_MESSAGE(false, describe(f));
+  }
+  // Invented keys for the pilot: a word of his profile, a phrase of a line of his, a stem, one that is nowhere, and one
+  // key of three forms, two of which stand in one line of his.
+  const auto key = [](std::string_view plain) { return light_key(plain).value().fingerprint; };
+  LightKeys invented;
+  std::vector<std::string> shot = {key("arrows"), key("bolts"), key("quivers")};
+  std::sort(shot.begin(), shot.end());
+  invented.words = {key("customer"), key("washed out"), key("glimmerstone")};
+  invented.words.insert(invented.words.end(), shot.begin(), shot.end());
+  invented.stems = {key("telescop*")};
+  invented.groups = {shot};
+  std::sort(invented.words.begin(), invented.words.end());
+  LightList list;
+  list.set("kale", invented);
+  const auto told = [&](std::vector<LightOpen> known) {
+    std::vector<std::string> out;
+    for (const UnitFinding& f : lint_light_keys(list, pack->personas, *k, *fresh, known)) out.push_back(describe(f));
+    return out;
+  };
+  const auto id = [&](std::string_view plain) { return key(plain).substr(0, kLightShortId); };
+  const std::vector<std::string> all = told({});
+  CHECK(all.size() == 4);
+  CHECK(finds(all, {"KN22 warn lexicon/lightcheck.toml", "kale: ", id("customer") + " stands in their own profile"}));
+  CHECK(finds(all, {"kale: ", id("washed out") + " stands in trade, which they may tell from the start"}));
+  CHECK(finds(all, {"kale: ", id("telescop*") + " stands in "}));
+  CHECK_FALSE(finds(all, {id("glimmerstone")}));
+  CHECK_FALSE(finds(all, {"telescop"}));  // never the word
+  // What is let stand is no finding, and letting stand what stands nowhere is one.
+  // A key of several forms is let stand by any form's id, one that stands nowhere among them.
+  const std::vector<std::string> left = told(
+      {{"kale", id("customer")}, {"kale", id("glimmerstone")}, {"kale", id("telescop*")}, {"kale", id("quivers")}});
+  CHECK(left.size() == 2);
+  CHECK(finds(left, {id("washed out")}));
+  CHECK(finds(left, {"kale: the key " + id("glimmerstone") + " is allowed in an open line, and stands in none"}));
+  CHECK_FALSE(parse_light_open("kale = \"14ddb1\"").has_value());
+  CHECK_FALSE(parse_light_open("kale = [\"lantern\"]").has_value());
   // One golden file per character, listed by an index in order by id, so that no one file grows with the roster.
   CHECK(unlock_index(*k, "unlock") == test_file("tests/knowledge/golden/unlock.txt"));
   std::string golden = unlock_golden(*k, states, std::vector<std::string>{"no_such_npc"});  // the header alone

@@ -6,8 +6,11 @@
 #include <iterator>
 #include <set>
 
+#include <toml.hpp>
+
 #include "../content/schema.hpp"     // words_of
 #include "en/core/dialogue_prompt.hpp"  // the block's cap
+#include "en/core/speech_content.hpp"  // kLightPath
 #include "en/core/speech_lint.hpp"  // lint_words
 #include "en/prompt/messages.hpp"
 #include "../content/wording.hpp"  // proper_words
@@ -886,6 +889,87 @@ std::vector<UnitFinding> lint_self_block(std::span<const Persona> people, const 
     out.push_back({"KN19", LintLevel::Error, p.file, p.stages[at].line,
                    "stages[" + std::to_string(at) + "]: what they are within is about " + std::to_string(worst) +
                        " tokens there, and block 3 holds " + std::to_string(cap->cap)});
+  }
+  return out;
+}
+
+std::vector<UnitFinding> lint_light_keys(const LightList& light, std::span<const Persona> people, const Knowledge& k,
+                                         const LintState& first, std::span<const LightOpen> known) {
+  std::vector<UnitFinding> out;
+  std::vector<bool> met(known.size(), false);
+  const WorldView view = k.derive(first.state);
+  for (std::size_t i = 0; i < people.size(); ++i) {
+    const Persona& p = people[i];
+    const LightKeys* keys = light.of(p.id);
+    if (keys == nullptr) continue;
+    // Where each key stands: the profile first, then the lines in their own order; the first is the one named. A key of
+    // several forms is one key: named by the form met first, and let stand by any form's id.
+    struct Stand {
+      std::vector<std::string> forms;  // short ids, the one met first in front
+      std::vector<std::string> where;
+    };
+    std::vector<Stand> stands;
+    const auto read = [&](const std::string& text, const std::string& where) {
+      for (const std::string& fingerprint : light_keys_in(text, *keys)) {
+        const std::string id = fingerprint.substr(0, kLightShortId);
+        auto it = std::find_if(stands.begin(), stands.end(), [&](const Stand& s) {
+          return std::find(s.forms.begin(), s.forms.end(), id) != s.forms.end();
+        });
+        if (it == stands.end()) {
+          Stand s{{id}, {}};
+          for (const std::vector<std::string>& g : keys->groups) {
+            if (std::find(g.begin(), g.end(), fingerprint) == g.end()) continue;
+            for (const std::string& form : g) {
+              if (form != fingerprint) s.forms.push_back(form.substr(0, kLightShortId));
+            }
+          }
+          stands.push_back(std::move(s));
+          it = stands.end() - 1;
+        }
+        if (it->where.empty() || it->where.back() != where) it->where.push_back(where);
+      }
+    };
+    if (!p.stages.empty()) {
+      read(self_block(p.resolved(std::min(k.active_stage(i, first.state), p.stages.size() - 1))), "");
+    }
+    if (const auto subject = k.subject(p.id)) {
+      for (const OpenUnit& u : k.open_units(*subject, first.state, view)) read(u.text, u.id);
+    }
+    for (const auto& [forms, where] : stands) {
+      bool stays = false;
+      for (std::size_t n = 0; n < known.size(); ++n) {
+        if (known[n].persona != p.id || std::find(forms.begin(), forms.end(), known[n].id) == forms.end()) continue;
+        met[n] = true;
+        stays = true;
+      }
+      if (stays) continue;
+      std::string words = p.id + ": the light check's key " + forms.front();
+      words += where.front().empty() ? " stands in their own profile, so it never fires"
+                                     : " stands in " + where.front() + ", which they may tell from the start";
+      if (where.size() > 1) words += " (and " + std::to_string(where.size() - 1) + " more)";
+      out.push_back({"KN22", LintLevel::Warn, std::string(kLightPath), 0, std::move(words)});
+    }
+  }
+  for (std::size_t i = 0; i < known.size(); ++i) {
+    if (met[i]) continue;
+    out.push_back({"KN22", LintLevel::Warn, std::string(kLightPath), 0,
+                   known[i].persona + ": the key " + known[i].id + " is allowed in an open line, and stands in none"});
+  }
+  return out;
+}
+
+std::optional<std::vector<LightOpen>> parse_light_open(std::string_view text) {
+  const toml::parse_result parsed = toml::parse(text);
+  if (!parsed) return std::nullopt;
+  std::vector<LightOpen> out;
+  for (auto&& [persona, ids] : parsed.table()) {
+    const toml::array* list = ids.as_array();
+    if (list == nullptr) return std::nullopt;
+    for (const toml::node& n : *list) {
+      const auto* id = n.as_string();
+      if (id == nullptr || id->get().size() != kLightShortId) return std::nullopt;
+      out.push_back({std::string(persona.str()), id->get()});
+    }
   }
   return out;
 }
