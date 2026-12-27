@@ -57,9 +57,15 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 [[nodiscard]] constexpr bool may_be_picked(std::uint32_t millis) noexcept {
   return millis > kPickOverMs && millis < kPickUnderMs;
 }
+// How fast it is said: letters and marks a second, 0 when its words aren't known.
+[[nodiscard]] std::uint32_t pace_of(std::string_view words, std::uint32_t millis) noexcept;
+// A model that speaks from a slowly said sample runs past the end of a sentence far more often, and the server makes the
+// sentence anew, seconds late: below 10 letters a second one in nine, from 15 on one in a hundred (WHY§2075). So a line
+// said slowly counts as if it were so much further from 8 seconds.
+[[nodiscard]] std::uint32_t slow_as_ms(std::uint32_t pace) noexcept;
 // Of a person's lines: one that is surely theirs before one that may be another's, one whose words are surely its own
-// before one whose aren't, the nearest to 8 seconds, and the first of two alike, so that it is the same each time. Those
-// of `without` are left out.
+// before one whose aren't, the nearest to 8 seconds that isn't said too slowly, and the first of two alike, so that it is
+// the same each time. Those of `without` are left out.
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
 // Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talk code: the
@@ -80,6 +86,9 @@ class SampleBook {
  public:
   static constexpr std::size_t kLinesMost = 4;  // people whose lines are held at once: the last ones opened
   static constexpr int kTries = 3;              // for a question that the reader fails at, before it is let be
+  // EldenNet's own choice is given up for another when so many of its last sentences ran on while the others' didn't;
+  // so often for one person at the most.
+  static constexpr std::size_t kLastSaid = 5, kRanOn = 2, kOthersLeast = 3, kGivenUpMost = 2;
 
   enum class Who : std::uint8_t {
     NotAsked,
@@ -158,6 +167,10 @@ class SampleBook {
   [[nodiscard]] std::optional<Sound> take_heard() { return std::exchange(heard_, std::nullopt); }
   void look_again();  // the list of speakers anew, and whoever had no recording to speak from
 
+  // A sentence was made from the sample `id` (Sample::id), anybody's: `ran`, when the model ran past its end. True when
+  // somebody's sample is given up for that: another recording of theirs is looked for, and the old one speaks until then.
+  bool said(std::string_view id, bool ran);
+
   // Files to write or to remove, in the samples' own folder: `<id>.wav` and `<id>.txt`. Both empty: remove them.
   struct File {
     std::string id;
@@ -198,6 +211,7 @@ class SampleBook {
     std::optional<GameRecording> made;  // the one their file is of: until the sound of `use` has come, another
     bool none = false;
     std::string name;  // of somebody EldenNet doesn't speak for
+    std::vector<GameRecording> given_up;  // the model ran on with them (said())
   };
   [[nodiscard]] Entry* find(std::string_view id) noexcept;
   [[nodiscard]] Held* held(std::string_view id) noexcept;
@@ -205,6 +219,7 @@ class SampleBook {
   Held& hold(std::string_view id);
   void rebuild();
   void take_file(Entry& e, std::shared_ptr<const Sample> sample);
+  [[nodiscard]] const GameLine* pick(const Entry& e, const Held& h) const;
   void settle(Entry& e, const Held& h);
   void lines_here(std::uint32_t key, const std::vector<GameLine>& theirs, bool failed);
   void part(Entry& e, std::vector<GameLine>& lines) const;
@@ -229,6 +244,7 @@ class SampleBook {
   std::optional<GameRecording> hear_;
   std::optional<Sound> heard_;
   std::vector<File> files_;
+  std::vector<std::pair<std::string, bool>> said_;  // the last sentences: from which sample, and whether the model ran on
   bool kept_changed_ = false;
   std::uint64_t change_ = 1;
   std::uint64_t samples_change_ = 1;

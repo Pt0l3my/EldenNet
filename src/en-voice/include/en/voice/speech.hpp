@@ -39,7 +39,7 @@ class Speech {
   // wait, for a sentence asked for again, which the ones after it wait for.
   [[nodiscard]] std::uint64_t ask(Line line, bool first = false);
   // No longer wanted, whether it waits or is being made. It doesn't come back.
-  void drop(std::uint64_t job);
+  bool drop(std::uint64_t job);  // true: the server had this one
   void drop_all();
   // What was made since the last call, in the order it was made.
   [[nodiscard]] std::vector<Made> take();

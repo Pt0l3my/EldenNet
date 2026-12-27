@@ -205,6 +205,45 @@ TEST_CASE("voices: a sound that ran on is asked for once more; a server that bro
   CHECK_FALSE(s.voices.resting());
 }
 
+TEST_CASE("voices: a talk that ends before its voice has come says so, and how long the server had it") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.wait_ms = 1'500;
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "The bridge is down.");
+  s.skipped += 9'000;
+  s.voices.poll(s.ms());
+  s.order(What::Forget, 0, 100);
+  const std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].fault == Fault::Stopped);
+  CHECK(notes[0].took_ms >= 9'000);
+  CHECK(notes[0].alone_ms >= 9'000);
+  CHECK(ran_past(notes[0]) == true);
+  CHECK(notes[0].sample == s.cast().samples["wren"]->id);
+  CHECK(notes[1].took_ms >= 9'000);
+  CHECK(notes[1].alone_ms == 0);  // it waited behind the first
+  CHECK_FALSE(ran_past(notes[1]).has_value());
+}
+
+TEST_CASE("voices: whether the model ran past a sentence's end shows in how long the server took over it") {
+  const auto note = [](Fault f, std::uint32_t alone_ms, std::uint32_t length_ms, std::size_t letters = 76) {
+    SpeechNote n;
+    n.fault = f, n.alone_ms = alone_ms, n.length_ms = length_ms, n.letters = letters;
+    return ran_past(n);
+  };
+  CHECK(note(Fault::None, 722, 1'290) == false);     // four of the owner's, prealpha.18
+  CHECK(note(Fault::None, 1'201, 5'550) == false);
+  CHECK(note(Fault::None, 6'159, 5'100) == true);
+  CHECK(note(Fault::Stopped, 9'000, 0, 96) == true);
+  CHECK_FALSE(note(Fault::Stopped, 900, 0).has_value());
+  CHECK(note(Fault::Server, 13'000, 0) == true);
+  CHECK(note(Fault::NoSound, 300, 0) == true);
+  for (const Fault f : {Fault::Address, Fault::NoConnection, Fault::Busy, Fault::Refused, Fault::BadRequest}) {
+    CHECK_FALSE(note(f, 9'000, 0).has_value());
+  }
+}
+
 TEST_CASE("voices: the second try goes before the sentences after it, which wait for it to be said") {
   Stage s;
   s.voices.use(s.cast());

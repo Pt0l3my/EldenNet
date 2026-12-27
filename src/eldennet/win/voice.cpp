@@ -208,6 +208,10 @@ void give(Shell& s, VoiceRun& v) {
 
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
+    // A character's sample that the model keeps running on with gives way to another recording of theirs.
+    if (const std::optional<bool> ran = ev::ran_past(n); ran && samples_said(n.sample, *ran)) {
+      log(Line("samples_change").word("why", "ran_on").num("sample_ms", n.sample_ms));
+    }
     if (n.fault == ev::Fault::None) {
       log(Line("voice_line")
               .num("took_ms", n.took_ms)
