@@ -276,6 +276,41 @@ TEST_CASE("memories: one is worded anew or deleted by hand wherever it stands, i
   CHECK(rig.items() == "k3:2");
 }
 
+// Proposal 0023 §5.5: a page lists every memory of one character, and a player may say how much one matters.
+TEST_CASE("memories: a page reads all of one character's, the newest first, and their weight changes by hand") {
+  Rig rig;
+  rig.open_at(kHour);
+  rig.ok(rig.journal(1, kHour, {memory(1, "The first.", 0.5, 100), memory(2, "The second.", 0.5, 300)}));
+  rig.ok(rig.journal(2, kHour + kMin, {memory(3, "The third.", 0.5, 200)}));
+  const auto kept = [&](const char* persona) {
+    const auto r = rig.send(db::PageQuery{db::PageQuery::What::Kept, 1, 0, persona});
+    REQUIRE(std::holds_alternative<db::PageRows>(r.result));
+    return std::get<db::PageRows>(r.result);
+  };
+  const db::PageRows all = kept("kale");
+  std::vector<std::string> items;
+  for (const auto& m : all.kept) {
+    items.push_back(m.item);
+    CHECK(m.vec.empty());  // a page shows words alone
+  }
+  CHECK(items == std::vector<std::string>{"k2", "k3", "k1"});
+  CHECK(kept("nobody").kept.empty());
+  db::ChangeMemory weigh{1, "kale", "k1", {}};
+  weigh.weight = 0.9;
+  rig.ok(weigh);
+  CHECK(rig.value("SELECT json_extract(body, '$.weight') FROM memories WHERE item = 'k1'") == "0.9");
+  CHECK(rig.value("SELECT json_extract(body, '$.text') FROM memories WHERE item = 'k1'") == "The first.");
+  CHECK(rig.value("SELECT json_extract(keepsakes, '$[0].weight') FROM npc_journal WHERE version = 1") == "0.9");
+  // A weight is a memory's alone, and lies between nothing and one.
+  for (const double no : {0.0, -0.1, 1.5}) {
+    weigh.weight = no;
+    CHECK(std::holds_alternative<db::Failed>(rig.send(weigh).result));
+  }
+  weigh.weight = 0.5;
+  weigh.item = "summary";
+  CHECK(std::holds_alternative<db::Failed>(rig.send(weigh).result));
+}
+
 TEST_CASE("memories: of two that had one number, a change by hand means the newer") {
   Rig rig;
   rig.open_at(kHour);

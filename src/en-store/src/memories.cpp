@@ -85,18 +85,24 @@ Result<std::uint64_t> change_rows(Playthrough& pt, const proto::db::ChangeMemory
     auto s = Stmt::prepare(pt.db, sql);
     if (!s) return Unexpected{s.error()};
     s->bind(1, std::int64_t{c.journey}).bind(2, std::string_view(c.persona)).bind(3, std::string_view(c.item));
-    if (c.text) s->bind(4, std::string_view(*c.text));
+    if (c.weight) {
+      s->bind(4, *c.weight);
+    } else if (c.text) {
+      s->bind(4, std::string_view(*c.text));
+    }
     if (auto r = s->run(); !r) return Unexpected{r.error()};
     return static_cast<std::uint64_t>(pt.db.changes());
   };
   // With an older memory of the same number behind it (migration 0006), which would come forward else; vectors go along.
-  if (!c.text) return run("DELETE FROM memories" + std::string(kWhich));
+  if (!c.text && !c.weight) return run("DELETE FROM memories" + std::string(kWhich));
   // As in the journal's versions: a claim's check belongs to the words it was made of.
-  auto rows = run("UPDATE memories SET body = json_remove(json_set(body, '$.text', ?4), '$.check_key')" +
+  auto rows = run(std::string("UPDATE memories SET body = ") +
+                  (c.weight ? "json_set(body, '$.weight', ?4)"
+                            : "json_remove(json_set(body, '$.text', ?4), '$.check_key')") +
                   std::string(kWhich) + " AND json_extract(body, '$.since_pt') IS (SELECT json_extract(m.body, "
                   "'$.since_pt') FROM memories m WHERE m.journey = ?1 AND m.persona = ?2 AND m.item = ?3 "
                   "ORDER BY m.version DESC LIMIT 1)");
-  if (!rows) return rows;
+  if (!rows || c.weight) return rows;  // its numbers are its words'
   if (auto gone = run("DELETE FROM memory_vectors WHERE ?4 <> '' AND memory_id IN (SELECT id FROM memories" +
                       std::string(kWhich) + ")");
       !gone) {

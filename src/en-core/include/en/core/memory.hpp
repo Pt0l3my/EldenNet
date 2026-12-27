@@ -103,7 +103,7 @@ struct Journal {
 // control characters, no markup, spaces collapsed; empty when none are left.
 [[nodiscard]] std::string memory_words(std::string_view typed);
 
-// The three words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
+// The four words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
 // "never forgotten" is a weight the protected keepsake can have.
 struct WeightWord {
   std::string_view word;
