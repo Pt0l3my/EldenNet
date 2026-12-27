@@ -18,6 +18,14 @@ TalkNow talk_leads() {
   for (const std::int64_t question : {0, 19, 26, 27, 52, 60, 205, 228, 229}) out.answers.push_back({question, 0});
   // How long, in seconds and in the game's own steps, of which LIKELY 30 make a second.
   out.clocks = {{103, 1}, {102, 30}};
+  for (const TalkAnswer& a : out.answers) out.passing.push_back(a.question);
+  for (const TalkClock& c : out.clocks) out.passing.push_back(c.question);
+  // These stand in nearly every script, 319 to 352 of 365, and so LIKELY belong to the frame that all of them share.
+  for (const std::int64_t question : {9, 14, 202, 203}) out.passing.push_back(question);
+  // Of the calls with two numbers, those that in no script were small, a flag, or a text's or a line's. 22, in 71 scripts, is
+  // LIKELY for buying and 46, in 43, for selling; each of the others is in 1 to 6.
+  out.opens = {22, 46, 111, 142, 143, 144, 148};
+  out.common = {62, 80, 119, 120, 138, 139};  // in 302 to 360 scripts
   return out;
 }
 

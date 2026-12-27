@@ -25,7 +25,7 @@ class Run {
       : talk_(talk), now_(now), limits_(limits), machines_(talk), left_(limits.max_work) {}
 
   NextLines all() {
-    if (const auto first = first_machine()) {
+    if (const auto first = first_machine(talk_, machines_)) {
       push(*first, {});
     } else {
       halt(TalkHalt::Over);
@@ -96,18 +96,6 @@ class Run {
     if (work > left_) return halt(TalkHalt::TooLong), false;
     left_ -= work;
     return true;
-  }
-
-  [[nodiscard]] std::optional<std::uint32_t> first_machine() const {
-    const auto& all = talk_.machines();
-    std::set<std::uint32_t> called;
-    for (const Talk::Call& c : talk_.calls()) {
-      if (const auto m = machines_.of(c)) called.insert(*m);
-    }
-    for (std::uint32_t m = 0; m < all.size(); ++m) {
-      if (!called.contains(m) && all[m].states.count != 0) return m;
-    }
-    return all.empty() || all[0].states.count == 0 ? std::nullopt : std::optional<std::uint32_t>(0);
   }
 
   struct Been {

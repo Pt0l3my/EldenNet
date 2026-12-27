@@ -10,6 +10,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -56,6 +57,8 @@ class Reader {
     std::vector<std::byte> bytes;
     std::vector<Table> tables;
     std::uint32_t refused = 0;
+    // Of a number, in the first of these tables that has a text for it.
+    [[nodiscard]] std::optional<std::string> words(std::span<const std::int32_t> in, std::int32_t number) const;
   };
 
   struct Picture {
@@ -92,6 +95,10 @@ class Reader {
   [[nodiscard]] const Materials* materials();
   [[nodiscard]] Read<OneModel*> model(std::uint32_t number);
   [[nodiscard]] messages::Outcome piece_of(MapId map, bool model) const;
+
+  // Answers out of the script of the talk that a question asks for, or tells that there is none.
+  template <class Found, class Asked, class Answer>
+  [[nodiscard]] messages::Answer of_talk(const Asked& question, Answer&& answer);
 
   [[nodiscard]] messages::Answer reply(const messages::Check& question);
   [[nodiscard]] messages::Answer reply(const messages::Maps& question);

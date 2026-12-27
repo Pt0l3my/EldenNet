@@ -1,6 +1,7 @@
 #include "reader.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <span>
@@ -19,6 +20,7 @@
 #include "en/dk/tile_mask.hpp"
 #include "en/dk/silent_voices.hpp"
 #include "en/dk/voice_sound.hpp"
+#include "choices.hpp"
 #include "next.hpp"
 #include "shipped_texts.hpp"
 #include "told.hpp"
@@ -31,6 +33,8 @@ using proto::Unexpected;
 
 constexpr std::string_view kLanguage = "engus";
 constexpr MapId kSample{60, 42, 36, 0};  // the map whose placement file and first model the self-test reads
+// The menus' texts that a talk's lists and questions name by number: the game's own first, then the expansion's.
+constexpr std::array<std::int32_t, 3> kChosenTables = {33, 366, 466};
 constexpr std::uint32_t kPiece = 0;      // the placement file's type of a map's own piece
 
 constexpr Limits limits() noexcept {
@@ -189,6 +193,16 @@ Reader::Read<const Reader::Texts*> Reader::texts(TextBinder binder) {
     return &texts_.emplace(std::move(out));
   }
   return Unexpected{Outcome::NotFound};
+}
+
+std::optional<std::string> Reader::Texts::words(std::span<const std::int32_t> in, std::int32_t number) const {
+  for (const std::int32_t table : in) {
+    for (const Table& t : tables) {
+      if (t.number != table) continue;
+      if (auto words = t.table.text(number); words && !words->empty()) return words;
+    }
+  }
+  return std::nullopt;
 }
 
 Reader::Read<const Icons*> Reader::icons() {
@@ -538,8 +552,9 @@ messages::Answer Reader::reply(const messages::View& question) {
   return out;
 }
 
-messages::Answer Reader::reply(const messages::Lines& question) {
-  messages::LinesFound out;
+template <class Found, class Asked, class Answer>
+messages::Answer Reader::of_talk(const Asked& question, Answer&& answer) {
+  Found out;
   out.id = question.id;
   std::uint32_t number = question.talk;
   std::optional<MapId> map;
@@ -558,11 +573,26 @@ messages::Answer Reader::reply(const messages::Lines& question) {
   const auto script = talks_->scripts.script(files(), number, map);
   if (!script && script.error().kind == FaultKind::NotFound) return out;
   if (!script) return messages::Fault{question.id, word(script.error().kind)};
-  return lines_of(**script, number, question);
+  return answer(**script, number);
+}
+
+messages::Answer Reader::reply(const messages::Lines& question) {
+  return of_talk<messages::LinesFound>(question, [&](const Talk& talk, std::uint32_t number) -> messages::Answer {
+    return lines_of(talk, number, question);
+  });
 }
 
 messages::Answer Reader::reply(const messages::Choices& question) {
-  return messages::Fault{question.id, Outcome::Unsupported};  // not read yet
+  return of_talk<messages::ChoicesFound>(question, [&](const Talk& talk, std::uint32_t number) -> messages::Answer {
+    std::optional<Outcome> failed;  // to read the texts: rows without their words would look as if they had none
+    auto found = choices_of(talk, number, question, [&](std::int32_t text) -> std::optional<std::string> {
+      const auto menus = failed ? Unexpected{*failed} : texts(TextBinder::Menus);
+      if (!menus) return failed = menus.error(), std::nullopt;
+      return (*menus)->words(kChosenTables, text);
+    });
+    if (failed) return messages::Fault{question.id, *failed};
+    return found;
+  });
 }
 
 const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
@@ -658,12 +688,7 @@ messages::Answer Reader::reply(const messages::Says& question) {
   const auto theirs = (*found)->sayings(*p);
   for (std::size_t i = question.from; i < theirs.size() && out.sayings.size() < question.count; ++i) {
     const VoicePeople::Saying& s = theirs[i];
-    std::string words;
-    for (const std::int32_t table : kSpokenTables) {  // the game's own first
-      for (const Table& t : (*spoken)->tables) {
-        if (words.empty() && t.number == table) words = t.table.text(s.voice).value_or("");
-      }
-    }
+    std::string words = (*spoken)->words(kSpokenTables, s.voice).value_or("");
     std::vector<std::int32_t> rows = (*found)->rows_saying(s.voice);
     if (rows.size() > messages::kMostBodies) rows.clear();  // some of them would leave somebody out
     const std::size_t more = words.size() + rows.size() * 4;
