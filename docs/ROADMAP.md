@@ -1030,7 +1030,7 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
   - needs: a
   - refs: ARCH§11.1, ARCH§11.3, ARCH§11.4, O84
   - gives: built 2026-11-16 on the engine branch: the WinHTTP transport, loaded by its full path from the system directory, with one conformance suite for it and libcurl, run under Wine; the local probes with the probe and models commands; the asynchronous handle (submit, cancel, the input epoch, events with backpressure, exactly one end per request) and Ollama's warm-up; 125 tests on Linux and 127 under Wine; every command run through the Windows build under Wine (WHY§101).
-- h Run the engine on Windows itself, against a local server and a cloud provider: what Wine cannot show (WinHTTP with the system's proxy, TLS with real certificates, IPv6 loopback, cancelling on Windows) [waiting]
+- h Run the engine on Windows itself, against a local server and a cloud provider: what Wine cannot show (WinHTTP with the system's proxy, TLS with real certificates, IPv6 loopback, cancelling on Windows) [done]
   - needs: g
   - refs: ARCH§11.1, WHY§101, WHY§108
   - gives: run 1 on 2026-11-16 (WHY§108): the home network's llama-server, TLS with real certificates and the tests
@@ -1040,6 +1040,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     timings of NanoGPT's candidate models, which choose `cloud-nanogpt`'s (O88, n; ARCH §11.4).
     Waiting on the owner's run 3 since 2026-11-16 (audit of 2026-12-05); with models now run locally through
     Jobrunner (O140), whether its NanoGPT timings are still wanted is the owner's to say.
+    Overtaken by play (audit of 2026-12-27): the engine runs on Windows itself in every package since play.2, against
+    the owner's own servers. The cloud in the game is S11.1.d's.
 - i Build on the designed toolchain: clang-cl and lld-link against the xwin SDK and CRT on Linux (pinned), the SEH reader, sanitizers on the Linux test runs and the first fuzz targets, beside the MinGW build that Wine runs [done]
   - needs: e
   - refs: ARCH§12.1, DESIGN§2.1, WHY§102, WHY§103, WHY§111, WHY§112
@@ -1165,7 +1167,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (S6.3.v) and the ready start (S10.1.m).
     Done (audit of 2026-12-27): the build served the rounds, and its recording is the Workshop's. The captures of S1 and
     S2 were never run as planned (S6.3.v).
-- b Spikes S0-A to S0-D: the untouched image, the reader without dearxan (the task before O101), the launcher and offline play, guarded reads [waiting]
+- b Spikes S0-A to S0-D: the untouched image, the reader without dearxan (the task before O101), the launcher and offline play, guarded reads [done]
   - needs: a, k, m
   - gives: since 2026-11-22 (O101, Lodestar's L4) S0-A checks the ids of the build's table in place of the finder's hits
     and five patterns, and S0-B the reader on EldenNet's own thread for 2 h in place of the game's task (DESIGN §16.1);
@@ -1180,6 +1182,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (WHY§484; decided 2026-11-23, WHY§510: it does). Package 0.1.0-s0.1, not yet sent: S0-A, S0-C and S0-D can run on the real game now, S0-B after S10.1.m.
     Package 0.1.0-s0.1 rebuilt from engine 31a98e4 and sent to the owner the same day: the sums, help and version under
     Wine, its nine package cases on the fake game (whole, and lacking `game_state` as today) and the sweep passed.
+    Overtaken by play (audit of 2026-12-27): no run of the package is on record. Whether the reader runs in the real
+    game without harm is answered by every evening, and the starts that must fail were forced in the stand-in game
+    (WHY§1821).
 - c Spikes S1 perception and S2 text without GraceUI, and S6's core flags and S7 combat with the launcher's development Mark [done]
   - needs: b
   - refs: O90
@@ -3731,10 +3736,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     not by the 26B (78.3%); C14 met by neither (the 31B's judged impossible knowledge 1.2%, one reply over 1%; the
     26B's cued raise 13.9%). The arms `last` and `known` beat the shipped wording on the cue and the proved claim, and
     go to O181's review of the blocks. Left: the checks in game.
-    Seen in play (2026-12-27): in the three evenings with prealpha.15 to .17 seven journals were written, and 14 prompts
-    of later talks carried what one had kept; in the last two, 22 prompts carried the last lines of an earlier talk; and
-    with an older save loaded, the two rows written after it went. C11 and C14 were asked again on 2026-12-25, for the
-    Recall line now shipped (WHY§1870). Done.
+    Seen in play (2026-12-27): in the three evenings with prealpha.14, .16 and .17 seven journals were written, and 14
+    prompts of later talks carried what one had kept; in the last two, 22 prompts carried the last lines of an earlier
+    talk; and with an older save loaded, the two rows written after it went. C11 and C14 were asked again on 2026-12-25,
+    for the Recall line now shipped (WHY§1870). Done.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys [active]
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the

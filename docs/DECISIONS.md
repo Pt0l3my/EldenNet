@@ -3203,7 +3203,7 @@ owner as O153.
 
 ## O153
 
-**The talk key's default, after the game's key tables** · *2026-11-28 · Open, until round 22 (the owner's choice)*
+**The talk key's default, after the game's key tables** · *2026-11-28 · Open until round 22 · Decided by the owner 2026-11-29*
 
 **Question.** O152 chose `V`, provisional until the game's own key tables confirmed it free. They do not, quite
 (WHY§720): `V` is in no field binding of any layout, but in the 1.12 starting layout it is a fixed menu key (beside
