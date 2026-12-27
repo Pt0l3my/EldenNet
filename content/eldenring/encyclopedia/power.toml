@@ -160,8 +160,20 @@ kind = "power"
 title = "Grace"
 themes = ["grace", "travel"]
 entries = ["lore.powers.grace.guidance", "lore.powers.grace.road", "lore.places.liurnia.rays"]
-see = ["power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina"]
+see = [
+  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.flasks_of_tears", "person.melina",
+  "power.from_grace_to_grace",
+]
 opens = "part"
+
+[[record]]
+id = "power.from_grace_to_grace"
+kind = "power"
+title = "From grace to grace"
+themes = ["grace", "travel"]
+entries = ["lore.powers.grace.passing"]
+see = ["power.grace"]
+opens = "start"
 
 [[record]]
 id = "power.stars_and_fate"

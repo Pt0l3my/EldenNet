@@ -416,8 +416,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // Sheet B183: foes that players know by name.
     const bool b183 = e.id == "lore.peoples.soldiery.hound_knights" || e.id == "lore.peoples.sorcerers.starcallers" ||
                       e.id == "lore.beasts.vermin.slugs";
+    // B185: what a player asks about getting on in the land: arms, falls, and passing from one grace to another.
+    const bool b185 = e.id == "lore.customs.war.arms" || e.id == "lore.customs.roads.heights" ||
+                      e.id == "lore.powers.grace.passing";
     const bool b184 = e.id == "lore.peoples.ancients.beastmen" || e.id == "lore.peoples.ancients.broken_city";
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b185 ? "B185-the-practical-questions"
                         : b184 ? "B184-the-last-foes-by-name"
                         : b183 ? "B183-by-the-names-players-know"
                         : b180 ? "B180-every-place-on-the-map"
@@ -519,8 +523,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
+                   "lore.customs.roads.heights",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
-                   "lore.customs.war.arenas", "lore.customs.war.fighting",
+                   "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -653,6 +658,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.gods.greater_will", "lore.powers.gods.outer",
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.grace.road",
+                   "lore.powers.grace.passing",
                    "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers",

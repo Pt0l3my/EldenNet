@@ -1382,3 +1382,7 @@ topic = "royal colosseum"
 [[alias]]
 says  = ["silver sphere"]
 topic = "silver ball"
+
+[[alias]]
+says = ["best armour", "best armor", "armour should I", "armor should I", "roll properly", "why am I so slow", "too slow in this", "armour is the best"]
+topic = "good armour"

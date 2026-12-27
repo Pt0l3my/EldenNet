@@ -74,3 +74,15 @@ content = "base"
 drafted = "assisted"
 review  = "B170-things-picked-up"
 text    = "Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most are empty, and some still have a chest in the back."
+
+[[entry]]
+id      = "lore.customs.roads.heights"
+audience = ["kind:traveller", "kind:hunter", "kind:soldier", "kind:tarnished", "kind:folk"]
+when    = ["true"]
+spoiler = 0
+topics  = ["jump down", "get down there", "climb down", "long drop", "jump off", "can I fall", "survive a fall", "survive the fall", "fall down there"]
+src     = ["lore-note:customs.roads.heights"]
+content = "base"
+drafted = "assisted"
+review  = "B185-the-practical-questions"
+text    = "A long drop hurts anybody, and past a certain height it kills the strong as surely as the weak. Whoever goes overladen comes off worse."
