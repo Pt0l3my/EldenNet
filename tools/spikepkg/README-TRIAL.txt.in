@@ -25,9 +25,8 @@ The job
 
   1-mute.cmd      Varre's repeated words, his voice led to silence   about 6 minutes, no fight
 
-  PLAY 1-save.cmd OF PACKAGE 67 FIRST, if you have not yet: it tells whether a save would keep such a change. ONLY IF
-  its third save says "not the same" while the second says "the same", don't run this one, and send me that job's
-  files. With "the same", and with "not told" too, go on here.
+  YOU NEED NOTHING ELSE FIRST. You played 1-save.cmd of package 67 again on 27 December, and it showed that a save does
+  not keep such a change.
   The job starts the game, asks a few things of you, and ends when you quit the game.
 
 
@@ -41,8 +40,8 @@ If something goes wrong
   the game has been started anew.
   YOUR SAVES ARE COPIED FIRST: the launcher copies them to %APPDATA%\EldenNet\save-backups, and it does not start the
   game without that copy. How to put one back is under "If the game crashes or freezes".
-  THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and nothing of
-  it is meant to be in a save; package 67's first job tests just that. Send me the files all the same.
+  THE WORST we expect is that the game crashes: it closes by itself. Nothing of the change is left then, and your run of
+  27 December showed that a save does not keep one. Send me the files all the same.
 
 
 Before you start
