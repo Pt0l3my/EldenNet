@@ -148,6 +148,16 @@ end the steps that were not gathered by number, with a second run of the job, wh
   walk enters this one alone, and goes four steps deep. A walk of everything meets more points three steps deep than it
   keeps, so what it did not tell proves nothing (round 55, Kale). With a first step that is known, such a walk is short,
   and any job that takes the player to somebody of another model can carry it to find the head of that model.
+- `turns = true`, in `[seek]` (from package 70 on; Engine's K1214 and K1215): the numbers that turn with the view, for
+  the game's own compass (O280). From the first press on the walk goes through the HUD's own object and the menus' whole,
+  then behind their pointers, copies each object twice, and keeps what stood still; at two more directions of the view, 45 degrees apart or more, and back
+  at the first within 10, only what was another each time and came back is left. That is followed ten times a second.
+  All of it goes into `lodestar-turns.bin` (64 MB at most; read and checked by `tools/tape/turns.py`, whose `fit` says
+  how each number goes with the heading). The report has counts alone (`view_turns`), and says which cap was met. It goes
+  by the heading and never by a press, so a step may take its time; the view must stand still for some seconds in each
+  direction. `turned:1` to `turned:5` ask for the stages: the walk and its second copy done, the second direction, the
+  third, back at the first, and 300 degrees turned since. Without the lead `hud_leads.compass_heading`, or the way to the
+  sheet (which it must not enter), the search isn't made, and the log says so.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
@@ -274,6 +284,9 @@ split, or left out. The package's builder refuses a job with a longer wait; a st
 The dry run is read once more with one question: could someone who has never seen our
 notes walk there from this text alone?
 
+**A step names a box, a button or a page by the words that stand on it** (2026-12-27). At "Type kale in the search" the
+owner asked "which search?": the menu has more than one. Write the page, then the words on the box, then what to type.
+
 ## 6b. The panel, its keys, and a list of steps without a reading (O265, 2026-12-25)
 
 The owner asked for a panel in the game that says what to do, with checks and a screenshot. It is the rounds' own panel,
@@ -327,6 +340,24 @@ as long as the file is unchanged; `--steps-anew` begins at the first step.
 **Pictures beside a list** go by EldenNet's own looks (`set_look` on the watch block). None is taken at the title, during a
 load, on the status page or the system page, or where no look came or the last is older than two seconds. The test
 picture is deleted at once, because that folder goes out with the tester's logs.
+
+**From package 70 on the list is drawn in the game's own picture** (the owner's word, 2026-12-27; Engine's K1208 and
+K1209). GraceUI draws it, the one in the game's folder: a package carries none. If it is whole and new enough, the list
+is in the picture; else the panel's own window shows it as before, and the console says which and why. In a read round
+EldenNet connects to GraceUI for this alone: no key, no chord, no notice, no page. The keys in the table above stay the
+launcher's, and so does the note box, whose words the list shows while they are typed. The list leaves the picture for a
+press, a note and F9, and for every picture while the note box is open. F7 moves the list to the other side of the
+screen: no job may ask for F7. The sheet says in one bullet that GraceUI hooks the game's drawing and controls for it.
+
+**F7 at a job's end packs its files** (the owner, 2026-12-27; O281; f8962781a, from package 70 on). At the last row, when
+nothing is left to do but to close the game, F7 no longer moves the list: it asks for the packing, in both forms of the
+list. Once the game has closed, the launcher writes one `EldenNet-<job id>-<date>.7z` into the folder that Windows names
+as Downloads (the logs' folder where it names none) and shows it; a second one of a day gets `-2`. Who forgot the key is
+asked once more on the console. Nothing is sent anywhere. **Only what the job itself wrote goes in**: `is_job_file`
+(job_run.hpp) names those files, so a new kind of output file is added there, or it stays out. The console counts what
+was left out. The last row's words are the launcher's own (tasks.cpp, `kJobEndTitle`, `kJobEnd`) and speak of F7. **An
+`[end]` in the job file takes their place, so it has to speak of F7 itself**, or is left out, which is simplest. A
+trials' package has the same launcher from the next one on, and its sheet needs the words then.
 
 ## 6c. Before a package is built again, its worth is weighed against its time (the owner's word, 2026-12-26)
 
