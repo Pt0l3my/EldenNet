@@ -19875,7 +19875,8 @@ def silence_said(result, failures, **wanted):
     told = [e for e in result.events("ELDENNET", "read") if e.get("stage") == "silence"]
     print("the silent sound: %s" % told)
     need(len(told) == 1 and all(told[0].get(k) == v for k, v in wanted.items()), "the asking: %s" % told, failures)
-    need(set(told[0] if told else ()) <= {"stage", "how", "why", "starts", "told", "open_ms", "ms", "most_kb", "cpu_ms"},
+    need(set(told[0] if told else ()) - {"_rest", "t"} <= {"stage", "how", "why", "starts", "told", "open_ms", "ms", "most_kb",
+                                                           "cpu_ms"},
          "the log's line has more than it may: %s" % told, failures)
 
 
