@@ -8120,6 +8120,163 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
           "what is said of a faulty game, of none and of a reader that is not there")
 
 
+# The bigger search model as the player's choice (O284; proposal 0023 R7): the page's setting, its row and its buttons,
+# with a server of the tests' own in the place of huggingface.co, which gives a tiny net of the same kind. The DLL
+# fetches it over WinHTTP, as in the game.
+class ModelShop:
+    """A server that sends on to another address, as huggingface.co does, and gives the file from there. `ways`, one for
+    each question that comes to that address, the last one for all after it: "whole"; "half", and then the line is lost;
+    "slow", a little at a time; "wrong", as many bytes of something else; "busy". With what it was asked."""
+    def __init__(self, data, *ways):
+        self.asked, left = [], list(ways)
+        asked = self.asked
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def do_GET(self):
+                self.close_connection = True
+                asked.append((self.path, {k.lower(): v for k, v in self.headers.items()}))
+                if self.path == "/hub/the-net":
+                    self.send_response(302)
+                    self.send_header("Location", "/store/the-net?signed=quillonberry")
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
+                way = left.pop(0) if len(left) > 1 else left[0]
+                if way == "busy":
+                    self.send_response(429)
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
+                body = data if way != "wrong" else bytes(len(data))
+                wants = re.fullmatch(r"bytes=(\d+)-", self.headers.get("Range", ""))
+                at = int(wants.group(1)) if wants else 0
+                self.send_response(206 if wants else 200)
+                self.send_header("Content-Length", str(len(body) - at))
+                if wants:
+                    self.send_header("Content-Range", "bytes %d-%d/%d" % (at, len(body) - 1, len(body)))
+                self.end_headers()
+                try:
+                    if way == "half":
+                        self.wfile.write(body[at:len(body) // 2])
+                    elif way == "slow":
+                        for i in range(at, len(body), 1000):
+                            self.wfile.write(body[i:i + 1000])
+                            time.sleep(0.2)
+                    else:
+                        self.wfile.write(body[at:])
+                except OSError:
+                    pass  # stopped on the other side
+
+            def log_message(self, *args):
+                pass
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def install_search_model(paths):
+    folder, grace = os.path.join(paths["home"], "eldennet"), os.path.join(paths["case"], "grace")
+    os.makedirs(folder), os.makedirs(grace)
+    paths["eldennetdll"] = shutil.copy2(paths["eldennet_probe"], os.path.join(folder, "eldennet.dll"))
+    paths["grace"] = shutil.copy2(paths["fake_graceui"], os.path.join(grace, "graceui.dll"))
+    shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
+    os.makedirs(os.path.join(paths["appdata"], "EldenNet", "config"))
+
+
+def check_search_model(r):
+    failures = []
+    with open(source_path("tests", "fixtures", "recall", "tiny-modern.model"), "rb") as f:
+        net = f.read()
+    data = os.path.join(r.paths["appdata"], "EldenNet")
+    kept, settings = os.path.join(data, "search"), os.path.join(data, "config", "settings.toml")
+    file, part = os.path.join(kept, "test.model"), os.path.join(kept, "test.model.part")
+    pick = 'cmd settings.set {"key":"memory.search_model","value":"%s"}\n'
+    serves, away = 'until search.model "state":"Not in use"\n', "until search.model Not on this PC. It is\n"
+
+    def look(what, picked, ways, script, work, seconds="8"):
+        """One start with the page played; `work`, what the log is to say of each job. The rows' states as they came."""
+        shop = ModelShop(net, *ways)
+        try:
+            with open(settings, "w") as f:
+                f.write(EN_PANEL + "[setup]\ndone = true\n[memory]\nsearch_model = \"%s\"\n" % picked)
+            play_for(r.paths, "watch search.model\n" + script)
+            r.env["ELDENNET_TEST_SEARCH_MODEL"] = "%d %s http://127.0.0.1:%d/hub/the-net" % (
+                len(net), hashlib.sha256(net).hexdigest(), shop.port)
+            result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds)
+        finally:
+            shop.close()
+        bodies, answers, done, lines = played(r.paths, "search.model")
+        need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]),
+             failures)
+        need(done, "%s: the play stopped after: %s" % (what, [l[:300] for l in lines[-3:]]), failures)
+        need(all("error" not in a for _, a in answers), "%s: a press was refused: %s" % (what, answers), failures)
+        got = [(e.get("work"), e.get("result")) for e in result.events("ELDENNET", "search_model")]
+        need(got == work, "%s: the log's jobs are %s, wanted %s" % (what, got, work), failures)
+        said = "\n".join(l for l in result.lines if l.startswith("ELDENNET ")) + json.dumps(bodies)
+        for word in ("quillonberry", "the-net", str(shop.port), "test.model", ":\\"):
+            need(word not in said, "%s: the log or the page has %r" % (what, word), failures)
+        need(all(set(h) <= {"host", "user-agent", "accept-encoding", "range", "connection", "accept"} and
+                 h.get("user-agent") == "EldenNet" for _, h in shop.asked), "%s: it was asked with %s" %
+             (what, shop.asked), failures)
+        states = [{x["id"]: x["state"] for x in b["rows"]} for b in bodies]
+        return states, [h.get("range") for p, h in shop.asked if p.startswith("/store/")], bodies
+
+    # Picked: fetched, the line lost half way and gone on from there, opened, in use. The small one picked again, it
+    # stays on the disk; Remove takes it off.
+    states, ranges, _ = look("picked", "small", ("half", "slow"), away + pick % "bigger" + serves + pick % "small" +
+                             "until search.model On this PC, not in use\n"
+                             'cmd search.remove {"remove":"bigger","confirm":true}\n' + away,
+                             [("fetch", "ok"), ("remove", "ok")], "14")
+    need(ranges == [None, "bytes=%d-" % (len(net) // 2)], "the questions for the file: %s" % ranges, failures)
+    seen = [s["bigger"] for s in states]
+    need("In use" in seen and any("are here" in s for s in seen), "the bigger one's states: %s" % seen, failures)
+    need(os.listdir(kept) == [], "left after Remove: %s" % os.listdir(kept), failures)
+
+    # A start with it picked and no file asks nobody for it, and says so. Fetch does, and the file's sum is checked.
+    states, ranges, bodies = look("wrong", "bigger", ("wrong",), away + 'cmd search.fetch {"fetch":"bigger"}\n'
+                                  "until search.model wasn't the right file\n", [("fetch", "not_it")])
+    need(bodies[0]["rows"][1].get("fetch") == "bigger" and states[-1]["small"] == "In use" and os.listdir(kept) == [],
+         "the wrong file: %s, %s" % (bodies[-1:], os.listdir(kept)), failures)
+    states, ranges, _ = look("nobody asked", "bigger", ("whole",), away + "wait 1500\n", [])
+    need(ranges == [], "a start fetched it by itself: %s" % ranges, failures)
+
+    # Stopped on the way: what came stays, and Fetch goes on from there. A server with too much to do is told as one.
+    look("stopped", "small", ("slow",), away + pick % "bigger" + "wait 1200\nuntil search.model are here\n"
+         'cmd search.stop {"stop":"bigger"}\nuntil search.model Stopped.\n', [("fetch", "stopped")])
+    some = os.path.getsize(part) if os.path.exists(part) else 0
+    need(0 < some < len(net) and not os.path.exists(file), "what stays of a stopped fetch: %d of %d" %
+         (some, len(net)), failures)
+    _, ranges, _ = look("busy, then all", "bigger", ("busy", "whole"), 'until search.model Not whole yet\n'
+                        'cmd search.fetch {"fetch":"bigger"}\nuntil search.model has too much to do\n'
+                        'cmd search.fetch {"fetch":"bigger"}\n' + serves, [("fetch", "busy"), ("fetch", "ok")])
+    need(ranges == ["bytes=%d-" % some] * 2, "gone on from what was there: %s" % ranges, failures)
+
+    # The next start opens it, and asks nobody. A file that can't be read is told, and the small one serves.
+    _, ranges, _ = look("the next start", "bigger", ("whole",), serves, [("open", "ok")])
+    need(ranges == [], "the next start fetched it again: %s" % ranges, failures)
+    with open(file, "r+b") as f:
+        f.write(b"not a net")
+    states, ranges, _ = look("a damaged file", "bigger", ("whole",), "until search.model can't be read\n"
+                             'cmd search.fetch {"fetch":"bigger"}\n' + serves, [("open", "unread"), ("fetch", "ok")])
+    need({"small": "In use", "bigger": "Its file can't be read. Fetch it again."} in states and ranges == [None],
+         "a damaged file: %s, %s" % (states, ranges), failures)
+    with open(file, "rb") as f:
+        need(f.read() == net, "the file is not the one that was given", failures)
+    return failures
+
+
+case("launcher-eldennet-search-model", ["--dll", "{eldennetdll}", "--version", "1"], exit=3, program="{off_game_host}",
+     needs=("eldennet_probe", "off_game_host", "fake_graceui"), toolchains=("clang-cl",), env=EN_ENV, timeout=200,
+     prepare=install_search_model, check=check_search_model,
+     what="The bigger search model as the player's choice, from a server of the tests' own: fetched when it is picked, "
+          "gone on where the line was lost, held to its sum, in use, removed; never fetched by a start; stopped and gone "
+          "on with; opened at the next start; a damaged file told; no address, name or path in the log or on the page")
+
+
 # The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI
 # and EldenNet with no game and serves the pages. A second start of it has the first open the browser and ends; a
 # browser of the tests' own reads the pages and the saved character's journey; and it ends by itself once no tab has
