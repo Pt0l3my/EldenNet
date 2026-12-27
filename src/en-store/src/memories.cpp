@@ -51,7 +51,7 @@ Result<void> keep_memories(Playthrough& pt, const proto::db::CommitJournal& c) {
       pt.db,
       "DELETE FROM memories WHERE journey = ?1 AND persona = ?2 AND item IN (SELECT item FROM "
       "(SELECT item, max(version), state, body FROM memories WHERE journey = ?1 AND persona = ?2 GROUP BY item) "
-      "WHERE coalesce(json_extract(body, '$.weight'), 0) < 0.7 "
+      "WHERE (state = 'over' OR coalesce(json_extract(body, '$.weight'), 0) < 0.7) "
       "AND item NOT IN (SELECT json_extract(k.value, '$.id') FROM json_each(?3) k) "
       "ORDER BY state = 'held', json_extract(body, '$.weight'), json_extract(body, '$.updated_pt') "
       "LIMIT max(0, (SELECT count(DISTINCT item) FROM memories WHERE journey = ?1 AND persona = ?2) - ?4))");

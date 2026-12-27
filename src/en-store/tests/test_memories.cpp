@@ -370,7 +370,8 @@ TEST_CASE("memories: past the most that are kept, those over go first, then the 
   std::vector<std::string> many;
   many.reserve(static_cast<std::size_t>(kMemoriesMax));
   for (int i = 1; i <= kMemoriesMax; ++i) {
-    many.push_back(memory(i, "Number " + std::to_string(i) + ".", i == 1 ? 0.9 : i % 100 == 0 ? 0.3 : 0.6, 100 + i));
+    const double weight = i == 1 || i == 777 ? 0.9 : i % 100 == 0 ? 0.3 : 0.6;
+    many.push_back(memory(i, "Number " + std::to_string(i) + ".", weight, 100 + i));
   }
   db::CommitJournal first = rig.journal(1, kHour, {});
   first.beyond = list(many);
@@ -381,7 +382,7 @@ TEST_CASE("memories: past the most that are kept, those over go first, then the 
   rig.ok(j);
   CHECK(rig.held().size() == static_cast<std::size_t>(kMemoriesMax));
   CHECK(rig.value("SELECT count(DISTINCT item) FROM memories") == std::to_string(kMemoriesMax));
-  // k777 was over, k100 the lightest and oldest; the new ones stand on the list, however light.
+  // k777 was over, whatever it weighed, and k100 the lightest and oldest; the new ones stand on the list, however light.
   CHECK(rig.value("SELECT count(*) FROM memories WHERE item IN ('k777', 'k100')") == "0");
   CHECK(rig.value("SELECT count(*) FROM memories WHERE item IN ('k1', 'k200', 'k9001', 'k9002')") == "4");
 }
