@@ -2095,7 +2095,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2077 | 2026-12-27 | A question that takes the wrong thing for granted beats the line, unless one sentence holds both | FACT | `#lore` `#prompt` |
 | 2078 | 2026-12-27 | The name that stands with its line only once the player has said it does no harm | FACT | `#lore` `#recall` |
 | 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
-| 2080 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
+| 2080 | 2026-12-27 | A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone | LIKELY | `#engine` `#lodestar` `#gal` `#overlay` |
+| 2081 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
 
 ## Entries
 
@@ -29540,7 +29541,25 @@ still names the person or the place.
   that answered it.
 - Only the comparison of all picks before and after shows it: each new line by itself looked right (Lore's sheet B180).
 
-### 2080. A file for the player's own folder is made in ours, and moved there when it is whole
+### 2080. A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone
+
+`2026-12-27` · LIKELY · `#engine` `#lodestar` `#gal` `#overlay` · refs: WHY 2056, WHY 2063, S13.2.s
+
+- Lodestar's round 60 looked for the head of a broad man who sits by his fire and of a giant who sits at his work. The
+  way that leads to the common body's joints could not be shown for either, nor ruled out: the search keeps 16,384
+  places of the 100,000 and more that such a body has.
+- Another table was there for both and for the player: a place, a turn and a size a joint, in the body's own axes, with
+  a count of its own. Drawn on the round's pictures with the camera's own matrix, its rows lie on hands, shoulders,
+  helmet and hat, on one body turned by 78 degrees and on one that isn't turned.
+- Which joint is the head was told by what moves with it: while the giant speaks his helmet tilts by some 23 degrees,
+  and seventeen of the eighteen joints on it keep their distance from the head's to within 3 mm.
+- So a row of the layout's `[joints]` says which of the two tables it is of (`axes`). A place in the second is turned as
+  the body is turned and put where it stands, and then it passes the same three checks as any other: the neck's length,
+  the height over the feet, how far aside.
+- The size of the rows in this table is one for all of them. That says nothing of the first table's (WHY 2063).
+- To judge in the game: the log's count of how the looks ended, with those two at hand.
+
+### 2081. A file for the player's own folder is made in ours, and moved there when it is whole
 
 `2026-12-27` · DECIDED · `#logs` `#launcher` `#privacy` · refs: O258, O265, WHY 1904, WHY 2041
 
