@@ -75,6 +75,12 @@ void walk(const toml::table& t, const std::string& at, bool lead, Values& out) {
     const std::string here = at.empty() ? std::string(key) : at + "." + std::string(key);
     if (const toml::table* sub = n.as_table()) {
       walk(*sub, here, lead, out);
+    } else if (const toml::array* rows = n.as_array();
+               rows != nullptr && !rows->empty() && rows->is_homogeneous<toml::table>()) {
+      // A list of tables ([[joints.body]]): each row says for itself how sure it is, which is no part of what it says.
+      for (std::size_t i = 0; i < rows->size(); ++i) {
+        walk(*(*rows)[i].as_table(), here + "[" + std::to_string(i) + "]", lead, out);
+      }
     } else {
       // [fmg]'s `leads`: its lists that are leads whatever its status says.
       const toml::array* leads = t["leads"].as_array();

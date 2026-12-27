@@ -132,6 +132,33 @@ TEST_CASE("table diff: a confirmed value changed or lost counts, a lead is said 
   CHECK(d.places.fresh == 3);
 }
 
+TEST_CASE("table diff: a list of tables is compared row by row, and each row says for itself how sure it is") {
+  const std::string old =
+      kOld + "\n[joints]\nrow_size = 0x30\n"
+             "[[joints.body]]\nmodel = 0\nhead = 79\nneck_mm = [80, 140]\nstatus = \"confirmed\"\n"
+             "[[joints.body]]\nmodel = 4604\nhead = 12\nneck_mm = [90, 150]\nstatus = \"lead\"\n";
+  const std::string other = swap(old, "1.0.0.0-ww", "1.0.0.1-jp");
+  // How sure a row is is no part of what it says.
+  TableDiff d = diff(old, swap(other, "140]\nstatus = \"confirmed\"", "140]\nstatus = \"lead\""));
+  CHECK(d.same());
+  CHECK(d.rows.empty());
+  CHECK(d.unread == 3);  // its three values, which no round of the new build has read
+  // One number of a confirmed row counts, one of a lead's row is said and does not, and a row that is gone counts by
+  // what it said.
+  d = diff(old, swap(other, "head = 79", "head = 80"));
+  CHECK_FALSE(d.same());
+  CHECK(d.sure.changed == 1);
+  CHECK(describe(d).find("changed joints.body[0].head 79 -> 80\n") != std::string::npos);
+  d = diff(old, swap(other, "head = 12", "head = 13"));
+  CHECK(d.same());
+  CHECK(d.leads.changed == 1);
+  CHECK(row(d, "joints.body[1].head")->what == What::Changed);
+  d = diff(old, other.substr(0, other.find("\n[joints]") + 1));
+  CHECK_FALSE(d.same());
+  CHECK(d.sure.lost == 4);  // the row's size, which has no status of its own, and the first body's three
+  CHECK(d.leads.lost == 3);
+}
+
 TEST_CASE("table diff: a read round's draft is compared by its places alone") {
   const TableDiff d = diff(kOld, swap(kPlaces, "rva = 0x1000", "rva = 0x1040"));
   CHECK(d.draft);
