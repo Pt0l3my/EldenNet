@@ -5862,6 +5862,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, engine wip/b33, WHY§2062): a line that nobody asked for waits up to twenty seconds for its
     voice, and a sentence that ran on or came out silent is asked for once more. The owner had read a guide's line and
     not heard it.
+    Later the same day (O278, WHY§2070; engine wip/b34): the lists of people find somebody by a name not told yet, or by
+    the name of our file where they are listed by how they look, and still show the first one alone. Three pages beside
+    this one have it too: Custom voice samples, Named NPCs and Conversations. For the package after prealpha.18.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
