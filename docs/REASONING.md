@@ -29902,6 +29902,7 @@ still names the person or the place.
   20 memories they had nothing to do with, up to 9 (QY285). For such a line the model isn't asked, until one that
   knows the letters is chosen; shared keys and words still count. Hungarian and Polish brought none, German, French,
   Spanish and Russian 0.2 to 0.3.
+- Later (2026-12-27): "twice as much more" above means that with twice that much added three and four were lost.
 
 ### 2098. A list the core lets grow longer than the file takes loses the whole version
 

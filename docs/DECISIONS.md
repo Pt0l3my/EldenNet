@@ -6906,6 +6906,10 @@ question and nothing beside them. She is heard once and answered no, then talked
 answered yes. It asks whether the question still opens and whether the answer counts. The owner was told what could go
 wrong: that character could miss her bell and the ashes, which are sold elsewhere too.
 
+*Note (2026-12-27).* The order was changed before it was played, inside the same yes: a talk after a no takes a road of
+its own, LIKELY with other lines. So she is heard up to her question and not answered, the same character is loaded
+again from the title, and the same lines are hidden then; the answer is yes, with nothing changed any more.
+
 ## O280
 
 **May EldenNet move and hide the game's own compass?** · *2026-12-27 · Decided by the owner*
