@@ -54,3 +54,9 @@ loader refuses it where no `named` stands.
 "The Shack of the Rotting is a hut where nobody lives, far to the west of Sellia, just past the border with Limgrave and
 south of the main road. Rotting dead shuffle about it, and one keeps to a corner inside." It says what V94's wording
 said, in another order.
+
+## Later (2026-12-27, B183)
+
+Held against the game's own lists, the rule as it stands above would have denied 1,074 of 3,553 real names, since our
+library doesn't hold them. The `everyday` list has the words of those names now, and a title after a comma belongs to
+the one named before it. The measures above came out the same with both.

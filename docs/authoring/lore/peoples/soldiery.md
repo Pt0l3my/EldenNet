@@ -89,6 +89,15 @@ Later (2026-12-23, K451): `helmed` is found by the helm alone. "Madman" is what 
 - **Leaves out:** who set them to watch; the place in the far north-east.
 - **Test questions:** who the small men with the saws are.
 
+### hound_knights: the bloodhound knights (B183)
+- **Held to be so:**
+  - [WIKI s0, the page on them] They go on all fours and fight with a great curved sword. They are hunters and track
+    well, use no language, and each keeps to one lord whom it chose.
+- **Who would know it, and from when:** kind:hunter, kind:warrior, kind:soldier; the rest as a rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** the one who is held in the Forlorn Hound Evergaol and whom he betrayed: that is a wolf's to tell.
+- **Test questions:** what a bloodhound knight is; who the knight on all fours was.
+
 ### up_again: soldiers who stand at their posts again (B144, 2026-12-26)
 - **Held to be so:**
   - [seen in play] The common soldiers whom a Tarnished has struck down are at their posts again after a rest.

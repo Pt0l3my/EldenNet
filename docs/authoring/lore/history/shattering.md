@@ -51,6 +51,8 @@ the model's.
   - [WIKI] Late in the Shattering Malenia led her knights all the way south to Caelid. They passed through Liurnia, and
     no host there could hold them.
   - [WIKI] Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
+  - [WIKI s0] *B183, `#cleanrot`:* the Cleanrot Knights, with winged helms, were hers. They went unbeaten through the
+    war, and swore to fight beside her though the rot would come to them.
 - **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
 - **Who would know it:** `kind:learned`, `kind:warrior~rumour`, `kind:soldier~rumour`, `home:liurnia~rumour`. The sheet
   is B85.

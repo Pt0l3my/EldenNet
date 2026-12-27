@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2079 (2026-12-27). Two wait.
+The last numbered one is WHY 2079 (2026-12-27). Four wait.
 
 **2026-12-27 · FACT · What the model was told not to do didn't hold it; one plain fact where it looks for facts did.** `#lore #prompt #models`
 Every prompt says that what isn't known is to be left open. Asked for a place that we had made up, the smaller model
@@ -20,3 +20,17 @@ in long words, then descriptions with capitals. A list of some 2,000 everyday wo
 grace the second. The third can't be told from a name by anything in it, so a name made only of everyday words is left
 out: 20 of 63 invented names are missed for that and for lying near one of ours, and none of 2,277 held lines is taken
 wrongly. A sentence that denies what the speaker does know costs more than one that is missing. (Lore's sheet B182.)
+
+**2026-12-27 · METHOD · A rule that denies must be held against everything that exists, not only against what we hold.** `#lore #recall #tests`
+The rule that finds names nobody knows had been measured on our own lines and on invented names, and looked sound. Held
+against 3,553 names from the game's own lists it would have denied 1,074 of them, all real, since "nothing of ours
+holds it" was taken for "there is no such thing". A list of 633 words the game's names are made of brings that to 163,
+every one outside the base game or a page's heading, and changes no other measure of the rule. The same look showed
+which foes and resting places bring no line when asked for by name. (Lore's sheet B183.)
+
+**2026-12-27 · FACT · A character forgets what the Tarnished told them earlier in the same talk; the cause isn't shown yet.** `#lore #prompt #memory #models`
+Told of a friend in one line and asked for that friend in the next, a character didn't know them in 16 of 16 replies of
+both models, each beginning "Recall: nothing". Another, told of a horse, knew it in 9 of 16, with 6 doubtful. The line
+stood in the prompt as the talk's own turn. Two sentences may be at fault (SPECULATION): that the two had never spoken
+"until now", which stays in place all through a first talk, and the task's asking for the words "above" that answer.
+Each is tried alone and both together. (Lore's sheets V96 and V97.)
