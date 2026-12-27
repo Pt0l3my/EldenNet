@@ -237,7 +237,7 @@ TEST_CASE("pack: a folder of the caller's goes in whole and never a save, a dump
   w.write("ER0000.sl2", "a save");
   Ask a = ask(w);
   a.whole = (w.at / "probe" / "invented-job").wstring();
-  a.without = {"sheet.html"};
+  a.without = {"Sheet.html"};
   a.files = {{(w.at / "start.log").wstring(), "start-files.log"},
              {(w.at / "none.json").wstring(), "newest.json"},
              {(w.at / "ER0000.sl2").wstring(), "notes.txt"}};
@@ -281,6 +281,44 @@ TEST_CASE("pack: a folder of the caller's goes in whole and never a save, a dump
     CAPTURE(never);
     CHECK_FALSE(holds(made, never));
   }
+}
+
+TEST_CASE("pack: of the caller's folder only the files they know as their own, and the others are counted") {
+  const World w;
+  w.write("job/report.json", "{}\n");
+  w.write("job/my-save.rar", "the player's");
+  w.write("job/shots/step-1.jpg", std::string(700, 'j'));
+  w.write("job/shots/holiday.jpg", std::string(700, 'j'));
+  w.write("job/again-2/report.json", "{}\n");
+  w.write("job/sheet.html", "stays here");
+  w.write("out/x", "");
+  Ask a;
+  a.whole = (w.at / "job").wstring();
+  a.whole_as = "invented";
+  a.without = {"sheet.html"};
+  a.folder = (w.at / "out").wstring();
+  a.name = "EldenNet-invented";
+  std::vector<std::string> asked;
+  a.takes = [&](std::string_view path) {
+    asked.emplace_back(path);
+    return path == "report.json" || path == "again-2/report.json" || path == "shots/step-1.jpg";
+  };
+  // What a pack that was cut off left in Windows' folder for such files.
+  const fs::path part = fs::temp_directory_path() / "EldenNet-logs-0.0.1-2020-01-01-000001.part";
+  std::ofstream(part, std::ios::binary) << "cut off";
+  const Packed p = pack(a);
+  REQUIRE(p.ok);
+  CHECK_FALSE(fs::exists(part));
+  CHECK(p.files == 3);
+  CHECK(p.others == 2);
+  std::sort(asked.begin(), asked.end());
+  CHECK(asked == std::vector<std::string>{"again-2/report.json", "my-save.rar", "report.json", "shots/holiday.jpg",
+                                          "shots/step-1.jpg"});
+  const std::string made = w.read("../out/" + p.file);
+  CHECK(holds(made, "invented/again-2/report.json"));
+  CHECK(holds(made, "invented/shots/step-1.jpg"));
+  CHECK_FALSE(holds(made, "my-save.rar"));
+  CHECK_FALSE(holds(made, "holiday.jpg"));
 }
 
 TEST_CASE("pack: what one packed stream has no room for lies in the archive as it is") {
