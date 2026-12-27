@@ -3,12 +3,15 @@
 // and the schema, and the reply's validation step by step, each with a fixture that just fails it. Invented data.
 #include <doctest.h>
 
+#include <chrono>
+#include <filesystem>
 #include <string>
 #include <vector>
 
 #include "en/core/core.hpp"
 #include "en/core/light_check.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/store/store.hpp"
 
 #include "../knowledge/units_rig.hpp"
 
@@ -814,7 +817,7 @@ TEST_CASE("memory job: what others said is their word, about the one the lines n
   CHECK(of(k[1].id).about == "npc:oda");
 }
 
-TEST_CASE("memory job: the others have a room of their own: two of any one, six in all, beside the eight") {
+TEST_CASE("memory job: of others two of any one and six at most, and eight in all, which the file takes") {
   const Shipped s;
   JobInput in = talks_input(s, talks());
   Journal j;
@@ -829,7 +832,7 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
     k.weight = weight;
     j.keepsakes.push_back(k);
   };
-  for (int i = 0; i < 8; ++i) add("tarnished", 0.5);
+  for (int i = 0; i < 8; ++i) add("tarnished", i < 5 ? 0.6 : 0.2);
   for (const char* who : {"npc:a", "npc:b", "npc:c", "npc:d", "npc:e"}) add(who, 0.4);
   add("npc:oda", 0.3);
   add("npc:oda", 0.45);
@@ -850,10 +853,36 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
   const auto count = [&](const auto& of) {
     return std::count_if(v->journal.keepsakes.begin(), v->journal.keepsakes.end(), of);
   };
-  CHECK(count([](const Keepsake& k) { return k.about == "tarnished"; }) == 8);  // none of these gave way
-  CHECK(count([](const Keepsake& k) { return !about_npc(k).empty(); }) == 6);
-  CHECK(count([](const Keepsake& k) { return k.about == "npc:oda"; }) == 2);  // the lightest of the three went
+  CHECK(v->journal.keepsakes.size() == 8);
+  CHECK(count([](const Keepsake& k) { return k.about == "tarnished"; }) == 5);  // the three lightest went
+  CHECK(count([](const Keepsake& k) { return !about_npc(k).empty(); }) == 3);
+  CHECK(count([](const Keepsake& k) { return k.about == "npc:oda"; }) <= 2);
   CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
+  // As the core sends it, it is a version of the file's.
+  std::error_code ec;
+  const std::filesystem::path dir =
+      std::filesystem::temp_directory_path() /
+      ("en-journal-eight-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+  std::filesystem::remove_all(dir, ec);
+  {
+    store::StoreCfg c;
+    c.saves = dir;
+    c.wall = [] { return std::int64_t{1764201600}; };
+    c.mono_ms = [] { return std::uint64_t{0}; };
+    store::StoreCore file(c);
+    proto::PlaythroughKey key;
+    key.steamid64 = 76561190000000001ull;
+    key.fp8 = "0a1b2c3d";
+    key.name_hash = "hash";
+    REQUIRE(std::holds_alternative<proto::db::Opened>(file.handle({1, proto::db::Open{key, 1000, 1}}).result));
+    proto::db::CommitJournal commit;
+    commit.version.persona = "kale";
+    commit.version.version = 1;
+    commit.version.as_of_pt = 1000;
+    commit.version.keepsakes = keepsakes_json(v->journal.keepsakes);
+    CHECK_FALSE(std::holds_alternative<proto::db::Failed>(file.handle({2, commit}).result));
+  }
+  std::filesystem::remove_all(dir, ec);
 }
 
 TEST_CASE("memory job: a companion who travels along remembers the lands, one line each, and no place's number (O242)") {

@@ -515,7 +515,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       out.erase(victim);
     }
   };
-  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out.
+  // Those about other NPCs have a room of their own (MEM §2.3).
   std::set<std::string> people;
   for (const Keepsake& k : out) {
     if (!about_npc(k).empty()) people.insert(k.about);
@@ -523,6 +523,8 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   for (const std::string& who : people) evict(kOthersEach, [&](const Keepsake& k) { return k.about == who; });
   evict(kOthersMax, [](const Keepsake& k) { return !about_npc(k).empty(); });
   evict(8, [](const Keepsake& k) { return about_npc(k).empty(); });
+  // And eight in all: the file takes no longer a list (npc_journal's CHECK), and refuses the version whole.
+  evict(8, [](const Keepsake&) { return true; });
   j.keepsakes = std::move(out);
   j.next_keepsake = v.next_keepsake = next;
   // 7. Promotion: each check key as it stands now.
