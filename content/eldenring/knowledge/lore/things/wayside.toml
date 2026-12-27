@@ -222,3 +222,15 @@ content = "base"
 drafted = "assisted"
 review  = "B144-what-a-stranger-asks"
 text    = "Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake beside it, and not at a grace far off."
+
+[[entry]]
+id      = "lore.things.wayside.skulls"
+audience = ["kind:traveller", "kind:tarnished", "kind:robber", "kind:trader", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["glowing skull", "skull by the road", "skull on the ground", "light in the skull", "golden rune", "eyes of the skull"]
+src     = ["lore-note:things.wayside.skulls"]
+content = "base"
+drafted = "assisted"
+review  = "B170-things-picked-up"
+text    = "Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it open."

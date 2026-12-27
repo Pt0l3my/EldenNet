@@ -532,6 +532,9 @@ known topic rumour s0 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
+known topic rumour s0 text lore.customs.roads.carriages
+    Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
+    are empty, and some still have a chest in the back.
 known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
@@ -1207,6 +1210,9 @@ known topic rumour s0 text lore.things.arms.storied
     of House Marais; one hewn from a ruin that fell out of the sky.
 known topic rumour s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic rumour s0 text lore.things.flasks.crystal_tears
+    What gathers in the basins by the minor Erdtrees sets slowly into crystal tears. Two of them can be mixed in a flask
+    made for it, for one draught between two rests at a grace.
 known topic rumour s0 text lore.things.from_the_land.berries
     Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
     fowl from spoiling.
@@ -1220,6 +1226,9 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
     fell.
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Memory stones are told to be splinters of a black moon that hung over the city of the night people.
+known topic rumour s0 text lore.things.keys_and_tokens.rune_arcs
+    A rune arc wakes the strength of the Great Rune its user carries, and that strength is lost again when they fall.
+    Some hold the arcs to be pieces of the broken Ring itself.
 known topic rumour s0 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1234,6 +1243,9 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 known topic rumour s0 text lore.things.wayside.stakes
     Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake
     beside it, and not at a grace far off.
+known topic rumour s0 text lore.things.wayside.skulls
+    Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
+    open.
 known topic fact s0 text lore.places.limgrave.fort_haight
     Fort Haight, on its cliff in the south-east of Limgrave, is your house's.
 

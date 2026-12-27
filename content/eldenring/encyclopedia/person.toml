@@ -449,7 +449,7 @@ kind = "person"
 title = "The Twin Maidens"
 themes = ["trade"]
 entries = ["lore.figures.the_hold.twin_maidens"]
-see = ["place.roundtable_hold"]
+see = ["place.roundtable_hold", "thing.bell_bearings"]
 opens = "start"
 
 [[record]]

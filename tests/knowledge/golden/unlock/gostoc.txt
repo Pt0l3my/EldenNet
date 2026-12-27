@@ -78,6 +78,9 @@ known topic fact s0 text lore.customs.roads.perils#caves
 known topic fact s0 text lore.customs.roads.perils#mist
     Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
     until one of the two is dead.
+known topic fact s0 text lore.customs.roads.carriages
+    Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
+    are empty, and some still have a chest in the back.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -801,6 +804,9 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 known topic rumour s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
+known topic rumour s0 text lore.things.wayside.skulls
+    Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
+    open.
 known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
 

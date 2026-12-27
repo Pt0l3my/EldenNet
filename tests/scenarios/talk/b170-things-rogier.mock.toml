@@ -1,0 +1,23 @@
+# The replies of b170-things-rogier.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "They set by the smaller trees, and may be mixed."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An arc of gold would wake it, so I have read."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It holds what is left of a trade, my friend."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Break one open and see. There are runes in it."
+first_token_ms = 600
+chunk_ms = 40

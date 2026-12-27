@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 340 records, 11 locked texts open
-@ after_mohg: 351 records, 55 locked texts open
-@ after_morgott: 343 records, 44 locked texts open
-@ after_radahn: 340 records, 22 locked texts open
-@ after_rykard: 342 records, 23 locked texts open
-@ ashen: 360 records, 97 locked texts open
-@ capital_reached: 342 records, 20 locked texts open
-@ erdtree_burned: 356 records, 71 locked texts open
-@ festival: 340 records, 22 locked texts open
-@ fresh: 340 records, 0 locked texts open
-@ lake_no_rune: 340 records, 0 locked texts open
-@ late_on: 350 records, 87 locked texts open
-@ midway: 342 records, 41 locked texts open
-@ two_runes: 340 records, 15 locked texts open
-= 799 texts open from the start, 146 locked
+@ after_godrick: 345 records, 11 locked texts open
+@ after_mohg: 356 records, 55 locked texts open
+@ after_morgott: 348 records, 44 locked texts open
+@ after_radahn: 345 records, 22 locked texts open
+@ after_rykard: 347 records, 23 locked texts open
+@ ashen: 365 records, 97 locked texts open
+@ capital_reached: 347 records, 20 locked texts open
+@ erdtree_burned: 361 records, 71 locked texts open
+@ festival: 345 records, 22 locked texts open
+@ fresh: 345 records, 0 locked texts open
+@ lake_no_rune: 345 records, 0 locked texts open
+@ late_on: 355 records, 87 locked texts open
+@ midway: 347 records, 41 locked texts open
+@ two_runes: 345 records, 15 locked texts open
+= 804 texts open from the start, 146 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned

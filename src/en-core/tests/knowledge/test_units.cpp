@@ -335,6 +335,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                            e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
+    // Sheet B170: things that people pick up, and the carriages.
+    const bool b170 = e.id == "lore.customs.roads.carriages" || e.id == "lore.things.flasks.crystal_tears" ||
+                      e.id == "lore.things.keys_and_tokens.rune_arcs" ||
+                      e.id == "lore.things.keys_and_tokens.bell_bearings" || e.id == "lore.things.wayside.skulls";
     // Sheet B169: people where they are met later on their road.
     const bool b169 = in(".figures.further_on.");
     const bool deep = b169 || b32 || b38 || e.id == "lore.customs.faith.oracle_envoys" || e.id == "lore.figures.carian.rennala" || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
@@ -396,6 +400,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b165 = !b168 && e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
                         : b164 ? "B164-who-rules-here"
+                        : b170 ? "B170-things-picked-up"
                         : b169 ? "B169-those-who-went-on"
                         : b168 ? "B168-questions-that-found-nothing"
                         : b165 ? "B165-where-to-find-a-trader"
@@ -489,7 +494,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
-                   "lore.customs.roads.night_roads", "lore.customs.roads.perils",
+                   "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
@@ -622,21 +627,22 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.crafts.grease",
                    "lore.things.crafts.unalloyed_gold",
                    "lore.things.crafts.thrown", "lore.things.crafts.tailoring",
-                   "lore.things.flasks.tears",
+                   "lore.things.flasks.tears", "lore.things.flasks.crystal_tears",
                    "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
                    "lore.things.from_the_land.lightning_flowers", "lore.things.from_the_land.sunflowers",
                    "lore.things.from_the_land.game", "lore.things.from_the_land.bones",
                    "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies", "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
-                   "lore.things.keys_and_tokens.memory_stones",
+                   "lore.things.keys_and_tokens.memory_stones", "lore.things.keys_and_tokens.rune_arcs",
+                   "lore.things.keys_and_tokens.bell_bearings",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
                    "lore.things.wayside.sword_mounds",
                    "lore.things.wayside.marker_stones", "lore.things.wayside.lights",
-                   "lore.things.wayside.stakes"});
+                   "lore.things.wayside.stakes", "lore.things.wayside.skulls"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch

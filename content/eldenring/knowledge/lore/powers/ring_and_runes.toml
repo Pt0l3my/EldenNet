@@ -41,7 +41,7 @@ said    = ["The world was ordered by the Elden Ring, which the queen bore. It is
   [[entry.part]]
   id      = "woken"
   audience = ["kind:learned", "kind:guided"]
-  topics  = ["with a great rune", "with this great rune", "with these great runes", "use a great rune", "use this great rune", "use of a great rune", "great rune's power", "power of a great rune"]
+  topics  = ["with a great rune", "with this great rune", "with these great runes", "use a great rune", "use this great rune", "use of a great rune", "great rune's power", "power of a great rune", "use my great rune"]
   lexicon = ["Divine", "Tower"]
   text    = "A Great Rune taken from a demigod sleeps until it is brought to the top of a Divine Tower, where its power wakes again."
 
