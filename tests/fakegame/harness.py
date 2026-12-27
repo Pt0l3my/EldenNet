@@ -5508,6 +5508,17 @@ case("launcher-eldennet-graceui-talk-on-joint", LGAME + ["--dll", "{eldennetdll}
           "and one line of the log says how the looks for that joint ended")
 
 
+case("launcher-eldennet-graceui-talk-on-own-joint", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--items", "--near-ring", "--joints", "27,30,1", "--camera-follow",
+          "--cam-turn", "20,32", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", JOINT_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          "--grace-probe", TALK_PAGE_PROBE, frames=4500),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_on_joint,
+     what="Floating Text (O257): the same over a body whose joints the game keeps in its own axes, while it turns")
+
+
 # The same partner, sitting on the ground as their body's binding says it: the words come down with the head (O257).
 SEATED_PROBE = "150,150,810,360,232,226,208,72"  # lower on the frame than FLOATING_PROBE, and above the lower third
 
