@@ -123,6 +123,7 @@ struct Paths {
   fs::path backups;  // …\save-backups
   fs::path saves;    // %APPDATA%\EldenRing
   fs::path gal;      // home\gal, or --gal
+  fs::path downloads;  // the PC's Downloads folder; a folder of that name in --appdata's
 };
 
 // ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----
@@ -165,6 +166,7 @@ void put_graceui(const fs::path& carried, const fs::path& into, bool tells = tru
 // ---- The system (sys.cpp) ----
 
 [[nodiscard]] std::optional<fs::path> appdata_folder();
+[[nodiscard]] fs::path downloads_folder();  // where a browser puts a download; empty: Windows didn't say
 [[nodiscard]] std::optional<fs::path> steam_folder();  // the registry's Steam path
 [[nodiscard]] bool steam_running(const std::vector<ProcessEntry>& processes);
 [[nodiscard]] std::vector<ProcessEntry> list_processes();
@@ -432,6 +434,7 @@ struct WatchPlan {
   // --steps: a package's list of steps, which the panel shows beside a start as a player's (answers.hpp).
   const gal::job::StepsFile* steps = nullptr;
   std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
+  bool packs = false;              // F7 at the list's end packs the tester's files
   ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
   proto::steps::Share* steps_share = nullptr;  // the way of its words into the game's picture; none: the panel alone
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
@@ -471,6 +474,7 @@ struct WatchResult {
   std::optional<S0Facts> s0;  // an S0 run: eldennet.dll's report of it, as last written
   bool panel_shown = false;   // the tester's panel was shown beside the game
   bool window_seen = false;   // the game's window showed
+  bool pack_asked = false;    // F7 at the list's end (WatchPlan::packs)
 };
 
 // Watches the game until it ends (O71): the crash event, EldenNet's status, the Marks, the module lists.

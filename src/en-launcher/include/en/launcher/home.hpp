@@ -221,8 +221,11 @@ struct LogsPacked {  // how a packing went (en-logs' Packed, which this library 
   std::size_t unread = 0;  // that another program holds for itself
   std::size_t left = 0;    // a test's pictures there was no room for
   std::uint64_t bytes = 0;
+  bool downloads = false;  // it stands in the PC's Downloads folder, not in the logs' own
 };
 [[nodiscard]] std::string logs_said(const LogsPacked& p);
+// The name of a tester's packed files, without its ending: what it is, and the day ("2026-12-28").
+[[nodiscard]] std::string steps_pack_name(std::string_view version, std::string_view day);
 
 // ---- The window's own sense ----
 

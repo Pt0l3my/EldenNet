@@ -48,6 +48,7 @@ std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option
   p.backups = p.en / L"save-backups";
   p.saves = p.appdata / L"EldenRing";
   p.gal = p.home / L"gal";
+  p.downloads = appdata_option ? p.appdata / L"Downloads" : downloads_folder();
   return p;
 }
 

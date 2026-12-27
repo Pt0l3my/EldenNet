@@ -30,6 +30,14 @@ std::optional<fs::path> appdata_folder() {
   return out;
 }
 
+fs::path downloads_folder() {
+  PWSTR path = nullptr;
+  fs::path out;
+  if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Downloads, 0, nullptr, &path)) && path != nullptr) out = fs::path(path);
+  CoTaskMemFree(path);
+  return out;
+}
+
 namespace {
 
 std::optional<std::wstring> reg_string(HKEY root, const wchar_t* key, const wchar_t* value) {
