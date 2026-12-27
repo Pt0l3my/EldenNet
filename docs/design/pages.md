@@ -197,6 +197,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.self_awareness` | NPCs know what they said and how they are | Behaviour › Awareness | Quick switches | Next moment |
 | `features.status_awareness` | NPCs notice statuses | Behaviour › Awareness | Quick switches | Next moment |
 | `features.memory` | Named NPCs remember | Behaviour › Awareness (since 2026-12-22, WHY§1505) | Quick switches | Off: next moment; on: next load |
+| `memory.search_model` | How memories are found: EldenNet's own small model, or the bigger one | Behaviour › Awareness (2026-12-27, O284) | | Now: the bigger one once it is there |
 | `features.labels` | Floating Text (else the foot of the screen and the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
 | `features.game_talks` | EldenNet speaks the game's talks (O267), off at first; on the pages of a build that does something with them, and there alone | Settings › Interface until Voice › Text and subtitles is built | — | Next moment |
 | `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
@@ -1091,12 +1092,17 @@ Reactions, its limits on Pacing, its switch on Speaking up. What follows stands 
 - **Purpose.** What NPCs know of themselves and of statuses (O35, O40).
 - **Sections.** **Self-awareness**: `features.self_awareness` (their own recent lines, and how they are now).
   **Their memory** (since 2026-12-22, WHY§1505): `features.memory`, whose row says that the journey's pages stay empty
-  while it is off.
+  while it is off. *Since 2026-12-27 (O284, proposal 0023 R7):* `memory.search_model`, sensitive, and under it the two
+  models that find memories, a row each: which one is in use, and for the bigger one its size and where it comes from,
+  how much of it is here, or why it isn't. Its buttons, on this PC alone: **Fetch**, **Stop**, **Remove**. Picking it
+  fetches it; a start never does, and EldenNet's own serves until it is there and whenever it can't be used. The row
+  names the site, never a path or a whole address.
   **Status awareness**: `features.status_awareness`; the seven statuses in our words (frost, poison, rot, bleeding,
   madness, sleep, blight), each "live" or "waits on the status check" (S8); the Afflictions reaction rows and the
   `status_reactions` and awareness allowances per kind (shortcuts). A later-version line: fleeing, healing, gestures
   and warnings while a status builds (O41).
-- **Data.** Reads `settings`, `kinds`. Writes `settings.set`.
+- **Data.** Reads `settings`, `kinds`, `search.model`. Writes `settings.set`, `search.fetch`, `search.stop`,
+  `search.remove`.
 - **Related.** Reactions, Characters › NPC types, Behaviour › Acts (WIP).
 
 **Reactions** (`behaviour.reactions`; 0.4).

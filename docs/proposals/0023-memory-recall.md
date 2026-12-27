@@ -45,7 +45,7 @@ to bring back. The share of lines with a right memory among the first five:
 | all-MiniLM-L6-v2 (Apache-2.0, 23 MB) | 92, 93 % | 83, 87 % | 82, 79 % | 83, 86 % |
 | Bekko a8m (MIT, about 110 MB) | 90, 93 % | 80, 88 % | 78, 86 % | 80, 90 % |
 | BGE-small-en-v1.5 (MIT, about 34 MB) | 87, 96 % | 82, 91 % | 82, 88 % | 83, 92 % |
-| Bekko a25m (MIT, about 230 MB to fetch) | 90, 94 % | 87, 94 % | 82, 92 % | 85, 92 % |
+| Bekko a25m (MIT, 137 MB to fetch) | 90, 94 % | 87, 94 % | 82, 92 % | 85, 92 % |
 
 (Our own lines first, then the second hand's.)
 
@@ -115,9 +115,10 @@ A small model turns a text into 384 numbers, so that texts of like meaning lie c
 own processor inside EldenNet, on a thread of low priority, by our own code: no server, nothing to set up, nothing sent
 anywhere. BGE-small comes with EldenNet. A setting beside the number picks the bigger Bekko in its place: the page says
 its size and where it comes from, fetches it once at the player's press, checks its sum, and serves on with BGE-small
-until it is ready. The vectors stand in the playthrough's file beside their memory, with a mark of the text they
-were made from, and are made anew when the text or the model changes. Without the model's file, recall works by words
-and references alone.
+until it is ready. Picking it is that press; a start never fetches. Its row there has **Stop** on the way, **Fetch**
+where that came to nothing, and **Remove** while it is not in use. The vectors stand in the playthrough's file beside
+their memory, with a mark of the text they were made from, and are made anew when the text or the model changes. Without
+the model's file, recall works by words and references alone.
 
 *Later (2026-12-27, as built, WHY§2096):* two numbers stand in the head of a model's file, as each net has a scale of its
 own: from what likeness on a memory may be what a line is about, and from what on two memories may be one thing told
@@ -169,7 +170,7 @@ nobody can prepare, are searched by meaning.
 | R4 | The choice in the core, the block, the setting | core tests, goldens, whole talks |
 | R5 | The page and its search | page tests, the stand-in game |
 | R6 | The test set in the repository, the measure again; a Jobrunner pack that asks for old matters | right memory, right answer |
-| R7 | The bigger model as a choice: its network and its way to cut words, the fetch, the page | same vectors as published; a cut-off fetch |
+| R7 | The bigger model as a choice: its network and its way to cut words, the fetch, the page | same vectors as published (WHY§2099); a cut-off fetch |
 
 ## 7. Bounds
 

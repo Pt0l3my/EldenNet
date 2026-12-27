@@ -3673,6 +3673,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, WHY§2096, engine wip/recall fba40df0f): R1 to R5 are written: the search model, the store's rows,
     the memory job, the choice for each reply, the setting and the page. The store's and the choice's tests pass; the
     whole suites, the build for Windows and two cases on the stand-in game come next, then R6. R7 is Engine Support's.
+    Later (2026-12-27, WHY§2099): R7 is written too: the bigger net in our own code with the published numbers, its fetch
+    and its row on Behaviour › Awareness. Its checks on the merged engine come next.
 
 ### S12.2 GraceUI 0.3
 
