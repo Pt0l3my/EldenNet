@@ -306,13 +306,15 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
   if (p->ours && !before && p->unsure && p->recordings != 0) {
     s += " EldenNet isn't sure that all of these are theirs. Listen, and choose another if the voice is wrong.";
   }
+  if (tried.empty()) tried = "Try it has your speech server say a sentence in this voice.";
+  const bool sounds = !now.empty();  // there is a voice to try
   json b{
       {"id", std::string(id)},
       {"sentence", std::move(s)},
       {"now", json{{"columns", json::array({column("words", "Voice"), column("length", "Length", {{"numeric", true}}),
                                             column("by", "Chosen by")})},
                    {"rows", std::move(now)}}},
-      {"tried", tried.empty() ? json::object() : json{{"sentence", std::move(tried)}}},
+      {"tried", sounds ? json{{"sentence", std::move(tried)}} : json::object()},
       {"samples", json{{"columns", json::array({column("words", "Words", {{"tag", "mark"}, {"tag_tone", "tone"}}),
                                                 column("length", "Length", {{"numeric", true}})})},
                        {"rows", std::move(rows)}}}};

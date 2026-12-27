@@ -3914,14 +3914,23 @@
                   "tone": "secondary"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "id": "sounds",
+          "title": "How it sounds",
+          "shown_with": {
+            "topic": "voice.person",
+            "field": "tried"
+          },
+          "blocks": [
             {
               "kind": "component",
               "component": "computed_sentence",
               "topic": "voice.person",
               "props": {
-                "field": "tried",
-                "empty": "Try it has your speech server say a sentence in this voice."
+                "field": "tried"
               }
             },
             {

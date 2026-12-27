@@ -6335,7 +6335,8 @@ def check_voice_samples(r):
     channels, rate, seconds = d.get("sample") or (0, 0, 0)
     need(channels == 1 and 16000 <= rate <= 48000 and 3 <= seconds <= 7.1, "the sample: %s" % (d.get("sample"),),
          failures)
-    need(d.get("before") == {} and "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
+    need("Try it has your" in (d.get("before") or {}).get("sentence", "") and
+         "Made in" in (d.get("went") or {}).get("tried", {}).get("sentence", ""),
          "the try in their voice: %s, then %s" % (d.get("before"), (d.get("went") or {}).get("tried")), failures)
     for step in ("server", "heard", "tried", "as_them", "own_words", "use", "off"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)

@@ -3508,13 +3508,19 @@ topic = "voice.person"
 props = { field = "now", empty = "None is in use." }
 row_actions = [{ id = "try", label = "Try it", command = "voice.try", key = "id", tone = "primary" }, { id = "back", label = "Back to EldenNet's choice", command = "voice.back", key = "back", tone = "secondary" }]
 
+# How it sounds: what became of Try it, and any words in that voice, for how a name sounds and how a spelling of it
+# would (names.txt). There while a voice is in use.
+[[page.sections]]
+id = "sounds"
+title = "How it sounds"
+shown_with = { topic = "voice.person", field = "tried" }
+
 [[page.sections.blocks]]
 kind = "component"
 component = "computed_sentence"
 topic = "voice.person"
-props = { field = "tried", empty = "Try it has your speech server say a sentence in this voice." }
+props = { field = "tried" }
 
-# Any words in that voice: how a name sounds, and how a spelling of it would (names.txt).
 [[page.sections.blocks]]
 kind = "form"
 command = "voice.try"
