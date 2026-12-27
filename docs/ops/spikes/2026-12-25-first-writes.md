@@ -457,18 +457,25 @@ that the entry Talk starts in it. The menus' number for a person's list (`npc_me
 when it is up. A run opens 64 places in all, and a line with both gone takes four: so two changes, of eight lines each
 at the most.
 
-**A choice inside a talk (proposed by the owner, 2026-12-27; their yes to it is still to be given).** They name two
+**A choice inside a talk (package 72; proposed by the owner and allowed by them, both on 2026-12-27).** They named two
 scenes for a new test character: the guide's first offer at a grace, and after it the witch's first meeting at the
 ruined church. Round 45 read both. Engine's advice (K1281), and the plan: the witch alone. The takeover leaves the guide
 at a grace alone as things are, for her one placed body has no talk number, so her lines can't be told ahead (QY224).
-Her offer is taken as ever, for the witch comes only after the steed's gift. What is different from section 7:
+Her offer is taken as ever, for the witch comes only after the steed's gift. The yes covers her alone, on a test
+character, with the change of section 7, her lines before the question, and everything put back. What is different from
+section 7:
 
-- **A first meeting is spoken once,** and the program changes only lines that it has heard. By Quarry's reading of the
-  scripts (their 76), the witch LIKELY asks once more at the next word with her after a no: 1042369408 is set by the
-  no, and the gift can still come with it. So one character LIKELY does: her talk heard as it is and answered no, then
-  once more with her lines hidden and answered yes. If the second talk has lines that the first had not, the program
-  lets go by itself, and the report says so. Two characters in one run of the game are the other way: lines learned
-  stay in memory until the next learning step.
+- **A first meeting is spoken once,** and the program changes only lines that it has heard. The first plan was to answer
+  no and to talk to her again. It is dropped: by Quarry's reading of the scripts (their 77) a talk after a no takes a
+  road of its own, LIKELY with other lines, as the wiki has it. The way taken: nothing that is set by the time the
+  question is up tells her talk that its first lines were heard, and what a talk remembers by itself is gone after a
+  loading. So the player opens the menu while she asks, goes back to the title in the same run of the game, loads the
+  same character and talks to her again. She LIKELY begins anew, as long as 1042369407 and 408 are both clear. In round
+  45, which had a yes, 408 was never set, so it belongs to the no or to leaving her.
+- **Lines learned stay over the title and a loading,** until the next learning step. The stand-in's case has just that:
+  four lines learned, the title, the world anew, and the same four hidden there.
+- **If she doesn't begin anew,** the lines are others, the program lets go by itself, and the report says so. Then a
+  second test character is the way: one hears her, the other has her hidden, in one run of the game.
 - **Lines after the choice.** The change ends when nobody has spoken for a second, and an open choice is just that. So
   what follows the answer is heard as ever. That will do for the first try: the question is whether the choice opens,
   at the right moment, and whether the answer counts (the bell, 60110, with 1042369407).
