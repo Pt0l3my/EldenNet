@@ -401,7 +401,7 @@ said    = ["Rennala's husband was Radagon, the Golden Order's red-haired champio
   [[entry.part]]
   id      = "lord"
   audience = ["kind:learned", "kind:noble", "home:liurnia~rumour", "kind:tarnished~rumour", "kind:guided~rumour"]
-  topics  = ["last elden lord", "who is elden lord", "who is the elden lord", "elden lord now", "elden lord since", "elden lord before"]
+  topics  = ["last elden lord", "who is elden lord", "who is the elden lord", "elden lord now", "elden lord since", "elden lord before", "a lord now", "was lord before"]
   lexicon = ["Radagon", "Godfrey", "Lord"]
   text    = "Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since."
 

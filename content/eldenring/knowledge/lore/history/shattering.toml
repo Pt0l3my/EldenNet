@@ -47,7 +47,7 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   # B91.
   [[entry.part]]
   id      = "since_the_war"
-  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year"]
+  topics  = ["since the war ended", "the war end", "the war over", "how long ago was the war", "what year", "everybody fighting", "everyone fighting"]
   text    = "The war of the Shattering is long past, and yet many of its soldiers still stand where it left them."
 
 # B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how

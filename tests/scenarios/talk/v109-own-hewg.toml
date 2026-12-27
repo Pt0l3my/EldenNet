@@ -65,4 +65,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["has its runes at once"]
+prompt_has = ["runes go to whoever fells it"]

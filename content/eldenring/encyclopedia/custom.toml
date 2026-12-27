@@ -144,8 +144,17 @@ id = "custom.getting_by"
 kind = "custom"
 title = "Rain, water and wounds"
 themes = ["nature", "trade"]
-entries = ["lore.customs.daily.getting_by"]
-see = ["custom.food"]
+entries = ["lore.customs.daily.getting_by", "lore.customs.daily.weather"]
+see = ["custom.food", "custom.strangers"]
+opens = "start"
+
+[[record]]
+id = "custom.strangers"
+kind = "custom"
+title = "Strangers on the road"
+themes = ["travel", "danger"]
+entries = ["lore.customs.daily.unwelcome", "lore.customs.daily.inns"]
+see = ["custom.getting_by"]
 opens = "start"
 
 [[record]]

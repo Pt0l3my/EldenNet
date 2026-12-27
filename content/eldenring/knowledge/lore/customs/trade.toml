@@ -59,4 +59,4 @@ src     = ["lore-note:customs.trade.runes_won"]
 content = "base"
 drafted = "assisted"
 review  = "B194-each-in-its-own-place"
-text    = "Whoever fells a foe has its runes at once, and a great foe carries a great many."
+text    = "A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one."
