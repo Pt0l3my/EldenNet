@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <nlohmann/json.hpp>
@@ -47,11 +48,34 @@ std::vector<std::string> split(const std::string& text, char by) {
   return out;
 }
 
+// EN_BIG_SEARCH_MODEL=<the player's bigger model as its author publishes it>, 137 MB that no build fetches: it is held
+// to the same numbers in place of ours.
+std::string big_model() {
+#if defined(_MSC_VER)  // whose library marks getenv unsafe
+  char* value = nullptr;
+  std::size_t size = 0;
+  if (_dupenv_s(&value, &size, "EN_BIG_SEARCH_MODEL") != 0 || value == nullptr) return {};
+  const std::string out(value);
+  std::free(value);
+  return out;
+#else
+  const char* value = std::getenv("EN_BIG_SEARCH_MODEL");
+  return value == nullptr ? std::string() : value;
+#endif
+}
+
 std::shared_ptr<const recall::Model> shipped() {
+  if (const std::string big = big_model(); !big.empty()) {
+    auto model = recall::Model::open_file(big);
+    REQUIRE(model.has_value());
+    (*model)->learn_everyday();
+    return *model;
+  }
   std::ifstream in(EN_SEARCH_MODEL_FILE, std::ios::binary);
   if (std::string_view(EN_SEARCH_MODEL_FILE).empty() || !in.good()) return nullptr;
   auto model = recall::Model::open(std::string(std::istreambuf_iterator<char>(in), {}));
   REQUIRE(model.has_value());
+  (*model)->learn_everyday();
   return *model;
 }
 
@@ -60,7 +84,9 @@ core::MeaningSearch search_of(const std::shared_ptr<const recall::Model>& model)
   m.model = model->name();
   m.least = model->least();
   m.twin = model->twin();
+  m.cjk = model->cjk();
   m.line = [model](std::string_view line) { return model->embed(line, recall::Side::Asked); };
+  m.bound = [model](std::span<const float> line) { return model->bound(line); };
   m.like = [](std::span<const float> line, std::string_view kept) { return recall::likeness(line, kept); };
   m.alike = [](std::string_view a, std::string_view b) { return recall::likeness(a, b); };
   return m;
@@ -132,6 +158,7 @@ TEST_CASE("recall sets: out of 510 memories the right one is among the first fiv
   const core::MeaningSearch search = search_of(model);
   for (const std::size_t many : {std::size_t{110}, std::size_t{510}}) {
     const std::span<const core::Memory> some(all.data(), many);
+    int idle = 0, right = 0;
     for (const char* whose : {"own", "second"}) {
       for (const std::size_t most : {std::size_t{5}, std::size_t{8}}) {
         const Found by = ask(whose, some, rows, &search, most);
@@ -141,9 +168,41 @@ TEST_CASE("recall sets: out of 510 memories the right one is among the first fiv
                      << " %); idle " << by.idle << " lines brought " << by.brought << ", by words " << words.brought);
         CHECK(by.right > words.right);
         if (many == 510 && most == 5) CHECK(by.share() >= (std::string_view(whose) == "own" ? 80 : 86));
+        idle += most == 8 ? by.brought : 0;
+        right += most == 8 ? by.right : 0;
       }
     }
+    // What holds the idle ones down is a line's own bound, and that shared words alone need the net's bound nearly
+    // reached: without the two they brought 231 of 510 memories. A bound too high shows in the right ones.
+    MESSAGE(many << " memories, first 8: right for " << right << " of 150 lines, and " << idle << " for 33 idle ones");
+    CHECK(right >= (many == 110 ? 137 : 130));
+    CHECK(idle <= (many == 110 ? 65 : 160));
   }
+}
+
+TEST_CASE("recall sets: a name that the search model has never met brings back what is kept of its bearer") {
+  const auto model = shipped();
+  if (model == nullptr) return;
+  auto rows = rows_of("memories.txt", 4);
+  const auto people = rows_of("names.txt", 2);
+  REQUIRE(people.size() == 25);
+  for (const auto& p : people) rows.push_back({p[0], "0.4", "a friend", p[1]});
+  const std::vector<core::Memory> all = memories(rows, model.get());
+  const core::MeaningSearch search = search_of(model);
+  int found = 0, asked = 0;
+  for (const auto& p : people) {
+    for (const std::string_view line : {"Have you seen %?", "%?", "do you know where i can find %", "It's about %.",
+                                        "You know who I mean. %!", "I'm tired. % kept me up all night."}) {
+      core::TalkMoment at;
+      at.line = std::string(line);
+      at.line.replace(at.line.find('%'), 1, p[0]);
+      const auto r = core::reminded(all, at, &search, {}, 8);
+      ++asked;
+      found += std::ranges::any_of(r, [&](const core::Reminded& x) { return rows[x.at][0] == p[0]; });
+    }
+  }
+  MESSAGE("names: " << found << " of " << asked);
+  CHECK(found >= 130);
 }
 
 TEST_CASE("recall sets: a memory's opposite is as near as its second telling, so nearness alone drops nothing") {

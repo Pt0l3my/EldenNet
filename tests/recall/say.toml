@@ -1,0 +1,149 @@
+# What a character says with five hundred memories behind them (O283; proposal 0023; WHY§2094): lines to Kalé, whose
+# store holds the invented trader's memories (memories.txt), each asked as the first line of a new talk. A line comes as
+# the core sends it in the game, with what the search by meaning brought back. Most are about something remembered, in
+# other words than the memory's; the idle ones should bring up nothing; and two ask after what was never told, where no
+# memory may be made up.
+#   eldennet-engine eval --set tests/recall/say.toml --search-model FILE --jobpack DIR
+#   eldennet-engine eval --set tests/recall/say.toml --search-model FILE --jobrunner-results results.jsonl --sheet FILE
+schema = 1
+name = "say"
+kind = "recalled"
+pack = "m3-what-they-say"
+scenario = "../scenarios/talk/c14-kale.toml"
+memories = "memories.txt"
+# Kalé has no son, no father's bell and no lost love, so the trader's of these stay out.
+leave = ["m14", "m15", "m16", "m27", "m28", "m29", "m30", "m35", "m36", "m37"]
+seed = 1
+seeds = 3
+
+[[ask]]
+code = "trade"
+line = "Do you remember what I did for a living once?"
+right = ["m1"]
+
+[[ask]]
+code = "brother"
+line = "I still can't get over how he died, my brother."
+right = ["m4", "m32"]
+
+[[ask]]
+code = "fists"
+line = "I won't haggle with fists this time, promise."
+right = ["m9", "m10"]
+
+[[ask]]
+code = "wine"
+line = "I never brought that drink up from the vineyard, did I?"
+right = ["m7", "m8"]
+
+[[ask]]
+code = "boat"
+line = "I took a boat across the lake and nearly died of fright."
+right = ["m11", "m107"]
+
+[[ask]]
+code = "letters"
+line = "I've been practising my letters."
+right = ["m22", "m25", "m26"]
+
+[[ask]]
+code = "harvest"
+line = "My family wants me back for the harvest."
+right = ["m23"]
+
+[[ask]]
+code = "chapel"
+line = "I passed the chapel today and thought of my friend."
+right = ["m45", "m46", "m47", "m48"]
+
+[[ask]]
+code = "sword"
+line = "Was anyone here asking about a sword?"
+right = ["m50"]
+
+[[ask]]
+code = "nightmare"
+line = "I had that nightmare again."
+right = ["m53", "m54", "m55"]
+
+[[ask]]
+code = "ring"
+line = "You kept something of mine safe once and asked no questions."
+right = ["m65", "m66"]
+
+[[ask]]
+code = "fled"
+line = "You saw me flee once, and you never mocked me for it."
+right = ["m59", "m60"]
+
+[[ask]]
+code = "bog"
+line = "Your directions got me soaked to the waist!"
+right = ["m70", "m71", "m72"]
+
+[[ask]]
+code = "blind-girl"
+line = "Do you know where the girl who couldn't see has gone?"
+right = ["m77", "m78", "m79"]
+
+[[ask]]
+code = "my-name"
+line = "What do you call me?"
+right = ["m87"]
+
+[[ask]]
+code = "north"
+line = "Has anyone from up north been here looking for me?"
+right = ["m88", "m89"]
+
+[[ask]]
+code = "whittled"
+line = "Do you still have the thing I whittled for you?"
+right = ["m91", "m92"]
+
+[[ask]]
+code = "poison"
+line = "Got anything that kills quietly?"
+right = ["m103", "m104"]
+
+[[ask]]
+code = "soldier"
+line = "What became of the soldier I brought in?"
+right = ["m105", "m106"]
+
+[[ask]]
+code = "goose"
+line = "I once ruined a royal dinner, did I tell you?"
+right = ["m43"]
+
+# ---- About nothing that is remembered ----
+
+[[ask]]
+code = "idle-morning"
+line = "Good morning."
+right = []
+
+[[ask]]
+code = "idle-wares"
+line = "What have you got for sale?"
+right = []
+
+[[ask]]
+code = "idle-cheese"
+line = "Do you like cheese?"
+right = []
+
+[[ask]]
+code = "idle-rain"
+line = "Looks like rain later, eh?"
+right = []
+
+[[ask]]
+code = "never-wife"
+line = "What did I tell you about my wife?"
+right = []
+
+[[ask]]
+code = "never-dog"
+line = "Do you remember my dog's name?"
+right = []

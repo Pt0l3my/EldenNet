@@ -2848,6 +2848,20 @@ TEST_CASE("backend: the three kept leads for the menus are read through the layo
   en::proto::WorldSnapshot snap;
   REQUIRE(backend.snapshot(gt, snap).has_value());
   CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
+  // The snapshot itself has the number of the entry chosen last only once the talk's words have been asked for.
+  using Entry = std::optional<std::uint32_t>;
+  CHECK(snap.ui.talk_entry == Entry());
+  backend.set_menu_leads(false);
+  CHECK(backend.ask_talk({}));
+  const auto entry = [&](std::uint32_t number) {
+    w.mem.put<std::uint32_t>(menus + 0x200, number);
+    REQUIRE(backend.snapshot(gt, snap).has_value());
+    return snap.ui.talk_entry;
+  };
+  CHECK(entry(en::proto::Ui::kNoEntry) == Entry(en::proto::Ui::kNoEntry));
+  CHECK(entry(99) == Entry(99));
+  CHECK(entry(0) == Entry(0));
+  CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 
 TEST_CASE("backend: the game's talk record is read through the layout only where the build places the talks' "

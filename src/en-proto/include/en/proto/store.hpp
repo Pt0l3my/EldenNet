@@ -641,11 +641,16 @@ struct JourneyRow {
   bool current = false;
   friend bool operator==(const JourneyRow&, const JourneyRow&) = default;
 };
+// A talk of at least this many lines of the Tarnished's, and committed in all, becomes memories (MEM §3.1): a single
+// line that was answered is enough, for people tell the greatest things in passing (WHY§2102).
+inline constexpr std::uint32_t kJobPlayerLines = 1, kJobCommittedLines = 2;
 // The last talk that a persona still holds word for word (BundleResult's prev_tail is its end).
 struct LastTalk {
   RowId conv = 0;
   EventId last = 0;  // its last line
   Pt pt = 0;         // that line's
+  std::string said = {};    // the Tarnished's first line of it, for the row that stands for the talk; empty: none
+  std::uint32_t lines = 0;  // how many lines of it the persona holds
   friend bool operator==(const LastTalk&, const LastTalk&) = default;
 };
 struct MemoryCard {

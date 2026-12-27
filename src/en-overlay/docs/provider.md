@@ -97,10 +97,10 @@ or EldenNet's logs.
 
 ## What a memory sends
 
-After a conversation with at least two of your lines, EldenNet asks Memory's provider to write what that person
-remembers. It asks the same for someone who overheard you, saw you do something they would remember, or talked with
-another character. It sends what they saw and heard since their last memory, that memory, and a short account of who
-they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
+After a conversation, EldenNet asks Memory's provider to write what that person remembers, unless you only said hello,
+thanks or goodbye. It asks the same for someone who overheard you, saw you do something they would remember, or talked
+with another character. It sends what they saw and heard since their last memory, that memory, and a short account of
+who they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
 profile. Neither holds anything else of your files. What comes back is kept in your character's file in saves.
 
 ## What a profile draft sends

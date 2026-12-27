@@ -9,7 +9,7 @@
 find_package(Python3 COMPONENTS Interpreter)
 option(EN_WITH_SEARCH_MODEL "Fetch and make the search model, where it isn't there yet" ON)
 set(EN_SEARCH_NAME bge-small-en-v1.5)
-set(EN_SEARCH_SHA256 aa02efbf279c2f5af39d2fcc4162fd28e74f94eafc4cd039804abf73a199ee29)
+set(EN_SEARCH_SHA256 433680d89ff6d5d991a87000ccf989b039e79a89149ab420b88cbcfda9595157)
 set(EN_SEARCH_MODEL_FILE "")
 
 if(DEFINED ENV{EN_SEARCH_ROOT})
@@ -61,7 +61,7 @@ function(_en_make_search_model)
   endforeach()
   execute_process(COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/recall/make_model.py
       "${work}/model.safetensors" "${work}/tokenizer.json" "${work}/made" --name ${EN_SEARCH_NAME}
-      --ask "Represent this sentence for searching relevant passages: " --least 0.53 --twin 0.9
+      --ask "Represent this sentence for searching relevant passages: " --least 0.53 --twin 0.9 --everyday 0.08
     RESULT_VARIABLE code ERROR_VARIABLE why)
   _en_has_sum("${work}/made" ${EN_SEARCH_SHA256} there)
   if(there)

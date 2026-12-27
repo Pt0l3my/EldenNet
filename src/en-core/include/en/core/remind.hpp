@@ -7,6 +7,7 @@
 //
 // Pure: the net that compares meanings is the shell's (en-recall), given here as functions. Without it, or for a memory
 // whose numbers aren't made yet, the rest of the marks decide.
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -32,6 +33,9 @@ struct MeaningSearch {
   bool cjk = false;  // it knows Chinese, Japanese and Korean; to one that doesn't, such a line is like everything
   float twin = 1;   // from here on two may be one thing told twice: the second waits for room
   std::function<std::vector<float>(std::string_view line)> line;
+  // `least` for this very text, by its numbers: more for one that is near to what people say to anybody. Empty: the
+  // net has no such measure.
+  std::function<float(std::span<const float> line)> bound;
   std::function<float(std::span<const float> line, std::string_view kept)> like;
   std::function<float(std::string_view kept, std::string_view other)> alike;
 };
@@ -69,8 +73,10 @@ struct TalkNumbers {
 
 // How many memories a reply holds (the setting `memory.lines`, behaviour.hpp), those shown for their weight among them.
 inline constexpr std::size_t kMemoryLinesLeast = 3, kMemoryLinesMost = 16, kMemoryLinesDefault = 8;
-// Of these, so many are there for their weight whatever is talked of: what nobody would forget.
+// Of these, so many are there for their weight whatever is talked of: what nobody would forget. With a small setting
+// fewer, half of them at most, so that what is said always has room for what it brings back.
 inline constexpr std::size_t kAlwaysShown = 3;
+[[nodiscard]] constexpr std::size_t always_shown(std::size_t most) { return std::min(kAlwaysShown, most / 2); }
 // The room one memory brought back adds to block 8's cap, to the prompt's target and to its hard cap, in tokens: 25
 // words and a dash.
 inline constexpr std::uint32_t kRemindedRoom = 40;

@@ -143,6 +143,8 @@ struct LivedFacts {
 struct TalkFacts {
   std::uint64_t conv = 0;
   std::uint64_t pt = 0;  // its last line's
+  std::string said = {};    // your first line of it
+  std::uint32_t lines = 0;  // in all
   bool operator==(const TalkFacts&) const = default;
 };
 

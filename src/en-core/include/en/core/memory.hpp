@@ -135,6 +135,7 @@ struct Memory {
   std::string model;  // whose numbers `vec` holds; empty: none are made yet
   std::string vec;
   std::vector<std::pair<std::string, std::uint32_t>> words;  // its words' stems and how often each comes, in order
+  std::vector<std::string> names;                            // those that it writes as names (memories_of), in order
   friend bool operator==(const Memory&, const Memory&) = default;
 };
 // The store's rows as the core reads them; one whose body is not the core's JSON is left out.

@@ -8,6 +8,7 @@
 #include <toml.hpp>
 #include <utility>
 
+#include "en/overlay/search_model.hpp"
 #include "en/proto/toml_check.hpp"
 #include "en/proto/toml_keep.hpp"
 
@@ -445,11 +446,14 @@ void read_pools(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// memory: how many memories a line brings back (O283), and which model finds them by their meaning (O284).
 void read_memory(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string where = "memory." + std::string(k.str());
     if (k.str() == "lines") {
       if (const auto n = r.count(v, where, core::MemoryLimits::kLines)) s.behaviour.memory.lines = *n;
+    } else if (where == overlay::kSearchModelKey) {
+      if (const auto w = r.word(v, where, kSearchModels)) s.bigger_search = *w == 1;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -782,6 +786,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   flag("debug.record_sessions", s.record_sessions);
   text("debug.log_level", to_string(s.log_level));
   number("journey.pictures", s.journey_pictures);
+  text(overlay::kSearchModelKey.data(), kSearchModels[s.bigger_search ? 1 : 0]);
   number("chat.width", s.chat.width);
   number("chat.rows", s.chat.rows);
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);

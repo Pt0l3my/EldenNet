@@ -55,6 +55,7 @@ std::size_t said(std::span<char16_t> units) {
 }  // namespace
 
 bool ErBackend::ask_talk(const TalkAsk& ask) noexcept {
+  talk_asked_ = true;
   if (talk_busy_) return false;
   talk_ask_ = ask;
   talk_busy_ = true;

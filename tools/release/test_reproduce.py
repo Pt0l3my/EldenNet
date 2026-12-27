@@ -64,6 +64,12 @@ class Compare(unittest.TestCase):
         self.assertNotIn("eldennet", reproduce.targets(True))
         self.assertEqual(reproduce.targets(False), reproduce.TARGETS)
 
+    def test_a_release_never_follows_the_games_own_talk_by_itself(self):
+        self.assertIn("-DEN_GAME_TALK=off", reproduce.options("0.1.0", False))
+        self.assertIn("-DEN_GAME_TALK=dry", reproduce.options("0.1.0-prealpha.9", True, "dry"))
+        with self.assertRaises(reproduce.Refused):
+            reproduce.options("0.1.0", False, "dry")
+
     def test_says_in_which_sections_a_program_differs(self):
         self.fill(self.a)
         self.fill(self.b, eldennet_launcher=program(text=b"coda", data=b"dote"))
@@ -130,7 +136,7 @@ class Twice(unittest.TestCase):
             self.commit(repo)
             before, built = self.git(repo, "rev-parse", "HEAD"), []
 
-            def build(label, commit, probe, jobs=0):
+            def build(label, commit, probe, jobs=0, talk="off"):
                 built.append(reproduce_named(commit, repo))
                 tree = os.path.join(held, f"tree{len(built)}")
                 dll = os.path.join(tree, reproduce.PROBE if probe else "eldennet.dll")

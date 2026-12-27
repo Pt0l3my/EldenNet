@@ -201,14 +201,15 @@ TEST_CASE("the core's own speech: the Recall line before a reply is never shown 
   CHECK(s.cancels.empty());
 }
 
-TEST_CASE("the core's own speech: a Recall line with nothing after it regenerates once, no reminder, then deflects") {
+TEST_CASE("the core's own speech: a Recall line with nothing after it is asked for once more without one, then deflects") {
   Talk s;
   s.say("Is the lamp yours?");
   s.delta("Recall: they ask after the lamp; nothing above.\n");
   s.ended();
-  // A hard hit of the first sentence (§8.4): the same prompt again, no reminder of any list.
+  // A hard hit of the first sentence (§8.4), with no reminder of any list: the prompt again, without the Recall ask.
   REQUIRE(s.requests.size() == 2);
-  CHECK(s.prompt_of(1) == s.prompt_of(0));
+  CHECK(s.prompt_of(0).find("First write one line: \"Recall:\"") != std::string::npos);
+  CHECK(s.prompt_of(1).find("Recall:") == std::string::npos);
   s.delta("Recall: the same.\n");
   s.ended();
   CHECK(s.requests.size() == 2);  // one regeneration only
@@ -224,8 +225,8 @@ TEST_CASE("the core's own speech: a reply that never reaches its Recall line's b
   s.delta("Recall: they ask after the lamp, and");
   s.ended();
   REQUIRE(s.requests.size() == 2);
-  CHECK(s.prompt_of(1) == s.prompt_of(0));
-  s.delta("Recall: the lamp.\nIt is mine.");
+  CHECK(s.prompt_of(1).find("Recall:") == std::string::npos);
+  s.delta("It is mine.");
   s.ended();
   s.world(20);
   CHECK(s.requests.size() == 2);

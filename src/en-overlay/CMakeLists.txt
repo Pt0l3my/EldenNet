@@ -17,6 +17,7 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/floating.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steps.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/names.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/voice.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/samples.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/search_model.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/encyclopedia.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/saved.cpp

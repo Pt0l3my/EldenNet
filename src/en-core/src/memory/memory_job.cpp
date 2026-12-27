@@ -270,6 +270,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       l.text = *e.text;
       l.event = e.id;
       l.ref = "e:" + std::to_string(e.id);
+      l.begins = talk_conv.empty() || talk_conv.back() != *e.conv_id;
       take_event(l, e, self, true);
       talk.push_back(std::move(l));
       talk_conv.push_back(*e.conv_id);

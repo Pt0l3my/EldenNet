@@ -2116,16 +2116,13 @@
               "filter_bar": {
                 "search": {
                   "columns": [
+                    "about",
                     "text",
                     "subjects"
                   ],
                   "label": "Find a memory"
                 },
                 "filters": [
-                  {
-                    "column": "kind",
-                    "label": "What it is"
-                  },
                   {
                     "column": "stays",
                     "label": "How much it matters"
@@ -2594,6 +2591,7 @@
         "steps": [
           "They know how they are lets a character you talk with speak of their wounds.",
           "They remember you keeps what named characters learn of you; History › Memories shows it.",
+          "How memories are found chooses the model that looks for them. The rows beneath it say which one does now.",
           "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
           "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
         ]
@@ -2626,7 +2624,40 @@
               "kind": "settings",
               "keys": [
                 "features.memory",
-                "memory.lines"
+                "memory.lines",
+                "memory.search_model"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "search.model",
+              "props": {
+                "empty": "EldenNet is still starting."
+              },
+              "row_actions": [
+                {
+                  "id": "fetch",
+                  "label": "Fetch",
+                  "command": "search.fetch",
+                  "key": "fetch",
+                  "tone": "primary"
+                },
+                {
+                  "id": "stop",
+                  "label": "Stop",
+                  "command": "search.stop",
+                  "key": "stop",
+                  "tone": "secondary"
+                },
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "search.remove",
+                  "key": "remove",
+                  "tone": "destructive",
+                  "confirm": "Remove the bigger model from this PC? Choosing it again fetches it again."
+                }
               ]
             }
           ]
@@ -4161,6 +4192,10 @@
       "private": true
     },
     {
+      "id": "search.model",
+      "shape": "state"
+    },
+    {
       "id": "voice.custom",
       "shape": "state",
       "private": true
@@ -4443,7 +4478,10 @@
     "voice.part",
     "voice.words",
     "voice.remove",
-    "voice.add"
+    "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove"
   ],
   "slow_commands": [
     "profile.draft",
@@ -4470,7 +4508,10 @@
     "voice.folder",
     "voice.hear",
     "voice.remove",
-    "voice.add"
+    "voice.add",
+    "search.fetch",
+    "search.stop",
+    "search.remove"
   ],
   "download_commands": [
     "logs.pack"

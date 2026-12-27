@@ -140,27 +140,51 @@ std::string other_of(const std::vector<const JobLine*>& cited, const JobInput& i
 // alone.
 const JobLine* answer_to(const std::vector<const JobLine*>& cited, const JobInput& in, std::string_view text) {
   static constexpr auto kDenials = std::to_array<std::string_view>(
-      {"no", "not", "never", "nothing", "nobody", "none", "nope", "cannot", "cant", "dont", "didnt", "wont", "isnt",
-       "wasnt", "havent", "neither", "nor", "false", "lie", "lies", "liar"});
+      {"no", "not", "never", "nothing", "nobody", "none", "nope", "nah", "nay", "naw", "cannot", "cant", "dont",
+       "didnt", "doesnt", "wont", "wouldnt", "shouldnt", "couldnt", "isnt", "aint", "arent", "wasnt", "werent",
+       "havent", "hasnt", "hadnt", "neither", "nor", "but", "false", "lie", "lies", "liar", "wrong", "refuse",
+       "robbery"});
+  // Said at once or in a few words, they agree; far into a long line they may be about anything.
   static constexpr auto kAgrees = std::to_array<std::string_view>(
-      {"agreed", "alright", "aye", "certainly", "deal", "done", "fine", "gladly", "good", "k", "ok", "okay", "promise",
-       "right", "sure", "swear", "thank", "thanks", "thx", "true", "ty", "will", "ye", "yea", "yeah", "yep", "yes"});
+      {"agreed", "alright", "aye", "certainly", "deal", "gladly", "k", "ok", "okay", "promise", "sure", "swear",
+       "thank", "thanks", "thx", "true", "ty", "ye", "yea", "yeah", "yep", "yes"});
+  static constexpr auto kNoMatter = std::to_array<std::string_view>({"bother", "doubt", "problem", "trouble", "worries"});
+  static constexpr auto kPays = std::to_array<std::string_view>({"bring", "do", "give", "pay", "repay", "return"});
+  const auto agrees = [](const std::vector<std::string>& said) {
+    for (std::size_t w = 0; w < said.size(); ++w) {
+      if ((w < 2 || said.size() <= 5) && listed(kAgrees, said[w])) return true;
+      // "I will", "I'll pay you": not "I will kill you", nor "you will pay for this".
+      const bool will = said[w] == "ill" || (said[w] == "will" && w > 0 && (said[w - 1] == "i" || said[w - 1] == "we"));
+      if (will && (w + 1 == said.size() || listed(kPays, said[w + 1]))) return true;
+    }
+    if (said.size() == 1) return said[0] == "done" || said[0] == "good" || said[0] == "fine" || said[0] == "right";
+    return (said.size() == 2 || said.size() == 3) &&  // "All right then.", "That's fine."
+           (said[0] == "fine" || said[1] == "fine" || said[1] == "right");
+  };
   for (std::size_t i = 0; i + 1 < in.lines.size(); ++i) {
     if (std::ranges::find(cited, &in.lines[i]) == cited.end() || !in.lines[i].own) continue;
     const JobLine& next = in.lines[i + 1];
-    if (!next.player || next.overheard || next.text.find('?') != std::string::npos) continue;
+    if (!next.player || next.overheard || next.begins || next.text.find('?') != std::string::npos) continue;
     std::vector<std::string> spoken;
     std::string word;
-    for (const char c : lower(next.text) + " ") {
+    std::string answer = lower(next.text) + " ";
+    for (std::size_t at = 0; (at = answer.find("\xE2\x80\x99", at)) != std::string::npos;) answer.replace(at, 3, "'");
+    for (const char c : answer) {
       if (std::isalpha(static_cast<unsigned char>(c)) != 0) {
         word += c;
       } else if (c != '\'' && !word.empty()) {  // "don't" is one word
         spoken.push_back(std::exchange(word, {}));
       }
     }
+    // "No problem, I'll pay": the word of refusal refuses nothing here.
+    for (std::size_t w = 0; w + 1 < spoken.size(); ++w) {
+      if (spoken[w] != "no" || !listed(kNoMatter, spoken[w + 1])) continue;
+      spoken.erase(spoken.begin() + static_cast<std::ptrdiff_t>(w));
+    }
     if (std::ranges::any_of(spoken, [](const std::string& w) { return listed(kDenials, w); })) continue;
+    if (spoken.size() > 1 && spoken[0] == "keep" && spoken[1] == "your") continue;  // "Keep your lantern."
     const std::vector<std::string> of = stems_of(text), said = stems_of(next.text);
-    if (std::ranges::any_of(spoken, [](const std::string& w) { return listed(kAgrees, w); }) ||
+    if (agrees(spoken) ||
         std::ranges::any_of(said, [&](const std::string& w) { return std::ranges::find(of, w) != of.end(); })) {
       return &next;
     }

@@ -285,20 +285,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.
-  What it is
-  All
-  The story so far
-  A memory
-  Your last talk
   How much it matters
   All
   Ordinary
   Details
-  Memory What it is How much it matters Play time
+  About Memory Matters
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
-  They said they would bring oil for the lamp. A memory Ordinary 10 min EditMattersDelete
-  All that was said, word for word. Your last talk 11 min Delete
+  The story so far The traveller is back, and speaks of the oil. EditDelete
+  Oil, a promise They said they would bring oil for the lamp. Ordinary EditMattersDelete
+  Your last talk You said: "I will bring you oil." And one more line. Delete
   BETWEEN YOU
   How they feel
   Warm
@@ -713,20 +708,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.
-  What it is
-  All
-  The story so far
-  A memory
-  Your last talk
   How much it matters
   All
   Ordinary
   Details
-  Memory What it is How much it matters Play time
+  About Memory Matters
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
-  They said they would bring oil for the lamp. A memory Ordinary 10 min EditMattersDelete
-  All that was said, word for word. Your last talk 11 min Delete
+  The story so far The traveller is back, and speaks of the oil. EditDelete
+  Oil, a promise They said they would bring oil for the lamp. Ordinary EditMattersDelete
+  Your last talk You said: "I will bring you oil." And one more line. Delete
   BETWEEN YOU
   How they feel
   Warm
@@ -1150,20 +1140,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.
-  What it is
-  All
-  The story so far
-  A memory
-  Your last talk
   How much it matters
   All
   Ordinary
   Details
-  Memory What it is How much it matters Play time
+  About Memory Matters
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
-  They said they would bring oil for the lamp. A memory Ordinary 10 min EditMattersDelete
-  All that was said, word for word. Your last talk 11 min Delete
+  The story so far The traveller is back, and speaks of the oil. EditDelete
+  Oil, a promise They said they would bring oil for the lamp. Ordinary EditMattersDelete
+  Your last talk You said: "I will bring you oil." And one more line. Delete
   BETWEEN YOU
   How they feel
   Warm

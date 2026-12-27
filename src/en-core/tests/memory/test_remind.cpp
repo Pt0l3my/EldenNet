@@ -140,6 +140,59 @@ TEST_CASE("remind: what a line is about comes first, and what it is not about do
   CHECK(reminded(all, at, &m, {}, 0).empty());
 }
 
+TEST_CASE("remind: each text has a bound of its own, where the net has a measure for it") {
+  const std::vector<Memory> all =
+      kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship was lost at sea.")});
+  MeaningSearch m = net();
+  // "Good bread" is said to anybody, so a line with bread in it must be nearer than any memory is.
+  const std::vector<float> bread = felt("bread", true);
+  m.bound = [&](std::span<const float> of) { return std::ranges::equal(of, bread) ? 0.99f : 0.0f; };
+  TalkMoment at;
+  at.line = "Good bread.";
+  CHECK(reminded(all, at, &m, {}, 5).empty());
+  // The same line after one about the sea: the two together are held to their own bound, and that is never below the
+  // net's.
+  at.before = "My ship is out at sea.";
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)).size() == 2);
+  at.before = "Do you laugh?";
+  CHECK(reminded(all, at, &m, {}, 5).empty());
+  at.line = "Will you sail again?";
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k2"});
+}
+
+TEST_CASE("remind: shared words bring back what the net holds for near enough, and a name also what it doesn't") {
+  std::vector<Keepsake> ks = {keepsake("k1", "They bake their own bread."),
+                              keepsake("k2", "They heard that Halvren waits at the harbour gate."),
+                              keepsake("k3", "Orlaith never writes to them."),
+                              keepsake("k4", "Morning bells wake them."),
+                              keepsake("k5", "They walk by the wall every morning.")};
+  for (int i = 6; i <= 45; ++i) {
+    ks.push_back(keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i)));
+  }
+  const std::vector<Memory> all = kept(ks);
+  CHECK(all[1].names == std::vector<std::string>{"halvren"});
+  CHECK(all[2].names == std::vector<std::string>{"orlaith"});
+  CHECK(all[3].names.empty());  // another memory writes that word small
+  MeaningSearch m = net();
+  const auto brought = [&](const char* line) {
+    TalkMoment at;
+    at.line = line;
+    std::vector<Reminded> r = reminded(all, at, &m, {}, 5);
+    CHECK(std::ranges::all_of(r, [](const Reminded& x) { return x.by == RemindedBy::Words; }));
+    return ids(all, r);
+  };
+  // The net places neither name: to it these lines are about nothing that is kept.
+  CHECK(brought("Does Halvren still wait?") == std::vector<std::string>{"k2"});
+  CHECK(brought("does halvren still wait") == std::vector<std::string>{"k2"});
+  CHECK(brought("Does Orlaith write?") == std::vector<std::string>{"k3"});
+  CHECK(brought("Is the harbour gate open?").empty());
+  CHECK(brought("Good morning! What loud bells.").empty());
+  // A line that is said to anybody: near enough for the net's one bound, not for its own.
+  m.bound = [](std::span<const float>) { return 0.999f; };
+  CHECK(brought("A fine oven.").empty());
+  CHECK(brought("Did you bake that bread?") == std::vector<std::string>{"k1"});
+}
+
 TEST_CASE("remind: a line in letters that the net doesn't know has no numbers, and shared words still count") {
   const std::vector<Memory> all =
       kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship sank.")});
@@ -317,11 +370,15 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
   CHECK(left == std::vector<std::string>{"k3", "k4", "k5", "k6", "k7"});
   CHECK(b.cap == kBlock8Cap + 3 * kRemindedRoom);
   CHECK(block_tokens(b) <= b.cap);
-  // Three at most: those that are there for their weight, and nothing beside them.
+  // Three at most: the heaviest one for its weight, and the two that the line brings back.
   b = tarnished_block(&met, &j, now);
-  CHECK(remind(b, all, at, &m, 3, nullptr).ids.empty());
-  CHECK(b.reminded.empty());
-  CHECK(b.seen.size() + b.said.size() == 3);
+  CHECK(remind(b, all, at, &m, 3, nullptr).ids.size() == 2);
+  CHECK(b.reminded.back().id == "k20");
+  CHECK(b.seen.size() + b.said.size() == 1);
+  CHECK(b.seen[0].id == "k7");
+  CHECK(always_shown(5) == 2);
+  CHECK(always_shown(6) == 3);
+  CHECK(always_shown(16) == 3);
   // One on the list that the line is about moves over, and isn't told twice.
   j.keepsakes[3].text = "They were born on a ship, bake bread and buried two brothers.";
   every[3].text = j.keepsakes[3].text;

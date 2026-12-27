@@ -281,20 +281,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
-  What it is
-  All
-  The story so far
-  A memory
-  Your last talk
   How much it matters
   All
   Ordinary
   Details
-  Memory What it is How much it matters Play time
+  About Memory Matters
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory Ordinary 10 min Matters
-  All that was said, word for word. Your last talk 11 min
+  The story so far The traveller is back, and speaks of the oil.
+  Oil, a promise They said they would bring oil for the lamp. Ordinary Matters
+  Your last talk You said: "I will bring you oil." And one more line.
   BETWEEN YOU
   How they feel
   Warm
@@ -425,7 +420,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 101
+  All 102
   As shipped
   Content
   Included
@@ -773,20 +768,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
-  What it is
-  All
-  The story so far
-  A memory
-  Your last talk
   How much it matters
   All
   Ordinary
   Details
-  Memory What it is How much it matters Play time
+  About Memory Matters
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory Ordinary 10 min Matters
-  All that was said, word for word. Your last talk 11 min
+  The story so far The traveller is back, and speaks of the oil.
+  Oil, a promise They said they would bring oil for the lamp. Ordinary Matters
+  Your last talk You said: "I will bring you oil." And one more line.
   BETWEEN YOU
   How they feel
   Warm
@@ -917,7 +907,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 101
+  All 102
   As shipped
   Content
   Included
@@ -1267,20 +1257,15 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
-  What it is
-  All
-  The story so far
-  A memory
-  Your last talk
   How much it matters
   All
   Ordinary
   Details
-  Memory What it is How much it matters Play time
+  About Memory Matters
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory Ordinary 10 min Matters
-  All that was said, word for word. Your last talk 11 min
+  The story so far The traveller is back, and speaks of the oil.
+  Oil, a promise They said they would bring oil for the lamp. Ordinary Matters
+  Your last talk You said: "I will bring you oil." And one more line.
   BETWEEN YOU
   How they feel
   Warm
@@ -1411,7 +1396,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 101
+  All 102
   As shipped
   Content
   Included
