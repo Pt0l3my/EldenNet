@@ -149,8 +149,8 @@ end the steps that were not gathered by number, with a second run of the job, wh
   keeps, so what it did not tell proves nothing (round 55, Kale). With a first step that is known, such a walk is short,
   and any job that takes the player to somebody of another model can carry it to find the head of that model.
 - `turns = true`, in `[seek]` (from package 70 on; Engine's K1214 and K1215): the numbers that turn with the view, for
-  the game's own compass (O280). From the first press on the walk goes behind the HUD's and the menus' pointers, copies
-  each object twice, and keeps what stood still; at two more directions of the view, 45 degrees apart or more, and back
+  the game's own compass (O280). From the first press on the walk goes through the HUD's own object and the menus' whole,
+  then behind their pointers, copies each object twice, and keeps what stood still; at two more directions of the view, 45 degrees apart or more, and back
   at the first within 10, only what was another each time and came back is left. That is followed ten times a second.
   All of it goes into `lodestar-turns.bin` (64 MB at most; read and checked by `tools/tape/turns.py`, whose `fit` says
   how each number goes with the heading). The report has counts alone (`view_turns`), and says which cap was met. It goes
