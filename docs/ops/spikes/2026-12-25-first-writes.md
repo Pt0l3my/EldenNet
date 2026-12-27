@@ -216,8 +216,8 @@ moves the head alone; and where the game keeps the heading a person wants (none 
 | | Way | For | Against | Verdict |
 |---|---|---|---|---|
 | v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **measured first:** it is the smallest write. Kept if the line keeps its length |
-| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | second, beside v3 |
-| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | whether the game has such recordings is not known | second, beside v2; a question for Quarry |
+| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | not needed since v3 works |
+| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | the line stands as long as that recording, 5.0 s at most | **works (round 62, section 7)** |
 | v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 to v3 fail |
 | no | The game's own option for the loudness of voices | its place would be found easily | the game keeps its options on the disk. A game that closes or saves in the middle of a talk leaves the player's own setting at nothing | **out** (K869) |
 
@@ -436,6 +436,11 @@ end: three lines of 15 s fit into the 110, eight may not. The sheet says so.
 answers from inside the round, one start, half a second each; the three changes stand as planned, for both bodies; all
 16 places go back, and the talk after them is as at first. With no such program beside the DLL nothing is changed, and
 the report says why. The trials' older cases pass as before.
+
+**Played 2026-12-27 (round 62): it works.** The three questions, in their order: the line stands unheard; it stands as
+long as the silent sound, 5.0 s and 1.0 s, whatever its own length; and with the text gone too it is neither seen nor
+heard, while the talk ends by itself and the person moves as ever. Both sounds lie in the common bank. The running
+loudness (v2) is not needed.
 
 **If it works,** the takeover has its way for the voice for everybody at once, with no write of a new kind, and nobody
 else falls silent. How long EldenNet's own line may then last hangs on question 2. **If it doesn't,** what is left is
