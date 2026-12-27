@@ -587,11 +587,11 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
-    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
-    held in it was a troll who had been a knight of Caria.
+    The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
+    in the west of Liurnia, north of the lesser Erdtree.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
-    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
-    thief was held in it who stole forbidden fire.
+    The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
+    the high ground in the south of Liurnia, looking over the lake.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad

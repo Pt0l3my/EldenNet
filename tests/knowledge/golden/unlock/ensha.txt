@@ -382,7 +382,7 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
-    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
     A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
     Plateau.
@@ -565,8 +565,8 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
-    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
-    mask.
+    On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
+    seen.
 + known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
     A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
     alone.
@@ -666,8 +666,8 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
-    golden mask.
+    On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has
+    been seen.
 + known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
@@ -714,8 +714,8 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
-    mask.
+    Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus
+    Plateau.
 + known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.

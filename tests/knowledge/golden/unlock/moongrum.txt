@@ -298,6 +298,18 @@ known topic fact s0 text lore.things.crafts.grease
 known topic fact s0 text lore.things.crafts.thrown
     Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
     strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.gathered.butterflies
+    Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and
+    arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it.
+known topic fact s0 text lore.things.gathered.blood_roses
+    A grease made with blood roses lets a blade draw more blood, and arrows are made with them too. They are red, and
+    grow where blood has soaked into the ground.
+known topic fact s0 text lore.things.gathered.root_resin
+    Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
+    such roots, and by some trees above ground.
+known topic fact s0 text lore.things.gathered.string
+    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
+    can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
@@ -322,8 +334,8 @@ known topic rumour s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic rumour s0 text lore.figures.as_found.gowry
-    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
-    with a sick girl.
+    An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
+    shack near Sellia.
 known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
     Beside the highway in the south of Caelid lies a dragon that is rotting alive. It still rises at whoever comes near.
     Its name is Ekzykes.
@@ -897,14 +909,14 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
-    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
-    battlemages was held in its ring.
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
-    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
-    held in it was a troll who had been a knight of Caria.
+    The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
+    in the west of Liurnia, north of the lesser Erdtree.
 + known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
-    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
-    thief was held in it who stole forbidden fire.
+    The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
+    the high ground in the south of Liurnia, looking over the lake.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 

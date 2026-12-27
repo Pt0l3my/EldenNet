@@ -1,7 +1,9 @@
 // The foes watch's pictures (shots.hpp): which moment gets one, the caps, the names, the size.
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
+#include <string>
 #include <vector>
 
 #include "en/launcher/shots.hpp"
@@ -310,4 +312,16 @@ TEST_CASE("shots: a moment before the test picture is counted by what the test p
   CHECK(plan.counts().failed == 4);
   CHECK(plan.counts().taken == 0);
   CHECK(plan.ask(w::kMomentFlag, 500, true) == ShotVerdict::Take);  // none was taken: the rate holds nothing
+}
+
+TEST_CASE("shots: the key that asks for a picture says what came of it, each end in words of its own") {
+  std::vector<std::string> said;
+  for (const ShotVerdict v : {ShotVerdict::Take, ShotVerdict::Rate, ShotVerdict::Cap, ShotVerdict::Away,
+                              ShotVerdict::Covered, ShotVerdict::Private, ShotVerdict::Failed}) {
+    const std::string text = shot_said_text(v);
+    CHECK(text.size() <= 60);  // one line of the list
+    CHECK(text.starts_with(v == ShotVerdict::Take ? "Picture kept." : "No picture: "));
+    CHECK(std::find(said.begin(), said.end(), text) == said.end());
+    said.push_back(text);
+  }
 }

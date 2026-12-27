@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["stands empty now, on the high ground in the south of Liurnia"]
+prompt_has = ["The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more"]
 prompt_lacks = ["A thief is held in it"]
 
 [[step]]
@@ -66,7 +66,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["stands empty now, a ring of stone"]
+prompt_has = ["The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more"]
 prompt_lacks = ["The one held in it is a troll"]
 
 [[step]]

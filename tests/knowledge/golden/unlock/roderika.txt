@@ -288,8 +288,8 @@ known topic fact s0 text lore.things.crafts.tailoring
 known topic fact s0 text lore.things.crafts.tailoring#soap
     Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple flowers, and
-    grow in graveyards and catacombs.
+    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
+    in graveyards and catacombs.
 known topic fact s0 text lore.things.wayside.lights
     Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
     keep both hands for a fight.
@@ -353,7 +353,7 @@ known topic rumour s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
 known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+    Set on bringing down the lord of Stormveil Castle, a warrior woman with a pair of axes has been seen inside it.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting

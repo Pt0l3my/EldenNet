@@ -1,0 +1,8 @@
+# The replies of v93-gaol-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Nobody now, I am told."
+first_token_ms = 600
+chunk_ms = 40

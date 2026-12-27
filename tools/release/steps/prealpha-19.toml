@@ -1,0 +1,75 @@
+# What to test in 0.1.0-prealpha.19, drawn in the game's own picture (O265): a guide's voice that comes with her words
+# (WHY 2075), the note written in this list (WHY 2076), a search that knows names not told yet (O278), a name that a
+# line leaves out (WHY 2073), and one press of Forget in the real game (S12.3.b). In a copy of the game without other
+# mods alone (O272). Every step says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-19"
+what = "Melina's voice, notes in this list, names, Forget"
+
+[[step]]
+title = "Write a note in this list"
+where = "Anywhere in the game, with the menu closed."
+do = "Press Scroll Lock, write a few words and press Enter. Then press F7: this list moves to the other side. Press F7 again if you like it better here."
+should = "You write in this list itself, and no other window opens. A line below says that your note is kept."
+button = "Both work"
+minutes = 1
+
+[[step]]
+title = "A note over the menu"
+where = "The menu, F5. This list stands at its foot now."
+do = "Press Scroll Lock, write a word and press Enter. Then close the menu with F5."
+should = "The box opens in the strip at the foot, and the menu stays as it was."
+button = "It works there too"
+minutes = 1
+
+[[step]]
+title = "Melina's voice"
+where = "A site of grace in the open where she talked to you last time, with nobody else near."
+do = "Press B and ask her three things, one after the other, each once she has finished. For example: How do you like it here? What do you see from here? Are you tired?"
+should = "You hear each answer as its words come up, or within a second or two. Press F10 if a voice comes much later than its words."
+button = "Voice with the words"
+minutes = 2
+
+[[step]]
+title = "Find somebody by their true name"
+where = "The menu in the game or the browser page: Voice, Voice samples. The box labelled Find a character, over the list of names."
+do = "Type ranni in that box. Then clear it and type radahn."
+should = "Each finds one row. Where this character hasn't been told the name yet, the row says Renna, and the red-maned giant."
+button = "Both found"
+minutes = 1
+
+[[step]]
+title = "Ask after somebody by name"
+where = "Limgrave, the grace Church of Elleh. Merchant Kale sits by the fire in the ruined church there."
+do = "Press B and ask him: Have you seen a man called Yura?"
+should = "He knows whom you mean, even if he has little to say of him. He doesn't say that he never heard the name."
+button = "He knows the name"
+minutes = 1
+
+[[step]]
+title = "Tell him your trade"
+where = "Still beside Kale, at the grace Church of Elleh."
+do = "Tell him: I was a baker before I came here. When he has answered, press Escape and walk ten steps away. Then come back and ask him: What was my trade?"
+should = "He says that you were a baker."
+button = "He knows it"
+minutes = 2
+
+[[step]]
+title = "Make him forget"
+where = "The menu, F5: History, Memories."
+do = "Choose Kale. Under Forget, press Forget this character, and press it once more after a second. Then close the menu."
+should = "The page says that it is done, and what he remembered is gone from it."
+button = "Forgotten"
+minutes = 1
+
+[[step]]
+title = "Ask him again"
+where = "Beside Kale, at the grace Church of Elleh."
+do = "Press B and ask him: What was my trade before I came here?"
+should = "He doesn't know."
+button = "He has forgotten"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Close the game. In EldenNet's own window open Logs and press Pack all logs, then send me that one file. No voice file of yours is in it, nor its name."

@@ -1750,6 +1750,7 @@ void Surfaces::show_steps(proto::steps::Share& share, std::uint64_t now, std::ui
   if (steps_view_.empty() || mono > share.beat_ms.load(std::memory_order_relaxed) + st::kQuietMs) {
     if (steps_.shown) steps_due_ = true;  // back again, it is drawn anew
     hide(steps_);
+    share.box.store(0, std::memory_order_release);
     return;
   }
   if (!faces()) return;
@@ -1782,13 +1783,16 @@ void Surfaces::show_steps(proto::steps::Share& share, std::uint64_t now, std::ui
     if (!resize(steps_, want)) return;
     steps_due_ = true;
   }
-  const bool menu = teller_->menu();
+  const bool menu = steps_look_.strip(teller_->menu(), share.elsewhere.load(std::memory_order_acquire) == 0, now);
   const std::uint32_t glyphs = faces_.ui.generation;
   if (menu != steps_menu_ || glyphs != steps_glyphs_) steps_due_ = true;
-  if (!steps_due_ || !due(steps_, now)) return;
+  // A note's letters are to come as they are typed: three times as often as the rest.
+  const bool typed = steps_view_.typing && now >= steps_.last_submit + surfaces::kSubmitEveryMs / 3;
+  if (!steps_due_ || (!typed && !due(steps_, now))) return;
   steps_.painter.reset(steps_.desc.width, steps_.desc.height, white_, 0.5f, 0.5f);
   (void)steps::paint_steps(steps_.painter, faces_, display_, steps_view_, menu);
-  if (!submit(steps_, now, false)) return;
+  if (!submit(steps_, now, typed)) return;
+  share.box.store(steps_view_.typing ? 1 : 0, std::memory_order_release);
   steps_menu_ = menu;
   steps_glyphs_ = glyphs;
   steps_due_ = false;

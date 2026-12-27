@@ -208,9 +208,14 @@ void give(Shell& s, VoiceRun& v) {
 
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
+    // A character's sample that the model keeps running on with gives way to another recording of theirs.
+    if (const std::optional<bool> ran = ev::ran_past(n); ran && samples_said(n.sample, *ran)) {
+      log(Line("samples_change").word("why", "ran_on").num("sample_ms", n.sample_ms));
+    }
     if (n.fault == ev::Fault::None) {
       log(Line("voice_line")
               .num("took_ms", n.took_ms)
+              .num("alone_ms", n.alone_ms)
               .num("length_ms", n.length_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
@@ -228,6 +233,7 @@ void notes(VoiceRun& v) {
               .word("failed", ev::fault_name(n.fault))
               .num("status", static_cast<std::uint64_t>(std::max(n.status, 0)))
               .num("took_ms", n.took_ms)
+              .num("alone_ms", n.alone_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
               .num("sample_ms", n.sample_ms)

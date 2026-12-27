@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "en/launcher/tasks.hpp"
+#include "en/proto/steps_view.hpp"
 
 namespace en::launcher {
 
@@ -72,5 +73,13 @@ struct NoteHook {
 [[nodiscard]] std::string list_note_text();
 // The box's own heading. `wrong`: the tester has just said that step `about` went wrong.
 [[nodiscard]] std::string note_heading(std::size_t about, bool wrong = false);
+// The same while another window has the keys: how to come back to it.
+[[nodiscard]] std::string note_waits_text();
+
+// The box as the list in the game's picture draws it (steps_view.hpp), from the launcher's own field: its text in the
+// system's UTF-16, where each of the field's lines starts in it, and what is marked, the caret at `to`.
+[[nodiscard]] proto::steps::Typing typing_of(std::string heading, std::u16string_view text,
+                                             const std::vector<std::size_t>& starts, std::size_t from, std::size_t to,
+                                             bool live);
 
 }  // namespace en::launcher

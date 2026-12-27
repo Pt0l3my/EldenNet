@@ -299,8 +299,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic fact s3 text lore.figures.further_on.corhyn_in_the_snow
-    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
-    mask.
+    On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
+    seen.
 + known topic fact s3 text lore.figures.further_on.millicent_in_the_snow
     A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
     alone.
@@ -371,8 +371,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The dragon Borealis is seen no more on the frozen lake of the Mountaintops. A freezing fog went with it, and its
     breath was ice.
 + known topic fact s2 v1 lore.places.mountaintops.caves#contender
-    The Lord Contender's Evergaol stands empty now, on the shore of the frozen lake on the Mountaintops. A Tarnished was
-    held in it who once came close to being Elden Lord.
+    The Tarnished who was held in the Lord Contender's Evergaol, and once came close to being Elden Lord, is in it no
+    more. It stands empty on the shore of the frozen lake on the Mountaintops.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v4 lore.powers.grace.road#on

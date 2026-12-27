@@ -380,6 +380,7 @@ class Surfaces {
   proto::steps::View steps_view_;
   bool steps_due_ = false;
   bool steps_menu_ = false;
+  steps::MenuLook steps_look_;
   std::uint32_t steps_glyphs_ = 0;  // the faces' generation its last list was laid out with
   std::optional<proto::PageId> page_seen_;
   proto::PageKind page_seen_kind_ = proto::PageKind::Speech;
