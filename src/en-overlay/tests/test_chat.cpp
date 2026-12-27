@@ -770,7 +770,7 @@ TEST_CASE("chat: what somebody can be asked stands beside them when the player w
   CHECK(screen()->lists_given == 1);
   show(m);
   CHECK(screen()->lists_given == 1);  // the same words are given once
-  // From then on the game's own thread moves it, in each of its frames.
+  // From then on the reader's thread moves it, with each feed.
   feed.seq = 2;
   feed.heads[0].pos[2] = 2.5f;
   stand.frame(feed);

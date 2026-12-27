@@ -815,9 +815,9 @@ void report_standing(std::uint64_t frame, HMODULE grace) {
   status("standing frame=%llu stands=%u visible=%u alpha=%.2f angle=%.2f left=%.1f top=%.1f right=%.1f bottom=%.1f "
          "width=%.0f height=%.0f list=%u held=%u layouts=%u",
          static_cast<unsigned long long>(frame), s.stands, s.visible, s.alpha, s.angle,
-         std::min(s.corners[0], s.corners[4]), std::min(s.corners[1], s.corners[3]),
-         std::max(s.corners[2], s.corners[6]), std::max(s.corners[5], s.corners[7]), s.width, s.height, s.list, s.held,
-         s.layouts);
+         (std::min)(s.corners[0], s.corners[4]), (std::min)(s.corners[1], s.corners[3]),
+         (std::max)(s.corners[2], s.corners[6]), (std::max)(s.corners[5], s.corners[7]), s.width, s.height, s.list,
+         s.held, s.layouts);
 }
 
 }  // namespace

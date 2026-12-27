@@ -46,7 +46,7 @@ class Io final : public en::gal::TaskIo {
   void push_render(const en::proto::RenderFeed& feed) noexcept override {
     render.publish(feed);
     s_.heads.publish(feed);
-    s_.stand.frame(feed);  // the screen beside somebody, at its place in this very frame
+    s_.stand.frame(feed);  // the screen beside somebody, at the place this feed gives it
     renders.fetch_add(1, std::memory_order_relaxed);
   }
 

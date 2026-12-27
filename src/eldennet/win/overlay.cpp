@@ -1474,7 +1474,7 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
     }
     if (const en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && sf->beside_shown() != link->beside_shown) {
       // The screen beside somebody (proposal 0024 §4): shown and gone, how many entries, never one; and how many places
-      // the game's thread has given it in this session, for how smoothly it moves.
+      // the reader has given it in this session, some thirty a second.
       link->beside_shown = sf->beside_shown();
       const auto n = s.stand.counts();
       Line l("beside");

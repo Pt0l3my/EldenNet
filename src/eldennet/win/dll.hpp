@@ -308,7 +308,7 @@ struct Shell {
   std::atomic<bool> task_set{false};
   Io* io = nullptr;
   en::proto::Latest<en::proto::RenderFeed> heads;  // the render feed again, for the present thread (Floating Text, O257)
-  en::overlay::beside::Stand stand;  // the screen beside somebody, given its place from the game's thread (0024 §4)
+  en::overlay::beside::Stand stand;  // the screen beside somebody, given its place by the reader's thread (0024 §4)
   HANDLE wake = nullptr;              // the core's one wake signal
   std::atomic<bool> anticheat{false};  // C14
   std::atomic<bool> ersc{false};

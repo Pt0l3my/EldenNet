@@ -2,7 +2,7 @@
 // draws the list and stands it there; here are its words, when it shows, and where. The player says when: it takes no
 // input, for the same entries are the chat box's buttons (surfaces.hpp's `offers`).
 //
-// Portable, on en-proto, nlohmann/json and graceui.h's types. T6 says who (chat.cpp), and the game's own thread says where
+// Portable, on en-proto, nlohmann/json and graceui.h's types. T6 says who (chat.cpp), and the reader's thread says where
 // in each of its frames (Stand), so that the screen moves with the picture.
 #pragma once
 
@@ -45,7 +45,8 @@ inline constexpr float kWideShare = 0.3f;  // and the screen stands clear of thi
 // Where it stands in this frame: by the camera, their feet and the Tarnished's. None where one of the three isn't there.
 [[nodiscard]] std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept;
 
-// The place given in each of the game's frames, from the game's own thread: it waits for nothing and allocates nothing.
+// The place given with each feed, some thirty a second, from the reader's thread: it waits for nothing and allocates
+// nothing. GraceUI draws the panel between the last two of them, as we draw the words over a head (its D522).
 // GraceUI hides a screen whose place has grown old, so a feed without them needs no word. It lives as long as the DLL.
 class Stand {
  public:
@@ -56,7 +57,7 @@ class Stand {
   void who(const Who& w) noexcept { who_.publish(w); }
   // T6, before a screen shows: its first place, by the newest feed it has, so that it never lies on the display first.
   bool first(const proto::RenderFeed& feed, const Who& w) noexcept;
-  // The game's thread.
+  // The reader's thread, with each feed.
   void frame(const proto::RenderFeed& feed) noexcept;
 
   struct Counts {

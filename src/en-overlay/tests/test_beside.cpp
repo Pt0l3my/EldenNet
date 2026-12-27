@@ -124,7 +124,7 @@ TEST_CASE("beside: its place is the camera's, their feet's and the Tarnished's o
   CHECK_FALSE(beside::place_of(g, Who{11, proto::ChrHandle{7}}));
 }
 
-TEST_CASE("beside: the game's thread gives a place in each frame, and none for nobody") {
+TEST_CASE("beside: each feed gives a place, and none for nobody") {
   g_given.clear();
   g_answer = GRACEUI_OK;
   beside::Stand s;

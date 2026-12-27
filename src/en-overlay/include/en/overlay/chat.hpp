@@ -261,7 +261,7 @@ class Surfaces {
   [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
   [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
   // The screen beside the one at hand (beside.hpp): when the player wants it, taken at the next show; and what gives
-  // GraceUI its place in each of the game's frames, set before the first show and living longer than the surfaces.
+  // GraceUI its place with each feed of the reader's, set before the first show and living longer than the surfaces.
   // "off" where GraceUI can't stand a panel in the world.
   void beside(beside::When when) noexcept { beside_when_ = when; }
   void stand(beside::Stand* s) noexcept;
