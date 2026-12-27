@@ -111,6 +111,26 @@ class PlayTest(unittest.TestCase):
         self.assertGreater(len(written), 5)
         self.assertEqual(written - set(play.KEYS), set())
 
+    def test_every_way_a_speech_server_can_fail_has_its_words(self):
+        source = (HERE.parents[1] / "src/en-voice/src/client.cpp").read_text(encoding="utf-8")
+        written = set(re.findall(r'case Fault::\w+: return "([a-z_]+)"', source)) - {"none"}
+        self.assertGreater(len(written), 5)
+        self.assertEqual(written, set(play.VOICE_FAULTS))
+
+    def test_the_voices(self):
+        made = "ELDENNET voice_line took_ms={} length_ms={} letters=40 of=game sample_ms=8000{} t=40000\n"
+        failed = "ELDENNET voice_line failed={} status=0 took_ms=13000 letters=40 of=file sample_ms=8000 t=41000\n"
+        self.assertNotIn("Voices", answer(PLAYED))
+        self.assertIn("Voices: 1 sentence made, in 1.5 s as a rule and 1.5 s at most; a second of speech took 0.5 s to "
+                      "make.", answer(PLAYED + made.format(1500, 3000, "")))
+        self.assertIn("Voices: 3 sentences made, in 2.0 s as a rule and 6.0 s at most; a second of speech took 0.9 s to "
+                      "make; 3 failed (2 the server broke down, 1 no answer in time); 1 asked for once more, 1 of them "
+                      "made then.",
+                      answer(PLAYED + made.format(1000, 3000, "") + failed.format("server") + failed.format("timed_out") +
+                             made.format(2000, 4000, " again=1") + failed.format("server") + made.format(6000, 3000, "")))
+        self.assertIn("Voices: 0 sentences made; 1 failed (1 nobody there).",
+                      answer(PLAYED + failed.format("no_connection")))
+
     def test_floating_text_the_unasked_lines_and_an_error_inside(self):
         a = answer(PLAYED + "ELDENNET key what=free who=none t=40000\n"
                    "ELDENNET floating page=head state=on body=1 t=41000\n"
