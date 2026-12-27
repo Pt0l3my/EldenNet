@@ -40,6 +40,9 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -122,6 +125,9 @@ known topic fact s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic fact s0 text lore.customs.war.arenas#wardens
+    Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave
+    wardens. They swing great hammers on chains.
 known topic fact s0 text lore.customs.war.fighting
     Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
     off balance, and then they stand open for a moment.
@@ -221,6 +227,9 @@ known topic fact s0 text lore.history.shattering.caelid_battle
 known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
     The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
     great wolves.
+known topic fact s0 text lore.peoples.ancients.beastmen
+    Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
+    land. They are said to have come from the same place as the ruins that fell from above.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
 known topic fact s0 text lore.peoples.giants.trolls
@@ -253,7 +262,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -271,6 +280,9 @@ known topic fact s0 text lore.peoples.soldiery.banished
 known topic fact s0 text lore.peoples.soldiery.militia
     The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
     battlefields and forbidden ground, lie in wait, and cut with jagged blades.
+known topic fact s0 text lore.peoples.soldiery.hound_knights
+    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
+    has been heard to speak. No one tracks as they do, and each answers to a single lord.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
@@ -506,6 +518,9 @@ known topic fact s0 text lore.places.liurnia.wayside#revenger
 known topic fact s0 text lore.places.liurnia.wayside#artists_shack
     The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
+known topic fact s0 text lore.places.liurnia.wayside#moon_heights
+    High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
+    built there, long ago.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -723,6 +738,9 @@ known topic rumour s0 text lore.history.shattering.malenias_march
     there could hold them.
 known topic rumour s0 text lore.history.shattering.malenias_march#godrick
     Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
+known topic rumour s0 text lore.history.shattering.malenias_march#cleanrot
+    The Cleanrot Knights, with wings on their helms, were Malenia's own. They marched with her and nobody beat them,
+    though they knew that her rot would have them all in time.
 known topic rumour s0 text lore.history.shattering.sieges
     The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
     could take the city, and treachery is spoken of.

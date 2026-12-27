@@ -121,7 +121,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -220,6 +220,9 @@ known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
 known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
+known topic rumour s0 text lore.peoples.soldiery.hound_knights
+    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
+    has been heard to speak. No one tracks as they do, and each answers to a single lord.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 known topic rumour s0 text lore.places.caelid.rot_country
@@ -355,6 +358,9 @@ known topic rumour s0 text lore.places.liurnia.wayside#revenger
 known topic rumour s0 text lore.places.liurnia.wayside#artists_shack
     The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
+known topic rumour s0 text lore.places.liurnia.wayside#moon_heights
+    High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
+    built there, long ago.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

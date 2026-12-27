@@ -94,17 +94,19 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  // named and profiles; NPC types' three (types_page.hpp); Docs' documents (docs.hpp); the memory pages' seven, the
+  // named and profiles; NPC types' three (types_page.hpp); Docs' documents (docs.hpp); the memory pages' eight, the
   // journey graph's two and its step family (memory.hpp); AI › Payloads' payload; the Encyclopedia's list and record
   // (encyclopedia.hpp); and one person's recordings (samples.hpp)
-  CHECK(families == 20);
+  CHECK(families == 21);
   // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
   // private, so they are drawn only in their own blocks (D274).
-  bool step_private = false;
+  // One memory whole is the memory job's words, and the last talk's lines (O282).
+  int apart = 0;
   for (const json& t : pages["topics"]) {
-    if (t.value("id", "") == "journey.step") step_private = t.value("family", false) && t.value("private", false);
+    const std::string id = t.value("id", "");
+    if (id == "journey.step" || id == "memory.one") apart += t.value("family", false) && t.value("private", false);
   }
-  CHECK(step_private);
+  CHECK(apart == 2);
   CHECK(pages["slow_commands"] == json{"profile.draft", "logs.pack", "voice.add"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
@@ -112,7 +114,7 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // recording heard sounds on this PC.
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "report.save", "logs.open", "logs.pack",
+                                            "memory.forget_journey", "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack",
                                             "voice.try", "voice.folder", "voice.hear", "voice.remove",
                                             "voice.add"});
   CHECK(pages["file_commands"] == json{"voice.add"});  // a sound file of the player's own (O277)

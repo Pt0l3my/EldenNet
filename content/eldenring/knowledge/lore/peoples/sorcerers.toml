@@ -89,3 +89,18 @@ text    = "Great balls of stone faces drift about some ruins and lonely towers. 
   audience = ["kind:sorcery", "home:raya_lucaria", "kind:learned~rumour"]
   topics  = ["seed of a star", "seeds of stars", "stone faces", "ball of faces", "ball of heads", "sorcerers joined together", "sorcerers joined into one"]
   text    = "The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make the seed of a star."
+
+# B183: those who dig where a star has fallen.
+[[entry]]
+id      = "lore.peoples.sorcerers.starcallers"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:traveller~rumour", "home:weeping_peninsula~rumour", "home:altus~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["starcaller", "digging for stars", "dig for fallen stars", "digging in the crater", "robes in the crater"]
+looks   = ["robes", "black", "digging", "rocks", "throwing", "flinging", "stones"]
+see     = ["lore.powers.moon_and_stars.stars"]
+src     = ["lore-note:peoples.sorcerers.starcallers"]
+content = "base"
+drafted = "assisted"
+review  = "B183-by-the-names-players-know"
+text    = "Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who chose that name for themselves, and they fling rocks at whoever comes near."

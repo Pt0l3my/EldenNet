@@ -249,6 +249,11 @@ TEST_CASE("speech page: one that worked at a sentence for seconds and then broke
   CHECK(r.fault == Fault::Server);
   CHECK(r.took < 4000ms);
   CHECK(p.calls == 3);
+  Line own = line("Well met.", "", sample());
+  own.unasked = true;  // nobody waits for this one: it is asked for once more all the same
+  p.works_ms = 2100;
+  CHECK(c.speak(own).fault == Fault::Server);
+  CHECK(p.calls == 5);
 }
 
 TEST_CASE("speech page: a proxy that takes the page's calls and doesn't say so; a recording's name is the speaker's") {

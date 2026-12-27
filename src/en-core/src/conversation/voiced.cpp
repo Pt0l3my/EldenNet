@@ -89,6 +89,7 @@ void Voiced::make(std::size_t bytes) {
   o.persona = persona_;
   o.body = body_;
   o.text = std::move(said);
+  o.unasked = unasked_;
   orders_.push_back(std::move(o));
   made_ = l.to;
 }

@@ -23,10 +23,16 @@ known topic fact s0 text lore.beasts.grazers.herds#wary
 known topic fact s0 text lore.beasts.grazers.herds#horses
     The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no
     mount to sell.
+known topic fact s0 text lore.beasts.grazers.herds#hares
+    Springhares leap about in the woods of Limgrave and the south-west of Liurnia, and run from everybody. Hunters take
+    them for their meat and their thin bones.
 known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
     Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
+known topic fact s0 text lore.beasts.vermin.slugs
+    Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
+    whoever it hits can hardly run.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -136,7 +142,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -237,6 +243,9 @@ known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic rumour s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic rumour s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -279,6 +288,9 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.customs.war.arenas#wardens
+    Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave
+    wardens. They swing great hammers on chains.
 known topic rumour s0 text lore.customs.war.fighting
     Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
     off balance, and then they stand open for a moment.
@@ -326,6 +338,9 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
 known topic rumour s0 text lore.figures.redmane.oneil
     O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
     was last seen with his standard, in the swamp of Aeonia.
+known topic rumour s0 text lore.history.shattering.malenias_march#cleanrot
+    The Cleanrot Knights, with wings on their helms, were Malenia's own. They marched with her and nobody beat them,
+    though they knew that her rot would have them all in time.
 known topic rumour s0 text lore.peoples.commoners.miners
     There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
     for glintstone, crystal has grown over them.

@@ -57,7 +57,6 @@ struct SpeechNote {
   Of of = Of::Any;
   std::uint32_t sample_ms = 0;  // how long the recording handed over is
   bool again = false;           // the second time this sentence was asked for
-  std::string sample;           // the recording's own number (Sample::id): never logged
   std::uint32_t alone_ms = 0;   // of its time, what no sentence of ours before it took
   bool behind = false;          // the one before it was let go: a server that makes that one to its end comes to it late
 };

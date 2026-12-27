@@ -241,8 +241,8 @@ text    ink.hi        340,  86  258x45   clip1 glyphs 13 "Conversations"
 text    ink.mute      340, 136  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x223  r5 clip1
-stroke  rule          340, 201  524x223  r5 w1 clip1
+fill    ground.2      340, 201  524x293  r5 clip1
+stroke  rule          340, 201  524x293  r5 w1 clip1
 text    gold          365, 221  125x20   clip1 glyphs 13 "Conversations"
 fill    ground.well   365, 251  275x35   r3 clip1
 stroke  edge          365, 251  275x35   r3 w1 clip1
@@ -252,6 +252,8 @@ fill    tint.select   350, 339  504x70   clip1
 fill    gold          350, 339    3x70   clip1
 text    gold.hi       365, 348   56x28   clip1 glyphs 5 "11 min"
 text    ink.mute      365, 376   59x25   clip1 glyphs 6 "2 lines"
+text    ink.hi        365, 418   56x28   clip1 glyphs 5 "10 min"
+text    ink.mute      365, 446   59x25   clip1 glyphs 6 "2 lines"
 fill    ground.2      894, 201  986x176  r5 clip1
 stroke  rule          894, 201  986x176  r5 w1 clip1
 text    gold          919, 221  125x20   clip1 glyphs 11 "What was said"
@@ -270,8 +272,9 @@ stroke  rule          894, 397  986x188  r5 w1 clip1
 text    gold          919, 417   67x20   clip1 glyphs 7 "Related"
 line    rule          919, 447  453x1    clip1
 text    ink.hi        934, 457   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute      934, 485  424x25   clip1 glyphs 43 "What each character remembers of this journey. You "
-text    ink.mute      934, 510  287x25   clip1 glyphs 28 "can also make them forget it here."
+text    ink.mute      934, 485  397x25   clip1 glyphs 40 "What each character remembers of this journey, "
+text    ink.mute      934, 510  405x25   clip1 glyphs 39 "memory by memory. You can change or delete each "
+text    ink.mute      934, 535   76x25   clip1 glyphs 8 "one here."
 segment gold         1340, 471   14x0    w2 clip1 v
 segment gold         1349, 466    5x5    w2 clip1 v
 segment gold         1349, 471    5x5    r1 w2 clip1 ^
@@ -301,4 +304,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 302 items, 9230 vertices, 31053 indices, 4 commands; check_draw_list: passes
+# 305 items, 9338 vertices, 31215 indices, 4 commands; check_draw_list: passes

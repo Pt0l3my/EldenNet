@@ -78,6 +78,11 @@ inline constexpr std::size_t kRecentRows = 10;
 inline constexpr float kPastCertain = 0.9f;  // History › Events: an event less sure than this is marked "Likely"
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
+// One memory by itself (the owner, 2026-12-27; O282): "memory.one/<journey>.<persona>.<item>" is all there is to read
+// of it, and the two commands name it by the same key. An item is the store's own word (proto::db::ChangeMemory).
+inline constexpr std::string_view kMemoryFamily = "memory.one";
+inline constexpr std::string_view kEditMemory = "memory.edit";
+inline constexpr std::string_view kDeleteMemory = "memory.delete";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
 inline constexpr std::string_view kJourneyGraphPartFamily = "journey.graph_part";
 // The Journey's step family (WHY§1126), private: a step's details, fetched when it is opened. "<journey>.p.<persona>"
@@ -108,7 +113,29 @@ struct KeepsakeFacts {
   std::uint64_t pt = 0;  // play time
   std::vector<std::uint64_t> convs;  // the conversations whose lines it cites (MEM §2.3's refs), each once
   std::string about_persona = {};    // another NPC's profile id: named only once seen on the journey (SP4)
+  std::string item = {};             // its id in the journal, "k3": what names it on the pages and to the store
+  std::string emotion = {};          // how it left them, and what it is of: words of the memory job's closed lists
+  std::vector<std::string> tags = {};
   bool operator==(const KeepsakeFacts&) const = default;
+};
+
+// An entry of the lived layer (MEM §13): what has changed in them for good.
+struct LivedFacts {
+  enum class Kind : std::uint8_t { Sees, Wants, Learned, Self, Manner };
+  std::string item;  // "t1", "a2", "l1", "s", "m"
+  Kind kind = Kind::Sees;
+  std::string text;                 // the memory job's words (PV4)
+  std::optional<std::uint64_t> pt;  // when it was written
+  std::string about = {};           // Sees: another NPC's name; empty: the Tarnished
+  std::string about_persona = {};   // and their profile id (SP4)
+  bool operator==(const LivedFacts&) const = default;
+};
+
+// The last talk, while a prompt still tells it word for word (MEM §4.3).
+struct TalkFacts {
+  std::uint64_t conv = 0;
+  std::uint64_t pt = 0;  // its last line's
+  bool operator==(const TalkFacts&) const = default;
 };
 
 // One NPC with a profile on one journey, as the store and the core know it.
@@ -130,6 +157,8 @@ struct MemberFacts {
   std::string told_name;
   bool told_name_heard = false;  // it only overheard the name
   std::vector<KeepsakeFacts> keepsakes;
+  std::vector<LivedFacts> lived;
+  std::optional<TalkFacts> talk;
   std::uint32_t queued = 0, running = 0;  // its memory work
   std::string last_job;                   // the newest job's state in our word: "done", "parked", ...
   // On the pages of its journey: met on it, or seen on it by who then reads what it remembers of them. One who only
@@ -325,12 +354,14 @@ struct MemoryFacts {
 
 // What a command or a watch asks the DLL for.
 struct MemoryRequest {
-  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen, Book };
+  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen, Book, Change };
   Kind kind = Kind::Transcript;
   std::uint16_t journey = 1;  // and Graph's, Seen's or Book's journey
-  std::string persona;    // ForgetNpc
+  std::string persona;    // ForgetNpc, Change
   std::uint64_t conv = 0;  // Transcript
-  std::uint64_t ask = 0;   // a forget's, to answer it by (Space::forgotten)
+  std::uint64_t ask = 0;   // a forget's or a change's, to answer it by (Space::forgotten)
+  std::string item = {};   // Change: the memory
+  std::optional<std::string> text = {};  // Change: its new words; none: it goes
   bool operator==(const MemoryRequest&) const = default;
 };
 
@@ -357,7 +388,9 @@ class MemoryPages {
   [[nodiscard]] static nlohmann::json body(std::string_view topic, const MemoryFacts* facts);
   // A member's key, "<journey>.<persona>", split; none for anything else.
   [[nodiscard]] static std::optional<std::pair<std::uint16_t, std::string>> member_key(std::string_view key);
-  // One of the two forget commands: its error code and words, or "" with the request queued, `ask` in it.
+  // One memory's key, "<journey>.<persona>.<item>", split into its member's key and its item; none for anything else.
+  [[nodiscard]] static std::optional<std::pair<std::string, std::string>> memory_key(std::string_view key);
+  // A forget, or one memory's change: its error code, or "" with the request queued, `ask` in it.
   std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts,
                       std::uint64_t ask = 0);
   // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an

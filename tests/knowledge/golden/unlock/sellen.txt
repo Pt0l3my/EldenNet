@@ -30,6 +30,9 @@ known topic fact s0 text lore.beasts.grazers.herds#wary
 known topic fact s0 text lore.beasts.grazers.herds#horses
     The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no
     mount to sell.
+known topic fact s0 text lore.beasts.grazers.herds#hares
+    Springhares leap about in the woods of Limgrave and the south-west of Liurnia, and run from everybody. Hunters take
+    them for their meat and their thin bones.
 known topic fact s0 text lore.beasts.horrors.iron_women
     Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
     man up inside them.
@@ -45,10 +48,16 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
     Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
+known topic fact s0 text lore.beasts.vermin.slugs
+    Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
+    whoever it hits can hardly run.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -220,7 +229,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -250,6 +259,9 @@ known topic fact s0 text lore.peoples.sorcerers.joined
 known topic fact s0 text lore.peoples.sorcerers.joined#seed
     The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make
     the seed of a star.
+known topic fact s0 text lore.peoples.sorcerers.starcallers
+    Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
+    chose that name for themselves, and they fling rocks at whoever comes near.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
@@ -462,6 +474,9 @@ known topic fact s0 text lore.places.liurnia.wayside#revenger
 known topic fact s0 text lore.places.liurnia.wayside#artists_shack
     The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
+known topic fact s0 text lore.places.liurnia.wayside#moon_heights
+    High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
+    built there, long ago.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -612,6 +627,9 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.customs.war.arenas#wardens
+    Some who fought in the great arenas were cast out of them, and keep watch in old tombs now. Folk call them grave
+    wardens. They swing great hammers on chains.
 known topic rumour s0 text lore.customs.war.fighting
     Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
     off balance, and then they stand open for a moment.
@@ -716,6 +734,9 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
 known topic rumour s0 text lore.peoples.ancients.clay_priests
     The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
     of it, and went down there to look for a revelation.
+known topic rumour s0 text lore.peoples.ancients.broken_city
+    One of the cities under the earth is said to lie broken. Something came down on it from beyond the stars, long ago,
+    and its own stars went out.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 known topic rumour s0 text lore.peoples.giants.trolls

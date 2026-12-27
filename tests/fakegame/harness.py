@@ -5806,7 +5806,8 @@ def check_talk_aloud(r):
     # A greeting of two words is asked for by itself too: a speech model given two sentences runs on (WHY 2082).
     reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
     need(server.said == reply, "the sentences asked for: %d of %d" % (len(server.said), len(reply)), failures)
-    need(server.names == ["Lantern Keeper.wav"], "the recordings handed over: %s" % server.names, failures)
+    # By the name the game itself has for them, as the pages show it, never by the file's own (the owner, 2026-12-27).
+    need(server.names == ["Brine Keeper.wav"], "the recordings handed over: %s" % server.names, failures)
     failures += any_line(r, "ELDENNET", "voice_files", files=2, good=2)
     failures += any_line(r, "ELDENNET", "voices", on=1, server=1, own=1, everyone=0, files=2)
     failures += any_line(r, "ELDENNET", "voice_output", state="no_device")
@@ -6810,7 +6811,7 @@ def check_talk_aloud_both(r):
     print("asked for: %s, with %d samples" % ([len(s) for s in server.said], len(server.names)))
     need(server.said[:1] == [TALK_TYPED] and server.said[1:] == reply, "what was asked for", failures)
     # The owner's words: "it's always <NPC name>.wav ... For the player: Tarnished.wav", whatever file was chosen.
-    need(server.names == ["Tarnished.wav", "Lantern Keeper.wav"], "the samples: %s" % server.names, failures)
+    need(server.names == ["Tarnished.wav", "Brine Keeper.wav"], "the samples: %s" % server.names, failures)
     made = r.events("ELDENNET", "voice_line")
     need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
     need({e.get("of") for e in made} == {"file"}, "whose samples: %s" % [e.get("of") for e in made], failures)
@@ -7423,8 +7424,12 @@ def install_store(scripted):
 
 
 def store_files(r, account=STORE_ACCOUNTS[1]):
+    return store_paths(r.paths, account)
+
+
+def store_paths(paths, account=STORE_ACCOUNTS[1]):
     """The playthrough files (MEM §8.1) under an account's folder of the case's folder, EldenNet\\saves."""
-    folder = os.path.join(r.paths["appdata"], "EldenNet", "saves", account)
+    folder = os.path.join(paths["appdata"], "EldenNet", "saves", account)
     if not os.path.isdir(folder):
         return []
     return sorted(os.path.join(folder, n) for n in os.listdir(folder) if re.match(r"^pt-s\d+-[0-9a-f]{8}\.sqlite$", n))
@@ -9536,6 +9541,7 @@ FORGET_MEMORY = {"summary": "A traveller asked after the lamp, and stayed to hea
                                 "weight": 0.5, "about": "tarnished", "emotion": "calm", "tags": [],
                                 "refs": ["L3"], "check_key": None}],
                  "told_name": None, "disposition_delta": 1}
+FORGET_EDITED = "They know the lamp never goes out."
 
 
 def install_forget(paths):
@@ -9558,6 +9564,7 @@ def browse_forget(paths, out):
     view = None
     E = "eldennet"
     rows = lambda b: b.get("rows", [])
+    kept = lambda b: (b.get("memories") or {}).get("rows", [])
     try:
         view = browser.Browser(port, timeout=15)
         for topic in ("payloads", "memories/1", "conversations/1", "journal/" + FORGET_KEEPER):
@@ -9571,7 +9578,27 @@ def browse_forget(paths, out):
         view.sub(E, talk)
         out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 4, timeout=60)
         out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
-                                   lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
+                                   lambda b: any(m.get("whole") == FORGET_MEMORY["summary"] for m in kept(b)),
+                                   timeout=60)
+        # Each memory by itself (O282), by the keys its row carries: their last talk taken away, then one memory opened,
+        # worded anew, and taken away too. The others stay, and so do the calls' files.
+        by = lambda b, kind: next(m for m in kept(b) if m["kind"] == kind)
+        one = by(out["journal"], "A memory")
+        view.sub(E, "memory.one/" + one["id"])
+        out["one"] = view.wait(E, "memory.one/" + one["id"], lambda b: b.get("title") == "A memory", timeout=15)
+        out["talk"] = ask("memory.delete", **{"delete": by(out["journal"], "Your last talk")["delete"], "confirm": True})
+        view.wait(E, "journal/" + FORGET_KEEPER, lambda b: kept(b) and "Your last talk" not in {m["kind"] for m in kept(b)},
+                  timeout=15)
+        out["edit"] = ask("memory.edit", edit=one["edit"], value=FORGET_EDITED)
+        out["edited"] = view.wait(E, "journal/" + FORGET_KEEPER,
+                                  lambda b: any(m.get("whole") == FORGET_EDITED for m in kept(b)), timeout=15)
+        out["edited_store"] = [store_query(f, "SELECT keepsakes FROM npc_journal") for f in store_paths(paths)]
+        out["not_asked"] = ask("memory.delete", **{"delete": one["delete"]})
+        out["delete"] = ask("memory.delete", **{"delete": one["delete"], "confirm": True})
+        out["after"] = view.wait(E, "journal/" + FORGET_KEEPER,
+                                 lambda b: "A memory" not in {m["kind"] for m in kept(b)}, timeout=15)
+        out["again"] = ask("memory.delete", **{"delete": one["delete"], "confirm": True})
+        out["after_store"] = [store_query(f, "SELECT keepsakes FROM npc_journal") for f in store_paths(paths)]
         out["unconfirmed"] = ask("memory.forget_npc", id=FORGET_KEEPER)
         out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
         # An archive of them all in their folder, as the menu's button leaves one (the browser saves its own elsewhere):
@@ -9587,7 +9614,7 @@ def browse_forget(paths, out):
         for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were
             view.wait(E, topic, lambda b: b == {}, timeout=15)
         out["journey"] = ask("memory.forget_journey", confirm=True)
-    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
         out["error"] = repr(e)
     finally:
         if view is not None:
@@ -9623,8 +9650,27 @@ def check_forget(r):
     need(not left, "the calls' files after the Forgets: %s" % left, failures)
     failures += any_line(r, "ELDENNET", "call_files", op="forget", ok=1)
     need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
-    need([k.get("keepsake") for k in (d["journal"].get("keepsakes") or {}).get("rows", [])] ==
-         [FORGET_MEMORY["keepsakes"][0]["text"]], "the memory on its page: %s" % d["journal"], failures)
+    kept = lambda b, kind: [m.get("whole") for m in (b.get("memories") or {}).get("rows", []) if m["kind"] == kind]
+    first = FORGET_MEMORY["keepsakes"][0]["text"]
+    need(kept(d["journal"], "A memory") == [first], "the memory on its page: %s" % d["journal"], failures)
+    need(first in json.dumps(d["one"], ensure_ascii=False), "the memory opened: %s" % d["one"], failures)
+    for what in ("edit", "delete", "talk"):
+        need(d[what].get("ok") is True, "one memory's %s: %s" % (what, d[what]), failures)
+    need(d["not_asked"].get("error") == "confirm_required", "one memory's Delete, not confirmed: %s" % d["not_asked"],
+         failures)
+    need(d["again"].get("error") == "not_now" and "do not remember" in d["again"].get("detail", ""),
+         "one memory's Delete, once more: %s" % d["again"], failures)
+    need(kept(d["edited"], "A memory") == [FORGET_EDITED], "the memory worded anew: %s" % d["edited"], failures)
+    need(kept(d["after"], "The story so far") == [FORGET_MEMORY["summary"]], "the others after a Delete: %s" % d["after"],
+         failures)
+    need(FORGET_EDITED in json.dumps(d["edited_store"], ensure_ascii=False) and
+         first not in json.dumps(d["edited_store"], ensure_ascii=False), "the file after an Edit: %s" %
+         d["edited_store"], failures)
+    need(FORGET_EDITED not in json.dumps(d["after_store"], ensure_ascii=False), "the file after a Delete: %s" %
+         d["after_store"], failures)
+    failures += any_line(r, "ELDENNET", "memory_forget", what="one", kind="k", how="edit")
+    failures += any_line(r, "ELDENNET", "memory_forget", what="one", kind="t", how="delete")
+    failures += any_line(r, "ELDENNET", "memory_forget", what="one", end="done")
     files = store_files(r)
     need(len(files) == 1, "playthrough files: %s" % files, failures)
     if len(files) == 1:
@@ -9651,7 +9697,8 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_forget),
      during=browse_forget, check=check_forget,
-     what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
+     what="A memory written after a conversation, on the character's page, opened, worded anew and deleted by itself, "
+          "and their last talk too, the others left; then Forget this character and Forget this "
           "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
           "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
           "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too, and the "
@@ -10471,7 +10518,9 @@ def check_speaks_aloud_late(r):
     made = [(e.get("failed"), int(e.get("took_ms", 0)), int(e["t"])) for e in r.events("ELDENNET", "voice_line")]
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     print("asked for %d; made: %s; shown at %s" % (len(voices.said), made, shown))
-    need(len(voices.said) == 2 and len(set(voices.said)) == 1, "the sentence's tries: %d" % len(voices.said), failures)
+    said = voices.said  # each sentence is asked for by itself: the first one twice, and then the one after it
+    need(len(said) == 3 and said[0] == said[1] != said[2], "the sentences' tries: %d of %d" % (len(said), len(set(said))),
+         failures)
     need(made and made[0][0] is None and made[0][1] >= 1000 * LATE_BREAKS_S, "the voice's time: %s" % made, failures)
     need(made and shown and 0 <= shown[0] - made[0][2] <= 300, "the line didn't wait for its voice", failures)
     alone = [int(e.get("alone_ms", 0)) for e in r.events("ELDENNET", "voice_line")]

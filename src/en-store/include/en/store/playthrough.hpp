@@ -43,6 +43,8 @@ struct Playthrough {
 [[nodiscard]] Result<proto::RowId> upsert_job(Playthrough& pt, const proto::MemoryJob& job);
 [[nodiscard]] Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c);
 [[nodiscard]] Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c);
+// One memory taken away or worded anew by hand (O282): db::ChangeMemory's rules.
+[[nodiscard]] Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c);
 [[nodiscard]] Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f);
 // The journey's first flag frame (MEM §12.14; WHY§847), in `meta` as `first_frame.<journey>` = "<pt> <0|1>": written
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
@@ -171,6 +173,13 @@ struct JobLeft {
                                                       bool conversations_only);
 // One persona's audience rows in a journey, then the speech and the persona's own events left with no row (MEM §9.5).
 [[nodiscard]] Result<std::uint64_t> forget_persona(const Db& db, std::uint16_t journey, const std::string& persona);
+// The lines of the persona's own talks with the Tarnished, up to `upto` or all of them, are theirs no longer: neither
+// told word for word nor evidence for a memory (O282). The lines stay, for the player's record. How many went.
+[[nodiscard]] Result<std::uint64_t> let_go_of_lines(const Db& db, std::uint16_t journey, const std::string& persona,
+                                                    std::optional<proto::EventId> upto);
+// The newest talk with the Tarnished in which the persona said something, while they hold a line of it.
+[[nodiscard]] Result<std::optional<proto::db::LastTalk>> last_talk(const Db& db, std::uint16_t journey,
+                                                                   const std::string& persona);
 
 }  // namespace events
 

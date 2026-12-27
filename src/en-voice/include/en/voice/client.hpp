@@ -89,6 +89,7 @@ struct Line {
   std::string voice;                     // one of the server's voices by its name, or ""
   std::shared_ptr<const Sample> sample;  // or a sample; it goes before `voice`
   std::string called;                    // the speaker, as voice_name() says them: the sample's name for a server
+  bool unasked = false;                  // nobody waits for it: a server that broke down over it is asked once more
 };
 
 struct Reply {

@@ -725,12 +725,17 @@ DWORD core_loop(void* param) noexcept {
           step(en::core::CoreInput{b}, now);
         }
       }
-      memory_tick(s, *core, now);  // the memory pages' facts, and the store read again when due (memory.cpp)
+      const bool timed = cs.snapshots > 0 && latest && latest->player;
+      // The memory pages' facts, and the store read again when due (memory.cpp).
+      memory_tick(s, *core, now,
+                  timed ? std::optional(static_cast<std::int64_t>(latest->player->play_time_ms)) : std::nullopt);
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
       // The memory pages' forgets, through the core alone (MEM §9.5).
       const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
       s.forgets_asked.clear();
+      for (en::core::CoreInput::ChangeMemory& c : s.memory_changes_asked) step(en::core::CoreInput{std::move(c)}, now);
+      s.memory_changes_asked.clear();
       // The pictures GraceUI took (S14.3.e), through the core alone, which writes their records.
       for (const en::core::CoreInput::Picture& p : s.pictures_taken) step(en::core::CoreInput{p}, now);
       s.pictures_taken.clear();

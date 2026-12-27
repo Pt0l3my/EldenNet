@@ -91,7 +91,6 @@ SpeechNote Voices::note_of(const Line& l) const {
   if (l.sample) {
     n.of = l.sample == cast_.everyone ? Of::Everyone : l.sample->from_game ? Of::Game : Of::File;
     n.sample_ms = l.sample->length_ms;
-    n.sample = l.sample->id;
   } else if (!l.voice.empty()) {
     n.of = Of::Named;
   }
@@ -137,6 +136,7 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         p.state.id = o.id;
         p.voice = o.voice;
         Line line = line_of(o.persona, as_said(to_say(o.text), cast_.names));
+        line.unasked = o.unasked;
         p.asked = note_of(line);
         if (!line.text.empty() && cast_.on && !cast_.server.base.empty()) p.job = speech_.ask(line);
         if (p.job != 0) p.line = std::move(line);

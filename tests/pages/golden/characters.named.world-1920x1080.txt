@@ -290,8 +290,9 @@ segment gold         1188, 499    5x5    r1 w2 clip1 ^
 line    rule         1241, 475  292x1    clip1
 text    ink.hi       1256, 485   75x28   clip1 glyphs 8 "Memories"
 text    ink.mute     1256, 513  253x25   clip1 glyphs 26 "What each character remembers "
-text    ink.mute     1256, 538  253x25   clip1 glyphs 24 "of this journey. You can also "
-text    ink.mute     1256, 563  211x25   clip1 glyphs 21 "make them forget it here."
+text    ink.mute     1256, 538  228x25   clip1 glyphs 22 "of this journey, memory by "
+text    ink.mute     1256, 563  219x25   clip1 glyphs 21 "memory. You can change or "
+text    ink.mute     1256, 588  177x25   clip1 glyphs 18 "delete each one here."
 segment gold         1501, 499   14x0    w2 clip1 v
 segment gold         1510, 494    5x5    w2 clip1 v
 segment gold         1510, 499    5x5    r1 w2 clip1 ^
@@ -322,4 +323,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 323 items, 10618 vertices, 33399 indices, 4 commands; check_draw_list: passes
+# 324 items, 10682 vertices, 33495 indices, 4 commands; check_draw_list: passes

@@ -1616,6 +1616,123 @@ TEST_CASE("store path: a Forget while the character's memory is being written st
   CHECK(one(*d, "SELECT count(*) FROM memory_progress") == "0");
 }
 
+// The owner, 2026-12-27: "all the separate memories for the NPC should be listed and each should be able to view, edit,
+// delete" (O282).
+TEST_CASE("store path: one memory worded anew or taken away through the core: the next prompt has it so") {
+  using End = Outputs::Forgot::End;
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.memory_reply(s.memory_asked(), json("I liked the asking."));
+  s.world(4);
+  REQUIRE(s.commits() == 1);
+  s.world(1);
+  const auto held = [&s] { return s.core.store().bundle("lantern_keeper"); };
+  REQUIRE(held() != nullptr);
+  REQUIRE_FALSE(held()->prev_tail.empty());
+  std::uint64_t ask = 0;
+  const auto change = [&](const std::string& item, std::optional<std::string> text) {
+    const std::size_t before = s.forgot.size();
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", item, std::move(text), ++ask}});
+    REQUIRE(s.forgot.size() == before + 1);
+    CHECK(s.forgot.back().ask == ask);
+    CHECK(s.forgot.back().item == item);
+    CHECK(s.forgot.back().persona == "lantern_keeper");
+    return s.forgot.back().end;
+  };
+  // Kept as one plain line; the talk's own lines, which would say the old again, are told word for word no longer.
+  CHECK(change("summary", " They asked\n**who**  lit it. ") == End::Done);
+  s.world(1);
+  REQUIRE(held() != nullptr);
+  REQUIRE(held()->journal);
+  CHECK(held()->journal->summary == "They asked who lit it.");
+  CHECK(held()->prev_tail.empty());
+  CHECK(change("feeling", {}) == End::Done);
+  s.world(1);
+  CHECK(held()->journal->feeling.empty());
+  CHECK(s.core.memory_changes() == 2);
+  CHECK(s.core.forgets() == 0);  // nobody was made to forget: the calls' record stays
+  // Nothing of that name, words of nothing or too many, or a talk worded anew: no request is even sent.
+  const std::size_t sent = s.sent.size();
+  for (const auto& [item, text] : std::vector<std::pair<std::string, std::optional<std::string>>>{
+           {"self", {}}, {"", {}}, {"k", {}}, {"k1x", {}}, {"summary", " * \n"}, {"summary", std::string(901, 'a')},
+           {"k1", std::string(201, 'a')}, {"name", std::string(33, 'a')}, {"talk", "Words."}}) {
+    CHECK(change(item, text) == End::Refused);
+  }
+  CHECK(s.sent.size() == sent);
+  CHECK(change("k1", {}) == End::Gone);  // it could be one, and they have none
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+  // Nor while a talk is open, as with a Forget.
+  s.talk("Who lit it, then?", "I did.");
+  CHECK(change("summary", {}) == End::Refused);
+}
+
+TEST_CASE("store path: a memory changed while the next is being written: that one is asked for again") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.memory_reply(s.memory_asked());
+  s.world(4);
+  REQUIRE(s.commits() == 1);
+  const proto::RequestId first = *s.memory_id;
+  s.memory_id.reset();
+  const proto::RequestId asked = s.memory_asked();
+  REQUIRE(asked != first);
+  s.memory_id.reset();
+  const Outputs o = s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "summary", {}, 5}});
+  CHECK(std::count(o.cancels.begin(), o.cancels.end(), asked) == 1);
+  REQUIRE(s.forgot.size() == 1);
+  CHECK(s.forgot[0].end == Outputs::Forgot::End::Done);
+  s.memory_reply(asked);  // on its way as the cancel went: it told of the memory taken away
+  CHECK(s.commits() == 1);
+  for (int i = 0; i < 100 && !s.memory_id; ++i) s.world(1);
+  REQUIRE(s.memory_id);
+  CHECK(*s.memory_id != asked);
+  s.memory_reply(*s.memory_id);
+  s.world(2);
+  CHECK(s.commits() == 2);
+}
+
+TEST_CASE("store path: the last talk taken away before its memory is written: nothing is written of it") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  const proto::RequestId asked = s.memory_asked();
+  const fs::path backups = store::save_folder(dir.path() / "saves", the_key().steamid64).backups();
+  SUBCASE("done") {
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "talk", {}, 5}});
+    REQUIRE(s.forgot.size() == 1);
+    CHECK(s.forgot[0].end == Outputs::Forgot::End::Done);
+    s.memory_reply(asked);
+    s.world(80);
+    CHECK(s.commits() == 0);
+    CHECK_FALSE(s.core.memory_busy());
+    REQUIRE(s.core.store().bundle("lantern_keeper") != nullptr);
+    CHECK(s.core.store().bundle("lantern_keeper")->prev_tail.empty());
+    s.leave();
+    auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+    REQUIRE(d.has_value());
+    CHECK(one(*d, "SELECT group_concat(state) FROM memory_jobs") == "done");
+    CHECK(one(*d, "SELECT count(*) FROM events WHERE kind = 'NpcSaid'") == "2");  // the player's record of it
+  }
+  SUBCASE("the store could not, having no room for its copy: it is written after all") {
+    fs::remove_all(backups);
+    { std::ofstream(backups) << "x"; }
+    s.memory_id.reset();
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "talk", {}, 5}});
+    REQUIRE(s.forgot.size() == 1);
+    CHECK(s.forgot[0].end == Outputs::Forgot::End::Failed);
+    for (int i = 0; i < 100 && !s.memory_id; ++i) s.world(1);
+    REQUIRE(s.memory_id);
+    s.memory_reply(*s.memory_id);
+    s.world(2);
+    CHECK(s.commits() == 1);
+  }
+}
+
 // ---- An exception inside a part of the core (ARCH R8; core.hpp's Part) ----
 
 TEST_CASE("a fault in a conversation closes it, its call cancelled and its lines kept; the second ends them all") {

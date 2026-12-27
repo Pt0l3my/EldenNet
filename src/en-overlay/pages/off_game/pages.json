@@ -1738,12 +1738,12 @@
       "id": "history.memories",
       "category": "history",
       "name": "Memories",
-      "description": "What each character remembered of this journey when you last played.",
+      "description": "What each character remembered of this journey when you last played, memory by memory.",
       "help": {
-        "purpose": "See what each character remembers of this journey. To make somebody forget, open this page while you play.",
+        "purpose": "See each thing a character remembers of this journey. To change one or make them forget it, open this page while you play.",
         "steps": [
           "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
-          "Choose a character: their journal, in their own words, and what they keep show beside the list.",
+          "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
           "Backups says how many copies of these memories are kept."
         ]
       },
@@ -1763,13 +1763,22 @@
       },
       "sections": [
         {
-          "id": "journal",
-          "title": "Their journal",
+          "id": "memories",
+          "title": "What they remember",
+          "description": "Press a memory to read all of it.",
           "blocks": [
             {
               "kind": "component",
-              "component": "computed_sentence",
-              "topic": "journal"
+              "component": "table",
+              "topic": "journal",
+              "props": {
+                "field": "memories",
+                "empty": "Nothing written yet."
+              },
+              "row_detail": {
+                "family": "memory.one",
+                "key": "id"
+              }
             }
           ]
         },
@@ -1783,22 +1792,6 @@
               "topic": "journal",
               "props": {
                 "field": "card"
-              }
-            }
-          ]
-        },
-        {
-          "id": "keepsakes",
-          "title": "Keepsakes",
-          "description": "What they keep of this journey, at most eight; the protected one is never pushed out.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "journal",
-              "props": {
-                "field": "keepsakes",
-                "empty": "No keepsake yet."
               }
             }
           ]
@@ -4596,6 +4589,12 @@
       "private": true
     },
     {
+      "id": "memory.one",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
       "id": "memory.state",
       "shape": "state"
     },
@@ -4706,6 +4705,7 @@
     "report.build",
     "report.part",
     "report.save",
+    "memory.edit",
     "chat.reset",
     "pacing.quiet",
     "pacing.default",
@@ -4754,6 +4754,7 @@
     "profile.save",
     "profile.reset",
     "profile.restore",
+    "memory.edit",
     "report.save",
     "logs.open",
     "logs.pack",

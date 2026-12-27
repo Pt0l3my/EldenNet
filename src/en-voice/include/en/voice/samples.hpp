@@ -86,9 +86,6 @@ class SampleBook {
  public:
   static constexpr std::size_t kLinesMost = 4;  // people whose lines are held at once: the last ones opened
   static constexpr int kTries = 3;              // for a question that the reader fails at, before it is let be
-  // EldenNet's own choice is given up for another when so many of its last sentences ran on while the others' didn't;
-  // so often for one person at the most.
-  static constexpr std::size_t kLastSaid = 5, kRanOn = 2, kOthersLeast = 3, kGivenUpMost = 2;
 
   enum class Who : std::uint8_t {
     NotAsked,
@@ -175,11 +172,6 @@ class SampleBook {
   [[nodiscard]] std::optional<Sound> take_heard() { return std::exchange(heard_, std::nullopt); }
   void look_again();  // the list of speakers anew, and whoever had no recording to speak from
 
-  // A sentence was made from the sample `id` (Sample::id), anybody's: `ran`, when the model ran past its end. True when
-  // somebody's sample is given up for that: another recording of theirs is looked for, and the old one speaks until it
-  // has come.
-  bool said(std::string_view id, bool ran);
-
   // Files to write or to remove, in the samples' own folder: `<id>.wav` and `<id>.txt`. Both empty: remove them.
   struct File {
     std::string id;
@@ -220,7 +212,6 @@ class SampleBook {
     std::optional<GameRecording> made;  // the one their file is of: until the sound of `use` has come, another
     bool none = false;
     std::string name;  // of somebody EldenNet doesn't speak for
-    std::vector<GameRecording> given_up;  // the model ran on with them (said())
   };
   [[nodiscard]] Entry* find(std::string_view id) noexcept;
   [[nodiscard]] Held* held(std::string_view id) noexcept;
@@ -253,7 +244,6 @@ class SampleBook {
   std::optional<GameRecording> hear_;
   std::optional<Sound> heard_;
   std::vector<File> files_;
-  std::vector<std::pair<std::string, bool>> said_;  // the last sentences: which sample, and did the model run on
   bool kept_changed_ = false;
   std::uint64_t change_ = 1;
   std::uint64_t samples_change_ = 1;

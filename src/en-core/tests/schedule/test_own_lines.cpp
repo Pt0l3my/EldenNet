@@ -2058,6 +2058,7 @@ TEST_CASE("own lines: said aloud: nobody waits for a line of their own, so it wa
   CHECK(r.now <= 14500);
   r.ack_page();
   CHECK(r.voice->played.size() == 1);
+  CHECK(r.voice->unasked == 1);  // and a server that broke down over it may be asked once more
 }
 
 TEST_CASE("own lines: said aloud: a line that had to wait before is still said, its voice made or not") {

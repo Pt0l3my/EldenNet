@@ -218,7 +218,7 @@ page characters.named:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
@@ -259,6 +259,8 @@ page history.conversations:
   OSWIN THE LAMPLIGHTER
   11 min
   2 lines
+  10 min
+  2 lines
   WHAT WAS SAID
   You
   Is the lamp yours?
@@ -268,27 +270,31 @@ page history.conversations:
   11 min
   RELATED
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   CHARACTERS
   Oswin the Lamplighter
-  No keepsakes
-  THEIR JOURNAL
-  Nothing written yet.
+  3 memories
+  WHAT THEY REMEMBER
+  Press a memory to read all of it.
+  Details
+  Memory What it is Play time
+  The traveller is back, and speaks of the oil. The story so far 11 min
+  They said they would bring oil for the lamp. A memory 10 min
+  All that was said, word for word. Your last talk 11 min
   BETWEEN YOU
-  What your last talk left
-  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
+  How they feel
+  Warm
+  Last written
+  After 11 min of play
   Met
   Once, after 12 min of play
   Memory work
   One more is being written.
-  KEEPSAKES
-  What they keep of this journey, at most eight; the protected one is never pushed out.
-  No keepsake yet.
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   3 backups, the newest of 27 November 2026, 14:05.
@@ -695,7 +701,7 @@ page characters.named:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
@@ -736,6 +742,8 @@ page history.conversations:
   OSWIN THE LAMPLIGHTER
   11 min
   2 lines
+  10 min
+  2 lines
   WHAT WAS SAID
   You
   Is the lamp yours?
@@ -745,27 +753,31 @@ page history.conversations:
   11 min
   RELATED
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   CHARACTERS
   Oswin the Lamplighter
-  No keepsakes
-  THEIR JOURNAL
-  Nothing written yet.
+  3 memories
+  WHAT THEY REMEMBER
+  Press a memory to read all of it.
+  Details
+  Memory What it is Play time
+  The traveller is back, and speaks of the oil. The story so far 11 min
+  They said they would bring oil for the lamp. A memory 10 min
+  All that was said, word for word. Your last talk 11 min
   BETWEEN YOU
-  What your last talk left
-  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
+  How they feel
+  Warm
+  Last written
+  After 11 min of play
   Met
   Once, after 12 min of play
   Memory work
   One more is being written.
-  KEEPSAKES
-  What they keep of this journey, at most eight; the protected one is never pushed out.
-  No keepsake yet.
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   3 backups, the newest of 27 November 2026, 14:05.
@@ -1174,7 +1186,7 @@ page characters.named:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   Encyclopedia
   What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
@@ -1215,6 +1227,8 @@ page history.conversations:
   OSWIN THE LAMPLIGHTER
   11 min
   2 lines
+  10 min
+  2 lines
   WHAT WAS SAID
   You
   Is the lamp yours?
@@ -1224,27 +1238,31 @@ page history.conversations:
   11 min
   RELATED
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each character remembered of this journey when you last played.
+  What each character remembered of this journey when you last played, memory by memory.
   CHARACTERS
   Oswin the Lamplighter
-  No keepsakes
-  THEIR JOURNAL
-  Nothing written yet.
+  3 memories
+  WHAT THEY REMEMBER
+  Press a memory to read all of it.
+  Details
+  Memory What it is Play time
+  The traveller is back, and speaks of the oil. The story so far 11 min
+  They said they would bring oil for the lamp. A memory 10 min
+  All that was said, word for word. Your last talk 11 min
   BETWEEN YOU
-  What your last talk left
-  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
+  How they feel
+  Warm
+  Last written
+  After 11 min of play
   Met
   Once, after 12 min of play
   Memory work
   One more is being written.
-  KEEPSAKES
-  What they keep of this journey, at most eight; the protected one is never pushed out.
-  No keepsake yet.
   BACKUPS
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   3 backups, the newest of 27 November 2026, 14:05.

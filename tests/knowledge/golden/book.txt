@@ -2,21 +2,21 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 352 records, 11 locked texts open
-@ after_mohg: 363 records, 55 locked texts open
-@ after_morgott: 355 records, 44 locked texts open
-@ after_radahn: 352 records, 23 locked texts open
-@ after_rykard: 354 records, 23 locked texts open
-@ ashen: 372 records, 101 locked texts open
-@ capital_reached: 354 records, 20 locked texts open
-@ erdtree_burned: 368 records, 75 locked texts open
-@ festival: 352 records, 22 locked texts open
-@ fresh: 352 records, 0 locked texts open
-@ lake_no_rune: 352 records, 0 locked texts open
-@ late_on: 362 records, 121 locked texts open
-@ midway: 354 records, 45 locked texts open
-@ two_runes: 352 records, 15 locked texts open
-= 835 texts open from the start, 182 locked
+@ after_godrick: 356 records, 11 locked texts open
+@ after_mohg: 367 records, 55 locked texts open
+@ after_morgott: 359 records, 44 locked texts open
+@ after_radahn: 356 records, 23 locked texts open
+@ after_rykard: 358 records, 23 locked texts open
+@ ashen: 376 records, 101 locked texts open
+@ capital_reached: 358 records, 20 locked texts open
+@ erdtree_burned: 372 records, 75 locked texts open
+@ festival: 356 records, 22 locked texts open
+@ fresh: 356 records, 0 locked texts open
+@ lake_no_rune: 356 records, 0 locked texts open
+@ late_on: 366 records, 121 locked texts open
+@ midway: 358 records, 45 locked texts open
+@ two_runes: 356 records, 15 locked texts open
+= 845 texts open from the start, 182 locked
 
 lore.figures.dragons.adula#seen~1 event: late_on
 beast.astel@astel place: after_mohg, ashen, erdtree_burned

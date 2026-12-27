@@ -93,6 +93,10 @@ struct Journal {
 // never one that is another's word of them.
 [[nodiscard]] std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept;
 
+// One memory's words typed by the player's own hand (O282; proto::db::ChangeMemory), as they are kept: one line, no
+// control characters, no markup, spaces collapsed; empty when none are left.
+[[nodiscard]] std::string memory_words(std::string_view typed);
+
 // The three words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
 // "never forgotten" is a weight the protected keepsake can have.
 struct WeightWord {

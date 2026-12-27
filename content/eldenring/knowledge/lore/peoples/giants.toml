@@ -54,7 +54,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   [[entry.part]]
   id      = "bound"
   audience = ["kind:learned~rumour"]
-  topics  = ["last giant", "bound to the flame", "who bound the giant", "giant still alive", "last of the giants", "giants' forge", "forge of the giants", "bowl of fire"]
+  topics  = ["last giant", "bound to the flame", "who bound the giant", "giant still alive", "last of the giants", "giants' forge", "forge of the giants", "bowl of fire", "fire giant"]
   lexicon = ["Marika"]
   text    = "No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good."
 

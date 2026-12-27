@@ -598,7 +598,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "providers.add", "providers.remove", "providers.key", "providers.use",
                                           "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "report.save", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey", "chat.reset",
+                                          "memory.forget_npc", "memory.forget_journey", "memory.edit", "memory.delete",
+                                          "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
@@ -664,9 +665,10 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           ++row_actions;
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
-                 command == "memory.forget_npc" || command.starts_with("voice.")));
-          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" || command == "voice.remove"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || (command.starts_with("voice.") && command != "voice.remove")));
+                 command.starts_with("memory.") || command.starts_with("voice.")));
+          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" ||
+                                                 command == "memory.delete" || command == "voice.remove"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command == "memory.edit" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -686,9 +688,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Forget this character, eight on Voice samples and
-  // four on Custom voice samples.
-  CHECK(row_actions == 19);
+  // Three on each of the two tables of Models and servers, Memories' Delete and Forget this character, eight on Voice
+  // samples and four on Custom voice samples.
+  CHECK(row_actions == 20);
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -3565,7 +3567,11 @@ json fixture_topics(const char* state) {
                             "events/1", "events/2", "conversations/1", "conversations/2", "conversation/12",
                             "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
-                            "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
+                            "memory.one/1.lantern_keeper.summary", "memory.one/1.lantern_keeper.k1",
+                            "memory.one/1.lantern_keeper.feeling", "memory.one/1.lantern_keeper.t1",
+                            "memory.one/1.lantern_keeper.t2", "memory.one/1.lantern_keeper.a1",
+                            "memory.one/2.lantern_keeper.summary", "memory.one/2.lantern_keeper.k1",
+                            "memory.one/2.lantern_keeper.talk", "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
@@ -3772,6 +3778,7 @@ TEST_CASE("space: every button and form of the pages is taken by its command, se
   };
   const auto given = [&](const json& action, const char* state, json args) {
     if (action.value("tone", std::string()) == "destructive") args["confirm"] = true;
+    if (action.contains("words")) args["value"] = "They asked after the lamp.";  // typed into its window
     if (!action.contains("choices_from")) return std::vector<Try>{Try{state, args}};
     std::vector<Try> out;
     for (const Body& b : bodies(action["choices_from"].get<std::string>())) {
@@ -3941,7 +3948,7 @@ TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text 
     };
     for (auto it = topics.begin(); it != topics.end(); ++it) {
       for (const std::string_view family :
-           {"payload/", "conversation", "workshop.", "memories/", "journal/", "named", "profiles/", "met/", "journey",
+           {"payload/", "conversation", "workshop.", "memories/", "memory.one/", "journal/", "named", "profiles/", "met/", "journey",
             "world", "nearby", "events", "monitor", "encyclopedia"}) {
         if (it.key().rfind(family, 0) == 0) look(it.value());
       }

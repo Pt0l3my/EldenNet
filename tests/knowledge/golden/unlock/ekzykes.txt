@@ -251,6 +251,9 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#where
 known topic rumour s0 text lore.figures.golden_lineage.radagon
     Rennala's husband was Radagon, the Golden Order's red-haired champion. When Godfrey had been sent away he left her
     to be Marika's second husband.
+known topic rumour s0 text lore.history.shattering.malenias_march#cleanrot
+    The Cleanrot Knights, with wings on their helms, were Malenia's own. They marched with her and nobody beat them,
+    though they knew that her rot would have them all in time.
 known topic rumour s0 text lore.peoples.commoners.folk#few
     Few folk are left along the roads since the war, and most of those no longer know themselves.
 known topic rumour s0 text lore.peoples.commoners.folk#children

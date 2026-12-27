@@ -374,6 +374,7 @@ struct Shell {
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  std::vector<en::core::CoreInput::ChangeMemory> memory_changes_asked;  // one memory worded anew or taken away (O282)
   std::vector<en::core::Outputs::Forgot> forgets_ended;  // for the pages' answers (memory_requests)
   // T6's: the journey's pictures (en-overlay's pictures.hpp; S14.3.e, WHY§1129): the moments that asked a capture, each
   // journey's count against journey.pictures (the memory pages' read gives the store's), and the pictures GraceUI
@@ -660,7 +661,8 @@ void store_status() noexcept;
 // The game's file version as the banner and the log say it, or "unknown".
 [[nodiscard]] std::string build_word(const Shell& s);
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
-void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now,
+                 std::optional<std::int64_t> play_time) noexcept;
 // T6, off game, each wake: the account's saved characters asked of the store once, and the one played last asked of the
 // core (Shell::browse_asked) when the list is here, or the next when it does not open (proposal 0014 §6).
 void saved_tick(Shell& s, const en::core::Core& core) noexcept;

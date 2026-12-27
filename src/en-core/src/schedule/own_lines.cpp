@@ -817,6 +817,7 @@ void OwnLines::give_voice(const OwnIn& in) {
   std::string id = in.voiced ? in.voiced(l.persona) : std::string();
   if (id.empty()) return;
   l.voiced = std::make_unique<Voiced>(voices_.last(), std::move(id), companion_of(l.speaker) ? proto::ChrHandle{} : l.speaker);
+  l.voiced->unasked();
   l.voiced->text(l.text, true);
 }
 

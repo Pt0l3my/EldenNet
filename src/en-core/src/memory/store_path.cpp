@@ -382,11 +382,38 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   return true;
 }
 
+bool StorePath::change(std::uint16_t journey, const std::string& persona, const std::string& item,
+                       std::optional<std::string> text, std::uint64_t ask) {
+  if (mode_ != Mode::Open || journey != journey_ || persona.empty() || item.empty()) return false;
+  send(db::ChangeMemory{journey, persona, item, std::move(text)}, true);
+  Forgetting& f = forgetting_[seq_];
+  f.ask = ask;
+  f.journey = journey;
+  f.persona = persona;
+  f.item = item;
+  if (item == db::kTalkItem) {  // the memory still to be written of it goes with it (db::ChangeMemory)
+    if (const auto it = jobs_.find(persona); it != jobs_.end() && it->second.cause == proto::JobCause::Conversation) {
+      f.jobs.insert(jobs_.extract(it));
+      std::erase_if(job_seqs_, [&](const auto& kv) { return kv.second == persona; });
+      if (const auto n = news_.find(persona); n != news_.end()) f.news.insert(news_.extract(n));
+      if (const auto m = merge_after_.find(persona); m != merge_after_.end()) {
+        f.merge_after.insert(merge_after_.extract(m));
+      }
+    }
+  }
+  std::erase_if(bundle_seqs_, [&](const auto& kv) { return kv.second == persona; });
+  bundles_.erase(persona);
+  want_bundle(persona);
+  return true;
+}
+
 // The store could not forget, and changed nothing: what this session held of them is as it was. A memory that was being
 // written is asked for again.
 void StorePath::put_back(Forgetting f) {
   if (mode_ != Mode::Open || f.journey != journey_) return;
-  if (f.before) {
+  if (!f.item.empty()) {
+    // One memory's change: nothing was held back but the last talk's job.
+  } else if (f.before) {
     forgotten_[f.persona] = *f.before;
   } else {
     forgotten_.erase(f.persona);
@@ -556,7 +583,8 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   if (const auto it = forgetting_.find(r.seq); it != forgetting_.end()) {
     Forgetting f = std::move(it->second);
     forgetting_.erase(it);
-    e.forgot = Effect::Forgot{f.ask, f.journey, f.persona, std::holds_alternative<db::Done>(r.result)};
+    e.forgot = Effect::Forgot{f.ask, f.journey, f.persona, std::holds_alternative<db::Done>(r.result), f.item};
+    if (const auto* why = std::get_if<db::Failed>(&r.result)) e.forgot->gone = why->fault == db::Fault::Invalid;
     if (!e.forgot->done) put_back(std::move(f));
   }
   if (mode_ == Mode::Off || mode_ == Mode::Down) return e;

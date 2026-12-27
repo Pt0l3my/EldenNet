@@ -76,7 +76,9 @@ struct Token {
 };
 struct Piece {
   std::vector<Token> tokens;
-  bool asks = false;  // it ends with a question mark
+  bool asks = false;     // it ends with a question mark
+  bool goes_on = false;  // it follows a comma
+  bool tells = false;    // ... and tells of the name before it
 };
 
 bool letter(char c) {
@@ -96,6 +98,7 @@ std::vector<Piece> pieces_of(std::string_view line) {
       if (!within && !out.back().tokens.empty()) {
         out.back().asks = text[i] == '?';
         out.emplace_back();
+        out.back().goes_on = text[i] == ',';
       }
       ++i;
       continue;
@@ -162,7 +165,16 @@ class Finder {
         for (Token& t : p.tokens) t.capital = false;
       }
     }
+    // "Rykard, Lord of Blasphemy": what a name is followed by tells of the one it names, and is no second one.
+    for (std::size_t k = 1; k < pieces.size(); ++k) {
+      const std::vector<Token>& more = pieces[k].tokens;
+      if (!pieces[k].goes_on || more.empty() || lead_of(more).first > 0) continue;
+      if (!more.front().capital && more.front().word != "the") continue;
+      const std::vector<Token>& one = pieces[k - 1].tokens;
+      pieces[k].tells = pieces[k - 1].tells || (one.back().capital && held_.near_name(one.back().word));
+    }
     for (auto p = pieces.rbegin(); p != pieces.rend(); ++p) {
+      if (p->tells) continue;
       if (auto found = in_piece(*p)) return found;
     }
     return std::nullopt;
@@ -176,8 +188,8 @@ class Finder {
     return w.size() >= 4 && !held_.holds(w) && !held_.near_name(w) && !left_out(w);
   }
 
-  std::optional<Found> in_piece(const Piece& piece) const {
-    const std::vector<Token>& t = piece.tokens;
+  // What asks at a piece's beginning, and where the name would stand after it; {0, nullptr} where nothing does.
+  static std::pair<std::size_t, const Lead*> lead_of(const std::vector<Token>& t) {
     std::size_t from = 0;
     while (from < t.size() && in(kCourtesy, t[from].word)) ++from;
     std::size_t most = 0;
@@ -188,8 +200,14 @@ class Finder {
         by = &l;
       }
     }
+    return {by != nullptr ? from + most : 0, by};
+  }
+
+  std::optional<Found> in_piece(const Piece& piece) const {
+    const std::vector<Token>& t = piece.tokens;
+    const auto [after, by] = lead_of(t);
     if (by != nullptr) {
-      if (auto found = name_at(t, from + most, by)) return found;
+      if (auto found = name_at(t, after, by)) return found;
     }
     // A capital within the question. In a line whose other words are mostly unknown it says nothing: it is in another
     // language.

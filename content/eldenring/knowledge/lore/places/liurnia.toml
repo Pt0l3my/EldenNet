@@ -128,7 +128,7 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
 
   [[entry.part]]
   id      = "lobsters"
-  topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
+  topics  = ["lobster", "great lobster", "jet of water", "lake beasts", "crayfish"]
   near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
 
@@ -214,7 +214,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 id      = "lore.places.liurnia.church_of_vows"
 when    = ["true"]
 spoiler = 0
-topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiveness", "done something bad", "make amends", "be forgiven", "forgiven for", "get forgiven"]
+topics  = ["church of vows", "absolution", "atonement", "eastern tableland", "pastor", "forgiveness", "done something bad", "make amends", "be forgiven", "forgiven for", "get forgiven"]
 near    = ["church"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:places.liurnia.church_of_vows"]
@@ -310,7 +310,7 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 id      = "lore.places.liurnia.three_sisters"
 when    = ["true"]
 spoiler = 0
-topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower"]
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower", "ranni's chamber"]
 near    = ["tower"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]
@@ -601,3 +601,10 @@ review  = "B180-every-place-on-the-map"
   near    = ["artist's shack", "painter's shack", "shack with a painting", "that shack", "old shack", "any shacks", "that hut"]
   lexicon = ["Liurnia", "Artist", "Shack"]
   text    = "The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a picture in it."
+
+  # B184: seen from the lake by everybody. The way up is somebody's secret.
+  [[entry.part]]
+  id      = "moon_heights"
+  topics  = ["moonlight altar", "heights in the south-west", "tableland in the south-west", "moonfolk"]
+  lexicon = ["Liurnia"]
+  text    = "High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have built there, long ago."

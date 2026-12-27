@@ -550,6 +550,91 @@ Result<void> put_decision(Playthrough& pt, const proto::db::PutDecision& d) {
   return s->run();
 }
 
+Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
+  namespace pdb = proto::db;
+  if (c.persona.empty() || c.item.empty() || (c.text && c.text->empty())) return Unexpected{Fault::Invalid};
+  // ?1 the journey, ?2 the persona, ?3 the item, ?4 its new wording or null: each named in every statement.
+  constexpr std::string_view kWhose = " WHERE journey = ?1 AND persona = ?2 AND ?3 <> '' AND (?4 IS NULL OR ?4 <> '')";
+  const auto update = [&](const std::string& table, const std::string& set,
+                          const std::string& where) -> Result<std::uint64_t> {
+    auto s = Stmt::prepare(pt.db, "UPDATE " + table + " SET " + set + std::string(kWhose) + " AND " + where);
+    if (!s) return Unexpected{s.error()};
+    s->bind(1, std::int64_t{c.journey}).bind(2, std::string_view(c.persona)).bind(3, std::string_view(c.item));
+    s->bind(4, c.text);
+    if (auto r = s->run(); !r) return Unexpected{r.error()};
+    return static_cast<std::uint64_t>(pt.db.changes());
+  };
+  // A list of the core's JSON objects: the one with the id gone, or with other words. A claim's check belongs to the
+  // words it was made of (MEM §2.5), so new ones have none.
+  const auto listed = [&](const std::string& table, const std::string& column) {
+    const std::string of = " FROM json_each(" + table + "." + column + ") k";
+    const std::string is = "json_extract(k.value, '$.id') = ?3";
+    const std::string rest = c.text ? "(SELECT json_group_array(json(CASE WHEN " + is +
+                                          " THEN json_remove(json_set(k.value, '$.text', ?4), '$.check_key') "
+                                          "ELSE k.value END) ORDER BY k.key)" + of + ")"
+                                    : "(SELECT json_group_array(json(k.value) ORDER BY k.key)" + of +
+                                          " WHERE json_extract(k.value, '$.id') IS NOT ?3)";
+    return update(table, column + " = " + rest, "EXISTS (SELECT 1" + of + " WHERE " + is + ")");
+  };
+  const auto single = [&](const std::string& column) {
+    return update("npc_lived", c.text ? column + " = json_set(" + column + ", '$.text', ?4)" : column + " = NULL",
+                  column + " IS NOT NULL");
+  };
+  const std::string newest =
+      "version = (SELECT max(n.version) FROM npc_journal n WHERE n.journey = ?1 AND n.persona = ?2)";
+  Result<std::uint64_t> changed = 0u;
+  if (c.item == pdb::kSummaryItem) {
+    changed = update("npc_journal", c.text ? "summary = ?4" : "summary = ''", c.text ? newest : "summary <> ''");
+  } else if (c.item == pdb::kFeelingItem) {
+    changed = update("npc_journal", c.text ? "feeling = ?4" : "feeling = NULL",
+                     c.text ? newest + " AND feeling IS NOT NULL" : "feeling IS NOT NULL");
+  } else if (c.item == pdb::kNameItem) {
+    changed = update("npc_journal", "told_name = ?4, told_name_verified = 0, told_name_heard = 0",
+                     "told_name IS NOT NULL");
+  } else if (c.item == pdb::kTalkItem) {
+    if (c.text) return Unexpected{Fault::Invalid};
+    changed = events::let_go_of_lines(pt.db, c.journey, c.persona, std::nullopt);
+    // Nothing is left to write of it. What else they saw meanwhile goes with their next memory, past the watermark.
+    auto j = Stmt::prepare(pt.db,
+                           "UPDATE memory_jobs SET state = 'done' WHERE journey = ?1 AND persona = ?2 "
+                           "AND kind = 'journal' AND cause = 'conversation' AND state <> 'done'");
+    if (!j) return Unexpected{j.error()};
+    j->bind(1, std::int64_t{c.journey}).bind(2, std::string_view(c.persona));
+    if (auto r = j->run(); !r) return r;
+  } else {
+    switch (c.item.front()) {
+      case 'k':
+        changed = listed("npc_journal", "keepsakes");
+        break;
+      case 't':
+        changed = listed("npc_lived", "towards");
+        break;
+      case 'a':
+        changed = listed("npc_lived", "aims");
+        break;
+      case 'l':
+        changed = listed("npc_lived", "learned");
+        break;
+      case 's':
+        changed = c.item == "s" ? single("self_line") : changed;
+        break;
+      case 'm':
+        changed = c.item == "m" ? single("manner") : changed;
+        break;
+      default:
+        break;
+    }
+  }
+  if (!changed) return Unexpected{changed.error()};
+  if (*changed == 0) return Unexpected{Fault::Invalid};
+  auto j = newest_journal(pt.db, c.journey, c.persona);
+  if (!j) return Unexpected{j.error()};
+  if (!*j) return {};
+  auto lines = events::let_go_of_lines(pt.db, c.journey, c.persona, (*j)->upto_event_id);
+  if (!lines) return Unexpected{lines.error()};
+  return {};
+}
+
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
   // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
   // §3.6 step 7) is not in the fold and stays, as the trim left it.
@@ -790,6 +875,12 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
             return Unexpected{r.error()};
           }
         }
+        auto l = newest_lived(pt.db, q.journey, persona);
+        if (!l) return Unexpected{l.error()};
+        c.lived = std::move(*l);
+        auto talk = events::last_talk(pt.db, q.journey, persona);
+        if (!talk) return Unexpected{talk.error()};
+        c.talk = *talk;
         jobs->reset();
         jobs->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(persona));
         auto got = jobs->step();

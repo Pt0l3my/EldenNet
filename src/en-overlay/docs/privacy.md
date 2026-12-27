@@ -138,9 +138,13 @@ and are kept nowhere.
 ## Your characters' memories
 
 Each character's file in saves holds what the people you met remember of you, on this PC alone. History › Memories
-shows it, and its Forget makes one person, or everyone, forget a journey. Forgetting takes a backup first: that
-backup keeps the forgotten memories until three newer backups replace it. With **They remember you** off, under
-Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on this PC.
+lists it one memory at a time: press one to read it, and delete any you don't want kept. Its two Forget buttons make one
+person, or everyone, forget the whole journey. A backup is taken before a Forget, and before the first memory you change
+or delete each time you play: that backup keeps what is gone until three newer backups replace it. After such a change
+they no longer have your last talk word for word, since it may tell the same thing. Your own record of a talk, on
+History › Conversations, stays when a single memory goes, and so do AI › Payloads and its two files. With **They
+remember you** off, under Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on
+this PC.
 
 ## Pictures of your journey
 
