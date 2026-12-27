@@ -18143,15 +18143,18 @@ def check_pack(result, job, folder):
         return code & 0xFF, out + err
 
     need(archives(probe) == [], "packed while the game ran: %s" % archives(probe), failures)
-    # What must stay out: another job's files, and a copy of a save among this job's own.
+    # What must stay out: another job's files, and among this job's own a copy of a save and whatever a tester put there,
+    # by any name (a save packed by hand, a picture of their own).
     os.makedirs(os.path.join(probe, "job-another"), exist_ok=True)
-    for planted in (os.path.join(probe, "job-another", "job.toml"), os.path.join(folder, "ER0000.sl2")):
-        with open(planted, "wb") as f:
+    others = [os.path.join(folder, "backup.bin"), os.path.join(folder, "shots", "mine.jpg")]
+    planted = [os.path.join(probe, "job-another", "job.toml"), os.path.join(folder, "ER0000.sl2")] + others
+    for path in planted:
+        with open(path, "wb") as f:
             f.write(b"planted by the test")
     want = {}
     for top, _, names in os.walk(folder):
         for n in names:
-            if n not in ("foes-sheet.html", "ER0000.sl2"):
+            if n != "foes-sheet.html" and os.path.join(top, n) not in planted:
                 with open(os.path.join(top, n), "rb") as f:
                     want[os.path.relpath(os.path.join(top, n), probe).replace(os.sep, "/")] = f.read()
     with open(os.path.join(probe, "launcher-last.log"), "rb") as f:
@@ -18162,6 +18165,7 @@ def check_pack(result, job, folder):
     need(code == 0 and len(made) == 1 and
          re.fullmatch(r"EldenNet-%s-\d{4}-\d\d-\d\d\.7z" % re.escape(job), made[0]) is not None,
          "the packing: exit %s, %s, %s" % (code, made, said[-400:]), failures)
+    need("Not in it: %d files" % len(others) in said, "nothing said of what was left out: %s" % said[-400:], failures)
     if len(made) == 1:
         with open(os.path.join(downloads, made[0]), "rb") as f:
             held = read_7z(f.read())

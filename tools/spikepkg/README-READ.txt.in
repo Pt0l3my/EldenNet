@@ -129,7 +129,8 @@ The steps
    steps you were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape) and
    lodestar-turns.bin (the numbers that turned with the view: the one file this job is about, 64 MB at the very most);
    beside them start-files.log and launcher-last.log, and EldenNet's own record if the game ended with an error. The
-   page of the pictures is not in it, nor any save, nor any other job's files.
+   page of the pictures is not in it, nor any save, nor any other job's files, nor anything else that you may have put
+   into the job's folder: the console says how many files it left out.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Both go into the packed file.

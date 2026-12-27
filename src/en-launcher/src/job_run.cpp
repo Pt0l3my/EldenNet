@@ -277,6 +277,23 @@ std::vector<PackFile> pack_files(const fs::path& probe, const fs::path& crashes,
   return out;
 }
 
+bool is_job_file(std::string_view path) noexcept {
+  constexpr std::string_view kAgain = "again-";
+  bool first = true;
+  if (path.starts_with(kAgain)) {  // a later run's: the same names, but for the summary of them all
+    const std::size_t end = path.find('/');
+    if (end == std::string_view::npos || end == kAgain.size()) return false;
+    const std::string_view n = path.substr(kAgain.size(), end - kAgain.size());
+    if (n.find_first_not_of("0123456789") != std::string_view::npos) return false;
+    path.remove_prefix(end + 1);
+    first = false;
+  }
+  if (const std::size_t at = path.find('/'); at != std::string_view::npos) {
+    return path.substr(0, at) == kShots && proto::watch::is_shot_name(path.substr(at + 1));
+  }
+  return (first && path == kJobSummary) || std::find(kOurs.begin(), kOurs.end(), path) != kOurs.end();
+}
+
 std::string job_line(const CheckedJob& checked) {
   std::uint32_t waits = 0, seconds = 0, asks = 0;
   for (const gal::job::Step& s : checked.job.steps) {

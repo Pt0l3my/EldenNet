@@ -65,6 +65,11 @@ struct PackFile {
 [[nodiscard]] std::vector<PackFile> pack_files(const std::filesystem::path& probe, const std::filesystem::path& crashes,
                                                std::string_view id);
 
+// Whether a file of a job's folder is one that the round or the launcher wrote there, by its path in it
+// (`answers.jsonl`, `again-2/shots/...`): what goes into the packed file. A tester may have put anything else beside
+// them, a save packed by hand among it, and a save holds the player's account number.
+[[nodiscard]] bool is_job_file(std::string_view path) noexcept;
+
 // What --check-job prints of a file that is good: its marks, waits, watches and hash.
 [[nodiscard]] std::string job_line(const CheckedJob& checked);
 

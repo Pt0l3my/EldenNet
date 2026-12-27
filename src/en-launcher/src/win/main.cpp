@@ -1841,6 +1841,7 @@ int do_pack_job(const Ctx& c) {
     ask.whole = (probe / widen(name)).wstring();
     ask.whole_as = name;
     ask.without = {std::string(kSheetPage)};
+    ask.takes = is_job_file;  // by name: whatever else a tester put there stays out
     ask.pictures_most = std::nullopt;  // all of them: the round looks at each
     for (const PackFile& f : pack_files(probe, c.p.crashes, id)) ask.files.push_back({f.file.wstring(), f.name});
     ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
@@ -1861,9 +1862,10 @@ int do_pack_job(const Ctx& c) {
     done.ok = false;
   }
   const bool in_downloads = to != probe;
-  say("pack_job ok=%d in=%s files=%zu unread=%zu left=%zu bytes=%llu unpacked=%llu ms=%llu", done.ok ? 1 : 0,
-      in_downloads ? "downloads" : "probe", done.files, done.unread, done.left, static_cast<unsigned long long>(done.bytes),
-      static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(GetTickCount64() - from));
+  say("pack_job ok=%d in=%s files=%zu unread=%zu left=%zu others=%zu bytes=%llu unpacked=%llu ms=%llu", done.ok ? 1 : 0,
+      in_downloads ? "downloads" : "probe", done.files, done.unread, done.left, done.others,
+      static_cast<unsigned long long>(done.bytes), static_cast<unsigned long long>(done.unpacked),
+      static_cast<unsigned long long>(GetTickCount64() - from));
   if (!done.ok) {
     console_line("The files could not be packed. They are all where they were, in the probe folder's " + name + ".",
                  kPackHead);
@@ -1871,6 +1873,12 @@ int do_pack_job(const Ctx& c) {
   }
   if (done.unread != 0) {
     console_line(std::to_string(done.unread) + " of them could not be read and are not in it.", kPackHead);
+  }
+  if (done.others != 0) {
+    console_line("Not in it: " + std::to_string(done.others) +
+                     (done.others == 1 ? " file" : " files") + " in the job's folder that this job did not write. "
+                     "If I should have one of them, send it by itself.",
+                 kPackHead);
   }
   console_line("Packed: " + done.file + ", " + std::to_string(done.files) + " files, " +
                    std::to_string((done.bytes + (std::uint64_t{1} << 20) - 1) >> 20) + " MB, in " +
