@@ -47,11 +47,11 @@ def still(k, ones):
 WAYS = node(0, turns.ROOT, 4, 0) + node(4, 0, 67, 1) + node(9, 4, 8, 2) + node(9, 0, 12, 2)
 
 
-def turning():
+def turning(by=10):
     data = HEAD + look(0, 100.0, 0) + one_pass() + WAYS + number(9, 0x20) + number(9, 0x40, read=(0.98, -0.17, -0.9, 0.97))
     data += struct.pack("<BHIH", turns.ALSO, 0, 4, 0x120) + still(4, [(0x30, 0, 19200), (0x40, 2, -6250)])
     for i in range(80):
-        h = (100.0 + 10 * i) % 360
+        h = (100.0 + by * i) % 360
         data += look(100 * (i + 1), h) + moves([(0, -4.0 * h), (1, round(math.sin(math.radians(h)), 6))])
     return data
 
@@ -71,6 +71,13 @@ class Reads(unittest.TestCase):
         self.assertEqual(steps, 79)
         self.assertAlmostEqual(jump, 1440.0, 2)
         self.assertLess(turns.fit(f.numbers[1])[1], 0.6)
+
+    def test_a_view_that_turns_fast(self):
+        for by in (5, 25, 50, 85, -85):
+            fit = turns.fit(turns.File(turning(by)).numbers[0])
+            self.assertAlmostEqual(fit[0], -4.0, 4)
+            self.assertAlmostEqual(fit[3], 1440.0, 2)
+        self.assertIsNone(turns.fit(turns.File(turning(1)).numbers[0])[3])  # not yet once round
 
     def test_gone(self):
         f = turns.File(HEAD + look(0, 100.0) + WAYS + number(9, 0x20) + moves([(0, turns.GONE)]))

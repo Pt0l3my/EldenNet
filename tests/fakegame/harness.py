@@ -15394,7 +15394,8 @@ def read_families_gal(gal):
 
 
 def read_compass_gal(gal):
-    """Package 70's gal/: the foes watch's, with the compass's two leads where --view-turns keeps them."""
+    """Package 70's gal/: the foes watch's, with the compass's two leads where --view-turns keeps them, and the gauge
+    board's number where --own-menu moves it."""
     read_foes_gal(gal)
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
@@ -15402,8 +15403,9 @@ def read_compass_gal(gal):
     state = '[class.hud_leads.fields]\nhud_state = { off = 0x78, ty = "u32", group = "ui" }\n'
     assert body.count(state) == 1, "the layout's hud_state was not found"
     with open(layout, "w") as f:
-        f.write(body.replace(state, state + 'compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui" }\n'
-                                            'compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui" }\n', 1))
+        f.write(body.replace(state, state.replace("0x78", "0x8") +
+                             'compass_heading = { off = 0x1074, ty = "f32", far = true, group = "ui" }\n'
+                             'compass_on = { off = 0x1070, ty = "u8", far = true, group = "ui" }\n', 1))
 
 
 def read_foes_gal(gal):
@@ -18048,7 +18050,8 @@ def check_read_job(file, more):
         folder = os.path.join(probe, job)
         # Nothing of the job's in the probe's folder itself but the launcher's own last log; what an older round left there
         # stays.
-        need(sorted(os.listdir(probe)) == sorted([job, "launcher-last.log", "shots"]) and
+        # (And the word for F7, until the start file's last line has packed.)
+        need(sorted(os.listdir(probe)) == sorted([job, "launcher-last.log", "shots"] + ["pack-asked.txt"] * (file in JOB_PACKS)) and
              sorted(os.listdir(os.path.join(probe, "shots"))) ==
              ["notes.txt", "shot-000000000-test.jpg", "shot-000123456-menu.jpg"],
              "the probe's folder: %s" % sorted(os.listdir(probe)), failures)
@@ -18124,8 +18127,8 @@ def check_pack(result, job, folder):
     failures, probe = [], os.path.dirname(folder)
     downloads = os.path.join(os.path.dirname(result.paths["appdata"]), "downloads of the test")
     os.makedirs(downloads)
-    need([(e.get("asked"), e.get("by")) for e in result.events("LAUNCHER", "pack") if "asked" in e] == [(1, "test")] and
-         [e.get("kept") for e in result.events("LAUNCHER", "pack") if "kept" in e] == [1],
+    need([(e.get("asked"), e.get("by")) for e in result.events("LAUNCHER", "pack") if "asked" in e] == [("1", "test")] and
+         [e.get("kept") for e in result.events("LAUNCHER", "pack") if "kept" in e] == ["1"],
          "the word to pack: %s" % result.events("LAUNCHER", "pack"), failures)
     need(os.path.exists(os.path.join(probe, "pack-asked.txt")), "the word does not stand in the probe folder", failures)
 
@@ -18986,8 +18989,8 @@ def job_compass(result, d, foes, pictured, folder):
         data = f.read()
     told, f = d.get("view_turns") or {}, tool.File(data)
     need(told.get("turn_bytes") == len(data) and told.get("turn_looks") == len(f.looks) >= 200 and told.get("turn_stage") == 5 and
-         told.get("turn_followed") == len(f.numbers) and told.get("turn_holders") == len(f.still) and
-         told.get("turn_full") is False and told.get("turn_deepest") is True and told.get("turn_again") == 0,
+         told.get("turn_followed") == len(f.numbers) and told.get("turn_holders") == len(STRIP_ROAD) >= len(f.still) and
+         told.get("turn_full") is False and told.get("turn_deepest") is False and told.get("turn_again") == 0,
          "the search's counts: %s of %d bytes" % ({k: v for k, v in told.items() if not isinstance(v, list)}, len(data)), failures)
     need([p[0] for p in f.passes] == [1, 2, 3, 4], "the passes: %s" % f.passes, failures)
     print("    turns: stages %s, %d objects, %d numbers, %d holders" % (
@@ -19001,7 +19004,9 @@ def job_compass(result, d, foes, pictured, folder):
              "the strip goes with the heading by %s, in %s of %s steps, again after %s" % (by, share, steps, jump), failures)
     clip = [held for node, held in f.still.items() if f.way(node) == STRIP_ROAD[:3]]
     need(clip and {(0x30, 0, 1920.0), (0x34, 0, 1080.0)} <= set(clip[0]), "the clip's still numbers: %s" % clip, failures)
-    need({s[3] for s in stands["hud_leads.compass_on"]} >= {0, 1} if stands["hud_leads.compass_on"] else False,
+    # (It goes out with the menu, in the row that asks for the map, and is back in it.)
+    need([s[7] for s in stands["hud_leads.compass_on"] if s[1] == 6] == [0, 1] and
+         [s[7] for s in stands["hud_leads.hud_state"] if s[1] == 6] == [1, 3],
          "the switch: %s" % stands["hud_leads.compass_on"], failures)
     need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_pack(result, "p70-compass", folder)
@@ -19107,7 +19112,7 @@ def job_heads(name, presses):
 JOB_CASES = {
     # (Still, a quarter, another, back to the first, then twice round; the map is up in the seventh row's time.)
     "p70-compass": ("6", ["--view-turns", "0,100,105,100,110,190,165,190,170,280,225,280,230,460,285,460,330,1180",
-                          "--own-menu", "3240,3300"], 5400, job_compass),
+                          "--own-menu", "2870,2930"], 5400, job_compass),
     # (--near-rig as well: everybody stands still, and nobody who moves is walked.)
     "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--near-rig", "900,901",
                         "--joints", "900,901",

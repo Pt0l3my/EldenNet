@@ -443,6 +443,37 @@ TEST_CASE("the numbers that turn with the view: the save data's are not entered,
   CHECK(f.walked[0] + f.walked[4] + f.walked[8] <= 16);
 }
 
+TEST_CASE("the numbers that turn with the view: what lies past the most steps is not entered, and the round says so") {
+  Game g;
+  std::vector<std::uint64_t> chain{g.hud};  // an object behind each other one, two steps longer than the search goes
+  for (std::uint32_t i = 0; i < Seek::kDepth + 2; ++i) {
+    const std::uint64_t to = g.w.mem.alloc(0x40);
+    g.w.mem.put<std::uint64_t>(chain.back() + (i == 0 ? 0x900 : 0x8), to);
+    chain.push_back(to);
+  }
+  const auto turn_too = [&] {
+    for (std::size_t i = 1; i < chain.size(); ++i) g.w.mem.put<float>(chain[i] + 0x20, 3.0f * g.heading);
+  };
+  Seek seek(g.o);
+  seek.mark();
+  turn_too();
+  g.look(seek, 60);
+  for (const float to : {190.0f, 280.0f, 101.0f}) {
+    g.view(to);
+    turn_too();
+    g.look(seek, 20);
+  }
+  CHECK(seek.stage() == 4);
+  const lodestar::TurnsFound f = seek.found();
+  CHECK(f.deepest);
+  REQUIRE(f.by_depth.size() == Seek::kDepth + 1);
+  CHECK(f.by_depth[Seek::kDepth] == 1);  // the chain's last one that is entered
+  const File file(seek.drain());
+  std::size_t longest = 0;
+  for (const File::Number& n : file.numbers) longest = std::max(longest, file.way(n.node).size());
+  CHECK(longest == Seek::kDepth + 1);  // the root, and as many steps as there may be
+}
+
 TEST_CASE("the numbers that turn with the view: after a loading all of it begins anew, and a world gone is not read on") {
   Game g;
   Seek seek(g.o);

@@ -182,7 +182,9 @@ def fit(n):
     if by == 0:
         return None
     good = [abs(dv - by * dh) <= max(0.15 * abs(by * dh), 1.0 if n.form in (1, 3) else 0.0) for dh, dv in steps]
-    jumps = [dv - by * dh for (dh, dv), ok in zip(steps, good) if not ok and abs(dv) > 20 * abs(by * dh)]
+    # (A view that turns fast between two looks steps by up to 90 degrees: the jump is held against the degree too.)
+    jumps = [dv - by * dh for (dh, dv), ok in zip(steps, good) if not ok and
+             abs(dv - by * dh) > max(3 * abs(by * dh), 10 * abs(by))]
     return by, sum(good) / len(steps), len(steps), statistics.median(abs(j) for j in jumps) if jumps else None
 
 
