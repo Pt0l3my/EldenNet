@@ -2089,7 +2089,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
     Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
-    General Radahn, who held a Great Rune in Caelid, has fallen.
+    General Radahn, who held a Great Rune in Caelid, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
     Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
     turned against the Erdtree.
@@ -2216,7 +2216,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
     Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
-    General Radahn, who held a Great Rune in Caelid, has fallen.
+    General Radahn, who held a Great Rune in Caelid, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
     Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
     turned against the Erdtree.
@@ -2305,7 +2305,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
     Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
-    General Radahn, who held a Great Rune in Caelid, has fallen.
+    General Radahn, who held a Great Rune in Caelid, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
     Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
     turned against the Erdtree.
@@ -2600,7 +2600,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
     Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
-    General Radahn, who held a Great Rune in Caelid, has fallen.
+    General Radahn, who held a Great Rune in Caelid, is dead.
 + known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#rykard
     Rykard, who held a Great Rune on Mount Gelmir, is dead.
 + known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#morgott
@@ -2854,7 +2854,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
     Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
-    General Radahn, who held a Great Rune in Caelid, has fallen.
+    General Radahn, who held a Great Rune in Caelid, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
     Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
     turned against the Erdtree.
@@ -3236,7 +3236,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
     Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
-    General Radahn, who held a Great Rune in Caelid, has fallen.
+    General Radahn, who held a Great Rune in Caelid, is dead.
 + known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#rykard
     Rykard, who held a Great Rune on Mount Gelmir, is dead.
 + known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#morgott

@@ -1158,7 +1158,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_general
     It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1203,7 +1203,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.places.liurnia.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_general
     It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1242,7 +1242,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic fact s0 v0 lore.places.caelid.talk#now
 - known topic rumour s1 v2 lore.powers.grace.road#on
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_general
     It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
@@ -1304,7 +1304,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_general
     It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1395,7 +1395,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
 - known topic rumour s1 v1 lore.places.limgrave.talk#now
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_general
     It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1556,7 +1556,7 @@ known topic rumour s0 text lore.things.wayside.pointing_statues
     You are a hunter of witches, and you stand over the dead body of the sorceress Sellen, in a cellar on the Weeping
     Peninsula. You do not believe she is finished: you found the body empty, and expect her to appear again in another.
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_general
     It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen

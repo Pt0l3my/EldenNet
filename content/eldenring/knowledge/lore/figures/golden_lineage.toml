@@ -288,7 +288,7 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
     text    = "General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot. Few expect him to be the man he was."
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
-    text    = "General Radahn, who held a Great Rune in Caelid, has fallen."
+    text    = "General Radahn, who held a Great Rune in Caelid, is dead."
 
   [[entry.part]]
   id      = "rykard"

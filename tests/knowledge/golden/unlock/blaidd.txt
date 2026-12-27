@@ -1593,7 +1593,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 text lore.places.volcano_manor.house#kin
 - known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + news - fact s2 text star
     A star came down when the general fell, and with that your lady's errand could move at last.
 + self - - s2 text way_open

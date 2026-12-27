@@ -1045,7 +1045,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 - known topic rumour s0 v0 lore.places.caelid.talk#now
 - known topic rumour s0 text lore.powers.rot.scarlet_rot
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_freed
     It was this Tarnished who knocked you out of the hole you stuck in on your way to the festival.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1357,7 +1357,7 @@ known topic fact s0 text lore.peoples.jars.living_jars#filled
 - known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
 - known topic rumour s0 text lore.powers.rot.scarlet_rot
 + news - fact s2 text general
-    The red general who held the eastern wastes has fallen at last.
+    The red general who held the eastern wastes is dead at last.
 + self - - s2 text us_freed
     It was this Tarnished who knocked you out of the hole you stuck in on your way to the festival.
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen

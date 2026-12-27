@@ -33,7 +33,7 @@ constexpr std::array<const char*, 8> kStates = {"fresh",        "after_godrick",
 constexpr const char* kStarTie = "Something came down out of the sky and shook the land. Nobody on the road can say what it means.";
 constexpr const char* kCastleTie =
     "Travellers off the castle road say the one who ruled the castle on the cliffs is dead, and the road north lies open.";
-constexpr const char* kGeneral = "The red general who held the eastern wastes has fallen at last.";
+constexpr const char* kGeneral = "The red general who held the eastern wastes is dead at last.";
 constexpr const char* kTree = "The great tree has gone up in flames.";
 
 struct World {
