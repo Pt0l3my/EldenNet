@@ -49,6 +49,22 @@ using Told = Banks::Told;
 
 }  // namespace
 
+TEST_CASE("silent voices: none is told of a bank whose group may hold something that couldn't be read") {
+  const auto told = [](bool odd) {
+    Banks b;
+    BankSpec s;
+    silent(s, 700'000'000, 4.0f);
+    s.actions.back().target = 20, s.sounds.back().parent = 20;
+    s.groups = {{.number = 20}};
+    if (odd) s.others = {{2, invented::Bytes(10)}};
+    b.put(700, s);
+    b.read();
+    return b.told(700'000'000);
+  };
+  CHECK(told(false).size() == 1);
+  CHECK(told(true).empty());
+}
+
 TEST_CASE("names: the numbers whose name has a hash, met from both ends") {
   const std::uint32_t voices = sound_name_hash(kVoiceEvent);
   const auto has = [](const std::vector<std::uint64_t>& all, std::uint64_t n) {

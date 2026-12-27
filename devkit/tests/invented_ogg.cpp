@@ -9,6 +9,16 @@
 #include <numbers>
 #include <string>
 
+// libvorbis 1.3.7's encoder leaks once with six channels: the short blocks and the long ones share a residue there, its
+// set-up makes it for each (vorbisenc.c, vorbis_encode_map_n_res_setup), and forgets the first. The tests alone have the
+// encoder, so the leak checker passes over that one place and sees all the rest.
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+extern "C" const char* __lsan_default_suppressions();
+extern "C" const char* __lsan_default_suppressions() { return "leak:vorbis_encode_residue_setup\n"; }
+#endif
+#endif
+
 namespace invented {
 namespace {
 
