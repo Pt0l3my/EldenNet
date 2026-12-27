@@ -468,6 +468,37 @@ TEST_CASE("core barks: a struck soldier's line is asked of the model as it happe
   CHECK(asked().size() == 1);
 }
 
+TEST_CASE("core barks: a soldier who hasn't noticed anybody has no side yet, and so no peace that a blow could break") {
+  std::vector<ContentFile> content = camp_content();
+  for (ContentFile& p : content) {
+    if (p.path == "prompts/pool/02_task.j2") p.text += "\nStruck first: <{{ struck_first }}>";
+  }
+  // What his call is told when he stood on `before` until the Tarnished struck him, and is a foe with that very look.
+  const auto told = [&](std::uint8_t before) {
+    Field f(true);
+    f.start(content);
+    f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+    f.chars[0].team = before;
+    f.snaps(8);
+    f.strike(kSoldier, 40);
+    f.chars[0].team = 48;
+    f.snaps(4);
+    for (const proto::LlmRequest& r : f.requests) {
+      const auto* c = std::get_if<proto::ChatRequest>(&r.body);
+      if (c == nullptr || c->slot != proto::kBarkFight) continue;
+      for (const proto::Message& m : c->messages) {
+        const std::string text = m.joined();
+        const std::size_t at = text.find("Struck first: ");
+        if (at != std::string::npos) return text.substr(at, text.find('>', at) + 1 - at);
+      }
+    }
+    return std::string("no call");
+  };
+  CHECK(told(0) == "Struck first: <>");             // seen in play: 0 until he notices, then 48
+  CHECK(told(kFriendly) == "Struck first: <now>");  // one who stood in peace
+  CHECK(told(48) == "Struck first: <>");
+}
+
 TEST_CASE("core barks: what was said in the fight before the title is no echo in the next one") {
   constexpr const char* kLine = "Hold the line there!";
   Field f;
