@@ -2096,6 +2096,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2078 | 2026-12-27 | The name that stands with its line only once the player has said it does no harm | FACT | `#lore` `#recall` |
 | 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
 | 2080 | 2026-12-27 | A body's joints stand in more than one table, and two bodies are known in the one of their own axes alone | LIKELY | `#engine` `#lodestar` `#gal` `#overlay` |
+| 2081 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
 
 ## Entries
 
@@ -29471,10 +29472,10 @@ still names the person or the place.
 - (DECIDED) By the Lore session, whose keys they are: that line counts as given until the fair test's replies are
   counted both ways, honest denials apart from leaks. There is no rule for plurals in the code; a plural stands in the
   list where it is wanted. Two mends of the check, written for these two points, were taken back unshipped.
-- Later the same day (Lore's 31): the key `named` (WHY 2073) puts a name into the prompt once the Tarnished has said it,
-  and from then on the check is silent on it. That is right for the name, but for one character it was the only word that
-  guarded a later matter as well. So the matter has its own words now, 140 keys in all, and each new `named` line is held
-  against the list before it goes in.
+- Later the same day (Lore's 31): the key `named` (WHY 2073) puts a name into the prompt once the Tarnished has said
+  it, and from then on the check is silent on it. That is right for the name, but for one character it was the only word
+  that guarded a later matter as well. So the matter has its own words now, 140 keys in all, and each new `named` line
+  is held against the list before it goes in.
 
 ### 2075. A voice sample said very slowly makes the voice late
 
@@ -29557,3 +29558,19 @@ still names the person or the place.
   the height over the feet, how far aside.
 - The size of the rows in this table is one for all of them. That says nothing of the first table's (WHY 2063).
 - To judge in the game: the log's count of how the looks ended, with those two at hand.
+
+### 2081. A file for the player's own folder is made in ours, and moved there when it is whole
+
+`2026-12-27` · DECIDED · `#logs` `#launcher` `#privacy` · refs: O258, O265, WHY 1904, WHY 2041
+
+- The owner wants one file of a test round by a key past its last step: logs, answers, notes and pictures, named by what
+  it is and the day. Pack all logs has all of it for a package's own list, so en-logs' `pack` takes three things more: a
+  folder and a name of the caller's, a focused job's folder, and the most of the pictures as a number or none.
+- Pack all logs clears its own folder: the archive before it goes, and a part file that a closed program left. In a
+  folder of the player's nothing of that is right. So such an archive stands in the logs folder until it is whole, and
+  only then moves, on Windows' word that no file has the name yet; else it is `-2`, `-3` and so on. Nothing half made is
+  ever left in the player's folder, and nothing there is replaced or removed.
+- A forget while it is made still takes it, from there too. One that is finished is the player's: a forget later leaves
+  it, as it leaves one that they downloaded.
+- A job's folder goes in whole, so what may not leave the PC is kept back by the name there: a save or a copy of one, a
+  dump, the keys' file, and other archives.
