@@ -258,6 +258,10 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Figure, "rig", Kind::Ptr, kWorld, true},
     {Cls::FigureRig, "joints", Kind::Ptr, kWorld, true},
     {Cls::Motion, "turn", Kind::Vec4, kWorld, true},
+    // Round 38's tape, leads both, which nothing of the snapshot reads (O280): in the HUD's object the view's heading in
+    // degrees, and a byte beside it that reads nothing while the HUD is put away and in a great foe's fight.
+    {Cls::HudLeads, "compass_heading", Kind::F32, kUi, true},
+    {Cls::HudLeads, "compass_on", Kind::Int, kUi, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

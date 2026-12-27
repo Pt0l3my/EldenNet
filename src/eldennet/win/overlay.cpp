@@ -47,6 +47,7 @@ constexpr int kPageUpsMost = 40;  // log lines a session for a page whose height
 
 struct OverlayLink {
   en::overlay::Overlay* overlay = nullptr;
+  bool steps_only = false;  // a read round's: the list of steps in the picture, and nothing beside it
   // T6's own, from here on.
   bool banner_known = false;
   std::optional<en::core::BannerReason> banner;
@@ -105,11 +106,20 @@ en::proto::steps::Share* steps_share() noexcept {
 
 // A list runs and the Pause key is the launcher's: it stays so, since GraceUI's hotkeys rest while its menu is open and a
 // step may ask for that menu (WHY§1984).
+bool steps_waiting() noexcept { return steps_share() != nullptr; }
+
+// A read round (not an observer's run): EldenNet itself sleeps in it.
+bool read_round(const Shell& s) noexcept {
+  return s.settings.probe.round == en::shell::ProbeRound::Read && !w::observer_run(block::spike());
+}
+
 bool steps_hold_pause() noexcept {
   const en::proto::steps::Share* s = steps_share();
   return s != nullptr && s->pause_held.load(std::memory_order_acquire) != 0;
 }
 #else
+constexpr bool steps_waiting() noexcept { return false; }
+constexpr bool read_round(const Shell&) noexcept { return false; }
 constexpr bool steps_hold_pause() noexcept { return false; }
 #endif
 
@@ -931,6 +941,14 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
       log(Line("connect").flag("skipped", true).word("why", "off"));
       return;
     }
+    // A read round connects for its list of steps alone, and only where the launcher handed one over: without it no
+    // GraceUI is looked for, so that nothing of it is loaded into the game. (A start that is refused shows its banner
+    // in a read round as in any other.)
+    const bool steps_only = !off_game && !banner_path && read_round(s);
+    if (steps_only && !steps_waiting()) {
+      log(Line("connect").flag("skipped", true).word("why", "read_round"));
+      return;
+    }
     const en::overlay::Found found = en::overlay::find();
     en::overlay::Options options;
     options.version = kVersion;
@@ -947,6 +965,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
                                         : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     options.closed = off_game;
     options.talk = talk_shown(s);
+    options.steps_only = steps_only;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && !off_game && found.api) {
       options.surfaces = true;
@@ -956,7 +975,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
     Line l("connect");
     l.flag("ok", o != nullptr).word("outcome", en::overlay::to_string(r.outcome));
-    l.word("path", off_game ? "off_game" : banner_path ? "banner" : "main");
+    l.word("path", off_game ? "off_game" : steps_only ? "steps" : banner_path ? "banner" : "main");
     l.word("how", how_word(found.how)).num("looks", found.attempts);
     l.num("look_ms", found.ms).flag("installed", found.installed).word("graceui", version_word(r.graceui_version));
     l.num("status", r.status).num("reason", r.reason).word("view", r.view).flag("mark", r.mark);
@@ -981,6 +1000,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (o->view_ready() && !o->view_bound()) log(Line("view").word("hotkey", "unbound"), LogLevel::Warn);
     auto* link = new OverlayLink();  // lives for the process (R14)
     link->overlay = o;
+    link->steps_only = steps_only;
     if (en::overlay::Surfaces* sf = o->surfaces()) sf->heads(&s.heads);  // before T6's first show
     if (std::wstring own = grace_folder(found.api.table()); !own.empty()) link->grace_logs = own + L"\\user";
     s.overlay.store(link, std::memory_order_release);
@@ -1034,6 +1054,13 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
   if (link == nullptr || link->lost) return;
   const bool done = en::proto::ffi_guard(en::proto::Component::Overlay, false, [&] {
     en::overlay::Overlay& o = *link->overlay;
+    if (link->steps_only) {  // the display's events, and whether GraceUI is still there: no notice, no claim, no key
+      if (o.step(en::overlay::ViewStatus{}, nullptr, nullptr, now).lost) {
+        link->lost = true;
+        log(Line("overlay").flag("lost", true), LogLevel::Warn);
+      }
+      return true;
+    }
     const en::core::State& cs = core.state();
 
     // The banner, replaced in place when its reason changes (it stays once shown: en-core keeps it), and the badge.
@@ -1362,7 +1389,7 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
     en::overlay::Overlay& o = *link->overlay;
     // The render feed's stamp on the shared mono clock (QPC), for the labels' freshness.
     const en::overlay::barks::Camera camera{feed, feed != nullptr ? feed->qpc_us / 1000 : 0, camera_up};
-    out = o.show(model, now, camera);
+    if (!link->steps_only) out = o.show(model, now, camera);
     for (const en::proto::UiEvent& e : out) log_ui(e);
 #if EN_PROBE
     if (en::proto::steps::Share* const steps = steps_share(); steps != nullptr && o.surfaces() != nullptr) {
@@ -1373,6 +1400,7 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       }
     }
 #endif
+    if (link->steps_only) return true;
     // The own-initiative lines: each one's first frame with what it had there (a label, a chevron or its feed line
     // alone), and each one dropped unshown, by its id and reason; never its text.
     if (en::overlay::Surfaces* sf = o.surfaces()) {
@@ -1445,7 +1473,7 @@ en::overlay::Space* overlay_space() noexcept { return g_space != nullptr ? &g_sp
 
 void overlay_served(Shell& s, std::uint64_t now) noexcept {
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
-  if (link == nullptr || (link->served_ms != 0 && now - link->served_ms < 1000)) return;
+  if (link == nullptr || link->steps_only || (link->served_ms != 0 && now - link->served_ms < 1000)) return;
   link->served_ms = now;
   const en::overlay::Overlay::Served v = link->lost ? en::overlay::Overlay::Served{} : link->overlay->served();
   if (v.port != link->served.port) log(Line("served").num("port", v.port).num("tabs", v.tabs));

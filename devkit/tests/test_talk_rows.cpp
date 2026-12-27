@@ -108,7 +108,10 @@ TEST_CASE("talk scripts: every one there is, each once") {
     return scripts.each(files, [&](std::uint32_t n, const Talk& t) { CHECK(all.emplace(n, named_rows(t, kLeads).rows).second); });
   };
   CHECK(look() == 2);  // one script and one binder that can't be read
-  CHECK(all == Named{{301, {1}}, {303, {3}}});
+  // Each on its own: GCC 13 warns at -O1 of a map written out here (-Warray-bounds, in the copy of its lists).
+  REQUIRE(all.size() == 2);
+  CHECK(all.at(301) == std::vector<std::int64_t>{1});
+  CHECK(all.at(303) == std::vector<std::int64_t>{3});
   CHECK(look() == 2);
   CHECK(all.size() == 2);
   // What it saw helps to find one, and one that isn't there is known to be missing.

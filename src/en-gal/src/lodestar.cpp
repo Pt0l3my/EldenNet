@@ -1209,8 +1209,16 @@ constexpr auto kKeys = std::to_array<Key>({
     // Since schema 53 (round 54, where no walk ended): the walks given up, the longest search of their table, and the
     // walk that was not over.
     U("point_left"), U("point_probes_most"), AU("point_under_way"),
+    // Since schema 55 (package 70, the compass; O280): the search for the numbers that turn with the view (lodestar.hpp's
+    // TurnsFound): counts alone. The numbers are in the file beside the report.
+    O("view_turns"), U("turn_looks"), U("turn_unread"), U("turn_stage"), U("turn_again"), U("turn_statics"), U("turn_late_left"),
+    U("turn_kept_bytes"), U("turn_kept_more"), B("turn_deepest"), U("turn_followed"), U("turn_followed_more"),
+    U("turn_holders"), U("turn_holders_more"), U("turn_degrees"), U("turn_changes"), U("turn_bytes"), U("turn_cut"),
+    B("turn_full"), AU("turn_walks"), AU("turn_by_depth"), AU("turn_passes"),
     // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
     O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"), AU("trial_lines"),
+    // Since schema 54 (package 69): the game's own silent sounds, by where they lie and how long they last.
+    AU("trial_sound"),
     // And the talk's words as EldenNet's own reader proved and found them (lodestar.hpp's WordsFound): counts alone.
     O("talk_words"), U("words_looks"), U("words_ready_looks"), U("words_state"), U("words_sheet_miss"), U("words_text_miss"),
     U("words_table"), U("words_lines"), U("words_lines_more"), U("words_read"), U("words_no_text"), U("words_wordless"),
@@ -1245,7 +1253,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 53, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 55, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -1271,7 +1279,7 @@ std::string_view gate_word(const ImageFound& image) {
   return kGate[2];
 }
 
-void numbers(Writer& w, std::string_view key, const std::vector<std::uint32_t>& values) {
+void numbers(Writer& w, std::string_view key, std::span<const std::uint32_t> values) {
   w.begin_array(key);
   for (const std::uint32_t v : values) w.number(v);
   w.end_array();
@@ -2994,12 +3002,39 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "point_under_way", f.under_way);
     w.end_object();
   }
+  if (found.turns) {
+    const TurnsFound& f = *found.turns;
+    w.begin_object("view_turns");
+    w.number("turn_looks", f.looks);
+    w.number("turn_unread", f.unread);
+    w.number("turn_stage", f.stage);
+    w.number("turn_again", f.again);
+    w.number("turn_statics", f.statics);
+    w.number("turn_late_left", f.late_left);
+    w.number("turn_kept_bytes", f.kept_bytes);
+    w.number("turn_kept_more", f.kept_more);
+    w.boolean("turn_deepest", f.deepest);
+    w.number("turn_followed", f.followed);
+    w.number("turn_followed_more", f.followed_more);
+    w.number("turn_holders", f.holders);
+    w.number("turn_holders_more", f.holders_more);
+    w.number("turn_degrees", f.turned);
+    w.number("turn_changes", f.changes);
+    w.number("turn_bytes", f.bytes);
+    w.number("turn_cut", f.cut);
+    w.boolean("turn_full", f.full);
+    numbers(w, "turn_walks", f.walked);
+    numbers(w, "turn_by_depth", f.by_depth);
+    numbers(w, "turn_passes", f.passes);
+    w.end_object();
+  }
   if (found.trials) {
     const TrialsFound& f = *found.trials;
     w.begin_object("trials");
     w.number("trial_looks", f.looks);
     w.boolean("trial_stopped", f.stopped);
     w.number("trial_sheet", f.sheet);
+    numbers(w, "trial_sound", f.sound);
     numbers(w, "trial_spans", f.spans);
     numbers(w, "trial_places", f.places);
     numbers(w, "trial_lines", f.lines);

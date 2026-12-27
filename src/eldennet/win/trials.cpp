@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <span>
+#include <utility>
 
 #include "dll.hpp"
 #include "en/shell/jobcheck.hpp"
@@ -28,6 +29,9 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
       case en::gal::job::Trial::Hush: s.what = trial::What::Hush; break;
       case en::gal::job::Trial::HushFar: s.what = trial::What::HushFar; break;
       case en::gal::job::Trial::HushBoth: s.what = trial::What::HushBoth; break;
+      case en::gal::job::Trial::Mute: s.what = trial::What::Mute; break;
+      case en::gal::job::Trial::MuteShort: s.what = trial::What::MuteShort; break;
+      case en::gal::job::Trial::MuteBoth: s.what = trial::What::MuteBoth; break;
     }
     s.mark = t.mark;
     s.from_ms = t.from_ms;
@@ -39,9 +43,15 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
 
 }  // namespace
 
-Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job)
-    : api_(api), spans_(spans_of(job)), director_(*this, *this, spans_) {
+Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job, std::wstring reader, std::string game)
+    : api_(api), spans_(spans_of(job)), director_(*this, *this, spans_), pipe_(std::move(reader)),
+      ask_(pipe_, std::string(kVersionLabel), std::move(game)) {
   if (std::ranges::any_of(spans_, [](const trial::Span& s) { return s.what != trial::What::Look; })) sheet_ = 1;
+  if (std::ranges::any_of(spans_, [](const trial::Span& s) {
+        return s.what == trial::What::Mute || s.what == trial::What::MuteShort || s.what == trial::What::MuteBoth;
+      })) {
+    sound_[0] = 1;
+  }
   // The reader's thread allocates nothing: every list has its room before that thread sees it.
   for (auto* found : {&mine_, &shared_}) {
     found->spans.reserve(spans_.size() * en::gal::lodestar::TrialsFound::kSpanColumns);
@@ -102,12 +112,53 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
       seen.me = place->player;
     }
   }
+  if (sound_[0] == 1) hand_sounds();
   director_.look(seen);
   gt_ = nullptr;
   backend_ = nullptr;
   block::probe_change(row_stands());
   tell(mine_);
   if (const std::unique_lock<std::mutex> lock(mutex_, std::try_to_lock); lock.owns_lock()) shared_ = mine_;
+}
+
+// In a look, before the plan has it: whose voice to ask about, from the first line learned, and the answer, once.
+void Trials::hand_sounds() noexcept {
+  if (sheet_ == 2) begin_.store(true, std::memory_order_release);
+  if (!answered_.load(std::memory_order_acquire)) {
+    if (voice_.load(std::memory_order_relaxed) != 0) return;
+    trial::RowPlace first;
+    const std::uint32_t line = director_.learned();
+    if (line == 0 || !row(line, first) || first.voice.is == trial::Director::kNone) return;
+    return voice_.store(static_cast<std::uint32_t>(first.voice.is), std::memory_order_release);
+  }
+  using State = en::shell::SilentAsk::State;
+  using Sound = en::shell::SilentAsk::Sound;
+  const Sound &longest = ask_.longest(), &shorter = ask_.shorter();
+  const bool taken = director_.give({longest.number, shorter.number});
+  sound_[0] = ask_.state() == State::None ? 3 : taken ? 2 : 4;
+  if (!taken) return;
+  std::size_t at = 1;
+  for (const Sound* s : {&longest, &shorter}) {
+    sound_[at++] = s->number == 0 ? 0 : s->own ? 1 : 2;
+    sound_[at++] = s->ms;
+  }
+}
+
+bool Trials::ask(std::uint64_t now_ms) {
+  if (answered_.load(std::memory_order_relaxed) || !begin_.load(std::memory_order_acquire)) return false;
+  if (const auto use = pipe_.use()) use_ = *use;  // while it lives
+  ask_.want(voice_.load(std::memory_order_acquire));
+  ask_.step(now_ms);
+  if (!ask_.over()) return false;
+  answered_.store(true, std::memory_order_release);
+  return true;
+}
+
+Trials::Silence Trials::silence() const noexcept {
+  using State = en::shell::SilentAsk::State;
+  const State s = ask_.state();
+  return {s == State::Found ? "found" : s == State::None ? "none" : "failed", ask_.why(), ask_.starts(), ask_.told(),
+          ask_.open_ms(), ask_.took_ms(), use_.most_kb, use_.cpu_ms};
 }
 
 void Trials::hear(const en::proto::GameThread& gt, ErBackend& backend, std::uint32_t marks, std::uint64_t now_us) noexcept {
@@ -134,6 +185,7 @@ void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
   out.looks = looks_;
   out.stopped = api_.stopped() != 0;
   out.sheet = sheet_;
+  out.sound = sound_;
   out.spans.clear();
   out.places.clear();
   out.lines.clear();
@@ -172,6 +224,7 @@ bool Trials::row_stands() const noexcept {
 
 void Trials::leave() noexcept {
   api_.close_all();
+  if (!answered_.load(std::memory_order_relaxed)) (void)pipe_.end();  // no process of ours outlives the round
   block::probe_change(false);
   const std::lock_guard<std::mutex> lock(mutex_);
   tell(shared_);

@@ -1173,10 +1173,11 @@ std::vector<Task> foes_tasks() {
 // steps come from the job's file (tools/spikepkg/jobs; en-gal's job_file.hpp). Keyboard and mouse only.
 
 constexpr const char* kStill = "Hands off the keyboard and the mouse until the time is up.";
-constexpr const char* kJobEndTitle = "Stand a few seconds, then quit the game";
+constexpr const char* kJobEndTitle = "Press F7, stand a few seconds, then quit the game";
 constexpr const char* kJobEnd =
-    "Stand still for about five seconds, then quit the game as you usually do. Whatever happened on the way, this "
-    "job's files are kept in its own folder: go on with the next job.";
+    "F7: this job's files will be packed into one for sending, once the game has closed. Stand still for about five "
+    "seconds, then quit the game as you usually do. Whatever happened on the way, the files are kept in the job's own "
+    "folder.";
 
 Task title_wait() {
   return {TaskKind::Round, "Wait at the title screen",

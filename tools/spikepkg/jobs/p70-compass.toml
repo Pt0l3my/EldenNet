@@ -1,0 +1,82 @@
+# Package 70: where the game's compass is kept (the owner's wish of 2026-12-27, and their "Allow compass changes": O280;
+# Engine's K1214 and K1215 for this way of looking). A reading alone; nothing is changed.
+# Round 38's recording gave the heading and a switch beside it, both in the HUD's object. This round asks: is the switch
+# the compass's own, seen beside a picture with the HUD on, off and by itself; and where is what is drawn? For the second
+# the search (seek.turns) goes behind the HUD's and the menus' pointers and keeps the numbers that turn with the view and
+# come back with it. It begins with the first press. The game's own camera reset gives the same direction twice, since the
+# character stays where it stands.
+# The reset key: the players' wiki (its page on the controls), read 2026-12-27.
+schema = 1
+id = "p70-compass"
+what = "where the game's compass is kept"
+
+[seek]
+turns = true
+fields = ["hud_leads.compass_heading", "hud_leads.compass_on", "hud_leads.hud_state", "menus.screen_state",
+          "menus.open_kinds"]
+
+[[watch]]
+object = "hud"
+from = 0x1000
+span = 0x400
+
+[[step]]
+do = "Stand in the open, away from everybody"
+detail = "ABOUT 6 MINUTES, no fight, any character. WHERE: the grace The First Step, in Limgrave: walk a few steps off it, on foot. No foe near. Then press the lock-on key once (Q or the middle mouse button, unless you changed it): with nobody there it turns the view to behind your character. Hands off, and press Pause."
+button = "I stand, the view behind me"
+expect = ["looks"]
+
+[[step]]
+wait = 90
+mark = true
+title = "Hands off: no step, and don't move the view"
+detail = "Hands off the mouse and the keyboard. The program looks behind the compass for the first time. If you touched the view by mistake, let go and wait: it begins again by itself."
+expect = ["looks", "turned:1"]
+
+[[step]]
+do = "Turn the view a quarter round to the right"
+detail = "The VIEW alone, about 90 degrees: your character must not move, from here to the step with the map. Then hands off for TEN SECONDS, and press Pause."
+button = "Turned right, ten seconds still"
+expect = ["looks", "turned:2"]
+
+[[step]]
+do = "Turn the view one more quarter to the right"
+detail = "Now you look at your character's front. Hands off for TEN SECONDS again, then press Pause."
+button = "Turned again, ten seconds still"
+expect = ["looks", "turned:3"]
+
+[[step]]
+do = "Bring the view back behind your character"
+detail = "With the lock-on key (Q or the middle mouse button, unless you changed it), pressed once: the view swings back behind your character. Hands off for TEN SECONDS, then press Pause."
+button = "The view is behind me again"
+expect = ["looks", "turned:4"]
+
+[[step]]
+do = "Turn the view slowly round, two whole turns"
+detail = "To the right, about 20 seconds for each turn, without a stop if you can. Then press Pause."
+button = "I turned twice round"
+expect = ["looks", "turned:5"]
+
+[[step]]
+do = "Open the map, and close it again"
+detail = "Open the world map, wait five seconds, close it. When you stand in the world again, press Pause."
+button = "The map is closed again"
+expect = ["looks", "field:3"]
+
+[[step]]
+do = "Set the game's HUD to Off"
+detail = "In the game's own menu, under System, look through the pages for the line HUD (On, Auto or Off). REMEMBER how it stands now. Set it to Off and go back to the world, then press Pause. You can't find it? Press Pause and tell me."
+button = "HUD is Off, I am in the world"
+expect = ["looks"]
+
+[[step]]
+do = "Set the game's HUD to Auto"
+detail = "The same line. Set it to Auto, go back to the world, and stand still for TEN SECONDS. Look whether the compass goes away by itself. Then press Pause, whether it went or not, and tell me in the chat."
+button = "HUD is Auto, I stood still"
+expect = ["looks"]
+
+[[step]]
+do = "Set the HUD back as you had it"
+detail = "The same line, as it stood before this job. Back in the world, press Pause."
+button = "HUD is as I had it"
+expect = ["looks"]

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstring>
 #include <map>
 #include <string>
@@ -300,6 +301,39 @@ TEST_CASE("the points of a body: a turn as rows and as columns, and the numbers 
   }
 }
 
+TEST_CASE("the points of a body: on a known road a joint that a person's proportions stretch is kept, a crooked one never") {
+  Game g;
+  const auto feet = g.feet(g.w.player);
+  const std::uint64_t rig = g.w.mem.alloc(0x400);
+  g.w.mem.put<std::uint64_t>(g.w.player + 0x38, rig);
+  const auto put = [&](std::uint32_t at, const std::array<float, 9>& m, float up) {
+    const std::array<float, 3> place{feet[0] + 0.1f, feet[1] + up, feet[2] + 0.2f};
+    for (std::uint32_t r = 0; r < 3; ++r) {
+      for (std::uint32_t c = 0; c < 3; ++c) g.w.mem.put<float>(rig + at + 16 * r + 4 * c, m[3 * r + c]);
+      g.w.mem.put<float>(rig + at + 16 * r + 12, place[r]);
+    }
+  };
+  const float q = std::sqrt(0.5f);  // an eighth of a turn
+  put(0x100, {q, -q, 0, q, q, 0, 0, 0, 1}, 1.3f);
+  put(0x180, {1.2f * q, -0.9f * q, 0, 1.2f * q, 0.9f * q, 0, 0, 0, 1}, 1.4f);  // broader one way and narrower another
+  put(0x200, {1, 0.5f, 0, 0, 1, 0, 0, 0, 1}, 1.5f);                            // its columns lean
+  put(0x280, {1.2f * q, -0.1f * q, 0, 1.2f * q, 0.1f * q, 0, 0, 0, 1}, 1.6f);  // as good as flat
+  const auto found = [&](std::uint32_t only) {
+    g.o.only_word = only;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    std::array<bool, 4> got{};
+    for (std::uint32_t k = 0; k < 4; ++k) {
+      got[k] = File::at(file.subjects[0], Seek::kColumn | Seek::kWorld, 0x10C + 0x80 * k, {0x38}) != nullptr;
+    }
+    return got;
+  };
+  CHECK(found(0x38) == std::array{true, true, false, false});
+  CHECK(found(Seek::kNotRead) == std::array{true, false, false, false});
+}
+
 TEST_CASE("the points of a body: a search told where to begin enters that one pointer of the body, and goes less deep") {
   Game g;
   const Rig mine(g.w, g.w.player, g.feet(g.w.player));
@@ -342,6 +376,93 @@ TEST_CASE("the points of a body: a search told where to begin enters that one po
   };
   CHECK(steps(Seek::kNotRead) == std::array{true, true, true});
   CHECK(steps(Rig::kAt) == std::array{true, false, false});
+}
+
+TEST_CASE("the points of a body: a great one's head lies beyond a person's bounds, and is found within the wider ones") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const std::uint64_t head = g.w.mem.alloc(0x80);
+  g.w.mem.put<std::uint64_t>(mine.rig + 0x48, head);
+  const auto put = [&](float aside, float above) {
+    g.w.mem.put<float>(head + 0x20, mine.feet[0] + aside);
+    g.w.mem.put<float>(head + 0x24, mine.feet[1] + above);
+    g.w.mem.put<float>(head + 0x28, mine.feet[2]);
+  };
+  const auto found = [&](float reach, float highest) {
+    g.o.reach = reach;
+    g.o.highest = highest;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    return File::at(file.subjects[0], Seek::kWorld, 0x20, {Rig::kAt, 0x48}) != nullptr;
+  };
+  for (const auto& [aside, above] : {std::pair{2.5f, 1.5f}, std::pair{0.5f, 4.5f}, std::pair{3.5f, 7.5f}}) {
+    put(aside, above);
+    CHECK_FALSE(found(Seek::kReach, Seek::kHighest));
+    CHECK(found(Seek::kWideReach, Seek::kWideHighest));
+  }
+  for (const auto& [aside, above] : {std::pair{4.5f, 1.5f}, std::pair{0.5f, 8.5f}}) {
+    put(aside, above);
+    CHECK_FALSE(found(Seek::kWideReach, Seek::kWideHighest));
+  }
+}
+
+TEST_CASE("the points of a body: on a known road the joints are kept before places alone, where there is no room for all") {
+  Game g;
+  const std::array<float, 3> feet = g.feet(g.w.player);
+  constexpr std::uint32_t kFull = 15, kSize = 0x4000;
+  std::array<std::uint64_t, kFull> full{};  // before the joints in memory, and as many steps away
+  for (std::uint64_t& at : full) {
+    at = g.w.mem.alloc(kSize);
+    for (std::uint32_t w = 0; w + 12 <= kSize; w += 12) {
+      g.w.mem.put<float>(at + w, feet[0] + 0.3f);
+      g.w.mem.put<float>(at + w + 4, feet[1] + 1.1f);
+      g.w.mem.put<float>(at + w + 8, feet[2] - 0.2f);
+    }
+  }
+  const Rig mine(g.w, g.w.player, feet);
+  for (std::uint32_t k = 0; k < kFull; ++k) g.w.mem.put<std::uint64_t>(mine.rig + 0x48 + 8 * k, full[k]);
+  const auto kept = [&](std::uint32_t only) {
+    g.o.only_word = only;
+    Seek seek(g.o);
+    g.look(seek, 25);
+    const File file(seek.drain());
+    REQUIRE(file.subjects.size() == 1);
+    CHECK(seek.found().points == Seek::kMaxPoints);
+    CHECK(seek.found().points_more > 0);
+    std::uint32_t n = 0;
+    for (std::uint32_t k = 0; k <= Rig::kHead; ++k) {
+      n += File::at(file.subjects[0], Seek::kTurnAfter, 48 * k, {Rig::kAt, Rig::kJoints}) != nullptr ? 1 : 0;
+    }
+    return n;
+  };
+  CHECK(kept(Rig::kAt) == Rig::kHead + 1);
+  CHECK(kept(Seek::kNotRead) < Rig::kHead + 1);
+}
+
+TEST_CASE("the points of a body: one of a low kind with whom the game offers a talk is one who can speak") {
+  Game g;
+  const Rig mine(g.w, g.w.player, g.feet(g.w.player));
+  const Rig theirs(g.w, g.w.npcs[1], g.feet(g.w.npcs[1]));
+  const Rig animal(g.w, g.w.npcs[0], g.feet(g.w.npcs[0]));
+  Seek seek(g.o);
+  std::array<Seek::Near, 2> near{{{g.w.npc_handles[0], g.w.npcs[0], 0, 46'900'008, 1.0f, false},
+                                  {g.w.npc_handles[1], g.w.npcs[1], 1234, 46'040'220, 3.0f, false}}};
+  seek.nearby(near);
+  g.look(seek, 1);
+  near[1].distance = -1.0f;  // the tester has come to stand before them
+  seek.nearby(near);
+  g.look(seek, 25);
+  const lodestar::PointsFound f = seek.found();
+  REQUIRE(f.walked.size() == 24);
+  CHECK(f.walked[8 + 2] == 46'040'220);  // before the animal, though that was the nearer at first
+  CHECK(f.walked[16 + 2] == 46'900'008);
+  CHECK(seek.held().talker);
+  near[1].distance = 3.0f;  // and stays so when they step back
+  seek.nearby(near);
+  g.look(seek, 1);
+  CHECK(seek.held().talker);
 }
 
 TEST_CASE("the points of a body: the nearest are walked too, by the same way, and nobody's object is another's") {

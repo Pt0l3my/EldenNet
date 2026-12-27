@@ -23,6 +23,9 @@ std::string_view to_string(What what) noexcept {
     case What::Hush: return "hush";
     case What::HushFar: return "hush_far";
     case What::HushBoth: return "hush_both";
+    case What::Mute: return "mute";
+    case What::MuteShort: return "mute_short";
+    case What::MuteBoth: return "mute_both";
   }
   return "";
 }
@@ -58,6 +61,13 @@ void Director::heard(std::uint32_t marks, std::uint32_t line, std::uint64_t now_
   heard_ = line;
   heard_mark_ = marks;
   heard_us_ = now_us;
+}
+
+bool Director::give(const Mutes& mutes) noexcept {
+  answered_ = true;
+  if (mutes.longest == 0 || !hands_.give(mutes)) return false;
+  mutes_ = mutes;
+  return true;
 }
 
 void Director::begin(std::size_t i, const Seen& seen) noexcept {
@@ -105,7 +115,7 @@ bool Director::take(const Ask& ask, std::int32_t* id) noexcept {
   return true;
 }
 
-Ask Director::ask_of(const RowPlace& row, Place place, What what) noexcept {
+Ask Director::ask_of(const RowPlace& row, Place place, What what) const noexcept {
   const RowPlace::Number& n = place == Place::LineText        ? row.text
                               : place == Place::LineVoice     ? row.voice
                               : place == Place::LineTextOther ? row.text_other
@@ -116,8 +126,15 @@ Ask Director::ask_of(const RowPlace& row, Place place, What what) noexcept {
   a.address = n.at;
   a.rest = n.is;
   const bool voice = place == Place::LineVoice || place == Place::LineVoiceOther;
-  const bool hush = what == What::Hush || what == What::HushFar || what == What::HushBoth;
-  a.ours = voice && hush ? soundless(n.is, what == What::HushFar) : kNone;
+  switch (what) {
+    case What::Hush:
+    case What::HushFar:
+    case What::HushBoth: a.ours = voice ? soundless(n.is, what == What::HushFar) : kNone; break;
+    case What::Mute:
+    case What::MuteBoth: a.ours = voice ? mutes_.longest : kNone; break;
+    case What::MuteShort: a.ours = voice ? mutes_.shorter : kNone; break;
+    default: a.ours = kNone; break;
+  }
   a.guard[0] = {row.id_at, row.id, 4, 0};
   a.guard[1] = {row.offset_at, row.offset, 8, 0};
   return a;
@@ -146,7 +163,10 @@ void Director::look(const Seen& seen) noexcept {
     case What::Both:
     case What::Hush:
     case What::HushFar:
-    case What::HushBoth: return step_talk(seen);
+    case What::HushBoth:
+    case What::Mute:
+    case What::MuteShort:
+    case What::MuteBoth: return step_talk(seen);
   }
 }
 
@@ -205,7 +225,7 @@ bool Director::open_row(std::uint32_t at) noexcept {
     if (number.is == kNone || number.is == 0) return;  // it has none as it is
     any = take(ask_of(row, place, what), &o.ids[n++]) || any;
   };
-  if (what == What::Text || what == What::Both || what == What::HushBoth) {
+  if (what == What::Text || what == What::Both || what == What::HushBoth || what == What::MuteBoth) {
     one(Place::LineText, row.text);
     one(Place::LineTextOther, row.text_other);
   }
@@ -231,6 +251,12 @@ void Director::close_rows_before(std::uint32_t at) noexcept {
 // its line begins, and a line may be over in no time (round 58: with two rows at a time the third was not reached).
 void Director::step_talk(const Seen& seen) noexcept {
   SpanTold& t = told_[now_];
+  // The silent sound may still be asked for when its step begins: the talk is changed once it has come, or not at all.
+  const bool shorter = t.what == What::MuteShort;
+  if ((shorter || t.what == What::Mute || t.what == What::MuteBoth) && (shorter ? mutes_.shorter : mutes_.longest) == 0) {
+    if (answered_ || seen.line != 0) finish(Why::NoSound);
+    return;
+  }
   std::uint32_t at = 0;
   if (seen.line != 0) {
     const auto found = std::find(talk_.begin(), talk_.end(), seen.line);

@@ -20,23 +20,20 @@
 
 namespace en::launcher::win {
 
-std::optional<fs::path> appdata_folder() {
+namespace {
+
+std::optional<fs::path> known_folder(const KNOWNFOLDERID& which) {
   PWSTR path = nullptr;
   std::optional<fs::path> out;
-  if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, 0, nullptr, &path)) && path != nullptr) {
-    out = fs::path(path);
-  }
+  if (SUCCEEDED(SHGetKnownFolderPath(which, 0, nullptr, &path)) && path != nullptr) out = fs::path(path);
   CoTaskMemFree(path);
   return out;
 }
 
-fs::path downloads_folder() {
-  PWSTR path = nullptr;
-  fs::path out;
-  if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Downloads, 0, nullptr, &path)) && path != nullptr) out = fs::path(path);
-  CoTaskMemFree(path);
-  return out;
-}
+}  // namespace
+
+std::optional<fs::path> appdata_folder() { return known_folder(FOLDERID_RoamingAppData); }
+std::optional<fs::path> downloads_folder() { return known_folder(FOLDERID_Downloads); }
 
 namespace {
 
