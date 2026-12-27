@@ -1,0 +1,59 @@
+#pragma once
+// The search model (O283, O284; proposal 0023 §5.3): a small published net that turns a text into a list of numbers,
+// so that texts of like meaning lie near each other, run by our own code on the processor. It sends nothing anywhere and
+// knows nothing of the game: a text goes in, `dims()` numbers of length one come out.
+//
+// Its file is made by tools/recall/make_model.py from the published weights, all numbers little-endian:
+//   "ENRECALL", the form (u32, 1), the head's length (u32), the head (JSON, spaces at its end), then the body.
+//   The head names each tensor's place in the body. A matrix is one byte a number, a row at a time, then one f32 scale
+//   a row; biases, norms and places are f32; "pieces" is the word list, a line each, its line the piece's number.
+// A Model never changes once it is open, so any number of threads may ask one at a time or together.
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/proto/expected.hpp"
+
+namespace en::recall {
+
+// Which side of a search a text is on: a line that is asked with has the net's own words put before it.
+enum class Side : std::uint8_t { Kept, Asked };
+
+// The way the multiplying is done; the numbers differ in their last digits alone.
+enum class Way : std::uint8_t { Best, Plain };
+
+class Model {
+ public:
+  // The file's bytes, which the model keeps. The error says what is wrong with them.
+  [[nodiscard]] static proto::Expected<std::shared_ptr<const Model>, std::string> open(std::string bytes,
+                                                                                       Way way = Way::Best);
+  virtual ~Model() = default;
+  Model(const Model&) = delete;
+  Model& operator=(const Model&) = delete;
+
+  [[nodiscard]] virtual std::string_view name() const noexcept = 0;
+  [[nodiscard]] virtual std::size_t dims() const noexcept = 0;
+  // The text's numbers, their length one. What is longer than the net's places is cut at its end; a text with no word
+  // in it gets numbers too (the net's own for nothing).
+  [[nodiscard]] virtual std::vector<float> embed(std::string_view text, Side side) const = 0;
+  // The numbers of the pieces a text is cut into, its opening and closing ones among them.
+  [[nodiscard]] virtual std::vector<std::int32_t> cut(std::string_view text, Side side) const = 0;
+
+ protected:
+  Model() = default;
+};
+
+// ---- What is kept of a text: one byte a number ----
+
+// `v` as bytes, its largest number 127.
+[[nodiscard]] std::string pack(std::span<const float> v);
+// How alike a line's numbers and kept ones are: 1 the same, 0 nothing in common. 0 when their counts differ.
+[[nodiscard]] float likeness(std::span<const float> asked, std::string_view kept) noexcept;
+// Two kept ones.
+[[nodiscard]] float likeness(std::string_view a, std::string_view b) noexcept;
+
+}  // namespace en::recall

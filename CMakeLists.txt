@@ -174,6 +174,7 @@ include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link 
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone
 include(cmake/vorbis.cmake)  # libogg and libvorbis (K887), for the voices that the devkit's own process decodes
 include(cmake/mp3.cmake)  # dr_mp3 (proposal 0022), for the player's own sound files, which that process reads too
+include(cmake/search_model.cmake)  # BGE-small (O284), made ready for en-recall, in one folder for every build
 
 # The modules the DLL links hold no static object with a dynamic initialiser (it would run under the loader lock) or
 # with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Nor does a number lose
@@ -201,6 +202,7 @@ add_subdirectory(src/en-prompt)
 add_subdirectory(src/en-proto)
 add_subdirectory(src/en-llm)
 add_subdirectory(src/en-voice)  # the characters' speech: a server's client and the mixer (O260); game-neutral
+add_subdirectory(src/en-recall)  # the search by meaning in what the characters remember (O283); game-neutral
 add_subdirectory(src/en-augur)  # Augur, the event engine (part 11): below en-core, game-neutral
 add_subdirectory(src/en-core)   # the core's v0.1 slice: the lifecycle, the gate, L1, L2 and Dormant (part 5)
 add_subdirectory(src/en-store)  # the SQLite files, migrations and the store's request loop (v0.3; ARCH §2.2, MEM §8)
