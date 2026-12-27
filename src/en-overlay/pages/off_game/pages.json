@@ -2191,7 +2191,8 @@
             {
               "kind": "settings",
               "keys": [
-                "features.memory"
+                "features.memory",
+                "memory.lines"
               ]
             }
           ]

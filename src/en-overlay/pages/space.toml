@@ -1203,6 +1203,21 @@ home = "behaviour.awareness"
 effect = "next_moment"
 availability = "live"
 
+# How many of a character's memories a reply holds (O283; proposal 0023 §5.5), found by what the talk is about.
+[[setting]]
+key = "memory.lines"
+type = "integer"
+default = 8
+min = 3
+max = 16
+step = 1
+label = "Memories in a reply"
+help = "How many of a character's memories of you and of others go into each reply. All of them are kept; these are the weightiest, and those that what you say brings back. More makes each reply cost a little more and start a little later. Takes effect from the next reply."
+synonyms = ["memory", "memories", "remember", "recall", "lines", "prompt", "tokens"]
+home = "behaviour.awareness"
+effect = "next_request"
+availability = "live"
+
 # Behaviour › Speaking up's five (PAGES §4.6.6; O31, O32): who speaks unasked, and thoughts of their own.
 [[setting]]
 key = "features.speak_up"
@@ -3007,7 +3022,7 @@ blocks = [{ kind = "settings", keys = ["features.self_awareness"] }]
 [[page.sections]]
 id = "memory"
 title = "Their memory"
-blocks = [{ kind = "settings", keys = ["features.memory"] }]
+blocks = [{ kind = "settings", keys = ["features.memory", "memory.lines"] }]
 
 [[page.sections]]
 id = "statuses"

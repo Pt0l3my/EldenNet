@@ -116,6 +116,7 @@ std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noex
   if (key == "autonomy.with_you_s") return CountKey{&b.autonomy.with_you_s, core::Autonomy::kWithYou};
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
+  if (key == "memory.lines") return CountKey{&b.memory.lines, core::MemoryLimits::kLines};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
     const auto at = static_cast<core::Reaction>(set - b.reactions.by_id.data());
     return CountKey{&set->cooldown_s, core::Reactions::cooldown(at)};
@@ -444,6 +445,17 @@ void read_pools(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+void read_memory(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "memory." + std::string(k.str());
+    if (k.str() == "lines") {
+      if (const auto n = r.count(v, where, core::MemoryLimits::kLines)) s.behaviour.memory.lines = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 void read_knowledge(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
     const std::string where = "knowledge." + std::string(k.str());
@@ -648,6 +660,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
         } else if (key == "knowledge") {
           if (const toml::table* t = r.table(v, key)) read_knowledge(r, *t, s);
+        } else if (key == "memory") {
+          if (const toml::table* t = r.table(v, key)) read_memory(r, *t, s);
         } else if (key == "safety") {
           if (const toml::table* t = r.table(v, key)) read_safety(r, *t, s);
         } else if (key == "allow") {
@@ -692,6 +706,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   }
   keys.emplace_back(kPoolJobsKey);
   keys.emplace_back("knowledge.lines");
+  keys.emplace_back("memory.lines");
   keys.emplace_back(kSafetyKey);
   for (const std::string_view id : core::kReactionIds) {
     keys.push_back("reactions." + std::string(id) + ".on");
