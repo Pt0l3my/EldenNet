@@ -3179,3 +3179,24 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Two texts were missing** from what counts as told before: what somebody near has just said, and the game's own next line that a reply is to tell. The prompt could deny a name that stood in it. Mended, with a case.
 - (METHOD) A rule that looks at words is tried on a whole list of common words, and on questions as people type them. The list shows how large the gap is, the questions show whether it matters. The list itself (its data is under a share-alike licence) stays out of the repository.
 - **Later (2026-12-27, on feat/lore 561e30142, B183):** 12 of the 380 questions are left, about half of them rightly named, and 277 of the 3,000 words. Of our own 128 characters three are told as unknown by name, Polyanna, Maureen and Ravenmount: their files give a description in place of a name, and the name is the game's alone.
+- **Later (2026-12-27, on feat/lore 486de25d0, B184):** six of the 380 questions are left, all rightly named (football, karate and the like). Of the game's own names only the expansion's are left, and made-up ones are still told as unknown. A question costs what it did.
+
+### y1.202 Voices by name, one sentence a request: tried with 200,000 replies, and what a second recording under one name may do
+
+`2026-12-27` · FACT (tried with a program over the shipped code), LIKELY for the servers · `#devkit` `#voice` `#privacy` · refs: WHY 2082, WHY 2083; asked by Engine (K1247); branch test/said-apart
+
+- **The order holds:** 200,000 random replies of up to six sentences, handed over in random pieces and on random pages, with a voice that is slow or fails, made 644,698 orders. No word was lost or said twice, none came out of its order, and no order held two sentences.
+- **The names hold:** of our 128 characters no two get the same file name, and none becomes a number.
+- **A second recording under one name:** some servers go on using the copy that they were given first. There a sample that EldenNet replaced by itself would have changed nothing that is heard, while the log told of a change. LIKELY, from the code and our own guide. Engine has taken that exchange out since (WHY 2082, 2083).
+- **A test that looks at one request must look at all of one line's:** since each sentence is asked for by itself, a line is several requests. One case still compared the first alone and failed. It puts them together again now.
+
+### y1.203 Deleted from the page, still in the file: what one memory's delete has to take with it
+
+`2026-12-27` · FACT (each find shown by a test that failed first), LIKELY where it says so · `#devkit` `#memory` `#privacy` `#store` · refs: O282, WHY 2085, MEM §9.5; asked by Engine (K1252); branch test/one-memory
+
+- **The words stayed in the save's file.** In the write-ahead log, which a Forget empties and the new change didn't. And in freed pages: `secure_delete = FAST` clears what it writes anyway and leaves a freed page as it was. A character's journal over about 1 KB lies partly in such pages. The second held for a full Forget as well, in every package so far. Mended with `secure_delete = ON` and an emptied log.
+- **What was freed before that** stays until its page is used again. Only a `VACUUM` would clear it. The copies in backups keep the words by design: they are the undo.
+- **A line asked for with the old memory** was still said after the delete. **A talk begun before the store had answered** was told the deleted talk from the session's own copy. Both go with the change now, as with a Forget.
+- **In order as it was:** a rollback brings nothing back, a memory job under way is asked again from the changed journal, an open page says "Gone" by itself, and no log holds the words.
+- **What may come back, LIKELY:** an entry that is made from other memories, such as how somebody sees the player. It is written anew from them at the next update.
+- (METHOD) Whether something is deleted is asked of the bytes of the file, not of a query. And doctest ran a test with two groups of three SUBCASEs three times too often, with none of the second group chosen, so nothing had been deleted there: loops are safer.
