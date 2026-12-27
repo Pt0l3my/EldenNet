@@ -6599,6 +6599,9 @@ the player opens that person. A person or a great foe the game never voices has 
   why one stays silent. Where two share a number of the game's, both get its lines, EldenNet chooses for each, and the
   page says that it isn't sure all of these are theirs, never with whom they share it. A reader that fails is no "none":
   it is asked again, and nothing of the failure is kept.
+- Later (2026-12-27, WHY§2075): among those longer than 3 seconds and shorter than 10, one said very slowly is chosen
+  only where there is nothing better, and one that keeps making the voice late is replaced by itself. The owner had the
+  words fast and the voice seconds after them. What EldenNet chose before is chosen anew; what the player chose stays.
 
 ## O271
 

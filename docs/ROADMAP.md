@@ -4208,6 +4208,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     not hidden, in prealpha.17. Left: the owner's word that nothing covers the list any more.
     Done (2026-12-27): prealpha.17's log has the old window taken down nine seconds after the start and never back, and
     the owner played on with the list and named no cover.
+    Later (2026-12-27, WHY§2076; engine wip/b34): the owner asked for the note's box in this list too, and whatever else
+    the old window still had. The tester writes in the list, over the menu and beside the game, sees there what a key
+    has done, and moves the list to the other side with F7. The research packages show the same list from the next one
+    on (Lodestar's part). For the package after prealpha.18.
 
 ### S13.3 GraceUI 0.4
 
@@ -5876,6 +5880,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O278, WHY§2070; engine wip/b34): the lists of people find somebody by a name not told yet, or by
     the name of our file where they are listed by how they look, and still show the first one alone. Three pages beside
     this one have it too: Custom voice samples, Named NPCs and Conversations. For the package after prealpha.18.
+    Later the same day (WHY§2075; engine wip/b34): in prealpha.18 a guide's voice came seconds after her words. LIKELY
+    from a sample said very slowly: the choice looks at that now, and one that keeps making lines late is replaced by
+    itself. For the same package. Left: the owner's ear.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
