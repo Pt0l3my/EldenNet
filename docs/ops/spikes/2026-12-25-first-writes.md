@@ -426,7 +426,14 @@ panel asks after each change what was seen and heard. The save's compare (sectio
 same character.
 
 **What can go wrong:** what could in round 59, and no more: the talk ends at once, a wrong sound plays, or a line
-hangs, which the talk key or End ends. The number goes back in any case, 110 s after it was written at the latest.
+hangs, which the talk key or End ends. The number goes back in any case, 110 s after it was written at the latest. The
+worst expected is a crash, as in every package that writes. A talk of many lines may see his voice come back near its
+end: three lines of 15 s fit into the 110, eight may not. The sheet says so.
+
+**In the stand-in game** (2026-12-27, before the whole check): the reader's process opens an invented game's files and
+answers from inside the round, one start, half a second each; the three changes stand as planned, for both bodies; all
+16 places go back, and the talk after them is as at first. With no such program beside the DLL nothing is changed, and
+the report says why. The trials' older cases pass as before.
 
 **If it works,** the takeover has its way for the voice for everybody at once, with no write of a new kind, and nobody
 else falls silent. How long EldenNet's own line may then last hangs on question 2. **If it doesn't,** what is left is
