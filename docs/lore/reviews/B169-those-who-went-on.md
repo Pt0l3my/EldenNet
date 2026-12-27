@@ -10,13 +10,13 @@ person's line belongs to the land where they are first met, and is not brought t
 
   | Line | From this step on | Until | Level |
   | --- | --- | --- | --- |
-  | `rya` (Altus Plateau) | `rya.on_plateau` | - | 2 |
+  | `rya` (Altus Plateau) | `rya.on_plateau` | `rya.at_home` | 2 |
   | `corhyn_on_the_road` (Altus Plateau; then on the Greatbridge) | `corhyn.left_hold`; `corhyn.found_master` | `corhyn.in_capital` | 2 |
-  | `corhyn_in_the_capital` (Leyndell) | `corhyn.in_capital` | `corhyn.in_snow` | 2 |
-  | `corhyn_in_the_snow` (Mountaintops) | `corhyn.in_snow` | - | 3 |
+  | `corhyn_in_the_capital` (Leyndell) | `corhyn.in_capital`, once `corhyn.on_bridge` is out | `corhyn.in_snow` | 2 |
+  | `corhyn_in_the_snow` (Mountaintops) | `corhyn.in_snow`, once `corhyn.not_gone` is out | `corhyn.in_ash` or `corhyn.lost` | 3 |
   | `millicent_on_the_plateau` (Altus Plateau; then in Dominula) | `millicent.went_on`; `.armed`; `.at_windmill` | `millicent.in_snows` | 2 |
-  | `millicent_in_the_snow` (Mountaintops) | `millicent.in_snows` | - | 3 |
-  | `boggart` (the capital's outer moat) | `boggart.at_moat` | - | 2 |
+  | `millicent_in_the_snow` (Mountaintops) | `millicent.in_snows` | `millicent.at_tree` | 3 |
+  | `boggart` (the capital's outer moat) | `boggart.at_moat` | `boggart.dying` | 2 |
 
 - **They say what has been seen, and name nobody.** Why each of them went, and what becomes of them, stays out. The
   people of that land, the guided, travellers and traders hold the lines, the last three as hearsay.
@@ -47,3 +47,21 @@ person's line belongs to the land where they are first met, and is not brought t
 - In the manor its guests are found while they live there, and not before.
 - How the characters tell these lines has not been tested. They are built like the ones V89 asks about, so V89's result
   comes first.
+
+## The second reading (K1179, 2026-12-27)
+
+The Engine read the seven lines. The words are fine as they are. Six of the lines began or ended at a wrong moment, and
+the table above has the mended ones. Two kinds of fault:
+
+- **No end.** Four lines went on after their person had left: `rya`, `corhyn_in_the_snow`, `millicent_in_the_snow` and
+  `boggart`.
+- **Too early.** The game moves somebody at a load, not at the step. Two numbers say that the man in the robe still
+  stands in the old place though the step has come. His own stages read them, and the lines didn't.
+
+While one of those two numbers stands, nothing is told of him at all. The Engine would have the older line last until
+then. A library line may not rest on a number that goes out again, so it can only close early. The gap lasts until the
+next load.
+
+A test now walks the stages of all four in order, 27 moments. At each it checks the stage and the one line that is
+told, or that none is. On the lines as they were it fails at nine moments, and they are the six faults the Engine
+found. With the mends, 132 of 132 tests and all 1,172 cases pass.
