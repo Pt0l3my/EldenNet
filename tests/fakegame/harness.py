@@ -9489,6 +9489,13 @@ SOAK_PLAYED = os.environ.get("EN_SOAK_PARTS", ",".join(SOAK_PARTS)).split(",")
 # stutter each ten, and a loading screen in the talk's middle and in the menu's.
 SOAK_PARTS["storm"] = ("--move-every", "300", "--hitch-every", "601", "--hitch-ms", "300", "--reload-at", "10,2500,3560")
 SOAK_KB_SHORT, SOAK_KB_HOUR, SOAK_KB_LONG = 1024, 256, 64  # the heap's growth a round at most, by the rounds played
+# By hand too: EN_SOAK_STORE names a playthrough's file that soak_store.py made, in which the character holds hundreds of
+# memories when the play begins. The talk then asks for one of them, and two new ones are made of it. EN_SOAK_BIGGER names
+# the player's bigger search model, whole, as its author gives it: it finds them in the shipped one's place.
+SOAK_STORE, SOAK_BIGGER = os.environ.get("EN_SOAK_STORE"), os.environ.get("EN_SOAK_BIGGER")
+if SOAK_STORE:
+    SOAK_PARTS["talk"] = (SOAK_PARTS["talk"][0], "1620:Which smith did you send me to,2220:Does the lamp ever go out")
+SOAK_SETTINGS = '[memory]\nsearch_model = "bigger"\n' if SOAK_BIGGER else ""
 SOAK_KEYS = os.environ.get("EN_SOAK_KEYS")  # keys of one's own in place of the parts', to say which press a growth is of
 
 
@@ -9540,6 +9547,24 @@ def soak_words(n):
     return ["%s %s " % (pick(a, 0), pick(b, 1)), "%s " % pick(c, 2), "%s." % pick(d, 3)]
 
 
+def soak_memory(n):
+    """What the model makes of a talk: one memory, ever the same, or two that no other talk of the run has."""
+    summary = "A traveller stood by the lamp. " + "".join(soak_words(n))
+    if not SOAK_STORE:
+        return json.dumps(dict(FORGET_MEMORY, summary=summary))
+    kin = ("sister", "uncle", "neighbour", "teacher", "cousin", "captain", "landlord", "grandmother")
+    did = ("mended", "sold", "buried", "stole", "carved", "painted", "lost", "borrowed")
+    what = ("a fishing boat", "two silver spoons", "an old saddle", "a church bell", "a cradle", "forty sheep",
+            "a map of the coast", "their wedding ring")
+    when = ("the winter of the flood", "a harvest without rain", "the last fair", "a long siege", "the year the well "
+            "dried", "a wedding", "the first snow", "a week of fog")
+    kept = ["The Tarnished said their %s %s %s in %s." % (kin[k % 8], did[(k // 8 + k) % 8], what[(k * 3 + k // 8) % 8],
+                                                          when[(k * 5 + k // 64) % 8]) for k in (2 * n, 2 * n + 1)]
+    one = FORGET_MEMORY["keepsakes"][0]
+    return json.dumps(dict(FORGET_MEMORY, summary=summary, keepsakes=[
+        dict(one, text=text, weight=0.3 + 0.1 * (n % 4), subjects=["their family"]) for text in kept]))
+
+
 def install_soak(paths):
     install_barks("none")(paths)  # GraceUI, and the soldiers' card for the foe
     held = os.path.join(paths["appdata"], "EldenNet", "overrides")
@@ -9548,8 +9573,7 @@ def install_soak(paths):
     server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
                                     open_models=["invented-lantern-a"])
     server.scripted = Endless(soak_words)
-    server.memories = Endless(lambda n: json.dumps(dict(FORGET_MEMORY, summary="A traveller stood by the lamp. " +
-                                                        "".join(soak_words(n)))))
+    server.memories = Endless(soak_memory)
     server.prompts, server.names = collections.deque(maxlen=20), collections.deque(maxlen=20)
     TALK_RUNS[paths["case"]] = server
     with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "w") as f:
@@ -9558,6 +9582,13 @@ def install_soak(paths):
     folder = os.path.join(paths["case"], "eldenring")
     make_account(folder, STORE_ACCOUNTS[1], name="invented.co2", mtime=time.time() - 60)
     paths["eldenring"] = folder
+    if SOAK_STORE:
+        saves = os.path.join(paths["appdata"], "EldenNet", "saves", STORE_ACCOUNTS[1])
+        os.makedirs(saves)
+        shutil.copy2(SOAK_STORE, saves)
+    if SOAK_BIGGER:
+        os.makedirs(os.path.join(paths["appdata"], "EldenNet", "search"))
+        shutil.copy2(SOAK_BIGGER, os.path.join(paths["appdata"], "EldenNet", "search", "bekko-embedding-v1-a25m.gguf"))
 
 
 def soak_outside(paths, out):
@@ -9576,6 +9607,10 @@ def soak_outside(paths, out):
                                            int(said["Threads"]), len(os.listdir("/proc/%s/fd" % pid))))
         except (OSError, KeyError, ValueError, IndexError):
             continue  # it has ended meanwhile
+    held = store_paths(paths)
+    if held:
+        out.setdefault("store", []).append([os.path.getsize(held[0] + tail) // 1024 if os.path.exists(held[0] + tail)
+                                            else 0 for tail in ("", "-wal")])
 
 
 def soak_watch(paths, out, over):
@@ -9645,6 +9680,10 @@ def check_soak(r):
     for who in ("game", "launcher"):
         for t, kb, threads, files in d.get(who, []):
             print("  %s from outside: private_kb=%d threads=%d files=%d" % (who, kb, threads, files))
+    print("  the playthrough's file and its journal, KB: %s" % d.get("store"))
+    for kind in ("cost", "answers", "memory_recall", "search"):
+        for e in r.events("ELDENNET", kind):
+            print("  %s %s" % (kind, e["_rest"]))
     for folder, _, names in os.walk(os.path.join(r.paths["appdata"], "EldenNet")):
         for name in names:
             size = os.path.getsize(os.path.join(folder, name))
@@ -9693,7 +9732,8 @@ case("launcher-eldennet-graceui-soak", LGAME + ["--dll", "{eldennetdll}", "--con
           *(("--blocks", os.environ["EN_SOAK_BLOCKS"]) if "EN_SOAK_BLOCKS" in os.environ else ()),
           frames=SOAK_ROUND * SOAK_ROUNDS + 1200),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
-     timeout=180 + SOAK_ROUNDS * 200, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_soak),
+     timeout=180 + SOAK_ROUNDS * 200,
+     prepare=install_eldennet(TALK_SETTINGS + SOAK_SETTINGS, probe=True, then=install_soak),
      during=during_soak, check=check_soak,
      what="a long play, round after round of the same two minutes with a browser coming and going: nothing the game "
           "holds grows from round to round")
