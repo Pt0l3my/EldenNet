@@ -62,6 +62,12 @@ enum class JointLook : std::uint8_t { Good, OtherBody, NoTable, NoTurn, Neck, He
 inline constexpr std::size_t kJointLooks = 7;
 using JointCounts = std::array<std::uint64_t, kJointLooks>;
 [[nodiscard]] const char* to_string(JointLook l) noexcept;  // "good", "other_body", "no_table", "no_turn", ...
+// What the last look saw whose rows were read and refused, for the log (WHY§2062): the lengths of the head's three rows
+// and the most that two of them lean to each other, in thousandths, then from the neck to the head, the head over the
+// feet and how far aside, in millimetres. Zero throughout: none was.
+inline constexpr std::array<const char*, 7> kJointSeen = {"row_a",   "row_b", "row_c",   "lean",
+                                                          "neck_mm", "up_mm", "aside_mm"};
+using JointSeen = std::array<std::int32_t, kJointSeen.size()>;
 
 struct BackendOptions {
   ReadBudget budget;
@@ -166,6 +172,7 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::uint64_t odd_slots() const noexcept { return odd_slots_; }
   // The looks for the place of somebody's head, by how each ended (JointLook), one look a frame for everybody asked for.
   [[nodiscard]] const JointCounts& joint_looks() const noexcept { return joint_looks_; }
+  [[nodiscard]] const JointSeen& joint_seen() const noexcept { return joint_seen_; }
   // The game's objects at the last look, by their items' places (roles::Item), a bit each: in the low half the ones
   // that were there, in the high half the ones this build has a place for. 0 before the first look.
   [[nodiscard]] std::uint64_t objects() const noexcept {
@@ -930,6 +937,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint64_t reading_since_us_ = 0;  // when the snapshot under way began
   std::uint64_t odd_slots_ = 0;
   JointCounts joint_looks_{};
+  JointSeen joint_seen_{};
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;
   // The watch list and its order by group (preallocated), the retired lists, the pending look-ups.

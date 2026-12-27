@@ -2199,24 +2199,32 @@ bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
 
 namespace {
 
-// One row of the table: three times four floats, the last of each its place, the others a turn. Nothing where the turn
-// is none (three equal lengths at right angles).
-std::optional<std::array<float, 3>> joint_of(const std::array<float, 12>& row) {
-  std::array<std::array<float, 3>, 3> a{};
-  std::array<float, 3> at{};
-  for (std::size_t r = 0; r < 3; ++r) {
-    for (std::size_t i = 0; i < 3; ++i) a[r][i] = row[4 * r + i];
-    at[r] = row[4 * r + 3];
-  }
-  const auto dot = [&](std::size_t p, std::size_t q) { return a[p][0] * a[q][0] + a[p][1] * a[q][1] + a[p][2] * a[q][2]; };
-  const float size = dot(0, 0);
-  if (!(size > 0.1f && size < 25.0f) || !finite3(at)) return std::nullopt;
+// One row of the table: three times four floats, the last of each its place, the others its turn and its size.
+struct JointRow {
+  std::array<float, 3> at{}, size{};  // the lengths of the three
+  float lean = 0.0f;                  // the most that two of them are off the right angle, as a cosine
+};
+JointRow joint_row(const std::array<float, 12>& row) {
+  JointRow j;
+  const auto dot = [&row](std::size_t p, std::size_t q) {
+    return row[4 * p] * row[4 * q] + row[4 * p + 1] * row[4 * q + 1] + row[4 * p + 2] * row[4 * q + 2];
+  };
+  for (std::size_t r = 0; r < 3; ++r) j.at[r] = row[4 * r + 3], j.size[r] = std::sqrt(dot(r, r));
   for (std::size_t p = 0; p < 3; ++p) {
-    for (std::size_t q = p; q < 3; ++q) {
-      if (!(std::fabs(dot(p, q) - (p == q ? size : 0.0f)) < 0.02f * size)) return std::nullopt;
-    }
+    const std::size_t q = (p + 1) % 3;
+    if (const float by = j.size[p] * j.size[q]; by > 0.0f) j.lean = std::max(j.lean, std::fabs(dot(p, q)) / by);
   }
-  return at;
+  return j;
+}
+// Whether anything stands there at all. The three needn't be of one length nor at right angles: a body made taller or
+// broader than the common one draws its joints with it. In the owner's evening with 0.1.0-prealpha.17 not one of 12,788
+// looks at people of the common body held to that, though the player and one other had (WHY§2062). What tells a head
+// from something else is where it stands: a neck's length from the neck, over the feet and near them.
+bool stands(const JointRow& j) {
+  return finite3(j.at) && std::all_of(j.size.begin(), j.size.end(), [](float s) { return s > 0.1f && s < 10.0f; });
+}
+std::int32_t thousandths(float v) {
+  return std::isfinite(v) ? static_cast<std::int32_t>(std::clamp(v, -999.0f, 999.0f) * 1000.0f) : 999'999;
 }
 
 }  // namespace
@@ -2249,14 +2257,21 @@ std::optional<ErBackend::HeadAt> ErBackend::head_joint(const GameThread& gt, con
   };
   const auto neck_row = row(body->neck), head_row = row(body->head);
   if (!neck_row || !head_row) return none(JointLook::NoTable);
-  const auto neck = joint_of(*neck_row), head = joint_of(*head_row);
-  if (!neck || !head) return none(JointLook::NoTurn);
+  const JointRow neck = joint_row(*neck_row), head = joint_row(*head_row);
   const auto length = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
-  const std::array<float, 3>&h = *head, &n = *neck;
+  const std::array<float, 3>&h = head.at, &n = neck.at;
   const float long_m = length(h[0] - n[0], h[1] - n[1], h[2] - n[2]), up = h[1] - feet[1];
-  if (!(long_m >= body->neck_from_m && long_m <= body->neck_to_m)) return none(JointLook::Neck);
-  if (!(up >= body->low_m && up <= body->high_m)) return none(JointLook::Height);
-  if (!(length(h[0] - feet[0], 0.0f, h[2] - feet[2]) <= body->aside_m)) return none(JointLook::Aside);
+  const float aside = length(h[0] - feet[0], 0.0f, h[2] - feet[2]);
+  const auto refused = [&](JointLook why) {
+    joint_seen_ = {thousandths(head.size[0]), thousandths(head.size[1]), thousandths(head.size[2]),
+                   thousandths(head.lean),    thousandths(long_m),       thousandths(up),
+                   thousandths(aside)};
+    return none(why);
+  };
+  if (!stands(neck) || !stands(head)) return refused(JointLook::NoTurn);
+  if (!(long_m >= body->neck_from_m && long_m <= body->neck_to_m)) return refused(JointLook::Neck);
+  if (!(up >= body->low_m && up <= body->high_m)) return refused(JointLook::Height);
+  if (!(aside <= body->aside_m)) return refused(JointLook::Aside);
   ++joint_looks_[static_cast<std::size_t>(JointLook::Good)];
   return HeadAt{h, body->crown_m};
 }
