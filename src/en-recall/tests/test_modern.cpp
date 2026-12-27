@@ -76,9 +76,23 @@ TEST_CASE("the bigger net's kind gives the numbers its reference gives, by eithe
 }
 
 // EN_BIG_SEARCH_MODEL=<the file as its author publishes it> looks at the real one too: 137 MB that no build fetches.
+std::string big_model() {
+#if defined(_MSC_VER)  // whose library marks getenv unsafe
+  char* value = nullptr;
+  std::size_t size = 0;
+  if (_dupenv_s(&value, &size, "EN_BIG_SEARCH_MODEL") != 0 || value == nullptr) return {};
+  const std::string out(value);
+  std::free(value);
+  return out;
+#else
+  const char* value = std::getenv("EN_BIG_SEARCH_MODEL");
+  return value == nullptr ? std::string() : value;
+#endif
+}
+
 TEST_CASE("the bigger model itself gives the published one's numbers") {
-  const char* path = std::getenv("EN_BIG_SEARCH_MODEL");
-  if (path == nullptr) {
+  const std::string path = big_model();
+  if (path.empty()) {
     MESSAGE("EN_BIG_SEARCH_MODEL names no file: not looked at");
     return;
   }
