@@ -1,0 +1,18 @@
+# The replies of v101-names-miriel.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A captive of an old family, my child."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A knight of the lake's royal house."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "She taught what I teach."
+first_token_ms = 600
+chunk_ms = 40

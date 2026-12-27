@@ -420,7 +420,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b185 = e.id == "lore.customs.war.arms" || e.id == "lore.customs.roads.heights" ||
                       e.id == "lore.powers.grace.passing";
     const bool b184 = e.id == "lore.peoples.ancients.beastmen" || e.id == "lore.peoples.ancients.broken_city";
+    // B186: Tarnished and others of name whom the player meets as foes.
+    const bool b186 = e.id.starts_with("lore.figures.by_name.");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b186 ? "B186-fighters-by-name"
                         : b185 ? "B185-the-practical-questions"
                         : b184 ? "B184-the-last-foes-by-name"
                         : b183 ? "B183-by-the-names-players-know"
@@ -535,6 +538,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.as_found.nepheli", "lore.figures.as_found.rogier", "lore.figures.as_found.thops",
                    "lore.figures.as_found.miriel", "lore.figures.as_found.boggart", "lore.figures.as_found.gowry",
                    "lore.figures.as_found.hyetta", "lore.figures.as_found.edgar", "lore.figures.as_found.goldmask",
+                   "lore.figures.by_name.vargram", "lore.figures.by_name.wilhelm", "lore.figures.by_name.alberich",
+                   "lore.figures.by_name.istvan", "lore.figures.by_name.anastasia", "lore.figures.by_name.godefroy",
+                   "lore.figures.by_name.moongrum", "lore.figures.by_name.miriam",
                    "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
                    "lore.figures.carian.seluvis",
                    "lore.figures.carian.loretta", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",

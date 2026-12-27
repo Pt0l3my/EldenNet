@@ -21,6 +21,12 @@ known topic fact s0 text lore.beasts.horrors.star_beasts
     them without a touch.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.by_name.moongrum
+    Moongrum was one of the knights of the Carian royal house. There were never twenty of them, and yet they held their
+    own against the best that the Golden Order sent.
+known topic fact s0 text lore.figures.by_name.miriam
+    Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
+    of the lake.
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
@@ -56,7 +62,7 @@ known topic fact s0 text lore.peoples.sorcerers.joined#seed
     the seed of a star.
 known topic fact s0 text lore.peoples.sorcerers.starcallers
     Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
-    chose that name for themselves, and they tear rocks from the ground to fling at whoever comes near.
+    chose that name for themselves, and they turn on whoever comes near.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy

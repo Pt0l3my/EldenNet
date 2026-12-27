@@ -44,10 +44,7 @@ see = [
   "place.sellia_town_of_sorcery", "place.caelid_highway", "place.redmane_castle",
   "place.cathedral_of_dragon_communion", "place.arena_of_caelid", "place.dragonbarrow", "place.haligtree",
   "place.mistwood", "power.scarlet_rot", "material.mushrooms", "material.dull_yellow_flowers", "person.millicent",
-  "person.polyanna", "person.anastasia",
-  "place.caves_of_caelid",
-  "people.traders_of_caelid",
-  "place.landmarks_of_caelid",
+  "person.polyanna", "place.caves_of_caelid", "people.traders_of_caelid", "place.landmarks_of_caelid",
 ]
 opens = "start"
 
@@ -215,8 +212,7 @@ see = [
   "beast.dragons", "beast.gargoyles", "custom.oracle_envoys", "person.shardbearers", "event.shattering",
   "people.perfumers", "people.omens", "place.altus_plateau", "place.mountaintops_of_the_giants",
   "power.ancient_dragons", "power.erdtree", "power.three_fingers", "power.elden_ring", "person.esgar",
-  "person.godfrey_shade", "person.morgott", "person.mohg", "person.ordovis", "person.vargram", "person.wilhelm",
-  "event.war_with_the_ancient_dragons",
+  "person.godfrey_shade", "person.morgott", "person.mohg", "person.ordovis", "event.war_with_the_ancient_dragons",
   "place.landmarks_of_leyndell",
 ]
 opens = "part"
@@ -422,7 +418,7 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.manor"]
 see = [
   "person.rennala", "person.iji", "person.blaidd", "person.seluvis", "place.liurnia_of_the_lakes",
-  "place.highways_of_liurnia", "place.three_sisters", "person.loretta", "person.moongrum", "person.pidia",
+  "place.highways_of_liurnia", "place.three_sisters", "person.loretta", "person.pidia",
 ]
 opens = "start"
 
@@ -576,9 +572,9 @@ regions = ["roundtable"]
 entries = ["lore.places.roundtable.hold", "lore.places.roundtable.company"]
 see = [
   "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
-  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha", "power.erdtree",
-  "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances", "person.dung_eater",
-  "person.alberich", "person.vyke",
+  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",
+  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances",
+  "person.dung_eater", "person.vyke",
 ]
 opens = "part"
 

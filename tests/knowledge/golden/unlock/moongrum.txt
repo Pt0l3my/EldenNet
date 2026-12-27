@@ -105,6 +105,9 @@ known topic fact s0 text lore.customs.war.arms#pair
     hand is left to guard with.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.by_name.miriam
+    Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
+    of the lake.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic fact s0 text lore.figures.carian.rennala#left
@@ -222,7 +225,7 @@ known topic fact s0 text lore.peoples.sorcerers.joined#seed
     the seed of a star.
 known topic fact s0 text lore.peoples.sorcerers.starcallers
     Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
-    chose that name for themselves, and they tear rocks from the ground to fling at whoever comes near.
+    chose that name for themselves, and they turn on whoever comes near.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy

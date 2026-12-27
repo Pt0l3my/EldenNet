@@ -116,7 +116,7 @@ known topic fact s0 text lore.peoples.sorcerers.joined#seed
     the seed of a star.
 known topic fact s0 text lore.peoples.sorcerers.starcallers
     Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
-    chose that name for themselves, and they tear rocks from the ground to fling at whoever comes near.
+    chose that name for themselves, and they turn on whoever comes near.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -196,6 +196,12 @@ known topic rumour s0 v0 lore.figures.as_found.thops#seen
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
     shack near Sellia.
+known topic rumour s0 text lore.figures.by_name.moongrum
+    Moongrum was one of the knights of the Carian royal house. There were never twenty of them, and yet they held their
+    own against the best that the Golden Order sent.
+known topic rumour s0 text lore.figures.by_name.miriam
+    Miriam was one of those who taught sorcery to the Carian royal house, and stayed on in the Carian Study Hall, east
+    of the lake.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left
