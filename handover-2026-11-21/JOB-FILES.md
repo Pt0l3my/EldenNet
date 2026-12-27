@@ -165,9 +165,11 @@ end the steps that were not gathered by number, with a second run of the job, wh
   for the first walk, 10 for a copy). Kept is what goes by one a line, or by one step a line, or is one thing on one line and
   another on the rest, and a pointer that goes by one step a line. It is followed by its way from the menus at every look,
   so past both ends, into a shop and through a list opened anew; and the objects on the way tell their small numbers that
-  change (whether the window is seen). It writes `lodestar-turns.bin` as `turns` does, its schema 2; `turns.py marker` lists
+  change (whether the window is seen); as each is first seen, and as it comes back, it tells its small numbers that stand
+  still too, and how many bytes lie between where two pointers side by side lead: a list's number of entries is one or the
+  other (Engine's K1348). It writes `lodestar-turns.bin` as `turns` does, its schema 2; `turns.py marker` lists
   the numbers, the likeliest first, and with an object's number what stirred in it. Never told: a whole number above 31, what
-  reads as letters in either kind of text, and where a pointer stands (only how far it moved). `marker:1` to `marker:4` ask
+  reads as letters in either kind of text, and where a pointer stands (only how far it moved, or how far the next is from it). `marker:1` to `marker:4` ask
   for the passes, `marker:5` for a marker that has moved since. A press before its line's pass is done ends the search, and the
   report says so (`turn_missed`). Not together with `turns`. THE MOUSE moves the lit line, so such a job says to leave it alone.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
