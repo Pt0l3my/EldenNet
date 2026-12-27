@@ -1006,3 +1006,16 @@ topic = "mend my sword"
 [[alias]]
 says  = ["smith near", "smith nearby", "smith close by", "smith live near"]
 topic = "smith around"
+
+# B168: other ways to ask what a land's own lines answer. The topics are `near` words there.
+[[alias]]
+says  = ["buy supplies", "buy arrows", "buy anything", "buy some things", "buy some supplies", "need to buy", "buy food"]
+topic = "buy goods"
+
+[[alias]]
+says  = ["old tombs", "tombs nearby", "tombs near here", "find a tomb", "know of a tomb", "old graves around"]
+topic = "any tombs"
+
+[[alias]]
+says  = ["whose knights", "whose camp", "whose men", "whose troops", "whose army"]
+topic = "whose soldiers"

@@ -1344,6 +1344,9 @@ known topic rumour s0 text lore.things.wayside.stakes
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic fact s2 text lore.places.underground.rivers#city
     Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground.
++ known topic fact s0 text lore.places.underground.traders#siofra
+    By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
+    outside.
 + known topic fact s2 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 
@@ -1668,6 +1671,9 @@ known topic rumour s0 text lore.things.wayside.stakes
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic fact s2 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic fact s0 text lore.places.underground.traders#siofra
+    By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
+    outside.
 + known topic fact s2 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 

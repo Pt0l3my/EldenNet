@@ -618,7 +618,7 @@ entries = ["lore.places.underground.rivers"]
 see = [
   "people.people_of_the_night", "place.murkwater_gorge", "power.erdtree", "material.healing_herbs",
   "material.mushrooms", "material.stones_of_gas_and_acid", "person.devin", "beast.astel", "beast.regal_ancestor",
-  "people.clay_priests",
+  "people.clay_priests", "people.traders_under_the_earth",
 ]
 opens = "start"
 

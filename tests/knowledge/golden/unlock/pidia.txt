@@ -642,6 +642,11 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     cliff.
 known topic rumour s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
+known topic rumour s0 text lore.places.underground.traders#siofra
+    By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding
+    outside.
+known topic rumour s0 text lore.places.underground.traders#ainsel
+    By the Ainsel a trader camps in the large stone ruins in the south-west.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge

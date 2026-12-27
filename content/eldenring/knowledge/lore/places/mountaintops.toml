@@ -58,7 +58,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "zamor"
   topics  = ["zamor", "ruined town", "knights in the snow", "up in the snow", "live in the snow", "lives in the snow"]
-  near    = ["town", "the knights", "these knights", "those knights", "village"]
+  near    = ["town", "the knights", "these knights", "those knights", "village", "whose knights"]
   lexicon = ["Zamor", "Grand", "Lift", "Rold"]
   text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 
@@ -181,7 +181,7 @@ audience = ["home:mountaintops", "faction:merchants", "kind:trader", "kind:trave
 when    = ["true"]
 spoiler = 0
 topics  = ["trader in the snow", "trader of the mountaintops"]
-near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.mountaintops.traders"]
 lexicon = ["Mountaintops", "Stargazers'", "Ruins"]
 content = "base"

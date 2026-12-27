@@ -86,3 +86,26 @@ content = "base"
 drafted = "assisted"
 review  = "B25-the-far-places"
 text    = "In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his dynasty to begin."
+
+# B168: who trades by the two rivers. Rumour even to other traders.
+[[entry]]
+id      = "lore.places.underground.traders"
+audience = ["faction:merchants~rumour", "kind:trader~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader below the ground", "trader by the rivers below"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
+src     = ["lore-note:places.underground.traders"]
+content = "base"
+drafted = "assisted"
+review  = "B168-questions-that-found-nothing"
+
+  [[entry.part]]
+  id      = "siofra"
+  lexicon = ["Siofra"]
+  text    = "By the Siofra a trader sits high up in a ruin in the middle of the valley, and the way in is by the scaffolding outside."
+
+  [[entry.part]]
+  id      = "ainsel"
+  lexicon = ["Ainsel"]
+  text    = "By the Ainsel a trader camps in the large stone ruins in the south-west."
