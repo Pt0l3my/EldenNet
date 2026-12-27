@@ -476,11 +476,11 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   }
   // What the answer says is over, and nothing the persona never forgets nor what the answer changed just now.
   if (o.contains("over") && o["over"].is_array()) {
-    const auto prot = protected_keepsake(old);
     for (const json& given : o["over"]) {
       if (!given.is_string()) continue;
       const std::string id = given.get<std::string>();
-      if (std::ranges::find(known, id, &Keepsake::id) == known.end() || (prot && old.keepsakes[*prot].id == id)) continue;
+      const auto was = std::ranges::find(known, id, &Keepsake::id);
+      if (was == known.end() || was->weight >= kNeverForgotten - 1e-9) continue;
       const auto it = std::ranges::find(out, id, &Keepsake::id);
       if (it != out.end() && std::ranges::find(known, *it) == known.end()) continue;
       if (it != out.end()) out.erase(it);

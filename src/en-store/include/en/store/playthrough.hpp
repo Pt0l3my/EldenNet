@@ -45,8 +45,8 @@ struct Playthrough {
 [[nodiscard]] Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c);
 // Every memory a row of its own (memories.cpp; proposal 0023 §5.1). What a journal version adds to them, in its own
 // transaction: the memories of its list and of `beyond` that are new or changed, and the word that one is over. More
-// than kMemoriesMax of one character on one journey: those over go first, then the lightest and oldest, never one that
-// is not to be forgotten or stands on the list.
+// than kMemoriesMax of one character on one journey: those over go first, whatever they weighed, then the lightest and
+// oldest, never one that is not to be forgotten or stands on the list.
 inline constexpr std::int64_t kMemoriesMax = 5000;
 [[nodiscard]] Result<void> keep_memories(Playthrough& pt, const proto::db::CommitJournal& c);
 // The newest wording of every memory the character holds, by number.

@@ -856,6 +856,34 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
   CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
 }
 
+TEST_CASE("memory job: what is over goes, but nothing they never forget, whoever it is about") {
+  const Shipped s;
+  JobInput in = talks_input(s, talks());
+  Journal j;
+  j.version = 1;
+  const auto held = [](std::string id, std::string about, double weight) {
+    Keepsake k;
+    k.id = std::move(id);
+    k.text = "Something of " + about + ".";
+    k.about = std::move(about);
+    k.basis = Keepsake::Basis::Seen;
+    k.weight = weight;
+    return k;
+  };
+  j.keepsakes = {held("k1", "tarnished", 0.9), held("k2", "tarnished", 0.9), held("k3", "self", 0.7),
+                 held("k4", "world", 0.65), held("k5", "npc:oda", 0.9)};
+  in.journal = j;
+  in.older = {held("k6", "npc:oda", 0.75), held("k7", "tarnished", 0.3)};  // beyond the short list
+  json answer = json::parse(reply(json::array(), "", nullptr, 0, json::array({"k1", "k4"})));
+  answer["over"] = json::array({"k1", "k2", "k3", "k4", "k5", "k6", "k7", "k99", 3});
+  ValidateCtx ctx;
+  const auto v = validate_reply(answer.dump(), "stop", in, ctx);
+  REQUIRE(v.has_value());
+  CHECK(v->over == std::vector<std::string>{"k4", "k7"});
+  REQUIRE(v->journal.keepsakes.size() == 1);  // the others leave the short list, and are memories still
+  CHECK(v->journal.keepsakes[0].id == "k1");
+}
+
 TEST_CASE("memory job: a companion who travels along remembers the lands, one line each, and no place's number (O242)") {
   const Shipped s;
   proto::db::JobInputResult r = talks();
