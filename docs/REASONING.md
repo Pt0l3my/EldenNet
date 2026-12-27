@@ -2092,6 +2092,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2074 | 2026-12-27 | The keys' age is watched by a lint, and the prompt's own words are counted both ways | FACT, DECIDED, METHOD | `#engine` `#spoilers` `#tests` |
 | 2075 | 2026-12-27 | A voice sample said very slowly makes the voice late | LIKELY | `#voice` |
 | 2076 | 2026-12-27 | What stands on another program's screen has an end of its own | METHOD | `#launcher` `#testing` |
+| 2077 | 2026-12-27 | A question that takes the wrong thing for granted beats the line, unless one sentence holds both | FACT | `#lore` `#prompt` |
+| 2078 | 2026-12-27 | The name that stands with its line only once the player has said it does no harm | FACT | `#lore` `#recall` |
+| 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
 
 ## Entries
 
@@ -29498,3 +29501,36 @@ still names the person or the place.
 - So a case for something that is drawn asks the picture both ways, for when it is there and for when it is gone.
 - The list can't be dragged by the mouse: over the menu GraceUI has the pointer, beside it the game has. F7 moves it to
   the other side.
+
+### 2077. A question that takes the wrong thing for granted beats the line, unless one sentence holds both
+
+`2026-12-27` · FACT · `#lore` `#prompt` · refs: WHY 2067
+
+- "Who is held in ...?", asked once the captive had gone. The line said "stands empty now" in its first sentence and
+  named the captive in the second, and the smaller model told in 4 replies that somebody is held there now.
+- With captive and emptiness in one sentence, the captive first ("The one who was held in ... is in it no more"), none
+  of 32 replies says so, one of them doubtful. The larger model never fell for it.
+- So whatever a question may take for granted belongs in the sentence that denies it (Lore's sheets V92, B178 and V93).
+
+### 2078. The name that stands with its line only once the player has said it does no harm
+
+`2026-12-27` · FACT · `#lore` `#recall` · refs: WHY 2066, WHY 2073
+
+- The rule of WHY 2073, tried with one line a person. Asked by name for five who are there, both models told where in 80
+  of 80 replies. Nobody else was given a name in any of 80 more, from a talk that went on after the name and from two
+  questions for names that we had made up, and those two were known to nobody.
+- What is asked for must come first in its sentence, too: a line on string that began "A lump of grease with a string to
+  it" was told rightly in 1 of 8 by the smaller model, which made up uses for the rest.
+- What a prompt offers is nearly always taken: a saying that "may fit this once" was said in 15 of 16 replies, and an
+  opening word that one "may begin with" in 16 of 16. How often a thing is said is for the draw to settle, not for the
+  word "may" (Lore's sheet V93).
+
+### 2079. A record's title brings everything under it
+
+`2026-12-27` · METHOD · `#lore` `#recall` `#encyclopedia` · refs: WHY 2057
+
+- 28 new lines on small places went into the encyclopedia's records of their lands, and from then on each question with
+  the land's name in it brought them, and older lines fell out. The same came from topics that held the land's name.
+- In records of their own, and with topics that name no land, 9 of 1,635 questions still change, and none loses a line
+  that answered it.
+- Only the comparison of all picks before and after shows it: each new line by itself looked right (Lore's sheet B180).
