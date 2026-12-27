@@ -7,6 +7,8 @@
 schema = 1
 id = "p69-mute"
 what = "Varre's repeated words, his voice led to a silent sound"
+# Rides along, read alone: 3063 is LIKELY the high plateau reached. This character has not been there: it should be clear.
+flags = [[3063, 3063]]
 
 [seek]
 fields = ["talk_record.speaker", "menus.subtitle_talk", "menus.open_kinds", "menus.screen_state"]

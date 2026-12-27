@@ -172,7 +172,7 @@ What it reads and writes
   what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up. It calls nothing in the
   game and hooks nothing.
   READS, by guarded copies from a thread of its own, what the rounds before read: which place in the game's memory holds
-  which of its main objects; your character and those near you, five times a second; 209 of the game's event flags; and
+  which of its main objects; your character and those near you, five times a second; 210 of the game's event flags; and
   the numbers that say which menu is up. Which lines Varre spoke is kept in memory alone while the job runs: no number
   of a line, and no word of one, goes into any file. How long each of them stood does, counted 1, 2, 3.
   YOUR GAME'S FILES, by eldennet-devkit.exe: a program of its own that EldenNet starts beside the game for this one
