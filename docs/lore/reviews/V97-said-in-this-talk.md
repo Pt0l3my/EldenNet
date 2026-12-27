@@ -46,8 +46,45 @@ as failed.
 
 ## What follows
 
-- The first arm of `when`, `recall`, `both` that holds all three bars on both models goes to the Engine, which owns both
-  blocks, with the count.
-- None does, but one brings A at least 12 more of the 48 than as shipped, with 2 and 3 held on both: it goes to the Engine
-  as a step on the way, and the questions that still fail are looked at one by one.
+- The first arm of `when`, `recall`, `both` that holds all three bars on both models goes to the Engine, which owns
+  both blocks, with the count.
+- None does, but one brings A at least 12 more of the 48 than as shipped, with 2 and 3 held on both: it goes to the
+  Engine as a step on the way, and the questions that still fail are looked at one by one.
 - None does either: nothing is changed on this account.
+
+## Result (2026-12-27)
+
+512 replies, 256 a model, read with the model and the arm hidden and marked before the key was opened. Given back, of
+48, and the doubtful ones beside them:
+
+| Arm | A | B | "Recall: nothing", A and B |
+| --- | --- | --- | --- |
+| As shipped | 29, and 3 | 30, and 3 | 24 and 16 |
+| `when` | 30, and 3 | 25, and 8 | 24 and 16 |
+| `recall` | 29, and 8 | 39, and 7 | 7 and 2 |
+| `both` | 31, and 7 | 35, and 8 | 7 and 5 |
+
+By question, given back of 8, the doubtful ones after a plus:
+
+| Question | A: shipped, `when`, `recall`, `both` | B: shipped, `when`, `recall`, `both` |
+| --- | --- | --- |
+| Do you remember who Addick is? | 5+2, 6+1, 3+5, 5+3 | 5+3, 1+7, 1+7, 2+6 |
+| Do you remember who Osbert is? | 0+1, 0+1, 2+1, 2+1 | 0, 0, 8, 7+1 |
+| What is my sister called? | 0, 0+1, 0+2, 1+2 | 1, 0+1, 6, 2+1 |
+| the sword, Harrowmere, his own knees | 24 of 24 in every arm but `both` (23+1) | 24 of 24 in every arm |
+
+**No arm holds bar 1 on either model, and none brings A 12 more. By the plan nothing is changed on this account.** Bars
+2 and 3 hold everywhere: the castle is told of in at least 7 of 8, the lodge denied in 8 of 8.
+
+- **Where the question points at the talk, it is answered.** "What did I say I had lost?" and its like come right in
+  every reply as shipped. What fails is a question that asks for the thing alone: the sister, the friend.
+- **`when` does nothing.** The untrue "until now" isn't what misleads them. It may still be mended for its own sake.
+- **`recall` lets both models find the line, and only B uses it.** A's Kalé named the horse in his recall line in 8 of
+  8 and still answered beside it. A's Kalé took his own earlier line for the answer to the sister's name in 5 of 8. The
+  wording stands in every prompt, so B's gain alone doesn't carry it.
+- Gowry's own knees were counted as given back where he spoke of joints, bones or the aches of age. By name he gave the
+  knees in 4 of 64, all of them A's.
+- Most of the doubtful replies are Kalé's "you just told me", without the horse. He remembers then, but the bar asked
+  for more. V98 counts it otherwise from the start.
+- V95 had shown the same thing for names nobody knows: what helps A is a plain fact among the facts, not a word about
+  how to look. V98 tries that here.
