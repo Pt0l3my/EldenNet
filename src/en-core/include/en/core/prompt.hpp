@@ -106,6 +106,7 @@ struct DialogueContext {
   // Block 11's matter to be told on this turn, the game's own next lines (game_lines.hpp; proposal 0017); null: none.
   const Passage* passage = nullptr;
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
+  bool plainly = false;                    // block 11 asks for no Recall line: the last try's held no answer
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
   // The talk's number: with the replies so far it settles on which turns block 11 lends the persona one of its openers

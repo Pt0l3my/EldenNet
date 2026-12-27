@@ -475,8 +475,8 @@ TEST_CASE("store: a trim takes journal and lived versions after the cut, lowers 
 
 TEST_CASE("store: a trim queues again a done job whose version went, and a conversation cut too short takes its job") {
   // MEM §9.6's T1, both ways: a conversation's job ran and wrote its version; a trim in the conversation's last reply
-  // takes the version back. With 2 of the Tarnished's lines and 4 committed still kept, the job is queued again, down
-  // to the last kept line; cut below that (MEM §3.1), the job goes. Two jobs left with the same lines are one.
+  // takes the version back. With a line of the Tarnished's and its answer still kept, the job is queued again, down to
+  // the last kept line; cut below that (MEM §3.1), the job goes. Two jobs left with the same lines are one.
   for (const bool short_cut : {false, true}) {
     CAPTURE(short_cut);
     Rig rig;
@@ -515,8 +515,8 @@ TEST_CASE("store: a trim queues again a done job whose version went, and a conve
     j.job = id;
     rig.ok(rig.send(j));
     rig.ok(rig.send(db::Close{}));
-    // Short: between the first reply's pages (1 line of the Tarnished's, 2 committed); else between the second's.
-    const db::Opened o = rig.open_at(short_cut ? kHour + 3000 : kHour + 10000);
+    // Short: before the first reply (a line of the Tarnished's that nobody answered); else between the second's pages.
+    const db::Opened o = rig.open_at(short_cut ? kHour + 1500 : kHour + 10000);
     REQUIRE(o.rollback.kind == db::Rollback::Kind::Trimmed);
     CHECK(rig.count("npc_journal") == 0);
     CHECK(rig.count("memory_progress") == 0);  // no version left: no watermark, as before the first commit
@@ -671,6 +671,8 @@ TEST_CASE("store: one memory is taken away or worded anew by itself, in every ve
   REQUIRE(card().talk);
   CHECK(card().talk->conv == c);
   CHECK(card().talk->last == taken_in);
+  CHECK(card().talk->said == "I was a baker.");
+  CHECK(card().talk->lines == 2);
   REQUIRE(card().lived);
   const SaveFolder f = save_folder(rig.dir.path() / "saves", the_key().steamid64);
   CHECK_FALSE(fs::exists(f.backups() / "pt-s3-0a1b2c3d.2.sqlite"));

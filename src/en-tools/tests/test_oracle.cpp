@@ -448,7 +448,7 @@ TEST_CASE("oracle (MEM 9.6): Keep keeps every row in a new epoch, and a later cr
       "persona, key"};
   std::vector<std::vector<std::string>> before;
   for (const std::string& q : first) before.push_back(rows(file, q));
-  REQUIRE(before[3].size() == 6);  // Kalé's v1 to v3, and the Lantern-Keeper's, who only stood by
+  REQUIRE(before[3].size() == 8);  // Kalé's v1 to v4, and the Lantern-Keeper's, who mostly stood by
   REQUIRE(before[4].size() == 1);  // lived v1
   REQUIRE(before[5].size() == 1);  // slew:godrick's proof, which v3 promoted: kept as long as v3 is
   // An older save, after A's conversation and its job, before C's: the choice, Keep, and a new conversation.
@@ -598,9 +598,10 @@ TEST_CASE("oracle (MEM 12.11): star_falls, Kalé's steps, as the file holds them
   const std::string kale = "SELECT value FROM npc_facts WHERE journey = 1 AND persona = 'kale' AND key = ";
   // E: one keepsake, the claim, checked as slew:radahn and proved at the commit; the star's keepsake, which cites only
   // the world's line, was the world model's and is not in the journal.
-  CHECK(one(before, "SELECT json_array_length(keepsakes) FROM npc_journal WHERE persona = 'kale'") == "1");
-  CHECK(one(before, "SELECT json_extract(keepsakes, '$[0].check_key') FROM npc_journal WHERE persona = 'kale'") ==
-        "slew:radahn");
+  const std::string journal = " FROM npc_journal WHERE persona = 'kale' ORDER BY version";
+  CHECK(rows(before, "SELECT json_array_length(keepsakes)" + journal) ==
+        std::vector<std::string>{"0|", "1|", "1|"});  // A's, D's and E2's, each talk a job of its own (WHY§2102)
+  CHECK(one(before, "SELECT json_extract(keepsakes, '$[0].check_key')" + journal + " DESC LIMIT 1") == "slew:radahn");
   CHECK(one(before, kale + "'verified:slew:radahn'") == "1");
   CHECK(number(before, "SELECT count(*) FROM npc_journal, json_each(keepsakes) k WHERE json_extract(k.value, "
                        "'$.text') LIKE '%star%'") == 0);
@@ -614,7 +615,7 @@ TEST_CASE("oracle (MEM 12.11): star_falls, Kalé's steps, as the file holds them
   const std::string f = std::to_string(sf.steps[load].pt);
   CHECK(number(all, "SELECT count(*) FROM events WHERE journey = 1 AND kind IN ('PlayerSaid', 'NpcSaid') AND "
                     "t_play_ms > " + f) == 0);
-  CHECK(number(all, "SELECT count(*) FROM npc_journal") == 0);
+  CHECK(rows(all, "SELECT version, json_array_length(keepsakes)" + journal) == std::vector<std::string>{"1|0|"});  // A's
   CHECK(rows(all, kale + "'verified:slew:radahn'").empty());
   CHECK(rows(all, kale + "'world_cued'").empty());
   CHECK(one(all, kale + "'world_seen'") == "[[\"w:castle_fallen\",\"rumour\"]]");
@@ -650,11 +651,13 @@ TEST_CASE("oracle (MEM 12.11's T7, T3): world trims around the general and the s
   for (int i = 0; cuts.size() < 10 && i < 1000; ++i) {
     const std::size_t k = pick(rng);
     if (s.steps[k].kind != Kind::Wait || (k > d && k <= jobs + 1)) continue;
-    bool talking = false;
+    bool talking = false, asked = false;
     for (std::size_t j = 0; j < k; ++j) {
       if (s.steps[j].kind == Kind::Open) talking = true;
-      if (s.steps[j].kind == Kind::Esc) talking = false;
+      if (s.steps[j].kind == Kind::Esc) talking = false, asked = true;
+      if (s.steps[j].kind == Kind::WaitJobs) asked = false;
     }
+    if (asked) continue;
     const std::int64_t at = full.step_pt[k] + (full.step_pt[k + 1] - full.step_pt[k]) / 3;
     if (std::any_of(cuts.begin(), cuts.end(), [&](const Cut& x) { return x.pt == at; })) continue;
     cuts.push_back(cut_at("seeded-" + std::to_string(cuts.size()), full, at, !talking));

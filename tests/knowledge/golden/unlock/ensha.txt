@@ -339,7 +339,7 @@ known topic rumour s0 v0 lore.places.limgrave.talk#now
     The talk in Limgrave is, as ever, of its lord up at Stormveil, and of those who go up to serve him and do not come
     down whole.
 known topic rumour s0 text lore.places.limgrave.animals
-    Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood.
+    The sheep, deer and hares of Limgrave are harmless, but its wolves and the bears of the Mistwood are not.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -352,8 +352,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 known topic rumour s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic rumour s0 text lore.places.liurnia.animals
-    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
-    lobsters.
+    The deer and tortoises about Liurnia's lake are harmless, but the huge crabs and great lobsters in its water are
+    not.
 known topic rumour s0 text lore.places.mountaintops.snows#way
     The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
     Grand Lift of Rold.
@@ -370,7 +370,7 @@ known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 known topic rumour s0 v0 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
 known topic rumour s0 text lore.places.weeping_peninsula.animals
-    Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats.
+    The sheep and tortoises of the Weeping Peninsula are harmless, but its wolves and great bats are not.
 known topic rumour s0 text lore.things.wayside.pointing_statues
     By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
     the nearest catacomb, and a light runs from it when it is touched.

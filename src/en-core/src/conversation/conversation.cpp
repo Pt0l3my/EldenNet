@@ -13,6 +13,7 @@
 #include <variant>
 
 #include "en/core/companions.hpp"
+#include "en/core/courtesy.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"  // weapon_shown
 #include "en/core/lived.hpp"
@@ -150,6 +151,7 @@ struct ReplyRun {
   Mono waited_to = 0;  // its first page was there and waited for the player's own line to end, last so then
   bool regenerated = false;
   std::optional<HardList> reminder;
+  bool plainly = false;  // the second try after a Recall line with no answer: it isn't asked for again
   std::shared_ptr<const LightKeys> light;  // the light check's keys this request's prompt left (O224); none: unchecked
   std::unique_ptr<SentenceStream> stream;
   std::unique_ptr<ReplyLint> lint;
@@ -1792,6 +1794,7 @@ struct Conversation::Impl {
     ctx.recap = recap;
     ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;
+    ctx.plainly = r.plainly;
     ctx.tally = conv->tally;  // block 11's tic note, carried from reply to reply
     ctx.talk = conv->id;      // on which turns block 11 lends an opener or a saying
     // Block 5b's lines: what the persona knows at its stage, set out positively (MEM §12.6; O36, O86).
@@ -1823,8 +1826,14 @@ struct Conversation::Impl {
       for (std::size_t i = from; i < split; ++i) {
         moment.before += (moment.before.empty() ? "" : " / ") + conv->turns[i].text;
       }
+      // A greeting, a thank-you or a farewell is about nothing: by meaning "Good morning." lies near all that ever
+      // happened of a morning (WHY§2102).
+      const bool courtesy = !recap.empty() && std::ranges::all_of(recap, [&](const std::string& said) {
+        return only_courtesy(said, ctx.name);
+      });
+      if (courtesy) moment.line.clear(), moment.before.clear();
       moment.people = known.people;
-      moment.keys = known.spoken;
+      if (!courtesy) moment.keys = known.spoken;
       if (const proto::WorldSnapshot* s = snap(); s != nullptr && s->place) moment.place = s->place->place_id;
       for (const auto& [reply, ids] : conv->reminded) {
         if (reply != r.id && reply + 2 >= r.id) moment.lately.insert(moment.lately.end(), ids.begin(), ids.end());
@@ -2196,11 +2205,16 @@ struct Conversation::Impl {
   // model's for a reason of its own text is a hard hit of its first sentence (§8.4: regenerate once, then deflect),
   // not the provider's error path: one the opener rule left with interjections alone (WHY§809), or one with a Recall
   // line and nothing after it (O181), the line never closed among them: the model stopped there, or went on with the
-  // answer in the same line (WHY 1885). Any other ends its sentences; one with none goes the provider's path.
+  // answer in the same line (WHY 1885). The second try after such a line asks for no Recall line: a model that lost the
+  // answer to it once does so again, and the player got a deflection (WHY§2103). Any other ends its sentences; one with
+  // none goes the provider's path.
   void stream_ended(ReplyRun& r) {
     if (!r.kept_any && !r.sentences_done) {
       LintAction action = r.lint->end().action;
-      if (action == LintAction::Pass && r.stream->recall_line()) action = LintAction::Regenerate;
+      if (action == LintAction::Pass && r.stream->recall_line()) {
+        action = LintAction::Regenerate;
+        r.plainly = true;
+      }
       if (action == LintAction::Regenerate && !r.regenerated) return regenerate(r, std::nullopt);
       if (action == LintAction::Regenerate || action == LintAction::Deflect) return deflect(r);
     }
@@ -2582,10 +2596,16 @@ struct Conversation::Impl {
     c.reason = why;
     c.player_lines = conv->player_lines;
     c.committed = conv->committed;
+    // Where the persona spoke first, "Thanks." may be the answer to something.
+    const auto matter = [&](const Turn& t) {
+      return t.who == Turn::Who::Tarnished && !only_courtesy(t.text, conv->name);
+    };
+    c.told = (!conv->turns.empty() && conv->turns.front().who != Turn::Who::Tarnished) ||
+             std::ranges::any_of(conv->turns, matter);
     c.shown_context = shown_context_json();
     c.known = known_json();
     commit(std::move(c));
-    // The memory job (≥ 2 player lines and ≥ 4 committed, DESIGN §8.6) is v0.3's, with the store.
+    // The memory job (a line of the player's answered, DESIGN §8.6) is v0.3's, with the store.
     ++epoch;
     quiet_until = now + T::kQuietBarksMs;
     out->ended = why;

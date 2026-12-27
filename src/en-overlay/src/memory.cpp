@@ -679,12 +679,35 @@ std::string whom(const LivedFacts& l, const JourneyFacts& j) {
 
 struct Memory {
   std::string item;
-  std::string kind;  // our words for what it is
+  std::string title;  // what it is about, in a few words
   std::string text;
   std::optional<std::uint64_t> pt;
   const KeepsakeFacts* keepsake = nullptr;
   bool talk = false;
 };
+
+// A memory's title: what it is about, by the first of the phrases it is found again by. Whom it is about in nearly every
+// memory (the Tarnished, and the character's own name) says nothing of this one. Without any, whom it is about.
+constexpr std::size_t kTitleMost = 48, kTitlePhrases = 3;
+std::string title_of(const KeepsakeFacts& k, const MemberFacts& m, const JourneyFacts& j) {
+  const auto plain = [](std::string s) {
+    for (char& c : s) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    return s.rfind("the ", 0) == 0 ? s.substr(4) : s;
+  };
+  std::string out;
+  std::size_t phrases = 0;
+  for (const std::string& s : k.subjects) {
+    const std::string p = plain(s);
+    if (p.empty() || p == "tarnished" || p == "player" || p == plain(m.name)) continue;
+    if (!out.empty() && out.size() + 2 + s.size() > kTitleMost) continue;
+    out += (out.empty() ? "" : ", ") + s;
+    if (++phrases == kTitlePhrases) break;
+  }
+  if (out.empty()) out = about_word(k, j);
+  if (out.empty()) out = "A memory";
+  if (out[0] >= 'a' && out[0] <= 'z') out[0] = static_cast<char>(out[0] - 'a' + 'A');
+  return out;
+}
 
 // Everything they remember that a prompt may show of itself, each once, in the order it is read in.
 std::vector<Memory> memories_of(const MemberFacts& m, const JourneyFacts& j) {
@@ -692,7 +715,7 @@ std::vector<Memory> memories_of(const MemberFacts& m, const JourneyFacts& j) {
   if (!m.summary.empty()) {
     out.push_back(Memory{std::string(proto::db::kSummaryItem), "The story so far", m.summary, m.written_pt});
   }
-  for (const KeepsakeFacts& k : m.keepsakes) out.push_back(Memory{k.item, "A memory", k.text, k.pt, &k});
+  for (const KeepsakeFacts& k : m.keepsakes) out.push_back(Memory{k.item, title_of(k, m, j), k.text, k.pt, &k});
   if (!m.told_name.empty()) {
     out.push_back(Memory{std::string(proto::db::kNameItem),
                          m.told_name_heard ? "The name they overheard" : "The name you told them", m.told_name, {}});
@@ -701,26 +724,31 @@ std::vector<Memory> memories_of(const MemberFacts& m, const JourneyFacts& j) {
     out.push_back(Memory{std::string(proto::db::kFeelingItem), "What your last talk left", m.feeling, m.written_pt});
   }
   for (const LivedFacts& l : m.lived) {
-    std::string kind;
+    std::string title;
     switch (l.kind) {
       case LivedFacts::Kind::Sees: {
         const std::string who = whom(l, j);
-        kind = who.empty() ? std::string("How they see you") : "How they see " + who;
+        title = who.empty() ? std::string("How they see you") : "How they see " + who;
         break;
       }
-      case LivedFacts::Kind::Wants: kind = "What they want now"; break;
-      case LivedFacts::Kind::Learned: kind = "What they learned"; break;
-      case LivedFacts::Kind::Self: kind = "How they see themselves"; break;
-      case LivedFacts::Kind::Manner: kind = "How they speak with you"; break;
+      case LivedFacts::Kind::Wants: title = "What they want now"; break;
+      case LivedFacts::Kind::Learned: title = "What they learned"; break;
+      case LivedFacts::Kind::Self: title = "How they see themselves"; break;
+      case LivedFacts::Kind::Manner: title = "How they speak with you"; break;
     }
-    out.push_back(Memory{l.item, std::move(kind), l.text, l.pt});
+    out.push_back(Memory{l.item, std::move(title), l.text, l.pt});
   }
   if (m.talk) {
-    Memory t{std::string(proto::db::kTalkItem), "Your last talk", "All that was said, word for word.", m.talk->pt};
+    // By your first line of it, for that is what you know it by.
+    std::string words = m.talk->said.empty() ? std::string("All that was said, word for word.")
+                                             : "You said: \"" + m.talk->said + "\"";
+    const std::uint32_t more = m.talk->lines > 1 && !m.talk->said.empty() ? m.talk->lines - 1 : 0;
+    if (more != 0) words += more == 1 ? " And one more line." : " And " + std::to_string(more) + " more lines.";
+    Memory t{std::string(proto::db::kTalkItem), "Your last talk, word for word", std::move(words), m.talk->pt};
     t.talk = true;
     out.push_back(std::move(t));
   }
-  for (const KeepsakeFacts& k : m.others) out.push_back(Memory{k.item, "A memory", k.text, k.pt, &k});
+  for (const KeepsakeFacts& k : m.others) out.push_back(Memory{k.item, title_of(k, m, j), k.text, k.pt, &k});
   return out;
 }
 
@@ -797,7 +825,7 @@ json memory_document(const MemoryFacts& f, const JourneyFacts& j, const MemberFa
         "They tell it to themselves from all of the others, and write it anew after each talk. It may still speak of a "
         "memory you deleted: edit it, or delete it too."}}})}});
   }
-  return json{{"title", it.kind}, {"blocks", std::move(blocks)}};
+  return json{{"title", it.title}, {"blocks", std::move(blocks)}};
 }
 
 // The meetings: "once, after 50 min of play", "4 times, first after 10 min of play and last after 2 h 30". One time to
@@ -1461,7 +1489,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     std::size_t bytes = 0;
     for (const Memory& x : held) {
       const std::string id = std::string(*key) + "." + x.item;
-      json r = {{"id", id}, {"text", row_text(x.text)}, {"kind", x.kind}, {"when", x.pt ? play_clock(*x.pt) : std::string()}};
+      json r = {{"id", id}, {"about", x.title}, {"text", row_text(x.text)}, {"when", x.pt ? play_clock(*x.pt) : std::string()}};
       if (x.keepsake != nullptr) {
         r["stays"] = stays_word(x.keepsake->stays);
         if (!x.keepsake->subjects.empty()) r["subjects"] = x.keepsake->subjects;  // the search's alone
@@ -1478,7 +1506,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
       memories.push_back(std::move(r));
     }
     const std::size_t listed = memories.size();
-    json columns = json::array({column("text", "Memory"), column("kind", "What it is"),
+    json columns = json::array({column("about", "About"), column("text", "Memory"),
                                 column("stays", "How much it matters"), column("when", "Play time")});
     if (const std::size_t all = count_of(*m, *f->journey(k_of->first)); all > listed && !m->others.empty()) {
       item("Memories", grouped(all) + ", of which the newest are listed");

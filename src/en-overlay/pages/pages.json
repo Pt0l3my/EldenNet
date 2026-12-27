@@ -2116,16 +2116,13 @@
               "filter_bar": {
                 "search": {
                   "columns": [
+                    "about",
                     "text",
                     "subjects"
                   ],
                   "label": "Find a memory"
                 },
                 "filters": [
-                  {
-                    "column": "kind",
-                    "label": "What it is"
-                  },
                   {
                     "column": "stays",
                     "label": "How much it matters"

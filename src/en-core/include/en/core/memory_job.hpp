@@ -48,6 +48,7 @@ struct JobLine {
   bool just_now = false;   // a "just now" context line
   bool exchange = false;   // a talk between NPCs, the Tarnished no part of it (MEM §3.1)
   bool took_part = false;  // an exchange the persona spoke in
+  bool begins = false;     // Talk: the first line here of its conversation; it answers nothing said in another
   proto::EventId event = 0;
   // What a keepsake citing it takes (MEM §2.3; O202): the ref it stores (Keepsake::refs: "e:<event id>", "u:<unit>",
   // "i:<item>", "c:<conversation id>"), the kind it makes it, its events' subjects and objects (the keeper and `mute`

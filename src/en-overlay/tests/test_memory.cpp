@@ -377,28 +377,31 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
 TEST_CASE("memory pages: each memory has a row of its own, opens whole, and can be worded anew or deleted alone") {
   const json now = MemoryPages::body("journal/2.lantern_keeper", world())["memories"]["rows"];
   REQUIRE(now.size() == 3);
-  CHECK(now[0]["kind"] == "The story so far");
+  CHECK(now[0]["about"] == "The story so far");
   CHECK(now[1] == json{{"id", "2.lantern_keeper.k1"}, {"text", "They said they would bring oil for the lamp."},
-                       {"kind", "A memory"}, {"when", "10 min"}, {"stays", "Ordinary"},
+                       {"about", "Oil, a promise"}, {"when", "10 min"}, {"stays", "Ordinary"},
+                       {"subjects", {"the Tarnished", "oil", "a promise"}},
                        {"weigh", "2.lantern_keeper.k1"},
                        {"delete", "2.lantern_keeper.k1"}, {"edit", "2.lantern_keeper.k1"},
                        {"whole", "They said they would bring oil for the lamp."}});
-  CHECK(now[2]["kind"] == "Your last talk");
+  CHECK(now[2]["about"] == "Your last talk, word for word");
+  CHECK(now[2]["text"] == "You said: \"I will bring you oil.\" And one more line.");
   CHECK(now[2]["delete"] == "2.lantern_keeper.talk");
   CHECK_FALSE(now[2].contains("edit"));  // a record of what was said: it can go, and says nothing else
   // An earlier journey's are read alone, and every kind there is has its words.
   const json then = MemoryPages::body("journal/1.lantern_keeper", world())["memories"]["rows"];
-  std::vector<std::string> kinds;
+  std::vector<std::string> titles;
   for (const json& r : then) {
-    kinds.push_back(r["kind"].get<std::string>());
+    titles.push_back(r["about"].get<std::string>());
     CHECK_FALSE(r.contains("edit"));
     CHECK_FALSE(r.contains("delete"));
     CHECK_FALSE(r.contains("weigh"));
     const json whole = MemoryPages::body("memory.one/" + r["id"].get<std::string>(), world());
-    CHECK(whole["title"] == r["kind"]);
+    CHECK(whole["title"] == r["about"]);
     CHECK(whole["blocks"].size() >= 2);
   }
-  CHECK(kinds == std::vector<std::string>{"The story so far", "A memory", "What your last talk left", "How they see you",
+  // A memory of before there were subjects says whom it is about.
+  CHECK(titles == std::vector<std::string>{"The story so far", "You", "What your last talk left", "How they see you",
                                           "How they see Merrit of the Ferry", "What they want now"});
   // A long one is cut at a word in its row, and whole in what opens.
   MemoryFacts f = *world();

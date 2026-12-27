@@ -228,7 +228,13 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
                            "Farewell for now.", "Well met!", "See you soon.", "Good night", "I should be going.",
                            "I must be off now. Farewell, Ysolde.", "I'll be on my way, then.", "I have to go.",
                            "Until we meet again.", "Thank you. I'd better be going.", "I will go now.",
-                           "It's time to go, my friend.", "I'll leave you to it"}) {
+                           "It's time to go, my friend.", "I'll leave you to it",
+                           // As players type them (QY292).
+                           "hiya", "yo", "sup", "gm", "ty", "thx", "cya", "cheers", "goodnight", "evenin",
+                           "ah, hello", "oh hi", "ok bye", "okay, goodbye then", "thanks a lot", "many thanks",
+                           "I thank you", "hello stranger", "Hail, merchant", "nice to meet you", "Good day.",
+                           "good day to you, sir", "farewell, see you around", "thanks, that's all for now", "hello?",
+                           "Hey, Ysolde?"}) {
     CAPTURE(line);
     CHECK(courtesy({line}));
   }
@@ -236,7 +242,9 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
                            "Good evening. I am back from the ford.", "You.", "Farewell, and mind the ford you spoke of.",
                            "Hello, 3 times now.", "Hello Ysolde, hello, hello, my good old friend, hello.",
                            "I must go to the castle.", "I will go.", "I should leave the ring with you.",
-                           "Must I be going?", "I'll be off to the ford.", "I must go on. Tell me of the ford."}) {
+                           "Must I be going?", "I'll be off to the ford.", "I must go on. Tell me of the ford.",
+                           "ok", "no thanks", "How are you?", "Hello, who are you?", "Is that all?", "that is all",
+                           "I was a smith.", "good old stranger", "Later."}) {
     CAPTURE(line);
     CHECK_FALSE(courtesy({line}));
   }

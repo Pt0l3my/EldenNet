@@ -1261,7 +1261,8 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
     op.event.payload = p.dump();
   }
   const proto::Pt at = op.event.t_play_ms;
-  const bool queues = c.kind == Commit::Kind::Ended && c.player_lines >= 2 && c.committed >= 4;
+  const bool queues =
+      c.kind == Commit::Kind::Ended && c.told && c.player_lines >= db::kJobPlayerLines && c.committed >= db::kJobCommittedLines;
   if (queues && c.known) {  // the news it brought, against world_seen before this end's fold
     const json k = json::parse(*c.known, nullptr, false);
     const auto f = facts_.find(c.persona);
@@ -1291,7 +1292,8 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
     add(std::move(close));
     // The next conversation's tail is this one's: the bundle again, after the close (T9 answers in order).
     read_anew(c.persona);
-    // MEM §3.1: a conversation of at least 2 lines of the Tarnished's and 4 committed queues the persona's job.
+    // MEM §3.1: a conversation in which a line of the Tarnished's was answered, one that is more than a greeting, queues
+    // the persona's job.
     if (queues) {
       Op job;
       job.kind = Op::Kind::Job;

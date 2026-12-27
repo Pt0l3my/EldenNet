@@ -1884,6 +1884,28 @@ TEST_CASE("store path: a memory changed while the next is being written: that on
   CHECK(s.commits() == 2);
 }
 
+// The owner, 2026-12-27: one line told to the trader, "I was a baker before I came here.", was never made a memory, so
+// his page had the talk alone, word for word, with no Edit (WHY§2102).
+TEST_CASE("store path: a single line that was answered becomes a memory, seconds after the talk") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.talk("I was a baker before I came here.", "A baker, eh? It's a cleaner trade.");
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+  for (int quarters = 0; quarters < 40 && !s.memory_id; ++quarters) s.world(1);  // ten seconds at most
+  REQUIRE(s.memory_id);
+  s.memory_reply(*s.memory_id);
+  s.world(2);
+  CHECK(s.commits() == 1);
+  // A talk of nothing but a greeting leaves none, and asks no model.
+  s.memory_id.reset();
+  s.talk("ah, hello friend", "Evening.");
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+  s.world(80);
+  CHECK_FALSE(s.memory_id);
+}
+
 TEST_CASE("store path: the last talk taken away before its memory is written: nothing is written of it") {
   TempDir dir;
   Session s(dir.path() / "saves");
@@ -2655,9 +2677,15 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   talk(1, 1, 2000000);
   CHECK(saved.empty());
   talk(2, 2, 2100000);
-  REQUIRE(saved.size() == 1);  // the one spoken with had too few lines for a job of its own
-  CHECK(saved[0].persona == id(2));
-  CHECK(saved[0].cause == proto::JobCause::Witness);
+  REQUIRE(saved.size() == 2);  // the one spoken with has a job of its own beside it
+  const auto of = [&](int persona) {
+    return std::ranges::count_if(saved, [&](const auto& j) {
+      return j.persona == id(persona) &&
+             j.cause == (persona == 0 ? proto::JobCause::Conversation : proto::JobCause::Witness);
+    });
+  };
+  CHECK(of(0) == 1);
+  CHECK(of(2) == 1);
 }
 
 TEST_CASE("store path: the Combat lines table names one who fights only once spoken with on this journey") {

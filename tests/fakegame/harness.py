@@ -6093,6 +6093,15 @@ for name, way, check, what in (
 # a model or shown.
 def install_talk_reader(paths):
     install_talk_taken(paths)
+    # The number of the entry chosen last in a person's list, where --families keeps it: past the desk's copy.
+    layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", '
+                                            'status = "lead" }', 1))
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
 
 
@@ -6109,6 +6118,12 @@ def check_talk_reader(r):
          "the reader's steps: %s" % reader, failures)
     failures += any_line(r, "ELDENNET", "game_lines", what="unknown", lines=0, answers=0)
     failures += any_line(r, "ELDENNET", "game_lines", what="words", state="off")  # the fake game's table has none
+    # What the talk came to, in counts: its three lines, none of them named, and the one choice that the game's number
+    # showed, with no answers on offer to hold it against.
+    said = [e for e in r.events("ELDENNET", "game_lines") if e.get("what") == "said"]
+    print("what was said: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in said))
+    total = {k: sum(int(e.get(k, "-1")) for e in said) for k in ("named", "said", "offers", "chose", "on_offer")}
+    need(total == {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0}, "the counts: %s" % total, failures)
     talk = [(e.get("what"), e.get("ok"), e.get("lines")) for e in r.events("ELDENNET", "game_talk")]
     need(not any(what in ("asked", "answered") or (what == "met" and ok == "1") for what, ok, _ in talk),
          "a talk was taken over without its lines: %s" % talk, failures)
@@ -6119,6 +6134,7 @@ def check_talk_reader(r):
 case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
           "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1],
+          "--families", "1,30,35,2,35,41",
           "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -9730,6 +9746,11 @@ def install_forget(paths):
                 '\n[slots.memory]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
 
 
+def memory_sort(row):
+    """What a row of History > Memories is, by its key: "summary", "talk", "k" for a memory (k1, k2, ...)."""
+    return re.sub(r"^([a-z])\d+$", r"\1", row["id"].rsplit(".", 1)[1])
+
+
 def browse_forget(paths, out):
     port = grace_port(paths, time.monotonic() + 120)
     if port is None:
@@ -9756,12 +9777,12 @@ def browse_forget(paths, out):
                                    timeout=60)
         # Each memory by itself (O282), by the keys its row carries: their last talk taken away, then one memory opened,
         # worded anew, and taken away too. The others stay, and so do the calls' files.
-        by = lambda b, kind: next(m for m in kept(b) if m["kind"] == kind)
-        one = by(out["journal"], "A memory")
+        by = lambda b, sort: next(m for m in kept(b) if memory_sort(m) == sort)
+        one = by(out["journal"], "k")
         view.sub(E, "memory.one/" + one["id"])
-        out["one"] = view.wait(E, "memory.one/" + one["id"], lambda b: b.get("title") == "A memory", timeout=15)
-        out["talk"] = ask("memory.delete", **{"delete": by(out["journal"], "Your last talk")["delete"], "confirm": True})
-        view.wait(E, "journal/" + FORGET_KEEPER, lambda b: kept(b) and "Your last talk" not in {m["kind"] for m in kept(b)},
+        out["one"] = view.wait(E, "memory.one/" + one["id"], lambda b: b.get("title") == one["about"], timeout=15)
+        out["talk"] = ask("memory.delete", **{"delete": by(out["journal"], "talk")["delete"], "confirm": True})
+        view.wait(E, "journal/" + FORGET_KEEPER, lambda b: kept(b) and "talk" not in {memory_sort(m) for m in kept(b)},
                   timeout=15)
         out["edit"] = ask("memory.edit", edit=one["edit"], value=FORGET_EDITED)
         out["edited"] = view.wait(E, "journal/" + FORGET_KEEPER,
@@ -9770,7 +9791,7 @@ def browse_forget(paths, out):
         out["not_asked"] = ask("memory.delete", **{"delete": one["delete"]})
         out["delete"] = ask("memory.delete", **{"delete": one["delete"], "confirm": True})
         out["after"] = view.wait(E, "journal/" + FORGET_KEEPER,
-                                 lambda b: "A memory" not in {m["kind"] for m in kept(b)}, timeout=15)
+                                 lambda b: "k" not in {memory_sort(m) for m in kept(b)}, timeout=15)
         out["again"] = ask("memory.delete", **{"delete": one["delete"], "confirm": True})
         out["after_store"] = [store_query(f, "SELECT keepsakes FROM npc_journal") for f in store_paths(paths)]
         out["unconfirmed"] = ask("memory.forget_npc", id=FORGET_KEEPER)
@@ -9824,9 +9845,9 @@ def check_forget(r):
     need(not left, "the calls' files after the Forgets: %s" % left, failures)
     failures += any_line(r, "ELDENNET", "call_files", op="forget", ok=1)
     need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
-    kept = lambda b, kind: [m.get("whole") for m in (b.get("memories") or {}).get("rows", []) if m["kind"] == kind]
+    kept = lambda b, sort: [m.get("whole") for m in (b.get("memories") or {}).get("rows", []) if memory_sort(m) == sort]
     first = FORGET_MEMORY["keepsakes"][0]["text"]
-    need(kept(d["journal"], "A memory") == [first], "the memory on its page: %s" % d["journal"], failures)
+    need(kept(d["journal"], "k") == [first], "the memory on its page: %s" % d["journal"], failures)
     need(first in json.dumps(d["one"], ensure_ascii=False), "the memory opened: %s" % d["one"], failures)
     for what in ("edit", "delete", "talk"):
         need(d[what].get("ok") is True, "one memory's %s: %s" % (what, d[what]), failures)
@@ -9834,8 +9855,8 @@ def check_forget(r):
          failures)
     need(d["again"].get("error") == "not_now" and "do not remember" in d["again"].get("detail", ""),
          "one memory's Delete, once more: %s" % d["again"], failures)
-    need(kept(d["edited"], "A memory") == [FORGET_EDITED], "the memory worded anew: %s" % d["edited"], failures)
-    need(kept(d["after"], "The story so far") == [FORGET_MEMORY["summary"]], "the others after a Delete: %s" % d["after"],
+    need(kept(d["edited"], "k") == [FORGET_EDITED], "the memory worded anew: %s" % d["edited"], failures)
+    need(kept(d["after"], "summary") == [FORGET_MEMORY["summary"]], "the others after a Delete: %s" % d["after"],
          failures)
     need(FORGET_EDITED in json.dumps(d["edited_store"], ensure_ascii=False) and
          first not in json.dumps(d["edited_store"], ensure_ascii=False), "the file after an Edit: %s" %

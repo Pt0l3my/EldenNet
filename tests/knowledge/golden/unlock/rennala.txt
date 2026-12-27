@@ -82,8 +82,8 @@ known topic fact s0 text lore.places.liurnia.traders
 known topic fact s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic fact s0 text lore.places.liurnia.animals
-    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
-    lobsters.
+    The deer and tortoises about Liurnia's lake are harmless, but the huge crabs and great lobsters in its water are
+    not.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

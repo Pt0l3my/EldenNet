@@ -520,6 +520,7 @@ class Runner {
     core_.reset();
     core_ = std::make_unique<core::Core>(tap_->parts());
     core_->take_content(*content_);
+    core_->set_meaning(options_.search);
     if (s_.look) {
       core::NameTables names;
       names.items[static_cast<std::size_t>(proto::ItemKind::Armour)] = {kCoatNames};
@@ -546,6 +547,7 @@ class Runner {
     store::StoreCfg c;
     c.saves = folder_->path() / "saves";
     c.build = "eval";
+    c.meaning = options_.meaning;
     store_ = std::make_unique<store::StoreCore>(std::move(c));
   }
 
@@ -744,7 +746,17 @@ class Runner {
     // The store's thread, answering each request in order as it arrives (T9); each answer is the core's next input.
     if (store_ && !o.db.empty()) {
       std::vector<proto::DbResult> answers;
-      for (const proto::DbRequest& r : o.db) answers.push_back(store_->handle(r));
+      for (const proto::DbRequest& r : o.db) {
+        answers.push_back(store_->handle(r));
+        if (options_.journal && !given_ && std::holds_alternative<proto::db::Opened>(answers.back().result)) {
+          given_ = true;
+          proto::DbRequest j;
+          j.op = *options_.journal;
+          (void)store_->handle(j);  // what comes of it is seen in the first bundle
+          while (store_->make_vector()) {
+          }
+        }
+      }
       for (proto::DbResult& r : answers) feed(core::CoreInput{std::move(r)});
     }
     // The attempts the conversation opened in this step belong to the line in flight: the newest, its PlayerSaid
@@ -1267,6 +1279,7 @@ class Runner {
   // Memory (store = true): the run's folder, before the store that keeps its file open.
   std::unique_ptr<RunFolder> folder_;
   std::unique_ptr<store::StoreCore> store_;
+  bool given_ = false;  // options_.journal
   proto::Pt pt_base_ = 600000;  // the save's play time when loaded
   Mono t_base_ = 0;
   std::uint8_t ng_ = 0;

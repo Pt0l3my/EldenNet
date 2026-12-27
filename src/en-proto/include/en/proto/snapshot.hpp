@@ -202,6 +202,12 @@ struct Ui {
   // pictures of a test's panel (O265), which are never taken under one. Empty where it was not read or the build names
   // neither. No recording carries it.
   std::optional<bool> name_page;
+  // The number that a talk's script gave the entry chosen last in a person's list, from the choice until the list is up
+  // again; kNoEntry while a list is up with nothing chosen, and from a question inside a talk on, its answer included;
+  // 0 when neither was (rounds 56, 63 and 64; a lead). Empty where the build doesn't name it, and until the talk's
+  // words are asked for (ErBackend::ask_talk). No recording carries it.
+  static constexpr std::uint32_t kNoEntry = 0xFFFF'FFFF;
+  std::optional<std::uint32_t> talk_entry;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };

@@ -47,7 +47,9 @@
 // kind of line and only the replies a reader must see in its sheet. A set of scenes that ask whom a line is for
 // (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back. A set of talks for
 // the memory job (eval_memory.hpp: kind = "memory_job") goes out as that job's requests, and comes back as a sheet of
-// what was kept of each talk beside what should have been.
+// what was kept of each talk beside what should have been. A set of lines to somebody who remembers hundreds of things
+// (eval_recall.hpp: kind = "recalled") goes out as the dialogue's own requests, with what the search of --search-model
+// brings back, and comes back as a sheet of the replies beside it.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
@@ -70,6 +72,7 @@
 #include "eval_memory.hpp"
 #include "eval_pool.hpp"
 #include "eval_probes.hpp"
+#include "eval_recall.hpp"
 #include "eval_run.hpp"
 #include "eval_x1.hpp"
 #include "golden_run.hpp"
@@ -98,6 +101,9 @@ void eval_usage() {
       "       eldennet-engine eval --set <talks.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <talks.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]\n"
       "                            [--summary FILE]\n"
+      "       eldennet-engine eval --set <say.toml> --search-model FILE --jobpack <folder>\n"
+      "       eldennet-engine eval --set <say.toml> --search-model FILE --jobrunner-results <results.jsonl> [...]\n"
+      "                            [--sheet FILE] [--summary FILE]\n"
       "       eldennet-engine eval --set <addressee.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <addressee.toml> --jobrunner-results <results.jsonl> [...] [--summary FILE]\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
@@ -111,6 +117,7 @@ void eval_usage() {
       "  --jobrunner-results FILE  a results.jsonl from a Jobrunner zip, read back through the speech\n"
       "  --summary FILE  the numbers-only summary; --questions FILE the test questions' replies with their prompts\n"
       "  --sheet FILE    a probe set's judging sheet (CSV): it holds the replies, so keep it local\n"
+      "  --search-model FILE  the search by meaning, as the build made it (search.model); without it words alone\n"
       "  --taste FILE    a pool set's kept lines beside the written ones, for tools/taste (JSON; keep it local)\n"
       "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
       "  --no-arms       a probe set's wording as it ships alone, its arms left out (the same in all three)\n"
@@ -476,6 +483,32 @@ int run_memory(const std::string& path, const std::string& text, const std::opti
   return import.refused.empty() ? 0 : 1;
 }
 
+// A set of lines to somebody who remembers hundreds of things: its jobpack, or its reading sheet.
+int run_recalled(const std::string& path, const std::string& text, const std::optional<std::string>& search_model,
+                 const std::optional<std::string>& jobpack, const std::vector<std::string>& results,
+                 const std::optional<std::string>& sheet, const std::optional<std::string>& summary) {
+  const auto set = en::tools::parse_recall_set(text, std::filesystem::path(path).parent_path());
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto build = en::tools::build_recall(*set, search_model.value_or(std::string()));
+  if (!build) {
+    std::fprintf(stderr, "eval: %s\n", build.error().c_str());
+    return 1;
+  }
+  en::tools::X1Import import;
+  if (!jobpack && !read_results(results, build->items, import)) return 2;
+  const en::tools::RecallSheet out = en::tools::recall_sheet(*set, *build, import);
+  std::fputs(out.printed.c_str(), stdout);
+  if (jobpack) return write_pack(en::tools::recall_jobpack(*set, *build), *jobpack);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 // A set of prepared lines: its jobpack, its reading sheet, or its numbers.
 int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
              const std::vector<std::string>& results, const std::optional<std::string>& sheet,
@@ -515,7 +548,8 @@ int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
 }
 
 int run_eval(int argc, char** argv) {
-  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, taste, barks;
+  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, taste, barks,
+      search_model;
   std::optional<std::size_t> seeds;
   std::vector<std::string> results;
   bool no_arms = false, as_table = false;
@@ -549,6 +583,8 @@ int run_eval(int argc, char** argv) {
       score = argv[++i];
     } else if (a == "--taste" && more && !taste) {
       taste = argv[++i];
+    } else if (a == "--search-model" && more && !search_model) {
+      search_model = argv[++i];
     } else if (a == "--no-arms" && !no_arms && !keep_arms) {
       no_arms = true;
     } else if (a == "--arms" && more && !no_arms && !keep_arms) {
@@ -570,6 +606,14 @@ int run_eval(int argc, char** argv) {
     } else {
       scenario = a;
     }
+  }
+  const bool recalled = set && [&] {
+    const auto text = en::tools::read_file(*set, 256 * 1024);
+    return text && en::tools::is_recall_set(*text);
+  }();
+  if (search_model && !recalled) {
+    eval_usage();
+    return 2;
   }
   if (as_table && (barks || seeds || set)) {  // a set's requests are the scenarios' own
     eval_usage();
@@ -610,6 +654,16 @@ int run_eval(int argc, char** argv) {
         return 2;
       }
       return run_memory(*set, *text, jobpack, results, sheet, summary);
+    }
+    if (recalled) {
+      // Lines to somebody with hundreds of memories: --jobpack alone, or the results with their sheet and summary.
+      const bool pack_alone = jobpack && results.empty() && !sheet && !summary;
+      const bool read = !jobpack && !results.empty();
+      if ((!pack_alone && !read) || score || single || report || questions || no_arms || keep_arms || seeds) {
+        eval_usage();
+        return 2;
+      }
+      return run_recalled(*set, *text, search_model, jobpack, results, sheet, summary);
     }
     if (pool || guard || (text && en::tools::is_callout_set(*text))) {
       // Shouts, prepared lines or lines that try a character: --jobpack alone, or the results with either their sheet

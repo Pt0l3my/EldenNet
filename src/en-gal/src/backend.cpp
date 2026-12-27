@@ -1095,6 +1095,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
+  if (talk_asked_) out.ui.talk_entry = talk_entry(gt);
   if (const auto save = item_object(gt, Group::Ui, Item::SaveData)) {
     const auto s = save->ptr(b_.field(Fld::SaveSettings));
     if (s && *s != 0 && b_.cls(Cls::Settings) != nullptr) {
@@ -1103,6 +1104,17 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
       }
     }
   }
+}
+
+// A lead: copies of its own, so that one that fails costs this number alone and not the menus.
+std::optional<std::uint32_t> ErBackend::talk_entry(const GameThread& gt) {
+  const FieldLayout* const row = b_.field(Fld::NpcMenu);
+  const auto at = d_.address(Item::Menus);
+  if (row == nullptr || !at) return std::nullopt;
+  const auto menus = reader_.copy<std::uint64_t>(gt, Group::Ui, *at);
+  if (!menus || *menus < 0x10000 || *menus % 8 != 0 || *menus >= 0x0000'8000'0000'0000ull) return std::nullopt;
+  const auto number = reader_.copy<std::uint32_t>(gt, Group::Ui, *menus + row->off);
+  return number ? std::optional(*number) : std::nullopt;
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
