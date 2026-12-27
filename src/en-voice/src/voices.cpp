@@ -188,11 +188,9 @@ bool ran_on(std::uint32_t length_ms, std::size_t letters) noexcept {
   return length_ms > Voices::kLongestMs + Voices::kLetterMs * static_cast<std::uint64_t>(letters);
 }
 
-// Whether the same sentence may well come out at another try: a speech model draws lots at each, and one that ran past
-// the sentence's end is told as the server's own failure (WHY§2062).
-bool chance(Fault fault) noexcept {
-  return fault == Fault::Server || fault == Fault::NoSound || fault == Fault::TooLarge;
-}
+// Whether the same sentence may well come out at another try: a speech model draws lots at each (WHY§2062). Where the
+// server broke down over it (Fault::Server), Client::speak has asked twice already.
+bool chance(Fault fault) noexcept { return fault == Fault::NoSound || fault == Fault::TooLarge; }
 
 // A sentence refused for its own sake (one without sound, say) doesn't count against the server.
 void Voices::judge(Fault fault) {

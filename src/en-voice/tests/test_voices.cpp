@@ -163,10 +163,10 @@ TEST_CASE("voices: a sound that runs on far past its sentence is left out, and t
   CHECK(s.comes(5, At::Ready));
 }
 
-TEST_CASE("voices: a sentence the server broke down over is asked for once more") {
+TEST_CASE("voices: a sound that ran on is asked for once more; a server that broke down was asked twice already") {
   Stage s;
   s.voices.use(s.cast());
-  s.server.status = 500;
+  s.server.sound_ms = 20'000;
   s.server.wait_ms = 300;
   s.order(What::Make, 1, 100, "The ford is shut.");
   std::vector<SpeechNote> notes;
@@ -179,8 +179,8 @@ TEST_CASE("voices: a sentence the server broke down over is asked for once more"
     return !notes.empty();
   };
   REQUIRE(told());
-  s.server.status = 200;
-  CHECK(notes[0].fault == Fault::Server);
+  s.server.sound_ms = 2'000;
+  CHECK(notes[0].fault == Fault::TooLarge);
   CHECK_FALSE(notes[0].again);
   CHECK(s.line(1)->at == At::Making);  // it isn't given up
   REQUIRE(s.comes(1, At::Ready));
@@ -188,8 +188,13 @@ TEST_CASE("voices: a sentence the server broke down over is asked for once more"
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].fault == Fault::None);
   CHECK(notes[0].again);
-  // Wanted no longer: said so in the log, and not asked for again.
   s.server.status = 500;
+  s.order(What::Make, 3, 100, "The ford is shut.");
+  REQUIRE(s.comes(3, At::Failed));
+  notes = s.voices.notes();
+  REQUIRE(notes.size() == 1);  // by the client's own second try, and by no more than that
+  CHECK(notes[0].fault == Fault::Server);
+  // Wanted no longer: said so in the log, and not asked for again.
   s.order(What::Make, 2, 100, "The ford is shut.");
   s.order(What::Drop, 2, 100);
   notes = s.voices.notes();
