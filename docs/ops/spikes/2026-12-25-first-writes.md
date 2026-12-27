@@ -477,7 +477,8 @@ at the most.
 seen, and worked as ever. His last words, after the list was closed, were heard and seen: the program had let go after a
 second without a line, while the list was open. So for the takeover: hold a person's lines hidden for as long as the
 menus' number for a person's list is not 0, and count the silence only from there, two seconds of it, for his last words
-came up to 1.1 s after the list had gone. That number LIKELY also says which entry was chosen. The second change was not
+came up to 1.1 s after the list had gone. That number LIKELY also says which entry was chosen. *(Later the same day, round 64:
+"not 0" is not enough, see the end of this section.)* The second change was not
 played as planned, for the entry it named was gone after one use; the player talked to him anew, which was a second
 proof of the same.
 
@@ -503,3 +504,11 @@ section 7:
 - **Lines after the choice.** The change ends when nobody has spoken for a second, and an open choice is just that. So
   what follows the answer is heard as ever. That will do for the first try: the question is whether the choice opens,
   at the right moment, and whether the answer counts (the bell, 60110, with 1042369407).
+
+**What it showed (round 64, 2026-12-27).** The question opened by itself after six silent lines and one that was heard,
+the answer counted, and her gift came. The one heard line is the player's early leaving of the first talk, not a fault
+of the change; no repeat is asked for, for a list straight after a silent line has been seen twice in round 63 and the
+question is the same kind of window. She did begin anew after the title and a loading, and the learned lines stood.
+**For the takeover, the end of a talk is told so:** the talk goes on while the window of a list or a question is up (the
+menus' kinds, 0x80004), or while `npc_menu` is neither 0 nor all ones; from there on, two seconds without a line end it.
+"Not 0" alone would hold for ever after a question inside a talk, because the number stays at all ones there.
