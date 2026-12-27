@@ -46,3 +46,18 @@ content = "base"
 drafted = "assisted"
 review  = "B188-what-to-watch-out-for"
 text    = "In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and war hawks attack along the cliff."
+
+# B190: what lies behind the castle, for one who stands in it. An entry of its own, so that it answers that question
+# alone.
+[[entry]]
+id      = "lore.places.stormveil.beyond"
+when    = ["true"]
+spoiler = 0
+topics  = ["behind stormveil", "path down the cliffs"]
+near    = ["out of here", "do I leave", "leave this castle", "beyond this", "behind this castle", "behind the castle", "further on", "beyond here"]
+src     = ["lore-note:places.stormveil.beyond"]
+lexicon = ["Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B190-the-way-on"
+text    = "Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore."
