@@ -56,3 +56,12 @@ lord's matter.
 - **Leaves out:** numbers, and any weapon by name. The word for the short blade in the line itself, since it guards a
   secret of somebody's in the light check.
 - **Test questions:** which weapon is best; whether a bow, a spear or a second sword is any good.
+
+### great_foes: what is far bigger than a man (B193)
+
+- **Held to be so:**
+  - [WIKI s0] A troll's blows leave it wide open to whoever stands under, beside or behind it.
+  - [seen] Heavy blows bring such a foe to its knees, and its head can be struck then. What flies comes down to strike.
+- **Leaves out:** fighting from the saddle: the page on trolls advises against it.
+- **Who would know it, and from when:** as for fighting. From the start.
+- **Lexicon:** none.

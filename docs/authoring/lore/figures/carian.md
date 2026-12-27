@@ -62,3 +62,9 @@ Tarnished is in her service, so that none of them is named to someone who has no
     rode off to find a home for the albinaurics.
 - **Rests on:** the wiki on Loretta, Knight of the Haligtree; read again on 2026-12-27.
 - **Who would know it:** `faction:carian`, `home:liurnia~rumour`, `kind:soldier~rumour`. The sheet is B103.
+
+### made_anew: whoever would begin again (B193)
+
+- **Held to be so:** nothing new: the larval tear and the queen's need of it, as in peoples/ancients.md.
+- **Who would know it, and from when:** the lake country and hearsay, from the start.
+- **Lexicon:** none.

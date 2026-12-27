@@ -25,6 +25,8 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Later (2026-12-23, library batch B41):** the raised arm is taken out. [the page on an axe with the same figure
   on it, and a second wiki's page on the figure] It is stooped, holds out a small dish that serves as a candle, and
   shows the dead to the catacombs.
+- **Later (B193, 2026-12-27):** the light is told now: a trail of light runs from the figure to a catacomb near by when
+  it is touched. [a second wiki's page on the figure, by way of a search]
 
 ### waygates: the gates of light
 - **Held to be so:**
