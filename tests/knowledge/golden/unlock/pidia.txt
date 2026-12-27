@@ -796,8 +796,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -938,8 +937,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
     Tarnished who kill their own kind.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.thops#seen
     The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
     late.
@@ -1009,8 +1007,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
     The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.

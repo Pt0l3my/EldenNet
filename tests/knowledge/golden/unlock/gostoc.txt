@@ -949,8 +949,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1275,8 +1274,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1340,8 +1338,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

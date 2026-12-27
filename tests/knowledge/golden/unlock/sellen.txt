@@ -1128,8 +1128,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1418,8 +1417,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.edgar#seen
     The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1476,8 +1474,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival

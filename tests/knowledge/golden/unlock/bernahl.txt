@@ -1110,8 +1110,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1424,8 +1423,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1547,8 +1545,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
     The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

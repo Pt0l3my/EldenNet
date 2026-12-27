@@ -1978,8 +1978,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
     father. Of any other kin you say nothing.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
     there.
@@ -2667,8 +2666,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s1 v1 lore.figures.as_found.boc#seen
     The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
     The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.thops#seen
@@ -2868,8 +2866,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + known topic rumour s2 v1 lore.figures.as_found.rya#seen
     The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
-    there.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.

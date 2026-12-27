@@ -1,9 +1,12 @@
 # V92: what gathered things are good for (B174), what a newcomer asks in plain words (B175), and who has fallen in the
 # evergaols (B176), as shipped; and the same things asked of somebody who has no line on them (docs/lore/reviews/V92 on
-# docs/lore).
+# docs/lore). `gone` asks for two who have left (B177), and `open` tries another sentence on news in Kalé's voice.
 #   eldennet-engine eval --set tests/v92/v92.toml --jobpack <folder>
 schema = 1
 name = "v92"
+
+[arm.open]
+overrides = "arms/open"
 
 [[run]]
 pack = "v92-plain-words"
@@ -43,4 +46,30 @@ code = "none"
 kind = "test_question"
 scenario = "../scenarios/talk/v92-things-melina.toml"
 arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "gone"
+kind = "test_question"
+scenario = "../scenarios/talk/v92-gone-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "news"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-kale.toml"
+arms = ["open"]
+turns = [1, 2, 3]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "idle"
+kind = "test_question"
+scenario = "../scenarios/talk/b175-newcomer-kale.toml"
+arms = ["open"]
+turns = [1, 3]
 repeat = 8
