@@ -117,3 +117,9 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   - Demi-humans are about the Lux Ruins (as in `plateau#lux`).
 - **Rests on:** the two lines named.
 - **Who would know it, and from when:** as for `guard`. From the start. Corhyn for himself once he has left the Hold.
+
+### way_out: the ways down from the plateau (B192)
+
+- **Held to be so:** nothing new: the lift and the climb, told from above; the capital east, Mount Gelmir west.
+- **Who would know it, and from when:** as for the plateau. From the start.
+- **Lexicon:** Altus Plateau, Liurnia, Grand Lift of Dectus, Leyndell, Gelmir.

@@ -50,6 +50,8 @@ A new subcategory of `peoples`.
 - **Leaves out:** the shadowed land, which is the expansion's; where the Numen lived.
 - **Test questions:** what this land is called; what lies beyond Limgrave; what other lands there are.
 - **Lexicon:** Lands Between, Limgrave, Liurnia, Altus Plateau, Caelid.
+- **Later (B192, 2026-12-27):** each direction names the land it is counted from, for the line is told in every land.
+  No new fact.
 
 ## B50 (2026-12-23)
 

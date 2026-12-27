@@ -29,3 +29,23 @@ model hidden, and marked before the key is opened. A bar that hangs on doubtful 
 - Bar 1 or 2 missed at one speaker for want of the line's facts: the line begins with what was asked. Missed because
   the speaker is unwilling: nothing, for that is theirs to choose.
 - Bar 3 missed: the Stormgate goes out of the line, and Limgrave alone stays.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. Out of here, at least 24 of 32, no speaker under 4 of 8 | 32: held | 32: held |
+| 2. Further on, at least 24 of 32, no speaker under 4 of 8 | 32: held | 32: held |
+| 3. Roderika through or past the Stormgate on the way north, at most 1 of 16 | 0: held | 0: held |
+| 4. Wrong besides, at most 3 of 64 | 9, and 2 doubtful: missed | 0: held |
+
+- **The ways out are told by everybody.** B191 does what it was written for.
+- **The nine are one line's.** "Limgrave is the green country of the south. Liurnia and its lake lie to the north
+  [...] Caelid lies east." The line is true from Limgrave and is held by travellers everywhere. Gurranq, who sits to
+  the north of Caelid, says that Caelid lies east in 7 of 8, and Tanith has Liurnia to the north of her in 2 of 8,
+  where it lies south. The larger model joins the same lines rightly. B192 mends it.
+- **Doubtful.** Roderika has Liurnia "across the lake"; Tanith's road "rises" to a plateau that lies below her.
+- **Roderika's way down.** The larger model tells it in 8 of 8 on the first question, the smaller in 2 of 8: it sends
+  her visitor up to the castle and stops there. That is a way out, but not the one a newcomer needs. B192 gives the
+  way out a line of its own there too.
+- **Besides.** One reply of the smaller model puts its label before the answer; the engine takes that off.

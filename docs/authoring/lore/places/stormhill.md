@@ -54,3 +54,9 @@ seen on the hill road itself.
   entry does.
 
 - **Later (2026-12-22, sheet B35, asked by name):** `hill#shack` gives the shack its name on the map.
+
+### way_out: the way out of Stormhill (B192)
+
+- **Held to be so:** nothing new: the hill's road as under "hill", told with the way down first.
+- **Who would know it, and from when:** anyone on the hill. From the start.
+- **Lexicon:** Stormhill, Stormgate, Limgrave, Stormveil Castle.
