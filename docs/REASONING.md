@@ -29977,3 +29977,10 @@ still names the person or the place.
 - Many texts began "The Tarnished said" or "told me". A memory says the thing itself now, since its basis tells whose
   word it is; what every text begins with tells a search nothing.
 - Not measured yet: the new wording. A second pack is with the owner.
+- Later (2026-12-27, the same evening; engine wip/b35): the owner ran the second pack, 84 answers again, all taken at
+  once. A story told otherwise keeps both tellings in 6 of 6 (0 of 6 before); names are "lasting" in 6 of 6; the loan
+  and the promise to pay it back are both there in 6 of 6 (5 before); the lantern's debt in 6 of 6 (3 before), once
+  in one memory with the other debt. Idle talks still leave nothing. The wording stays.
+- What is left is the smaller model's: who promised whom. Of the message to be passed on, the 31B holds it whole in 3
+  of 3; the 26B once turned the promise round, once gave it to the wrong person and once lost the message. For
+  memories the larger model is the better choice.
