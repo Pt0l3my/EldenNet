@@ -1660,7 +1660,7 @@ constexpr BundledDoc kDocs[] = {
         R"docs(:"libogg and libvorbis","version":"1.3.5, 1.3.7","what_it_does_in_eldennet":"Decode the voices i)docs"
         R"docs(n your own game"},{"licence":"Public domain","part":"dr_mp3, with minimp3","version":"0.7.4","wh)docs"
         R"docs(at_it_does_in_eldennet":"Reads the MP3 files you hand in for a voice"},{"licence":"MIT","part":")docs"
-        R"docs(GraceUI's connection files","version":"GraceUI 0.2.190","what_it_does_in_eldennet":"Connect Elde)docs"
+        R"docs(GraceUI's connection files","version":"GraceUI 0.2.192","what_it_does_in_eldennet":"Connect Elde)docs"
         R"docs(nNet to GraceUI"}]}},{"paragraph":[{"text":"Each Windows program of EldenNet also contains Micro)docs"
         R"docs(soft's C runtime, under Microsoft's terms for its redistribution. EldenNet uses Windows's own HT)docs"
         R"docs(TP library for its requests, and ships no copy of it. Its checks of saves and of GraceUI's files)docs"

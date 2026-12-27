@@ -515,7 +515,8 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       out.erase(victim);
     }
   };
-  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out.
+  // Those about other NPCs have a room of their own (MEM §2.3), so neither crowds the other out: fourteen in all, which
+  // the file takes since migration 0006.
   std::set<std::string> people;
   for (const Keepsake& k : out) {
     if (!about_npc(k).empty()) people.insert(k.about);

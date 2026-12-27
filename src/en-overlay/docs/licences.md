@@ -20,7 +20,7 @@ under the MIT License. The full text is in the `LICENSE.txt` file.
 | bge-small-en-v1.5 (search.model) | revision 5c38ec7 | MIT | Finds which of a character's memories a line is about |
 | libogg and libvorbis | 1.3.5, 1.3.7 | BSD, 3 clauses | Decode the voices in your own game |
 | dr_mp3, with minimp3 | 0.7.4 | Public domain | Reads the MP3 files you hand in for a voice |
-| GraceUI's connection files | GraceUI 0.2.190 | MIT | Connect EldenNet to GraceUI |
+| GraceUI's connection files | GraceUI 0.2.192 | MIT | Connect EldenNet to GraceUI |
 
 Each Windows program of EldenNet also contains Microsoft's C runtime, under Microsoft's terms for its redistribution.
 EldenNet uses Windows's own HTTP library for its requests, and ships no copy of it. Its checks of saves and of
