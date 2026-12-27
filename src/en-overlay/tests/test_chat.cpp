@@ -1314,6 +1314,93 @@ TEST_CASE("chat: a package's test steps in the picture: over the menu too, out o
   CHECK(s.g.refused_lists == 0);
 }
 
+TEST_CASE("chat: a read round connects with its list of steps alone, whatever else is asked for") {
+  namespace st = proto::steps;
+  fake::Grace g;
+  Report r;
+  Options want = options();
+  want.view = true;
+  want.mark = true;
+  want.space_views = GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+  want.label = "0.1.0-lodestar.70";
+  want.steps_only = true;
+  const std::unique_ptr<Overlay> o = connect(g, want, r);
+  REQUIRE(o != nullptr);
+  CHECK(r.outcome == Outcome::Connected);
+  REQUIRE(o->surfaces() != nullptr);
+  CHECK(std::string_view(r.surfaces.state) == "ready");
+  const auto nothing_else = [&] {
+    CHECK(g.hotkeys.empty());  // none of the box's, none of the view's, no Mark, no chord
+    CHECK(g.space_pages.empty());
+    CHECK(g.notices.empty());
+    CHECK(g.requests == 0);  // the keyboard stays the game's and the note box's
+  };
+  nothing_else();
+  CHECK(g.panels.empty());
+  CHECK_FALSE(o->pages());
+  CHECK_FALSE(o->view_ready());
+  CHECK_FALSE(o->mark_registered());
+  CHECK_FALSE(o->pictures());
+  // It asks GraceUI for no more than it uses.
+  const std::string asked = " " + g.mod_caps + " ";
+  for (const char* cap : {" notices ", " world-state ", " hotkeys ", " pages ", " browser-view ", " input ", " pad-chords "}) {
+    CHECK(asked.find(cap) == std::string::npos);
+  }
+  g.warm_up();
+  g.display();
+  std::uint64_t now = 10'000;
+  std::uint64_t mono = 50'000;
+  st::Share share;
+  st::prepare(share, 77);
+  st::View v;
+  v.heading = "EldenNet: step 1 of 1";
+  v.rows = {{"Talk to the lantern keeper", "", st::Sign::Now}};
+  st::put(share, st::to_text(v));
+  const auto turn = [&] {
+    now += 100;
+    mono += 100;
+    share.beat_ms.store(mono);
+    const Overlay::Step step = o->step(status(), nullptr, nullptr, now);
+    CHECK_FALSE(step.lost);
+    CHECK(step.ui.empty());
+    o->surfaces()->show_steps(share, now, mono);
+    g.frame(mono * 1000);
+  };
+  turn();
+  REQUIRE(o->surfaces()->steps_panel() != 0);
+  CHECK(o->surfaces()->steps_shown());
+  CHECK(st::in_picture(share, mono));
+  CHECK(g.panels.size() == 1);
+  // The game's window takes another size: the display's event reaches it, and the list is laid out for that.
+  const float before = g.panels.begin()->second.desc.height;
+  g.display(1280, 720, 1.0f);
+  turn();
+  CHECK(g.panels.begin()->second.desc.height != before);
+  CHECK(o->surfaces()->steps_shown());
+  CHECK(g.panels.size() == 1);
+  nothing_else();
+  // GraceUI goes away: told once, and nothing of it is called again.
+  g.poll_status = GRACEUI_NOT_CONNECTED;
+  CHECK(o->step(status(), nullptr, nullptr, now).lost);
+}
+
+TEST_CASE("chat: a read round's list needs GraceUI's frame callback, else nothing is drawn at all") {
+  fake::Grace g;
+  std::erase(g.caps, "on-present");
+  Report r;
+  Options want = options();
+  want.steps_only = true;
+  const std::unique_ptr<Overlay> o = connect(g, want, r);
+  REQUIRE(o != nullptr);
+  CHECK(o->surfaces() == nullptr);
+  CHECK(std::string_view(r.surfaces.state) == "no_caps");
+  CHECK(g.textures.empty());
+  CHECK(g.faces.empty());
+  CHECK(g.hotkeys.empty());
+  const Overlay::Step step = o->step(status(), nullptr, nullptr, 10'000);
+  CHECK_FALSE(step.lost);
+}
+
 TEST_CASE("chat: without GraceUI's frame callback the test steps stay in the launcher's window") {
   namespace st = proto::steps;
   Session s(Session::Extra{{}, true, "on-present"});

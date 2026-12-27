@@ -23,13 +23,20 @@ bool Ledger::guarded(const Ask& ask) noexcept {
   return true;
 }
 
+bool Ledger::give(const Mutes& mutes) noexcept {
+  if (stopped_ || used_ != 0 || mutes_.longest != 0) return false;
+  if (mutes.longest == 0 || mutes.longest > kMostSound || mutes.shorter > kMostSound) return false;
+  mutes_ = mutes;
+  return true;
+}
+
 std::int32_t Ledger::open(const Ask& ask, std::uint64_t now_us) noexcept {
   const auto no = [](No why) { return static_cast<std::int32_t>(why); };
   if (stopped_) return no(No::Stopped);
   const std::uint32_t size = size_of(ask.place);
   if (size == 0 || !aligned(ask.address, size) || ask.ours == ask.rest) return no(No::Unknown);
   if (size == 4 && ((ask.rest | ask.ours) >> 32) != 0) return no(No::Unknown);
-  if (!may_stand(ask.place, ask.ours)) return no(No::Unknown);
+  if (!may_stand(ask.place, ask.ours, mutes_)) return no(No::Unknown);
   if (used_ == slots_.size() || open_count() >= kPlaces) return no(No::Full);
   for (std::uint32_t i = 0; i < used_; ++i) {
     if (!open_still(slots_[i])) continue;

@@ -36,6 +36,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/player_files.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/reader_talk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/recordings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/silent_ask.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_said.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
@@ -75,6 +76,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_player_files.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_recordings.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_silent_ask.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_said.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
@@ -132,6 +134,7 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/search.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/ai.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/profiles.cpp
@@ -170,8 +173,8 @@ function(en_dll target gal special)
   endif()
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
-  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_logs en_overlay en_voice en_llm en_proto
-    en_third_party advapi32)
+  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_recall en_gal en_logs en_overlay en_voice en_llm
+    en_proto en_third_party advapi32)
 endfunction()
 en_dll(eldennet en_gal_game OFF)
 if(EN_BUILD_TESTS OR EN_PROBE)

@@ -96,6 +96,10 @@ struct Options {
   // chooses (chat.hpp); empty, the surfaces draw GraceUI's notices' face.
   bool surfaces = false;
   Surfaces::Fonts fonts;
+  // A read round's connection (the owner's wish of 2026-12-27): a package's list of steps in the game's picture, with
+  // `fonts`, and nothing beside it. No hotkey, no chord, no page, no view, no Mark, no notice and no claim, whatever the
+  // other options ask for: EldenNet sleeps in a read round, and a key of its own would open a box that nobody answers.
+  bool steps_only = false;
 };
 
 struct Report {
@@ -261,6 +265,7 @@ class Overlay {
   graceui::Api api_;
   GraceUiConsumer me_ = 0;
   bool notices_only_ = false;
+  bool steps_only_ = false;  // a read round's connection: the list of steps, and nothing beside it
   std::uint32_t graceui_version_ = 0;
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;

@@ -85,6 +85,17 @@ void JobSigns::points(std::uint32_t marks, std::uint64_t ms, bool player, bool t
   if (talker) talkers_.fetch_or(bits, std::memory_order_release);
 }
 
+void JobSigns::turned(std::uint32_t marks, std::uint64_t ms, std::uint32_t stage) noexcept {
+  const std::uint32_t bits = spans(marks, ms);
+  for (std::uint32_t s = 0; s < stage && s < stages_.size(); ++s) stages_[s].fetch_or(bits, std::memory_order_release);
+}
+
+JobSigns::Stages JobSigns::stages() const noexcept {
+  Stages out{};
+  for (std::size_t s = 0; s < out.size(); ++s) out[s] = stages_[s].load(std::memory_order_acquire);
+  return out;
+}
+
 std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
   std::uint32_t word = 0, mark = 0;
   const auto looked = [](std::span<const std::uint32_t> by, std::uint32_t span) {
@@ -119,11 +130,15 @@ std::uint32_t job_verdicts(const job::JobFile& file, const JobFacts& facts) {
           return ((facts.players >> span) & 1u) != 0;
         case job::Expect::Talker:
           return ((facts.talkers >> span) & 1u) != 0;
+        case job::Expect::Turned:
+          return ask.watch >= 1 && ask.watch <= facts.stages.size() && ((facts.stages[ask.watch - 1] >> span) & 1u) != 0;
       }
       return false;
     };
     const bool yes = step.expect.empty() ? answer(job::Ask{}) : std::all_of(step.expect.begin(), step.expect.end(), answer);
-    const auto walks = [](const job::Ask& a) { return a.what == job::Expect::Player || a.what == job::Expect::Talker; };
+    const auto walks = [](const job::Ask& a) {
+      return a.what == job::Expect::Player || a.what == job::Expect::Talker || a.what == job::Expect::Turned;
+    };
     if (!yes && ((facts.open >> span) & 1u) != 0 && std::any_of(step.expect.begin(), step.expect.end(), walks)) continue;
     word = w::with_gathered(word, mark, yes ? w::kGathered : w::kNotGathered);
   }

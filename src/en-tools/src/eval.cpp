@@ -45,7 +45,9 @@
 // "pool") goes the same way: the pool job's own requests out, its batches back as a sheet of lines, and a score with no
 // bar. A set of lines that try a character (eval_guard.hpp: kind = "guard") goes that way too, with one jobpack to each
 // kind of line and only the replies a reader must see in its sheet. A set of scenes that ask whom a line is for
-// (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back.
+// (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back. A set of talks for
+// the memory job (eval_memory.hpp: kind = "memory_job") goes out as that job's requests, and comes back as a sheet of
+// what was kept of each talk beside what should have been.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
@@ -65,6 +67,7 @@
 #include "eval_addressee.hpp"
 #include "eval_callout.hpp"
 #include "eval_guard.hpp"
+#include "eval_memory.hpp"
 #include "eval_pool.hpp"
 #include "eval_probes.hpp"
 #include "eval_run.hpp"
@@ -92,6 +95,9 @@ void eval_usage() {
       "       eldennet-engine eval --set <q9.toml|pool.toml|guard.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <q9.toml|pool.toml|guard.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--taste FILE] | --score <sheet.csv>\n"
+      "       eldennet-engine eval --set <talks.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <talks.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]\n"
+      "                            [--summary FILE]\n"
       "       eldennet-engine eval --set <addressee.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <addressee.toml> --jobrunner-results <results.jsonl> [...] [--summary FILE]\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
@@ -444,6 +450,32 @@ int run_guard(const std::string& path, const std::string& text, const std::optio
       });
 }
 
+// A set of talks for the memory job: its jobpack, or its reading sheet.
+int run_memory(const std::string& path, const std::string& text, const std::optional<std::string>& jobpack,
+               const std::vector<std::string>& results, const std::optional<std::string>& sheet,
+               const std::optional<std::string>& summary) {
+  const auto set = en::tools::parse_memory_set(text, std::filesystem::path(path).parent_path());
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto asks = en::tools::MemoryAsks::make(*set);
+  if (!asks) {
+    std::fprintf(stderr, "eval: %s\n", asks.error().c_str());
+    return 1;
+  }
+  if (jobpack) return write_pack(en::tools::memory_jobpack(*set, *asks), *jobpack);
+  en::tools::X1Import import;
+  if (!read_results(results, asks->items(), import)) return 2;
+  const en::tools::MemorySheet out = en::tools::memory_sheet(*set, *asks, import);
+  std::fputs(out.printed.c_str(), stdout);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 // A set of prepared lines: its jobpack, its reading sheet, or its numbers.
 int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
              const std::vector<std::string>& results, const std::optional<std::string>& sheet,
@@ -568,6 +600,16 @@ int run_eval(int argc, char** argv) {
         return 2;
       }
       return run_addressee(*text, jobpack, results, summary);
+    }
+    if (text && en::tools::is_memory_set(*text)) {
+      // Talks for the memory job: --jobpack alone, or the results with their sheet and summary; the reader is the score.
+      const bool pack_alone = jobpack && results.empty() && !sheet && !summary;
+      const bool read = !jobpack && !results.empty();
+      if ((!pack_alone && !read) || score || single || report || questions || no_arms || keep_arms || seeds) {
+        eval_usage();
+        return 2;
+      }
+      return run_memory(*set, *text, jobpack, results, sheet, summary);
     }
     if (pool || guard || (text && en::tools::is_callout_set(*text))) {
       // Shouts, prepared lines or lines that try a character: --jobpack alone, or the results with either their sheet

@@ -1,6 +1,7 @@
 // A job file's run (job_run.hpp): the hash, one file an id, a run that adds and never writes over, the summary.
 #include <doctest.h>
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <random>
@@ -152,4 +153,69 @@ TEST_CASE("job run: the summary says which run each file came from, and names no
   CHECK(j["runs"][0]["files"][1]["sha256"] != j["runs"][1]["files"][1]["sha256"]);
   CHECK_FALSE(write_job_summary(probe.path, "none"));
   CHECK_FALSE(write_job_summary(probe.path, "../x"));
+}
+
+TEST_CASE("job run: the word to pack a job's files is kept for that job alone, and is gone once it was asked for") {
+  const Folder f;
+  CHECK_FALSE(take_pack(f.path, "p70-compass"));
+  CHECK(ask_pack(f.path, "p70-compass"));
+  CHECK(take_pack(f.path, "p70-compass"));
+  CHECK_FALSE(take_pack(f.path, "p70-compass"));
+  CHECK(ask_pack(f.path, "p70-compass"));
+  CHECK_FALSE(take_pack(f.path, "p70-other"));  // another job's word is no word for this one, and does not wait
+  CHECK_FALSE(take_pack(f.path, "p70-compass"));
+  CHECK(fs::is_empty(f.path));
+  CHECK_FALSE(ask_pack(f.path, "../else"));
+}
+
+TEST_CASE("job run: the packed file is called what it is, with the day and no time of day") {
+  CHECK(pack_name("p70-compass", "20261228-093001") == "EldenNet-p70-compass-2026-12-28");
+  CHECK(pack_name("p70-compass", "") == "EldenNet-p70-compass");
+  CHECK(pack_name("p70-compass", "2026-12-28") == "EldenNet-p70-compass");
+  CHECK(pack_name("../else", "20261228-093001").empty());
+}
+
+TEST_CASE("job run: of the job's folder only what the round and the launcher wrote is ours to pack") {
+  for (const char* ours : {"job.toml", "job-runs.json", "lodestar-found.json", "lodestar-turns.bin", "launcher.log", "notes.txt",
+                           "answers.jsonl", "shots/shot-000003125-press.jpg", "again-1/job.toml", "again-12/eldennet.log",
+                           "again-2/shots/shot-000000000-test.jpg"}) {
+    CHECK_MESSAGE(is_job_file(ours), ours);
+  }
+  for (const char* other : {"", "backup.bin", "ER0000.sl2", "save.7z", "shots", "shots/", "shots/mine.jpg", "shots/job.toml",
+                            "shots/more/shot-000003125-press.jpg", "job.toml/x", "JOB.TOML.bak", "again-1", "again-/job.toml",
+                            "again-1x/job.toml", "again-1/job-runs.json", "again-1/again-2/job.toml", "again-1/backup.bin",
+                            "mine/job.toml", "foes-sheet.html", "../job.toml"}) {
+    CHECK_FALSE_MESSAGE(is_job_file(other), other);
+  }
+}
+
+TEST_CASE("job run: beside the job's folder go the two logs and the crash records of its last run, and nothing else") {
+  using namespace std::chrono_literals;
+  const Folder f;
+  const fs::path probe = f.path / "probe", crashes = f.path / "crashes";
+  CHECK(pack_files(probe, crashes, "p70-compass").empty());
+  put(probe / "start-files.log", "a");
+  put(probe / "launcher-last.log", "b");
+  put(probe / "pack-asked.txt", "p70-compass");
+  put(probe / "job-p69-mute" / "job.toml", "another's");
+  put(crashes / "crash-20261228-100000-7.json", "{}");
+  auto files = pack_files(probe, crashes, "p70-compass");  // no run of this job: no record can be its own
+  REQUIRE(files.size() == 2);
+  CHECK(files[0].name == "start-files.log");
+  CHECK(files[1].name == "launcher-last.log");
+  put(probe / "job-p70-compass" / "job.toml", "x");
+  put(probe / "job-p70-compass" / "again-1" / "job.toml", "x");
+  put(crashes / "crash-20261228-110000-8.json", "{}");
+  put(crashes / "crash-20261228-120000-9.json", "{}");
+  put(crashes / "launcher-state.toml", "");
+  put(crashes / "crash-20261228-120000-9.dmp", "never");
+  const auto began = fs::last_write_time(probe / "job-p70-compass" / "job.toml");
+  fs::last_write_time(probe / "job-p70-compass" / "again-1" / "job.toml", began + 60min);
+  fs::last_write_time(crashes / "crash-20261228-100000-7.json", began - 1min);
+  fs::last_write_time(crashes / "crash-20261228-110000-8.json", began + 5min);  // the first run's, sent already
+  fs::last_write_time(crashes / "crash-20261228-120000-9.json", began + 65min);
+  files = pack_files(probe, crashes, "p70-compass");
+  REQUIRE(files.size() == 3);
+  CHECK(files[2].name == "crash-20261228-120000-9.json");
+  CHECK(files[2].file == crashes / "crash-20261228-120000-9.json");
 }

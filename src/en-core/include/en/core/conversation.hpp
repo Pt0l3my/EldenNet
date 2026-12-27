@@ -50,6 +50,7 @@
 #include "en/core/light_check.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/prompt.hpp"
+#include "en/core/remind.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
 #include "en/proto/calls.hpp"
@@ -251,6 +252,10 @@ struct ConversationWorld {
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
   // null takes block 6 (a) from `log`, and block 8 holds no more than `memory_off` gives it.
   const StorePath* store = nullptr;
+  // How many memories a reply holds (the setting `memory.lines`), and the search by meaning among all of them (O283;
+  // remind.hpp). Null: no net is there, and words, people and subjects alone bring a memory back.
+  std::size_t memory_lines = kMemoryLinesDefault;
+  const MeaningSearch* meaning = nullptr;
   // No memory at all (StorePath::Mode::Off): the persona then knows of the Tarnished what this session's log holds, and
   // with nothing there block 8 says that they have never spoken, as an open store with no meeting does.
   bool memory_off = false;
@@ -289,9 +294,10 @@ struct ConversationWorld {
   // The setting `knowledge.lines` (behaviour.hpp): block 7's knowledge lines a turn, at most.
   std::uint32_t knowledge_lines = 10;
   // A turn's resolved subject keys (O202; proposal 0010 §2.3: the knowledge model's), from the same talk and situation
-  // the pick read: stored with the reply's NpcSaid for the memory job (MEM §2.3 `keys`). Unset, a reply stores none.
+  // the pick read. Those `spoken` takes, what the talk itself is about, are stored with the reply's NpcSaid for the
+  // memory job (MEM §2.3 `keys`) and find the memories of the same subject. Unset, a reply stores none.
   std::function<std::vector<std::string>(std::size_t persona, const FlagState&, const WorldView&, const TurnTalk&,
-                                         std::span<const Seen>, const Recall&)>
+                                         std::span<const Seen>, const Recall&, std::vector<std::string>* spoken)>
       turn_keys;
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
   // the partner first when it hears; none: who would hear a line sent to nobody (O255). Unset, the box's foot names
@@ -402,6 +408,7 @@ struct ConversationOutput {
   std::optional<KeyNote> key;  // the talk key went down on this step
   std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
   std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
+  std::vector<RemindNote> reminded;  // what each reply's prompt was given to remember, for the log: counts alone
   std::optional<HeldNote> held;  // an answer held back, going on or dropped on this step
 };
 

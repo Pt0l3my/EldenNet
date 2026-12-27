@@ -35,7 +35,7 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "memory.edit", "memory.delete", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
+            "memory.edit", "memory.delete", "memory.weigh", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
             "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try", "voice.folder",
             "voice.hear", "voice.use", "voice.back", "voice.again", "voice.choose", "voice.turn", "voice.take_off",
             "voice.part", "voice.words", "voice.remove", "voice.add"]
@@ -48,7 +48,7 @@ slow_commands = ["profile.draft", "logs.pack", "voice.add"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
+                      "memory.edit", "memory.delete", "memory.weigh", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
                       "voice.add"]
 # Answered with a file, which the browser saves (GraceUI D464; O258).
 download_commands = ["logs.pack"]
@@ -61,6 +61,10 @@ file_commands = ["voice.add"]
 # The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
 # read only; the scoped pages show the one chosen, the current one at first.
 scope = { label = "Journey", topic = "journeys" }
+# What the search at the top finds beside the pages and the settings (GraceUI D508, protocol 1.43; names.hpp): everybody
+# on Named NPCs and on Voice samples, by the name their list shows or by what else they may be looked for by (O278).
+# GraceUI watches the topic only while the search is open.
+finds = { topic = "search.people", hint = "Search pages, settings and people" }
 # ai.pause is not: a paired device may pause and resume as it may run the self-test, and it writes nothing. And by D221
 # as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
 
@@ -175,6 +179,12 @@ shape = "state"
 id = "voice"
 shape = "state"
 
+# The people for the search at the top (names.hpp). GraceUI takes a page for one that draws it when any word of the
+# page's own data is this id, a field's name too: the id is one that nothing else is called.
+[[topic]]
+id = "search.people"
+shape = "state"
+
 # Voice › Voice samples (O270): everyone with recordings in the player's own game, and one person's, with their words:
 # the game's own text, private (PV4) and published while it is watched.
 [[topic]]
@@ -196,6 +206,11 @@ private = true
 
 [[topic]]
 id = "voice.library"
+shape = "state"
+
+# How much a memory matters to them: the four a player chooses from (proposal 0023 §5.5).
+[[topic]]
+id = "memory.weights"
 shape = "state"
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
@@ -1191,6 +1206,21 @@ help = "Named characters remember what you do and say, from one session to the n
 synonyms = ["memory", "memories", "remember", "journal", "forget", "features"]
 home = "behaviour.awareness"
 effect = "next_moment"
+availability = "live"
+
+# How many of a character's memories a reply holds (O283; proposal 0023 §5.5), found by what the talk is about.
+[[setting]]
+key = "memory.lines"
+type = "integer"
+default = 8
+min = 3
+max = 16
+step = 1
+label = "Memories in a reply"
+help = "How many of a character's memories of you and of others go into each reply. All of them are kept; these are the weightiest, and those that what you say brings back. More makes each reply cost a little more and start a little later. Takes effect from the next reply."
+synonyms = ["memory", "memories", "remember", "recall", "lines", "prompt", "tokens"]
+home = "behaviour.awareness"
+effect = "next_request"
 availability = "live"
 
 # Behaviour › Speaking up's five (PAGES §4.6.6; O31, O32): who speaks unasked, and thoughts of their own.
@@ -2679,7 +2709,7 @@ help.purpose = "See each thing a character remembers of this journey, and change
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
-  "Edit gives a memory other words, and Delete makes them forget that one alone.",
+  "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it. If several tell of the same thing, delete each: from one that stays they may write it down again.",
   "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
   "A backup is taken before you change or forget anything; Backups says how many are kept.",
 ]
@@ -2693,11 +2723,13 @@ tone = "destructive"
 confirm = "Everyone forgets everything of this journey: every memory, that you met, and your conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
 confirm_after_ms = 1000
 
-# Each memory in a row of its own (the owner, 2026-12-27; O282): a press on it reads it whole, Delete takes it away alone.
+# Each memory in a row of its own (the owner, 2026-12-27; O282): a press on it reads it whole, Edit opens a window with
+# its words (GraceUI's D511; the most a memory of any kind may hold, the store's bounds by kind being in the answer), and
+# Delete takes it away alone.
 [[page.sections]]
 id = "memories"
 title = "What they remember"
-description = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone."
+description = "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -2705,7 +2737,11 @@ component = "table"
 topic = "journal"
 props = { field = "memories", empty = "Nothing written yet." }
 row_detail = { family = "memory.one", key = "id" }
-row_actions = [{ id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "weigh", label = "Matters", command = "memory.weigh", key = "weigh", tone = "secondary", choices_from = "memory.weights", chosen = "stays" }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+
+[page.sections.blocks.filter_bar]
+search = { columns = ["text", "subjects"], label = "Find a memory" }
+filters = [{ column = "kind", label = "What it is" }, { column = "stays", label = "How much it matters" }]
 
 [[page.sections]]
 id = "card"
@@ -2995,7 +3031,7 @@ blocks = [{ kind = "settings", keys = ["features.self_awareness"] }]
 [[page.sections]]
 id = "memory"
 title = "Their memory"
-blocks = [{ kind = "settings", keys = ["features.memory"] }]
+blocks = [{ kind = "settings", keys = ["features.memory", "memory.lines"] }]
 
 [[page.sections]]
 id = "statuses"

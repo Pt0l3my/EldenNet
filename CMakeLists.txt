@@ -106,8 +106,8 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at c364c08 (0.2.186;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is c364c08's (its
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 52fe6e3 (0.2.192;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 52fe6e3's (its
 # table last changed at 0.2.171, ABI 1.24, D464: a file given with a command's answer, cap "files", which System ›
 # Logs' packed logs take behind has_cap): 1.25's soft edges of a face (cap "face-edges", D491) and 1.26's pairs of
 # letters that would run into each other (cap "glyph-pairs", D493), which Floating Text takes; 1.17's pictures' capture (cap "pictures",
@@ -122,11 +122,11 @@ endif()
 # log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take, and
 # 1.23's kept picture in a mod's own panel (cap "panel-picture", D434), the portrait beside the box (O243); so
 # EldenNet connects at ABI 1.26, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are c364c08's (the first last changed at
+# graceui_sys.hpp and graceui_imgui.hpp are 52fe6e3's (the first last changed at
 # 0.2.154, a poll with pages and no hotkeys, D411; the second at 16d1084, 0.2.129, G46: the windows' wrappers and a
 # window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# c364c08's (last changed at 0.2.183, the mouse's own word, D496), taken with each
+# 52fe6e3's (last changed at 0.2.183, the mouse's own word, D496), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
@@ -174,6 +174,7 @@ include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link 
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone
 include(cmake/vorbis.cmake)  # libogg and libvorbis (K887), for the voices that the devkit's own process decodes
 include(cmake/mp3.cmake)  # dr_mp3 (proposal 0022), for the player's own sound files, which that process reads too
+include(cmake/search_model.cmake)  # BGE-small (O284), made ready for en-recall, in one folder for every build
 
 # The modules the DLL links hold no static object with a dynamic initialiser (it would run under the loader lock) or
 # with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Nor does a number lose
@@ -201,6 +202,7 @@ add_subdirectory(src/en-prompt)
 add_subdirectory(src/en-proto)
 add_subdirectory(src/en-llm)
 add_subdirectory(src/en-voice)  # the characters' speech: a server's client and the mixer (O260); game-neutral
+add_subdirectory(src/en-recall)  # the search by meaning in what the characters remember (O283); game-neutral
 add_subdirectory(src/en-augur)  # Augur, the event engine (part 11): below en-core, game-neutral
 add_subdirectory(src/en-core)   # the core's v0.1 slice: the lifecycle, the gate, L1, L2 and Dormant (part 5)
 add_subdirectory(src/en-store)  # the SQLite files, migrations and the store's request loop (v0.3; ARCH §2.2, MEM §8)
@@ -270,6 +272,7 @@ if(EN_FUZZ)
   add_subdirectory(fuzz)
 endif()
 add_subdirectory(tests/seam)      # the reader and the core together: a target that links both
+add_subdirectory(tests/recall)    # the search by meaning and the rules around it, on an invented trader's memories
 add_subdirectory(tests/galtest)   # the GAL's test DLL, which the harness loads into the fake game (clang-cl)
 add_subdirectory(tests/fakegame)  # the fake game and its Wine harness (Windows builds with the tests)
 add_subdirectory(tests/vehprobe)  # the vectored-handler DLL the harness loads into it

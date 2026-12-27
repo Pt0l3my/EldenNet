@@ -6,6 +6,7 @@
 #include <deque>
 
 #include "dll.hpp"
+#include "search.hpp"
 
 #include <psapi.h>
 
@@ -467,6 +468,10 @@ DWORD core_loop(void* param) noexcept {
       s.gate_open = out.state.gate_open;  // for the DLL's own C4 refusals (ai_submit)
       s.dormant = out.state.dormant;
       for (const en::core::BarkNote& n : out.barks) log_note(n);
+      for (const en::core::RemindNote& n : out.reminded) {  // counts alone: no memory's word, nor its number
+        log(Line("memory_recall").num("all", n.all).num("weighty", n.weighty).num("brought", n.ids.size())
+                .num("meaning", n.by[0]).num("words", n.by[1]).num("kin", n.by[2]).num("us", search_took_us()));
+      }
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
         outbox.push_back(std::move(c));
@@ -503,7 +508,7 @@ DWORD core_loop(void* param) noexcept {
     std::vector<en::core::CoreInput> store_in;
     std::vector<en::proto::DbResult> db_in;
 #if EN_PROBE
-    // A read round (not an observer's run) starts no store, as it connects to no GraceUI (boot.cpp): on the tester's
+    // A read round (not an observer's run) starts no store, whether it shows its list or not: on the tester's
     // PC the core would open a playthrough's file and take a backup under EldenNet's saves folder at the first load,
     // which a read round's README never lists (Engine's ruling, 2026-11-28). The core then runs with no account, as
     // it does where no account folder is found.
@@ -515,6 +520,15 @@ DWORD core_loop(void* param) noexcept {
 #else
     store_start(s, store_in);
 #endif
+    // The search by meaning: the model that is open now, and the other one once it is chosen and has been read.
+    std::uint32_t search_seen = 0;
+    const auto take_search = [&] {
+      const std::uint32_t turn = search_turn();
+      if (turn == search_seen) return;
+      search_seen = turn;
+      core->set_meaning(search_for_core());
+    };
+    take_search();
     for (en::core::CoreInput& i : store_in) step(std::move(i), mono_ms());
     // Pause AI (D15): the pages' ask (ai_pause) or the tests' switch, taken by the core at once: the ladder to L2, or
     // back to what the rest of the state gives.
@@ -565,6 +579,7 @@ DWORD core_loop(void* param) noexcept {
         guards_told |= 1u << c;
         log(Line("guard").word("caught", en::proto::to_string(component)), LogLevel::Error);
       }
+      take_search();
       take_pause(now);
       // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
       if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
@@ -754,6 +769,7 @@ DWORD core_loop(void* param) noexcept {
         if (en::shell::edit_behaviour(b, e)) behaviour(b, "pages");
       }
       s.behaviour_edits.clear();
+      take_search();
       take_pause(now);    // asked by a command of this wake's
       take_prebake(now);  // likewise AI › Models and servers' Write lines now
       take_record();      // and Workshop's Record this session

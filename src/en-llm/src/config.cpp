@@ -721,7 +721,9 @@ SlotBudget default_budget(std::string_view slot) {
   if (slot == kBarkLive) return {32, 0.9, milliseconds(1500), milliseconds(1500), milliseconds(3000), 0, 2};
   if (slot == kBarkPool) return {600, 1.0, milliseconds(15000), milliseconds(15000), milliseconds(60000), 1, 1};
   if (slot == kBarkFight) return {40, 1.0, milliseconds(1500), milliseconds(1500), milliseconds(3000), 0, 1};
-  if (slot == kMemory) return {500, 0.3, milliseconds(20000), milliseconds(20000), milliseconds(60000), 2, 1};
+  // Memory: 1,200 tokens since a talk may leave five memories with their subjects (O283): some 800 with the summary, and
+  // an answer cut short is lost. A server as slow as ten tokens a second still ends in time.
+  if (slot == kMemory) return {1200, 0.3, milliseconds(20000), milliseconds(20000), milliseconds(120000), 2, 1};
   if (slot == kSelftest) return {32, 0.0, milliseconds(10000), milliseconds(10000), milliseconds(20000), 0, 1};
   if (slot == kDraft) return {500, 0.7, milliseconds(20000), milliseconds(20000), milliseconds(60000), 0, 1};
   if (slot == kDecisions) return {100, 0.0, milliseconds(1500), milliseconds(3000), milliseconds(5000), 0, 2};

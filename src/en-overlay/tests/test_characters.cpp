@@ -114,11 +114,11 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // recording heard sounds on this PC.
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack",
+                                            "memory.forget_journey", "memory.edit", "memory.delete", "memory.weigh", "report.save", "logs.open", "logs.pack",
                                             "voice.try", "voice.folder", "voice.hear", "voice.remove",
                                             "voice.add"});
   CHECK(pages["file_commands"] == json{"voice.add"});  // a sound file of the player's own (O277)
-  CHECK(pages["minor"] == 41);  // the floor's (GraceUI 0.2.185, D502), on 1.33's to 1.8's marks
+  CHECK(pages["minor"] == 44);  // the floor's (GraceUI 0.2.190, D511), on 1.43's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }

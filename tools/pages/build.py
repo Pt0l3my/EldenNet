@@ -39,7 +39,9 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 41  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.41's window to choose from, chosen row
+PROTOCOL_MINOR = 44  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.44's window for a row's words
+#                     (`words`, D511; GraceUI 0.2.190); 1.43's own things in the search
+#                     at the top (D508; GraceUI 0.2.188); 1.41's window to choose from, chosen row
 #                     with an action and file's name (D502 to D504; GraceUI 0.2.185); 1.40's chosen row in a form and in a
 #                     drop zone, and several files there (D499, D500; GraceUI 0.2.184); 1.39's file for the browser and
 #                     24 sensitive commands a space (D464, D467; GraceUI 0.2.171); 1.38's example in a text
@@ -65,7 +67,7 @@ PROTOCOL_MINOR = 41  # the floor's (GraceUI refuses page data of a newer minor, 
 # Of a space (GraceUI's protocol.toml).
 MOST_COMMANDS = {"commands": 64, "sensitive_commands": 32, "download_commands": 4, "file_commands": 4}
 SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "sensitive_commands", "download_commands",
-                "file_commands", "quick", "scope")
+                "file_commands", "quick", "scope", "finds")
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
                "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
 SETTING_FIELDS = ("key", "type", "default", "min", "max", "step", "unit", "choices", "choices_from", "third", "label",
@@ -103,7 +105,7 @@ def documents(text):
         "topics": source.get("topic", []),
         "commands": space.get("commands", []),
     }
-    for optional in ("slow_commands", "sensitive_commands", "download_commands", "file_commands", "quick", "scope"):
+    for optional in ("slow_commands", "sensitive_commands", "download_commands", "file_commands", "quick", "scope", "finds"):
         if optional in space:
             space_pages[optional] = space[optional]
     within(space_pages, "space.toml")

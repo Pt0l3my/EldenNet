@@ -176,7 +176,7 @@ page characters.journey:
   Turn left
   Turn right
   Whole graph
-  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Drag to turn the graph; drag with the mouse wheel, the right button or Shift held to move it any way; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
   1
@@ -281,10 +281,19 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
+  What it is
+  All
+  The story so far
+  A memory
+  Your last talk
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
+  Memory What it is How much it matters Play time
+  Actions
   The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory 10 min
+  They said they would bring oil for the lamp. A memory Ordinary 10 min Matters
   All that was said, word for word. Your last talk 11 min
   BETWEEN YOU
   How they feel
@@ -416,7 +425,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 100
+  All 101
   As shipped
   Content
   Included
@@ -659,7 +668,7 @@ page characters.journey:
   Turn left
   Turn right
   Whole graph
-  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Drag to turn the graph; drag with the mouse wheel, the right button or Shift held to move it any way; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
   1
@@ -764,10 +773,19 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
+  What it is
+  All
+  The story so far
+  A memory
+  Your last talk
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
+  Memory What it is How much it matters Play time
+  Actions
   The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory 10 min
+  They said they would bring oil for the lamp. A memory Ordinary 10 min Matters
   All that was said, word for word. Your last talk 11 min
   BETWEEN YOU
   How they feel
@@ -899,7 +917,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 100
+  All 101
   As shipped
   Content
   Included
@@ -1144,7 +1162,7 @@ page characters.journey:
   Turn left
   Turn right
   Whole graph
-  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Drag to turn the graph; drag with the mouse wheel, the right button or Shift held to move it any way; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
   1
@@ -1249,10 +1267,19 @@ page history.memories:
   3 memories
   WHAT THEY REMEMBER
   Press a memory to read all of it.
+  What it is
+  All
+  The story so far
+  A memory
+  Your last talk
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
+  Memory What it is How much it matters Play time
+  Actions
   The traveller is back, and speaks of the oil. The story so far 11 min
-  They said they would bring oil for the lamp. A memory 10 min
+  They said they would bring oil for the lamp. A memory Ordinary 10 min Matters
   All that was said, word for word. Your last talk 11 min
   BETWEEN YOU
   How they feel
@@ -1384,7 +1411,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 100
+  All 101
   As shipped
   Content
   Included

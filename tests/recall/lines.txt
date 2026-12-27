@@ -1,0 +1,184 @@
+# whose|about or idle|what the player types|the talk before it, " / " between two lines|the memories any of which is right
+own|about|What was my work before I came to these lands?||m1
+own|about|Do you remember what I did for a living once?||m1
+own|about|Did I ever tell you about my brother?||m4 m32
+own|about|I still can't get over how he died, my brother.||m4 m32
+own|about|Sorry again for hitting you that day.||m9 m10
+own|about|Are you still cross with me about the slap?||m9 m10
+own|about|Any news of your boy?||m28 m29 m30
+own|about|Has your son ever turned up?||m28 m29 m30
+own|about|Who are you waiting for out here?||m28 m27
+own|about|I owe you a drink, don't I?||m7 m8
+own|about|I finally got that wine you wanted.||m7 m8
+own|about|I saw her again, down at the docks.|Marren never wrote to you, did she? / Never. Not a word.|m15 m16 m14
+own|about|Do you ever think of the one who left you?||m14 m15 m16
+own|about|My arm is fine now, look.||m21 m20
+own|about|Remember when I was sick?||m20 m19 m21
+own|about|I've been practising my letters.||m25 m26 m22
+own|about|Could you read something for me again?||m22 m23
+own|about|My family wants me back for the harvest.||m23
+own|about|I went swimming yesterday, if you'll believe it.||m11 m107
+own|about|I took a boat across the lake and nearly died of fright.||m11 m107
+own|about|Did those horsemen ever bother you?||m33 m34
+own|about|How is that mule of yours, still wearing the bell?||m37 m36
+own|about|I may have found your father's keepsake at last.||m35 m36
+own|about|That man of the cloth at the crossing gives me shivers.||m39 m40
+own|about|I passed the chapel today and thought of my friend.||m46 m47 m48 m45
+own|about|Did you put anything on his grave?|I miss Osk. / He was a good man, they say.|m48 m47
+own|about|Where did the blade with the beast on it go?||m52 m49 m51 m50
+own|about|Was anyone here asking about a sword?||m50
+own|about|I had that nightmare again.||m53 m54 m55
+own|about|Have you more of the herb that helps me rest?||m54 m55
+own|about|My mount is well, thank you for asking.||m61 m62 m60
+own|about|You saw me flee once, and you never mocked me for it.||m59 m60
+own|about|I never got to be wed, you know.||m67 m68
+own|about|You kept something of mine safe once and asked no questions.||m65 m66
+own|about|Your directions got me soaked to the waist!||m71 m70 m72
+own|about|How do I get to the school of magic again?||m70 m73
+own|about|Remember your frozen teapot?||m74
+own|about|That pot fellow got himself stuck again.||m75 m76
+own|about|Do you know where the girl who couldn't see has gone?||m79 m77 m78
+own|about|The mapmaker betrayed me, you know that.||m82 m81 m80
+own|about|Fancy a game? I feel lucky.||m84 m85
+own|about|You cheated me last time, or did I cheat you?|Shall we roll again? / Only if they're my dice.|m85 m84
+own|about|Has anyone from up north been here looking for me?||m89 m88 m90
+own|about|I am a wanted man, you know.||m90 m88 m89
+own|about|Do you still have the thing I whittled for you?||m91 m92
+own|about|I made you another little animal.||m91 m92 m93
+own|about|She's gone, the one who sat with me by the fire at night.||m96 m95 m94
+own|about|My feet still ache from the frost.||m97 m98
+own|about|When I am crowned, will you come?||m100 m101
+own|about|Will you follow me when I rule?||m100 m101
+own|about|I decided not to kill him that way after all.||m104 m103
+own|about|What became of the soldier I brought in?||m106 m105
+own|about|Is the eastern crossing mended yet?||m102
+own|about|My brother's death, the smell of it never leaves me.||m32 m4
+own|about|I tried to make supper your way.||m110
+own|about|What do you call me?||m87
+own|about|You know my name, don't you?||m87
+own|about|I once ruined a royal dinner, did I tell you?||m43
+own|about|Shall I bake for you again?||m41 m42 m1
+own|about|I killed the beast that was after your animal, remember?||m6
+own|idle|What's the weather going to do today?||
+own|idle|Good morning.||
+own|idle|What have you got for sale?||
+own|idle|Which way to the sea?||
+own|idle|Hm. All right then.||
+own|idle|Tell me about the moon.||
+own|idle|Do you like cheese?||
+own|idle|How old are you?||
+second|about|I still can't stop thinking about kneading dough at sunrise||m1 m41
+second|about|Got any more of them?|Those little throwing knives flew true. / You paid fair for them, I recall.|m2
+second|about|yeah, found him, decent work too|I sent you up the coast road, did I not? / For the smith, aye.|m3
+second|about|my sibling swung for something he never stole||m4 m32
+second|about|ugh, all that smoke from the chapel censers turns my stomach||m32 m4
+second|about|still think it looks daft|Say what you will, it keeps the sun off. / That thing on your head?|m5
+second|about|has anything else bothered her since?|Your mule looks calmer. / No bear to fret her now.|m6
+second|about|I never brought that drink up from the winery did I||m8 m7
+second|about|listen, about me hitting you... that was out of line||m9 m10
+second|about|I won't haggle with fists this time, promise||m9 m10 m2
+second|about|the ferry looks shaky, I'd rather walk the long way||m11 m107
+second|about|can I borrow a light again? going underground||m12
+second|about|did I ever settle up for the busted glass?||m13 m12
+second|about|do you still miss them?|The caravan passed through again. / Not the one I knew.|m14 m15
+second|about|I think I spotted your old sweetheart's shawl down by the docks||m15 m16 m14
+second|about|it's done. he won't trouble anyone|You were asking about the cliff keep. / And its lord, yes.|m18 m17
+second|about|this scarlet sickness is spreading, got any remedy?||m19 m20
+second|about|told you it would clear up|Let me see that arm of yours. / It was black to the elbow last I looked.|m21 m20 m19
+second|about|could you read this note for me? the squiggles beat me||m22 m23 m25
+second|about|mum wants me back for reaping time||m23 m24
+second|about|I've been practising, want to see?|Those six letters we did. / Aye, in the sand.|m25 m26
+second|about|why do you always camp on this same patch?||m27 m28
+second|about|seen any lad with a scarred palm lately||m29 m28 m30
+second|about|the fen hamlets had nobody who knew your boy, sorry||m30 m28 m29
+second|about|want me to do it again?|That racket at my fire the other night. / Nine verses of it.|m31
+second|about|are horsemen coming down from the south again?||m33 m34
+second|about|if I had a heap of coin id buy your dad's chime back||m35 m36
+second|about|that clinking thing on your mule, not the one you wanted eh||m37 m36 m35
+second|about|want to hear it again?|That one about the monk. / Please, not the lobster.|m38
+second|about|that hooded sermonizer by the crossing creeps me out||m39 m40
+second|about|he was after virgin blood, can you believe it||m40 m39
+second|about|any better at it now?|The stone is hot, I've got flour left. / From the sack I gave you.|m41 m42
+second|about|I once ruined a royal roast, you know||m43
+second|about|is it safe to fill my flask by the shrine?||m44 m45
+second|about|Osk would have liked this weather||m46 m47 m48
+second|about|did you remember today?|I walked past the chapel this morning. / The tree there, where he lies.|m48 m47 m46
+second|about|did he come back?|That knight who was sniffing about. / Wanted the wolf blade, he did.|m50 m49
+second|about|I took it off a sleeper, so what||m51 m52 m49
+second|about|nightmares again, a great flaming oak every time||m53 m54
+second|about|could I have a bit more?|The valerian you gave me. / For your nights.|m54 m55 m53
+second|about|do you reckon the gods guide us?||m56 m57 m58
+second|about|the glow has gone quiet on me again||m58 m57
+second|about|I legged it from that big brute at the river crossing||m59 m60
+second|about|how's Biscuit? giving him treats still?||m62 m61 m60
+second|about|got any arrows that dont set things alight||m63 m64
+second|about|fire makes me jumpy ever since that hayloft||m64 m63
+second|about|still got my band safe?||m65 m66
+second|about|I'm not getting wed after all||m67 m68
+second|about|my cousin got my betrothed, can you imagine||m68 m67
+second|about|the great doors to the royal city stayed shut||m69
+second|about|your chart dumped me straight into a swamp||m71 m70 m72
+second|about|these boots you gave me are holding up||m72 m56
+second|about|do they ever take them off?|The sorcerers up at the academy. / With the stone heads?|m73
+second|about|sorry again about that|My kettle still has a dent from the ice. / Your little demonstration.|m74
+second|about|I got him out in the end|That jar you spoke of, stuck in a hole. / The one that would be a hero.|m76 m75
+second|about|I shared my loaf with that sightless child||m77 m79
+second|about|who did in the poor blind kid's dad?||m78
+second|about|dont ask me where the little beggar girl went||m79 m77
+second|about|has he shown his face again?|The fellow who sells charts. / Turned white as milk when I named you.|m81 m80 m82
+second|about|that rat sold me to bandits!||m82 m81 m80
+second|about|must get lonely out here all on your own||m83 m27
+second|about|roll the bones? I fancy my luck tonight||m84 m85
+second|about|those dice of mine were honest, honest||m85 m86
+second|about|you know I never fib, right||m86
+second|about|call me Wren, remember||m87
+second|about|if folk from up north come sniffing, you never saw me||m88 m89
+second|about|which way did you send them?|Those two with the drawing. / From the north, they were.|m89 m88
+second|about|that collector got what was coming to him||m90
+second|about|do you still have it?|That bird I made for you. / Carved it yourself, you did.|m92 m91
+second|about|couldn't drop off last night so I whittled||m93 m53 m91
+second|about|she never came back|You asked about her before, by the fire. / The one you quarrelled with.|m96 m94 m95
+second|about|she trades my runes for muscle, know anything about her?||m95 m94
+second|about|my feet are frozen stiff, lost a couple up in the peaks||m97 m98
+second|about|they've held up well|The cold up top must be bitter. / Glad you took the fur pair.|m98 m97
+second|about|you're the one soul who doesnt ask me for favours||m99
+second|about|so will you come?|About that throne. / If there's somewhere dry for the beast.|m101 m100
+second|about|crossing to the east is out, which way are the merchants going?||m102
+second|about|got anything that kills quietly?||m103 m104
+second|about|onions and nails only today, I'm done with nasty stuff||m104 m103
+second|about|that enemy trooper I hauled out, he pulled through?||m106 m105
+second|about|the night we boozed till dawn was the best||m108
+second|about|that great hulking blade is just for looks, honest||m109
+second|about|teach me your trick with those onions||m110
+second|about|Did she ever write back?|Your mum's letter still on my mind. / It was asking you home for the harvest.|m23 m24
+second|about|Did you find out what she's called?|That woman at the harbour, with the scarf. / Aye, you said you saw her.|m16 m15 m14
+second|about|So did he ever turn up?|You told me you wait here for him. / My son, aye. Told to find me here.|m28 m30 m29
+second|about|and did it work for you?|I've been taking that root you gave me. / For the dreams, you mean.|m54 m55 m53
+second|about|how's he doing now?|The horse we were talking about. / The one you left at the ford.|m60 m62 m61
+second|about|I'd do it again, you know|He was on the other side, the man I carried. / Aye, I saw you with him on your back.|m105 m106
+second|about|how long did you have it for me?|That ring of mine. / You looked shocked I hadn't pawned it.|m66 m65 m67
+second|idle|morning, how's trade?||
+second|idle|what'll you take for that coil of rope?||
+second|idle|looks like rain later, eh||
+second|idle|how much for a loaf today?||
+second|idle|hello again friend||
+second|idle|got any candles?||
+second|idle|too dear, can you do better on the salt?||
+second|idle|what day is it, anyway?||
+second|idle|farewell, see you around||
+second|idle|any news from the western isles?||
+second|idle|I'll take two skeins of twine||
+second|idle|that wind is something fierce today||
+second|idle|do you sell needles and thread?||
+second|idle|whats your cheapest soap||
+second|idle|is this cheese fresh?||
+second|idle|who built those old standing stones?||
+second|idle|keep the change||
+second|idle|I'm just browsing||
+second|idle|busy day for you?||
+second|idle|do you have any leather straps?||
+second|idle|how long till sundown, do you think?||
+second|idle|thanks, that's all for now||
+second|idle|are there dragons beyond the sea?||
+second|idle|nice stall you've got set up||
+second|idle|can you wrap that for me?||

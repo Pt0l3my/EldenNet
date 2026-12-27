@@ -935,6 +935,30 @@
   "memory.state": {
     "can_forget": false
   },
+  "memory.weights": {
+    "choices": [
+      {
+        "label": "Passing",
+        "note": "The first to go when they hold too many",
+        "value": "Passing"
+      },
+      {
+        "label": "Ordinary",
+        "note": "Comes back when a talk touches it",
+        "value": "Ordinary"
+      },
+      {
+        "label": "Weighty",
+        "note": "Before others, when several could come back",
+        "value": "Weighty"
+      },
+      {
+        "label": "Never forgotten",
+        "note": "They keep it, whatever else they forget",
+        "value": "Never forgotten"
+      }
+    ]
+  },
   "met/1.mine.p70100": {},
   "met/1.mine.p70200": {},
   "met/1.persona.ferryman": {},
@@ -2433,7 +2457,7 @@
             "value": "Read"
           },
           {
-            "label": "All 100",
+            "label": "All 101",
             "value": "As shipped"
           }
         ],
@@ -2507,6 +2531,50 @@
     "share": {
       "blocked": "Say what happened first: write it above, then press Add to the report."
     }
+  },
+  "search.people": {
+    "rows": [
+      {
+        "id": "named.tarnished",
+        "label": "You, the Tarnished",
+        "page": "characters.named",
+        "row": "tarnished"
+      },
+      {
+        "id": "named.mine.p70200",
+        "label": "Tollhouse Maud",
+        "page": "characters.named",
+        "row": "mine.p70200"
+      },
+      {
+        "id": "named.mine.p70100",
+        "label": "Reed Cutter",
+        "page": "characters.named",
+        "row": "mine.p70100"
+      },
+      {
+        "id": "named.persona.ferryman",
+        "label": "Old Bram",
+        "page": "characters.named",
+        "row": "persona.ferryman"
+      },
+      {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
+        "id": "named.persona.weaver",
+        "label": "Ysolde",
+        "page": "characters.named",
+        "row": "persona.weaver"
+      },
+      {
+        "id": "named.persona.lantern_keeper",
+        "label": "Oswin the Lamplighter",
+        "page": "characters.named",
+        "row": "persona.lantern_keeper"
+      }
+    ]
   },
   "selftest": {
     "checks": [

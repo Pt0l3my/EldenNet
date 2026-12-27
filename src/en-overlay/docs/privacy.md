@@ -109,7 +109,8 @@ read one before you give it to anyone. Each time you play they begin anew, and t
 there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window,
 puts them into one file with the other logs, on this PC and only when you press it. A forget on History › Memories
 clears the page and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours
-to delete, and so is a copy you put elsewhere.
+to delete, and so is a copy you put elsewhere. The same goes for the file in your Downloads folder that a test build
+makes of its tester's logs, notes and pictures, when they press F7 after its list's last step.
 
 ## Voices
 
@@ -137,13 +138,14 @@ and are kept nowhere.
 ## Your characters' memories
 
 Each character's file in saves holds what the people you met remember of you, on this PC alone. History › Memories
-lists it one memory at a time: press one to read it, and delete any you don't want kept. Its two Forget buttons make one
-person, or everyone, forget the whole journey. A backup is taken before a Forget, and before the first memory you change
-or delete each time you play: that backup keeps what is gone until three newer backups replace it. After such a change
-they no longer have your last talk word for word, since it may tell the same thing. Your own record of a talk, on
-History › Conversations, stays when a single memory goes, and so do AI › Payloads and its two files. With **They
-remember you** off, under Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on
-this PC.
+lists it one memory at a time: press one to read it, **Edit** to give it other words, **Delete** to take it away. If
+several rows tell of the same thing, delete each: from one that stays they may write it down again. The two Forget
+buttons make one person, or everyone, forget the whole journey. A backup is taken before a Forget, and before the
+first memory you change or delete each time you play: that backup keeps what is gone until three newer backups replace
+it. After such a change they no longer have your last talk word for word, since it may tell the same thing. Your own
+record of a talk, on History › Conversations, stays when a single memory goes, and so do AI › Payloads and its two
+files. With **They remember you** off, under Behaviour › Awareness, nothing more is written to the file or read from
+it, and it stays on this PC.
 
 ## Pictures of your journey
 

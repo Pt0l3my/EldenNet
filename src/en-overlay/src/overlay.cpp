@@ -95,13 +95,18 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // box's pointer, its sheet's link to its settings' page, the two keys paused where nobody can be talked with and the
   // text over people's heads drawn in every frame (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280, D259);
   // GraceUI's log for a few lines of its own (D323).
-  std::string caps = "notices world-state hotkeys hotkey-bindings log";
-  if (options.view || options.surfaces) caps += " panels textures";
-  if (options.space_views != 0) caps += " pages browser-view";
-  if (options.closed) caps += " wake tiles";
-  if (options.surfaces) {
-    caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page "
-            "hotkey-pause on-present";
+  std::string caps;
+  if (options.steps_only) {  // a read round's list of steps: what it is drawn with, and nothing more
+    caps = "log panels textures faces display wake plain-text panel-bounds on-present";
+  } else {
+    caps = "notices world-state hotkeys hotkey-bindings log";
+    if (options.view || options.surfaces) caps += " panels textures";
+    if (options.space_views != 0) caps += " pages browser-view";
+    if (options.closed) caps += " wake tiles";
+    if (options.surfaces) {
+      caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page "
+              "hotkey-pause on-present";
+    }
   }
   graceui::Mod mod;
   mod.id = kId;
@@ -131,6 +136,13 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   if (o->notices_only_) {
     report.view = options.view ? "no_caps" : "off";
     return o;  // in the notice-only mode nothing but notices works (D88)
+  }
+  if (options.steps_only) {
+    o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);
+    o->steps_only_ = true;
+    o->surfaces_ = Surfaces::make_steps(api, o->me_, options.fonts, answer, report.surfaces);
+    o->log_connect(options, report);
+    return o;
   }
   o->caps_world_ = api.has_cap(GRACEUI_CAP_WORLD_STATE);
   o->caps_hotkeys_ = api.has_cap(GRACEUI_CAP_HOTKEYS);
@@ -195,6 +207,12 @@ void Overlay::log_connect(const Options& options, const Report& report) {
   }
   const SurfacesReport& sr = report.surfaces;
   const bool surfaces_ready = std::string_view(sr.state) == "ready";
+  if (options.steps_only) {
+    part(surfaces_ready ? std::string("the list of steps alone") : std::string("no list of steps (") + sr.state + ")",
+         surfaces_ready);
+    (void)grace_log(warn ? GRACEUI_LOG_WARNING : GRACEUI_LOG_INFO, line);
+    return;
+  }
   if (options.surfaces) {
     part(surfaces_ready ? std::string("conversation ready") : std::string("conversation not made (") + sr.state + ")",
          surfaces_ready);
@@ -441,7 +459,8 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
     return out;
   }
   log_refused(now_ms);  // the last step's and show's refusals, in GraceUI's log
-  if (notices_only_ || (!caps_hotkeys_ && !pages_)) return out;  // nothing to poll: no hotkey and no space
+  // Nothing to poll: no hotkey and no space, and no list of steps, which waits for the display.
+  if (notices_only_ || (!caps_hotkeys_ && !pages_ && !steps_only_)) return out;
   GraceUiEvent event{};
   GraceUiStatus polled = GRACEUI_OK;
   bool toggle = false;

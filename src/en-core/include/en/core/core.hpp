@@ -188,6 +188,7 @@ struct CoreInput {
     std::string item;
     std::optional<std::string> text;
     std::uint64_t ask = 0;
+    std::optional<double> weight = {};  // how much it matters to them, its words kept (db::ChangeMemory)
   };
   // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
   // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).
@@ -331,6 +332,7 @@ struct Outputs {
   std::vector<Forgot> forgot;
   // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
   std::vector<std::uint32_t> told_lines;
+  std::vector<RemindNote> reminded;  // what the step's replies were given to remember (O283): for the log, counts alone
   // The game's own talk in the person's own words (O267; taken_lines.hpp): what the reader is to find out, as long as
   // it stands; the game's lines that are to be hidden and silent, the whole list, for kTakenLeaseMs at a time; and
   // what came of it, in numbers, for the log.
@@ -590,6 +592,12 @@ class Core {
   [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
   [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
+  // The search by meaning among a character's memories (O283; remind.hpp), given before the first step or once its file
+  // is read; none: words, people and subjects alone bring a memory back.
+  void set_meaning(std::optional<MeaningSearch> m) {
+    store_.set_search_model(m ? m->model : std::string());
+    meaning_ = std::move(m);
+  }
   // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
   // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] bool lets(std::size_t persona, Allow key) const;
@@ -883,6 +891,7 @@ class Core {
   Triggers triggers_;
   PoolPath pools_;  // the bark pools' generated lines and their requests (NPC §9.5); its cache is barks_'s
   Barks barks_;
+  std::optional<MeaningSearch> meaning_;  // set_meaning
   Callout callout_;  // NPC §9.7: the talk key on a common character; its reply is barks_' to show
   // What the conversation left to it on this step (ConversationOutput::nobody, ::call).
   struct {

@@ -496,10 +496,23 @@ the conversation part B's (above); the core holds both.
   what the two have talked through before (`add_settled`; from the last talk's `shown_context`), then the keepsakes seen,
   said and proved, said, each heaviest first, at most 7. It is held to 450 tokens by MEM §4.4's order
   (the lightest keepsakes down to the protected one, then the facts other than the name, the meetings and the
-  attacks), and the prompt's own trim takes block 8's lightest keepsakes after block 6 (a)'s lines. Block 6 (a) comes
-  from the file while it is open, across sessions, under "(things have moved on since)" when `stage_seen` differs from
-  the active stage; without the store, block 8 is empty and the tail is this session's. Block 6 (c) has no lines
-  before own-initiative lines (v0.4, O147).
+  attacks), with 40 more for each memory brought back (below), and the prompt's own trim takes block 8's lightest
+  keepsakes after block 6 (a)'s lines. Block 6 (a) comes from the file while it is open, across sessions, under
+  "(things have moved on since)" when `stage_seen` differs from the active stage; without the store, block 8 is empty
+  and the tail is this session's. Block 6 (c) has no lines before own-initiative lines (v0.4, O147).
+- **Recall** (`remind.hpp`, `src/memory/remind.cpp`; O283, O284; proposal 0023). Every memory is a row of the store,
+  so a persona may have thousands; a reply holds as many as `memory.lines` says (3 to 16, at first 8). Three are always
+  there for their weight. The rest are what the moment brings back, under "You remember of this:", the best one last:
+  - each memory has numbers from the search model (`en-recall`, `MeaningSearch`), made by the store in idle time. The
+    line, and the line with the one before it, are read when the reply is asked for. What is at least `least` alike is
+    brought back; else what shares its rarer words (BM25 over text and subjects); else what shares a subject key.
+    Without the model, words and keys serve alone;
+  - weight, who is there, the place and what the last two replies used move the order a little. What is as near as
+    `twin` to one already chosen waits behind the rest, and only the very same words are told once: to a search model an
+    opposite is as near as a second telling;
+  - the keys looked from are those the talk itself is about (`turn_keys`' last argument), never who stands by, the
+    region or what is new in the land (WHY§2100). The same ones are stored with the reply;
+  - the log's `memory_recall` line has counts, the way each came and how long it took, never a word of a memory.
 - **News since the last meeting** (`knowledge.hpp`'s `since_line`, `cue`; `news_lint.hpp`; MEM §12.6, §12.7,
   §12.13; O30, O147). From what the store holds of the persona (`world_seen`, `world_seen_pt`, `world_cued`, the
   proved claims block 8 renders) and the flag frame:
@@ -528,12 +541,16 @@ the conversation part B's (above); the core holds both.
     kinds and words, at most 10, newest first, each with when it happened), the context (C: `shown_context`'s world
     items as "(knew|heard|believed) short" and its "just now" lines, at most 12), and the checks offered (`slew:<boss>`
     when the Tarnished named that boss in a line of theirs, `great_runes>=n`, `name`);
+  - older memories the talk touches are shown to the job (`JobInput::older`, at most 8), so that it changes what it has
+    and doesn't write it twice;
   - the reply (MEM §3.6): parsed (the last balanced object when wrapped), the summary's unfit sentences out and its
     length held, the keepsakes checked (refs and basis, no gendered pronoun about the Tarnished, the world model's
-    own dropped, unoffered checks removed, weights moved by 0.2 at most, at most 3 new, the protected one kept, 8 at
-    most), claims promoted, the told name taken only from the Tarnished's own lines (verified when it is the save's),
-    the character's name kept out of a journal with no told name, and the feeling moved by one step at most. Then one
-    CommitJournal (the version, the watermark, the job done, the verified facts) and the persona's bundle again;
+    own dropped, unoffered checks removed, a weight as one of four words (passing, lasting, weighty, never forgotten)
+    and moved by 0.2 at most, at most 5 new, the protected one kept, 8 on the short list), each with 2 to 5 `subjects`
+    it is found by, what is `over` marked so, claims promoted, the told name taken only from the Tarnished's own lines
+    (verified when it is the save's), the character's name kept out of a journal with no told name, and the feeling
+    moved by one step at most. Then one CommitJournal (the version, the watermark, the job done, the verified facts)
+    and the persona's bundle again;
   - MEM §2.3's schema-bound fields (O202; since 2026-12-05): the model gives each keepsake an `emotion` and at most two
     `tags`, each from its closed list (`kKeepsakeEmotions`, `kKeepsakeTags`): a feeling off the list becomes calm and a
     tag off it or past two is removed, each counted (`Validated::off_list`), and a rewrite that gives none keeps its
@@ -542,11 +559,15 @@ the conversation part B's (above); the core holds both.
     cited lines' subject keys), and a rewrite keeps what its earlier evidence gave. `refs` are stored by ids that hold
     across jobs (`e:<event>`, `u:<unit>`, `i:<item>`, `c:<conversation>`), a journal's older job-local refs dropped at
     its next rewrite; a new keepsake citing the very events another new one cites is the same moment, dropped
-    (`Validated::same_moment`). A turn's keys are its reply's: the conversation stores what `ConversationWorld::turn_keys`
-    resolved in the NpcSaid's payload (`keys`), and the job gives the Tarnished's line those of the reply that answered
-    it. Notes and context lines take theirs from `InputCtx::event_keys` and `context_keys`. The three functions are the
-    knowledge model's (proposal 0010 §2.3), unset until it builds them, so no keys are stored yet;
-  - a failed reply is retried twice, at +5 s and +30 s, with its reminder line; then deferred, parked after 6 attempts;
+    (`Validated::same_moment`), but where all they cite is the talk's lines, only if more than half of the shorter one's
+    words are the other's too. A turn's keys are its reply's: the conversation stores the ones the talk is about
+    (`Knowledge::turn_keys`) in the NpcSaid's payload (`keys`), and the job gives the Tarnished's line those of the
+    reply that answered it. Notes and context lines take theirs from `InputCtx::event_keys` and `context_keys`;
+  - a new memory of the Tarnished that cites the persona's own line alone takes the Tarnished's next line beside it
+    where that line agrees or speaks of the same, asks nothing and denies nothing (`answer_to`): what two agreed on
+    rests on both, and the model often cites one (WHY§2101);
+  - a failed reply is retried twice, at +5 s and +30 s, with its reminder line, one cut off at its length asked for
+    shorter; then deferred, parked after 6 attempts;
   - claims are also promoted at render (`BlockNow::proved`), so a claim proved since the last job shows as proved.
   The Great Runes are not read in v0.3, so `great_runes>=n` never holds yet; the lexicon's locked terms (MEM §3.6
   step 4) come with v0.5.

@@ -3,12 +3,15 @@
 // and the schema, and the reply's validation step by step, each with a fixture that just fails it. Invented data.
 #include <doctest.h>
 
+#include <chrono>
+#include <filesystem>
 #include <string>
 #include <vector>
 
 #include "en/core/core.hpp"
 #include "en/core/light_check.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/store/store.hpp"
 
 #include "../knowledge/units_rig.hpp"
 
@@ -237,13 +240,13 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   CHECK(all.find("Summary: (nothing yet)") != std::string::npos);
   CHECK(all.find("Return only the JSON object, with exactly these keys.") != std::string::npos);
   const json schema = memory_schema();
-  CHECK(schema["required"].size() == 6);
-  CHECK(schema["properties"]["keepsakes"]["maxItems"] == 6);
+  CHECK(schema["required"].size() == 7);
+  CHECK(schema["properties"]["keepsakes"]["maxItems"] == 10);  // five new ones, and as many reworded
   CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
-        json::array({"passing", "kept", "never forgotten"}));
+        json::array({"passing", "lasting", "weighty", "never forgotten"}));
 }
 
-TEST_CASE("memory job: a weight is one of three words, shown and answered; the word shown leaves it as it was") {
+TEST_CASE("memory job: a weight is one of four words, shown and answered; the word shown leaves it as it was") {
   const Shipped s;
   JobInput in = s.input(evidence());
   const auto of = [&](const json& weight, json id = nullptr) {
@@ -254,11 +257,13 @@ TEST_CASE("memory job: a weight is one of three words, shown and answered; the w
     REQUIRE(v->journal.keepsakes.size() == 1);
     return v->journal;
   };
-  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.3));
-  CHECK(of("kept").keepsakes[0].weight == doctest::Approx(0.6));
+  // What was done to them weighs a little more than its word, but never as much as what they never forget.
+  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.4));
+  CHECK(of("lasting").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("weighty").keepsakes[0].weight == doctest::Approx(0.65));
   CHECK(of("never forgotten").keepsakes[0].weight == doctest::Approx(0.9));
-  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.5));  // no word of the three
-  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.6));  // no word of the four
+  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.6));
   CHECK(of(0.7).keepsakes[0].weight == doctest::Approx(0.7));  // as it was asked before
   // A keepsake of the journal: the word it stood under keeps its weight, another moves it by one step (0.2).
   in.journal = of(0.5);
@@ -266,13 +271,14 @@ TEST_CASE("memory job: a weight is one of three words, shown and answered; the w
   REQUIRE(m.has_value());
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
-  CHECK(all.find("k1 [seen, kept, about") != std::string::npos);
+  CHECK(all.find("k1 [seen, weighty, about") != std::string::npos);
   CAPTURE(all);
-  CHECK(all.find("0.5") == std::string::npos);
-  CHECK(of("kept", "k1").keepsakes[0].weight == doctest::Approx(0.5));
-  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.5));
-  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.7));
-  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(all.find("0.6") == std::string::npos);
+  CHECK(of("weighty", "k1").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("lasting", "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.8));
+  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.4));
   CHECK(protected_keepsake(of("never forgotten", "k1")).has_value());
 }
 
@@ -379,6 +385,36 @@ TEST_CASE("memory job: step 6, keepsakes: refs, basis, pronouns, the world model
   CHECK(k1->check_key == std::optional<std::string>("slew:godrick"));  // the old key stays; radahn was not offered
   CHECK(std::any_of(w->journal.keepsakes.begin(), w->journal.keepsakes.end(),
                     [](const Keepsake& x) { return x.id == "k2"; }));  // the protected keepsake, re-inserted
+}
+
+// The page deletes and rewords a memory by its number in every version kept (O282), and lived entries cite by it.
+TEST_CASE("memory job: a memory's number is never given again, though the newest ones have gone") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  proto::JournalVersion kept;  // eight were made; the player deleted the last, and the lightest had left the list
+  kept.persona = "kale";
+  kept.version = 4;
+  kept.summary = "Wren came by the church.";
+  kept.keepsakes = R"([{"id":"k1","text":"They came in out of the rain.","basis":"seen","weight":0.5}])";
+  kept.next_keepsake = 9;
+  in.journal = journal_of(kept);
+  REQUIRE(in.journal.has_value());
+  const json one = json::array({keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"})});
+  const auto v = validate_reply(reply(one, "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(v.has_value());
+  REQUIRE(v->journal.keepsakes.size() == 2);
+  CHECK(v->journal.keepsakes[1].id == "k9");
+  CHECK(v->next_keepsake == 10);
+  // The next talk adds none, and the one after it goes on from there.
+  in.journal = v->journal;
+  std::erase_if(in.journal->keepsakes, [](const Keepsake& k) { return k.id == "k9"; });
+  const auto none = validate_reply(reply(json::array(), "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(none.has_value());
+  CHECK(none->next_keepsake == 10);
+  in.journal = none->journal;
+  const auto w = validate_reply(reply(one, "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(w.has_value());
+  CHECK(w->journal.keepsakes.back().id == "k10");
 }
 
 TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the character's name never leaks untold") {
@@ -503,6 +539,47 @@ TEST_CASE("memory job: a summary that calls an untold Tarnished by name is asked
   CHECK(ends("It rained. I met xXwrenXx.") == "It rained.");
 }
 
+TEST_CASE("memory job: what the two agreed on is the Tarnished's word too, where the model cites the keeper's line") {
+  // Two models' answers of 2026-12-27: "The Tarnished owes me sixty runes for a lantern", seen, by the seller's own
+  // line. It was dropped three times out of three, and the debt with it.
+  const auto line = [](const char* id, bool player, std::string text) {
+    JobLine l;
+    l.id = id;
+    l.ref = "e:" + std::string(id + 1);
+    l.who = player ? "The Tarnished" : "Kalé";
+    l.text = std::move(text);
+    l.player = player;
+    l.own = !player;
+    return l;
+  };
+  const auto kept = [&](std::string answer, const char* basis = "seen", const char* text =
+                        "The Tarnished owes me sixty runes for a lantern.") -> std::optional<Keepsake> {
+    JobInput in;
+    in.lines = {line("L1", true, "i need a lantern but im broke"),
+                line("L2", false, "Take it. Sixty runes, when you have them."), line("L3", true, std::move(answer))};
+    const auto v = validate_reply(reply(json::array({keepsake(text, basis, {"L2"})}), "They came by."), "stop", in, {});
+    REQUIRE(v.has_value());
+    if (v->journal.keepsakes.empty()) return std::nullopt;
+    return v->journal.keepsakes[0];
+  };
+  for (const char* answer : {"so i owe you 60", "deal", "Aye.", "lol ok", "I will", "A fine lantern, that."}) {
+    CAPTURE(answer);
+    const auto k = kept(answer);
+    REQUIRE(k.has_value());
+    CHECK(k->basis == Keepsake::Basis::Said);  // their word, never a sight
+    CHECK(k->refs == std::vector<std::string>{"e:2", "e:3"});
+  }
+  // An answer that denies, asks or speaks of something else bears nothing out.
+  for (const char* answer :
+       {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up."}) {
+    CAPTURE(answer);
+    CHECK_FALSE(kept(answer).has_value());
+  }
+  // By the word "said" it was taken as what the keeper had said themself; with an answer it is the Tarnished's word.
+  CHECK(kept("deal", "said")->basis == Keepsake::Basis::Said);
+  CHECK(kept("The wind is up.", "said")->basis == Keepsake::Basis::Seen);
+}
+
 TEST_CASE("memory job: a told name is counted in letters, not bytes") {
   const Shipped s;
   proto::db::JobInputResult by = evidence();
@@ -581,6 +658,33 @@ TEST_CASE("memory job: the lines carry MEM §2.3's fields: stable refs, kinds, a
   const JobInput bare = s.input(r);
   CHECK(bare.notes[0].keys.empty());
   CHECK(bare.context[0].keys.empty());
+}
+
+TEST_CASE("memory job: two things told in one line are two memories, and one thing told twice is one") {
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  r.evidence[0].text = "My horse is called Bramble, and this is my sword, Old Tom.";
+  const JobInput in = s.input(r);
+  const ValidateCtx ctx;
+  const auto taken = [&](const json& ks) {
+    const auto v = validate_reply(reply(ks), "stop", in, ctx);
+    REQUIRE(v.has_value());
+    std::vector<std::string> out;
+    for (const Keepsake& k : v->journal.keepsakes) out.push_back(k.text);
+    return std::pair{out, v->same_moment};
+  };
+  const std::string horse = "The Tarnished's horse is called Bramble.";
+  const std::string sword = "The Tarnished calls their sword Old Tom.";
+  CHECK(taken(json::array({keepsake(horse, "said", {"L1"}), keepsake(sword, "said", {"L1"})})) ==
+        std::pair{std::vector<std::string>{horse, sword}, 0u});
+  // The same told again in other words.
+  CHECK(taken(json::array({keepsake(horse, "said", {"L1"}),
+                           keepsake("They named their horse Bramble.", "said", {"L1"})})) ==
+        std::pair{std::vector<std::string>{horse}, 1u});
+  // What was seen to happen is one moment, whatever is said of it.
+  const std::string struck = "The Tarnished struck me.";
+  CHECK(taken(json::array({keepsake(struck, "seen", {"N1"}), keepsake("I fled down the road.", "seen", {"N1"})})) ==
+        std::pair{std::vector<std::string>{struck}, 1u});
 }
 
 TEST_CASE("memory job: step 6, MEM §2.3's fields: the feeling and tags from their lists, code's four from what is cited") {
@@ -781,7 +885,7 @@ TEST_CASE("memory job: what others said is their word, about the one the lines n
   CHECK(of(k[1].id).about == "npc:oda");
 }
 
-TEST_CASE("memory job: the others have a room of their own: two of any one, six in all, beside the eight") {
+TEST_CASE("memory job: of others two of any one and six at most, beside the eight, and the file takes the fourteen") {
   const Shipped s;
   JobInput in = talks_input(s, talks());
   Journal j;
@@ -796,7 +900,7 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
     k.weight = weight;
     j.keepsakes.push_back(k);
   };
-  for (int i = 0; i < 8; ++i) add("tarnished", 0.5);
+  for (int i = 0; i < 8; ++i) add("tarnished", i < 5 ? 0.6 : 0.2);
   for (const char* who : {"npc:a", "npc:b", "npc:c", "npc:d", "npc:e"}) add(who, 0.4);
   add("npc:oda", 0.3);
   add("npc:oda", 0.45);
@@ -817,10 +921,64 @@ TEST_CASE("memory job: the others have a room of their own: two of any one, six 
   const auto count = [&](const auto& of) {
     return std::count_if(v->journal.keepsakes.begin(), v->journal.keepsakes.end(), of);
   };
+  CHECK(v->journal.keepsakes.size() == 14);
   CHECK(count([](const Keepsake& k) { return k.about == "tarnished"; }) == 8);  // none of these gave way
   CHECK(count([](const Keepsake& k) { return !about_npc(k).empty(); }) == 6);
   CHECK(count([](const Keepsake& k) { return k.about == "npc:oda"; }) == 2);  // the lightest of the three went
   CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
+  // As the core sends it, it is a version of the file's.
+  std::error_code ec;
+  const std::filesystem::path dir =
+      std::filesystem::temp_directory_path() /
+      ("en-journal-eight-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+  std::filesystem::remove_all(dir, ec);
+  {
+    store::StoreCfg c;
+    c.saves = dir;
+    c.wall = [] { return std::int64_t{1764201600}; };
+    c.mono_ms = [] { return std::uint64_t{0}; };
+    store::StoreCore file(c);
+    proto::PlaythroughKey key;
+    key.steamid64 = 76561190000000001ull;
+    key.fp8 = "0a1b2c3d";
+    key.name_hash = "hash";
+    REQUIRE(std::holds_alternative<proto::db::Opened>(file.handle({1, proto::db::Open{key, 1000, 1}}).result));
+    proto::db::CommitJournal commit;
+    commit.version.persona = "kale";
+    commit.version.version = 1;
+    commit.version.as_of_pt = 1000;
+    commit.version.keepsakes = keepsakes_json(v->journal.keepsakes);
+    CHECK_FALSE(std::holds_alternative<proto::db::Failed>(file.handle({2, commit}).result));
+  }
+  std::filesystem::remove_all(dir, ec);
+}
+
+TEST_CASE("memory job: what is over goes, but nothing they never forget, whoever it is about") {
+  const Shipped s;
+  JobInput in = talks_input(s, talks());
+  Journal j;
+  j.version = 1;
+  const auto held = [](std::string id, std::string about, double weight) {
+    Keepsake k;
+    k.id = std::move(id);
+    k.text = "Something of " + about + ".";
+    k.about = std::move(about);
+    k.basis = Keepsake::Basis::Seen;
+    k.weight = weight;
+    return k;
+  };
+  j.keepsakes = {held("k1", "tarnished", 0.9), held("k2", "tarnished", 0.9), held("k3", "self", 0.7),
+                 held("k4", "world", 0.65), held("k5", "npc:oda", 0.9)};
+  in.journal = j;
+  in.older = {held("k6", "npc:oda", 0.75), held("k7", "tarnished", 0.3)};  // beyond the short list
+  json answer = json::parse(reply(json::array(), "", nullptr, 0, json::array({"k1", "k4"})));
+  answer["over"] = json::array({"k1", "k2", "k3", "k4", "k5", "k6", "k7", "k99", 3});
+  ValidateCtx ctx;
+  const auto v = validate_reply(answer.dump(), "stop", in, ctx);
+  REQUIRE(v.has_value());
+  CHECK(v->over == std::vector<std::string>{"k4", "k7"});
+  REQUIRE(v->journal.keepsakes.size() == 1);  // the others leave the short list, and are memories still
+  CHECK(v->journal.keepsakes[0].id == "k1");
 }
 
 TEST_CASE("memory job: a companion who travels along remembers the lands, one line each, and no place's number (O242)") {

@@ -78,6 +78,7 @@ std::optional<std::string> check_behaviour(const Behaviour& b) {
   if (whole_out(b.autonomy.with_you_s, Autonomy::kWithYou)) return std::string("autonomy.with_you_s");
   if (whole_out(b.pools.max_jobs_per_session, Pools::kMaxJobs)) return std::string("pools.max_jobs_per_session");
   if (whole_out(b.knowledge.lines, KnowledgeLimits::kLines)) return std::string("knowledge.lines");
+  if (whole_out(b.memory.lines, MemoryLimits::kLines)) return std::string("memory.lines");
   for (const auto& [key, set] : b.allow) {
     if (!allow_key_form(key)) return std::string("allow.(a key of the wrong form)");
     for (const Allow seam : {Allow::Actions, Allow::Gestures}) {

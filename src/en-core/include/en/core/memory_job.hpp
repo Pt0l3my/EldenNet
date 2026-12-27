@@ -20,6 +20,7 @@
 #include "en/core/gate.hpp"  // Mono
 #include "en/core/knowledge.hpp"
 #include "en/core/memory.hpp"
+#include "en/core/remind.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/store.hpp"
@@ -72,6 +73,9 @@ struct JobInput {
   std::string brief, honesty, gist, road;
   std::vector<std::string> new_world;  // "(heard) the fall of …": at most 3
   std::optional<Journal> journal;
+  // Memories the talk touches that are no longer on the journal's short list (O283; proposal 0023 §5.3), the nearest
+  // first: shown, so that one the talk changes is changed, not written a second time.
+  std::vector<Keepsake> older;
   std::vector<JobLine> lines, notes, context;
   std::vector<CheckOffer> checks;
   // The other NPCs the evidence holds or the journal remembers, by profile id with the name the prompt gives each: a
@@ -104,6 +108,8 @@ struct InputCtx {
   // (a note's), and a shown unit's or news item's by its ref ("u:<unit>", "i:<item>"). Unset, those lines carry none.
   std::function<std::vector<std::string>(const proto::StoredEvent&)> event_keys;
   std::function<std::vector<std::string>(std::string_view persona, std::string_view ref)> context_keys;
+  // The search by meaning (remind.hpp), for JobInput::older; null: words, people and subjects alone.
+  const MeaningSearch* meaning = nullptr;
 };
 // Whether a sight of `ev` starts a memory job of the witness's own (MEM §3.1): another NPC struck by the Tarnished or
 // dead, or a boss brought down. What it was part of itself waits for its next job: its facts say it at once (§2.2).
@@ -130,6 +136,9 @@ enum class JobFailure : std::uint8_t {
 };
 // "empty", "parse", "truncated", "summary", "provider", "name".
 [[nodiscard]] const char* to_string(JobFailure f) noexcept;
+// The failure of a request that ended without a reply to read: one cut short or empty is asked for again with its own
+// reminder, any other as it was.
+[[nodiscard]] JobFailure failure_of(proto::ErrorClass e) noexcept;
 // The reminder appended on the retry after a failure of that class (ours).
 [[nodiscard]] std::string_view retry_reminder(JobFailure f) noexcept;
 
@@ -146,6 +155,10 @@ struct ValidateCtx {
 
 struct Validated {
   Journal journal;
+  // What the answer wrote or changed that had no room on the journal's short list: kept beside it as any memory is
+  // (proto::db::CommitJournal::beyond); and the ids of those it says are over (CommitJournal::over).
+  std::vector<Keepsake> beyond;
+  std::vector<std::string> over;
   std::vector<proto::FactRow> verified;  // verified:<key> facts that hold now
   std::uint32_t dropped = 0;             // sentences and keepsakes left out by hygiene
   std::uint32_t kept_by_world = 0;       // world keepsakes citing only world C lines (MEM §12.7)

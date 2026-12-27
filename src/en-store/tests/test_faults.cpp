@@ -215,11 +215,11 @@ TEST_CASE("store faults: damage the open passes over is found by the start backu
     REQUIRE(std::holds_alternative<db::Done>(s.send(db::Close{}).result));
     return opened;
   };
-  // The second half garbled, past the schema's pages: the live file still opens and names its version.
+  // The last quarter garbled, past the schema's pages: the live file still opens and names its version.
   const auto damage = [](const fs::path& p) {
     std::string bytes = test::read_file(p);
     REQUIRE(bytes.size() > 8 * 4096);
-    for (std::size_t i = bytes.size() / 8192 * 4096; i < bytes.size(); ++i) bytes[i] = '\x7f';
+    for (std::size_t i = bytes.size() / 16384 * 3 * 4096; i < bytes.size(); ++i) bytes[i] = '\x7f';
     test::write_file(p, bytes);
   };
   const auto opens = [&] {

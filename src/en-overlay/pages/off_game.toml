@@ -14,7 +14,7 @@ actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
 sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.named/heard", "history.memories/forget"]
 # "<page>/<section>/<action>": the buttons of a table's rows.
-row_actions = ["history.memories/memories/delete"]
+row_actions = ["history.memories/memories/edit", "history.memories/memories/delete"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
 blocks = ["ai.models/pools/ai.pools"]
 
@@ -686,11 +686,11 @@ from = "See each thing a character remembers of this journey, and change it or m
 to = "See each thing a character remembers of this journey. To change one or make them forget it, open this page while you play."
 
 [[say]]
-from = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone."
+from = "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it."
 to = "Press a memory to read all of it."
 
 [[say]]
-from = "Edit gives a memory other words, and Delete makes them forget that one alone."
+from = "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it. If several tell of the same thing, delete each: from one that stays they may write it down again."
 to = ""
 
 [[say]]

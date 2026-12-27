@@ -16,12 +16,12 @@
 
 #include <nlohmann/json.hpp>
 
-#include "content/wording.hpp"  // the lexicon's banned words, for the memory job's hygiene
 #include "en/augur/audience.hpp"  // tell_alone
 #include "en/core/choice.hpp"
 #include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/here.hpp"
+#include "en/core/memory_hygiene.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -1006,14 +1006,21 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::ChangeMemory& c) {
                    const std::string words = c.text ? memory_words(*c.text) : std::string();
                    if (!can_forget(c.journey) || c.persona.empty() || !proto::db::is_item(c.item) ||
+                       (c.weight && c.text) ||
                        (c.text && (words.empty() || words.size() > proto::db::item_words_max(c.item)))) {
                      out.forgot.push_back(
                          Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
                      return;
                    }
                    begin_memory_again(c.persona, out);
+                   // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet
+                   // shown, and this session's own copy of their talk, which a prompt takes where the file's isn't there.
+                   if (!c.weight) {
+                     log_.forget(c.persona);
+                     if (const auto who = directory_.find(c.persona)) barks_.forget(who);
+                   }
                    (void)store_.change(c.journey, c.persona, c.item, c.text ? std::optional(words) : std::nullopt,
-                                       c.ask);
+                                       c.ask, c.weight);
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
                  [&](CoreInput::PortraitTaken& p) {
@@ -1863,14 +1870,16 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.flags = &flags_;
     // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
     w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,
-                         std::span<const Seen> seen, const Recall& recall) {
-      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
+                         std::span<const Seen> seen, const Recall& recall, std::vector<std::string>* spoken) {
+      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall, spoken);
     };
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
   w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
+  w.memory_lines = behaviour_.memory.lines;
+  w.meaning = meaning_ ? &*meaning_ : nullptr;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
   w.hearing = [this](std::optional<std::size_t> partner) {
     std::vector<std::size_t> out;
@@ -1910,6 +1919,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // ARCH §11.8: each decision call's one row, at the play time it ended.
   game_talk_.told.insert(game_talk_.told.end(), co.told.begin(), co.told.end());
   out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
+  out.reminded.insert(out.reminded.end(), std::make_move_iterator(co.reminded.begin()),
+                      std::make_move_iterator(co.reminded.end()));
   out.voice.insert(out.voice.end(), std::make_move_iterator(co.voice.begin()), std::make_move_iterator(co.voice.end()));
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
@@ -2452,6 +2463,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   ctx.now = play_at(last_.get(), augur_.world().player());
   // The others by what the keeper calls them, or what it sees of them (Lore's e461).
   if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
+  ctx.meaning = meaning_ ? &*meaning_ : nullptr;
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);
 }
@@ -2622,7 +2634,7 @@ void Core::send_memory(Mono at, Outputs& out) {
 void Core::memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const {
   if (builtin_ && builtin_->lint.current) {
     const SpeechLint* lint = builtin_->lint.current.get();
-    banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
+    banned = [lint](std::string_view s) { return holds_banned_word(lint->lexicon(), s); };
   }
   for (const CatalogueFlag& f : knowledge_.catalogue().flags) aliases.push_back(f.alias);
 }
@@ -2645,7 +2657,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = play_at(last_.get(), augur_.world().player());
   vctx.light = run.light.get();
-  proto::Expected<Validated, JobFailure> v = proto::Unexpected{JobFailure::Provider};
+  proto::Expected<Validated, JobFailure> v = proto::Unexpected{failure_of(result.error)};
   if (result.error == proto::ErrorClass::None && run.input) {
     v = validate_reply(result.text, result.finish_reason, *run.input, vctx);
   }
@@ -2675,7 +2687,8 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
     jv.persona_hash = idx && !directory_.persona(*idx).hash.empty() ? directory_.persona(*idx).hash : std::string("-");
     jv.job_id = run.job.id;
     count_journal_change(lived_due_[run.job.persona], run.input->journal, v->journal);  // MEM §13.2's due count
-    store_.commit_journal(proto::db::CommitJournal{std::move(jv), run.job.id, std::move(v->verified)});
+    store_.commit_journal(proto::db::CommitJournal{std::move(jv), run.job.id, std::move(v->verified),
+                                                   keepsakes_json(v->beyond), std::move(v->over)});
     memory_run_.reset();
     store_.pump(at, out.db);
     return;
@@ -3080,7 +3093,7 @@ void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId requ
   check.now = pt;
   check.light = run.light.get();
   memory_hygiene(check.banned, check.aliases);
-  proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
+  proto::Expected<Lived, JobFailure> l = proto::Unexpected{failure_of(result.error)};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);
   }

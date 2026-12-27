@@ -130,7 +130,7 @@ class StorePath {
   // before a session's first change alone. The bundle is asked for anew; how it ended comes back as an Effect's
   // `forgot`, with its `item`.
   bool change(std::uint16_t journey, const std::string& persona, const std::string& item,
-              std::optional<std::string> text, std::uint64_t ask = 0);
+              std::optional<std::string> text, std::uint64_t ask = 0, std::optional<double> weight = {});
   // The memory call's input in flight is not wanted any more (a Forget, a new journey): its answer is passed over, and
   // the next may be asked at once.
   void drop_inputs() noexcept { input_seq_ = lived_seq_ = 0; }
@@ -218,6 +218,13 @@ class StorePath {
   // and again when one ends, so its tail is the newest; null until the store answers.
   void want_bundle(const std::string& persona);
   [[nodiscard]] const MemoryBundle* bundle(std::string_view persona) const;
+  // Whose numbers the search by meaning reads (Core::set_meaning); empty: there is no search. The store makes them in
+  // its idle time and tells nobody: a bundle with a memory that has none of this model's yet is asked for again a
+  // second later, then after twice as long each time, kNumbersAsked times at most. The one held stands until then. With
+  // another model than before, every bundle held is such a one.
+  void set_search_model(std::string model);
+  static constexpr Mono kNumbersMs = 1000;
+  static constexpr std::uint32_t kNumbersAsked = 8;
   // The mark of a line of the game's own that was told (memory.hpp's MemoryBundle::told), under the playthrough's own
   // key; none while no playthrough is open.
   [[nodiscard]] std::optional<std::uint32_t> line_mark(std::uint32_t line) const;
@@ -320,6 +327,14 @@ class StorePath {
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages
   std::map<std::string, MemoryBundle, std::less<>> bundles_;
   std::map<std::uint64_t, std::string> bundle_seqs_;           // the Bundles in flight, by sequence number
+  void read_anew(const std::string& persona);                  // what is held of it no longer stands
+  struct Unnumbered {
+    std::optional<Mono> at;   // when it is asked for again
+    std::uint32_t asked = 0;  // how often it was
+  };
+  void ask_for_numbers(const std::string& persona, const MemoryBundle& m);
+  std::map<std::string, Unnumbered, std::less<>> unnumbered_;  // set_search_model
+  std::string search_model_;
   std::map<std::string, proto::MemoryJob, std::less<>> jobs_;  // this journey's open jobs, by persona
   std::map<std::uint64_t, std::string> job_seqs_;              // the UpsertJobs in flight
   std::uint64_t input_seq_ = 0;                                // the JobInput in flight

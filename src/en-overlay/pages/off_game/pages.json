@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 41,
+  "minor": 44,
   "categories": [
     {
       "id": "home",
@@ -1778,6 +1778,36 @@
               "row_detail": {
                 "family": "memory.one",
                 "key": "id"
+              },
+              "row_actions": [
+                {
+                  "id": "weigh",
+                  "label": "Matters",
+                  "command": "memory.weigh",
+                  "key": "weigh",
+                  "tone": "secondary",
+                  "choices_from": "memory.weights",
+                  "chosen": "stays"
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "text",
+                    "subjects"
+                  ],
+                  "label": "Find a memory"
+                },
+                "filters": [
+                  {
+                    "column": "kind",
+                    "label": "What it is"
+                  },
+                  {
+                    "column": "stays",
+                    "label": "How much it matters"
+                  }
+                ]
               }
             }
           ]
@@ -2191,7 +2221,8 @@
             {
               "kind": "settings",
               "keys": [
-                "features.memory"
+                "features.memory",
+                "memory.lines"
               ]
             }
           ]
@@ -4450,6 +4481,10 @@
       "shape": "state"
     },
     {
+      "id": "search.people",
+      "shape": "state"
+    },
+    {
       "id": "voice.people",
       "shape": "state"
     },
@@ -4466,6 +4501,10 @@
     },
     {
       "id": "voice.library",
+      "shape": "state"
+    },
+    {
+      "id": "memory.weights",
       "shape": "state"
     },
     {
@@ -4705,7 +4744,7 @@
     "report.build",
     "report.part",
     "report.save",
-    "memory.edit",
+    "memory.weigh",
     "chat.reset",
     "pacing.quiet",
     "pacing.default",
@@ -4754,7 +4793,7 @@
     "profile.save",
     "profile.reset",
     "profile.restore",
-    "memory.edit",
+    "memory.weigh",
     "report.save",
     "logs.open",
     "logs.pack",
@@ -4816,6 +4855,10 @@
   "scope": {
     "label": "Saved character",
     "topic": "journeys"
+  },
+  "finds": {
+    "topic": "search.people",
+    "hint": "Search pages, settings and people"
   },
   "graphs": [
     {

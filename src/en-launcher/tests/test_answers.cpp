@@ -156,6 +156,47 @@ TEST_CASE("answers: the panel's words for the game's own picture name each key t
   CHECK(v.rows[1].said.empty());
 }
 
+TEST_CASE("answers: once nothing is left but to close the game, F7 packs the run's files and moves the list no longer") {
+  namespace st = en::proto::steps;
+  TaskList list(steps_tasks(list_of(kList)));
+  list.start(0);
+  MoreKeys more;
+  more.answers = more.wrong_key = more.skip_key = more.move_key = more.packs = more.pack_key = true;
+  const auto packs = [&](const std::vector<TaskRow>& rows) {
+    return std::ranges::count_if(more_buttons(more, rows), [](const MoreButton& b) { return b.what == More::Pack; });
+  };
+  const std::string moves = "Move this list: F7", pack = "Pack your files for sending: F7";
+  for (int step = 0; step < 3; ++step) {  // a step of theirs, a wait and another step
+    const auto rows = list.rows(1000);
+    CHECK_FALSE(at_end(rows));
+    CHECK(packs(rows) == 0);
+    const st::View v = steps_view(rows, "", true, more, "");
+    CHECK(std::ranges::count(v.keys, moves) == 1);
+    CHECK(std::ranges::count(v.keys, pack) == 0);
+    if (!list.confirm(1000).changed) CHECK(list.tick(100'000'000).changed);
+  }
+  auto rows = list.rows(100'001'000);
+  CHECK(at_end(rows));
+  auto buttons = more_buttons(more, rows);
+  REQUIRE(buttons.size() == 1);
+  CHECK(buttons[0].what == More::Pack);
+  CHECK(buttons[0].text == "Pack for sending (F7)");
+  CHECK(steps_view(rows, "", true, more, "").keys == std::vector<std::string>{pack});
+  more.pack_key = false;  // another program has F7: the click in the panel is left, and the picture names no key
+  CHECK(more_buttons(more, rows)[0].text == "Pack for sending");
+  CHECK(std::ranges::count(steps_view(rows, "", true, more, "").keys, pack) == 0);
+  more.pack_key = more.pack_asked = true;  // asked once: neither is offered again
+  CHECK(more_buttons(more, rows).empty());
+  CHECK(steps_view(rows, std::string(kPackAsked), true, more, "").keys.empty());
+  CHECK(steps_view(rows, std::string(kPackAsked), true, more, "").foot == kPackAsked);
+  more.pack_asked = more.packs = false;  // a list whose files nobody packs: F7 moves it to the very end
+  CHECK(steps_view(rows, "", true, more, "").keys == std::vector<std::string>{moves});
+  CHECK(more_buttons(more, rows).empty());
+  CHECK(list.end(100'002'000).changed);
+  CHECK(at_end(list.rows(100'002'000)));
+  CHECK_FALSE(at_end({}));
+}
+
 TEST_CASE("answers: what the round gathered stands beside the tester's word; a skipped step is not asked about") {
   TaskList list({{TaskKind::Do, "A", "a", 0, true, "Done"},
                  {TaskKind::Do, "B", "b", 0, true, "Done"},

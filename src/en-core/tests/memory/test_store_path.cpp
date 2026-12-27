@@ -68,8 +68,13 @@ proto::WorldSnapshot with_keeper(proto::WorldSnapshot s) {
   return s;
 }
 
-store::StoreCfg config(const fs::path& saves, bool pools = false) {
+// `numbers`: the store makes numbers for the search by meaning, of a net of one number.
+store::StoreCfg config(const fs::path& saves, bool pools = false, bool numbers = false) {
   store::StoreCfg c;
+  if (numbers) {
+    c.meaning.model = [] { return std::string("net"); };
+    c.meaning.vector = [](std::string_view) { return store::Meaning::Vector{"net", "\x01"}; };
+  }
   c.saves = saves;
   if (pools) c.pools = saves / "pools.sqlite";
   c.build = "test-build";
@@ -83,8 +88,9 @@ store::StoreCfg config(const fs::path& saves, bool pools = false) {
 // A session: the core, the stubs' speech, and the store answering every request in order. `play` is the save's play
 // time at the first snapshot.
 struct Session {
-  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true, bool pools = false)
-      : store(config(saves, pools)), play0(play) {
+  explicit Session(const fs::path& saves, proto::Pt play = 600000, bool attach = true, bool pools = false,
+                   bool numbers = false)
+      : store(config(saves, pools, numbers)), play0(play) {
     REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
     if (attach) (void)feed(CoreInput{CoreInput::Account{kAccount, "newest"}});
   }
@@ -111,6 +117,7 @@ struct Session {
     }
     for (const proto::LlmRequest& r : o.requests) {
       if (r.id >= kMemoryRequests) memory_id = r.id;
+      if (r.id >= kOwnLineRequests && r.id < kMemoryRequests) own_id = r.id;
     }
     forgot.insert(forgot.end(), o.forgot.begin(), o.forgot.end());
     for (proto::DbRequest& r : o.db) {
@@ -132,6 +139,8 @@ struct Session {
   std::string region;  // where the two stand, as the core's own key; empty: no place read
   proto::WorldSnapshot snap() const {
     proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    if (alone) w.chars.clear();
+    if (row && !w.chars.empty()) w.chars[0].param = *row;
     w.player->ng_lvl = ng;
     if (!region.empty()) {
       proto::Place place;
@@ -153,6 +162,8 @@ struct Session {
     }
     return w;
   }
+  bool alone = false;               // the Lantern-Keeper isn't there yet
+  std::optional<decltype(proto::Chr::param)> row;  // of another who stands there in the Lantern-Keeper's place
   std::optional<proto::Gear> gear;  // the Tarnished's, in every snapshot
   std::string fallen;               // the one flag set in every snapshot, by its alias; empty: none read
   Game game;                        // answers for the names, where a test gives the tables
@@ -230,6 +241,7 @@ struct Session {
     });
   }
   std::optional<proto::RequestId> memory_id;  // the newest memory call's
+  std::optional<proto::RequestId> own_id;     // the newest call's for a line of their own
   [[nodiscard]] bool toasted(std::string_view text) const {
     return std::any_of(toasts.begin(), toasts.end(), [&](const proto::Toast& x) { return x.text == text; });
   }
@@ -343,8 +355,30 @@ TEST_CASE("store path: a turn's keys reach its reply's NpcSaid through the core 
   s.leave();
   auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
   REQUIRE(d.has_value());
-  // The knowledge model's keys for the turn's situation: here the region the two stand in. The speaker is no key.
-  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "[\"region:limgrave\"]");
+  // What the talk is about (O283), not the turn's whole situation: the region the two stand in is no part of it.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "");
+}
+
+TEST_CASE("store path: a reply keeps the subjects its talk touched, never where the two stand or who is by (O283)") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  REQUIRE(s.core.load_content(pilot_content(), Realm::Eval).empty());
+  s.region = "limgrave";
+  s.row = 81200;  // Kalé, who has a library to speak from
+  s.boot();
+  s.world(30);
+  s.talk("What of Godrick?", "I keep out of his way.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  const std::string kept = one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'");
+  CAPTURE(kept);
+  CHECK(kept.find("\"npc:godrick\"") != std::string::npos);
+  CHECK(kept.find("\"region:limgrave\"") == std::string::npos);
+  CHECK(kept.find("\"npc:kale\"") == std::string::npos);
 }
 
 TEST_CASE("store path: the next session's chat box opens on the file's lines, above its own (proposal 0012 §3.3)") {
@@ -1668,6 +1702,161 @@ TEST_CASE("store path: one memory worded anew or taken away through the core: th
   CHECK(change("summary", {}) == End::Refused);
 }
 
+namespace {
+
+// The memory call's answer, with one memory in it.
+proto::LlmEvent lamp_kept(proto::RequestId id) {
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = id;
+  e.chat = proto::ChatResult{};
+  e.chat->text = json{{"summary", "The Tarnished asked after the lamp."}, {"keep", json::array()}, {"over", json::array()},
+                      {"keepsakes", json::array({json{{"id", nullptr}, {"text", "They asked who lit the lamp."},
+                                                      {"basis", "said"}, {"weight", 0.5}, {"about", "tarnished"},
+                                                      {"emotion", "calm"}, {"subjects", json::array({"the lamp"})},
+                                                      {"tags", json::array()}, {"refs", json::array({"L1"})},
+                                                      {"check_key", nullptr}}})},
+                      {"told_name", nullptr}, {"disposition_delta", 0}, {"feeling", nullptr}}
+                     .dump();
+  return e;
+}
+
+}  // namespace
+
+TEST_CASE("store path: a new memory's numbers, made after the core read it, are there without a new meeting") {
+  TempDir dir;
+  Session s(dir.path() / "saves", 600000, true, false, true);
+  MeaningSearch net;
+  net.model = "net";
+  net.line = [](std::string_view) { return std::vector<float>{1.0f}; };
+  net.like = [](std::span<const float>, std::string_view) { return 0.0f; };
+  s.core.set_meaning(net);
+  s.boot();
+  s.world(30);
+  (void)s.feed(CoreInput{lamp_kept(s.memory_asked())});
+  const auto held = [&s] { return s.core.store().bundle("lantern_keeper"); };
+  const auto reads = [&s] {
+    return std::count_if(s.sent.begin(), s.sent.end(),
+                         [](const proto::DbRequest& r) { return std::holds_alternative<db::Bundle>(r.op); });
+  };
+  s.world(1);
+  REQUIRE(s.commits() == 1);
+  REQUIRE(held() != nullptr);
+  REQUIRE(held()->memories.size() == 1);
+  CHECK(held()->memories[0].model.empty());
+  // As T9 does, once nothing else is asked of it.
+  while (s.store.make_vector()) {}
+  s.world(6);
+  REQUIRE(held() != nullptr);
+  CHECK(held()->memories[0].model == "net");
+  // With its numbers there it is read no more; and a store that makes none is not asked for ever.
+  auto before = reads();
+  s.world(60);
+  CHECK(reads() == before);
+  // Worded anew it has none again: here nobody makes them.
+  (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "k1", "They asked who lit it.", 1}});
+  s.world(1);
+  REQUIRE(held() != nullptr);
+  CHECK(held()->memories[0].model.empty());
+  before = reads();
+  s.world(2000);
+  CHECK(reads() - before == StorePath::kNumbersAsked);
+}
+
+TEST_CASE("store path: what was asked for before a memory was written does not stand for what is there after it") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  (void)s.feed(CoreInput{lamp_kept(s.memory_asked())});
+  s.world(4);
+  REQUIRE(s.commits() == 1);
+  s.memory_id.reset();
+  const proto::RequestId second = s.memory_asked();
+  // The numbers of the first memory are waited for, so its bundle is asked for once more; it is on its way as the
+  // second memory is written.
+  MeaningSearch net;
+  net.model = "net";
+  s.core.set_meaning(net);
+  s.answering = false;
+  s.world(6);
+  REQUIRE(std::ranges::any_of(s.pending, [](const auto& r) { return std::holds_alternative<db::Bundle>(r.op); }));
+  (void)s.feed(CoreInput{lamp_kept(second)});
+  s.answering = true;
+  s.answer();
+  s.world(1);
+  REQUIRE(s.commits() == 2);
+  REQUIRE(s.core.store().bundle("lantern_keeper") != nullptr);
+  CHECK(s.core.store().bundle("lantern_keeper")->memories.size() == 2);
+}
+
+TEST_CASE("store path: an answer cut short is asked for again with the words that make it shorter") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  const proto::RequestId first = s.memory_asked();
+  // As the client ends it: an error, with the text that came.
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = first;
+  e.chat = proto::ChatResult{};
+  e.chat->error = proto::ErrorClass::Truncated;
+  e.chat->text = R"({"summary": "The Tarnished asked after)";
+  (void)s.feed(CoreInput{e});
+  std::string asked;
+  for (int i = 0; i < 100 && asked.empty(); ++i) {
+    s.world(1);
+    for (const proto::LlmRequest& r : s.last.requests) {
+      const auto* c = std::get_if<proto::ChatRequest>(&r.body);
+      if (r.id >= kMemoryRequests && r.id != first && c != nullptr) asked = c->messages.back().joined();
+    }
+  }
+  CHECK(asked.find(std::string(retry_reminder(JobFailure::Truncated))) != std::string::npos);
+  CHECK(failure_of(proto::ErrorClass::Empty) == JobFailure::Empty);
+  CHECK(failure_of(proto::ErrorClass::RateLimited) == JobFailure::Provider);
+}
+
+TEST_CASE("store path: another search model: the memories held are asked for again, with its numbers") {
+  TempDir dir;
+  Session s(dir.path() / "saves", 600000, true, false, true);
+  s.boot();
+  s.world(30);
+  (void)s.feed(CoreInput{lamp_kept(s.memory_asked())});
+  s.world(1);
+  REQUIRE(s.commits() == 1);
+  const auto held = [&s] { return s.core.store().bundle("lantern_keeper"); };
+  const auto reads = [&s] {
+    return std::count_if(s.sent.begin(), s.sent.end(),
+                         [](const proto::DbRequest& r) { return std::holds_alternative<db::Bundle>(r.op); });
+  };
+  REQUIRE(held() != nullptr);
+  REQUIRE_FALSE(held()->memories.empty());
+  CHECK(held()->memories[0].model.empty());
+  while (s.store.make_vector()) {}
+  // No model yet, so nothing is asked for; once there is one, the numbers made meanwhile come.
+  auto before = reads();
+  s.world(30);
+  CHECK(reads() == before);
+  MeaningSearch net;
+  net.model = "net";
+  s.core.set_meaning(net);
+  s.world(6);
+  REQUIRE(held() != nullptr);
+  CHECK(held()->memories[0].model == "net");
+  before = reads();
+  s.world(60);
+  CHECK(reads() == before);
+  // Another one that the store never makes numbers of: asked for as often as for the first, and no more.
+  net.model = "another";
+  s.core.set_meaning(net);
+  s.world(2000);
+  CHECK(reads() - before == StorePath::kNumbersAsked);
+  s.core.set_meaning(net);  // the same again
+  s.world(60);
+  CHECK(reads() - before == StorePath::kNumbersAsked);
+}
+
 TEST_CASE("store path: a memory changed while the next is being written: that one is asked for again") {
   TempDir dir;
   Session s(dir.path() / "saves");
@@ -1730,6 +1919,81 @@ TEST_CASE("store path: the last talk taken away before its memory is written: no
     s.memory_reply(*s.memory_id);
     s.world(2);
     CHECK(s.commits() == 1);
+  }
+}
+
+TEST_CASE("store path: a memory taken away while a line of their own is being written: that line isn't said") {
+  TempDir dir;
+  {
+    Session s(dir.path() / "saves");
+    s.boot();
+    s.world(30);
+    s.memory_reply(s.memory_asked());
+    s.world(4);
+    REQUIRE(s.commits() == 1);
+    s.leave();
+  }
+  Session s(dir.path() / "saves", 3600000);  // the greeting of the next evening, made with what they remember
+  s.alone = true;
+  s.core.set_game_build("2.7.2.0-ww");
+  s.boot();
+  s.world(30);
+  s.alone = false;
+  for (int i = 0; i < 40 && !s.own_id; ++i) s.world(1);
+  REQUIRE(s.own_id);
+  REQUIRE(s.core.can_forget(1));
+  const proto::RequestId asked = *s.own_id;
+  Outputs o;
+  SUBCASE("this memory") { o = s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "summary", {}, 5}}); }
+  SUBCASE("worded anew") { o = s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "summary", "New.", 5}}); }
+  REQUIRE(s.forgot.size() == 1);
+  CHECK(s.forgot[0].end == Outputs::Forgot::End::Done);
+  CHECK(std::count(o.cancels.begin(), o.cancels.end(), asked) == 1);
+  proto::LlmEvent d;  // on its way as the cancel went
+  d.kind = proto::EventKind::Delta;
+  d.id = asked;
+  d.text = "You asked after the lamp.";
+  (void)s.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = asked;
+  e.chat = proto::ChatResult{};
+  (void)s.feed(CoreInput{e});
+  bool shown = false;
+  for (int i = 0; i < 8; ++i) {
+    s.world(1);
+    shown = shown || (s.last.ui.page && s.last.ui.page->text == d.text);
+  }
+  CHECK_FALSE(shown);
+}
+
+TEST_CASE("store path: the last talk taken away: nor is it told from what this session holds of it") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+  s.world(8);
+  REQUIRE(s.core.can_forget(1));
+  const auto asked = [&s] {
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    return s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"And who lit it?"}}}).requests.size();
+  };
+  SUBCASE("a new one begun once the store has answered") {
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "talk", {}, 5}});
+    REQUIRE(s.forgot.size() == 1);
+    REQUIRE(s.forgot[0].end == Outputs::Forgot::End::Done);
+    s.world(2);
+    REQUIRE(asked() == 1);
+    CHECK(s.speech.prompt.earlier.empty());
+  }
+  SUBCASE("a new one begun before it has, the first change's copy being written") {
+    s.answering = false;
+    (void)s.feed(CoreInput{CoreInput::ChangeMemory{1, "lantern_keeper", "talk", {}, 5}});
+    s.world(2);
+    REQUIRE(asked() == 1);
+    CHECK(s.speech.prompt.earlier.empty());
   }
 }
 

@@ -598,7 +598,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "providers.add", "providers.remove", "providers.key", "providers.use",
                                           "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "report.save", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey", "memory.edit", "memory.delete",
+                                          "memory.forget_npc", "memory.forget_journey", "memory.edit", "memory.delete", "memory.weigh",
                                           "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
@@ -606,8 +606,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again",
                                           "voice.choose", "voice.turn", "voice.take_off", "voice.part",
                                           "voice.words", "voice.remove", "voice.add"}));
-  // The floor's minor, GraceUI 0.2.185's (D264: register_pages refuses a newer one): 1.41's window to choose from (D502),
-  // on 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
+  // The floor's minor, GraceUI 0.2.190's (D264: register_pages refuses a newer one): 1.44's window for a row's words
+  // (D511), on 1.43's own things in the search at
+  // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
@@ -618,7 +619,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 41);
+  CHECK(pages["minor"] == 44);
+  CHECK(pages["finds"] == json{{"topic", "search.people"}, {"hint", "Search pages, settings and people"}});
+  // GraceUI turns the whole space away when a page names that topic, and takes any word of a page's data for its name, a
+  // field's too: the page lint looks at topics alone and passes such a space.
+  const std::function<bool(const json&)> names_it = [&](const json& node) {
+    if (node.is_structured()) return std::any_of(node.begin(), node.end(), names_it);
+    return node == pages["finds"]["topic"];
+  };
+  CHECK_FALSE(names_it(pages["pages"]));
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -668,7 +677,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                  command.starts_with("memory.") || command.starts_with("voice.")));
           CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" ||
                                                  command == "memory.delete" || command == "voice.remove"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command == "memory.edit" || (command.starts_with("voice.") && command != "voice.remove")));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command == "memory.edit" || command == "memory.weigh" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -688,9 +697,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Delete and Forget this character, eight on Voice
+  // Three on each of the two tables of Models and servers, Memories' Edit, Delete and Forget this character, eight on Voice
   // samples and four on Custom voice samples.
-  CHECK(row_actions == 20);
+  CHECK(row_actions == 22);
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -853,7 +862,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
-                {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
+                {"features.memory", true}, {"memory.lines", 8}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
                 {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
@@ -875,11 +884,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 100);
+  CHECK(s.values().size() == 101);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 100);
+  CHECK(body["description"].size() == 101);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3545,7 +3554,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  for (const char* topic : {"voice.people", "voice.custom", "voice.library"}) topics[topic] = s.body(topic, f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people", "memory.weights"}) topics[topic] = s.body(topic, f);
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);

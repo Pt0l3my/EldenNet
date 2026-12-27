@@ -286,12 +286,20 @@ page history.memories:
   Oswin the Lamplighter
   3 memories
   WHAT THEY REMEMBER
-  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.
+  What it is
+  All
+  The story so far
+  A memory
+  Your last talk
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
+  Memory What it is How much it matters Play time
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min Delete
-  They said they would bring oil for the lamp. A memory 10 min Delete
+  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
+  They said they would bring oil for the lamp. A memory Ordinary 10 min EditMattersDelete
   All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
   How they feel
@@ -868,12 +876,20 @@ page history.memories:
   Oswin the Lamplighter
   3 memories
   WHAT THEY REMEMBER
-  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.
+  What it is
+  All
+  The story so far
+  A memory
+  Your last talk
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
+  Memory What it is How much it matters Play time
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min Delete
-  They said they would bring oil for the lamp. A memory 10 min Delete
+  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
+  They said they would bring oil for the lamp. A memory Ordinary 10 min EditMattersDelete
   All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
   How they feel
@@ -1295,12 +1311,20 @@ page history.memories:
   Oswin the Lamplighter
   3 memories
   WHAT THEY REMEMBER
-  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it.
+  What it is
+  All
+  The story so far
+  A memory
+  Your last talk
+  How much it matters
+  All
+  Ordinary
   Details
-  Memory What it is Play time
+  Memory What it is How much it matters Play time
   Actions
-  The traveller is back, and speaks of the oil. The story so far 11 min Delete
-  They said they would bring oil for the lamp. A memory 10 min Delete
+  The traveller is back, and speaks of the oil. The story so far 11 min EditDelete
+  They said they would bring oil for the lamp. A memory Ordinary 10 min EditMattersDelete
   All that was said, word for word. Your last talk 11 min Delete
   BETWEEN YOU
   How they feel

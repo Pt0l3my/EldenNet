@@ -58,6 +58,10 @@ class JobSigns {
             bool fewer = false) noexcept;  // the reader's
   // Whether the points of the player's body are followed, and those of somebody near who can speak; the reader's.
   void points(std::uint32_t marks, std::uint64_t ms, bool player, bool talker) noexcept;
+  // The stage that the search for what turns with the view has come to (1 to 5; 0: none yet); the reader's.
+  void turned(std::uint32_t marks, std::uint64_t ms, std::uint32_t stage) noexcept;
+  using Stages = std::array<std::uint32_t, gal::job::kTurnStages>;  // the spans in which each stage had been reached
+  [[nodiscard]] Stages stages() const noexcept;
   [[nodiscard]] std::uint32_t lines() const noexcept { return lines_.load(std::memory_order_acquire); }  // any thread
   [[nodiscard]] std::uint32_t bars() const noexcept { return bars_.load(std::memory_order_acquire); }
   [[nodiscard]] std::uint32_t blows() const noexcept { return blows_.load(std::memory_order_acquire); }
@@ -71,6 +75,7 @@ class JobSigns {
   std::uint32_t span_ = 0;
   std::uint64_t since_ms_ = 0;  // the first frame of this span
   std::atomic<std::uint32_t> lines_{0}, bars_{0}, blows_{0}, fewer_{0}, players_{0}, talkers_{0};
+  std::array<std::atomic<std::uint32_t>, gal::job::kTurnStages> stages_{};
 };
 
 // What the round knows when it judges. Bits are by span.
@@ -78,6 +83,7 @@ struct JobFacts {
   std::uint32_t marks = 0;                   // seen so far
   std::span<const std::uint32_t> looks_by;   // the tape's looks by span; empty: no tape was made
   std::uint32_t lines = 0, bars = 0, blows = 0, fewer = 0, players = 0, talkers = 0;
+  JobSigns::Stages stages{};
   std::uint32_t open = 0;                    // the spans whose late time is not over: a body's walk may still end
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
@@ -92,7 +98,7 @@ struct JobFacts {
 // answered by the first ones after it, and while there are none the step has no answer, until the next press (package
 // 57d: a press a third of a second too early was said to be not gathered).
 // A walk through a body takes its time after the press, so a step that asks for a body's points and has none yet has no
-// answer either while its span is open.
+// answer either while its span is open; nor has one that asks for a stage of the search for what turns with the view.
 [[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
 
 }  // namespace en::shell

@@ -22,6 +22,8 @@ inline constexpr std::array<std::string_view, 10> kKeepsakeEmotions = {
     "calm", "glad", "grateful", "hopeful", "curious", "wary", "afraid", "angry", "hurt", "sad"};
 inline constexpr std::array<std::string_view, 10> kKeepsakeTags = {
     "name", "boast", "plan", "kindness", "insult", "threat", "harm", "help", "trade", "loss"};
+// What a memory is about in the model's words (Keepsake::subjects): so many, and so long each, in bytes.
+inline constexpr std::size_t kSubjectsMax = 5, kSubjectBytes = 40;
 inline constexpr std::size_t kKeepsakeTagsMax = 2;
 // The kinds code sets from the cited evidence (MEM §2.3 `type`), the strongest last: death over fight over deed.
 inline constexpr std::array<std::string_view, 4> kKeepsakeTypes = {"talk", "deed", "fight", "death"};
@@ -55,6 +57,9 @@ struct Keepsake {
   // The model's, from the closed lists above (MEM §2.3); empty in a journal written before they were asked.
   std::string emotion;
   std::vector<std::string> tags;
+  // What it is about, in two to five short phrases of the model's own words (O283): beside its text, what it is found
+  // again by. Empty in a memory written before they were asked.
+  std::vector<std::string> subjects;
   // Code's, from the evidence its refs cite (MEM §2.3; O202): its kind, who the cited events involve (as the store's
   // rows write them, its keeper and `mute` left out), where the newest of them happened, and the subject keys of the
   // cited lines. Never chosen by the model. A rewritten keepsake keeps what it had and adds what it cites now.
@@ -83,6 +88,7 @@ struct Journal {
   std::string feeling;
   proto::Pt as_of_pt = 0;
   proto::EventId upto_event = 0;
+  std::uint32_t next_keepsake = 1;  // a new one's number: never one that was given before, though its memory has gone
   friend bool operator==(const Journal&, const Journal&) = default;
 };
 
@@ -97,15 +103,17 @@ struct Journal {
 // control characters, no markup, spaces collapsed; empty when none are left.
 [[nodiscard]] std::string memory_words(std::string_view typed);
 
-// The three words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
+// The four words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
 // "never forgotten" is a weight the protected keepsake can have.
 struct WeightWord {
   std::string_view word;
   double from;     // the least weight it says
   double written;  // the weight it writes
 };
-inline constexpr std::array<WeightWord, 3> kWeightWords = {
-    {{"passing", 0.0, 0.3}, {"kept", 0.45, 0.6}, {"never forgotten", 0.7, 0.9}}};
+inline constexpr std::array<WeightWord, 4> kWeightWords = {
+    {{"passing", 0.0, 0.3}, {"lasting", 0.45, 0.5}, {"weighty", 0.6, 0.65}, {"never forgotten", 0.7, 0.9}}};
+// From here on nothing but the player takes a memory away: the memory model may not say that it is over.
+inline constexpr double kNeverForgotten = kWeightWords.back().from;
 [[nodiscard]] std::string_view weight_word(double weight) noexcept;
 [[nodiscard]] std::optional<double> weight_of(std::string_view word) noexcept;  // null for any other word
 
@@ -120,9 +128,22 @@ struct GearSeen {
 };
 [[nodiscard]] GearSeen gear_seen(std::string_view shown_context);
 
+// A memory as it is searched (O283; remind.hpp): the store keeps each as a row of its own, on the journal's short list or
+// long gone from it.
+struct Memory {
+  Keepsake k;
+  std::string model;  // whose numbers `vec` holds; empty: none are made yet
+  std::string vec;
+  std::vector<std::pair<std::string, std::uint32_t>> words;  // its words' stems and how often each comes, in order
+  friend bool operator==(const Memory&, const Memory&) = default;
+};
+// The store's rows as the core reads them; one whose body is not the core's JSON is left out.
+[[nodiscard]] std::vector<Memory> memories_of(const std::vector<proto::MemoryRow>& rows);
+
 // What the store keeps of one persona for its prompts (MEM §4.1), as the core caches it.
 struct MemoryBundle {
   std::optional<Journal> journal;
+  std::vector<Memory> memories;  // every one that holds, those on the journal's list among them
   std::vector<proto::StoredEvent> prev_tail;  // the last direct lines of the most recent ended conversation
   std::uint32_t pending = 0;                  // events above the watermark it perceived
   std::optional<proto::LivedVersion> lived;
@@ -160,6 +181,8 @@ struct TarnishedBlock {
     bool protect = false;
     std::string check_key;  // a claim's (MEM §2.5), for the reaction cue's Tarnished's part
     std::string fallen;     // a proved slew:<boss> claim's: its world stage's `fallen`, for the template (MEM §12.7)
+    std::string id;         // the memory's, for what this moment brings back beside it (remind)
+    std::string whose;      // of one brought back: whose word it rests on, for the template; empty for a sight
     friend bool operator==(const Line&, const Line&) = default;
   };
   std::string looks;               // how anyone sees them: the player's own bio (ContentPack::tarnished_seen)
@@ -173,6 +196,8 @@ struct TarnishedBlock {
   std::vector<Line> seen, proved, said;
   std::vector<Line> heard;   // what other NPCs said of the Tarnished: their word only
   std::vector<Line> others;  // of the NPCs near or spoken of (add_others)
+  std::vector<Line> reminded;  // what this moment brings back, the nearest last (remind)
+  std::uint32_t cap = 0;       // the block's bound in tokens; 0: kBlock8Cap
   friend bool operator==(const TarnishedBlock&, const TarnishedBlock&) = default;
 };
 
@@ -188,7 +213,7 @@ struct BlockNow {
   std::function<bool(std::string_view)> proved;
 };
 
-inline constexpr std::uint32_t kBlock8Cap = 450;
+inline constexpr std::uint32_t kBlock8Cap = 450;  // beside the room of what a moment brings back (remind.hpp)
 // What a talk left is told at the next one within this much play: the "long while" of the facts in words.
 inline constexpr proto::Pt kFeelingMs = 6 * 3600000;
 // The prompt's estimate (NPC §7.1): ceil(bytes / 3.6 × 1.15).
@@ -204,14 +229,17 @@ inline constexpr proto::Pt kFeelingMs = 6 * 3600000;
                                              const BlockNow& now, std::vector<std::string> lived = {});
 // What the persona remembers of the NPCs in `people` (profile ids: those near, and those the talk touches), under a
 // header of its own below what it knows of the Tarnished (MEM §4.3): how it has come to see them first (`towards`,
-// lived_towards), then its keepsakes of them, the heaviest first, then the newer. At most kOthersShown lines, and only
-// in the room the block has left within its cap.
+// lived_towards), then its memories of them, the heaviest first, then the newer: of `all` it holds, or without them of
+// the journal's. At most kOthersShown lines, and only in the room the block has left within its cap; none that the
+// moment brought back already.
 inline constexpr std::size_t kOthersShown = 4;
 void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,
-                std::span<const std::string> towards = {});
+                std::span<const std::string> towards = {}, std::span<const Memory> all = {});
 // The titles of what the two have talked through before, the newest first given: at most kSettledShown, in the room the
 // block has left within its cap.
 void add_settled(TarnishedBlock& b, std::span<const std::string> titles);
+// Takes the lightest keepsake out that isn't the protected one; false when none is left.
+bool drop_lightest(TarnishedBlock& b);
 // The block's estimate, as the template sets it out.
 [[nodiscard]] std::uint32_t block_tokens(const TarnishedBlock& b) noexcept;
 

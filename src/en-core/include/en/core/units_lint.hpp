@@ -107,7 +107,8 @@ struct UnitLintOptions {
 // start, so that it is silent in a turn that brings it. The library grows and the keys do not, so a guarded thing that
 // has become common knowledge shows here. `known` are those that stand there on purpose (parse_light_open's), and one
 // of them that no longer does is a finding too. A key is named by its short id alone (kLightShortId), never by its
-// word; a key of several forms by the form met first. `people` in the order the knowledge was built from.
+// word; a key of several forms by the first the list has, whichever of them stands there. `people` in the order the
+// knowledge was built from.
 struct LightOpen {
   std::string persona, id;
   friend bool operator==(const LightOpen&, const LightOpen&) = default;
