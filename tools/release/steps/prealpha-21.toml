@@ -42,17 +42,17 @@ minutes = 2
 [[step]]
 title = "Brought back by what you say"
 where = "The menu, F5: Behaviour, Awareness, the card Their memory. Then Merchant Kale."
-do = "Set Memories in a reply to 3 and close the menu. Press B beside him and say: I miss riding. Then ask: Should I learn to swim?"
-should = "First he thinks of your horse, then of your fear of deep water, though he may carry only three memories into a reply now."
+do = "Set Memories in a reply to 3 and close the menu. Press B beside him and say: My mare is gone. Then say: The cloth I wear is from home."
+should = "First he thinks of your horse, then of your sister who weaves, though only three memories go into a reply now."
 button = "He remembered both"
 minutes = 2
 
 [[step]]
 title = "The bigger search model"
 where = "The menu, F5: Behaviour, Awareness, How memories are found."
-do = "Choose A bigger one. It is fetched once, 137 MB from huggingface.co. Wait until its row says In use. Then close the menu, press B beside Kale and say: The cloth I wear is from home."
-should = "The row counts up while it is fetched. He thinks of your sister who weaves."
-button = "In use, and she came up"
+do = "Choose A bigger one. It is fetched once, 137 MB from huggingface.co. Wait until its row says In use. Then close the menu, press B beside Kale and say: The sea frightens me."
+should = "The row counts up while it is fetched. He thinks of your fear of deep water."
+button = "In use, and he knew"
 minutes = 2
 
 [[step]]
