@@ -122,3 +122,5 @@ there", all 40 replies name the Altus Tunnel rightly.
 1. D's card names "Golden Order" alone.
 2. The Engine is asked for a way to leave out D's question.
 3. V86 tries two more wordings of the mines' lines, with the place first and the name stronger.
+
+**Later (2026-12-27):** the Engine built the key (`asks_when_struck`), and D's card has it set to false.
