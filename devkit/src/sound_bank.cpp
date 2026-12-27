@@ -83,6 +83,9 @@ struct SoundBankReader {
   std::map<std::uint32_t, std::uint32_t> targets, parents, sounds;
   std::vector<std::pair<std::uint32_t, std::vector<std::uint32_t>>> events;  // with their actions
   std::map<std::uint32_t, std::pair<std::uint32_t, SoundBank::Settings>> apart;  // whose they are, and what they say
+  // What was too short to read: these actions, and whether a sound or a group was, so that any group may hold more.
+  std::set<std::uint32_t> odd_actions = {};
+  bool odd_below = false;
 
   std::optional<Fault> read() {
     if (!little::begins(all, "BKHD")) return Fault{FaultKind::Malformed, 0, 0, 0};
@@ -186,7 +189,10 @@ struct SoundBankReader {
       const std::uint32_t parent = r.parent();
       if (r.right) parents.emplace(number, parent);
     }
-    out.odd_ += !r.right;
+    if (r.right) return;
+    ++out.odd_;
+    if (kind == kAction) odd_actions.insert(number);
+    odd_below = odd_below || kind == kSound || group(kind);
   }
 
   // A made sound that says nothing itself has its settings in an entry of the same maker.
@@ -204,7 +210,11 @@ struct SoundBankReader {
     std::uint32_t steps = 0;
     for (std::uint32_t s = 0; s < out.sounds_.size(); ++s) {
       std::uint32_t up = out.sounds_[s].parent;
-      for (std::size_t depth = 0; up != 0 && depth < kMostParents; ++depth) {
+      for (std::size_t depth = 0; up != 0; ++depth) {
+        if (depth == kMostParents) {
+          odd_below = true;
+          break;
+        }
         if (++steps > limits.max_steps) return void(out.cut_short_ = true);
         auto& those = below[up];
         if (!those.empty() && those.back() == s) break;  // a group within itself
@@ -218,10 +228,16 @@ struct SoundBankReader {
       std::set<std::uint32_t> plays;
       for (const std::uint32_t action : actions) {
         const auto target = targets.find(action);
-        if (target == targets.end()) continue;
+        if (target == targets.end()) {
+          e.more = e.more || odd_actions.contains(action);
+          continue;
+        }
         if (const auto one = sounds.find(target->second); one != sounds.end()) {
           plays.insert(one->second);
-        } else if (const auto many = below.find(target->second); many != below.end()) {
+          continue;
+        }
+        e.more = e.more || odd_below;
+        if (const auto many = below.find(target->second); many != below.end()) {
           if (many->second.size() > limits.max_steps - steps) {
             out.cut_short_ = e.more = true;
             continue;
