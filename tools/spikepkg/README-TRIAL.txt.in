@@ -93,8 +93,11 @@ The steps
      asks, go back to the TITLE, load the same character, and talk to her again: that is the CHANGE, the same words with
      no voice and no subtitle. Then you answer yes. DO NOT CLOSE THE GAME in between: the program would forget what it
      heard.
-     THE MENU while she asks, and before the two answers are up: her question about the steed is the sign. In the CHANGE
-     row open no menu: the System menu puts the change back.
+     THE MENU while she asks, and before the two answers are up: her question about the steed is the sign. If the menu
+     does not open, walk away from her before the answers come, and quit to the title from there. If the answers are up
+     already, choose none: press Pause, write ANSWERS UP, and only then try the menu. If it stays shut, answer yes,
+     press F8 for the rest, quit, and tell me: the copy of your saves has the character as it was. In the CHANGE row
+     open no menu: the System menu puts the change back.
      WHAT I WANT TO KNOW: did you hear or see anything of her in the CHANGE? DID THE QUESTION OPEN BY ITSELF, and when:
      at once, with some silence before it, or not at all? Did your answer count: did she go on, and give you the bell?
      THE SILENCE LASTS LONGER THAN HER WORDS: each line stands about five seconds now, so it may be up to a minute,
@@ -102,6 +105,7 @@ The steps
      before her, and wait.
      SHE SAYS OTHER WORDS the second time, and you hear them? Then she did not begin anew. Play on, and write OTHER
      WORDS in the note (Scroll Lock): that is an answer too.
+     YOU HEAR ONLY HER LAST SENTENCE? Then the menu cut it off the first time. No fault: go on, and write LAST ONE.
      NO QUESTION after 90 seconds: press the talk key once, then Pause, and write NO QUESTION in the note.
      If the game does not answer you, press End, which puts everything back, and quit. The character may then have
      missed her gift, a bell and some ashes: the Twin Maidens at the Roundtable Hold sell both. The copy of your saves

@@ -23,8 +23,8 @@ expect = ["looks"]
 
 [[step]]
 do = "Talk to Ranni. As she asks, OPEN THE MENU"
-detail = "The program notes these lines, so skip nothing. In the end she asks you about the steed. While she asks, open the game's menu, before the two answers come up. Then press Pause, with the menu open. DO NOT ANSWER HER. Answers up already? Choose none, open the menu if the game lets you, and press Pause. It does not open? Write ANSWERS UP in the note (Scroll Lock)."
-button = "The menu is open"
+detail = "Skip nothing: the program notes her lines. In the end she asks about the steed. WHILE SHE ASKS, open the game's menu, then press Pause. DO NOT ANSWER HER. The menu does not open? Walk away from her before the answers come, then press Pause. Answers up already? Choose none, press Pause, write ANSWERS UP (Scroll Lock), and only then try the menu. Shut? Answer yes, and F8 for the rest."
+button = "Menu open, or I walked away"
 expect = ["line"]
 trial = "learn"
 
@@ -42,7 +42,7 @@ mark = true
 
 [[step]]
 do = "CHANGE: talk to her. Does the question open?"
-detail = "Count to five, talk to her, then TOUCH NOTHING. Nothing may be heard or seen, for up to a minute. Do the two answers open by themselves? DO NOT ANSWER YET: press Pause while they are up. You hear her after all? Go on, and write OTHER WORDS in the note. No answers after 90 seconds? The talk key once, then Pause, and write NO QUESTION. Still stuck? End, and quit."
+detail = "Count to five, talk to her, then TOUCH NOTHING. Nothing may be heard or seen, for up to a minute. Do the two answers open by themselves? DO NOT ANSWER YET: press Pause while they are up. You hear her after all? Go on, and write OTHER WORDS, or LAST ONE if it was her last sentence only. No answers after 90 seconds? The talk key once, then Pause, and write NO QUESTION. Stuck? End, and quit."
 button = "Her two answers are up"
 trial = "mute_both"
 
