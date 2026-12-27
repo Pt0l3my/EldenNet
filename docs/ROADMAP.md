@@ -4212,6 +4212,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the old window still had. The tester writes in the list, over the menu and beside the game, sees there what a key
     has done, and moves the list to the other side with F7. The research packages show the same list from the next one
     on (Lodestar's part). For the package after prealpha.18.
+    Later the same day (engine 9a373d3a): with the owner in 0.1.0-prealpha.19, with GraceUI 0.2.186, and two steps for
+    it. The owner's next wish, given to Lodestar for these lists too: past the last step F7 packs the logs, notes and
+    pictures into one archive, named by what it is and the day. For the package after prealpha.19.
 
 ### S13.3 GraceUI 0.4
 
@@ -5883,6 +5886,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2075; engine wip/b34): in prealpha.18 a guide's voice came seconds after her words. LIKELY
     from a sample said very slowly: the choice looks at that now, and one that keeps making lines late is replaced by
     itself. For the same package. Left: the owner's ear.
+    Later the same day (engine 9a373d3a): both are with the owner in 0.1.0-prealpha.19, with a step for each.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
