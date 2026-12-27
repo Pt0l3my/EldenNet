@@ -146,6 +146,8 @@ known topic fact s0 text lore.places.altus.tombs#sainted
 known topic fact s0 text lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
+known topic fact s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic fact s0 text lore.places.gelmir.mountain#war
@@ -170,6 +172,8 @@ known topic fact s0 text lore.places.gelmir.caves#seethewater
 known topic fact s0 text lore.places.gelmir.caves#grave
     The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
     through it.
+known topic fact s0 text lore.places.gelmir.traders
+    Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
 known topic fact s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic fact s0 v0 lore.places.volcano_manor.house#lord
@@ -248,6 +252,9 @@ known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
+known topic rumour s0 text lore.places.altus.traders
+    On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
+    trades keeps a shack in the north of the capital's outskirts.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts

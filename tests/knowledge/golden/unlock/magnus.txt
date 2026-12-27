@@ -252,6 +252,11 @@ known topic fact s0 text lore.places.altus.tombs#sainted
 known topic fact s0 text lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
+known topic fact s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
+known topic fact s0 text lore.places.altus.traders
+    On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
+    trades keeps a shack in the north of the capital's outskirts.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -572,6 +577,8 @@ known topic rumour s0 text lore.places.gelmir.caves#seethewater
 known topic rumour s0 text lore.places.gelmir.caves#grave
     The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
     through it.
+known topic rumour s0 text lore.places.gelmir.traders
+    Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -693,6 +700,8 @@ known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
 known topic rumour s0 text lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic rumour s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -753,6 +762,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 
 == magnus @ after_mohg
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -761,6 +771,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -780,11 +793,14 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == magnus @ after_morgott
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -793,6 +809,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -812,6 +831,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -849,6 +870,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -860,11 +882,14 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == magnus @ ashen
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -874,6 +899,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -899,6 +927,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -909,6 +939,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -920,11 +951,14 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
 == magnus @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -934,6 +968,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -957,6 +994,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -968,6 +1007,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -981,6 +1021,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -995,6 +1037,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 
 == magnus @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -1004,6 +1047,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1029,6 +1075,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -1037,6 +1085,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1044,6 +1093,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -1054,6 +1105,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1065,5 +1117,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.

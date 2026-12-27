@@ -48,7 +48,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "lux"
   topics  = ["lux ruins"]
-  near    = ["ruins"]
+  near    = ["ruins", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   lexicon = ["Lux", "Ruins"]
   text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
 
@@ -119,7 +119,7 @@ text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the ca
   [[entry.part]]
   id      = "bridge"
   topics  = ["bridge to the capital", "bridge on the plateau"]
-  near    = ["bridge"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead"]
   text    = "In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
@@ -232,3 +232,42 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["golden lineage evergaol", "golden lineage"]
   lexicon = ["Golden", "Lineage", "Evergaol", "Altus", "Grand", "Lift", "Dectus", "Godrick"]
   text    = "The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's own family is held in it, who grafted as he did."
+
+# B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
+[[entry]]
+id      = "lore.places.altus.rule"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lord of the plateau", "rules the plateau", "king of the plateau", "rules altus", "king of altus"]
+near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+src     = ["lore-note:places.altus.rule"]
+lexicon = ["Altus", "Plateau", "Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B164-who-rules-here"
+
+  [[entry.part]]
+  id      = "lord"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Altus Plateau is Leyndell's own land, and one unseen king rules them both."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    spoiler = 2
+    text    = "The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.altus.traders"
+audience = ["home:altus", "home:leyndell", "home:gelmir~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["traders of altus", "trader by the greatbridge"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+src     = ["lore-note:places.altus.traders"]
+lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps a shack in the north of the capital's outskirts."

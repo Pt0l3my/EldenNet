@@ -388,7 +388,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b154 = e.id.starts_with("lore.places.") && (e.id.ends_with(".caves") || e.id.ends_with(".tombs"));
     // Sheet B107: the ruins and towers that the map names.
     const bool b107 = e.id == "lore.places.liurnia.ruins" || e.id == "lore.places.weeping_peninsula.landmarks";
+    // Sheet B164: who rules a land; sheet B165: where its traders are to be found.
+    const bool b164 = e.id.starts_with("lore.places.") && e.id.ends_with(".rule");
+    const bool b165 = e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b164 ? "B164-who-rules-here"
+                        : b165 ? "B165-where-to-find-a-trader"
                         : b107 ? "B107-ruins-and-towers-by-name"
                         : b104 ? "B104-what-else-one-asks"
                         : b103 ? "B103-things-nobody-could-name"
@@ -535,18 +540,24 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
                    "lore.places.altus.shaded_castle", "lore.places.altus.guard",
                    "lore.places.altus.caves", "lore.places.altus.tombs",
+                   "lore.places.altus.rule",
+                   "lore.places.altus.traders",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
                    "lore.places.caelid.cathedral",
                    "lore.places.caelid.arena",
                    "lore.places.caelid.caves", "lore.places.caelid.tombs",
+                   "lore.places.caelid.rule",
+                   "lore.places.caelid.traders",
                    "lore.places.depths.roots",
                    "lore.places.dragonbarrow.heights", "lore.places.dragonbarrow.sanctum",
                    "lore.places.dragonbarrow.caves",
+                   "lore.places.dragonbarrow.traders",
                    "lore.places.farum_azula.city", "lore.places.gelmir.mountain",
                    "lore.places.gelmir.fort_laiedd",
                    "lore.places.gelmir.hermit_village",
                    "lore.places.gelmir.caves",
+                   "lore.places.gelmir.traders",
                    "lore.places.haligtree.tree", "lore.places.haligtree.tale",
                    "lore.places.leyndell.capital",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
@@ -559,6 +570,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.limgrave.waypoint_ruins",
                    "lore.places.limgrave.south_gaol",
                    "lore.places.limgrave.caves", "lore.places.limgrave.tombs",
+                   "lore.places.limgrave.traders",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
@@ -566,14 +578,19 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.three_sisters",
                    "lore.places.liurnia.frenzy_tower", "lore.places.liurnia.ruins", "lore.places.liurnia.rays",
                    "lore.places.liurnia.caves", "lore.places.liurnia.tombs",
+                   "lore.places.liurnia.rule",
+                   "lore.places.liurnia.traders",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field",
-                   "lore.places.mountaintops.caves", "lore.places.raya_lucaria.academy",
+                   "lore.places.mountaintops.caves", "lore.places.mountaintops.traders",
+                   "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.volcano_manor.house",
                    "lore.places.weeping_peninsula.headland", "lore.places.weeping_peninsula.landmarks",
                    "lore.places.weeping_peninsula.caves", "lore.places.weeping_peninsula.tombs",
+                   "lore.places.weeping_peninsula.rule",
+                   "lore.places.weeping_peninsula.traders",
                    "lore.powers.blood.mother", "lore.powers.blood.blades",
                    "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",

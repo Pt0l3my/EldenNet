@@ -706,8 +706,8 @@ says  = ["mend my armour", "repair my armour", "repair my sword", "fix my armour
 topic = "mend my sword"
 
 [[alias]]
-says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for", "I beware of", "any dangers"]
-topic = "the road"
+says  = ["I be afraid of here", "should I fear here", "I watch out for", "I look out for", "I beware of", "any dangers"]
+topic = "fear on the road"
 
 [[alias]]
 says  = ["sent me here", "called me here", "brought me here", "why am I here", "what am I here for", "why was I called"]
@@ -942,3 +942,7 @@ topic = "goods in stock"
 [[alias]]
 says  = ["the best thing you have", "that could help me", "what you brought", "runes for something", "you still selling", "browse", "inventory", "shopkeeper"]
 topic = "goods in stock"
+
+[[alias]]
+says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
+topic = "lord of stormveil"

@@ -429,6 +429,9 @@ known topic rumour s0 text lore.places.limgrave.tombs#fringefolk
 known topic rumour s0 text lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
+known topic rumour s0 text lore.places.limgrave.traders
+    Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
+    the road just east of the Saintsbridge.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy

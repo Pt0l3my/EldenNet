@@ -324,3 +324,83 @@ themes = ["danger"]
 entries = ["lore.peoples.merchants.bell_hunter"]
 see = ["people.nomadic_merchants"]
 opens = "start"
+
+[[record]]
+id = "people.traders_of_limgrave"
+kind = "people"
+title = "The traders of Limgrave"
+themes = ["trade", "travel"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.traders"]
+see = ["place.limgrave"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_the_peninsula"
+kind = "people"
+title = "The traders of the peninsula"
+themes = ["trade", "travel"]
+regions = ["weeping_peninsula"]
+entries = ["lore.places.weeping_peninsula.traders"]
+see = ["place.weeping_peninsula"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_liurnia"
+kind = "people"
+title = "The traders of Liurnia"
+themes = ["trade", "travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.traders"]
+see = ["place.liurnia_of_the_lakes"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_caelid"
+kind = "people"
+title = "The traders of Caelid"
+themes = ["trade", "travel"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.traders"]
+see = ["place.caelid"]
+opens = "start"
+
+[[record]]
+id = "people.trader_of_the_dragonbarrow"
+kind = "people"
+title = "The trader of the Dragonbarrow"
+themes = ["trade", "travel"]
+regions = ["dragonbarrow"]
+entries = ["lore.places.dragonbarrow.traders"]
+see = ["place.dragonbarrow"]
+opens = "start"
+
+[[record]]
+id = "people.traders_of_altus"
+kind = "people"
+title = "The traders of Altus"
+themes = ["trade", "travel"]
+regions = ["altus"]
+entries = ["lore.places.altus.traders"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+[[record]]
+id = "people.trader_of_mount_gelmir"
+kind = "people"
+title = "The trader of Mount Gelmir"
+themes = ["trade", "travel"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.traders"]
+see = ["place.mount_gelmir"]
+opens = "start"
+
+[[record]]
+id = "people.trader_of_the_mountaintops"
+kind = "people"
+title = "The trader of the Mountaintops"
+themes = ["trade", "travel"]
+regions = ["mountaintops"]
+entries = ["lore.places.mountaintops.traders"]
+see = ["place.mountaintops_of_the_giants"]
+opens = "start"

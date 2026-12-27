@@ -1,0 +1,45 @@
+# V88: who rules the land, what to watch out for, where the road goes and where to find a trader, asked of five people
+# where they stand (B164, B165; docs/lore/reviews/V88 on docs/lore).
+#   eldennet-engine eval --set tests/v88/v88.toml --jobpack <folder>
+schema = 1
+name = "v88"
+
+[[run]]
+pack = "v88-lords-roads-traders"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v88-lords-roads-traders"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v88-lords-roads-traders"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v88-lords-roads-traders"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v88-lords-roads-traders"
+code = "land"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-gowry.toml"
+arms = ["positive"]
+repeat = 8

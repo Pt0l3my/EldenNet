@@ -5,6 +5,8 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-27 `pilot_middle` fnv1a64:2afc92dd723c0efd: "the road" finds Limgrave's road only where the two are known to stand in
+  Limgrave (B164), and this scene names no land. In a scene that does, the same four lines come as before.
 - 2026-12-26 `pilot_start` fnv1a64:0e7c3eda23ef54d0: block 1 says what is unknown to the persona: a name, a road or a day not
   written in their notes (WHY§1923); "from the inside" gave way for the room.
 - 2026-12-26 `pilot_middle` fnv1a64:1bc9594a9700cd79: the same.

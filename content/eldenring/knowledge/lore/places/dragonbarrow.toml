@@ -93,3 +93,18 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["sellia evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
   text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.dragonbarrow.traders"
+audience = ["home:dragonbarrow", "home:caelid~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader of the dragonbarrow", "shack on the dragonbarrow"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+src     = ["lore-note:places.dragonbarrow.traders"]
+lexicon = ["Dragonbarrow"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "A trader lives alone in a shack at the western end of the Dragonbarrow."
