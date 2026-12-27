@@ -126,9 +126,17 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 
 ### talk: what is talked of there (B196)
 
-- **Held to be so:** - [OWN] Leyndell and the king whom no one sees; after his fall, his death (level 2). Every fact
-  stands in the notes above or in the notes of its own land; that people talk of it is ours. - After the burning of
-  the Erdtree, that alone (level 2).
+- **Held to be so:**
+  - [OWN] Leyndell and the king whom no one sees; after his fall, his death (level 2). Every fact stands in the notes
+    above or in the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
 - **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
 - **Who would know it, and from when:** whoever lives there (the plateau, the capital); others by hearsay. From the
   start.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: turtles, bears; the Altus Plateau] Tortoises, springhares and bears live there.
+- **Leaves out:** the octopuses, and what the flowers do.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.

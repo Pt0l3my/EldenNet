@@ -38,8 +38,9 @@ Tarnished speak of it before its later changes; who sits there by name is each c
 
 ### talk: what is talked of there (B196)
 
-- **Held to be so:** - [OWN] who has gone out after a Great Rune and has not been seen since. Every fact stands in the
-  notes above or in the notes of its own land; that people talk of it is ours. - After the burning of the Erdtree,
-  that alone (level 2).
+- **Held to be so:**
+  - [OWN] who has gone out after a Great Rune and has not been seen since. Every fact stands in the notes above or in
+    the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
 - **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
 - **Who would know it, and from when:** whoever lives there (the Hold); others by hearsay. From the start.

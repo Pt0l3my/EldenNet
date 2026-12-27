@@ -122,3 +122,11 @@ The derelict in the south is left out: it is the end of Latenna's road.
   leads there.
 - **Who would know it, and from when:** as the snowfield itself (hidden_field): not before the Tarnished has stood
   there, since the land is hidden. Those of the land, and the learned as hearsay.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: the Mountaintops of the Giants] Wolves, great dogs and great crows live there (LIKELY: the land's page
+    alone names them).
+- **Leaves out:** the lobsters of the frozen lake; the snowfield, which has animals of its own.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.
