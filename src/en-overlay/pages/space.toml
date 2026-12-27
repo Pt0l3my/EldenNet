@@ -1235,7 +1235,7 @@ type = "choice"
 default = "small"
 choices = [{ value = "small", label = "EldenNet's own" }, { value = "bigger", label = "A bigger one" }]
 label = "How memories are found"
-help = "A small model on this PC finds what a line of yours brings back to somebody. The bigger one finds it more surely where they have hundreds of memories, and in other languages than English. Choosing it fetches it once: 137 MB, from its maker's page at huggingface.co. Until it is here, EldenNet's own goes on. Nothing you say, and nothing they remember, is sent anywhere for this."
+help = "A small model on this PC finds what a line of yours brings back to somebody. It is made for English. The bigger one knows other languages too, and finds more surely where they have hundreds of memories. Choosing it fetches it once: 137 MB, from its maker's page at huggingface.co. Until it is here, EldenNet's own goes on. Nothing you say, and nothing they remember, is sent anywhere for this."
 synonyms = ["memory", "memories", "remember", "recall", "search", "model", "embedding", "bekko", "languages"]
 home = "behaviour.awareness"
 effect = "now"

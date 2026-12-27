@@ -99,8 +99,8 @@ const char* word_of(const SearchEnd& end) {
 }
 
 DWORD WINAPI job_main(void* param) noexcept {
-  Job* const job = static_cast<Job*>(param);
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    Job* const job = static_cast<Job*>(param);
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
     const std::uint64_t from = GetTickCount64();
     try {
@@ -119,7 +119,7 @@ DWORD WINAPI job_main(void* param) noexcept {
             .num("bytes", job->end.have).num("ms", GetTickCount64() - from),
         how == "ok" || how == "stopped" ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
   });
-  delete g_done.exchange(job, std::memory_order_acq_rel);  // T6's again
+  delete g_done.exchange(static_cast<Job*>(param), std::memory_order_acq_rel);  // T6's again
   if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // which takes it in at once
   return 0;
 }
