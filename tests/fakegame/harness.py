@@ -6425,6 +6425,11 @@ def browse_voice_samples(paths, out):
         view.sub(E, "voice.people")
         out["people"] = view.wait(E, "voice.people", lambda b: any("in use" in r["count"] for r in b.get("rows", [])),
                                  timeout=30)
+        # The search at the top of the menu asks for its people only while it is open (GraceUI's `finds`).
+        view.sub(E, "search.people")
+        out["search"] = view.wait(E, "search.people", timeout=15, want=lambda b: any(
+            r["page"] == "voice.samples" for r in b.get("rows", [])))
+        view.unsub(E, "search.people")
         who = next(r["id"] for r in out["people"]["rows"] if "in use" in r["count"])
         with wave.open(os.path.join(folder, who + ".wav"), "rb") as w:
             out["sample"] = (w.getnchannels(), w.getframerate(), w.getnframes() / w.getframerate())
@@ -6488,6 +6493,16 @@ def check_voice_samples(r):
     print("found by another name than the one shown: %d of %d" % (sum("also" in x for x in listed), len(listed)))
     need(listed and not lost, "not found by their name: %s" % lost, failures)
     need(all(c["id"] != "also" for c in page.get("columns", [])), "the page draws other names", failures)
+    # The menu's search finds everybody of this list by the same names, and those of Named NPCs, each on their own page.
+    hits = (d.get("search") or {}).get("rows", [])
+    voices = {x["row"]: (x["label"], x.get("also")) for x in hits if x["page"] == "voice.samples"}
+    named = [x for x in hits if x["page"] == "characters.named"]
+    print("the search: %d of %d with a voice page, %d of Named NPCs" % (len(voices), len(listed) + 1, len(named)))
+    need(voices.get("you", ("",))[0] == "You" and {x["id"]: (x["name"], x.get("also")) for x in listed} ==
+         {k: v for k, v in voices.items() if k != "you" and not k.startswith("speaker-")},
+         "the search's people: %s" % voices, failures)
+    need(len(named) > 40 and len({x["id"] for x in hits}) == len(hits) == len(voices) + len(named),
+         "the search's rows: %d, of Named NPCs %d" % (len(hits), len(named)), failures)
     rows = (d.get("person") or {}).get("samples", {}).get("rows", [])
     need([(x["length"], "mark" in x) for x in rows] == [("7.0 s", True), ("9.5 s", False), ("2.0 s", False)],
          "the recordings: %s" % rows, failures)
