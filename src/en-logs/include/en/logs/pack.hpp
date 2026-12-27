@@ -10,7 +10,8 @@
 //   leave room for the browser's most. The answer says how many pictures there are, and how many were too many.
 // - **One archive stands in the folder**, the last: the one before it goes, and a part file that a closed program left.
 // - **A forget meanwhile** makes it come to nothing, in this program or another one: the calls' files in it hold what
-//   was said. A log that stood there at the start and is gone at the end is the sign of one.
+//   was said. A log that stood there at the start and is gone at the end is the sign of one, and so is another file by
+//   its name, unless the log was only full and put aside.
 //
 // Windows alone builds the functions here (win/pack.cpp); the archive's writer beside it is portable (archive.hpp).
 #include <cstddef>
