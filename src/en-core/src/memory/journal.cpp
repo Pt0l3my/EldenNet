@@ -129,6 +129,7 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   j.feeling = v.feeling.value_or(std::string());
   j.as_of_pt = v.as_of_pt;
   j.upto_event = v.upto_event_id;
+  j.next_keepsake = v.next_keepsake;
   const json a = json::parse(v.keepsakes, nullptr, false);
   if (!a.is_array()) return std::nullopt;
   for (const json& k : a) {

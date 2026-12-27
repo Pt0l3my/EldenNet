@@ -83,6 +83,7 @@ struct Journal {
   std::string feeling;
   proto::Pt as_of_pt = 0;
   proto::EventId upto_event = 0;
+  std::uint32_t next_keepsake = 1;  // a new one's number: never one that was given before, though its memory has gone
   friend bool operator==(const Journal&, const Journal&) = default;
 };
 
