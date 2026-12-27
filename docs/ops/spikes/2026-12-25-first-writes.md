@@ -381,6 +381,22 @@ that is sealed anew every time (the second save already says that this way tells
 change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
 that the package would tell us.
 
+**Later (2026-12-27): the ledger is a module of its own, `src/en-ledger`,** for the takeover of a talk (O267) writes by the
+same rules as the trials do, and one tested ledger serves both. Who makes it gives it its rules once:
+
+- **The trials' (`kTrialRules`)** are points 2 to 4 above, unchanged, and so are their tests.
+- **A talk's taken over (`kTalkRules`):** a line's four numbers alone, a text to none, a voice to one of the silent
+  sounds that were given and to nothing else. Everything goes back a second after the caller was last heard, and after
+  half an hour in any case. Ended places are free again, for a session has many talks.
+- **`HeldRows`:** a row is held whole or not at all, up to 32 at one time. When the game takes one of its numbers back,
+  the others go back in the same step. The other silent sound can take the place of the one that stands there in one
+  write, so that the row's own voice never shows between the two.
+
+The one call that writes now stands in `src/en-ledger/win/hands.cpp`. The source rules and the DLL checks watch it there
+as before, and `eldennet.dll`, its probe build and the launcher may not reach it. Today `eldennet-trial.dll` alone links
+it. A file that hides lines in play is Engine Support's to write, and goes into a package only with the owner's yes to
+that package.
+
 ## 7. The voice's next way: a silent sound of the game's own (v3; 2026-12-27)
 
 **The owner said yes to this package on 2026-12-27** ("Allow silent sound"), for White Mask Varre's own lines, put
@@ -457,18 +473,42 @@ that the entry Talk starts in it. The menus' number for a person's list (`npc_me
 when it is up. A run opens 64 places in all, and a line with both gone takes four: so two changes, of eight lines each
 at the most.
 
-**A choice inside a talk (proposed by the owner, 2026-12-27; their yes to it is still to be given).** They name two
+**What it showed (round 63, 2026-12-27).** The list opened by itself both times after words that were neither heard nor
+seen, and worked as ever. His last words, after the list was closed, were heard and seen: the program had let go after a
+second without a line, while the list was open. So for the takeover: hold a person's lines hidden for as long as the
+menus' number for a person's list is not 0, and count the silence only from there, two seconds of it, for his last words
+came up to 1.1 s after the list had gone. That number LIKELY also says which entry was chosen. *(Later the same day, round 64:
+"not 0" is not enough, see the end of this section.)* The second change was not
+played as planned, for the entry it named was gone after one use; the player talked to him anew, which was a second
+proof of the same.
+
+**A choice inside a talk (package 72; proposed by the owner and allowed by them, both on 2026-12-27).** They named two
 scenes for a new test character: the guide's first offer at a grace, and after it the witch's first meeting at the
 ruined church. Round 45 read both. Engine's advice (K1281), and the plan: the witch alone. The takeover leaves the guide
 at a grace alone as things are, for her one placed body has no talk number, so her lines can't be told ahead (QY224).
-Her offer is taken as ever, for the witch comes only after the steed's gift. What is different from section 7:
+Her offer is taken as ever, for the witch comes only after the steed's gift. The yes covers her alone, on a test
+character, with the change of section 7, her lines before the question, and everything put back. What is different from
+section 7:
 
-- **A first meeting is spoken once,** and the program changes only lines that it has heard. By Quarry's reading of the
-  scripts (their 76), the witch LIKELY asks once more at the next word with her after a no: 1042369408 is set by the
-  no, and the gift can still come with it. So one character LIKELY does: her talk heard as it is and answered no, then
-  once more with her lines hidden and answered yes. If the second talk has lines that the first had not, the program
-  lets go by itself, and the report says so. Two characters in one run of the game are the other way: lines learned
-  stay in memory until the next learning step.
+- **A first meeting is spoken once,** and the program changes only lines that it has heard. The first plan was to answer
+  no and to talk to her again. It is dropped: by Quarry's reading of the scripts (their 77) a talk after a no takes a
+  road of its own, LIKELY with other lines, as the wiki has it. The way taken: nothing that is set by the time the
+  question is up tells her talk that its first lines were heard, and what a talk remembers by itself is gone after a
+  loading. So the player opens the menu while she asks, goes back to the title in the same run of the game, loads the
+  same character and talks to her again. She LIKELY begins anew, as long as 1042369407 and 408 are both clear. In round
+  45, which had a yes, 408 was never set, so it belongs to the no or to leaving her.
+- **Lines learned stay over the title and a loading,** until the next learning step. The stand-in's case has just that:
+  four lines learned, the title, the world anew, and the same four hidden there.
+- **If she doesn't begin anew,** the lines are others, the program lets go by itself, and the report says so. Then a
+  second test character is the way: one hears her, the other has her hidden, in one run of the game.
 - **Lines after the choice.** The change ends when nobody has spoken for a second, and an open choice is just that. So
   what follows the answer is heard as ever. That will do for the first try: the question is whether the choice opens,
   at the right moment, and whether the answer counts (the bell, 60110, with 1042369407).
+
+**What it showed (round 64, 2026-12-27).** The question opened by itself after six silent lines and one that was heard,
+the answer counted, and her gift came. The one heard line is the player's early leaving of the first talk, not a fault
+of the change; no repeat is asked for, for a list straight after a silent line has been seen twice in round 63 and the
+question is the same kind of window. She did begin anew after the title and a loading, and the learned lines stood.
+**For the takeover, the end of a talk is told so:** the talk goes on while the window of a list or a question is up (the
+menus' kinds, 0x80004), or while `npc_menu` is neither 0 nor all ones; from there on, two seconds without a line end it.
+"Not 0" alone would hold for ever after a question inside a talk, because the number stays at all ones there.
