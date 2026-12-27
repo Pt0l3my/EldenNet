@@ -3296,3 +3296,21 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The answer to a talk's last line could come from the next talk.** One job may read two talks, and its lines stood in one row with nothing between them, so a greeting ("Aye, evening.") answered what had been asked the time before.
 - The reading that is offered: a word of refusal always wins; "will" counts as "I will" with nothing or a payment after it; good, right, fine and done count in the shortest answers alone; a line that opens a talk answers nothing. It errs to the other side: "no problem, I'll pay" is no yes, and that debt is lost.
 - **Players type without marks.** "any news kale" and "any news please" find no talk of the land, where "Any news, Kale?" does: a word that must end its sentence needs to know what players hang on behind it.
+
+### y1.212 No fixed bound parts small talk from a line about something, a bound that moves with the line does it twice as well
+
+`2026-12-27` · FACT for the measures below (bge-small, the recall sets, 1,873 lines of the test talks); a trial outside the code · `#memory` `#recall` · refs: 0023 §4, §5.4; WHY 2094, 2102; O283; K1322, QY292
+
+- **The question:** "Good morning." or "How much is that?" lies as near to some memory (0.58 in the middle of 33 lines) as a line about something lies to the right one (0.64 in the middle of 150). A higher bound takes right ones and wrong ones alike.
+- **What parts them:** a list of 66 everyday lines (prices, weather, the way, who are you, farewells). A line's own bound is the larger of 0.53 and the mean of its three nearest everyday lines less 0.08.
+
+| Right memories lost, of 133 | Stray ones for 33 idle lines, fixed bound | Moving bound |
+|---|---|---|
+| none, as today | 175 | |
+| 1 | 159 | 84 |
+| 4 | 138 | 60 |
+
+- **The fair test:** lines from the test talks, which the list was not made from, bring 3.83 memories each instead of 4.85, and those of six words or fewer 2.69 instead of 4.08. For long questions about the land it gains little more than a fixed 0.55.
+- **Tried and worse:** how far the best memory stands above the others (four ways), numbers with their mean taken off, memories that lie near to everything, a direction learned from half of the lines, and a longer list with 100 or more questions about the land.
+- **Not settled:** the margin of 0.08 is bge-small's own, and another model needs another. Half of the list gives half of the gain. Whether stray memories do harm in a reply is a question to the models (pack m3).
+- **Courtesies as people type them** ("ty", "hiya", "goodnight", "ok bye", "hello?") were no courtesies to the reading of fd4a47462: 47 of 64 tried lines passed it by.
