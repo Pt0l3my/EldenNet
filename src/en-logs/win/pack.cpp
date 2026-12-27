@@ -80,7 +80,8 @@ std::vector<Found> files_of(const std::wstring& folder, const wchar_t* pattern, 
   return out;
 }
 
-// The answers and notes of a test's last starts, and their pictures.
+// The answers and notes of a test's last starts, and the pictures the launcher took: one by another name is the
+// tester's own, and stays where it is.
 void steps_of(const std::wstring& folder, std::vector<Found>& out, std::vector<Found>& shots) {
   std::vector<Found> starts = files_of(folder, L"*", "steps/", 1000, true);
   std::vector<Weighed> weighed;
@@ -92,7 +93,7 @@ void steps_of(const std::wstring& folder, std::vector<Found>& out, std::vector<F
     for (const wchar_t* one : {L"answers.jsonl", L"notes.txt"}) {
       for (Found& f : files_of(starts[i].path, one, under)) out.push_back(std::move(f));
     }
-    for (Found& f : files_of(starts[i].path + L"\\shots", L"*.jpg", under + "shots/", 2000)) {
+    for (Found& f : files_of(starts[i].path + L"\\shots", L"shot-*.jpg", under + "shots/", 2000)) {
       shots.push_back(std::move(f));
     }
   }

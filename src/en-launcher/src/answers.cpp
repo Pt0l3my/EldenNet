@@ -256,8 +256,9 @@ std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file) {
   Task end;
   end.kind = TaskKind::End;
   end.title = file.end_title.empty() ? std::string("That was all") : file.end_title;
-  end.detail = file.end_detail.empty() ? std::string("Thank you. Play on as you like, or quit the game. This panel "
-                                                     "closes by itself in a minute.")
+  end.detail = file.end_detail.empty() ? std::string("Thank you. F7: your logs, notes and pictures will be packed into "
+                                                     "one file for sending, once the game has closed. Play on as you like, or quit "
+                                                     "the game. This panel closes by itself in a minute.")
                                        : file.end_detail;
   out.push_back(std::move(end));
   return out;

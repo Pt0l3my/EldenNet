@@ -6,7 +6,7 @@
 //   names; never a dump, which none of ours writes and O71 keeps on the PC) and GraceUI's own logs. No recording, no
 //   memory, no setting, no key's file.
 // - **A test build's steps** (O265) go with them: what the tester answered, their notes and the pictures they took, by
-//   the launcher's own folder for each start (`steps\<list>-<n>`), the newest starts and pictures first, as many as
+//   the launcher's own names in its folder for each start (`steps\<list>-<n>`), the newest starts and pictures first, as many as
 //   leave room for the browser's most. The answer says how many pictures there are, and how many were too many.
 // - **A folder of the caller's** (a focused job's) goes in whole, its folders too, and single files beside it, less
 //   what no archive of ours holds, by its name (kept_back, archive.hpp): a copy of a save, a dump, the keys' file.

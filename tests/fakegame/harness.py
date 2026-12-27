@@ -1603,10 +1603,11 @@ HOMEARGS = ["--"] + IGAME + ["--window"]
 COPIES = ("Invented Install", "Invented Install Two")
 
 
-def as_downloaded(config="", copies=COPIES, menu=False, installed=()):
+def as_downloaded(config="", copies=COPIES, menu=False, installed=(), steps=None):
     """A case's prepare: the package's form in a folder of its own, away from the game, with the list of its files; the
     `copies` in a Steam library; `config` in launcher.toml, where a copy's program stands as {copy1} or {copy2}. `menu`:
-    with GraceUI and the dashboard's program too. `installed`: the copies (from 1) this EldenNet is in already."""
+    with GraceUI and the dashboard's program too. `installed`: the copies (from 1) this EldenNet is in already. `steps`: a
+    test build's list, in the package."""
     def prepare(paths):
         with_steam(paths)
         common = os.path.join(paths["case"], "Library Two", "steamapps", "common")
@@ -1629,6 +1630,9 @@ def as_downloaded(config="", copies=COPIES, menu=False, installed=()):
         with open(os.path.join(paths["case"], "gal-leads.toml")) as f, \
                 open(os.path.join(ours, "gal", "leads.toml"), "w") as g:
             g.write(f.read())
+        if steps is not None:
+            with open(os.path.join(ours, "steps.toml"), "wb") as f:
+                f.write(steps.encode())
         with open(os.path.join(ours, "SHA256SUMS"), "w", newline="\n") as f:
             f.write("".join("%s  %s\n" % (d, n) for n, d in sorted(files_under(top).items())
                             if not n.endswith("SHA256SUMS")))
@@ -3318,9 +3322,10 @@ def browse_eldennet(paths, out):
 # A start of a test's panel as the launcher leaves it (O265), and files beside it that are none of its own.
 TEST_STEPS = {"example-1/answers.jsonl": b'{"schema":1,"list":"example","steps":1}\n',
               "example-1/notes.txt": b"[00:01] the bell rang twice\n",
-              "example-1/shots/000001000-1.jpg": bytes(range(256)) * 300,
-              "example-1/shots/000002000-1.jpg": b"\xff\xd8" + b"\x5a" * 5000}
-TEST_STEPS_NOT = {"example-1/shots/half.part": b"x", "example-1/other.bin": b"x", "loose.txt": b"x"}
+              "example-1/shots/shot-000001000-press.jpg": bytes(range(256)) * 300,
+              "example-1/shots/shot-000002000-note.jpg": b"\xff\xd8" + b"\x5a" * 5000}
+TEST_STEPS_NOT = {"example-1/shots/half.part": b"x", "example-1/shots/holiday.jpg": b"x",
+                  "example-1/other.bin": b"x", "loose.txt": b"x"}
 
 
 def write_test_steps(appdata):
@@ -3511,6 +3516,144 @@ case("launcher-window-pack-logs",
      what="Pack all logs in the launcher with the game closed: every log of the player's folder, GraceUI's own from the "
           "copy played last, the crash records and a test's answers and pictures in one archive in the logs folder, the "
           "one before it gone, and no setting, memory or dump in it")
+
+
+# F7 past a list's last step (O281): the tester's files in one, in their Downloads folder.
+def packed_steps(r, where, name, starts, failures):
+    """The archive `name` of the folder `where`, and what is wrong with it: the launcher's log and the start's own answers
+    as they stand on the disk, for each of these starts, and nothing that isn't a log or a list's file."""
+    path = os.path.join(r.paths["appdata"], *where.split("/"), name)
+    if not os.path.isfile(path):
+        failures.append("no %s in %s: %s" % (name, where, sorted(os.listdir(os.path.dirname(path)))
+                                             if os.path.isdir(os.path.dirname(path)) else "no such folder"))
+        return {}
+    try:
+        with open(path, "rb") as f:
+            held = read_7z(f.read())
+    except (ValueError, IndexError, struct.error, lzma.LZMAError) as e:
+        failures.append("%s can't be read: %r" % (name, e))
+        return {}
+    ours = r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log|steps/[\w.-]+/(answers\.jsonl|notes\.txt|shots/shot-[\w-]+\.jpg)"
+    need(all(re.fullmatch(ours, n) for n in held) and "launcher.log" in held, "in %s: %s" % (name, sorted(held)), failures)
+    for start in starts:
+        answers = "steps/%s/answers.jsonl" % start
+        with open(os.path.join(r.paths["appdata"], "EldenNet", *answers.split("/")), "rb") as f:
+            need(held.get(answers) == f.read(), "%s of %s: %r" % (answers, name, held.get(answers, b"")[-200:]), failures)
+    return held
+
+
+def steps_archives(r, where):
+    folder = os.path.join(r.paths["appdata"], *where.split("/"))
+    return sorted(n for n in os.listdir(folder) if n.endswith((".7z", ".part"))) if os.path.isdir(folder) else []
+
+
+def say_no_path(r, failures):
+    """The Downloads folder's path holds the account's name: no line of the log and none of the console has it."""
+    of = [r.as_win(os.path.join(r.paths["appdata"], "Downloads")), os.path.join(r.paths["appdata"], "Downloads")]
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "launcher.log"), encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    of = [x.replace("\\", "/").lower() for x in of]
+    bad = [l for l in lines + [l for run in r.runs for l in run.lines] if any(x in l.replace("\\", "/").lower() for x in of)]
+    need(bad == [], "the Downloads folder's path: %s" % bad[:3], failures)
+
+
+def with_downloads(text):
+    def prepare(paths):
+        with_steps(text)(paths)
+        os.makedirs(os.path.join(paths["appdata"], "Downloads"))
+        write_test_steps(paths["appdata"])  # an earlier list's, and what a tester put beside it
+    return prepare
+
+
+def no_downloads(paths, n):
+    if n == 2:  # the third start: the player's folder is gone, as on a drive that was taken off
+        os.rename(os.path.join(paths["appdata"], "Downloads"), os.path.join(paths["case"], "moved away"))
+
+
+def check_steps_packed(result):
+    """F7 at the end of a package's list: nothing is packed while the game runs; once it has closed, the logs, the answers,
+    notes and pictures of the lists' last starts lie in one .7z in the Downloads folder, called what it is and the day,
+    without a file of the tester's own. A second one of the day takes a name of its own. Where there is no Downloads
+    folder, it stands in the logs' folder. The words say which, and never the folder's path."""
+    failures = []
+    first, second, third = result.runs
+    for r in result.runs:
+        failures += any_line(r, "LAUNCHER", "pack", asked=1, by="test")
+    where = "Downloads" if os.path.isdir(os.path.join(result.paths["appdata"], "Downloads")) else "../moved away"
+    made = steps_archives(result, where)
+    need(len(made) == 2 and re.fullmatch(r"EldenNet-[0-9A-Za-z.+-]+-steps-\d{4}-\d\d-\d\d(-2)?\.7z", made[0]) is not None and
+         sorted(made) == sorted([min(made, key=len), min(made, key=len)[:-3] + "-2.7z"]),
+         "the archives in Downloads: %s" % made, failures)
+    if len(made) == 2:
+        name = min(made, key=len)
+        held = packed_steps(result, where, name, ["play-harness-1"], failures)
+        need({n[6:]: held[n] for n in held if n.startswith("steps/example-1/")} == TEST_STEPS,
+             "of an earlier list: %s" % sorted(held), failures)
+        packed_steps(result, where, name[:-3] + "-2.7z", ["play-harness-1", "play-harness-2"], failures)
+        need([n for n in steps_archives(result, "EldenNet/logs")] == [name], "the archives in the logs' folder: %s" %
+             steps_archives(result, "EldenNet/logs"), failures)
+        packed_steps(result, "EldenNet/logs", name, ["play-harness-3"], failures)
+        failures += said(first, "EldenNet steps: ", "Packed: %s," % name)
+    for r, place in ((first, "downloads"), (second, "downloads"), (third, "logs")):
+        failures += any_line(r, "LAUNCHER", "steps_pack", ok=1, stopped=0, left=0, **{"in": place})
+        told = [l for l in r.lines if l.startswith("EldenNet steps: Packed: ")]
+        need(len(told) == 1 and told[0].endswith("It is in your Downloads folder.") == (place == "downloads"),
+             "what the console says: %s" % told, failures)
+        failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
+    say_no_path(result, failures)
+    return failures
+
+
+PACK_ARGS = steps_args("--steps-anew", pace=1, frames=900)
+case("launcher-steps-packed", PACK_ARGS, again=[PACK_ARGS, PACK_ARGS], between=no_downloads, program="{launcher}",
+     needs=LGAL_NEEDS, toolchains=("clang-cl",), timeout=300, prepare=with_downloads(STEPS_FILE),
+     env=dict(GALTEST_ENV, ELDENNET_TEST_ANSWERS="6=pack"), check=check_steps_packed,
+     what="F7 past a list's last step: " + " ".join(check_steps_packed.__doc__.split()))
+
+STEPS_SHORT = """schema = 1
+id = "play-window"
+what = "a list of two"
+
+[[step]]
+title = "Look round"
+do = "Turn once."
+
+[[step]]
+title = "Leave him"
+do = "Walk away."
+"""
+
+
+def check_packed_after_window(r):
+    """The tester's own way: Launch in the window, the list beside the game, F7 at its end, the game closed. The window
+    comes back on its Logs page by itself, packs, and says where the file is; it stands there till the player closes it."""
+    failures = []
+    made = steps_archives(r, "Downloads")
+    need(len(made) == 1 and steps_archives(r, "EldenNet/logs") == [], "the archives: %s, and %s in the logs' folder" % (
+        made, steps_archives(r, "EldenNet/logs")), failures)
+    if len(made) == 1:
+        held = packed_steps(r, "Downloads", made[0], ["play-window-1"], failures)
+        need(b"ELDENNET " in held.get("eldennet.log", b""), "EldenNet's own log isn't in it: %s" % sorted(held), failures)
+    need([(l["step"], l["answer"]) for l in steps_answers(r, label="play-window") if "step" in l] ==
+         [(1, "wrong"), (2, "skipped"), (3, "none")], "the answers: %s" % steps_answers(r, label="play-window"), failures)
+    say_no_path(r, failures)
+    return failures
+
+
+def downloaded_steps(paths):
+    os.makedirs(os.path.join(paths["appdata"], "Downloads"))
+    as_downloaded(installed=(1,), steps=STEPS_SHORT)(paths)
+
+
+case("launcher-window-steps-packed", PRESSER + ["500,enter,new,8000,escape,500,escape"] + HOMEARGS + ["--steam", "{steam}"] +
+     game(frames=1500), program="{loader}", needs=LOADER_NEEDS + ("pictures",), toolchains=("clang-cl",), timeout=240,
+     env=dict(EN_ENV, ELDENNET_TEST_ANSWERS="1=wrong|2=skip|3=pack"), prepare=downloaded_steps,
+     check=both(window_case(put=(1,), lines=(
+         ("LAUNCHER", "pack", {"asked": 1, "by": "test"}), ("LAUNCHER", "end", {"kind": "clean"}),
+         ("LAUNCHER", "home", {"open": 0, "crashed": 0}), ("LAUNCHER", "steps_pack", {"ok": 1, "in": "downloads"}),
+         ("LAUNCHER", "open", {"what": "packed"}), ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+         check_packed_after_window),
+     what="F7 past the last step of a list, from the window: " + " ".join(check_packed_after_window.__doc__.split()))
 
 
 def check_graceui_pages(r):
