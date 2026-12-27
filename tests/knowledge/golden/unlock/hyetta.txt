@@ -191,7 +191,7 @@ known topic fact s0 text lore.peoples.nobles.wandering#gates
     The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
     for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
-    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+    Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.peoples.soldiery.up_again
@@ -614,6 +614,9 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#archers
 known topic rumour s0 text lore.peoples.ancients.stone_lords
     There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
+known topic rumour s0 text lore.peoples.ancients.beastmen
+    Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
+    land. They are said to have come from the same place as the ruins that fell from above.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 known topic rumour s0 text lore.peoples.giants.trolls
@@ -933,6 +936,9 @@ known topic rumour s0 text lore.places.liurnia.wayside#revenger
 known topic rumour s0 text lore.places.liurnia.wayside#artists_shack
     The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
+known topic rumour s0 text lore.places.liurnia.wayside#moon_heights
+    High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
+    built there, long ago.
 known topic rumour s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic rumour s0 text lore.places.raya_lucaria.academy

@@ -396,6 +396,9 @@ known topic fact s0 text lore.places.liurnia.wayside#revenger
 known topic fact s0 text lore.places.liurnia.wayside#artists_shack
     The Artist's Shack of Liurnia stands neglected in the north-east of that land, by a graveyard. The painter left a
     picture in it.
+known topic fact s0 text lore.places.liurnia.wayside#moon_heights
+    High above the south-west of Liurnia's lake lies a tableland that no road climbs. The moonfolk are said to have
+    built there, long ago.
 known topic fact s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic fact s0 text lore.places.raya_lucaria.academy

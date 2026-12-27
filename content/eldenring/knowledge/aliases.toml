@@ -254,6 +254,23 @@ everyday = [
   "urumi vacuum valiant valkyrie vengeance venomous viper viridian visage vitality void vortex wakizashi warhammers",
   "warhawk warped warpick waterfowl wearer whirlwind whiteflesh whiteridge wire wisp witching wolfback wondrous",
   "worshippers zweihander",
+  # B184: more of both kinds.
+  "abyss accent archive archives arrivals author background birthplace blackguard bookshelf bronze brooch bulk",
+  "burden candidate catalyst chaos clue cocktail conflict conqueror corridor courtyard crevasse damn debris",
+  "denizens despair destiny detail details dialogue discipline discount disease downstream eighteen elite emblem",
+  "emporium engine entire epoch erstwhile events fanatics fireplace footprints fortitude grandchildren gratitude",
+  "horror hothead hundreds ingredients inhabitants intellect interior issue landscape locals lyrics method methods",
+  "miasma million minute minutes mischief misfortune model monarch mortals myth nectar nighttime nineteen object",
+  "objects oblivion obstacles origin origins patrol patrols pavilion pilot platform possessions predators",
+  "projectile pursuit pursuits random request requests reservoir residents resources ruffian scenario script secure",
+  "seventh signature staircase stealth steward storyline structures syllables symbol symbols system taboos tactic",
+  "tactics tadpole terrace terror thirteen thousand thousands threshold thug tombstone tombstones toxins treatise",
+  "triangle twelve upstream valour vanguard virtue visits volume waterwheel whereabouts wildfires wildlife",
+  "womenfolk woodland",
+  "aurelia bubbletear crimsonwhorl deathblight disciple disciples divinity dolores duskborn effigy flowerstone",
+  "greenburst greenspill hierodas hinterland hoarah inaba leonard lightseeker maureen mirrorhelm moonblade",
+  "moongazing moonrithyll obsidian ogha omensmirk polyanna prattling ravenmount regalia sect serosh somniferous",
+  "sovereign viaduct",
 ]
 
 # A name typed in a hurry ("who is malania") is read as the one of these it comes nearest to, for matching alone; two

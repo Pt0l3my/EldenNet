@@ -416,7 +416,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // Sheet B183: foes that players know by name.
     const bool b183 = e.id == "lore.peoples.soldiery.hound_knights" || e.id == "lore.peoples.sorcerers.starcallers" ||
                       e.id == "lore.beasts.vermin.slugs";
+    const bool b184 = e.id == "lore.peoples.ancients.beastmen" || e.id == "lore.peoples.ancients.broken_city";
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b184 ? "B184-the-last-foes-by-name"
                         : b183 ? "B183-by-the-names-players-know"
                         : b180 ? "B180-every-place-on-the-map"
                         : b164 ? "B164-who-rules-here"
@@ -562,6 +564,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
                    "lore.peoples.ancients.clay_priests", "lore.peoples.ancients.stone_lords",
+                   "lore.peoples.ancients.beastmen", "lore.peoples.ancients.broken_city",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
                    "lore.peoples.commoners.folk", "lore.peoples.commoners.miners", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",

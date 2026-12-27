@@ -9,13 +9,13 @@ id      = "lore.peoples.soldiery.hosts"
 audience = ["kind:folk", "kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
 when    = ["true"]
 spoiler = 0
-topics  = ["soldiers", "whose colours", "what colours", "wear the colours", "army", "lord's host", "great host"]
+topics  = ["soldiers", "whose colours", "what colours", "wear the colours", "army", "lord's host", "great host", "lordsworn"]
 looks   = ["armoured", "helmets", "spears", "shields", "swords", "patrolling", "banner", "torches", "green", "red", "coat"]
 src     = ["lore-note:peoples.soldiery.hosts"]
 content = "base"
 drafted = "assisted"
 review  = "B4-neighbours"
-text    = "Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there."
+text    = "Each lord's soldiers wear his colours and guard his ground. The war that set them there is long past."
 
   [[entry.part]]
   id      = "masterless"
