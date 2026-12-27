@@ -158,7 +158,18 @@ kind = "beast"
 title = "Vermin"
 themes = ["nature", "danger"]
 entries = ["lore.beasts.vermin.vermin"]
-see = ["beast.basilisks", "custom.burial_and_the_catacombs", "custom.roads_by_night", "beast.miranda_flowers", "beast.pests"]
+see = [
+  "beast.basilisks", "custom.burial_and_the_catacombs", "custom.roads_by_night", "beast.miranda_flowers", "beast.pests",
+  "beast.slugs"]
+opens = "start"
+
+[[record]]
+id = "beast.slugs"
+kind = "beast"
+title = "Slugs"
+themes = ["nature"]
+entries = ["lore.beasts.vermin.slugs"]
+see = ["beast.vermin"]
 opens = "start"
 
 [[record]]

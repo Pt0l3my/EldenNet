@@ -272,6 +272,15 @@ see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery", "people.lo
 opens = "start"
 
 [[record]]
+id = "people.starcallers"
+kind = "people"
+title = "The starcallers"
+themes = ["stars", "sorcery", "danger"]
+entries = ["lore.peoples.sorcerers.starcallers"]
+see = ["power.stars_and_fate"]
+opens = "start"
+
+[[record]]
 id = "people.eochaid"
 kind = "people"
 title = "Eochaid"
@@ -304,7 +313,7 @@ kind = "people"
 title = "The banished knights"
 themes = ["war"]
 entries = ["lore.peoples.soldiery.banished"]
-see = ["people.soldiers_of_the_hosts"]
+see = ["people.soldiers_of_the_hosts", "people.bloodhound_knights"]
 opens = "start"
 
 [[record]]
@@ -314,6 +323,15 @@ title = "The vulgar militia"
 themes = ["war", "danger"]
 entries = ["lore.peoples.soldiery.militia"]
 see = ["people.soldiers_of_the_hosts"]
+opens = "start"
+
+[[record]]
+id = "people.bloodhound_knights"
+kind = "people"
+title = "The bloodhound knights"
+themes = ["war", "danger"]
+entries = ["lore.peoples.soldiery.hound_knights"]
+see = ["people.banished_knights"]
 opens = "start"
 
 [[record]]

@@ -169,7 +169,7 @@ kind = "power"
 title = "Stars and fate"
 themes = ["stars", "sorcery"]
 entries = ["lore.powers.moon_and_stars.stars"]
-see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery"]
+see = ["beast.fallen_star_beasts", "person.radahn", "power.glintstone_sorcery", "people.starcallers"]
 opens = "part"
 
 [[record]]

@@ -220,6 +220,9 @@ known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
 known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
+known topic rumour s0 text lore.peoples.soldiery.hound_knights
+    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
+    has been heard to speak. No one tracks as they do, and each answers to a single lord.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 known topic rumour s0 text lore.places.caelid.rot_country

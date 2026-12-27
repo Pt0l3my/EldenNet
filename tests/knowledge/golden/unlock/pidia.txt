@@ -23,6 +23,9 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#slime
+    Heaps of flesh and bone creep about on beaches and in old tombs, and thrust out spikes of bone at whoever comes
+    near. They are slow. Fire hurts them more than a blade does.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -35,6 +38,9 @@ known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
     Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
+known topic fact s0 text lore.beasts.vermin.slugs
+    Fat pale slugs cling to walls and pipes in damp, foul places, and spit slime at whoever comes near. It sticks, and
+    whoever it hits can hardly run.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

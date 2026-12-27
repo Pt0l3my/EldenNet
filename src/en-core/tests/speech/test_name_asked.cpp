@@ -90,6 +90,14 @@ TEST_CASE("whoever was told of is no longer unknown") {
   CHECK(asked("Who is Osric?", {{"Who are you?", true}, {"I had a friend, Osric."}}) == "");
 }
 
+TEST_CASE("B183: a title after a comma belongs to the one named before it") {
+  CHECK(asked("Who is Roderika, Lady of Thorns?") == "");
+  CHECK(asked("Do you know Varré, Bane of the Hollow?") == "");
+  // Somebody new after the comma is asked for in their own right.
+  CHECK(asked("Do you know Roderika, or do you know Osbert?") == "Osbert");
+  CHECK(asked("Who is Osbert, Lord of Thorns?") != "");
+}
+
 TEST_CASE("a name has its bounds") {
   CHECK(asked("Where is the Wonderfullyoverlongnamedbridge Marrowdale?") == "");
   CHECK(asked("Who is Odo?") == "");  // three letters: too near too much

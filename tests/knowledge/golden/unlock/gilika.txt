@@ -133,6 +133,9 @@ known topic fact s0 text lore.peoples.sorcerers.joined
 known topic fact s0 text lore.peoples.sorcerers.joined#seed
     The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make
     the seed of a star.
+known topic fact s0 text lore.peoples.sorcerers.starcallers
+    Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
+    chose that name for themselves, and they fling rocks at whoever comes near.
 known topic fact s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
     leaf the whole year, with windmill villages and old battlefields.

@@ -198,6 +198,62 @@ everyday = [
   "wolf wolves woman women wonderful wood woodcutter woods wool worker workers workshop worm worms worried worst",
   "worthy wound wounded wreath wren wrestling wrong wyvern yard yarn yawn yellow yesterday yoga yolk young yourself",
   "youth yummy zombie zombies",
+  # and the words that the game's own things, foes and resting places are named with, where no text above has them: what
+  # does exist is nobody's to deny. No people and places of other lands.
+  "abnormal abyssal affinities affinity alluring amaryllis ammunition amnion antspur approach arbalest arcane",
+  "aromatic arsenal ascetic astray attire attribute avenue backhand baldachin baleful barbaric barrier base bash",
+  "bastard battleground beastclaw beastlure bedchamber benediction bigmouth birdhelm blackblade blasphemous",
+  "blasphemy blaster blighted blindfold blinkbolt bloodblade bloodboil bloodbone bloodboon bloodclot bloodfiend",
+  "bloodfiends bloodhound bloodsoaked bloodstained bloodsucking boltdrake bouquet bower brainpan branchsword",
+  "breaker broadsword burgeon burrow butchering caestus calorbloom cameo candlestand candlestick candletree canopy",
+  "castleward celebrant celebrants chainlink chainmail channel chanting chelona cherishing chilling chunk cinquedea",
+  "cipher circlet cirque clarifying clawmark claymore cleanrot clump cluster clusters cocoon coded coil coldbone",
+  "collapsing cometshard comparison composite compound concealing concoction confessor congealed consolation",
+  "conspectus contagious counters cragblade cranial crash crayfish crepus crescent crimsonburst crimsonspill",
+  "critical crusade crusader crusher crux crystalline cursemark cutter cyst daedicar damnation dappled darklight",
+  "debate deflecting destruction determination devourer devouring dewgem dewkissed dexterity diary discarded",
+  "discovery dismounter distinguished district domain downpour dragonbolt dragonclaw dragoncrest dragonform",
+  "dragonscale dragonwound drainage dueling dumpling duplication dynast dynastic earthshaker eccentric eclipse",
+  "effects effigies eiglay electric electrify electrocharge elemental enchanted engvall entwining epitaph equip",
+  "erdsteel errant establish euporia evermore explosive exultation familial fanged festering festive fingerprint",
+  "fingerslayer finlay firebone firebreather fireproof firespark flamberge flameblade flamedrake flamemace",
+  "flamethrower fleeting fletched flick floh footwork forgetfulness forked fortified founding fragment frenzyflame",
+  "furious furlcalling furled furnace fuzzy gallery garb gavel generation gesture ghostflame giantsflame gilika",
+  "girandole glaive glinstone glinting glintslab glowstone godslayer gourmet grandam gravebird gravekeeper graven",
+  "gravepost gravitational greasemonger greataxe greataxes greatblade greatbolt greatbow greatbows greatclaw",
+  "greathammer greathorn greatshield greatshields grooved grossmesser guillemot guillemots guillotine guilty haima",
+  "haligbone haligdrake halo hardtear harpoon headband headbutt heater hefty heirloom helice helphen hemorrhage",
+  "hexer highland hippopotamus hoarfrost holyproof honed hookclaws hovel hurl icerind icon idus ignition immunity",
+  "immunizing impenetrable imprisoned indomitable information innard inquisition inseparable insignia intake",
+  "invigorating ironjar item items jarwight jawbone juvenile karolos kindling knifeprint kris kristoff labyrinth",
+  "lacerating lamenter lamenting lamprey lampreys legacy leggings leonine lhutel lichdragon lifesteal liftside",
+  "lighting lightningbone lightningproof lightspeed link lionhearted location locations loincloth longbow longhaft",
+  "longtail lordsworn lucerne lucidity lulling lure madding magicbone magma malformed manchettes maneuverable",
+  "mantle martyr material materials medium meera melted memento mesmer messmerfire meteor meteorite microcosm",
+  "midpoint militiamen milos mirrorshield misericorde missile missive moldmonger moonlight moonveil mossling",
+  "mottled mouflon mountainside multilayered nagakiba naginata nailstone nascent naturalborn nebula nectarblood",
+  "negation neutralizing nightmaiden nightrider nostrum oathseeker occultation octopi oleg olivinus opaline",
+  "oracular ornamental overlook painful paired palisade parlor partisan pata pathway pearldrake pearlescent peddler",
+  "peeler pendulum physical pierce piercer piercing piler pillory piquebone plaza pocked poisonbone poisoning",
+  "poleblade pouch prayerful prelate preserving primal principia progress promenade prosthesis purifying pustule",
+  "putrescence putrescent pyrefly rabbath radiant raiment rallying rampart rampartside rancor rancorcall raptor",
+  "rebirth recommended redflesh reduvia regression rejuvenating release repeating repellent reprimand resentment",
+  "retaliatory revered reverse rickety rift ripple ritual rivermouth rivet riveted roar roaring rooftop rosus",
+  "rotbone rotview roundrock roundshield route ruinous rusted sanguine sapping scalesword scattershot scavenger",
+  "scenic scepter schoolhouse scimitar scion scouring scriptstone scripture seaside secluded seedbed seppuku",
+  "serpentbone settlement shadowpot shadowpots shaman shamans shamshir sharpshot shatter shattershard shoreside",
+  "shortbow shortsword shot shotel shriek sickle sickleplay skewer slam sleepbone slice slime slots slug slumber",
+  "smithscript soaring soldjars solitary solitude soporific sorrow spearcall special specimen speckled spellblade",
+  "spelldrake spellproof spiralhorn spiritflame spiritgrave spraymist springhare spritestone squirt squirts",
+  "stalwart stanching stardust starfall starscourge status staves steeple stifler stimulating stinger stitcher",
+  "stomp stonedigger storehouse stormwing stranded strip summoner sunwarmth suppressing surcoat surge swaddling",
+  "swarm swordmaster swordspear swordspears swordstress syrup tabard tableland talon taunter teardrop tempering",
+  "tempest thawfrost thunderbolt thundercloud tiche tonic torchpole tornado towershield toxic transept transient",
+  "traveler traveling treespear tremendous trestle triple twinbird twinblade twinblades twinned twinsage type types",
+  "tyranny uchigatana ulcerated umbilical unblockable unborn unending unobtainable unsheathe unsung uplifting upper",
+  "urumi vacuum valiant valkyrie vengeance venomous viper viridian visage vitality void vortex wakizashi warhammers",
+  "warhawk warped warpick waterfowl wearer whirlwind whiteflesh whiteridge wire wisp witching wolfback wondrous",
+  "worshippers zweihander",
 ]
 
 # A name typed in a hurry ("who is malania") is read as the one of these it comes nearest to, for matching alone; two
@@ -961,7 +1017,7 @@ says  = ["two halves", "both halves", "other half", "the halves"]
 topic = "medallion"
 
 [[alias]]
-says  = ["lives under the city", "beneath the city", "lies under the city"]
+says  = ["lives under the city", "beneath the city", "lies under the city", "forsaken depths"]
 topic = "sewers"
 
 [[alias]]
@@ -1304,3 +1360,8 @@ topic = "catacombs under the city"
 [[alias]]
 says = ["leyndell colosseum"]
 topic = "royal colosseum"
+
+# B183: a beast by the name that players know; its line has no room for one more search word.
+[[alias]]
+says  = ["silver sphere"]
+topic = "silver ball"
