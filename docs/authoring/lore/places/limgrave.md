@@ -215,6 +215,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Held to be so:**
   - [WIKI s0] In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left
     a picture in it.
+    *2026-12-27, after V94:* the line names both huts of that name, this one first, since the two lines were run into
+    one.
   - [WIKI s0] The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far
     down.
   - [WIKI s0] The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
