@@ -1206,7 +1206,8 @@ home::LogsPacked pack_now(HomeWindow* w, en::logs::Ask ask, const char* doing, c
   said.bytes = done.bytes;
   said.downloads = done.ok && !ask.folder.empty();
   say("%s ok=%d stopped=%d in=%s files=%zu unread=%zu pictures=%zu left=%zu bytes=%llu packed=%llu ms=%llu", what,
-      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, ask.folder.empty() ? "logs" : "downloads", done.files, done.unread, done.pictures, done.left,
+      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, ask.folder.empty() ? "logs" : "downloads", done.files,
+      done.unread, done.pictures, done.left,
       static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(done.bytes),
       static_cast<unsigned long long>(GetTickCount64() - from));
   return said;
