@@ -10,6 +10,7 @@
 // A Model never changes once it is open, so any number of threads may ask one at a time or together.
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <span>
 #include <string>
@@ -31,6 +32,12 @@ class Model {
   // The file's bytes, which the model keeps. The error says what is wrong with them.
   [[nodiscard]] static proto::Expected<std::shared_ptr<const Model>, std::string> open(std::string bytes,
                                                                                        Way way = Way::Best);
+  // The model in a file: one of ours as above, or the bigger one that a player may pick, in the form its author
+  // publishes (src/modern.hpp). Of that one's bytes a fifth is kept: the rest, a row for each piece of every language,
+  // is read from the file as texts need it, so the file stays open; when it can't be read any more, a text's numbers
+  // are all 0, and it is like nothing.
+  [[nodiscard]] static proto::Expected<std::shared_ptr<const Model>, std::string> open_file(
+      const std::filesystem::path& path, Way way = Way::Best);
   virtual ~Model() = default;
   Model(const Model&) = delete;
   Model& operator=(const Model&) = delete;
