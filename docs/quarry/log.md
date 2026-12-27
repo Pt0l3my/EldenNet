@@ -3141,3 +3141,11 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Who they are:** the name on Stormhill's bar holds "crucible knight" (en-0065). The name on the peninsula's was never asked. The body's model is 7100, and that this is a warrior of Zamor is a lead from outside.
 - **`boss.gaol_prisoner` is Darriwil, in the Forlorn Hound Evergaol:** the name on the bar of 1044350800 holds his (`leads/bar-names.json`), and the map is `m60_44_35`, in the south of Limgrave. "By the lake" in the catalogue's note misleads.
 - **Taken back?** Seven of the ten were asked about in en-0104 and never are. These two were not asked. The event is the same, so LIKELY neither are they.
+
+### y1.198 The Royal Grave Evergaol's fall is known, and who is held there isn't yet
+
+`2026-12-27` · FACT for the numbers, LIKELY for which gaol it is · `#devkit` `#flags` `#lore` · refs: y1.197, en-0067, en-0121; asked by Lore (69)
+
+- **The fall:** body 1036500800 on `m60_36_50`, the map next to Caria Manor's on the east. 1036500800 is set as that prisoner falls, by the event that the gaols share.
+- **Who it is:** the name on the bar was never asked. The body's model is 3600, and one other fight of our leads has it, in a tunnel (`m34_12`).
+- **en-0121 asks for it** with two pairs of words, and for the peninsula's prisoner too (DP38). It is tried on the invented game and waits for a run that is needed anyway.
