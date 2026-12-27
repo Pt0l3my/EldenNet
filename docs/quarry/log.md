@@ -3200,3 +3200,13 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **In order as it was:** a rollback brings nothing back, a memory job under way is asked again from the changed journal, an open page says "Gone" by itself, and no log holds the words.
 - **What may come back, LIKELY:** an entry that is made from other memories, such as how somebody sees the player. It is written anew from them at the next update.
 - (METHOD) Whether something is deleted is asked of the bytes of the file, not of a query. And doctest ran a test with two groups of three SUBCASEs three times too often, with none of the second group chosen, so nothing had been deleted there: loops are safer.
+
+### y1.204 Proposal 0023 read before it is built: numbers given twice, an index that keeps words, and what an old version doesn't tell
+
+`2026-12-27` · FACT for the first two (a test each), LIKELY for the others (read, not tried) · `#devkit` `#memory` `#privacy` `#store` · refs: O282, O283, proposal 0023, MEM §2.3; branch test/memory-numbers
+
+- **A memory's number was given again.** The design says never. The store keeps `next_keepsake` in every version, and nothing read it back: the next number was reckoned from the memories still on the list. When the newest had left, by the player's delete or as the lightest, the next new one got its number. Since O282 an edit goes by the number through every version kept, so it could reword another memory, seen after an older save is loaded. Mended: the journal reads its next number back. Playthroughs from before may hold one number for two memories; `since_pt` tells them apart.
+- **FTS5 keeps what was deleted.** The word index made ready in the first migration (`memories_fts`) only marks a deleted entry, and the word stays in the file, whatever `secure_delete` says: twice in our trial with SQLite 3.54.1 and 200 rows, after an emptied log and closing. With FTS5's own option `secure-delete` it is gone.
+- **An old version doesn't say why a memory left it:** as the lightest, or let go by the model because it no longer matters. The second kind, such as a paid debt, would come back as if it still held, if all are taken in. One that left while its group had room was not put out for its weight.
+- **A row has one wording, a journal has versions.** A row made before the cut of a rollback and changed after it would keep the later words.
+- (METHOD) I had told Engine that a number is never given again, from the design's sentence and the stored field, without looking for the place that reads the field. A field that is written and never read is worth a search of its own.
