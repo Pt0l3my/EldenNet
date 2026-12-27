@@ -81,7 +81,7 @@ The steps
      the fifth, so that the view stands the same way twice.
      THE WAIT OF 90 SECONDS IS THE WORK of this job: the program goes through what lies behind the game's display,
      twice. Hands off the mouse and the keyboard then. A touch does no harm, but the search begins again. It takes up to
-     256 MB of memory while it compares the four directions, and gives them back after the fourth.
+     400 MB of memory while it compares the four directions, and gives them back after the fourth.
      THE HUD SETTING is in the game's own menu, under System: look through its pages for the line HUD, which can be On,
      Auto or Off. Remember how it stands before you change it; the last step sets it back.
      "NOT GATHERED" AT A TURN: most likely the view moved within the ten seconds. Do the rest all the same, and tell me.
