@@ -3105,3 +3105,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **What it means for the takeover:** a line made to lead to the long one of the common bank would LIKELY stand unheard for 5 to 15 s, whoever speaks. 74% of the recordings last under 5 s, so for the time of most lines that is enough. The voices' loudness can stay alone.
 - **A sign that a sound outside the speaker's own bank plays:** in Lodestar's round a number that looked free played an effect of 7.8 s (y1.188).
 - **Not known:** the exact lengths (on the PC the reader sees them), whether a row leads to that very one, and whether the bank is there in play. A trial in the game settles the last.
+
+### y1.194 The number of a silent sound can be had from its bank alone, without a row
+
+`2026-12-27` · FACT for the method and the tests, LIKELY for the game · `#devkit` `#voices` `#talk` · refs: O267, proposal 0018, y1.193, 0013 §21.13
+
+- **What was missing:** to have a line stand unheard, a row needs the number of a silent voice, and a bank holds only the sum of its name. y1.193 left open whether one of the 9 rows leads to the long one of the common bank.
+- **The sum can be undone:** it is a multiplication and an exclusive or for each letter, and both go backwards. Half of the nine digits forwards from the beginning, the other half backwards from the end, and where the two meet is the number: 200,000 steps instead of a thousand million, some ms.
+- **Any number with the sum does,** as the game looks an event up by the sum alone. By chance about every fourth sum has a second number of nine digits. The one that a text of the talks has is taken, else the lowest.
+- **Built as one more question of the reader's process** (version 13), asked with one voice of the person and answered with up to eight numbers, their lengths, and whether they lie in that person's bank or in the common one. The numbers stay in memory.
