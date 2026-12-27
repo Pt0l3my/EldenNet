@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2089 (2026-12-27). Three wait.
+The last numbered one is WHY 2089 (2026-12-27). Four wait.
 
 **2026-12-27 · METHOD · A direction names the place that it is counted from, and the way out has a line of its own.** `#lore #prompt #models`
 A library line is told in every land where somebody holds it. "To the north lies X" is true where its writer stood and
@@ -25,3 +25,10 @@ What is asked for by its looks is found by rare words, counted over the topics a
 with eight topics on the sky and the light made both words common, and a city in the sky and a blue light that one
 steps into were found no more. In an alias the same words weigh nothing. So a new line's everyday words belong in an
 alias, and the comparison before and after is run on every new line. Lore's sheet B196.
+
+**2026-12-27 · FACT · Asked for news that the prompt does not hold, a talkative speaker makes some up.** `#lore #prompt #models`
+"Any news?" was asked of three speakers with and without a line on what is talked of in their land, 16 replies each
+over both models. Without it a trader made up news in 7 of 16, and 3 more were doubtful: roads blocked, beasts,
+strangers. With it he made up none, and told the line in 15. One who trades in secrets turned the question round and
+made nothing up either way, and one whose standing news held a death told that. So what everybody may be asked gets a
+standing line, and the more readily a character talks, the more it is needed. Lore's sheet V111.
