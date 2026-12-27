@@ -2080,6 +2080,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2062 | 2026-12-27 | A line nobody asked for waits for its voice, and a sentence that failed is asked for once more | FACT | `#voices` `#pacing` |
 | 2063 | 2026-12-27 | Not every head stands in a plain turn, and a check that refuses everybody must say what it saw | LIKELY | `#layout` `#floating` |
 | 2064 | 2026-12-27 | A part of the roadmap stayed open for a rest that already had a part of its own | METHOD | `#roadmap` `#process` |
+| 2065 | 2026-12-27 | Where nobody is there, nobody is made up | FACT | `#knowledge` `#models` |
+| 2066 | 2026-12-27 | What must be told belongs in the first sentence of its line | LIKELY | `#knowledge` `#models` `#recall` |
+| 2067 | 2026-12-27 | A name among the search words alone is unknown to the model | FACT | `#knowledge` `#models` |
+| 2068 | 2026-12-27 | Who has no persona file stands where the line says | FACT | `#search` |
 
 ## Entries
 
@@ -29313,3 +29317,49 @@ still names the person or the place.
 - Later (the same day, with Lore's and Quarry's answers): 27 of the 36 are settled, and fourteen planned or waiting
   parts beside them. The largest of those, every person's stages (S14.1.c), had been whole for eight days. Ten parts are
   active now, S13.2.t among them.
+
+### 2065. Where nobody is there, nobody is made up
+
+`2026-12-27` · FACT · `#knowledge` `#models` · refs: WHY 2059; V89 (docs/lore/reviews)
+
+- By the Lore session. Follows WHY 2059, now tried on the owner's models: 304 replies, marked with the model hidden.
+- Asked who else is around where the prompt holds nobody, neither model names a person who isn't in it: 0 of 32 replies
+  each. Both tell of what the land's own lines give.
+- Where the prompt does hold people, the smaller model names one in 21 of 24 replies and the larger in 15.
+- The larger one's nine misses come from a trait of one speaker's voice: to answer with a price or a condition and not
+  with yes or no. The player hears that news has its price, and has no way to pay. A trait that holds back an answer is
+  no colour, it ends the talk.
+
+### 2066. What must be told belongs in the first sentence of its line
+
+`2026-12-27` · LIKELY · `#knowledge` `#models` `#recall` · refs: WHY 2059; V90; B173 (docs/lore/reviews)
+
+- By the Lore session. 336 replies, marked with the model hidden, asked for people who have left. The lines told first
+  where somebody had been seen, then that they had gone on.
+- The larger model told of the leaving in 64 of 64 replies. The smaller did in 45, with 7 doubtful.
+- The smaller one's note before the reply often holds the first sentence alone: on one question 6 of 8 notes, over all
+  of them 39 of 64 lacked the leaving. The note isn't the whole cause, for another speaker's notes lacked it too and 7
+  of 8 replies told it.
+- The lines now begin with the leaving (B173), and V91 tries them.
+
+### 2067. A name among the search words alone is unknown to the model
+
+`2026-12-27` · FACT · `#knowledge` `#models` · refs: V90; V91 (docs/lore/reviews)
+
+- By the Lore session. The search finds a line by a name among its search words, though the line itself says only what
+  the person looks like.
+- Asked for that person by name, the smaller model then says that it knows no such name, in 16 of 16 replies where the
+  looks give nobody away. The larger did so for one of the two people, in 7 of 8.
+- With a look that tells who is meant, both make the link. V91 tries the same lines with the name in them.
+
+### 2068. Who has no persona file stands where the line says
+
+`2026-12-27` · FACT · `#search` · refs: WHY 2059; B172 (docs/lore/reviews); src/en-core/src/knowledge/unit_select.cpp
+
+- By the Lore session. Amends the rule of WHY 2059: those characters have one stage, which stands "here" and names no
+  place. The search read that as "not in this land", so their plain words never counted. Now such a stage stands
+  wherever the line on it says.
+- METHOD: a search word on a line that the encyclopedia's title finds already pulls the title's neighbours in, and they
+  crowd out better lines.
+- METHOD: a rare word may lose its weight through one new line that holds it, and the lines beside an old answer then
+  fall out. So a new line's everyday words are worth a comparison over all test questions.
