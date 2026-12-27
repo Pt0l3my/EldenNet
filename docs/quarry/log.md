@@ -3341,3 +3341,27 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Reading:** on the owner's PC the keys, the lists, 200 icons and 200 characters' packs took 2.8 s together. An icon takes 14 ms at the very most.
 - **Unpacking and making smaller to 256 a side,** here on one processor: 6 ms from the low picture, 17 to 19 ms from the high one. So 40 icons take 0.8 s at most from the low pack, 100 take 2.0 s. Kept in memory they are 256 KB each.
 - **Not known:** how many goods a shop holds, the order and the tabs. The devkit reads no data table and DataPiler has none of the shops. EldenNet's own look at that table in play can tell.
+
+### y1.215 What a person's list holds: every way through the script at once, and a second reader as the judge
+
+`2026-12-27` · FACT for the invented scripts; LIKELY for the game's own, of which none was read this way yet · `#devkit` `#talk` · refs: 0013 §25; O285; proposal 0024; y1.176; K1344 to K1351, QY298, QY299
+
+- **Going one way isn't enough.** `next_lines` halts at the first thing it doesn't know, so it can't say what a list holds. The new walk takes every way, and carries what isn't known along as a condition. Two opposite answers cancel out where their ways meet: a greeting that only some players hear doesn't make the list behind it unsure.
+- **Two readings of one script check each other.** Wherever the older one comes to a choice, the new one has to have those answers as sure rows. Scripts made up by chance found what my own examples hadn't: a pointer without a value, an answer asked for by a branch within a branch, a list that goes up behind the state that asks about it, an answer that goes back to the beginning and is met there by a line, and lists that a state puts up and asks about at once.
+- **A pitfall:** the pointer without a value crashed with one compiler's plain build alone. The sanitizers of both compilers passed it, since their memory happened to hold a zero there. Clang's memory sanitizer would tell, but needs its own standard library.
+- **Leaving is told by what it does.** The entry that only takes leave does what closing the list does. So no words have to be known for it, in no language.
+- **A list can be put up, taken down and put up anew** before anybody sees it. Only one that a state asks about counts.
+- **Faults put in on purpose:** 35 in the walk as it stands, all caught. Eight had got by at first: seven have a case now, and the eighth showed a line that did nothing, which is gone.
+- **Time:** 5 ms for a person with 60 rows and ten states behind each.
+
+### y1.216 A row called sure that wasn't: what a comparison can't show, the same reading asked twice can
+
+`2026-12-27` · FACT for invented scripts · `#devkit` `#talk` `#method` · refs: 0013 §25.3, §25.4; y1.215; QY300; K1353
+
+- **The gap in y1.215's tests:** the older way of running a talk goes one way only, so it shows a row that is missing and never one too many. A row too many is the worse fault here: EldenNet would let somebody offer what the game doesn't.
+- **The second check needs no judge.** A script is read once with some flags unknown and once for each way these may turn out. A row that was sure has to be sure in all of them, and no row may come up that the first reading didn't tell of.
+- **What it found in the walk that I had already pushed (3fba74030),** all mended the same evening:
+  - Asked for the same thing a second time after a wait, the walk forgot what the first asking had needed. Somebody who shows a row with an item and also without it, but only to those who came in with it, had a "sure" row. An event script is right to forget it, since only the end counts there. A list hangs on the whole way.
+  - A state that only a way back leads to, as the flags stand, was never gone through. Its rows were missing.
+  - Something chosen on one of two ways counted as chosen on both.
+- **How rare:** 258 of 800,000 comparisons before, 32 after, in 8 of 100,000 scripts. In 2 more a row is told only once the flags are known; I haven't looked into why. Both are in §25.3.

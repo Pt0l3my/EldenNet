@@ -7,7 +7,8 @@ reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on
 (§15.5), §16 (§16.7) and §17 (§17.6). §18, icons, is built with its page (§18.8, §18.9), and so is §19, characters' models,
 in the game's own colours (§19.7, §19.8); both wait for a first look at the real game's. Of §20 the reader follows the
 game's own talk as it goes on (§20.13, §20.14). §21, voices, is in use since prealpha.12 (§21.7 to §21.10). §22 is built as
-far as it was worth having (§22.5), and §23 waits on `test/own-words` for the package after prealpha.14.**
+far as it was worth having (§22.5), and §23 waits on `test/own-words` for the package after prealpha.14.
+§25, what a person's list holds (O285), is built, and no real list has been read yet.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -1255,8 +1256,8 @@ models, a job of their own.
 
 ### 18.10 One small picture at a time, for a list of things (K1333.2, 2026-12-27, `test/small-pictures`)
 
-For the grid of a merchant's wares that the owner wants on the floating panel (proposal 0024 §6). **Nothing asks this
-yet:** the wares themselves wait for the owner's answer (O285), and the viewer of §18.9 stays as it is.
+For the grid of a merchant's wares that the owner wants on the floating panel (proposal 0024 §6). The owner
+allowed the reading of the wares on 2026-12-27 (O285), and the viewer of §18.9 stays as it is.
 
 - **Asked** (`small`, the messages' version 14): the kind, the number, and the longest side wished: 64, 128 or 256 pixels.
 - **Answered:** how wide and how high the picture became, how many of its pixels can be seen, and the pixels, row by row.
@@ -1269,6 +1270,11 @@ yet:** the wares themselves wait for the owner's answer (O285), and the viewer o
 - **What is kept:** nothing. The pack is let go with its answer, and the one that the viewer looks at stays in hand. Whoever
   asks keeps what it shows, in memory, while it shows it.
 - **Faults:** `not_found` for a number without a picture; else the words of §18.2.
+- **Which numbers have a picture** (`pictured`, version 16, asked for by Engine Support in ESQ60, `test/persons-list`): up to
+  512 numbers, each once and rising, come back as those of them that have one, in either quality. Nothing is read of the
+  packs, so it doesn't say that a picture can be read, and nothing is told of a number that wasn't asked. It lets EldenNet
+  find the place of a thing's picture in the game's sheets by itself: where nearly every thing's number has a picture,
+  and the numbers differ.
 - **The checks,** with invented packs: the low one before the high; the high one where the low is missing; every side; a
   picture that isn't square; one that is smaller than was asked; the viewer's own picture right after a small one; a pack
   that isn't one, and one too large. The tests fail with the high quality taken first, with one halving too many, and with
@@ -2090,3 +2096,40 @@ The reader forgets a file when its process ends. What is kept stands in EldenNet
 - **A list that can't be read is never written over.** One that is held is asked for again. One that is broken, or a later EldenNet's, is moved aside to `files.old.json` first. A number that lies in a person's folder, listed or not, is given to no other file.
 - **A new file is never put over another.** The player copies files into the same folder, also while EldenNet works on one. What already stands at a new file's name is theirs and gets a free name first, `4 (2).wav` for `4.wav` (`test/put-in-read`, in `prealpha.16`).
 - **What couldn't be written is tried again** while the game runs, with longer pauses each time.
+
+## 25. What a person's list holds (O285; proposal 0024; 2026-12-27, `test/persons-list`, messages version 15)
+
+The owner allowed it on 2026-12-27: EldenNet reads from the player's own game what somebody's list can offer, and nothing beside reading. A row is told only when all that is asked on its way is known and holds now (0024). The question is `Choices`, the answer `ChoicesFound`; the reader's own process answers, and the game's words live in memory alone.
+
+### 25.1 What is asked, and what comes back
+
+- **Asked** as for the next lines (§20.11): a talk by its number, or a body by its map; the flags as they stand; and what is known that is no flag. Asked twice: the first answer says in `needs` which flags count, the second has them.
+- **Lists,** 16 at most, of two kinds: the list one gets on talking to somebody, and the box with a question inside a talk, whose answers are always 1 and 2. Each says whether it may come up `first`, before anything was chosen, or else behind which answers of which lists (`under`).
+- **Rows,** 80 at most on all of them: the answer's number, its text's number, whether it is `sure`, and what it `leads` to first: somebody's lines, a further list, the same as leaving without a choice, something else that the game is asked for, or nothing.
+- **Not sure:** the row hangs on a flag of `needs`, or on something that is no flag, which `asks` names by its question's number. EldenNet shows no such row.
+- **What a row opens:** the calls behind it with a first and a last number, LIKELY the rows of a shop's goods, with the call's own number (22 is LIKELY for buying, 46 for selling).
+- **Words** only of sure rows and of boxes that have a sure answer, from the menus' tables 33, 366 and 466, the first that has a text for the number. If those texts can't be read, the whole question fails: rows without words would look as if they had none.
+
+### 25.2 How the script is gone through
+
+- **Every way that may be taken, and not one way** as for the next lines. `talk_choices.cpp` goes through each state once for each case that matters: the machine it called still out or back with each number, nothing chosen or each answer.
+- **Three kinds of question.** A flag that is told is so or not, and what needs it otherwise isn't there at all. What the player settles by standing there, a key or a moment's wait may be either, so nothing hangs on it. All else stands on the way as a condition, and two opposite answers cancel out where their ways meet again. So a line that only some players hear before the list doesn't make the list unsure.
+- **Machines with no part in it** are gone through once, for what they come back with. A person with 60 rows and ten states behind each takes 5 ms here; a script made to take long some tenths of a second, and then `more` says that something may be missing.
+- **Leaving** is told by what it does, never by its words: with that answer the script goes the same way as with none.
+
+### 25.3 What it can't tell
+
+- A row that hangs on what was chosen before on the very same list, and on no flag.
+- In 8 of 100,000 scripts made up by chance a row is still called sure though it hangs on what isn't known. I followed two of them. In one, two ways meet and a list is up on one of them alone: it counts as up on both. In the other, one thing is asked three times on the way with changing answers: the one in the middle is forgotten.
+- In 2 of the same 100,000 a row is told only once the flags are known. Why isn't looked into: it is a row too few, for as long as something is unknown.
+- Whether the list comes up now. "Sure" is about the row and not about the moment: a person who is hostile, or whose talk waits for something else first, has the same sure rows.
+- What the script itself sets on its way: it counts once the flag stands, so the question is asked again when one of `needs` changes.
+- How many goods a shop has, their prices or their order: the reader opens no data table (§12.1).
+- Which rows of a real list are sure is only known once the real scripts are read in play. The counts for the log (lists, rows, sure ones, `asks`, `needs`, milliseconds) hold no text and no text's number.
+
+### 25.4 How it was tested
+
+- Invented scripts for each rule, the program as a whole on an invented game with such a person, and the message's own rules on every answer.
+- **Against the other way of running a talk:** 8,000 scripts made up by chance stand in the tests. Wherever `next_lines` comes to a choice, its answers have to be among the sure rows; behind each answer, those of the next choice too; and an answer that lines follow may not be told to lead to nothing. That found five faults that no example of mine had shown. Of 100,000 further ones 11 still differ, each time by a row that is missing, not told as sure, or told to lead to nothing.
+- **Against itself,** for a row too many, which that comparison can't show: 2,000 of these scripts with three flags unknown, and then with each of the eight ways these may turn out. What was sure has to stay sure, and nothing may come up that wasn't told of. That found three more faults, all of them rows called sure that weren't, or left out where a way back alone leads there (y1.216).
+- Faults put in on purpose (y1.215, y1.216), the sanitizers, and a fuzz target (`dk_choices`).
