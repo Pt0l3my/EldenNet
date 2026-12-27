@@ -3965,6 +3965,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Planned, not active (audit of 2026-12-05): built offline; what is left plays in game and needs S11.1.b.
     Done (audit of 2026-12-27): S3 has passed (WHY§1748), and people greet, speak up and think aloud in the owner's
     evenings. How long such a line waits for its voice was mended after the one with prealpha.17 (WHY§2062).
+    Later (2026-12-27): the mend is with the owner in prealpha.18. Two holes that Quarry's reading found in it go into
+    the package after: a second try waited behind the rest of the reply, and a line could grow stale while it waited.
 - k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Payloads [done]
   - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
   - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
@@ -4086,6 +4088,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, WHY§2063): in the owner's evening with prealpha.17 no look at a head's joint was good, so the
     words kept the height by the table. The check held joints for plain turns, which not everybody's are. Mended on
     wip/b33, and the log tells what a refused look saw. To judge again with the next package.
+    Later the same day (engine 00209bc28): with the owner in 0.1.0-prealpha.18, with GraceUI 0.2.186, and a step for it.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
