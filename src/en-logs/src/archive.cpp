@@ -659,4 +659,40 @@ std::vector<bool> newest_within(std::span<const Weighed> files, std::uint64_t mo
   return taken;
 }
 
+namespace {
+
+constexpr char low(char c) noexcept { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; }
+
+}  // namespace
+
+bool kept_back(std::string_view name) {
+  std::string n(name);
+  std::transform(n.begin(), n.end(), n.begin(), low);
+  // Elden Ring's save and a co-op mod's, with whatever a copy's name has behind it.
+  for (const std::string_view in : {".sl2", ".co2"}) {
+    if (n.find(in) != std::string::npos) return true;
+  }
+  for (const std::string_view end : {".dmp", ".mdmp", ".hdmp", ".7z", ".zip", ".part"}) {
+    if (n.ends_with(end)) return true;
+  }
+  return n.starts_with("secrets.");
+}
+
+std::string file_stem(std::string_view words) {
+  constexpr std::size_t kMost = 100;
+  std::string out;
+  for (const char c : words) {
+    const bool plain = (low(c) >= 'a' && low(c) <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_';
+    if (plain) {
+      out += c;
+    } else if (!out.empty() && out.back() != '-') {
+      out += '-';
+    }
+    if (out.size() == kMost) break;
+  }
+  const std::size_t from = out.find_first_not_of("-.");
+  if (from == std::string::npos) return {};
+  return out.substr(from, out.find_last_not_of("-.") + 1 - from);
+}
+
 }  // namespace en::logs
