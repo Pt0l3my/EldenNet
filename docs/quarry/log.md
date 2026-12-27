@@ -3249,3 +3249,18 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Nothing asked tells that the first lines were heard:** 406, set by the time the question is up, is asked nowhere in this talk, and 412 only for her call. So quitting to the title with the question up LIKELY brings the first talk again from its beginning, as long as 407 and 408 are clear. After a no it doesn't come again.
 - **408 isn't a part of a yes:** in play, over the talk that gave the bell, 407 was set and 408 never was (FACT for one talk, Lodestar 65, its round 45). So it stands for the no, or for leaving her.
 - **Not known:** whether walking away ends the talk, and whether that sets 408. How far off the player is is no flag, and the runs leave it out.
+
+### y1.209 What a character with many memories costs: reading them on the core's thread is the largest part
+
+`2026-12-27` · FACT for the build and PC here (GCC, one thread, the least of three or four goes); LIKELY for a player's PC · `#memory` `#recall` `#performance` · refs: 0023 §5; test/recall-numbers f3007dc35; y1.207
+
+| Memories | The store keeps the first list | The store reads all | The core takes them in | Choosing eight for a line | A new journal version |
+|---|---|---|---|---|---|
+| 100 | 1.1 ms | 0.2 ms | 1.9 ms | 0.3 ms | 0.4 ms |
+| 1,000 | 5.2 ms | 1.1 ms | 19 ms | 3 ms | 0.5 ms |
+| 5,000 | 25 ms | 5.6 ms | 100 ms | 18 ms | 8.4 ms |
+
+- Invented memories of 18 words and three subjects, numbers of 384 each. The time the model takes for the line itself isn't in it.
+- **Taking them in** is reading each one's JSON and cutting its words to their stems, 20 µs a memory. It comes with every read: an approach, a talk, a kept journal, and now up to eight goes more until the numbers are there. All of it is on a thread of EldenNet's own, so no frame waits for it.
+- **Memories that say nearly the same** double the choice at 5,000 (36 ms), since each is held against those already told.
+- **What it means:** a talk writes five new ones at most, so 1,000 are 200 talks with one person. No change is needed. Should it ever be, what was taken in once could stay as long as the row's text is the same. The row's number alone doesn't tell that: a change by hand puts other words into the same row.
