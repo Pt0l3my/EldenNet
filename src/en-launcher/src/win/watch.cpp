@@ -783,7 +783,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (what == More::Pack && more.packs && !more.pack_asked && at_end(tasks->rows(now))) {
       more.pack_asked = r.pack_asked = true;
       say("pack asked=1 by=%s", by);
+#if defined(EN_LAUNCHER_SHOTS)
       if (!panel.is_open()) tell_said(std::string(kPackAsked));  // else it stands at the list's foot
+#endif
     }
 #if defined(EN_LAUNCHER_SHOTS)
     if (what == More::Picture && more.picture) own_picture(by, now);
