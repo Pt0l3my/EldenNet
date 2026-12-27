@@ -234,6 +234,7 @@ struct CoreInput {
     std::uint32_t talk = 0;
     std::uint32_t choices = 0;
     std::vector<TalkAhead::Answer> answers = {};
+    bool ends = false;  // the talk is over behind them (TalkAhead)
   };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
@@ -248,11 +249,11 @@ struct CoreInput {
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
-  // game's own lines and how the voice stands, whenever that changes.
+  // game's own lines, which of them are hidden and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow,
-               Break>
+               Forget, ChangeMemory, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, HushNow,
+               proto::SpeechNow, Break>
       payload;
 };
 
@@ -334,10 +335,10 @@ struct Outputs {
   std::vector<std::uint32_t> told_lines;
   std::vector<RemindNote> reminded;  // what the step's replies were given to remember (O283): for the log, counts alone
   // The game's own talk in the person's own words (O267; taken_lines.hpp): what the reader is to find out, as long as
-  // it stands; the game's lines that are to be hidden and silent, the whole list, for kTakenLeaseMs at a time; and
-  // what came of it, in numbers, for the log.
+  // it stands; the game's lines that are to be hidden, and silent for so long, the whole list, for kTakenLeaseMs at a
+  // time (HushNow answers); and what came of it, in numbers, for the log.
   std::optional<TalkWant> talk_want;
-  std::vector<std::uint32_t> hide_lines;
+  std::vector<Hush> hide_lines;
   std::vector<TakenNote> taken;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
@@ -810,6 +811,7 @@ class Core {
   MemoryLog log_;
   StorePath store_;
   proto::SpeechNow voice_;  // the voice as the shell last told it
+  HushNow hush_;            // and what of the game's own lines is hidden
   TakenLines taken_;    // the game's own talk in the person's own words (O267)
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the

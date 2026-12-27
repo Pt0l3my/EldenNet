@@ -221,6 +221,33 @@ TEST_CASE("voiced: held, it falls silent; the page that comes back is said from 
   CHECK(*s.ended >= 16000 + 31 * 60);
 }
 
+TEST_CASE("voiced: how long a page will be up, once its sound is made, and as long as it is read before") {
+  en::proto::SpeechId next = 0;
+  Voiced v(next, "test", {});
+  const std::string text = "The ford is shut. Go by the mill.";
+  v.text(text, true);
+  const std::size_t first = solid("The ford is shut."), all = solid(text);
+  CHECK(v.takes({0, all}, 4'000) == 4'000);
+  std::vector<en::proto::SpeechState> now;
+  using At = en::proto::SpeechState::At;
+  now.push_back({1 + v.voice(), At::Ready, 1'400, 0});
+  now.push_back({2 + v.voice(), At::Making, 0, 0});
+  v.told(now);
+  CHECK(v.takes({0, first}, 4'000) == 1'400 + Voiced::kAfterMs);
+  CHECK(v.takes({0, all}, 4'000) == 4'000);
+  now[1] = {2 + v.voice(), At::Ready, 1'600, 0};
+  v.told(now);
+  CHECK(v.takes({0, all}, 4'000) == 3'000 + Voiced::kAfterMs);
+  // A sentence that goes on on the next page: its letters' part of it.
+  const std::size_t half = first + (all - first) / 2;
+  CHECK(v.takes({0, half}, 4'000) < 3'000);
+  CHECK(v.takes({0, half}, 4'000) > 1'400 + Voiced::kAfterMs);
+  CHECK(v.takes({half, all}, 4'000) >= Voiced::kLeastMs);
+  now[1].at = At::Failed;
+  v.told(now);
+  CHECK(v.takes({first, all}, 4'000) == 4'000);
+}
+
 TEST_CASE("voiced: cut off, the sentence that sounds is the last") {
   Show s({"The ford is shut. Go by the mill, or wait here for a week."});
   s.v.text("The ford is shut.", false);

@@ -7,6 +7,8 @@
 namespace en::core {
 namespace {
 
+constexpr Mono kPageTurnMs = 100;  // from one page's end to the next one's first frame, at most
+
 std::size_t place(const std::vector<GameLine>& lines, std::uint32_t id) {
   const auto at = std::find_if(lines.begin(), lines.end(), [&](const GameLine& l) { return l.id == id; });
   return static_cast<std::size_t>(at - lines.begin());
@@ -70,11 +72,22 @@ std::string_view to_string(TakenNote::What what) noexcept {
   return "";
 }
 
-Voiced::Share TakenLines::Saying::share() const {
+Voiced::Share TakenLines::Saying::share(std::size_t page) const {
   Voiced::Share s;
-  for (std::size_t i = 0; i < at; ++i) s.from += solid(pages[i].text);
-  s.to = s.from + solid(pages[at].text);
+  for (std::size_t i = 0; i < page; ++i) s.from += solid(pages[i].text);
+  s.to = s.from + solid(pages[page].text);
   return s;
+}
+
+Mono TakenLines::Saying::left(Mono now) const {
+  Mono all = 0;
+  for (std::size_t i = at; i < (ends ? at + 1 : pages.size()); ++i) {
+    const Mono reading = pages[i].hold_ms;
+    Mono takes = voiced ? voiced->takes(share(i), reading) : reading;
+    if (i == at && shown && now > *shown) takes -= std::min(takes, now - *shown);
+    all += takes + kPageTurnMs;
+  }
+  return all;
 }
 
 void TakenLines::known(TalkKnown k) {
@@ -90,6 +103,8 @@ void TakenLines::clear() {
   watch_.clear();
   now_ = {};
   talk_ = {};
+  pace_.clear();
+  held_.clear();
   known_.reset();
   chosen_.clear();
   line_ = 0;
@@ -115,8 +130,7 @@ TakenOut TakenLines::step(const TakenIn& in) {
   speak(in, out);
   make_ahead(in);
   if (seen.allowed && now_.with.raw != 0 && !lost_) out.want = TalkWant{now_.with, now_.talks, chosen_};
-  if (in.way == TakenWay::Over) out.hide = talk_.hidden();
-  covers_ = in.way == TakenWay::Over && now_.talking && !talk_.hidden().empty();
+  hide(in, out);
   std::vector<Voiced*> voices;
   for (std::optional<Saying>* x : {&saying_, &next_up_}) {
     if (!*x || !(*x)->voiced) continue;
@@ -129,8 +143,10 @@ TakenOut TakenLines::step(const TakenIn& in) {
 
 // What the game shows of the talk, and which choice was made.
 void TakenLines::look(const TakenIn& in, TalkSeen& seen, TakenOut& out) {
-  seen.now_ms = static_cast<std::uint64_t>(std::max<Mono>(in.now, 0));
-  seen.allowed = in.allowed && in.way != TakenWay::Off && in.snapshot != nullptr;
+  seen.now_ms = in.now;
+  const bool over = in.way == TakenWay::Over;
+  seen.allowed = in.allowed && in.way != TakenWay::Off && in.snapshot != nullptr &&
+                 (!over || (in.hush != nullptr && !in.hush->lengths_ms.empty()));
   seen.hides = in.way != TakenWay::After;
   const TalkWatch::Now was = now_;
   if (seen.allowed) {
@@ -141,6 +157,7 @@ void TakenLines::look(const TakenIn& in, TalkSeen& seen, TakenOut& out) {
   }
   if (now_.with != was.with || now_.talks != was.talks) {
     chosen_.clear();
+    pace_.clear();
     line_ = 0;
     at_end_ = lost_ = false;
   }
@@ -155,6 +172,31 @@ void TakenLines::look(const TakenIn& in, TalkSeen& seen, TakenOut& out) {
   seen.line = now_.line;
   seen.choices = static_cast<std::uint32_t>(chosen_.size()) + (lost_ ? 1 : 0);
   if (!chosen_.empty() && !lost_) seen.chosen = chosen_.back();
+  if (over) {
+    seen.held = held_;
+    seen.key = pace_.look(now_.talking ? now_.line : 0, in.now);
+  }
+}
+
+// The game's lines that go, each with its silence, so long that together they last as ours does. What is held in truth
+// is taken over at the end of the look: a line that begins at the next one was read after this.
+void TakenLines::hide(const TakenIn& in, TakenOut& out) {
+  covers_ = false;
+  if (in.way != TakenWay::Over || in.hush == nullptr) {
+    held_.clear();
+    return;
+  }
+  std::vector<TakenPace::Passage> passages;
+  for (const TakenTalk::Covered& c : talk_.covered()) {
+    Mono ours = 0;
+    for (const std::optional<Saying>* s : {&saying_, &next_up_}) {
+      if (*s && (*s)->ref == c.ref) ours = (*s)->left(in.now);
+    }
+    passages.push_back({c.lines, ours});
+  }
+  out.hide = pace_.plan(passages, in.hush->lengths_ms, in.now);
+  covers_ = now_.talking && !out.hide.empty();
+  held_ = in.hush->held;
 }
 
 // The game says another line. Behind the talk's last known one it is one behind an answer, and so tells which was
@@ -186,10 +228,10 @@ void TakenLines::choices(std::uint32_t line, TakenOut& out) {
 // The model's answers, and the time they have.
 void TakenLines::hear(const TakenIn& in, TakenOut& out) {
   const auto done = [&](const Asked& a, std::string text) {
-    const auto ms = static_cast<std::uint64_t>(std::max<Mono>(in.now - a.at, 0));
+    const auto ms = in.now - a.at;
     out.notes.push_back(TakenNote{TakenNote::What::Answered, static_cast<std::uint32_t>(a.matter.lines.size()),
                                   words_in(text), ms, !text.empty()});
-    talk_.answer(a.ref, std::move(text), static_cast<std::uint64_t>(std::max<Mono>(in.now, 0)));
+    talk_.answer(a.ref, std::move(text), in.now);
   };
   if (in.llm != nullptr) {
     const auto at = std::find_if(asked_.begin(), asked_.end(), [&](const Asked& a) { return a.request == in.llm->id; });

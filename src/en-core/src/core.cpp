@@ -1036,8 +1036,9 @@ Outputs Core::step(CoreInput input, Mono now) {
                      game_talk_.body = g.body;
                      game_talk_.ahead = g.ahead;
                    }
-                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers)}});
+                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers), g.ends}});
                  },
+                 [&](HushNow& h) { hush_ = std::move(h); },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;

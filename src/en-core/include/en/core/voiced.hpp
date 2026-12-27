@@ -57,6 +57,10 @@ class Voiced {
   // Whether the page, up since `shown`, has had its time; `reading_ms` is what it takes to read.
   [[nodiscard]] bool over(Share page, Mono shown, Mono reading_ms, Mono now);
 
+  // How long a page is up from its first frame on, as far as it is known yet: with what of it still has to be made, as
+  // long as it takes to read.
+  [[nodiscard]] Mono takes(Share page, Mono reading_ms) const;
+
   void unasked() noexcept { unasked_ = true; }  // of their own accord: before text(), for its sentences
   void skip(Share page, Mono now);  // the player goes on: what is on the page isn't said any further
   void cut();                       // the sentence that sounds is the last
