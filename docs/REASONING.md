@@ -2086,6 +2086,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2068 | 2026-12-27 | Who has no persona file stands where the line says | FACT | `#search` |
 | 2069 | 2026-12-27 | A stand-in changed for one package is run through every case that uses the changed thing | METHOD | `#tests` `#lodestar` |
 | 2070 | 2026-12-27 | Two in three characters are listed by how they look, so a search by their name found nobody | FACT | `#pages` `#voices` |
+| 2071 | 2026-12-27 | Keys that guard secrets age with the library | FACT | `#spoilers` `#knowledge` |
+| 2072 | 2026-12-27 | A question in plain words misses a line that would answer it | FACT | `#knowledge` `#search` |
+| 2073 | 2026-12-27 | A line that describes somebody and leaves out the name is lost on the smaller model | FACT | `#knowledge` `#models` |
 
 ## Entries
 
@@ -29395,3 +29398,42 @@ still names the person or the place.
   helped one of the 85, and the owner's "probably many more" would have stood.
 - Built on wip/b34: the names go to the page in a member that no column draws. A test walks through everybody and asks
   that each is found by the name of their file.
+
+### 2071. Keys that guard secrets age with the library
+
+`2026-12-27` · FACT · `#spoilers` `#knowledge` · refs: O235, WHY 1435, KN22
+
+- The owner's word on spoilers (O235) opened much of the library two days after the light check's keys were frozen.
+  Held against each character's own open lines, 72 of the 177 keys stood in one at the start of a journey, and nobody
+  had looked.
+- A key guards a thing that is held back, so whatever changes what is held back must bring the keys up again.
+- On their form: a single everyday word catches harmless talk ("I possess no such medicine"), and a phrase that tells
+  the thing doesn't. Over 29,000 replies that we hold, the old keys fire in 140 and the new in 34, and all thirteen
+  marked leaks are still among them. That is a fitted measure: the fair test, with replies that neither list has seen,
+  decides (Lore's sheet L1, section 14).
+
+### 2072. A question in plain words misses a line that would answer it
+
+`2026-12-27` · FACT · `#knowledge` `#search` · refs: WHY 2057, WHY 2060
+
+- Of 122 questions as a newcomer to the game would put them, with no name in them, 24 brought none of eight speakers a
+  line. For 14 of those the library had the answer, and the question shared no search word with it. A few rows of other
+  ways to say a thing closed that, without a word of new text. The sweep that found it takes a minute and needs no
+  model, so it is worth doing for each stretch of the journey.
+- Two things did harm on the way. An everyday word in a new line took that word's weight in older lines ("sky", "heal",
+  "good"), so an older line fell out of a question it had answered. And a link between two pages of the encyclopedia
+  pulls the smaller matter into every talk of the bigger one. Both show only when the picks over all test questions are
+  compared before and after (Lore's sheets B174 and B175).
+
+### 2073. A line that describes somebody and leaves out the name is lost on the smaller model
+
+`2026-12-27` · FACT · `#knowledge` `#models` · refs: WHY 2066, WHY 2067
+
+- The library tells what a stranger sees of somebody, and no name. Asked for three people by name, with the right line
+  in the prompt, the smaller model said that it knew nobody of that name in 28 of 32 replies, and with "That is ..." at
+  the end of the line in none.
+- The larger model found the person by itself every time, and with the name in the line it gave the name away to a
+  player who hadn't said it (2 of 8). So the name belongs in the prompt only once the player has said it.
+- Where somebody was is taken for where they went: "in the north of ... has gone from there" became "he went north" in
+  8 of 8. And "gone" in a line's first sentence is told in 111 of 112 replies, where a second sentence was told in 101,
+  with 7 doubtful (Lore's sheets V90 and V91).
