@@ -424,7 +424,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b186 = e.id.starts_with("lore.figures.by_name.");
     // B188: what to watch out for, one entry a land.
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
+    const bool b190 = e.id == "lore.places.stormveil.beyond";
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b190 ? "B190-the-way-on"
                         : b188 ? "B188-what-to-watch-out-for"
                         : b186 ? "B186-fighters-by-name"
                         : b185 ? "B185-the-practical-questions"
@@ -654,6 +656,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.raya_lucaria.peril",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.stormveil.peril",
+                   "lore.places.stormveil.beyond",
                    "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.underground.traders",
                    "lore.places.volcano_manor.house",

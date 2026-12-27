@@ -22,8 +22,8 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "bridge"
   topics  = ["long bridge", "road south"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "further on", "road go", "out of this land"]
-  text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the road runs south to Morne, and goes no farther."
+  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "out of here", "do I leave"]
+  text    = "The only road onto the Weeping Peninsula comes from Limgrave in the north, over the long bridge, which soldiers have been seen holding. In the south the road ends at Castle Morne."
 
   [[entry.part]]
   id      = "tomb"
@@ -35,6 +35,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   id      = "castle"
   subjects = ["npc:edgar", "npc:irina"]
   topics  = ["castle morne", "morne", "southern castle", "castle"]
+  near    = ["out of this land", "leave this land", "beyond this", "further on", "beyond here"]    # B190
   text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
 
   # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
@@ -103,7 +104,7 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   topics  = ["demi-human forest ruins", "forest ruins", "ruins in the woods"]
   near    = ["who else lives"]
   lexicon = ["Weeping", "Peninsula"]
-  text    = "In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their own."
+  text    = "In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
 [[entry]]

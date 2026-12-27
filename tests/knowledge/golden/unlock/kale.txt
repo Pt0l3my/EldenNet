@@ -297,7 +297,8 @@ known topic fact s0 text lore.places.gelmir.traders
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+    In Limgrave, Agheel Lake and the Mistwood lie east of the road; south, the Bridge of Sacrifice leads to the Weeping
+    Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
     Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.east_woods
@@ -1513,6 +1514,8 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
 known topic rumour s0 text lore.places.stormveil.peril
     In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
     war hawks attack along the cliff.
+known topic rumour s0 text lore.places.stormveil.beyond
+    Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore.
 known topic rumour s0 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 known topic rumour s0 text lore.places.underground.rivers#sky
@@ -1546,8 +1549,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
-    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it. From there the
-    road runs south to Morne, and goes no farther.
+    The only road onto the Weeping Peninsula comes from Limgrave in the north, over the long bridge, which soldiers have
+    been seen holding. In the south the road ends at Castle Morne.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
     In the west of the Weeping Peninsula a great tomb of stone walks on legs of its own, tolling a bell, and headless
     knights keep near it.
@@ -1569,8 +1572,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.landmarks#soldiers
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
-    In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their
-    own.
+    In the woods in the north of the Weeping Peninsula lie old ruins where demi-humans live, with a queen of their own.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#earthbore
     Earthbore Cave is in the cliffs at the north end of the Weeping Peninsula. Rats live in it, and a great bear sleeps
     at the back.

@@ -948,7 +948,7 @@ says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does 
 topic = "lord of stormveil"
 
 [[alias]]
-says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there",
+says  = ["out of this land", "beyond this", "leave this land", "next land", "way out of here", "lands are there",
          "further on", "beyond here"]
 topic = "other region"
 
