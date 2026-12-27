@@ -2605,7 +2605,7 @@ struct Conversation::Impl {
     c.shown_context = shown_context_json();
     c.known = known_json();
     commit(std::move(c));
-    // The memory job (≥ 2 player lines and ≥ 4 committed, DESIGN §8.6) is v0.3's, with the store.
+    // The memory job (a line of the player's answered, DESIGN §8.6) is v0.3's, with the store.
     ++epoch;
     quiet_until = now + T::kQuietBarksMs;
     out->ended = why;

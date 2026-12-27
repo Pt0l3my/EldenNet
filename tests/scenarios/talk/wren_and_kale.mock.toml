@@ -106,6 +106,13 @@ chunk_ms = 20
 
 [[reply]]
 slot = "memory"
+holds = "Still angry?"
+text = "{\"summary\": \"Wren came by the church, claimed the castle's lord, and later struck me in my own shop, calling it an accident. They asked whether I was still angry.\", \"keep\": [\"k1\", \"k2\", \"k3\"], \"keepsakes\": [], \"told_name\": null, \"disposition_delta\": 0}"
+first_token_ms = 900
+chunk_ms = 20
+
+[[reply]]
+slot = "memory"
 holds = "N1 You saw the Tarnished strike a road trader beside a pack beast, who lived."
 text = [
   "{\"summary\": \"I overheard Wren talking with Kalé at the church more than once, and later saw them strike",

@@ -2677,9 +2677,15 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   talk(1, 1, 2000000);
   CHECK(saved.empty());
   talk(2, 2, 2100000);
-  REQUIRE(saved.size() == 1);  // the one spoken with had too few lines for a job of its own
-  CHECK(saved[0].persona == id(2));
-  CHECK(saved[0].cause == proto::JobCause::Witness);
+  REQUIRE(saved.size() == 2);  // the one spoken with has a job of its own beside it
+  const auto of = [&](int persona) {
+    return std::ranges::count_if(saved, [&](const auto& j) {
+      return j.persona == id(persona) &&
+             j.cause == (persona == 0 ? proto::JobCause::Conversation : proto::JobCause::Witness);
+    });
+  };
+  CHECK(of(0) == 1);
+  CHECK(of(2) == 1);
 }
 
 TEST_CASE("store path: the Combat lines table names one who fights only once spoken with on this journey") {
