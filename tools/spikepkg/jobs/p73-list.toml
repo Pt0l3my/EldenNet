@@ -6,11 +6,17 @@
 # into the shop (the one ordinary moment at which the list is not seen while the talk goes on), back, and through a list
 # opened anew. The merchant's list has three lines at least: his wares, selling, and leaving.
 # Whom and where: rounds 48, 52, 54, 55, 60 and 63 met him there.
+# Beside it, with no step of its own (Engine Support's ESR35 and ESR36; the owner's yes to reading what a shop sells, O285):
+# seven of the game's param tables, by their numbers in its list, each field counted. They are the weapons (0), the armour
+# (1), the talismans (2), the goods (3), the two with the mark of the shops' type (27, 28) and the ashes of war (154). The
+# walk begins at the title, and again at the first press: a second or two in round 41.
 schema = 1
 id = "p73-list"
 what = "Merchant Kale's list: which line is marked"
 
 [seek]
+tables = true
+sheets = [0, 1, 2, 3, 27, 28, 154]
 fields = ["menus.open_kinds", "menus.npc_menu", "menus.screen_state", "hud_leads.hud_state", "talk_record.speaker"]
 
 [seek.marker]

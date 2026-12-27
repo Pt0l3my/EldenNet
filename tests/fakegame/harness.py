@@ -19049,6 +19049,11 @@ def job_marker(job, presses, reads, after):
         if window and job == "p73-list":
             seen = [s[4] >> 8 & 0xFF for s in window[0] if s[2] == 0x50 and s[3] == tool.BYTES]
             need(seen[:3] == [1, 0, 1], "whether the window was seen: %s" % seen, failures)
+        if job == "p73-list":
+            t = (d.get("tables") or {}).get("sheets_search") or {}
+            need(rows_by(t.get("sheet_rows") or [], 5) == [[0, 12, 32, 12, 0], [1, 200, 64, 200, 0], [2, 9, 24, 9, 0]] +
+                 [[n, 0, 0, 0, 0] for n in (3, 27, 28, 154)] and t.get("sheets_left") == 0,
+                 "the seven sheets, of which the fake game has three: %s" % t, failures)
         return failures + check_pack(result, job, folder)
 
     judged.__doc__ = """A list's marker (package 73): a stage a press; the search finds the marked line's number, its place in the
