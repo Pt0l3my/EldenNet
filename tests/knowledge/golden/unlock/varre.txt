@@ -113,22 +113,22 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
-known topic fact s0 text lore.figures.as_found.kenneth
+known topic fact s0 v0 lore.figures.as_found.kenneth#seen
     A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to
     passers-by, sure that the land is owed to his house.
-known topic fact s0 text lore.figures.as_found.patches
+known topic fact s0 v0 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
-known topic fact s0 text lore.figures.as_found.blaidd
+known topic fact s0 v0 lore.figures.as_found.blaidd#seen
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 known topic fact s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
-known topic fact s0 text lore.figures.as_found.yura
+known topic fact s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
     kill their own kind, and warned travellers of the dragon there.
-known topic fact s0 text lore.figures.as_found.boc
+known topic fact s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic fact s0 text lore.figures.golden_lineage.marika
     The queen who carried the Elden Ring is called Marika.
@@ -473,6 +473,9 @@ known topic fact s0 text lore.things.flasks.tears
     grace refills them.
 known topic fact s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.things.flasks.crystal_tears
+    What gathers in the basins by the minor Erdtrees sets slowly into crystal tears. Two of them can be mixed in a flask
+    made for it, for one draught between two rests at a grace.
 known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.
@@ -569,6 +572,9 @@ known topic rumour s0 text lore.customs.law.gaols#prisoner
     Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
+known topic rumour s0 text lore.customs.roads.carriages
+    Great black carriages stand by the main roads or are hauled along them, slowly, by a pair of trolls on chains. Most
+    are empty, and some still have a chest in the back.
 known topic rumour s0 text lore.customs.war.hosts_at_war
     The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
 known topic rumour s0 text lore.customs.war.hosts_at_war#horns
@@ -598,19 +604,25 @@ known topic rumour s0 text lore.customs.war.fighting#saddle
 known topic rumour s0 text lore.customs.war.fighting#unseen
     Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
     unseen, and one stroke in the back does the work of many.
-known topic rumour s0 text lore.figures.as_found.bernahl
+known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
-known topic rumour s0 text lore.figures.as_found.roderika
+known topic rumour s0 v0 lore.figures.as_found.roderika#seen
     A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
     went on up to the castle.
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.
-known topic rumour s0 text lore.figures.as_found.alexander
+known topic rumour s0 v0 lore.figures.as_found.alexander#seen
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic rumour s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic rumour s0 v0 lore.figures.as_found.edgar#seen
+    Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
+    servants rose.
+known topic rumour s0 text lore.figures.as_found.goldmask
+    At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
+    mask. He holds out his arms, and answers no one.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left
@@ -618,6 +630,9 @@ known topic rumour s0 text lore.figures.carian.rennala#left
     of it.
 known topic rumour s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -649,7 +664,7 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.figures.road.niall
     The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg.
-known topic rumour s0 text lore.figures.road.borealis
+known topic rumour s0 v0 lore.figures.road.borealis#seen
     A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its
     breath is ice.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk
@@ -826,7 +841,7 @@ known topic rumour s0 text lore.places.altus.tombs#unsightly
 known topic rumour s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic rumour s0 text lore.places.altus.tombs#auriza
+known topic rumour s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic rumour s0 text lore.places.altus.tombs#side_tomb
@@ -835,7 +850,7 @@ known topic rumour s0 text lore.places.altus.tombs#side_tomb
 known topic rumour s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
+known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic rumour s0 v0 lore.places.altus.rule#lord
@@ -890,7 +905,7 @@ known topic rumour s0 text lore.places.caelid.caves#gaol_cave
 known topic rumour s0 text lore.places.caelid.caves#crystal_tunnel
     The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
     and a beast that came down with a star lies at the bottom.
-known topic rumour s0 text lore.places.caelid.caves#caelem
+known topic rumour s0 v0 lore.places.caelid.caves#caelem
     The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that
     spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
 known topic rumour s0 text lore.places.caelid.caves#forsaken
@@ -913,7 +928,7 @@ known topic rumour s0 text lore.places.dragonbarrow.heights
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
-known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.dragonbarrow.traders
@@ -928,7 +943,7 @@ known topic rumour s0 text lore.places.gelmir.mountain#fire
 known topic rumour s0 text lore.places.gelmir.mountain#camps
     The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
     the first of them.
-known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.
 known topic rumour s0 text lore.places.gelmir.caves#seethewater
@@ -1024,7 +1039,7 @@ known topic rumour s0 text lore.places.mountaintops.caves#giants_tomb
 known topic rumour s0 text lore.places.mountaintops.caves#conquering_grave
     The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages, an imp's
     seal bars part of it, and a warrior of Zamor guards the tomb.
-known topic rumour s0 text lore.places.mountaintops.caves#contender
+known topic rumour s0 v0 lore.places.mountaintops.caves#contender
     The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it
     who once came close to being Elden Lord.
 known topic rumour s0 text lore.places.mountaintops.traders
@@ -1097,8 +1112,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks
     The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#soldiers
-    The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at
-    the Stormgate.
+    The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return, are
+    Godrick's, like those at the Stormgate.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
@@ -1241,6 +1256,9 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
     fell.
 known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Memory stones are told to be splinters of a black moon that hung over the city of the night people.
+known topic rumour s0 text lore.things.keys_and_tokens.rune_arcs
+    A rune arc wakes the strength of the Great Rune its user carries, and that strength is lost again when they fall.
+    Some hold the arcs to be pieces of the broken Ring itself.
 known topic rumour s0 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1252,6 +1270,9 @@ known topic rumour s0 text lore.things.wayside.talismans
 known topic rumour s0 text lore.things.wayside.talismans#twig
     One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
     them.
+known topic rumour s0 text lore.things.wayside.skulls
+    Here and there lies an old skull with a faint light in its eyes. A few runes are left in it, for whoever breaks it
+    open.
 
 == varre @ after_godrick
 = as @ fresh
@@ -1359,6 +1380,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1385,6 +1407,11 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
++ known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
+    Plateau.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1420,6 +1447,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
@@ -1438,6 +1466,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic rumour s2 v1 lore.figures.as_found.alexander#seen
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1506,6 +1536,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1542,6 +1573,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1660,10 +1693,12 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 == varre @ erdtree_burned
 = as @ fresh
 - self - - s0 text counsel
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1680,6 +1715,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 + self - - s2 text loyalty
     You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights.
     This one has doubted the Fingers to your face, and you have begun to prove them.
++ known topic fact s2 v2 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1699,6 +1736,12 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
+    On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
+    seen.
++ known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
+    A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
+    alone.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1833,19 +1876,48 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 == varre @ late_on
 = as @ fresh
 - self - - s0 text counsel
+- known topic fact s0 v0 lore.figures.as_found.kenneth#seen
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
+- known topic fact s0 v0 lore.figures.as_found.blaidd#seen
+- known topic fact s0 v0 lore.figures.as_found.yura#seen
+- known topic fact s0 v0 lore.figures.as_found.boc#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
+- known topic rumour s0 v0 lore.figures.as_found.alexander#seen
+- known topic rumour s0 v0 lore.figures.as_found.edgar#seen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.figures.road.borealis#seen
+- known topic rumour s0 v0 lore.places.altus.tombs#auriza
+- known topic rumour s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic rumour s0 v0 lore.places.caelid.caves#caelem
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
+- known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy
+- known topic rumour s0 v0 lore.places.mountaintops.caves#contender
 + self - - s2 text loyalty
     You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights.
     This one has doubted the Fingers to your face, and you have begun to prove them.
 + self - - s3 text beaten
     This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours
     you were promised.
++ known topic fact s1 v1 lore.figures.as_found.kenneth#seen
+    The nobleman in a rich robe, of the house of Haight, who called down to passers-by from a ruin in the east of
+    Limgrave has gone from there.
++ known topic fact s1 v1 lore.figures.as_found.patches#seen
+    The bald man with a spear and a shield who used to rob those who came into Murkwater Cave has gone from there.
++ known topic fact s2 v1 lore.figures.as_found.blaidd#seen
+    The tall warrior with the head of a wolf who hunted a man at the old ruins in the Mistwood has gone from there.
++ known topic fact s1 v1 lore.figures.as_found.yura#seen
+    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
+    Tarnished who kill their own kind.
++ known topic fact s1 v1 lore.figures.as_found.boc#seen
+    The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -1859,19 +1931,64 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic rumour s2 v1 lore.figures.as_found.bernahl#seen
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
++ known topic rumour s2 v1 lore.figures.as_found.alexander#seen
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
++ known topic rumour s1 v1 lore.figures.as_found.edgar#seen
+    The knight Edgar, who commanded Castle Morne, has left the castle.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
+    On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has
+    been seen.
++ known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
++ known topic rumour s2 text lore.figures.further_on.boggart
+    A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s0 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s2 v1 lore.figures.road.borealis#seen
+    The dragon Borealis is seen no more on the frozen lake of the Mountaintops. A freezing fog went with it, and its
+    breath was ice.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
++ known topic rumour s1 v1 lore.places.caelid.caves#caelem
+    The two brutes in huge iron helmets who were shut in the cellar of the Caelem Ruins are there no more. The ruins
+    stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, and chariots that spit fire keep
+    watch.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s3 text lore.places.farum_azula.city
     Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in the sky and breaking apart in a storm.
 + known topic rumour s3 text lore.places.farum_azula.city#beastmen
     Beastmen keep Farum Azula and revere its dragons; it is told that their kind did not always have the wit they have
     now.
++ known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
+    The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount
+    Gelmir, past the soldiers' camps.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 v1 lore.places.mountaintops.caves#contender
+    The Tarnished who was held in the Lord Contender's Evergaol, and once came close to being Elden Lord, is in it no
+    more. It stands empty on the shore of the frozen lake on the Mountaintops.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -1903,14 +2020,33 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 == varre @ midway
 = as @ fresh
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
+- known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s2 v1 lore.figures.as_found.bernahl#seen
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
++ known topic rumour s2 v1 lore.figures.as_found.alexander#seen
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
+    Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus
+    Plateau.
++ known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival

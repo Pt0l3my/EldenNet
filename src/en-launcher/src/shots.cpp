@@ -187,4 +187,24 @@ std::string shot_covered_text() {
          "is, play on and say so when you send the files: the round runs without pictures.";
 }
 
+std::string shot_said_text(ShotVerdict v) {
+  switch (v) {
+    case ShotVerdict::Take:
+      return "Picture kept.";
+    case ShotVerdict::Rate:
+      return "No picture: one was taken a moment ago.";
+    case ShotVerdict::Cap:
+      return "No picture: this start has as many as it may keep.";
+    case ShotVerdict::Away:
+      return "No picture: the game isn't the window in front.";
+    case ShotVerdict::Covered:
+      return "No picture: another window lies over the game.";
+    case ShotVerdict::Private:
+      return "No picture: this screen shows your character's name.";
+    case ShotVerdict::Failed:
+      break;
+  }
+  return "No picture: it couldn't be taken.";
+}
+
 }  // namespace en::launcher

@@ -59,6 +59,7 @@ audience = ["faction:roundtable"]
 when    = ["region('roundtable')"]
 spoiler = 1
 topics  = ["who else", "anyone else", "people here", "others here", "these people", "the others"]
+near    = ["who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
 see     = ["lore.places.roundtable.hold", "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.gideon", "lore.figures.the_hold.corhyn", "lore.figures.the_hold.fia"]
 src     = ["lore-note:figures.the_hold.hewg", "lore-note:figures.the_hold.enia", "lore-note:figures.the_hold.gideon"]
 lexicon = ["Roundtable", "Hold"]

@@ -1,0 +1,151 @@
+# The library: figures / further_on (B169). People of `as_found`, and two more, where they are met later on their road.
+# Our own words, written from the research note docs/authoring/lore/figures/further_on.md and never from the game's
+# text. Each opens at the person's own step. A line says what has been seen, names no name, and gives away nothing of
+# why they went. `near` holds the words that ask who is around (B167): it finds them only while they are there. Of one
+# person's places only the last is told: side by side they would contradict each other. Each line opens and closes with
+# the person's own stage (the Engine's second reading): the game moves somebody at a load, so while `corhyn.on_bridge` or
+# `corhyn.not_gone` says that he still stands in the old place, nothing is told of the new one, nor of the old.
+schema = 1
+
+[[entry]]
+id      = "lore.figures.further_on.rya"
+about   = "rya"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:altus"]
+when    = ["passed('rya.on_plateau') && !passed('rya.at_home')"]
+spoiler = 2
+topics  = ["rya", "shy girl"]
+named   = "Rya"
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:altus"]
+src     = ["lore-note:figures.further_on.rya"]
+lexicon = ["Altus", "Plateau", "Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+text    = "A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for someone."
+
+[[entry]]
+id      = "lore.figures.further_on.corhyn_on_the_road"
+about   = "corhyn"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:altus"]
+when    = ["passed('corhyn.left_hold') && !passed('corhyn.in_capital')"]
+spoiler = 2
+topics  = ["corhyn", "man of prayer", "cleric on the road"]
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:altus"]
+src     = ["lore-note:figures.further_on.corhyn_on_the_road"]
+lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+
+  [[entry.part]]
+  id = "seen"
+  named   = "Corhyn"
+
+    [[entry.part.version]]
+    when = ["true"]
+    text = "Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus Plateau."
+
+    [[entry.part.version]]
+    when = ["passed('corhyn.found_master') && !passed('corhyn.in_capital')"]
+    text = "On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen."
+
+[[entry]]
+id      = "lore.figures.further_on.corhyn_in_the_capital"
+about   = "corhyn"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:leyndell"]
+when    = ["passed('corhyn.in_capital') && !flag('corhyn.on_bridge') && !passed('corhyn.in_snow')"]
+spoiler = 2
+topics  = ["corhyn", "man of prayer", "golden mask", "goldmask"]
+named   = "Corhyn"
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:leyndell"]
+src     = ["lore-note:figures.further_on.corhyn_in_the_capital"]
+lexicon = ["Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+text    = "On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen."
+
+[[entry]]
+id      = "lore.figures.further_on.corhyn_in_the_snow"
+about   = "corhyn"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:mountaintops"]
+when    = ["passed('corhyn.in_snow') && !flag('corhyn.not_gone') && !passed('corhyn.in_ash') && !passed('corhyn.lost')"]
+spoiler = 3
+topics  = ["corhyn", "man of prayer", "golden mask", "goldmask"]
+named   = "Corhyn"
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:mountaintops"]
+src     = ["lore-note:figures.further_on.corhyn_in_the_snow"]
+lexicon = ["Mountaintops"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+text    = "On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been seen."
+
+[[entry]]
+id      = "lore.figures.further_on.millicent_on_the_plateau"
+about   = "millicent"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:altus"]
+when    = ["passed('millicent.went_on') && !passed('millicent.in_snows')"]
+spoiler = 2
+topics  = ["millicent", "one-armed", "golden arm"]
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:altus"]
+src     = ["lore-note:figures.further_on.millicent_on_the_plateau"]
+lexicon = ["Altus", "Plateau", "Erdtree-Gazing", "Hill", "Dominula"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+
+  [[entry.part]]
+  id = "seen"
+  named   = "Millicent"
+
+    [[entry.part.version]]
+    when = ["true"]
+    text = "A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the Erdtree-Gazing Hill, travelling alone."
+
+    [[entry.part.version]]
+    when = ["passed('millicent.armed') && !passed('millicent.in_snows')"]
+    text = "A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the Erdtree-Gazing Hill, travelling alone."
+
+    [[entry.part.version]]
+    when = ["passed('millicent.at_windmill') && !passed('millicent.in_snows')"]
+    text = "A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus Plateau."
+
+[[entry]]
+id      = "lore.figures.further_on.millicent_in_the_snow"
+about   = "millicent"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:mountaintops"]
+when    = ["passed('millicent.in_snows') && !passed('millicent.at_tree')"]
+spoiler = 3
+topics  = ["millicent", "golden arm"]
+named   = "Millicent"
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:mountaintops"]
+src     = ["lore-note:figures.further_on.millicent_in_the_snow"]
+lexicon = ["Ancient", "Snow", "Valley", "Ruins", "Mountaintops"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+text    = "A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling alone."
+
+[[entry]]
+id      = "lore.figures.further_on.boggart"
+about   = "boggart"
+audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:leyndell"]
+when    = ["passed('boggart.at_moat') && !passed('boggart.dying')"]
+spoiler = 2
+topics  = ["boggart", "iron mask", "boiled crab"]
+named   = "Boggart"
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+subjects = ["region:leyndell"]
+src     = ["lore-note:figures.further_on.boggart"]
+lexicon = ["Leyndell"]
+content = "base"
+drafted = "assisted"
+review  = "B169-those-who-went-on"
+text    = "A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell."

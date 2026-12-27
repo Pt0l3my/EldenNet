@@ -23,9 +23,12 @@ server nothing is sent and nobody speaks.
 ## Voices from your game
 
 Voice â€º Voice samples lists everybody your game has recordings of, and EldenNet's other characters too. Choose
-somebody to see each recording with its words and its length, and the one in use.
+somebody to see each recording with its words and its length, and the one in use. Many are listed by the name of a
+first meeting, or by how they look, until your game has told you their name: **Find a character** knows that name too.
 
-- EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
+- EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, near 8, and not said too slowly. From a
+  very slow one some speech models miss the end of a sentence, and the voice comes seconds late.
+- Where that keeps happening with one it chose, it takes another. What you chose stays.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.
 - **Try it**, beside the one in use, has your speech server say a sentence with it: you hear how they will sound.
   **Say it**, under How it sounds, has it say what you write there.
@@ -129,6 +132,11 @@ To find a spelling that your server says right, choose a character under Voice â
 
 An answer's words wait up to two seconds for its voice, then show without it, and stay until the voice has said them. A
 server that needs longer for a sentence always comes after the words. The page says how long a sentence usually takes.
+
+Somebody who speaks up on their own, such as a greeting or a thought, waits for their voice up to twenty seconds, for
+nobody knows yet that they are about to. An answer to someone else is never late for the sake of its voice.
+
+When the server fails at a sentence, EldenNet asks it for the same sentence once more.
 
 A word or two alone are said together with the next sentence. A growl written out, such as "Grrr", is shown and not
 spoken, for a speech server would spell it.

@@ -1,0 +1,19 @@
+# Limgrave, once those whom one meets there first have gone on (B171). Invented test data, our own: catalogue aliases and
+# their values; an alias not listed reads false. No flag id and no text of the game.
+schema = 1
+state = "b171_limgrave_left"
+journey = 1
+region = "limgrave"
+reached = ["limgrave"]    # the regions stood in so far (O207)
+
+[flags]
+"bernahl.at_manor" = true
+"patches.lake" = true
+"roderika.in_hold" = true
+"blaidd.sworn" = true
+"varre.audience" = true
+"yura.near_academy" = true
+"boc.collapsed" = true
+"boc.things_back" = true
+"alexander.tunnel" = true
+"kenneth.at_fort" = true

@@ -44,6 +44,7 @@ struct MoreKeys {
   bool answers = false;                  // "wrong" and "skip": a job's run and a package's list of steps
   bool wrong_key = false, skip_key = false;
   bool picture = false, picture_key = false;
+  bool move_key = false;  // the list to the screen's other side, in the game's own picture alone
 };
 enum class More : std::uint8_t { Wrong, Skip, Picture };
 struct MoreButton {

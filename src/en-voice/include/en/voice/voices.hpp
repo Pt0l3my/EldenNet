@@ -56,7 +56,13 @@ struct SpeechNote {
   std::size_t letters = 0;
   Of of = Of::Any;
   std::uint32_t sample_ms = 0;  // how long the recording handed over is
+  bool again = false;           // the second time this sentence was asked for
+  std::string sample;           // the recording's own number (Sample::id): never logged
+  std::uint32_t alone_ms = 0;   // of its time, what no sentence of ours before it took
 };
+// Whether the model ran past this sentence's end: the server failed at it, or took far longer than its sound is long.
+// Nothing where the note doesn't tell: no answer to judge by, or one dropped before it was due.
+[[nodiscard]] std::optional<bool> ran_past(const SpeechNote& note) noexcept;
 
 // The player's own try of the server, from the settings' page.
 struct Trial {
@@ -115,6 +121,8 @@ class Voices {
     proto::SpeechId voice = 0;
     std::uint64_t job = 0;  // 0: not with the server
     SpeechNote asked;  // its letters, and whose voice it was asked for in
+    Line line;         // to ask once more with; empty when that has been done
+    std::uint64_t since_ms = 0;  // asked for
     Sound sound;
     bool dropped = false;
   };
@@ -130,6 +138,7 @@ class Voices {
   [[nodiscard]] Line line_of(const std::string& persona, std::string text) const;
   [[nodiscard]] SpeechNote note_of(const Line& l) const;
   void silence(Speaker& s);
+  void let_go(Piece& p);  // what the server still has of it is no longer wanted
   void took(Made& made);
   void judge(Fault fault);
   void tell_voiced();
@@ -148,6 +157,7 @@ class Voices {
   std::uint64_t trial_job_ = 0;
   SpeechNote trial_asked_;
   int failures_ = 0;
+  std::uint64_t last_made_ms_ = 0;
   std::uint64_t rest_until_ = 0;
   std::uint64_t ms_ = 0;
 };

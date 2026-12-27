@@ -237,7 +237,12 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
   CHECK(list["rows"][0]["when"].get<std::string>().find(' ') != std::string::npos);
   CHECK(list["rows"][0]["lines"].get<std::string>().ends_with(" lines"));
   CHECK(list["columns"][0]["id"] == "when");
-  CHECK(MemoryPages::body("conversations/1", world())["rows"][0]["ended"] == "You travelled");
+  const json first = MemoryPages::body("conversations/1", world());
+  CHECK(first["rows"][0]["ended"] == "You travelled");
+  // What else they may be looked for by is for the search alone (O278): there only where there is something, never drawn.
+  CHECK(first["rows"][0]["also"] == json::array({"lantern keeper"}));
+  CHECK_FALSE(list["rows"][0].contains("also"));
+  for (const json& c : first["columns"]) CHECK(c["id"] != "also");
   // Twenty talks among five people, newest first as the store gives them: every row names its person, by whom the page
   // groups the list, and says when and how much, so that no two talks with one person read alike.
   MemoryFacts many = *world();

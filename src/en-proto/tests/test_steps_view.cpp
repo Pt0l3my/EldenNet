@@ -51,6 +51,50 @@ TEST_CASE("steps view: the words there and back") {
   CHECK(back.rows[1].title == "a b c");
 }
 
+TEST_CASE("steps view: a note as it stands, what was gathered, a question, a word and the side") {
+  st::View v = sample();
+  v.rows[0].said = "Got it.";
+  v.question = "Step 1 was not gathered: what did you see?";
+  v.said = "Picture kept.";
+  v.left = true;
+  st::Typing t;
+  t.heading = "A note. Enter keeps it, Escape drops it.";
+  t.lines = {"The first", "", " and\xC3\xA9 third", ""};
+  t.from = {0, 4};
+  t.to = {2, 5};
+  t.live = true;
+  v.typing = t;
+  CHECK(st::from_text(st::to_text(v)) == v);
+  // No word yet is one empty line, and the field without the keys is told too.
+  v.typing->lines = {""};
+  v.typing->from = v.typing->to = {};
+  v.typing->live = false;
+  CHECK(st::from_text(st::to_text(v)) == v);
+  // The words can't begin another part, and a list too long for the section keeps the box, which comes first.
+  v.typing->lines = {"one\nRnow\ttwo"};
+  for (int i = 0; i < 400; ++i) v.rows.push_back({std::string(60, 'x'), "0:00", st::Sign::Later});
+  const st::View back = st::from_text(st::to_text(v));
+  REQUIRE(back.typing);
+  CHECK(back.typing->lines == std::vector<std::string>{"one Rnow two"});
+  CHECK(back.left);
+  // Without a step there is still something to draw: the box, or a word.
+  CHECK(st::View{}.empty());
+  st::View alone;
+  alone.said = "Picture kept.";
+  CHECK_FALSE(alone.empty());
+  alone = {};
+  alone.typing = t;
+  CHECK_FALSE(alone.empty());
+  CHECK(st::from_text(st::to_text(alone)) == alone);
+  // A box that isn't whole is none, and its lines are nobody's.
+  for (const char* const bad : {"Hh\nT\nL.x\n", "Hh\nT1\nL.x\n", "Hh\nT1 1 2 3\tA\nL.x\n", "Hh\nT2 0 0 0 0\tA\nL.x\n",
+                                "Hh\nT1 0 x 0 0\tA\nL.x\n", "Hh\nL.x\n", "Hh\nT1 0 0 0 99999999999\tA\n"}) {
+    CAPTURE(bad);
+    CHECK_FALSE(st::from_text(bad).typing);
+    CHECK(st::from_text(bad).heading == "h");
+  }
+}
+
 TEST_CASE("steps view: any text is taken") {
   CHECK(st::from_text("").empty());
   CHECK(st::from_text("\n\n\nX\nR\nRx\tno\nRn no tab\n").empty());

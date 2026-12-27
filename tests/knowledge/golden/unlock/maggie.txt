@@ -176,7 +176,7 @@ known topic fact s0 text lore.places.altus.tombs#unsightly
 known topic fact s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic fact s0 text lore.places.altus.tombs#auriza
+known topic fact s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic fact s0 text lore.places.altus.tombs#side_tomb
@@ -185,7 +185,7 @@ known topic fact s0 text lore.places.altus.tombs#side_tomb
 known topic fact s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic fact s0 text lore.places.altus.tombs#lineage_gaol
+known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic fact s0 v0 lore.places.altus.rule#lord
@@ -205,7 +205,7 @@ known topic fact s0 text lore.places.gelmir.fort_laiedd
 known topic fact s0 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
-known topic fact s0 text lore.places.gelmir.caves#volcano_cave
+known topic fact s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.
 known topic fact s0 text lore.places.gelmir.caves#seethewater
@@ -285,6 +285,9 @@ known topic fact s0 text lore.powers.sorcery.teachers
     There are people who teach sorceries and incantations, and they ask runes for it.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
+known topic fact s0 text lore.things.gathered.hot_stones
+    The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
+    break. Another stone forms where giant ants live, and a mist made from it eats at armour.
 known topic fact s0 text lore.things.keys_and_tokens.memory_stones
     Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
     lie at the top of the lone towers that people call rises.
@@ -297,12 +300,12 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
 known topic rumour s0 text lore.figures.as_found.seluvis
     A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
     has looked down on whoever came to him.
-known topic rumour s0 text lore.figures.as_found.thops
+known topic rumour s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic rumour s0 text lore.figures.as_found.gowry
-    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
-    with a sick girl.
+    An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
+    shack near Sellia.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left
@@ -310,6 +313,9 @@ known topic rumour s0 text lore.figures.carian.rennala#left
     of it.
 known topic rumour s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.godwyn
@@ -366,6 +372,8 @@ known topic rumour s0 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 known topic rumour s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
+known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
+    The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer.
 known topic rumour s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
     trades keeps a shack in the north of the capital's outskirts.
@@ -616,12 +624,27 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == maggie @ late_on
 = as @ after_godrick
+- known topic fact s0 v0 lore.places.altus.tombs#auriza
+- known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
+- known topic fact s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.as_found.thops#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.shaded_castle#holder
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic fact s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic fact s2 v1 lore.places.altus.tombs#lineage_gaol
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
++ known topic fact s2 v1 lore.places.gelmir.caves#volcano_cave
+    The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount
+    Gelmir, past the soldiers' camps.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -631,10 +654,18 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s2 v1 lore.figures.as_found.thops#seen
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v1 lore.places.altus.shaded_castle#holder
+    Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 

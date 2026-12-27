@@ -157,6 +157,8 @@ enum class ShotCover : std::uint8_t { Clear, Layered, Covered };
 [[nodiscard]] std::string shot_ready_text(std::string_view folder);
 [[nodiscard]] std::string shot_none_text();
 [[nodiscard]] std::string shot_covered_text();
+// What the list says for a moment once the tester has asked for a picture: the key does nothing else that is seen.
+[[nodiscard]] std::string shot_said_text(ShotVerdict v);
 [[nodiscard]] std::string shot_kept_back_text();
 // The same verdict where the layout names no bit for the system page (proto::watch::kLookBlind): no picture at all.
 [[nodiscard]] std::string shot_blind_text();

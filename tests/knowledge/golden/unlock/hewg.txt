@@ -298,6 +298,64 @@ known topic fact s0 text lore.things.from_the_land.feathers
 known topic fact s0 text lore.things.from_the_land.fireflies
     Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
     whoever carries them.
+known topic fact s0 text lore.things.gathered.butterflies
+    Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and
+    arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it.
+known topic fact s0 text lore.things.gathered.blood_roses
+    A grease made with blood roses lets a blade draw more blood, and arrows are made with them too. They are red, and
+    grow where blood has soaked into the ground.
+known topic fact s0 text lore.things.gathered.centipedes
+    Dried centipedes with a golden shine go into a remedy for the blight of death. They turn up about churches, and
+    hunters of the risen dead carry them as charms.
+known topic fact s0 text lore.things.gathered.cracked_crystal
+    Poor, cracked crystal serves for throwing darts, and for arrowheads that splinter. It lies about in the crystal
+    tunnels.
+known topic fact s0 text lore.things.gathered.crystal_buds
+    The buds that have turned to crystal put magic into a blade's grease. They stand about Liurnia's lake, on young
+    plants that never came to open.
+known topic fact s0 text lore.things.gathered.dragonflies
+    The heads of large dragonflies go into cures for poison, and into cured meat that guards against it. Hunters keep
+    them for that.
+known topic fact s0 text lore.things.gathered.dragon_gravel
+    A grease against dragons is made with a small, sharp gravel, found where ancient dragons once fought. Many hold it
+    to be the dragons' own scales.
+known topic fact s0 text lore.things.gathered.golden_dung
+    Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
+    little too. They lie hidden in woods and thickets, and never dry out.
+known topic fact s0 text lore.things.gathered.grave_violets
+    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
+    in graveyards and catacombs.
+known topic fact s0 text lore.things.gathered.hot_stones
+    The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
+    break. Another stone forms where giant ants live, and a mist made from it eats at armour.
+known topic fact s0 text lore.things.gathered.hunted_blood
+    The blood of hunting beasts goes into lures for other beasts, and into greases against dragons. Now and then one is
+    found with a horn that its kind never has, or several fangs from one root, and those are wanted for food and pots.
+known topic fact s0 text lore.things.gathered.light_stones
+    A stone that makes whatever shines beside it shine the stronger is worked into others that give off warmth, and mend
+    whoever stands by them. It is rare, and lies among the pieces of fallen ruins.
+known topic fact s0 text lore.things.gathered.lilies
+    A pale purple lily, sacred to those who follow Saint Trina, goes into pots and arrows that put a foe to sleep. One
+    of a fading gold is rarer still, and a branch worked with it wins an enemy over for a while.
+known topic fact s0 text lore.things.gathered.poison_flowers
+    Poisons for pots, arrows and blades are made with a flower that grows about foul water. Some hold that it can serve
+    as the cure too.
+known topic fact s0 text lore.things.gathered.red_leaves
+    A rare plant with swollen, dark red leaves goes into food and perfumers' smoke that lend strength for a fight.
+known topic fact s0 text lore.things.gathered.roe_and_eggs
+    The roe of a land octopus goes into a remedy that helps to stop bleeding. An owl's egg that never hatches goes into
+    one that keeps sleep away.
+known topic fact s0 text lore.things.gathered.root_resin
+    Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
+    such roots, and by some trees above ground.
+known topic fact s0 text lore.things.gathered.smouldering_flower
+    The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
+known topic fact s0 text lore.things.gathered.string
+    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
+    can be flung behind one's back. Demi-humans often have some string on them.
+known topic fact s0 text lore.things.gathered.yellow_fruit
+    A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
+    and still goes into a remedy for that madness.
 known topic fact s0 text lore.things.wayside.lights
     Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
     keep both hands for a fight.
@@ -334,6 +392,12 @@ known topic fact s0 text lore.figures.the_hold.ensha
 known topic fact s0 text lore.figures.the_hold.vyke
     Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
     and told nobody why.
+known topic fact s0 text lore.things.keys_and_tokens.rune_arcs
+    A rune arc wakes the strength of the Great Rune its user carries, and that strength is lost again when they fall.
+    Some hold the arcs to be pieces of the broken Ring itself.
+known topic fact s0 text lore.things.keys_and_tokens.bell_bearings
+    A bell bearing is what remains of a dead merchant's trade. The Twin Maidens at the Roundtable Hold take it, and sell
+    from then on what its owner sold.
 known topic fact s0 text lore.peoples.misbegotten.servants
     You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
 
@@ -412,6 +476,8 @@ known topic fact s0 text lore.peoples.misbegotten.servants
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
@@ -584,6 +650,8 @@ known topic fact s0 text lore.peoples.misbegotten.servants
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater

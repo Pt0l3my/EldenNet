@@ -936,6 +936,10 @@
         "role": "A ferryman on the grey river"
       },
       {
+        "also": [
+          "Isaura",
+          "the weaver"
+        ],
         "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",

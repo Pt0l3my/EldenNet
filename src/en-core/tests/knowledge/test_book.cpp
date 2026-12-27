@@ -531,7 +531,7 @@ TEST_CASE("Nobody is said to know nothing of those whom their own profile names 
   CHECK(asked("irina", "Who is Edgar?").empty());
   CHECK(asked("gowry", "Who is Millicent?").empty());
   CHECK(asked("blaidd", "Who is Kalé?").empty());
-  CHECK(asked("kale", "Who is Edgar?") == std::vector<std::string>{"Edgar"});  // nobody he has a word on
+  CHECK(asked("fia", "Who is Edgar?") == std::vector<std::string>{"Edgar"});  // nobody she has a word on
 }
 
 TEST_CASE("The shipped encyclopedia: its records read, and its golden is the committed one") {

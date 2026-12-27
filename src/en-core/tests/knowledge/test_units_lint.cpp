@@ -416,6 +416,18 @@ TEST_CASE("KN17: what a text calls the one it is about stands in that text") {
   CHECK_FALSE(finds(called("A stranger"), {"KN17"}));
 }
 
+TEST_CASE("KN17: a name that a text leaves out is a search word of its line, and stands in no text of it") {
+  const char* path = "knowledge/lore/figures/strangers.toml";
+  const auto named = [&](const std::string& name) {
+    return lint_with({{path, "about   = \"test_stake\"", "about   = \"test_stake\"\nnamed   = \"" + name + "\""}});
+  };
+  const std::vector<std::string> unsaid = named("Wren");
+  CHECK_MESSAGE(finds(unsaid, {"KN17 error", path, "entry[0].named: \"Wren\" is none of its topics"}), joined(unsaid));
+  const std::vector<std::string> given = named("stranger");
+  CHECK_MESSAGE(finds(given, {"KN17 error", path, "holds \"stranger\", so it is `called` that"}), joined(given));
+  CHECK_FALSE(finds(named("Waiting"), {"KN17", path}));
+}
+
 TEST_CASE("KN20: a look is neither a name nor what another entry is found by") {
   const char* path = "knowledge/lore/figures/strangers.toml";
   const auto looks = [&](const std::string& words) {

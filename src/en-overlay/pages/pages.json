@@ -1698,7 +1698,8 @@
           "search": {
             "columns": [
               "name",
-              "role"
+              "role",
+              "also"
             ],
             "label": "Find a character"
           }
@@ -1995,7 +1996,8 @@
         "filter_bar": {
           "search": {
             "columns": [
-              "with"
+              "with",
+              "also"
             ],
             "label": "Find a person"
           }
@@ -3501,7 +3503,8 @@
         "filter_bar": {
           "search": {
             "columns": [
-              "name"
+              "name",
+              "also"
             ],
             "label": "Find a character"
           }
@@ -3875,7 +3878,8 @@
                 "search": {
                   "columns": [
                     "name",
-                    "used"
+                    "used",
+                    "also"
                   ],
                   "label": "Find a voice"
                 },

@@ -9,7 +9,7 @@ id      = "lore.things.flasks.tears"
 audience = ["kind:tarnished", "kind:guided"]
 when    = ["true"]
 spoiler = 0
-topics  = ["flask", "flask of tears", "red tears", "blue tears", "heal", "healing", "my wounds", "this wound", "sacred tear"]
+topics  = ["flask", "flask of tears", "red tears", "blue tears", "crimson tear", "cerulean tear", "heal", "healing", "my wounds", "this wound", "sacred tear"]
 see     = ["lore.powers.grace.guidance", "lore.powers.grace.tarnished"]
 src     = ["lore-note:things.flasks.tears"]
 content = "base"
@@ -21,3 +21,17 @@ text    = "A Tarnished carries flasks of red and blue tears, to close wounds and
   id      = "seeds"
   topics  = ["golden sapling", "sapling", "golden seed"]
   text    = "A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry."
+
+[[entry]]
+id      = "lore.things.flasks.crystal_tears"
+audience = ["kind:tarnished", "kind:guided", "kind:learned~rumour", "kind:faithful~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["crystal tear", "crystallised tear", "crystallized tear", "mixed flask", "mix in my flask", "physick", "stone basin"]
+see     = ["lore.things.flasks.tears", "lore.powers.erdtree.tree"]
+src     = ["lore-note:things.flasks.crystal_tears"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B170-things-picked-up"
+text    = "What gathers in the basins by the minor Erdtrees sets slowly into crystal tears. Two of them can be mixed in a flask made for it, for one draught between two rests at a grace."

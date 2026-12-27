@@ -48,8 +48,8 @@ class Voiced {
   void text(std::string_view whole, bool ended);
   void told(std::span<const proto::SpeechState> lines);
 
-  // Whether a page may come up, asked while it waits.
-  [[nodiscard]] bool ready(Share page, Mono now);
+  // Whether a page may come up, asked while it waits; it waits for its sound `wait` at the most.
+  [[nodiscard]] bool ready(Share page, Mono now, Mono wait = kWaitMs);
   // The page is up, its first frame seen: the sentences that begin on it are said, each as soon as it is made.
   void up(Share page, Mono now);
   // Whether the page, up since `shown`, has had its time; `reading_ms` is what it takes to read.

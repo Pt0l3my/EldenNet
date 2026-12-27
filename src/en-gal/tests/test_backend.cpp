@@ -1637,10 +1637,19 @@ TEST_CASE("backend: the render feed tells where a common body's head is, by its 
   put(0.0f, 1.48f);
   REQUIRE(told().has_value());
   CHECK(ended == "good");
-  SUBCASE("a row that holds no turn") {
-    r.w.mem.put<float>(j.at + 0x90, 0.7f);
+  CHECK(r.task.backend().joint_seen() == JointSeen{1000, 1000, 1000, 0, 105, 1480, 1400});  // the last that was refused
+  SUBCASE("somebody drawn taller and broader than the common body has a head as well") {
+    const std::array<float, 12> wide = {0.12f, 0, 1.08f, x, 0, 1.15f, 0, y + 1.48f, -0.96f, 0, 0, z};
+    for (std::size_t i = 0; i < wide.size(); ++i) r.w.mem.put<float>(j.at + 0x90 + 4 * i, wide[i]);
+    REQUIRE(told().has_value());
+    CHECK((*told())[1] == doctest::Approx(y + 1.48f));
+  }
+  SUBCASE("a row that holds nothing") {
+    for (const std::size_t i : {0u, 1u, 2u}) r.w.mem.put<float>(j.at + 0x90 + 4 * i, 0.0f);
     CHECK_FALSE(told().has_value());
     CHECK(ended == "no_turn");
+    CHECK(r.task.backend().joint_seen()[0] == 0);
+    CHECK(r.task.backend().joint_seen()[1] == 1000);
   }
   SUBCASE("a number that is none") {
     r.w.mem.put<float>(j.at + 0x90 + 28, std::numeric_limits<float>::quiet_NaN());

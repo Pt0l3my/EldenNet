@@ -37,7 +37,9 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   [[entry.part]]
   id      = "dragon"
   audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
-  topics  = ["dragon", "lake"]
+  # B172: the plain words count in Limgrave alone. As topics they made every talk of a dragon one about this land.
+  topics  = ["agheel", "dragon at the lake", "dragon by the lake", "dragon of the lake", "dragon over the lake", "dragon in the lake"]
+  near    = ["dragon", "lake"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "A dragon is said to hunt over Agheel Lake."

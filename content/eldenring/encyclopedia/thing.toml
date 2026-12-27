@@ -8,14 +8,9 @@ id = "thing.stones_from_the_sky"
 kind = "thing"
 title = "Stones from the sky"
 themes = ["dragons", "travel"]
-entries = ["lore.things.wayside.sky_stones"]
+entries = ["lore.things.wayside.sky_stones", "lore.things.gathered.light_stones"]
 see = ["place.crumbling_farum_azula", "thing.storied_arms"]
 opens = "start"
-
-  # B129
-  [[record.note]]
-  id = "warm"
-  text = "A rarer kind of piece lies among them now and then. It is worked into stones that give off warmth and heal whoever stands close by."
 
 [[record]]
 id = "thing.smithing_and_the_mines"
@@ -68,7 +63,7 @@ kind = "thing"
 title = "Flasks of tears"
 themes = ["grace"]
 entries = ["lore.things.flasks.tears"]
-see = ["power.tarnished", "power.grace"]
+see = ["power.tarnished", "power.grace", "thing.crystal_tears"]
 opens = "start"
 
 [[record]]
@@ -249,4 +244,49 @@ title = "Stakes of Marika"
 themes = ["travel", "grace"]
 entries = ["lore.things.wayside.stakes"]
 see = ["thing.statues_that_point_to_catacombs"]
+opens = "start"
+
+[[record]]
+id = "thing.crystal_tears"
+kind = "thing"
+title = "Crystal tears"
+themes = ["grace"]
+entries = ["lore.things.flasks.crystal_tears"]
+see = ["thing.flasks_of_tears", "power.erdtree"]
+opens = "start"
+
+[[record]]
+id = "thing.rune_arcs"
+kind = "thing"
+title = "Rune arcs"
+themes = ["grace"]
+entries = ["lore.things.keys_and_tokens.rune_arcs"]
+see = ["power.elden_ring"]
+opens = "start"
+
+[[record]]
+id = "thing.bell_bearings"
+kind = "thing"
+title = "Bell bearings"
+themes = ["trade"]
+entries = ["lore.things.keys_and_tokens.bell_bearings"]
+see = ["person.twin_maidens", "people.hunter_of_merchants"]
+opens = "start"
+
+[[record]]
+id = "thing.glowing_skulls"
+kind = "thing"
+title = "Glowing skulls"
+themes = ["travel"]
+entries = ["lore.things.wayside.skulls"]
+see = ["custom.runes_as_coin"]
+opens = "start"
+
+[[record]]
+id = "thing.great_carriages"
+kind = "thing"
+title = "Great carriages"
+themes = ["travel"]
+entries = ["lore.customs.roads.carriages"]
+see = ["people.trolls"]
 opens = "start"

@@ -101,8 +101,8 @@ themes = ["war", "outcasts"]
 entries = ["lore.peoples.giants.trolls"]
 see = [
   "person.queen_marika", "person.godfrey", "people.soldiers_of_the_hosts", "place.mountaintops_of_the_giants",
-  "place.stormhill", "power.erdtree", "person.bols", "event.war_with_the_giants",
-  "event.godfreys_wars",
+  "place.stormhill", "power.erdtree", "person.bols", "event.war_with_the_giants", "event.godfreys_wars",
+  "thing.great_carriages",
 ]
 opens = "start"
 
@@ -322,7 +322,7 @@ kind = "people"
 title = "The hunter of merchants"
 themes = ["danger"]
 entries = ["lore.peoples.merchants.bell_hunter"]
-see = ["people.nomadic_merchants"]
+see = ["people.nomadic_merchants", "thing.bell_bearings"]
 opens = "start"
 
 [[record]]

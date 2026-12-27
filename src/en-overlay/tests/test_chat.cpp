@@ -1269,6 +1269,27 @@ TEST_CASE("chat: a package's test steps in the picture: over the menu too, out o
   st::put(share, st::to_text(v));
   turn();
   CHECK(p.lists == lists + 1);
+  // A note: the section says that the list has its box, and each letter is drawn with the frame after it.
+  CHECK(share.box.load() == 0);
+  v.typing = st::Typing{"A note.", {"o"}, {0, 1}, {0, 1}, true};
+  st::put(share, st::to_text(v));
+  turn();
+  CHECK(share.box.load() == 1);
+  const std::uint64_t typed = p.lists;
+  for (const char* const words : {"on", "one"}) {
+    v.typing->lines = {words};
+    st::put(share, st::to_text(v));
+    s.now += 40;
+    mono += 40;
+    share.beat_ms.store(mono);
+    s.o->surfaces()->show_steps(share, s.now, mono);
+    s.g.frame(mono * 1000);
+  }
+  CHECK(p.lists == typed + 2);
+  v.typing.reset();
+  st::put(share, st::to_text(v));
+  turn();
+  CHECK(share.box.load() == 0);
   // A picture of the game is taken: every frame is drawn without the list, and counted.
   const std::uint32_t gone = share.gone.load();
   share.away.store(1);

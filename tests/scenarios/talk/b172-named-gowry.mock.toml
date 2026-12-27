@@ -1,0 +1,13 @@
+# The replies of b172-named-gowry.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Then you walked too close to it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Old, and best left to lie."
+first_token_ms = 600
+chunk_ms = 40

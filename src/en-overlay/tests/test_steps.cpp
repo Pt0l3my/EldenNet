@@ -98,7 +98,8 @@ TEST_CASE("steps in the picture: the card beside the game, and over the menu") {
   const GraceUiPanelDesc desc = steps_panel(kHd);
   CHECK(desc.layer == GRACEUI_LAYER_MODAL);  // over the menu
   CHECK(desc.flags == 0);                    // and it takes no input
-  CHECK(desc.anchor == GRACEUI_ANCHOR_TOP_RIGHT);
+  CHECK(desc.anchor == GRACEUI_ANCHOR_TOP_LEFT);
+  CHECK(desc.width == kHd.width);  // the list stands at either side
   CHECK(desc.y + desc.height <= kHd.height);
   const auto paint = [&](const st::View& v, bool menu) {
     surfaces::Painter p;
@@ -116,7 +117,12 @@ TEST_CASE("steps in the picture: the card beside the game, and over the menu") {
   CHECK(game.top == 0.0f);
   CHECK(game.left + game.width == desc.width - kEdgePx);  // at the top right
   CHECK(menu.top + menu.height == desc.height);           // on the menu's foot, clear of its key hints
-  CHECK(kHd.width - desc.width + menu.left >= 902.0f);
+  CHECK(menu.left >= 902.0f);
+  st::View other = list_of(13, 4);
+  other.left = true;
+  CHECK(paint(other, false).first.left == kEdgePx);  // put at the other side
+  CHECK(paint(other, false).first.width == game.width);
+  CHECK(paint(other, true).first.left == menu.left);  // over the menu there is one place
   CHECK(menu.height <= 60.0f);
   CHECK(menu.height >= kFootPx);
   CHECK(menu_glyphs < game_glyphs);  // the step alone
@@ -135,6 +141,23 @@ TEST_CASE("steps in the picture: the card beside the game, and over the menu") {
     p.reset(at.width, at.height, 0x7E01, 0.5f, 0.5f);
     CHECK(paint_steps(p, face.faces(), d, list_of(9, 3), false).left >= 0.0f);
   }
+  // On a low screen the other steps go first, then the end of the words: the keys and the note's box stay.
+  const surfaces::Display low{1280, 720, 1.0f, 1.0f};
+  st::View much = list_of(13, 6);
+  much.words = {std::string(), "What should happen: it is there."};
+  for (int i = 0; i < 40; ++i) much.words[0] += "a word of it ";
+  much.typing = st::Typing{"A note.", {"one", "two", "three", "four"}, {3, 4}, {3, 4}, true};
+  const GraceUiPanelDesc small = steps_panel(low);
+  surfaces::Painter q;
+  q.reset(small.width, small.height, 0x7E01, 0.5f, 0.5f);
+  const surfaces::BoxRect fits = paint_steps(q, face.faces(), low, much, false);
+  CHECK(fits.top + fits.height < small.height);
+  bool caret = false;  // the caret's thin bar is there, whole and above the card's foot
+  for (const GraceUiDrawVert& at : q.vertices()) {
+    caret = caret || (at.colour == surfaces::kNameGold && at.x > fits.left + fits.width / 4 &&
+                      at.y > fits.height * 0.7f);
+  }
+  CHECK(caret);
   // The longest list the file allows, its texts at their limits, still ends on the screen.
   st::View far = list_of(40, 20);
   for (st::Row& r : far.rows) r.title = std::string(27, 'w') + " " + std::string(28, 'w');
@@ -151,6 +174,123 @@ TEST_CASE("steps in the picture: the card beside the game, and over the menu") {
   done.brief.clear();
   CHECK(paint(done, false).first.height > 0.0f);
   CHECK(paint(done, true).first.height > 0.0f);
+}
+
+TEST_CASE("steps in the picture: a note's rows and the caret's place") {
+  const FakeFace face;
+  const surfaces::Faces f = face.faces();
+  // Ten letters fit: a line the field broke is one row, a longer one is broken after its last blank (which may
+  // hang over the edge), a word too long where the width ends, and no letter is lost.
+  st::Typing t;
+  t.lines = {"one two", "", "three four five", "abcdefghijklmno"};
+  const std::vector<NoteRow> rows = note_rows(f.ui, 20.0f, t, 100.0f);
+  std::vector<std::u32string> words;
+  for (const NoteRow& r : rows) words.push_back(r.text);
+  CHECK(words == std::vector<std::u32string>{U"one two", U"", U"three four ", U"five", U"abcdefghij", U"klmno"});
+  CHECK(rows[3].line == 2);
+  CHECK(rows[3].from == 11);
+  CHECK(caret_row(rows, {0, 7}) == 0);
+  CHECK(caret_row(rows, {1, 0}) == 1);
+  CHECK(caret_row(rows, {2, 10}) == 2);
+  CHECK(caret_row(rows, {2, 11}) == 3);
+  CHECK(caret_row(rows, {3, 15}) == 5);
+  CHECK(caret_row(rows, {99, 0}) == 5);
+  CHECK(note_rows(f.ui, 20.0f, {}, 100.0f).size() == 1);  // no word yet: an empty row, where the caret stands
+  CHECK(note_rows(f.ui, 20.0f, t, 1.0f).size() > 20);     // no room at all: a letter a row, and it ends
+}
+
+TEST_CASE("steps in the picture: a note is written in the list and over the menu") {
+  const FakeFace face;
+  const GraceUiPanelDesc desc = steps_panel(kHd);
+  const auto paint = [&](const st::View& v, bool menu) {
+    surfaces::Painter p;
+    p.reset(desc.width, desc.height, 0x7E01, 0.5f, 0.5f);
+    const surfaces::BoxRect card = paint_steps(p, face.faces(), kHd, v, menu);
+    std::size_t marked = 0, gold = 0;
+    for (const GraceUiDrawVert& at : p.vertices()) {
+      marked += at.colour == kMarkedGround ? 1u : 0u;
+      gold += at.colour == surfaces::kNameGold ? 1u : 0u;
+    }
+    struct Seen {
+      surfaces::BoxRect card;
+      std::size_t glyphs, marked, gold;
+    };
+    return Seen{card, p.glyphs(), marked, gold};
+  };
+  const st::View plain = list_of(5, 1);
+  st::View v = plain;
+  v.typing = st::Typing{"A note. Enter keeps it, Escape drops it.", {""}, {}, {}, true};
+  for (const bool menu : {false, true}) {
+    CAPTURE(menu);
+    const auto before = paint(plain, menu);
+    const auto empty = paint(v, menu);
+    CHECK(empty.card.height > before.card.height);
+    CHECK(empty.marked == 0);
+    // Every letter typed is there at once; the box has two lines from the first on and doesn't jump with the second.
+    st::View more = v;
+    more.typing->lines = {"which", "one?"};
+    more.typing->from = more.typing->to = {1, 4};
+    const auto two = paint(more, menu);
+    CHECK(two.glyphs == empty.glyphs + 9);
+    CHECK(two.card.height == empty.card.height);
+    CHECK(two.gold == empty.gold);
+    more.typing->from = {0, 2};  // marked from the first line into the second: a piece of each
+    CHECK(paint(more, menu).marked == 8);
+    more.typing->from = {1, 4};
+    more.typing->live = false;  // another window has the keys: no caret, and the edge is dim
+    CHECK(paint(more, menu).gold < two.gold);
+    // A long note shows its end, and the box ends to grow.
+    more.typing->live = true;
+    for (int i = 0; i < 30; ++i) more.typing->lines.push_back("a line of it");
+    more.typing->from = more.typing->to = {31, 12};
+    const auto far = paint(more, menu);
+    CHECK(far.card.height > two.card.height);
+    more.typing->lines.resize(16);
+    more.typing->from = more.typing->to = {15, 12};
+    CHECK(paint(more, menu).card.height == far.card.height);
+  }
+  // Past the list's end there is the note alone, in the same place and form.
+  st::View alone;
+  alone.heading = "EldenNet";
+  alone.typing = v.typing;
+  for (const bool menu : {false, true}) {
+    CHECK(paint(alone, menu).card.height > 60.0f);
+    CHECK(paint(alone, menu).card.height < paint(v, menu).card.height + 1.0f);
+    CHECK(paint(alone, menu).gold > 0);
+  }
+  // What the round asks is lit and gives its place to the box; a key's word stands in both forms.
+  st::View asked = plain;
+  asked.question = "Step 1 was not gathered: what did you see? Press Scroll Lock.";
+  CHECK(paint(asked, false).glyphs > paint(plain, false).glyphs);
+  asked.typing = v.typing;
+  CHECK(paint(asked, false).glyphs == paint(v, false).glyphs);
+  st::View told = plain;
+  told.said = "Picture kept.";
+  CHECK(paint(told, false).glyphs == paint(plain, false).glyphs + 12);
+  CHECK(paint(told, true).glyphs == paint(plain, true).glyphs + 12);
+  told.rows[0].said = "Got it.";
+  CHECK(paint(told, false).glyphs == paint(plain, false).glyphs + 18);
+}
+
+TEST_CASE("steps in the picture: the strip stays while the menu is left for another window") {
+  MenuLook look;
+  CHECK_FALSE(look.strip(false, true, 1000));
+  CHECK_FALSE(look.strip(false, false, 1100));  // no menu was open: the list, wherever the tester is
+  CHECK(look.strip(true, true, 2000));
+  // The note's field takes the keyboard: the menu stays drawn and says no more that it is open.
+  CHECK(look.strip(false, true, 2100));  // the launcher's word comes a moment later
+  CHECK(look.strip(false, false, 2200));
+  CHECK(look.strip(false, false, 60'000));
+  CHECK(look.strip(false, true, 60'100));  // back in the game, and the menu says so again
+  CHECK(look.strip(true, true, 60'500));
+  CHECK(look.strip(false, true, 60'600));  // closed: the list comes back a moment later
+  CHECK_FALSE(look.strip(false, true, 60'500 + MenuLook::kTellMs));
+  // Closed by the time the game is in front again.
+  CHECK(look.strip(true, true, 70'000));
+  CHECK(look.strip(false, false, 70'200));
+  CHECK(look.strip(false, true, 70'200 + MenuLook::kBackMs - 1));
+  CHECK_FALSE(look.strip(false, true, 70'200 + MenuLook::kBackMs));
+  CHECK_FALSE(look.strip(false, false, 80'000));
 }
 
 TEST_CASE("steps in the picture: what each frame tells and answers") {

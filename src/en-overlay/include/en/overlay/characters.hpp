@@ -69,6 +69,7 @@ struct ProfileMessage {
 struct ProfileRow {
   std::string key;      // "persona.kale"
   std::string name;     // the first-meeting name (the record's fallback; the runtime name once text is read, SP3)
+  std::vector<std::string> also = {};  // what else they may be looked for by: the list's search alone (O278)
   // What a first meeting shows (SP1), reviewed when written (PL11):
   std::string title;    // the persona's title, apart from its name (O196); empty with none
   std::string what_they_are;  // public.what_they_are, as a stranger sees it (O193); empty with none

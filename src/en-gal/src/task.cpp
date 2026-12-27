@@ -244,6 +244,9 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   for (std::size_t i = 0; i < kJointLooks; ++i) {
     status_.joint_looks[i].store(backend_.joint_looks()[i], std::memory_order_relaxed);
   }
+  for (std::size_t i = 0; i < kJointSeen.size(); ++i) {
+    status_.joint_seen[i].store(backend_.joint_seen()[i], std::memory_order_relaxed);
+  }
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
   snap->seq = seq_;
   snap->mono_ms = frame.qpc_now_us / 1000;

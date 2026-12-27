@@ -40,13 +40,13 @@ constexpr std::array<Field, 7> kVersion = {
     list("said", 1, 3, 0, kKnownTextChars)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 16> kLorePart = {
+constexpr std::array<Field, 17> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
     list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside"),
     text("called", 0, 32), list("tales", 2, 4, 0, 160),                  list("said", 1, 3, 0, kKnownTextChars),
-    list("near", 1, 8, 0, 32), list("looks", 2, 24, 0, 20)};
+    list("near", 1, 8, 0, 32), list("looks", 2, 24, 0, 20),              text("named", 0, 32)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -56,7 +56,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 23> kEntry = {
+constexpr std::array<Field, 24> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -67,6 +67,7 @@ constexpr std::array<Field, 23> kEntry = {
     integers("ids", 16, 0, 0xFFFFFFFFLL),
     text("about", 0, 32),
     text("called", 0, 32),
+    text("named", 0, 32),
     list("audience", 1, 12, 0, 96),
     list("subjects", 1, 12, 0, 64),
     choice("content", kContentNames),
@@ -316,6 +317,7 @@ struct Reader {
     if (!may_link) p.at_hand = strings_at(t, "near");
     if (lore) p.looks = looks_at(t, where);
     if (lore) p.called = t["called"].value_or(std::string());
+    if (lore) p.named = t["named"].value_or(std::string());
     p.line = line_of(t);
     p.at = where;
     if (!is_slug(p.id, 32)) error(p.line, where + ".id", "must be a slug of at most 32 characters");
@@ -390,6 +392,7 @@ struct Reader {
     v.at = where;
     p.versions.push_back(std::move(v));
     if (lore) p.called = t["called"].value_or(std::string());
+    if (lore) p.named = t["named"].value_or(std::string());
     return p;
   }
 
@@ -514,8 +517,15 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     if (et.contains("called") && !et.contains("text")) {
       r.error(e.line, where + ".called", "is the name in the entry's own text: a part has its own");
     }
+    if (et.contains("named") && !et.contains("text")) {
+      r.error(e.line, where + ".named", "goes with the entry's own text: a part has its own");
+    }
     for (const KnPart& p : e.parts) {
       if (!p.called.empty() && e.about.empty()) r.error(p.line, p.at + ".called", "needs the entry's about");
+      if (!p.named.empty() && e.about.empty()) r.error(p.line, p.at + ".named", "needs the entry's about");
+      if (!p.named.empty() && !p.called.empty()) {
+        r.error(p.line, p.at + ".named", "is for a text that gives no name: `called` says that this one does");
+      }
     }
     if (e.parts.empty()) r.error(e.line, where, "needs a text or its parts");
     out.entries.push_back(std::move(e));

@@ -145,6 +145,7 @@ struct ConversationFacts {
   std::optional<std::uint64_t> ended_pt;
   std::string end_reason;  // the core's word, "crash" or "trimmed"; empty while open
   std::uint32_t lines = 0;  // shown: the Tarnished's and the NPC's committed lines
+  std::vector<std::string> also = {};  // what else they may be looked for by: the list's search alone (O278)
   bool operator==(const ConversationFacts&) const = default;
 };
 

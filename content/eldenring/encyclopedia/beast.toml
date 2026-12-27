@@ -29,7 +29,7 @@ themes = ["dragons", "danger"]
 entries = ["lore.beasts.dragons.dragons"]
 see = [
   "place.dragonbarrow", "place.leyndell_the_royal_capital", "place.roads_of_limgrave", "place.dragon_burnt_ruins",
-  "place.ways_to_the_academy", "power.dragon_communion", "power.ancient_dragons", "material.dragon_gravel",
+  "place.ways_to_the_academy", "power.dragon_communion", "power.ancient_dragons",
   "beast.adula", "beast.agheel", "beast.borealis", "beast.ekzykes", "beast.greyll", "beast.greyoll", "beast.smarag",
 ]
 opens = "start"
@@ -188,8 +188,9 @@ kind = "beast"
 title = "Adula"
 themes = ["dragons", "stars"]
 regions = ["liurnia"]
+entries = ["lore.figures.dragons.adula"]
 see = ["beast.dragons", "place.three_sisters"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "adula"
@@ -233,7 +234,7 @@ themes = ["dragons"]
 regions = ["mountaintops"]
 entries = ["lore.figures.road.borealis"]
 see = ["beast.dragons", "place.mountaintops_of_the_giants"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "borealis"
@@ -244,8 +245,9 @@ kind = "beast"
 title = "Ekzykes"
 themes = ["dragons", "rot"]
 regions = ["caelid"]
+entries = ["lore.figures.dragons.ekzykes"]
 see = ["beast.dragons", "place.caelid_highway", "power.scarlet_rot"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "ekzykes"
@@ -284,8 +286,9 @@ kind = "beast"
 title = "Greyll"
 themes = ["dragons"]
 regions = ["dragonbarrow"]
+entries = ["lore.figures.dragons.greyll"]
 see = ["beast.dragons", "place.dragonbarrow"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "greyll"
@@ -308,8 +311,9 @@ kind = "beast"
 title = "Lansseax"
 themes = ["dragons"]
 regions = ["altus"]
+entries = ["lore.figures.dragons.lansseax"]
 see = ["power.ancient_dragons", "place.altus_plateau"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "lansseax"
@@ -320,8 +324,9 @@ kind = "beast"
 title = "Makar"
 themes = ["dragons"]
 regions = ["liurnia"]
+entries = ["lore.figures.dragons.makar"]
 see = ["power.dragon_communion", "place.liurnia_of_the_lakes"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "makar"
@@ -366,8 +371,9 @@ kind = "beast"
 title = "Smarag"
 themes = ["dragons", "sorcery"]
 regions = ["liurnia"]
+entries = ["lore.figures.dragons.smarag"]
 see = ["beast.dragons", "place.lake_of_liurnia"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "smarag"
