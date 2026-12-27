@@ -286,8 +286,8 @@ std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::Wo
   std::optional<en::core::CoreInput::Rows> rows = t.rows.rows();
   for (const RowsReading::Note& n : t.rows.notes()) {
     Line l("own_list");
-    l.word("what", n.what).num("lists", n.lists).num("entries", n.all).num("held", n.held).num("asks", n.asks)
-        .num("flags", n.flags).num("questions", n.questions).num("ms", n.ms);
+    l.word("what", n.what).num("row", t.rows_whose.row).num("lists", n.lists).num("entries", n.all)
+        .num("held", n.held).num("asks", n.asks).num("flags", n.flags).num("questions", n.questions).num("ms", n.ms);
     if (n.changed) l.flag("changed", true);
     if (n.more) l.flag("more", true);
     log(l);
@@ -313,13 +313,15 @@ nlohmann::json json_of(const std::wstring& path) {
 }
 
 std::optional<en::core::CoreInput::Rows> rows_from(const std::wstring& path, en::proto::ChrHandle body,
-                                                   const en::proto::WorldSnapshot& snapshot) {
+                                                   const en::proto::WorldSnapshot& snapshot, std::uint32_t& row) {
   using Leads = en::core::TalkRow::Leads;
   const auto c = std::ranges::find(snapshot.chars, body, &en::proto::Chr::handle);
-  if (c == snapshot.chars.end()) return std::nullopt;
+  if (c == snapshot.chars.end() || c->param == 0) return std::nullopt;
+  row = c->param;
   en::core::CoreInput::Rows out;
   out.rows.body = body;
-  for (const nlohmann::json& p : json_of(path).at("people")) {
+  const nlohmann::json all = json_of(path);
+  for (const nlohmann::json& p : all.at("people")) {
     if (p.at("row").get<std::uint32_t>() != c->param) continue;
     for (const nlohmann::json& e : p.at("entries")) {
       Leads leads = Leads::Unknown;
@@ -411,10 +413,11 @@ std::optional<en::core::CoreInput::Rows> rows_tick(Shell& s, const en::core::Cor
 #if EN_PROBE
     if (const std::wstring path = test_file(L"ELDENNET_TEST_ROWS"); !path.empty()) {
       if (g_talk == nullptr || snapshot == nullptr || !g_talk->rows_asked) return;
-      out = rows_from(path, *g_talk->rows_wanted, *snapshot);
+      std::uint32_t row = 0;
+      out = rows_from(path, *g_talk->rows_wanted, *snapshot, row);
       if (!out) return;
       g_talk->rows_asked = false;
-      log(Line("own_list").word("what", "known").num("held", out->rows.rows.size()));
+      log(Line("own_list").word("what", "known").num("row", row).num("held", out->rows.rows.size()));
       return;
     }
 #endif

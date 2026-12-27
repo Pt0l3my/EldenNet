@@ -10404,11 +10404,9 @@ def check_asks(r):
     failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
     step = pointer_steps(r).get("1600", {})
     need(step.get("ok") == "1", "the pointer on the second entry: %s" % step, failures)
-    hits = chat_hits(r)
-    print("the buttons: %s" % hits.get("ask"))
     said = [t for _, t, l in ASKS if l != "leave"]
     line = "The Tarnished can ask of you here: %s." % ", ".join('"%s"' % t for t in said)
-    told = [p for p in prompts if line in p]
+    told = [p for p in prompts if json.dumps(line)[1:-1] in p]  # each prompt is kept as its messages' JSON
     need(len(told) == 1, "the entries in the prompt: %d of %d; the last: %s" % (len(told), len(prompts),
                                                                                prompts[-1][-1500:] if prompts else ""),
          failures)
