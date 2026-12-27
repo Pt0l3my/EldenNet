@@ -146,6 +146,9 @@ known topic fact s0 text lore.places.stormveil.within#gate
     cliff.
 known topic fact s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
+known topic fact s0 text lore.places.stormveil.peril
+    In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
+    war hawks attack along the cliff.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -240,6 +243,9 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -585,6 +591,7 @@ known topic rumour s0 text lore.things.arms.storied
 == godrick @ late_on
 = as @ fresh
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 text lore.places.stormveil.peril
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen

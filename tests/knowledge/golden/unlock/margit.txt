@@ -414,6 +414,9 @@ known topic rumour s0 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.limgrave.roads#lie
@@ -511,6 +514,9 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     cliff.
 known topic rumour s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
+known topic rumour s0 text lore.places.stormveil.peril
+    In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
+    war hawks attack along the cliff.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#judge
@@ -749,6 +755,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 v0 lore.places.limgrave.tombs#stormhill_gaol
+- known topic rumour s0 text lore.places.stormveil.peril
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
     The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
     silver helm, and gave lessons in the arts of battle.

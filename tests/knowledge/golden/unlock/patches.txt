@@ -308,7 +308,7 @@ known topic fact s0 text lore.peoples.sorcerers.joined
     hammer breaks them best.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side.
+    trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls.
 known topic fact s0 text lore.places.caelid.traders
     One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off
     the road.
@@ -416,6 +416,9 @@ known topic fact s0 text lore.places.stormveil.within#gate
     cliff.
 known topic fact s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
+known topic fact s0 text lore.places.stormveil.peril
+    In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
+    war hawks attack along the cliff.
 known topic fact s0 text lore.places.weeping_peninsula.traders
     On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in the
     Isolated Merchant's Shack at the western end.
@@ -872,6 +875,9 @@ known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 v0 lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.wayside#chapel
@@ -1055,6 +1061,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == patches @ after_morgott
 = as @ after_godrick
@@ -1089,6 +1098,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == patches @ after_radahn
 = as @ after_godrick
@@ -1140,6 +1152,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s0 text lore.figures.by_name.vargram
     Vargram the Raging Wolf was one of the first Tarnished to come to the Roundtable Hold. The byname came from the
     white wolf's pelt that he wore on his helmet.
@@ -1234,6 +1249,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == patches @ capital_reached
 = as @ after_godrick
@@ -1250,6 +1268,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == patches @ erdtree_burned
 = as @ after_godrick
@@ -1296,6 +1317,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -1348,6 +1372,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 
 == patches @ fresh
 = as @ after_godrick
@@ -1418,6 +1445,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s1 v1 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.places.limgrave.tombs#stormhill_gaol
+- known topic fact s0 text lore.places.stormveil.peril
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
@@ -1514,6 +1542,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s0 v1 lore.places.weeping_peninsula.tombs#weeping_gaol
     The warrior of Zamor, a town in the far snows, who was held in the Weeping Evergaol is in it no more. It is an empty
     ring of stone in the north-west of the Weeping Peninsula.
@@ -1644,6 +1675,9 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s0 v0 lore.places.weeping_peninsula.rule#lord
     Godrick rules the Weeping Peninsula from Stormveil. Castle Morne at its far end was held in his name until the
     rising there.
@@ -1713,3 +1747,6 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.

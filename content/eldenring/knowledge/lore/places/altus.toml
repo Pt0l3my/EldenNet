@@ -48,7 +48,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "lux"
   topics  = ["lux ruins"]
-  near    = ["ruins", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
+  near    = ["ruins"]
   lexicon = ["Lux", "Ruins"]
   text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
 
@@ -302,7 +302,7 @@ lexicon = ["Altus", "Plateau", "Forest-Spanning", "Greatbridge", "Hermit", "Merc
 content = "base"
 drafted = "assisted"
 review  = "B165-where-to-find-a-trader"
-text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side."
+text    = "On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls."
 
 # B180: huts, wells, towers and other places that the map names and no line did.
 [[entry]]
@@ -329,3 +329,18 @@ review  = "B180-every-place-on-the-map"
   near    = ["lookout", "watchtower"]
   lexicon = ["Highway", "Lookout", "Tower", "Dominula", "Leyndell"]
   text    = "A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers hold the fields before it."
+
+# B188: what to watch out for, for one who stands there. An entry of its own, so that it answers that question alone.
+[[entry]]
+id      = "lore.places.altus.peril"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:soldier", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["dangers of the plateau", "dangers of altus"]
+near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
+src     = ["lore-note:places.altus.peril"]
+lexicon = ["Altus", "Plateau", "Lux", "Ruins"]
+content = "base"
+drafted = "assisted"
+review  = "B188-what-to-watch-out-for"
+text    = "On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs."

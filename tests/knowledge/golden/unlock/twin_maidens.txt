@@ -227,7 +227,7 @@ known topic fact s0 text lore.peoples.soldiery.up_again
     not worked as it should since the Ring broke.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side.
+    trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls.
 known topic fact s0 text lore.places.caelid.traders
     One road trader camps in the south of Caelid, where the highway forks, and another in the north of it, a little off
     the road.
@@ -510,6 +510,9 @@ known topic rumour s0 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 known topic rumour s0 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord

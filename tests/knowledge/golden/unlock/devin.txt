@@ -687,6 +687,9 @@ known topic rumour s0 text lore.places.leyndell.wayside#isolated_tower
 known topic rumour s0 text lore.places.leyndell.wayside#catacombs
     The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
     circles there.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord

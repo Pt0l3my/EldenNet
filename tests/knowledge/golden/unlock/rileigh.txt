@@ -166,6 +166,9 @@ known topic rumour s0 text lore.places.leyndell.wayside#colosseum
     The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city.
 known topic rumour s0 text lore.places.leyndell.wayside#isolated_tower
     The Isolated Divine Tower stands apart from the others, and no road goes there.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -568,13 +571,16 @@ known topic fact s0 v0 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic fact s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side.
+    trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls.
 known topic fact s0 text lore.places.altus.wayside#pastures
     Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside
     the village, and burning dead walk the eastern one.
 known topic fact s0 text lore.places.altus.wayside#lookout
     A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers
     hold the fields before it.
+known topic fact s0 text lore.places.altus.peril
+    On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
+    stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
 known topic fact s0 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -879,6 +885,7 @@ known topic fact s0 text lore.things.wayside.skulls
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.leyndell.peril#streets
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -895,6 +902,9 @@ known topic fact s0 text lore.things.wayside.skulls
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic rumour s3 v1 lore.places.leyndell.peril#streets
+    Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
+    monsters.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -1014,6 +1024,7 @@ known topic fact s0 text lore.things.wayside.skulls
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.leyndell.peril#streets
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
@@ -1040,6 +1051,9 @@ known topic fact s0 text lore.things.wayside.skulls
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic rumour s3 v1 lore.places.leyndell.peril#streets
+    Leyndell's soldiers are gone from its streets since the ash fell. The few things that still prowl there are
+    monsters.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Limgrave has had no lord since the lord of Stormveil died. The road north through his castle lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
