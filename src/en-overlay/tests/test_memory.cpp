@@ -541,7 +541,7 @@ TEST_CASE("memory pages: Nearby shows the met NPCs perceived now, with no number
   REQUIRE(n["rows"].size() == 1);
   CHECK(n["rows"][0]["name"] == "Oswin the Lamplighter");
   CHECK(n["rows"][0]["state"] == "Here");
-  CHECK(n["rows"][0]["disposition"] == disposition_word(1));  // in a word
+  CHECK(n["rows"][0]["disposition"] == std::string(disposition_word(1)));  // in a word
   MemoryFacts none = *world();
   none.journeys[1].members[0].journal = false;  // no journal on this journey yet
   CHECK_FALSE(MemoryPages::body(kNearbyTopic, &none)["rows"][0].contains("disposition"));
