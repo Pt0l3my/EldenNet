@@ -29574,3 +29574,8 @@ still names the person or the place.
   it, as it leaves one that they downloaded.
 - A job's folder goes in whole, so what may not leave the PC is kept back by the name there: a save or a copy of one, a
   dump, the keys' file, and other archives.
+- Later the same day (Lodestar's 26 and 27): a focused job's archive holds nothing of the logs folder, for the job has
+  copies of its own, made for sending. So its folder stands in `Ask`, with a name in the archive, the names of files that
+  stay out of it and single files beside it, and without a logs folder the archive is made in Windows' folder for such
+  files. A round may come to more than the 1 GB that one packed stream holds: what is past it lies in the archive as it
+  is, as the pictures do, so that size alone never makes the whole come to nothing.
