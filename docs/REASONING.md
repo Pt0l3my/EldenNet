@@ -2107,6 +2107,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2089 | 2026-12-27 | A character forgets what the Tarnished told them earlier in the same talk, unless the question points at the talk | FACT | `#lore` `#prompt` `#memory` `#models` |
 | 2090 | 2026-12-27 | What a deleted memory leaves behind: in the file beside the save, in freed pages, and in the running game | FACT | `#memory` `#store` `#privacy` |
 | 2091 | 2026-12-27 | A page check that passes what the menu refuses: the check and the menu must ask the same question | METHOD | `#pages` `#graceui` |
+| 2092 | 2026-12-27 | Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step | METHOD | `#fakegame` `#packages` `#tests` |
 
 ## Entries
 
@@ -29760,3 +29761,20 @@ still names the person or the place.
   for the lint.
 - After every new use of GraceUI's page data, the pages are opened in its viewer once before anything is built on
   them.
+
+### 2092. Two red cases were the test's own: a list in the measured place, and a speaker on two spots in one step
+
+`2026-12-27` · METHOD · `#fakegame` `#packages` `#tests` · refs: WHY 1857, WHY 2069, O265
+
+- On prealpha.20's trial package two cases went red. Neither was EldenNet's fault, and both were read to their cause
+  before anything was run again (WHY 1857).
+- FACT: the cases that look for words over a head count light pixels in a part of the picture. A package's own cases run
+  with its list of what to test on the screen, at the right edge from x = 738 on a picture 960 wide. The part looked at
+  reached to 810 and as far down as 360, so a first step with more text than the last package's brought 88 light pixels
+  into it. The picture of that frame showed it. The part now ends at 730.
+- LIKELY: the stand-in game put the one who comes near first on the ring, 60 m off, and then at their own place, in the
+  same step. In one run the speaker was read at 59 m in between, and their line was let go for the distance. The person
+  is now never put on the ring once the walk has begun. The case has passed three times since, and the other case
+  with somebody who comes near once; how a look can fall between the two was not found.
+- So: a package's trial runs its cases with the package's own list, never without it, since the list is on the player's
+  screen too; and a stand-in moves a person once in a step.
