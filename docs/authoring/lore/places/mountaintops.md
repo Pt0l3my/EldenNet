@@ -32,6 +32,8 @@ The giants' war is `peoples/giants`'.
 - **Held to be so:**
   - [W s2, wiki/D §6 "Mountaintops of the Giants"] A frozen lake, with a church of Marika at its shore; a castle in
     the far north; great chains that serve as bridges.
+  - [W, the page on the banished knights] The knights who hold the castle are spectral. They vanish, stand somewhere
+    else at once, and move about in that way (B145).
 - **Who would know it, and from when:** As `#forge`: the mountaintops as fact, the learned as hearsay; two Great
   Runes and the mountaintops reached. Parts of `mountaintops.snows`: `#lake`, `#castle`.
 - **Versions:** none: the blizzard over the lake lifts with its dragon's death, so neither is told.
@@ -59,3 +61,64 @@ The giants' war is `peoples/giants`'.
 - **Later (2026-12-22, sheet B35, asked by name):** `snows#way`, `#forge` and `#lake` name the Forbidden Lands, the
   Grand Lift of Rold, Flame Peak, the Forge of the Giants and the First Church of Marika; `snows#zamor` and
   `hidden_field` call the lift by its name.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Spiritcaller's Cave is on the shore of the frozen lake on the Mountaintops, behind an imp's seal.
+    Snails in it call up shades to fight for them.
+  - [WIKI s0] The Giants' Mountaintop Catacombs are north of Zamor, below a bridge where fire monks keep watch.
+    Something foul that grew from the Erdtree's roots lies in the last hall.
+  - [WIKI s0] The Giant-Conquering Hero's Grave is high on a plateau of the Mountaintops. Fire monks walk its passages,
+    an imp's seal bars part of it, and a warrior of Zamor guards the tomb.
+  - [WIKI s0] The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is
+    held in it who once came close to being Elden Lord.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the mountains' own people; the learned as rumour, from the start.
+- **Leaves out:** what the snails call up at the end, and who is held in the gaol by name (his own entry says it).
+- **Later (B159, 2026-12-26):** the miners of the Yelough Anix Tunnel "still" dig, as at the other mines (V81).
+- **Later (B160, 2026-12-26):** [WIKI s3] the page of the Yelough Anix Tunnel lists both kinds of smithing stone, and
+  the line says so.
+
+**B154 (2026-12-26), three parts of `hidden_field`,** behind the same door as the field itself and for the same people.
+Each place's own page:
+
+- [WIKI s3] The Cave of the Forlorn is in the ravine south of the snowfield's lesser Erdtree, behind an imp's seal.
+  Misbegotten live in it, and one of them carries a great holy sword.
+- [WIKI s3] The Yelough Anix Tunnel is a mine in the cliff below the Yelough Anix Ruins. Miners dig smithing stones
+  there beside lords with skin like stone, and something that came from between the stars is at the bottom.
+- [WIKI s3] The Consecrated Snowfield Catacombs are in the cliffs on the snowfield's east side. A great warden of the
+  graves walks there, eaten with rot.
+
+The derelict in the south is left out: it is the end of Latenna's road.
+- **Second wordings (B176, 2026-12-27):** `contender`, of level 2, once `flag('boss.vyke')` holds. Whoever was there is
+  told of as gone. Neither who did it nor that anyone did is said.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] A hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Church of Repose stands in the south of the Mountaintops, beyond the Guardians' Garrison, across a
+    gorge that a great chain spans.
+  - [WIKI s0] The Shack of the Lofty stands in the north of the Mountaintops, below the cliffs beyond Stargazers'
+    Ruins. Misbegotten and great bats are about it.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The invader at the church's door, and whose clothes lie in the shack.
+- **Who would know it, and from when:** the few of the mountaintops; the learned as hearsay. From the start.
+
+### wayside_snowfield: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s3] Albinauric Rise is a tower in the east of the Consecrated Snowfield, with two fighting imps in stone
+    before its door.
+  - [WIKI s3] The Apostate Derelict, an old church, stands in the far north-west of the Consecrated Snowfield, past a
+    walking tomb that is dangerous to come near.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** who waits for a friend at the derelict, and the great woman there. That is told by the one whose road
+  leads there.
+- **Who would know it, and from when:** as the snowfield itself (hidden_field): not before the Tarnished has stood
+  there, since the land is hidden. Those of the land, and the learned as hearsay.

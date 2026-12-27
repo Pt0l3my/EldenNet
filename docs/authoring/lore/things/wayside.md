@@ -116,3 +116,49 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Who would know it, and from when:** `kind:traveller`, `kind:trader`, `kind:learned`, `kind:folk~rumour`; from
   the start.
 - **Leaves out:** the name of the place, and who built it.
+
+### lights: torch and lantern (B144, 2026-12-26)
+- **Held to be so:**
+  - [W, the pages on the torch and the lantern] Caves are dark. A torch is held in the hand; a small lantern hangs at
+    the waist and leaves the hands free.
+- **Who would know it, and from when:** `kind:traveller`, `kind:trader`, `kind:tarnished`, `kind:crafter`,
+  `kind:robber`, `kind:folk`; from the start.
+- **Versions:** none.
+- **Leaves out:** who sells them and for how much: that is each trader's own list.
+- **Lexicon:** none.
+
+### stakes: the stakes of Marika (B144, 2026-12-26)
+- **Held to be so:**
+  - [W, the page on them] Small statues of Marika stand near places of great danger, and a Tarnished who dies near one
+    may come back there and not at a grace.
+- **Who would know it, and from when:** `kind:tarnished`, `kind:guided`; the faithful and travellers by hearsay; from
+  the start.
+- **Versions:** none.
+- **Leaves out:** who set them up. Nothing in the game says so.
+- **Lexicon:** Marika.
+
+### skulls: the skulls with a light in them (B170)
+- **Held to be so:**
+  - [WIKI s0] Skulls with glowing eyes lie about in many lands. Broken, they give up a small golden rune.
+- **Rests on:** the wiki's page on golden runes, read on 2026-12-27.
+- **Who would know it, and from when:** travellers, Tarnished, robbers and traders; common folk by hearsay. From the
+  start.
+- **Versions:** none.
+- **Leaves out:** why there is a light in them: nothing tells it.
+- **Test questions:** what the glowing skulls are.
+
+### marker_stones: marker stones
+- **Held to be so:**
+  - [WIKI] Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped
+    over an edge tells by its sound how deep the fall is.
+- **Rests on:** the wiki on Rainbow Stone; read again on 2026-12-27.
+- **Who would know it:** `kind:traveller`, `kind:trader`, `kind:robber`, `kind:guide`, `kind:tarnished`. The sheet is
+  B103.
+
+### sword_mounds: sword mounds
+- **Held to be so:**
+  - [WIKI] Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and
+    words on it say who fought there.
+- **Rests on:** the wiki on the Sword Monuments; read again on 2026-12-27.
+- **Who would know it:** `kind:traveller`, `kind:tarnished`, `kind:warrior`, `kind:soldier`, `kind:learned`,
+  `kind:folk~rumour`. The sheet is B85.

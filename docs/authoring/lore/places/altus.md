@@ -23,3 +23,88 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   little way off the road that runs north.
 
 - **Later (2026-12-22, sheet B35, asked by name):** `plateau#ways` names the Ruin-Strewn Precipice.
+
+- **Later (B140, 2026-12-26):** `guard`. [W] Leyndell's soldiers and knights stand on the Altus Plateau and in the
+  capital, in groups and in pairs; the knights wear gilded armour with a tree on the helm. Told as what anyone sees up
+  there.
+- **Later (B159, 2026-12-26):** `guard#bridge`. [WIKI s0] A great bridge leads eastward into the capital, and the
+  Perfumer's Grotto lies on its north side (that place's page).
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Sage's Cave is under the cliffs in the west of Altus. Dead robbers get up and fight there, and some of
+    its walls are no walls at all.
+  - [WIKI s0] The Perfumer's Grotto is below the great bridge on the way to the capital. Perfumers grow their flowers
+    there, and one who hunts Omen for a living keeps with them.
+  - [WIKI s0] The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there,
+    and two warriors made of crystal guard the end.
+  - [WIKI s0] The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing
+    stones there, and a troll holds the deepest chamber.
+  - [WIKI s0] The Sealed Tunnel is in the dry ground under the capital's western gate. It looks walled up, but the wall
+    is not really there.
+  - [WIKI s0] The Perfumer's Ruins lie in the west of Altus. Perfumers grow great poison flowers there, and one who
+    hunts Omen for a living guards the place.
+  - [WIKI s0] The Writheblood Ruins are in the north of Altus, near the Windmill Village. Stray dogs with the rot go
+    about there, and a killer who works blood sorcery keeps to the cellar.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
+  the start.
+- **Leaves out:** which walls are false in the Sage's Cave, and who hides there.
+- **Later (B159, 2026-12-26):** [WIKI s0] both mines hold plain and somber smithing stones, and their miners still dig:
+  the Old Altus Tunnel and the Altus Tunnel, by the lists on their pages. The Altus Tunnel's line had left the stones
+  out.
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Unsightly Catacombs are in the cliff below the Perfumer's Ruins, in the west of Altus. Misbegotten
+    and Omen are kept there out of sight, and a perfumer stays to look after them.
+  - [WIKI s0] The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in
+    them, and a great stone cat guards the last hall.
+  - [WIKI s0] The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder
+    along its passages, and two knights who served Godfrey guard the tomb.
+  - [WIKI s0] The Auriza Side Tomb is in the outskirts of the capital. Chests in it carry off whoever opens them, from
+    one part of the tomb to another.
+  - [WIKI s0] The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in
+    shadow can only be hurt where light falls on it.
+  - [WIKI s0] The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of
+    Godrick's own family is held in it, who grafted as he did.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
+  the start.
+- **Second wordings (B176, 2026-12-27):** `lineage_gaol`, of level 2, once `flag('boss.godefroy')` holds; `auriza`, of
+  level 2, once `flag('boss.ordovis')` holds. Whoever was there is told of as gone. Neither who did it nor that anyone
+  did is said.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] The plateau is Leyndell's own land, and one unseen king rules them both.
+  - [WIKI s2] After his death neither has had a king: a conclusion of ours, until the game crowns somebody.
+- **Rests on:** the notes on Leyndell (its king is seen by nobody) and the page of the Altus Plateau.
+- **Leaves out:** who the king is (leyndell.capital).
+- **Who would know it, and from when:** those of the land. The second once the capital's king is dead.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One sits by a fire beside the broken Forest-Spanning Greatbridge.
+  - [WIKI s0] A hermit who trades keeps a shack in the north of the capital's outskirts, the Hermit Merchant's Shack.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
+- **Later (B172, 2026-12-27):** `shaded_castle#holder`. [WIKI s0] The hall of the Shaded Castle is held by a knight
+  wound about with red briars, Elemer of the Briar. Told by the plateau's folk, and as rumour by those of Mount Gelmir,
+  of the capital and by the hunters. Once `boss.shaded_lord` stands: he is dead (level 2). Left out: that he hunts for
+  bells, and what he did before.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the
+    one beside the village, and burning dead walk the eastern one.
+  - [WIKI s0] A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's
+    soldiers hold the fields before it.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** the battlemage on a rock near the western pasture.
+- **Who would know it, and from when:** the plateau and the capital; Gelmir's folk and the learned as hearsay. From the
+  start.

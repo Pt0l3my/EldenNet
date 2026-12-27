@@ -115,7 +115,73 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
   red, and no note of ours gives a cause.
 
 - **Later (2026-12-23, library batch B37):** `highway#tunnel`. [W] A mine under the border; the door on Limgrave's
-  side is shut until one has been through from Caelid. Left out: the wyrm in it.
+  side is shut until one has been through from Caelid. Smithing stones lie in it (B156). Left out: the wyrm in it.
 
 - **Later (2026-12-23, library batch B37):** `redmane_castle#dunes`. [W] The battlefield of Radahn and Malenia, in
   the easternmost part of Caelid. Left out: who wanders there (level 2).
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Abandoned Cave is in the east wall of the gorge between Caelid and the Dragonbarrow, and the way over
+    to it is a fallen tree. The scarlet rot has filled it.
+  - [WIKI s0] The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a
+    duellist out of his wits is at the back of it.
+  - [WIKI s0] The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of
+    the rot, and a beast that came down with a star lies at the bottom.
+  - [WIKI s0] The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them,
+    chariots that spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
+  - [WIKI s0] The Forsaken Ruins lie under the cliffs in the west of Caelid. Great crows have settled in them.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the land's other lines, from the start.
+- **Leaves out:** the tunnel by the highway (told already) and the chest that leads to the Sellia Crystal Tunnel.
+- **Later (B159, 2026-12-26):** [WIKI s0] the page of the Gael Tunnel lists plain and somber smithing stones, and
+  miners at work: both are told, with "still".
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
+- **Second wordings (B176, 2026-12-27):** `caelem`, of level 1, once `flag('boss.cellar_keepers_caelid')` holds.
+  Whoever was there is told of as gone. Neither who did it nor that anyone did is said.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Caelid Catacombs are near the Cathedral of Dragon Communion, with the sea below the path to their
+    doors. Skeletons walk there among poison flowers.
+  - [WIKI s0] The Minor Erdtree Catacombs lie under Caelid's lesser Erdtree. Imps live in them, and two great stone
+    cats guard the last hall.
+  - [WIKI s0] The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in
+    there, Radahn's soldiers against Malenia's.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the land's other lines, from the start.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] Caelid is the general Radahn's land, and his soldiers hold it in his name.
+  - [WIKI s1] After his death it has had no lord: a conclusion of ours, as on the peninsula.
+- **Rests on:** the notes on Redmane Castle and its soldiers.
+- **Leaves out:** what has become of the general (figures.redmane).
+- **Who would know it, and from when:** those of the land. The second once the general is dead.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps at a fork in the south of the highway.
+  - [WIKI s0] One camps just off the highway in the north.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] In the south-west of Caelid, by the highway, lie the Caelid Waypoint Ruins. Creatures of the rot fill a
+    hall of stone coffins underneath.
+  - [WIKI s0] The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead
+    shuffle about it, and one keeps to a corner inside.
+    *2026-12-27, after V94:* the line says that it lies far to the west of Sellia and that nobody lives there [WIKI s0:
+    no person and no merchant], since the sage who lives in a shack near Sellia took it for his own.
+  - [WIKI s0] The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the
+    town, beyond its sealed door.
+  - [WIKI s0] The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it,
+    and huge dogs roam there.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The weapon under the ruins. How Sellia's door is opened: the riddle has a line of its own
+  (caelid.sellia).
+- **Who would know it, and from when:** as the region's own rule has it, from the start.

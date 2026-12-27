@@ -42,3 +42,39 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
   journey is under way (one Great Rune held).
 - **Versions:** none.
 - **Leaves out:** what is to be found there, and who is met there.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a
+    queen of their own.
+  - [WIKI s0] Seethewater Cave is in the ravine on Mount Gelmir where hot springs burst from the ground. An imp's seal
+    shuts it. Poison fills it, and creatures of the rot live there.
+  - [WIKI s0] The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots
+    roll through it.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the mountain's own people; the manor on it, Altus, soldiers and the learned as
+  rumour, from the start.
+- **Leaves out:** the shack on the slope.
+- **Second wordings (B176, 2026-12-27):** `volcano_cave`, of level 2, once `flag('boss.margot')` holds. Whoever was
+  there is told of as gone. Neither who did it nor that anyone did is said.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps on a ledge halfway up the mountain. The way there goes over ladders.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Corpse-Stench Shack stands low on Mount Gelmir, north-west of the Bridge of Iniquity. A dead troll
+    hangs by its feet beside it, and stray dogs are about.
+  - [WIKI s0] The Craftsman's Shack stands in the south of Mount Gelmir, beyond the fort and the molten rock. Nothing
+    stirs there now.
+  - [WIKI s0] The Hermit's Shack stands on a small rise in the south-west of Mount Gelmir. Demi-humans have got into
+    it, and a bear hunts close by.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The invader who waits at the Corpse-Stench Shack, and the things that are found in the three.
+- **Who would know it, and from when:** those of the mountain; the manor, the plateau, soldiers and the learned as
+  hearsay. From the start.

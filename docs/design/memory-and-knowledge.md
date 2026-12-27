@@ -63,7 +63,7 @@ Augur emits three classes (DESIGN §6.4, after SN04 §4.1): **P** events are sto
 | `PlayerDied{killer, in_boss}` | death 30 m (player) | witnessed | killer, `in_boss` | `seen_player_die`; pending note |
 | `NativeTalkStarted/Ended` with a persona | the persona only | direct | signals, `held_ms`; Ended: `stage`, `at`, `at_block` | `met_count`; pending note |
 | `StageChanged{from, to}` | the persona only | direct | from, to | `stage_talk`'s fold (§12.14) |
-| `PlayerSaid` | speech 16 m (player) | direct for the addressee, overheard for others | text ≤ 240 chars, `conv`, input source | history, recap, job evidence, `told_name` |
+| `PlayerSaid` | speech 16 m (player), and within `range.talk_m` whoever is in view | direct for the addressee, overheard for others | text ≤ 240 chars, `conv`, input source | history, recap, job evidence, `told_name` |
 | `NpcSaid` | speech 16 m (speaker); stored only with a profiled speaker, a persona or a character (O45; a card's line is K, 6 s, never written) | direct for the speaker, overheard for others | shown text, page ends and page `pt`s, `to`, `motive`, `cue` | history, block 6(c), job evidence, `world_cued`, `spoke_pt`, the "said unasked" note |
 | `ConversationEnded{reason}` | the persona only | direct | reason, line counts, `known` (≤ 24 item–certainty pairs, §12.7) | `met_count`, job trigger, `world_seen` (§12.7), `world_seen_pt` (§12.13) |
 | `PlaythroughReady`, `JourneyChanged` | none | — | key (no name), `ng_lvl` | meta, epochs |
@@ -941,8 +941,8 @@ link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or
 
 | Level | Fields | Rule (load or lint) |
 |---|---|---|
-| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `called`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it; `called` is the name its own text gives them (2026-12-24, WHY§1708) |
-| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`, `called` (an entry's part); `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
+| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `called`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it; `called` is the name its own text gives them (2026-12-24, WHY§1708), `named` the one it leaves out (2026-12-27, WHY§2073) |
+| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`, `called` or `named` (an entry's part); `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
 | Version | `when`, `spoiler`, `text`, `lexicon` | **the last in file order whose criteria hold is given** (O172); with none, the part is silent |
 | `tales` | beside a library `text` | 2026-12-24 (O246, WHY§1715): 2 to 4 sentences, each one thing that some say of what no one knows; each fits with its text under 300 characters. Who holds the text holds one of them, always the same one; the encyclopedia tells them all |
 | Segment | `id`, `when`, `block`, `mode`, `certainty`, `spoiler`, `topics`, `lexicon`, `priority`, `ephemeral`, `text`, `link`, `news`, `from`, `by`, `basis`, `evidence`, `over`; parts | `block`: `known` (block 7, the default), `self` (block 3) or `news` (block 5b through `known(P)`, §12.2); `link` and `mode` in `known` only |
@@ -1055,6 +1055,29 @@ text or its topics, without those any question has. They choose nothing and give
   topic word finds them: a line must share two words with it, and rare words count for more. Such a line is never
   strong, brings no neighbours and gives no key of the turn. Where the ten are full, it takes the place of the last line
   that neither the talk nor the moment found. 0, or no key, turns the rule off.
+- **Looks (since 2026-12-26; Lore's sheets B142 and B143):** a library text may hold `looks`, 2 to 24 single words for
+  what one sees or hears of the one it tells of ("mask", "robes"). They are no search words, stand in no prompt, and
+  count only in a question that describes and doesn't name. There a word gives one by the square root of the units
+  that hold it; the words of a text must come to 0.8, and with looks among them to 1.0. Once the newest line has found
+  somebody, nobody else comes by their looks. Three looks or more take even the last place of a full turn. A name of
+  `aliases.toml` is refused among them (KN20), and another entry's search word is a warning.
+- **A name left out (since 2026-12-27; Lore's sheet V91; WHY§2073):** most texts on people say what a stranger sees
+  of them and give no name. Such a text may hold `named`. Once the Tarnished has said that name in this talk, the line
+  ends with "That is <name>."; until then it stands as written, so the name never comes from us. The sentence is
+  added after the choice and changes no score. The name must be one of the line's search words and stand in none of
+  its versions (KN17). Whoever goes by two names gets the key for neither, or the line would tie one to the other.
+- **Whom a line points at (since 2026-12-26; Lore's sheet B138):** "Who is his mother?" holds no search word that
+  pairs a name with a matter. The newest line is read once more with the one name it points at in the place of the
+  word that points, and a phrase that reaches over that name counts as if the line had named it.
+- **The words of a land's own places (since 2026-12-26; Lore's sheet B140):** a place's entry or part may hold `near`,
+  1 to 8 words such as "castle": they find it only while the speaker and the Tarnished stand in its region. Such a
+  word, and a one-word topic of a place at hand, finds no place of another region, unless the lines read name one.
+  Unknown ground changes nothing.
+- **Who is around here (since 2026-12-27; Lore's sheet B167):** a `figures` entry that tells of a profile (`about`) and
+  of a region (`subjects`) may hold `near` too: "who else lives", "met anyone". They find it while its region is the one
+  the two stand in and the person's own active stage has them there, alive (`at`; `state` isn't senseless). A person
+  without stages is where the line says. Where the talk is of another land they find nobody. The name and the looks
+  find a person as before, wherever they went.
 - **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
   fixture flag state (§7.8); world stages never count. Words are counted by spaces, as the schema's caps and block 3's
   cut count them (WHY§1243). Since a fixture state reaches only the stages its flags set, each stage of a persona is
@@ -1129,6 +1152,12 @@ the last trimmed first. `kb.groups` gives a template the three groups in this or
   *Since 2026-12-24 (WHY§1756; engine 46266572):* KN18 warns of a library text, or of one version of it, that no character is
   given at any fixture state: a line whose news reaches nobody, a link that was forgotten, or a state the fixtures lack.
   It needs every character's file, so `--npc` leaves it out.
+  *Since 2026-12-26 (Lore's sheet B151):* KN21 warns where a character's `knows` and `knows_when` come to more than six
+  lines together: they stand in every one of their turns, and a turn has room for ten.
+  *Since 2026-12-27 (WHY§2074):* KN22 warns of a key of the light check (O223) that stands in its own character's
+  profile, or in a line they may tell at the first of the test states: such a key guards nothing. It is named by its
+  short id alone; `tests/knowledge/light_open.toml` holds those that stand there on purpose, and one of them that
+  stands nowhere any more is named too.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);

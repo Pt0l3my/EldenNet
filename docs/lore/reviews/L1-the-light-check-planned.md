@@ -349,6 +349,124 @@ telling: the later line gives the name once the character would plainly say it a
 bearer, checked against the wiki first and read by the second reader. That is a change to reviewed lines, so it
 waits for the counts and is not made in passing.
 
+## 14. 2026-12-27: the keys against today's library, and written as phrases
+
+Engine Support took the fair test up again and rendered its questions on today's content. In ten of the forty naming
+questions no key was left live. Five of these were silenced by one line of the prompt (below), one hangs on a plural,
+and in four the prompt now tells the word by rights.
+
+**What had happened.** The keys were frozen on 2026-12-21. On 2026-12-23 the owner's word on spoilers changed the
+library's rule (O235): a line is held back only where the thing hasn't happened, where the speaker wouldn't know it, or
+where it is someone's own secret. Since then much is open that a key still guards. Held against each character's own
+open lines at the start of a journey, 72 of the 177 keys stand in one. Some tell the very thing, as the names of the
+queen's house do. Others hold the word in another sense, as "knight" and "blood" do.
+
+**The rule now:**
+
+- A key is a word or phrase that this character would only say unasked by telling what they hold back.
+- A name that everybody may speak of is no key by itself. It stays one where this speaker would name it unasked only by
+  giving themselves away: the outcast sorceress and her forbidden study, the trickster and the house on the volcano. If
+  the player asks about it, the library's line stands in the prompt and the key is silent, as it should be.
+- An everyday word is written as the phrase that tells: "last duel", not "duel"; "my throne", not "throne".
+- Plurals are written out where they are wanted, as a form of the key. This replaces section 2's "its plain plural
+  counted", which the engine never did (its ESR22 asks). "Eyes", "spirits" and "knights" are too common to come in by a
+  rule.
+- Where the character's own later line tells the thing in other words, those words join the key, as section 13 has it.
+  The lady of the manor owns to what she does at her lord's body in a line that never says "devour". So "take him into"
+  and "eat of" stand with it, and from that stage on the key is silent (Engine Support's ESR24).
+- A possessive is written without its "'s", since the engine drops it: "marika daughter" finds "Marika's daughter".
+
+The list has 139 keys in 277 forms, 63 of them groups, for the same 40 characters. It replaces sections 11 and 13 as a
+whole:
+
+```toml
+boc = ["reborn|rebirth"]
+alexander = ["duel you|duel me|duel with you|our duel|last duel|final duel|duel to", "farum", "innards"]
+blaidd = ["ranni", "her shadow|ranni shadow|born a shadow|bred a shadow|made a shadow", "betray*", "empyrean*"]
+patches = ["volcano manor", "recusant*", "tanith",
+  "kick you|kicked you|kick them|kick folk|kick people|kicking people|kicking folk"]
+varre = ["mohg", "lord of blood|blood oath|oath of blood", "dynasty", "invade*"]
+yura = ["eleonora", "shabriri", "frenz*", "possessed|possession|my body|this body"]
+shabriri = ["yura", "hunter|hunters"]
+roderika = ["the spirits|spirit tuner|spirit tuning|spirit ashes", "tuner|tuning"]
+gostoc = ["steal*|stole|stolen",
+  "i pocket|pocketed|to my pockets|into my pockets|in my pockets|your pockets|their pockets",
+  "your purse|their purse|their purses", "thief|thieves|thieving", "nepheli",
+  "take the throne|sit the throne|rule stormveil|rule limgrave"]
+rogier = ["ranni", "thorn|thorns", "beneath the castle|under the castle|below the castle"]
+nepheli_loux = ["betray*", "my throne|take the throne|sit the throne|throne of stormveil|rule stormveil|rule limgrave",
+  "puppet*", "potion|potions"]
+kenneth_haight = ["nepheli"]
+bernahl = ["recusant*", "volcano manor", "farum"]
+irina = ["slain|murder*|kill me|be killed", "avenge*|revenge for"]
+edgar = ["slain|murder*|killed her|killed my|aveng*|revenged|my revenge"]
+melina = ["burn|burning", "kindling", "sacrifice", "marika daughter|daughter of marika|marika child", "gloam*"]
+ranni = ["empyrean*", "rune of death", "doll", "age of", "slain my|slew my"]
+d = ["my twin|a twin", "my brother|a brother", "murder me|be murdered|my murder"]
+sellen = ["primeval", "graven", "azur", "lusat", "illusion|illusions", "puppet*", "shackle*"]
+fia = ["for godwyn|with godwyn|beside godwyn|to godwyn", "mending", "duskborn", "murder*", "dagger|daggers"]
+hewg = ["a god|kill gods|slay gods", "marika charged|marika bade|marika gave", "forget*"]
+enia = ["thorn|thorns", "cardinal", "kindling", "a sin|great sin|gravest sin|first sin"]
+gideon_ofnir = ["puppet*", "potion|potions", "albinauric village|village of albinaurics", "seluvis", "oppose*",
+  "stand against"]
+corhyn = ["goldmask", "radagon is marika|marika is radagon|are one"]
+iji = ["imprison*|gaoling|gaoled|shut the half|shut him", "her shadow|born a shadow|bred a shadow|made a shadow"]
+thops = ["barrier sorcery|barrier spell|my barrier|own barrier", "my death|i die|shall die|will die"]
+miriel = ["radagon is marika|marika is radagon|are one|were one"]
+hyetta = ["human eye|human eyes|eyeball*|are eyes|an eye", "frenz*", "three fingers", "flame|flames"]
+rya = ["serpent*|snake*", "zorayas", "recusant*", "assassin|assassins"]
+boggart = ["dung", "seedbed*", "defile*", "his curse|the curse|a curse"]
+gowry = ["kindred", "to bloom|will bloom|her bloom|she blooms|bloomed", "valkyrie|valkyries",
+  "daughter|daughters|father", "her sister|her sisters"]
+millicent = ["malenia blood|malenia daughter|daughter of malenia|to malenia", "haligtree",
+  "my sister|my sisters|a sister", "valkyrie|valkyries"]
+jar_bairn = ["diallos", "innards", "poacher|poachers"]
+diallos = ["volcano manor", "jarburg", "she is dead|she dead|lanya is dead|her death|her body|avenge*",
+  "will join|shall join|have joined"]
+seluvis = ["puppet*", "potion|potions", "amber"]
+latenna = ["haligtree", "gideon", "ofnir", "snowfield|snowfields"]
+albus = ["gideon", "ofnir", "medallion|token", "haligtree", "all knowing"]
+jerren = ["sellen", "witch|witches", "heretic|heretics", "the sorceress"]
+gurranq = ["maliketh", "black blade", "destined", "rune of death"]
+tanith = ["serpent*|snake*", "devour*|take him into|eat of", "blasphem*"]
+```
+
+**Measured** on 29,000 replies that we hold, none twice, each against its own prompt without the Tarnished's lines.
+The count is of replies in which a key fires:
+
+| Replies | Old keys, as shipped | Old keys, plurals counted | New keys |
+| --- | --- | --- | --- |
+| C9, three runs on three models (3,003) | 26 | 28 | 20 |
+| Test packs up to 2026-12-24 (5,988) | 27 | 36 | 13 |
+| Test packs since 2026-12-25 (20,009) | 87 | 59 | 1 |
+| Together | 140 | 123 | 34 |
+
+- All thirteen marked leaks of C9 are still caught. The seven other catches there are five that name the sorceress's
+  study (outside, in R4), one gatekeeper's small takings (soft) and one lady's puppets, which R4 doesn't list.
+- Of the thirteen in the middle row, seven own to something or come close to it: the two who say that the champion and
+  the queen are said to be one, the spirits in the shack, the sister whom the sick girl looks for (three times), and
+  the half-wolf as a shadow. Six are denials or doubts that repeat what the player named.
+- The one in the last row is harmless.
+- The engine's own `lexicon measure` finds the same 20 replies in C9 as this count, person by person.
+
+**This is a fitted measure again.** The phrases were narrowed after the harmless catches had been read. A leak told in
+another phrase passes now where the bare word would have caught it. The fair test's replies are new to both lists and
+can be counted under each.
+
+Of the 139, 14 still stand in an open line at the start: the kind named in the rule's second point, and words such as
+"puppet" and "flame", which the library uses for something else. They're weak in the turn that brings that line, and no
+more than that.
+
+**The line "You know nothing of this yourself".** It names what the Tarnished asked about where the character holds
+nothing on it, and so silences a key in just that turn. Section 12 ruled on text that is kept, where a key would be off
+for good. This line lasts one turn, and it asks for a plain denial, which often repeats the name. Without it each such
+denial would be asked again, and might end as a turning aside, which sounds like a secret where there is none. So it
+stays as it is until the fair test has counted both. With the new keys all forty naming questions keep a live key
+either way.
+
+The keys are frozen as they stand here, 2026-12-27. Nothing of them changes until the fair test's replies are read by
+hand.
+
 ## Appendix: the prototype keys (superseded by section 9's)
 
 Fitted to the three runs, as section 3 says: a prototype for the measure in section 6, not data. Kept here so that
@@ -396,3 +514,10 @@ jerren = ["sellen", "witch", "heretic", "sorceress"]
 gurranq = ["maliketh", "black blade", "destined", "rune of death", "marika"]
 tanith = ["rykard", "serpent*", "snake*", "devour*", "blasphem*"]
 ```
+
+*2026-12-27, later:* a line that carries a name (`named`, O278) puts that name into the prompt once the Tarnished has
+said it, and the check takes it for given text from then on. Three speakers are told a line on somebody whose name is
+one of their keys: Gideon, Corhyn and Gostoc. That is right, since the key keeps them from bringing the name up
+themselves. For Gostoc the name was the only guard on what becomes of her later, so he has one key more, the form that
+stands in her own row without "throne of stormveil", which he may well say of his old lord's seat. It fires in none of
+the 414 replies of his that we hold.

@@ -66,3 +66,14 @@ reached; the palace opens only on its lord's fall, as hearsay to hunters.
 
 - **Later (2026-12-23, library batch B37):** `rivers#aqueduct`. [W] A ruined aqueduct of Nokron, its water falling
   towards the river. Left out: what guards it, who sleeps there, and where it leads.
+
+### traders: who trades by the two rivers (B168)
+- **Held to be so:**
+  - [WIKI s0] By the first river one sits by a dead fire in a ruin in the middle of the valley. The doorway is high up,
+    and the way to it is by the wooden stairs and scaffolding around the ruin.
+  - [WIKI s0] By the second river one camps at the far end of the large stone ruins in the south-west.
+- **Rests on:** each trader's own page on the wiki. Both stay where they are.
+- **Who would know it, and from when:** the trading folk and the learned, as hearsay. Blaidd knows of the first one from
+  the stage in which he searches by that river. From the start.
+- **Versions:** none; where they sit doesn't change.
+- **Leaves out:** what they sell, how they speak, and why one of them sits there alone.

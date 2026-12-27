@@ -21,6 +21,9 @@ not been there. What is found inside it waits for its own batch. Places are name
   northern cliff; the academy's queen and what a key to its gates is (all level 1 and above; questlines).
 - **Test questions:** who rules the academy; how the academy's gates are opened; what lies north of the lake.
 - **Lexicon:** Liurnia, Stormveil (public); Castle (the entry's own, in "Stormveil Castle").
+- **Later (B159, 2026-12-26):** the academy goes by its full name, as the map has it (O191).
+- **Later (B160, 2026-12-26):** the academy "looks like a castle". LIKELY: no page calls it one; it is told as what
+  anyone sees of its walls and towers on the rock.
 
 ### manor: the manor in the north-west (B11)
 - **Held to be so:**
@@ -179,3 +182,77 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 
 - **Later (2026-12-23, library batch B38):** `manor#seat` [W, the page on Rennala]: the manor is the royal house's,
   and the house is hers.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Stillwater Cave is at the foot of the cliffs in the south of Liurnia, below the path from Stormveil. The
+    water in it is poison, and a knight eaten by the scarlet rot holds the far end.
+  - [WIKI s0] The Lakeside Crystal Cave is on the south shore of Liurnia's lake. Demi-humans live in it, and a knight
+    who fights like a hound bars the far end.
+  - [WIKI s0] The Academy Crystal Cave goes in under the west side of the academy's rock, behind an imp's seal.
+    Sorcerers work there, and warriors made of crystal stand guard.
+  - [WIKI s0] The Raya Lucaria Crystal Tunnel is a mine in the cliffs on Liurnia's north-east shore. Miners dig
+    glintstone and smithing stones there, and a warrior made of crystal guards the deepest part.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the lake country, from the start.
+- **Leaves out:** the way behind the Lakeside Crystal Cave, whose secret is Latenna's, and the gaols and graves on
+  Ranni's road.
+- **Later (B159, 2026-12-26):** the miners of the Raya Lucaria Crystal Tunnel "still" dig, as at the other mines (V81).
+- **Later (B160, 2026-12-26):** [WIKI s0] the page of the Raya Lucaria Crystal Tunnel lists both kinds of smithing
+  stone, and the line says so.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Road's End Catacombs are at the end of a path in the south-west of Liurnia, past drifting jellyfish.
+    Imps creep about in them, and a snail in the last hall calls up shades to fight for it.
+  - [WIKI s0] The Black Knife Catacombs are in the north-east of Liurnia, past the lesser Erdtree there. A headless
+    knight stands before the doors, and skeletons walk inside.
+  - [WIKI s0] The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the
+    dark there, and a great stone cat guards the last hall.
+  - [WIKI s0] Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in
+    it is a troll who was a knight of Caria.
+  - [WIKI s0] The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A
+    thief is held in it who stole forbidden fire.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** as for the lake country, from the start.
+- **Second wordings (B176, 2026-12-27):** `malefactor`, of level 1, once `flag('boss.adan')` holds; `cuckoo_gaol`, of
+  level 1, once `flag('boss.bols')` holds. Whoever was there is told of as gone. Neither who did it nor that anyone did
+  is said.
+- **Later (2026-12-27, B180):** `tombs#royal_grave` [WIKI s0]: The Royal Grave Evergaol, a ring of old stone, lies
+  behind the manor in the north of Liurnia, to the east. The way to it is through the house and out at the back. Who is
+  held in it is left out until the number of their fall is known: a line on a captive needs a second wording (B178).
+  The manor isn't named, or the line would come with every question about it.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] Liurnia has a queen, Rennala, and she keeps within the academy.
+  - [WIKI s1] Later she has been brought low in her own hall there.
+- **Rests on:** the notes on Caria and the academy. The line adds only whose land it is.
+- **Leaves out:** why she keeps within (figures.carian).
+- **Who would know it, and from when:** those of the land. The second once the queen has been beaten.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps just north of the lake's south shore.
+  - [WIKI s0] One is found a little past Bellum Church, in the north.
+  - [WIKI s0] One is near the far end of the bridge that runs south-east from the academy's main gate.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Ainsel River Well is a round stone house on the heights east of Liurnia's lake, to the north, with a
+    golem before it. A lift in it goes far down.
+  - [WIKI s0] The Temple Quarter is a stretch of ruins south-west of the academy. Albinaurics live among them.
+  - [WIKI s0] The Revenger's Shack stands in the west of Liurnia, just north of the lesser Erdtree.
+  - [WIKI s0] In the north-east of Liurnia another Artist's Shack stands neglected, with a graveyard near by. The
+    painter left a picture in it.
+    *2026-12-27, after V94:* begins with its own land's name; without that name it is a topic only in Liurnia.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The invader at the Revenger's Shack, who comes there late in another person's road. The weapon in the
+  Temple Quarter. The Highway Lookout Tower of this land has its line in ruins (B107), which says the name since this
+  sheet.
+- **Who would know it, and from when:** as the region's own rule has it, from the start.

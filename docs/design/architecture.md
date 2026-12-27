@@ -42,8 +42,8 @@
 
 | Process | Lifetime | Contains |
 |---|---|---|
-| `EldenNet.exe` (`eldennet-launcher.exe` in a build; O269) | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end, and starts it after a session in which a dashboard tab was open (O232) |
-| `eldennet-dashboard.exe` | While the game is closed: started by the player or by the launcher; it ends when the game starts, ten minutes after the last tab closed, or when it is asked ([proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
+| `EldenNet.exe` (`eldennet-launcher.exe` in a build; O269) | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end (O232), which its window starts and which never outlives it |
+| `eldennet-dashboard.exe` | While the game is closed and the launcher is open: started from the launcher's window (Dashboard); it ends with the launcher, when the game starts, half a minute after the last tab closed, or when it is asked (O232's note of 2026-12-26; [proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
 | `eldenring.exe` | The game session | `eldennet.dll`: GAL, core, store, net, overlay. All ML is reached over HTTP (DESIGN §2.1) |
 
 No helper process is spawned from inside the game, save two. Under another loader, EldenNet starts the crash watcher
@@ -286,6 +286,7 @@ flowchart TB
   GUI["GraceUI's consumer modules<br/>graceui-sys, grace-protocol,<br/>grace-draw, grace-view (pinned tag)"]
   DLL["eldennet (DLL)"]
   LAUNCH["en-launcher (exe)"]
+  LOGS["en-logs<br/>every log in one .7z"]
   TOOLS["en-tools (exe: eldennet-engine)"]
   AUG --> PROTO
   CORE --> AUG
@@ -297,10 +298,11 @@ flowchart TB
   OVL --> PROTO
   OVL --> GUI
   CORE --> GUI
-  DLL --> CORE & GAL & OVL & STORE & LLM
+  DLL --> CORE & GAL & OVL & STORE & LLM & LOGS
   TOOLS --> CORE & PROMPT & STORE & LLM
   TOOLS -.->|"offline part only"| GAL
   LAUNCH -.->|"offline part only"| GAL
+  LAUNCH --> LOGS
 ```
 
 The two dotted edges were added here and adopted into DESIGN §2.2 by the review. `eldennet-engine probe-exe` and the
@@ -323,6 +325,7 @@ edges link only that target, so `sys`, `reader` and `task` never reach the tools
 | `en-overlay` | EldenNet's display layer (GraceUI G15): the connection to GraceUI, every surface as a panel (subtitles, the chat box, the call-out box, the bark feed and labels, the talk hint) drawn in an `on_present` callback with `grace-draw` and `grace-view`, toasts and the banner as notices, its faces registered in GraceUI's atlas, input through `request_input`, its hotkeys registered with GraceUI, the world-state provider, and the F11 debug view on Dear ImGui's core (1.93.0, the version GraceUI pins, on a context of its own with no backend) submitted as a panel. Built (the first in-game build's part 12, 2026-11-20, on GraceUI's ABI 1 preview; WHY§215 to §221, §230, §231): through `graceui-sys` alone, its headers vendored unmodified from GraceUI 3f1352b, each checked by SHA-256 at configure time (`graceui_test.h`, the harness's, from 2131839, WHY§256), and Dear ImGui's core fetched at GraceUI's pin, in the Windows builds only, compiled as GraceUI's `gu_imgui_core` is; the banner (key 1) and the pause badge (key 2) as notices, replaced in place and withdrawn by an empty text; the world-state claims, danger and a game menu as v0.1's stand-ins (the player dead, a boss bar or a lock-on, in a world; the HUD's pop-up menu state) until NPC §5.4's `safe_context` and §5.8's menu read; F11's view (`debug.panel` only, SP8: its ribbon first, then EldenNet's status in our own words and numbers, no game text; it takes no input in GraceUI 0.1, D142), a panel of 680 × 420 at (24, 24), shown only after its first list; and the Mark's hotkey (§4.14). A hotkey another mod took first is registered unbound (`GRACEUI_UNBOUND`, a success with an id): F11's view is made all the same, and an unbound Mark leaves the launcher's Pause the Mark. Two parts: the view's lines and the claims are pure, in every build; the connection is the Windows builds', tested under Wine against a fake GraceUI of our own and end to end with GraceUI's test build. Not yet: faces, panels for the surfaces, `on_present`, input | `Expected<OverlayHandle, ConnectError> Overlay::connect(OverlayCfg, UiModelReader /* C6 */, RenderFeedReader, UiEventSink)`, `input::request()`, `input::release()`, `input::epoch()`. Built: `find()` (T1), `Overlay* Overlay::connect(const graceui::Api&, const Options&, Report&)` (T1), then on T6 `banner(text)`, `badge(text)`, `world(flags)`, `step(status)` (the poll, the view's frame) and `register_mark()` |
 | `eldennet` | `DllMain`, the boot sequence, thread spawning, wiring, the effect shell; its foreign entries start with en-proto's `ffi_guard` | `extern "C" BOOL WINAPI DllMain(HINSTANCE, DWORD, LPVOID) noexcept`, `extern "C" __declspec(dllexport) const std::uint32_t eldennet_instance_marker` |
 | `en-launcher` | The launcher program (§4) | CLI only |
+| `en-logs` | Every log in one `.7z` (O258): which files go in, our own writer of the format, and what a forget meanwhile does to it. For the menu's Pack all logs and the launcher's Logs page alike (proposal 0020 §9); for the launcher also by a name and in a folder of the player's own, a focused job's folder with it, and with all the pictures (WHY§2081) | `There look(const Places&)`, `Packed pack(const Ask&)`, `void remove_archives(const std::wstring&)`, `write_7z` |
 | `en-tools` | The `eldennet-engine` command (built: `render-prompt`, `chat`, `decide`, `probe`, `models`), with the developer tools as its subcommands (§12.3), the replay `GameBackend` | CLI only |
 | `en-devkit` (`devkit/`) | The reader of the player's own game files, read-only (O74, O79; proposals 0002 and 0013). Built: the archives' keys found in the player's own executable, and an index's survey (`eldennet-engine devkit keys`). The key trial is a library of its own, which that command alone links | `en/dk/keys.hpp`, `rsa.hpp`, `index.hpp`, `trial.hpp` |
 
@@ -377,7 +380,8 @@ reported; their tests use the structs. Every other message keeps its JSON form.
 | `en-gal` | `en-proto`, the Windows SDK's headers (`sys` only), toml++ | `en-core`, `en-augur`, `en-store`, `en-llm`, `en-overlay`, Dear ImGui, any network library |
 | `en-overlay` | `en-proto`; GraceUI's `graceui-sys` (its header-only C helper and thin C++ wrapper), `grace-draw` and `grace-view`, pinned by tag and commit (GraceUI G15, its §2.7); Dear ImGui's core with no renderer backend, at the version GraceUI pins (1.93.0), for F11's context; the Windows SDK's headers | `en-gal` (it can never reach game memory), `en-core`; since GraceUI's G15, MinHook or any other hook library, an ImGui renderer backend, and GraceUI's `grace-host` and `grace-serve` (GraceUI invariant 16; DESIGN R12) |
 | `eldennet` | All of the above and the Windows SDK (`ReadDirectoryChangesW` for T10). Its queues and its logger are our own (§1.3) | — |
-| `en-launcher` | `en-gal`'s offline part (the PE reader and `builds.toml`'s gate) and, through it, `en-proto` (the watch block it shares with EldenNet, §4.14, and `ffi_guard`); nlohmann/json and toml++ (its records and its settings); the Windows SDK; our own BLAKE3 hash (`blake3.cpp`, written from the specification and checked against its published test vectors, for the backup manifests, §4.4), in place of BLAKE3's C implementation, which would have added a C compiler to every build and a third-party target for one function (WHY§174); for `--probe`'s lint of R1's reports, the report vocabularies in `eldennet`'s portable part, `en_shell` (WHY§199); once it serves the dashboard off game (O76), GraceUI's `grace-serve`, pinned by tag (GraceUI G29, §4.13) | Every other module of ours |
+| `en-launcher` | `en-logs` (its program alone, not its core); `en-gal`'s offline part (the PE reader and `builds.toml`'s gate) and, through it, `en-proto` (the watch block it shares with EldenNet, §4.14, and `ffi_guard`); nlohmann/json and toml++ (its records and its settings); the Windows SDK; our own BLAKE3 hash (`blake3.cpp`, written from the specification and checked against its published test vectors, for the backup manifests, §4.4), in place of BLAKE3's C implementation, which would have added a C compiler to every build and a third-party target for one function (WHY§174); for `--probe`'s lint of R1's reports, the report vocabularies in `eldennet`'s portable part, `en_shell` (WHY§199); once it serves the dashboard off game (O76), GraceUI's `grace-serve`, pinned by tag (GraceUI G29, §4.13) | Every other module of ours |
+| `en-logs` | The standard library; its Windows part the Windows SDK | Every other module of ours, JSON and TOML |
 | `en-tools` | `en-core`, `en-prompt`, `en-augur`, `en-store`, `en-llm`, `en-gal`'s offline part, `en-devkit`'s commands, zstd; doctest for its tests | `en-overlay`, the rest of `en-gal` (`sys`, `reader`, `task`) |
 | `en-devkit` | `en-proto`, `en-gal`'s offline part; doctest for its tests. Its commands alone also link `en-launcher`'s core, for `--installed` (since engine 4db16c33) | Everything else, the rest of `en-gal` first: the configuration stops if it ever links the game's memory |
 
@@ -452,6 +456,8 @@ release notes name it.
 launcher, `eldennet.dll`, `gal/`, the pinned GraceUI's folder, the licences, `README.txt` and `SHA256SUMS`, which is
 signed by hand (§12.1). It also asks `lint --gal gal --for talk --release` (§12.3) and writes no package while a release
 build couldn't hold a conversation. Its kind `play` packs the probe build for the owner alone.
+*Since 2026-12-26 (O271's note):* the zip holds one folder, `EldenNet`, and in it what goes into a copy of the game:
+`EldenNet.exe`, `EldenNet\` and `GraceUI\`. `SHA256SUMS` names the files from inside that folder.
 
 ### 2.6 Build profile and target
 
@@ -573,6 +579,10 @@ watcher record a crash with its place (§4.14).
 - **Chained** to the filter it replaces, and one record per process: a fault inside the filter, or a second at once,
   goes straight on. It writes the code, the thread (game, init or other), whether it chained, and the faulting module's
   file name and offset (no folder) into the watch block, wakes the watcher and waits for it at most 2 s.
+- **The calls that led there** (since 2026-12-26, WHY§2020): once the record stands, the filter follows the stack up by
+  each program's own unwind tables, at most sixteen calls, and writes for each the module's file name and the offset
+  it returns to, and nothing else of the stack. Every step is guarded, a caller must lie higher up than the one it
+  called, and after a stack overflow none is followed.
 - **A few KB of stack.** It allocates nothing, takes no lock and calls nothing of the C runtime, so it works in the
   little stack a thread has left after an overflow; after a stack overflow it skips the module look-up too.
 - **A stack overflow ends the process.** For `EXCEPTION_STACK_OVERFLOW` alone the filter, once the watcher has its
@@ -638,7 +648,7 @@ listed apart in `--help`, and none changes anything unless given (§2.5 has no o
 |---|---|
 | `--inject-at suspended\|window\|title` | When the DLLs load: into the suspended game (the default), once its window shows, or `--title-wait <s>` seconds after it (§3.3) |
 | `--also <path>` | Load a DLL that is not ours before EldenNet's: a stand-in for another mod, such as the tests' stand-in crash reporter with a vectored handler (S0-D, O91) |
-| `--appid-method file\|env`, `--remove-after window\|exit\|never` | `launcher.toml`'s choices for one run (§4.5, pending S0-C) |
+| `--appid-method file\|env`, `--remove-after window\|exit\|never` | `launcher.toml`'s choices for one run (§4.5) |
 | `--console` | The dev console: EldenNet's status from the watch block every second while it changes, and the development Mark (§4.14, O90) |
 | `--probe` | *Since 2026-11-22 (O106): retired with R1; `--read` runs the read-only round (the same console, the save backup first, no key to press). The rest of this row is history.* The derivation round's R1 (O89; §4.14): brings `--console`; refuses `--no-backup`, `--vanilla-offline` and `--spike`; a failed backup ends the launcher |
 | `--spike s0a\|s0b\|s0c\|s0d\|s0d-crash` | Run an S0 spike (DESIGN §16.1) and keep its numbers-only log; with `--runs <n>` and `--run-timeout <s>` for the loops (§4.14). *2026-11-20 (WHY§249 to §251):* also `s0e`, `s0e_alone` and `s4`, the runs of GraceUI's observer (S0-E's present-hook half and S4), each one watched session in its own folder `spikes\<word>-<n>`, named to the game as `ELDENNET_SPIKE_DIR`; with `s0e` and `s4` EldenNet stops at Register and makes no call into the game (§3.2), `s0e_alone` loads no eldennet.dll (no `--dll`), and `--probe` goes with none of them (§4.14) |
@@ -683,15 +693,23 @@ number).
 - **Never:** the launcher never writes, moves or renames anything under `%APPDATA%\EldenRing\`.
 - **Failure:** E07 offers "Continue without a backup" or "Cancel".
 
-### 4.5 Starting without EAC: `steam_appid.txt` (the `SteamAppId` variant is pending S0-C)
+### 4.5 Starting without EAC: the Steam number in the game's environment, or `steam_appid.txt`
 
-| Step | File method (default) | Environment method (S0-C candidate, SPECULATION) |
+*Since O269 (2026-12-25) the environment method is the default, so that nothing is written beside the game; that the
+game's own Steam check takes it is LIKELY until the owner's first start with it.*
+
+| Step | Environment method (default) | File method (the way back) |
 |---|---|---|
-| Create | If `<Game>\steam_appid.txt` is absent, write `1245620` to it. If it exists with that content, use it as is | Set `SteamAppId=1245620` and `SteamGameId=1245620` in the child's environment block. Write no file |
-| Record | `%APPDATA%\EldenNet\config\launcher-state.toml`: `{ appid_file = "<path>", created_by_us = true/false, created_at }` | Nothing to record |
-| Remove | `remove_after = "window"` (default pending S0-C): after the resume, the launcher waits up to 120 s for the game's main window, then deletes the file **only if `created_by_us`**. If S0-C shows Steam reads the file later, switch to `remove_after = "exit"` (wait for the game to exit) or `"never"`. Every launcher start, and `--cleanup`, removes a stale file we created when the game is not running | — |
+| Create | Set `SteamAppId=1245620` and `SteamGameId=1245620` in the child's environment block. Write no file | If `<Game>\steam_appid.txt` is absent, write `1245620` to it. If it exists with that content, use it as is; with any other it is left alone, and that run uses the environment |
+| Record | Nothing to record | `%APPDATA%\EldenNet\config\launcher-state.toml`: `{ appid_file = "<path>", created_by_us = true/false, created_at }` |
+| Remove | — | `remove_after = "window"` (default): after the resume, the launcher waits up to 120 s for the game's main window, then deletes the file **only if `created_by_us`**; else `"exit"` (wait for the game to exit) or `"never"`. Every launcher start, and `--cleanup`, removes a stale file we created when the game is not running |
 
-The launcher never deletes a `steam_appid.txt` it did not create. The method is chosen in `launcher.toml` (`appid_method = "file" | "env"`).
+- **From the one to the other.** A game that ends by itself within 60 s without a window is taken for one that wants
+  the file: `appid_method = "file"` is kept in `launcher.toml`, and the game is started once more. Before that the
+  launcher looks once a second for 8 s whether Steam has started the game its own way, for that takes Steam some
+  seconds: then it says E04 (with Easy Anti-Cheat) or E03, and starts no second game beside it.
+- The launcher never deletes a `steam_appid.txt` it did not create. The method is chosen in `launcher.toml`
+  (`appid_method = "env" | "file"`).
 
 ### 4.6 Process creation and injection
 
@@ -904,7 +922,8 @@ allocate or do I/O in its filter).
 **The crash watcher** (O71). While EldenNet's filter waits, the watcher lists the game's modules by file name and
 answers. When the game ends it reads the exit code and keeps a record in `%APPDATA%\EldenNet\crashes\` of any end that
 was not clean: the kind, the codes, EldenNet's last status and crash record, the modules (each name reduced to its file
-name and to letters, digits and `._-+ `), the session's length and the Marks. Numbers, fixed words and module file names
+name and to letters, digits and `._-+ `), the session's length and the Marks; since 2026-12-26 also the calls that led
+to the crash (module and offset; the log's `crash_call` lines). Numbers, fixed words and module file names
 only: no dump, no path, no user or account name, nothing of the game's or the player's text. A crash EldenNet's filter
 never saw (a fast fail, or a game that replaced the filter) still leaves its exit code and the last module list, taken
 every 5 s. The newest 20 records are kept, and the next start explains the newest one. EldenNet's last log lines join
@@ -970,7 +989,8 @@ recording and the reports (§7.5).
 A start without options shows a window: the copies of the game, how the chosen one is started, and Launch (proposal
 [0020](../proposals/0020-the-launchers-window.md)). With `--game` or any other option of a start, and for `--read`,
 `--spike` and `--watch`, the launcher does what it did before. `--window` shows it whatever else is given,
-`--no-window` never does, and `--search-root DIR` lets "Search this PC" look through one folder (the tests').
+`--no-window` starts the last copy without it unless EldenNet can't be put there, and `--search-root DIR` lets "Search
+this PC" look through one folder (the tests').
 
 | Part | How |
 |---|---|
@@ -978,13 +998,20 @@ A start without options shows a window: the copies of the game, how the chosen o
 | How it is drawn | `win/home.cpp`: a thread of its own, per-monitor scaling for that thread alone, Direct2D and DirectWrite, the fonts of the package's `GraceUI\fonts`, else Windows' own. No new dependency, no web view |
 | The work | The main thread waits for the next control pressed, and does it: a start is `do_start` as ever, with the copy's own folder and start file. While it runs the window names each step, and Cancel stops it until the game is there |
 | The copies | The one `EldenNet.exe` lies in, every Steam library's, and those added by hand or found by "Search this PC" (fixed drives, four folders deep, on a press alone). Kept in `launcher.toml` (schema 3), never in a log |
-| The mods in a copy | `find_mods` (`mods.hpp`): by the names of files alone, shown on the copy's card and as our own words in the log (`copy n= by= has= starters= mods=`). What loads by itself changes the words of "Start it with" (proposal 0020 §8) |
-| EldenNet put into a copy | By the button on its card, or at Launch where the copy has none or an older one: each file is checked against `SHA256SUMS`, the older folder is set aside until the new one stands, and a folder that isn't EldenNet's is left alone |
+| The mods in a copy | `find_mods` (`mods.hpp`): by the names of files alone, shown on the copy's card and as our own words in the log (`copy n= by= has= starters= mods= graceui=`); the GraceUI there with its version. What loads by itself changes the words of "Start it with" (proposal 0020 §8) |
+| EldenNet put into a copy | By the button on its card, or at Launch over an older or damaged one (Launch is grey where there is none, O271's note): each file is checked against `SHA256SUMS`, the older folder is set aside until the new one stands, and a folder that isn't EldenNet's is left alone |
 | EldenNet taken out | "Remove", pressed twice: `remove_eldennet` moves the folder aside first, so that one in use loses nothing, then deletes what EldenNet's own list names. Plugins, other files and GraceUI stay |
 | What may hold the folder | The menu's program in the browser runs from the copy's own folder, so it is told to end before EldenNet is exchanged or taken out; a rename Windows refuses is tried again for two seconds, since a guard against malware reads files just copied; a removal asks first whether that copy's `EldenNet.exe` runs (WHY§1965) |
 | A copy started through a mod loader | §4 of the proposal: the player's own start file runs in its own folder, in a job object whose new processes the launcher hears of, with a look through the process list five times a second beside it. The first process that is this copy's `eldenring.exe` is joined once its first libraries are there, and goes on as a start of our own: watch block, `eldennet.dll`, steps panel, crash watcher. E17 otherwise |
-| Next time, start this copy at once | `at_once` in `launcher.toml`; Shift held at the start brings the window back |
+| Next time, start this copy at once | `at_once` in `launcher.toml`; Shift held at the start brings the window back, and so does a copy EldenNet was taken out of since |
+| `launcher.toml` that can't be used | One that is refused is kept as `launcher.old.toml` before the launcher writes its own; one that another program has open is asked for again for a quarter of a second, and never written over in that run. The window says either as it opens (WHY§1938) |
+| The GraceUI in a copy (WHY§2036; proposal 0020 §5) | By the lists in the two folders: "older", "newer", or "another build" where the version is the same and the files listed are not; such a one stays. `launcher.toml` keeps with each copy the newest that lay there (`graceui`). Where the one that will stand there after Launch is older, the card says so with both versions; a start without the window says it once. The player's start takes what lies there, which counts from then on |
 | Its end | It goes as the game's window shows. `EldenNet.exe` stays as the crash watcher, and shows the window again should the game break off |
+| Updates (O274, proposal [0021](../proposals/0021-updates.md)) | A page in the list's place. GitHub's list of releases is asked for on a press, and once a day at most as the window opens, unless the page's tick is taken away (`look_for_updates`, `looked_on`, `newest_seen` in `launcher.toml`), on a thread beside the window (`win/releases.cpp`: WinHTTP, one GET, the name "EldenNet" and nothing else). A zip dropped or picked is read by our own reader (`zip.hpp`), unpacked into `EldenNet.update` beside `EldenNet.exe` and held against its `SHA256SUMS`; an older version is refused |
+| A new version put in place | The new `EldenNet.exe` does it: started from `EldenNet.update` with `--update-to DIR --after PID`, it waits for the old one's end, exchanges the folders as it does in a copy of the game (its GraceUI goes in whatever lies there, but never over a newer one where that folder is the game's own), starts what now stands there and leaves it one line to say; that one's window says it and deletes `EldenNet.update` |
+| Logs (WHY§2041; proposal 0020 §9) | A page in the list's place: how much there is, the folder, and Pack all logs, which is en-logs' `pack` on the main thread, with the bar and Cancel of a start. The folder opens with the file chosen (`SHOpenFolderAndSelectItems`), else alone |
+| The steps of a test package | Drawn in the game's own picture by EldenNet's DLL, on GraceUI's topmost layer: the list beside the game, a strip at the menu's foot while the menu is open. The launcher keeps the keys, the answers and the pictures, and hands the text over in shared memory named by the game's process (`steps_view.hpp`). Its own small window stands in where nothing draws them (WHY§1986). A tester's note is written in the list too: the launcher's field has the keyboard and does the editing without being seen, and the list draws its words, lines and mark. F7 moves the list to the other side (WHY§2076) |
+| The icon (O275) | `src/en-launcher/icon`: one drawing by code, its picture, and the ten sizes scaled from it, in both programs and the window |
 
 A window that can't be made is no reason not to play: the launcher then starts the game as it did before.
 
@@ -1425,7 +1452,8 @@ npc_param_ids  = []
   runtime class names only as `singleton` values, and its text tables only in `[fmg]`, so the code holds no name of the
   game's. `register_abi` is a table of registers, not a variant's name, because the derivation reports registers, and a
   variant in code would need a table of the game's argument orders in code (WHY§123).
-- **Field types:** `u8`, `u16`, `u32`, `u64`, `i32`, `f32`, `bool8`, `bit`, `ptr`, `handle`, `vec3f`, `mat4f`, `utf16[n]`,
+- **Field types:** `u8`, `u16`, `u32`, `u64`, `i32`, `f32`, `bool8`, `bit`, `ptr`, `handle`, `vec3f`, `vec4f` (a turn; since
+  2026-12-27), `mat4f`, `utf16[n]`,
   `dlvector`, `dlmap`, `array{elem, len, stride}`. A group checks a field by its kind (a whole number of any width, a
   pointer, a bit, a float, ...), not one exact type, so the layout says what the game holds and the reader widens it.
   *Since 2026-11-23 (Lodestar; step L6's seventh round).* One more type, `bits{word, shift, width}`: a run of bits
@@ -1658,6 +1686,12 @@ Each snapshot tick:
    world's group faults. A list of more than 48 entries is no fault (the game's held 119 in the open world): it
    is nearest first, so its first 48 are walked, the rest being farther, and its whole length is kept
    (`near_all`).
+   *2026-12-27 (WHY§2055, QY257), as built for the package after prealpha.17:* the game fills and sorts the list anew
+   while the reader copies it, so its order is not relied on. The first 128 elements are looked at, those within 40 m
+   are sorted by the reader, a body named twice counts once, and the nearest 48 are read. Whoever the list had up to
+   300 ms before and has not now is read once more by the same handle where they stood, and told if they are still
+   there, switched on and within reach; in a full reading they take the farthest one's place. An element out of order
+   or named twice counts in `soft_world`, and one told in this way in `kept_world`.
 5. Resolves the core's tracked handles by matching `handle` within this walk. There is no separate handle-lookup call, and a handle that is absent is simply not present this tick.
 
 ### 6.7 Read groups, self-tests and breakers
@@ -2360,7 +2394,7 @@ stateDiagram-v2
 
 **Audience** (resolved in step 4 of §8.9 and then frozen):
 1. **Origin:** the subject's position; the speaker's position for speech; the player's position for player events.
-2. **Radius by kind:** speech 16 m, witnessing 20 m, deaths 30 m, combat noise 40 m (DESIGN §5.4).
+2. **Radius by kind:** speech 16 m (the Tarnished's own words also within `range.talk_m` to whoever is in view), witnessing 20 m, deaths 30 m, combat noise 40 m (DESIGN §5.4).
 3. **Candidates:** profiled NPCs (personas and verified character bindings, O45; DESIGN §7.8) present in the current snapshot with `persona_may_perceive` (`persona_may_perceive` includes `conscious`, MEM §1.2).
 4. **Distance:** Euclidean in Havok space, from the candidate to the origin.
 5. **Same area:**
@@ -2976,7 +3010,7 @@ schema = 2
 enabled = true                                           # false → Off at the next launch, AI paused now (§1.5)
 features = { chat = true, barks = true, speak_up = true, callout = true, memory = true, labels = true, npc_to_npc = true, self_awareness = true, status_awareness = true }
 autonomy = { enabled = true, period_s = 120, with_you_s = 600 }   # 30–1800; 60–3600, for one who travels along with no body; enabled gates the autonomy motive only, the tick still runs (DESIGN §9.8); free-tier presets write enabled = false
-range    = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }   # 3–16, 8–30, 10–40
+range    = { talk_m = 25.0, hear_m = 20.0, fight_m = 40.0 }   # 3–30, 8–30, 10–40
 pacing   = { gap_s = 2.5, group_gap_s = 8.0, fight_max = 6, idle_max = 2, talk_max = 4 }   # a minute's; window_s is read past since 2026-12-23
 # NPC §10.7. `scale` and the menu's options are GraceUI's (GraceUI D84, D115), and EldenNet's text follows the scale
 # over GraceUI's default (O93: designed sizes at the default, 1.25 since GraceUI D177);
@@ -3115,6 +3149,12 @@ be written stays in use and is tried again every five seconds, each file by itse
 older than what is in use and are not taken, and Home's Problems name the file.
 *Since 2026-12-25 (O260):* `voices/` is watched too, the player's own recordings: T10 reads and measures them whole (WAV
 of 3 to 30 seconds, up to 256 MB together), and T6 takes the newest reading.
+*Since 2026-12-26 (O277; proposal 0022):* `voices/custom/` holds the voice files the player gives a character or
+themself, a folder each, with `files.json` for what is in use. EldenNet writes it, so it isn't watched. A file is added
+on the character's page, or by hand into the folder, which is looked at every two seconds while that page is open
+(WHY§2031). The devkit's reader reads each file in its own program, T10 judges and writes, and the request to the
+speech server is the only way out of the PC. Nothing there is written over: a number that is taken gets another name, a
+list that can't be read now is asked again, and a broken one is kept beside (WHY§2030, WHY§2032).
 
 When each change takes effect:
 
@@ -3304,14 +3344,14 @@ the bench runs (WHY§99). Its rule takes the candidate both searches ranked firs
 | `greps` | Linux | `ffi_guard` first statement in every `extern "C"`, `WINAPI` and `CALLBACK` body (R3); `GameThread::issue` allowlist (R1); empty detach branch (R14); `IsEnableOnlineMode` anywhere except its absence test; raw addresses, `reinterpret_cast` and pointer arithmetic outside the files §2.4 allows, or without a `// SAFETY:` note; clocks and `std::unordered_map` in the pure modules; the R12 backstop (since GraceUI's G15: any MinHook (`MH_`), ImGui renderer backend (`ImGui_Impl`) or detour symbol in EldenNet's sources); `patterns.toml` provenance not `own-derivation` |
 | `test` | Linux, with GCC and with Clang: doctest through CTest, under AddressSanitizer and UndefinedBehaviorSanitizer, and ThreadSanitizer for the threaded modules (built for Clang: `cmake/sanitizers.cmake`, `EN_SANITIZE`) | Unit, property, DB, conformance, prompt snapshots (golden files, our own diff), golden replay, scenarios, backpressure; any sanitizer report |
 | `test-win` | Linux: the MinGW-w64 build's Windows tests under Wine (WHY§102) | Any failure |
-| `fuzz` | Linux: a libFuzzer target for every parser (the PE parser, the pattern grammar, SSE frames, TOML content), for a fixed time per change (built: `EN_FUZZ`, `fuzz/` with SSE frames, en-proto's JSON caps and en-prompt's template compile; the others came with their parsers, 31 by 2026-12-25, a player's content files, a model's two memory answers and a view's commands the newest; a target's entry has no `ffi_guard`, so an escaping exception reaches libFuzzer as a finding, and R3's grep leaves `fuzz/` out) | A crash, a sanitizer report or a hang |
+| `fuzz` | Linux: a libFuzzer target for every parser (the PE parser, the pattern grammar, SSE frames, TOML content), for a fixed time per change (built: `EN_FUZZ`, `fuzz/` with SSE frames, en-proto's JSON caps and en-prompt's template compile; the others came with their parsers, 47 by 2026-12-26, whatever answers as a speech or a model server, the player's typed line, `settings.toml` and what the launcher reads the newest; a target's entry has no `ffi_guard`, so an escaping exception reaches libFuzzer as a finding, and R3's grep leaves `fuzz/` out) | A crash, a sanitizer report or a hang |
 | `content` | Linux: `eldennet-engine lint` over `content/` and `gal/` | Schemas, caps, predicates, aliases, adjectives, banned words, gender-neutral cards, beckon (W13), positive wording (W15, warn), opponent-neutral combat seeds, and `lead` entries in release layouts; no spoiler lint against term lists (O86: stage texts and bio fields are reviewed when written) |
 | `eval` | Linux: `eldennet-engine eval --preset cloud`, on a change to a persona's content, the world files (`world/stages.toml`, `world/tracks.toml`, `regions.toml`), the flag catalogue (`flags/catalog.toml`, an alias's `verified` included), the KB (`knowledge/`), the lexicon (`lexicon/`), a prompt, the sanitizer or a model default, and on release tags; never on every commit. The provider key is a CI secret (from v0.2, DESIGN §16.3) | A set below its gate (NPC §12.1, §12.5); a failed judge check (DESIGN §14) |
 | `licences` | Linux: the third-party check over `THIRD_PARTY.md` and the build's sources. Every third-party source is vendored with its licence files, or fetched at configure time from its own project and pinned by SHA-256 (`CMakeLists.txt`), and each is listed in `THIRD_PARTY.md` with its version and licence, against an allowlist (MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, CC0-1.0, BSL-1.0, MPL-2.0, the curl licence, SQLite's public-domain dedication). System libraries are listed apart: WinHTTP, which the Windows binaries load from the system directory, and libcurl, which only the Linux and test builds link. The ban list refuses fromsoftware-rs, `from-singleton`, me3, `dearxan` and libER by name. *Since GraceUI's G15 (2026-11-08):* MinHook and the overlay's renderer backends are GraceUI's, so EldenNet's ban list also refuses, by name, every known hook library (MinHook, Detours, PolyHook, subhook, funchook, Frida, Dobby, kiero) and any ImGui renderer backend (`imgui_impl_*`); Dear ImGui's core stays allowed without a backend, for F11, as one copy at the version GraceUI pins (DESIGN O25). Once a first hook of EldenNet's own is approved (O65), its one hook library is the ban list's single exception, allowed in `en-gal` behind `hooks`, its licence checked when it is chosen. A hook library under another name is caught when it is adopted, by the licence check every new dependency gets (CLAUDE.md) (R12) | A source not listed, unpinned, or fetched from elsewhere than its own project; a hash that differs; any other licence; a listed name |
 | `licence-files` | `eldennet-engine lint --licence-files`: walks every third-party source folder, vendored or fetched into the build tree, and fails on any file whose text contains `NON-AI` or `NON AI`. It also compares the SHA-256 of Dear ImGui 1.93.0's `LICENSE.txt` (F11's core) with the value recorded in the repository, and checks that `THIRD_PARTY.md` carries the notice of every licence file it finds in a linked dependency's source (DESIGN O25). *Since GraceUI's G15:* in EldenNet's tree no source may be MinHook (`MinHook.h`, or a C definition of `MH_Initialize`) or have a name that matches `(?i)min[-_]?hook\|detour\|retour\|ilhook\|neohook\|frida\|dobby\|kiero\|polyhook\|subhook\|funchook`, save the one hook library O65 may allow in `en-gal`'s `hooks`; MinHook's licence checks, and its HDE's, are GraceUI's (GraceUI §2.2, GraceUI's proposal 0001 §4.14) | A licence file contradicting a library's declared licence (the case in ER00 §7); a changed Dear ImGui licence text; a MinHook copy, or a source whose name matches the pattern; a missing third-party notice |
 | `options` | Linux: the release build's CMake cache, and `eldennet.dll`'s link graph and symbols | `EN_PROBE`, `EN_HOOKS`, `EN_ACTIONS` or `EN_FREEZE` on; MinHook or an ImGui renderer backend linked at all, since GraceUI's G15 (GraceUI's release job checks its own pinned Dear ImGui and MinHook) |
 | `build-release` | Two independent runners: clang-cl and lld-link with the pinned LLVM and xwin SDK and CRT, `SOURCE_DATE_EPOCH`, path prefixes mapped, `/Brepro`. *As built (2026-12-25, WHY§1916):* `tools/release/reproduce.py` clones the commit to one fixed place and builds the five programs there, since a program holds a trace of where its sources lay; `twice` holds two builds against each other | Their SHA-256 hashes differ (not reproducible) |
-| `sign` | Every tester build from v0.1, and release tags | `SHA256SUMS` signed with the project's minisign key (the public key is in the README); Authenticode signing when a certificate is available (K4) |
+| `sign` | Every tester build from v0.1, and release tags | `SHA256SUMS` signed with the project's minisign key (the public key is in the README); Authenticode signing when a certificate is available (K4) *(since 2026-12-27, O276: none)* |
 
 **The DLL's checks, as built** (the first in-game build, 2026-11-16, and part 12, 2026-11-20; WHY§195, §220). In the
 clang-cl build, CTest's `eldennet_dll_checks` (`src/eldennet/tests/dll_checks.py`) holds the `greps` and the `options`

@@ -20,6 +20,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Lexicon:** none (the entry names no place by a proper noun; "the grassland", "the gate", "the castle").
 - **Later (B28, 2026-12-22):** [W] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a
   dragon's fire.
+- **Later (B172, 2026-12-27):** the line on the dragon, `roads#dragon`, is found by its name and by "the dragon at the
+  lake" in every land. The plain words "dragon" and "lake" find it in Limgrave only, for other lands have their own.
 
 ### east_woods: the misty woods and the howl
 - **Held to be so:**
@@ -155,3 +157,72 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 
 - **Later (2026-12-23, library batch B37):** `river#waylaid` and `shore#dens` name their caves as the map does
   (Murkwater Cave, the Coastal Cave).
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade
+    keeps the back of it.
+  - [WIKI s0] The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones
+    there, and a troll holds the deepest chamber.
+  - [WIKI s0] Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a
+    golem of stone guards the last chamber.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
+  from the start.
+- **Leaves out:** the robbers' cave by the river and the shore's cave (told already), Mistwood's ruins, and the chests
+  that carry one off.
+- **Later (B159, 2026-12-26):** [WIKI s0] the page of the Limgrave Tunnels lists plain and somber smithing stones, and
+  miners at work: both are told, with "still".
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
+
+### tombs: tombs and stone gaols by name (B154)
+- **Held to be so:**
+  - [WIKI s0] The Stormfoot Catacombs open in the rocks north-west of the Church of Elleh. Imps creep along the walls,
+    and a stone pillar breathes fire down the passage.
+  - [WIKI s0] The Murkwater Catacombs lie up the river from Agheel Lake. Imps have the run of them, and a great warden
+    of the graves waits in the last hall.
+  - [WIKI s0] The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with
+    sword and bow. One that falls gets up again, unless it is struck once more where it lies.
+  - [WIKI s0] The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of
+    Elleh. An imp's seal shuts its door, and a great chariot rolls up and down its passages.
+  - [WIKI s0] The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the
+    old days, who served Godfrey, the first Elden Lord.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
+  from the start.
+- **Versions (2026-12-27, B180):** the Stormhill Evergaol has a second wording once its captive has fallen
+  (`boss.stormhill_prisoner`): the knight is in it no more, and it is empty.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps on the shore, south-east of the Coastal Cave's mouth.
+  - [WIKI s0] One camps beside the road between the Mistwood Ruins and Fort Haight.
+  - [WIKI s0] One camps by the road just east of the Saintsbridge.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Leaves out:** the one in the Church of Elleh, who has a line of his own (figures.as_found.kale).
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start. It holds on Stormhill too, where people have it as hearsay.
+
+### burnt_ruins: burnt ruins
+- **Held to be so:**
+  - [WIKI] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+- **Rests on:** the wiki on the Dragon-Burnt Ruins; read again on 2026-12-27.
+- **Who would know it:** as the region has it. The sheet is B28.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] In Limgrave, south-west of Summonwater Village, the old Artist's Shack stands neglected. The painter left
+    a picture in it.
+    *2026-12-27, after V94:* the line names both huts of that name, this one first, since the two lines were run into
+    one.
+  - [WIKI s0] The Siofra River Well is in the Mistwood, a little north of the lesser Erdtree. A lift in it goes far
+    down.
+  - [WIKI s0] The Chapel of Anticipation stands broken on a crag of its own, south of Liurnia. No road goes there.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** The painter's name for the shack and its picture's title. The well's line doesn't say that it reaches
+  the river: the learned have that from another line (underground.rivers). Who stands by the well for a while (Blaidd).
+  What waits in the chapel, and that every Tarnished begins there.
+- **Who would know it, and from when:** the folk of the land as fact, others as the region's own rule has it, from the
+  start. Of the chapel nobody knows more than hearsay, since no road goes there.

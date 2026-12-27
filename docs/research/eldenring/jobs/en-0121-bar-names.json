@@ -1,0 +1,17 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0121-bar-names",
+ "title": "Who is held in two of the gaols? (DP38, a fifth list)",
+ "about": "Asks about two numbers of names, with four questions in words from EldenNet's list. The answers are yes, no or no text; no name leaves your PC (DP38). It needs Smithbox open and takes about a minute.",
+ "needs": "0.2.58",
+ "ops": [
+  {"op": "fetch_rows", "as": "npc", "param": "NpcParam", "fields": ["id", "nameId"]},
+  {"op": "check_names", "as": "t_dp38", "rows": "npc", "key": "nameId", "text": "character_names", "questions": [
+   {"id": 903600520, "words": ["alabaster", "lord"]},
+   {"id": 903600520, "words": ["onyx", "lord"]},
+   {"id": 907100520, "words": ["zamor"]},
+   {"id": 907100520, "words": ["ancient", "hero"]}
+  ]},
+  {"op": "write_share", "name": "name-check-9", "tables": ["t_dp38"], "columns": {"t_dp38": ["question", "nameId", "holds", "rows"]}, "notes": ["vanilla_rows"]}
+ ]
+}

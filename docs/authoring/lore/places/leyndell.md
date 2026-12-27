@@ -79,3 +79,15 @@ map names them (O191).
 
 - **Later (2026-12-22, sheet B35, asked by name):** `capital#below` names the Subterranean Shunning-Grounds; a
   question about Gransax finds `#dragon`, which does not name him.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] The Minor Erdtree Church stands outside the western gate of Leyndell, in the capital's outskirts.
+  - [WIKI s0] The Leyndell Colosseum, the largest arena of all, stands high up in the west of the city.
+  - [WIKI s0] The Isolated Divine Tower stands apart from the others, and no road goes there.
+  - [WIKI s0] The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people
+    walk in circles there.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** who waits in the catacombs, and the way there through the sewers. What Melina tells at the church.
+- **Who would know it, and from when:** the capital's people; the plateau and the learned as hearsay. The catacombs are
+  hearsay to everybody. From the start.

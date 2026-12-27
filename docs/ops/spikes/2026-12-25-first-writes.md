@@ -75,6 +75,14 @@ Read again today: the tapes of rounds 42, 43, 46, 48 and 49.
   player would then be something that EldenNet adds for most people, not something that a talk of ours fails to start.
 - **The game has two settings for it** (ER03 §3.1, a lead): the angle at which the movement of a talk begins and the one
   at which it ends. We have not read their values.
+- **Whom the 28 orders name** (Quarry's list, FACT for the scripts): the same target each time, LIKELY the player. 17
+  name no animation, 11 name one. Five of our people have them, Boc, Jar-Bairn, Miriel, Melina and Rennala, around
+  services and menus (LIKELY), not in ordinary talk. **The order without an animation is the one general turn that the
+  game has,** so it is the one to watch at work.
+- **D's script chooses between two animations by an angle** (LIKELY; round notes, round 52, the later line).
+- **The look-at that nearly everybody has names no target** (FACT for the scripts): it is switched on and off, as a
+  pair, in every script that has it. So whom the head follows is LIKELY the game's own choice, the one who talks to
+  them.
 
 Three places in the speech part of a person, of which round 48's tape holds the first 256 bytes for the four nearest:
 
@@ -121,15 +129,17 @@ moves the head alone; and where the game keeps the heading a person wants (none 
 2. **The spike for (a).** Somebody of no quest, at peace, whose +0x30 stays empty beside the player. The player stands
    to their side. It is named for ten seconds, left alone for ten, and named once more while the player walks past. Then
    a loading screen, and the person stands where and how they stood at first.
-3. **For (b), first the scripts, then one more reading round.** Quarry counts which talk scripts give the order to face
-   a target, and with which animations, D's among them. Then two of those people are spoken to with the player behind
-   them and at their side, all their parts recorded, no write. A spike for (b) comes only with a place found so, and on
-   a paper of its own.
+3. **For (b), one more reading round.** The scripts are counted (2.1). Miriel at the Church of Vows and Rennala in the
+   Grand Library both have the order without an animation and are easy to reach, and Boc too where he still lives. The
+   player stands behind them or at their side when it is given; all their parts are recorded, no write. A spike for (b)
+   comes only with a place found so, and on a paper of its own.
+   *Package 65 is this round, a job for each of the three. By the counts of their scripts the order comes with an entry of
+   Rennala's list and after the first entry of Boc's, so their steps open those entries and leave them again.*
 
 ### 2.4 What the owner should know
 
 - **The first way gives the look, not the turn.** Someone with their back to the player would turn the head as far as it
-  goes, and no more. "Turn to player" needs (b), and (b) needs the scripts' count and one more reading round.
+  goes, and no more. "Turn to player" needs (b), and (b) needs one more reading round.
 - **It would be more than the game does.** Of the three people read, two never turn their bodies to the player at all.
 - **They will not turn back by themselves,** if it goes as D's own turn. O261 says "and then go back to what they did".
   The game itself leaves them turned until the place is loaded again. My advice is to leave it so.
@@ -291,3 +301,80 @@ Asked on 2026-12-25 and answered the same day (K855):
 7. One question to the owner, for the look-at and the first row together, and not before package 62's files are read.
    *Later, 2026-12-25 (K882):* they are read, and Engine asks it as O268: the look for ten seconds on Varre or Kenneth
    Haight, the save's copy compared, and one talk without its text and voice. The turn is not in it.
+
+## 6. How it is built (O268: the owner said yes on 2026-12-25)
+
+The yes covers three changes and nothing beside them (K918): one standing person's head turned to the player for ten
+seconds; the compare whether a save keeps the game's list of lines, answered with "the same" or "not the same" only; and
+one talk already heard, with the subtitle and the voice of its lines gone, then put back. The compare comes before the
+talk. All three go into a package of their own, whose texts Engine reads first.
+
+1. **The code that writes is a file of its own, `eldennet-trial.dll`.** `eldennet.dll` holds none of it, in no build: neither
+   the player's, nor the owner's plays, nor the packages that read. Only the package of the trials carries the file, and
+   only a job whose start file says `--allow-write` loads it. The packers of every other package refuse it. This is
+   stricter than section 1, point 1: the probe build alone would have brought the code into the plays too. The loading
+   is as narrow (K935): only the `eldennet.dll` built with `EN_TRIAL` for this package knows the file's name. The other
+   two builds' import lists and words are checked for it, and the packers refuse a DLL that holds it.
+   The checks hold it there (K959). The source rules allow one call of WriteProcessMemory, in that file, on its own
+   process, and refuse it anywhere else, on another process, or a second time. The file has an import list of its own,
+   function by function; and EldenNet's own list fails its check if it ever names that call. The whole verification has a
+   stage for this package alone (`tools/verify`, `--trial-label`): it goes to the owner after the line `TRIALS-MAY-GO`,
+   and a run that did not look at it says so.
+2. **It knows five places and no other:** the look on a person's speech part (8 bytes), and in a row of the game's list of
+   lines the numbers of the text and of the voice, for either body (4 bytes each). A caller names the place's kind, never
+   a size.
+3. **Before each write it looks for itself:** the memory is the game's own data (private, writable, not the program's code),
+   the number that says whose place it is still stands beside it (the person's handle; the row's own number in the
+   list), and the place holds what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up.
+4. **It puts back by itself:** at the caller's word, when a place's time is over (12 s for the look, 110 s for a row),
+   when the caller has not been heard for two seconds, and at the owner's key (End). A quick tap counts too: the key is
+   looked at forty times a second, and a stroke between two looks is not lost. After the key it takes no order until the
+   game is started anew.
+5. **Two threads.** The rows are written once each. Only the look is written again and again, about once a millisecond,
+   by the file's own thread.
+6. **The compare is made by the launcher** while the game runs, from the game's save as it lies on the disk, on the
+   owner's PC. It finds the sealed copy of the sheets by the bytes alone (the longest stretch in which every value
+   comes equally often), and says one of three things: the same, not the same, not told.
+
+**The order of the compare.** A changed row that is back before the save is looked at would prove nothing, and a copy that
+is sealed anew at every save would look changed without us. So:
+
+| Step | The row | What is compared |
+|---|---|---|
+| Rest at a grace: the game saves | as it is | kept as the first |
+| Rest again | as it is | with the first: does it stay the same without us? |
+| The number of the last row in the list is set to none | changed | |
+| Rest again | changed | with the first: **the question** |
+| The number goes back; rest again | as it is | with the first |
+
+It is the last row of the list, a line that nobody near the grace speaks. If the second save already differs from the
+first, or the game wrote none, the compare can tell nothing this way: the two after it are "not told", and the talk is not
+tried until another way is found. The same where the sealed copy begins at another place in the file (K952). The play
+time, the place and all else that changes by itself lie outside the copy, so no noise has to be taken out; and none could
+be, since in a sealed copy one bit changes all that follows it.
+
+A save written while nothing was changed is the same as well, and proves nothing. So the launcher doesn't take the step's
+word for the change: `eldennet.dll` tells it at each look whether the changed number really stands in the game, and the
+third compare counts only where it stood from a second before the save was seen until two seconds after it, or to the
+press. If the tester pressed End, if the row's time was over or if it never took, the word is "not told". (Found
+2026-12-26, before the package went out: the stand-in's run with End said "the same" there, which would have let the talk
+begin with nothing shown.)
+
+**The talk learns its own rows.** The owner opens a talk that the person repeats, once as it is. The program keeps in memory
+which rows were spoken, and no number of them goes anywhere. Then the same talk with the text at none, with the voice at
+none, with both, and once more as it is. If other rows come than the ones learned, it stays as it is and the report says so.
+Two rows are open at a time, the one that is spoken and the one after it. The first is opened with the step, before the
+talk begins, and each is back a fifth of a second into the next line at the latest, the last a second after the talk.
+
+**How long each line stands** (K952) is counted in all five hearings, at each of the reader's steps: a row a line in the
+report, by the press before it, 1, 2, 3, its place in the talk learned, when it began after the first, and its
+milliseconds. No number of a line is in it. So we see whether a line without a voice holds its time, takes a fixed
+one or none; the takeover (section 3.3) rests on that.
+
+**On the stand-in game (2026-12-26)** all three jobs run from their own start files. Its lines read their row from the
+list as they begin, so the game itself says which line had a text and which had a voice: with both changed, neither of
+the two learned lines had either, and every line before and after had both. Its saves come in three kinds: one that does
+not keep the list (the same four times), one that keeps it (not the same while the row is changed, the same after), and one
+that is sealed anew every time (the second save already says that this way tells nothing). With End a second into the
+change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
+that the package would tell us.

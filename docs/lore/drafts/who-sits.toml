@@ -1,0 +1,48 @@
+# Who sits, crouches or lies where the player finds them, for the height of the words over a head (the Engine's K916).
+# Only where a source says so; whoever is not here keeps the standing height. The rows are those that
+# content/eldenring/identity/personas.toml binds; the place of each was read in leads/named-census.json. The sources are
+# the wiki's pages of the person or the place, told in our own words.
+schema = 1
+low = [
+  # LIKELY: the owner saw the words float over a merchant who sits by his fire (K916), taken here to be Kale.
+  { persona = "kale", rows = [32000010], how = "sits" },
+  # On the floor of the shack in Stormhill (page of the shack).
+  { persona = "roderika", rows = [523200010], how = "sits" },
+  # On the floor of the smith's room, once she tunes spirits (her page).
+  { persona = "roderika", rows = [523200179], how = "sits" },
+  # On a rock by the road, past the Bridge of Sacrifice (her page).
+  { persona = "irina", rows = [523100012], how = "sits" },
+  # On a bench on the walls of Castle Morne (his page).
+  { persona = "edgar", rows = [523110012], how = "sits" },
+  # On a bench in the Church of Irith (page of the church).
+  { persona = "thops", rows = [523330020], how = "sits" },
+  # In his shack; the page on sorceries says it of him as a teacher too.
+  { persona = "gowry", rows = [523490040, 523490140], how = "sits" },
+  # Before the shack on Liurnia's shore (her page). Her second place is not told: left out.
+  { persona = "latenna", rows = [31709020], how = "sits" },
+  # In a chair in the entrance hall of the manor (page of the manor). Her later place is another: left out.
+  { persona = "tanith", rows = [523000038], how = "sits" },
+  # Against the wall by the manor's entrance (page of the manor).
+  { persona = "patches", rows = [523090038], how = "sits" },
+  # In a chair in the Hold, after his wound (his page tells of body and chair being gone later).
+  { persona = "rogier", rows = [523250079], how = "sits" },
+  # By the ruins of the Church of Elleh, at night (page of the church).
+  { persona = "ranni", rows = [20500010], how = "sits" },
+  # At the foot of the stairs beside the smith, when she has lost heart (her page).
+  { persona = "nepheli_loux", rows = [523340179], how = "crouches" },
+  # At the back of the arena among the roots (her page). Later she lies there, in another body: left out.
+  { persona = "fia", rows = [523220266], how = "sits" },
+  # By the rotten pool, after the fight with her sisters (her page; it says lying in one place and sitting in another).
+  { persona = "millicent", rows = [523480256], how = "sits" },
+  # In the middle of the village, wounded to death (page of the jars' child).
+  { persona = "diallos", rows = [523140220], how = "lies" },
+  # On top of the steps, first and last (page of the jars' child). A child's height besides: lower than who sits.
+  { persona = "jar_bairn", rows = [44919020, 44919320], how = "sits" },
+]
+
+# Not told anywhere we read, so left out: hewg, iji, yura by his fire, hyetta, melina at a grace, ranni in her tower,
+# fia in the Hold, rennala, roderika's first place in the Hold (523200079).
+# Told, but not of which body: jerren sits once the general is dead (one of 523120040 and 523120240); the prisoner is
+# tied to a chair in his cell at the end (523230135 or 523230035).
+# Besides: Alexander stands stuck in the ground twice, on the way to the festival and by the lake, so that his height is
+# not his whole body's either.

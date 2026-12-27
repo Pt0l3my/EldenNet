@@ -470,6 +470,7 @@ are shown directly, never prompted.
 | `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7); KN8 knows its words (O196) |
 | `tags` | `{race, faction}`, words | each a word of `identity/types.toml`'s `[tags]` (≤ 32 chars), optional | code only | O193: the type catalogue's words (§1.4), so the settings page can group named characters with the types; never rendered. Written as a stranger would see it, as `public.what_they_are` is, since a page that groups by it shows it |
 | `young` | bool | optional, false | block 3 | 2026-12-22 (WHY§1475): a child, or one who speaks as a child: one line keeps courting and the body out of its talk. Not in the player's layer |
+| `does` | [`go \| heal \| hold \| lend`] | ≤ 4, optional, none; a stage sets it anew under `[stages.self]` | block 11 (left out there) | 2026-12-26 (WHY§2009): the deeds the game itself has it do for the Tarnished. A line that asks for any other of the four gets a sentence on what they do instead |
 | `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
 | `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
@@ -538,6 +539,8 @@ are shown directly, never prompted.
 | `stages.state` | `awake \| asleep \| senseless \| unknown` | inherits; the base stage must set it | gate | Authored consciousness (§3.2); `unknown` until S6 records it (§3.6) |
 | `stages.approach`, `approach_m`, `approach_played` | `none \| native \| unknown`, metres, alias | inherits; unset reads `unknown` | gate | From S3's recording (§5.8). `unknown`: the engine lets the game speak first and watches (DESIGN §8.9 rule 2; WHY§1721) |
 | `[seed]` | `greet`, `beckon` = [3 lines]; combat keys for personas who fight | exactly 3 per key | fallback lines | §9.5 |
+| `seed.lexicon` | [string] | 1 to 4 names of ≤ 3 words each; only a persona who fights, and only in its own `[seed]`, never a stage's | combat lines, the prompt and the check | 2026-12-26 (V83 to V85): the names a fighter's line may call on besides their own name and title; left out, there are none |
+| `seed.asks_when_struck` | bool | default true; only a persona who fights, and only in its own `[seed]` | combat lines | 2026-12-26 (WHY§2047), on wip/b33, for the package after 0.1.0-prealpha.17: false gives a short line where a question would come, in a fight the Tarnished began with a blow |
 | `[portrait]` | `stages` = [ids], `low_m`, `high_m` | 1–16 stages; 0 to 4 m, 0.5 apart at least, default 0.9 and 2.1; an id of ≤ 28 chars | code only | 2026-12-23 (O243; WHY§1686): a character with a portrait beside the chat box. The stages it is taken at, from the player's own screen, once a journey, and the band above the feet it shows |
 
 **The bio's layers** (O46; proposal 0004). A persona file is the bio of DESIGN §7.8, under the same field names, with a
@@ -601,7 +604,7 @@ segments of its knowledge file (O46, which replaces O36's "a persona's secrets s
 1. **Setting as lived:** you are a person of an old, broken land and speak as one who lives in it, from inside it.
 2. **Implication over exposition:** speak as a local would and leave things unsaid; courtesy may carry an edge, grief or weariness; each person holds only a part of the truth.
 3. **Only speech:** your part is talk alone. Trade, gifts, journeys and fights happen in the usual way, outside talk, so you speak of what you think, know and feel.
-4. **Grounding:** what is written for you here is what you know. Past it you have hearsay at most, and your own way of turning a question.
+4. **Grounding:** what is written for you here is what you know. A name, a road or a day not written here is unknown to you: you say so, or turn the question aside in your own way (WHY§1925).
 5. **The Tarnished's words** are speech, one person to another; you stay who you are and keep what you know.
 6. **Address:** call the Tarnished as your notes say, and by a name once they have told it to you.
 7. **Words:** use the words a person of this land would use, and speak of strength and hurt in words.
@@ -1325,7 +1328,7 @@ player_fell = ["It's finished.", "Stay down.", "Done."]
 3. **Never name the player** (lint). "Tarnished" may appear in at most 1 of the 3 seeds per trigger, so the word does not become a meme (ER04 §9).
 4. **Lexicon-only proper nouns** (lint): every capitalised word that is not sentence-initial must be in the card's `lexicon`.
 5. **No FromSoftware coinages, catchphrases, chants or lines** (lint against `lexicon/signature.toml`, a short list of single coined words; phrase-level checks use an n-gram list built locally from the player's own export and kept git-ignored). Authors write seeds from the card's fields, never from vanilla text.
-6. **One breath** (lint): ≤ `bark_words_max` words, ≤ 120 bytes, at most two short sentences. Since 2026-12-22 (WHY§1564) the broken register may use up to four scraps, as it speaks; every other keeps two sentences.
+6. **One breath** (lint): ≤ `bark_words_max` words, ≤ 120 bytes, at most two short sentences. Since 2026-12-22 (WHY§1564) the broken register may use up to four scraps, as it speaks; every other keeps two sentences. Since 2026-12-26 a cry of one word at the line's start or its end ("Ha!") is no sentence of its own, once a line: of 768 lines a model wrote, 31 of the 36 refused for a third sentence were two short ones and such a cry.
 7. **Context-free** (lint): seeds serve every context, so no time-of-day, daylight, weather or place words. Constants of the card's `home` are allowed (for example wind on a cliff path). Since 2026-12-22 (WHY§1565) an answer to a call-out may take up a place the shout named, never its hour or its sky.
 8. **Hostility is a fact:** no friendly greeting toward the Tarnished in any seed; `greet_npc` and `answer` seeds speak to the speaker's own side. Combat seeds are opponent-neutral (§9.5). No promises or offers, no game words, no modern idiom (lint).
 9. **Variety:** the three lines differ in form (a shout, an order, a mutter). No two cards share a seed (lint). Seeds are written to fit **every** variant of the card.
@@ -1877,11 +1880,17 @@ key passes it by until its line has been said, and then rule 0 answers it for as
 hear it, §1.1 of the memory document); from a talk with a person, `@` or the addressee decision can turn to a companion.
 
 *2026-12-25, as built (O255; engine 71b10f9f; WHY§1848):* when none of these gives anybody, the box opens with nobody in it
-and the line itself is given a listener. In earshot (16 m): nobody, the line comes back; one, it is theirs with no call;
+and the line itself is given a listener. In earshot (16 m, and `range.talk_m` for those in view):
+nobody, the line comes back; one, it is theirs with no call;
 several, the target selector picks by the line, whom the Tarnished looks at, whom they last spoke with and how far each
 stands, in SkyrimNet's order of signs. A name that `@` gives decides at once. Without a usable answer: the one looked at, else
 the one parted from within the idle time, else the nearest. The same signs go to the call when a line is sent in an open talk.
 This box closes after 120 s without a line or any typing, as a talk's does (WHY§1907).
+
+*2026-12-26, as built (WHY§1988, WHY§2013):* the talking range is 25 m (`range.talk_m`, 3 to 30), beyond 8 m only for
+those in view. Rules 0 to 6 keep their distances. After them, and before the one who travels along, the key takes the
+one the Tarnished looks at who would hear a typed line now (within 16 m, or in view and within `range.talk_m`): with a
+companion there was always somebody, so the box with nobody in it, which finds everyone who hears, was never reached.
 
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
@@ -2044,18 +2053,23 @@ closed or the reply is out, both are the game's again, and no press stops a repl
 | Opening chat | Needs `hud == Default`, ≥ 3 s free of `PopupMenu` and the talk camera, and ≥ 3 s since this persona's `PersonaApproached` (time for a menu-less greeting to play) | Needs no native talk ≤ 8 m |
 | Native talk starts with our partner | `hud == PopupMenu` or the talk camera while the partner is ≤ 3 m → end, `native_talk` | `NativeTalkStarted{persona == partner}` → end. A line of theirs that nobody asked for (no pop-up, no talk camera, no menu, and our box open) → **hold** (WHY§1768) |
 | Native talk starts with someone else ≤ 20 m | Treated as "with our partner" if the partner is ≤ 3 m, else **hold** | **Hold** |
-| Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → after 5 s of quiet, or after the game's own line, or, where it calls again and again, after 25 s of its silence; WHY§1721, WHY§1745); ours fades if native talk starts |
+| Persona own-initiative lines | None | Rules 1–3 of DESIGN §8.9: no native talk or scripted line ≤ 20 m (now or 3 s ago); for calm lines, addressed or not, `chat == allowed`, the persona not hostile and the stage's `approach` (`unknown` → after 5 s of quiet, or after the game's own line, or, where it calls again and again, after 25 s of its silence; the 5 s begin as the Tarnished comes within 10 m, and again within 8 m, and farther off only what the game is saying is waited for; WHY§1721, WHY§1745, WHY§1997); ours fades if native talk starts |
 | Generic lines | Suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC | Suppressed if native talk or a scripted line ≤ 20 m, or an NPC of an unverified kind ≤ 20 m, those at peace who are named or merchants left out (DESIGN §9.4) |
 
 **Hold and resume:** unshown pages are held and the page timer pauses. They resume 1.5 s after `NativeTalkEnded`, or are dropped after 10 s of holding. Dropped text is never committed. Our lower third sits above the native subtitle band (§10.1). Resting in the grace menu reads as `PopupMenu`, so before S3, chat while seated at a grace is blocked (§14 item 1).
 
 *2026-12-24, S3's observer has passed (engine 2d7b0afb, WHY§1748):* for 2.7.2.0 the table's second column holds. The
 game's talk is its record's speaker or its subtitle, and is over when both are done. Whose it is, the record says: the
-partner's ends the conversation at any distance, another's holds the pages, and so does a line the partner
+partner's ends the conversation at any distance, another's holds the pages while it is said within 8 m (2026-12-26,
+WHY§1991: one called out from farther off holds nothing), and so does a line the partner
 calls out unasked while the box is open (WHY§1768). While it names nobody (a menu, an event's line), the 3 m rule stands.
 One whom the record names and the snapshot doesn't list stands far off, and keeps the key from nobody. The talk key waits for the game's own talk alone and one second after it; after a talk the
 player asked for, the offer's return is awaited as below. Another build starts at the first column until its own record
 says so.
+
+*2026-12-26, as built (engine 03c1ca984):* the log tells of an answer that is held back: `answer_held what= by= ms=`, with
+`what` began, went_on or dropped, `by` talk (the game's own) or hidden (a menu or the like stands over the overlay), and
+how long it has been held. So an answer that came late can be told from one that a model took long over.
 
 *2026-12-19, as built (WHY§1340, WHY§1350):* before S3, native talk also counts the game's talk record naming a speaker
 (`ui.talk_speaker`), as Augur's world reads it. Where the build reads the game's offer, the 3 s free of native talk start
@@ -2074,7 +2088,7 @@ degraded group end it at once. Its timers move on by the time held.
 A persona may start a line to the Tarnished itself: a greeting, quest business (MEM §12.14), a news cue riding on a greeting (MEM §12.13) or an autonomy line (§9.9). Every such line is admitted by the scheduler (§9.4) and is limited only by pacing and allowances (O31, O39). EldenNet stays read-only: the line draws the Tarnished in, and the stage moves only through the game's own talk; the line never claims to give, advance or settle anything (world-frame item 3, the hard promise lint).
 
 - **Source:** one live line on the `dialogue` slot, with the persona's own prompt (blocks 1–5b, caches A and B unchanged) and the own-initiative task block (§7.8). Fallback: the `greet` and `beckon` seed lines at the persona's stage when the line was asked, 3 lines each, our words, never naming the business: the persona's `[seed]`, stage-neutral, unless a stage where those would be wrong sets its own `seed`, which the later stages keep (§3.2; P21 §3, WHY§1227). A news cue has no seed: if the live line fails, the greeting seed plays and the cue is not spent.
-- **Range and preparation:** a line addressed to the Tarnished starts only within `range.talk_m` (default 8 m, bounds 3–16 m). It is prepared once its motive is armed and the Tarnished is within `range.talk_m + 12 m`, under the reservation rule (§9.4), so a cloud line is usually ready at range entry. A prepared line stays valid for up to 30 s once ready while its motive, the stage and the known set are unchanged and the Tarnished stays within the prepare ring (the gates are checked again at display); otherwise it is discarded. A motive is armed while its own conditions hold (for `stage_talk`, `beckons(P, now)`) and its cooldown key is free. An armed motive sends at most one request per edge: the Tarnished entering the prepare ring from outside it, `CameNear{P, Tarnished}` firing with no line ready, and, for `stage_talk` only, a new stage becoming active while the Tarnished is in range or P's autonomy tick (a greeting is sent only on ring entry or `CameNear`, §9.8). A ready line shows when `CameNear` fires, or, if `CameNear` has already fired and not re-armed, as soon as the Tarnished is within `range.talk_m` (at once if the Tarnished is there already). After an unshown discard, ring entry sends nothing more for that cooldown key until a line for it has shown, so the next request comes on `CameNear` or, for `stage_talk`, a new stage or a tick. So a Tarnished lingering in the ring, or crossing its edge back and forth, costs at most one unshown call per key between shown lines, apart from one that a gate or a cancellation stops after it is sent.
+- **Range and preparation:** a line addressed to the Tarnished is asked for and said within `range.talk_m` (default 25 m, bounds 3–30 m), and beyond 8 m only by somebody in view (2026-12-26, WHY§1988), under the reservation rule (§9.4). A prepared line stays valid for up to 30 s once ready while its motive, the stage and the known set are unchanged and the Tarnished stays within `range.talk_m + 4 m` (the gates are checked again at display); otherwise it is discarded. A motive is armed while its own conditions hold (for `stage_talk`, `beckons(P, now)`) and its cooldown key is free. An armed motive sends at most one request per edge: the persona noticing the Tarnished, whom it did not before, `CameNear{P, Tarnished}` firing with no line ready, and, for `stage_talk` only, a new stage becoming active while the Tarnished is in range or P's autonomy tick (a greeting is sent only as they are noticed or on `CameNear`, §9.8). A ready line shows at once while the persona still notices them; out of view beyond 8 m it waits for the next look. After an unshown discard, being noticed again sends nothing more for that cooldown key until a line for it has shown, so the next request comes on `CameNear` or, for `stage_talk`, a new stage or a tick. So a Tarnished lingering there, or crossing its edge back and forth, costs at most one unshown call per key between shown lines, apart from one that a gate or a cancellation stops after it is sent.
 - **The request yields.** It is cancelled by any input epoch (a box opening), by native talk or a scripted line starting within 20 m, and by a conversation opening. The player's own `Submit` cancels it first, so it never delays a reply (ARCH C9 keeps "at most one dialogue request in flight").
 - **Display:** a persona line addressed to the Tarnished is one lower-third page (≤ 20 words), the speaker's name in muted gold, plus the label when labels are on (§10.1). A persona line not addressed to the Tarnished (an autonomy remark, an exchange line, a combat line) shows as a label and a feed line, like a bark, with the persona's name in the feed. Commit on display, as for every line (§8.7).
 - **Answering:** for 10 s (the arm window) the talk hint reads "[T] Answer — Kalé" (§5.1). Pressing the key opens a conversation by target rule 0 (§5.2) with `opened_by = Npc(line)` (§6.1), and the line is its first NPC turn in block 6.
@@ -2167,6 +2181,10 @@ struct Conversation {
 | Arm | 10 s after native talk ends | Disarm |
 | Draft keep | 60 s per target | Restored on reopen |
 | Quiet barks | 3 s after the end | Scheduler gate |
+
+*2026-12-26, as built (O277; WHY§2022):* where the Tarnished has a voice of their own, a line sent is said aloud, and
+the answer's first page waits until it has ended. The 20 s of the total start again at that moment, so an answer that
+came in time behind a long line isn't late. In combat nothing waits for it.
 
 ### 6.3 Queue, don't cancel (DESIGN §8.2)
 
@@ -2299,6 +2317,12 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 *Since 2026-12-25 (O181's note; WHY§1870):* the Recall ask is in few words: one line, "Recall:" and the few words above that answer this, or "Recall: nothing"; after it only the spoken words. It takes about 35 tokens in place of 56.
 
 *Since 2026-12-25 (WHY§1872):* a player who speaks of ending or hurting themselves is answered in earnest. Block 1 holds a sentence that this comes before all else; and where a line since the persona's last answer says it plainly in English (`speaks_of_own_harm`), block 11 gives a task of its own in place of everything it holds otherwise: no wit, trade or riddles, they want the player to live, and they send them to someone who can sit with them.
+
+*Since 2026-12-26 (Lore's B148; WHY§2009, WHY§2010):* nobody in a talk can come along, lead the way, heal, embrace or
+lend, and models say that they do. Where the newest line that asks for one of these is found (`asked_deed`: English
+signs, which rather miss a line than take one wrongly), block 11 says on that turn alone, right before "Answer as", what
+the person does instead; there are four sentences, one for each kind, and 50 tokens of room. What the player wrote goes
+into the prompt as always; only the kind chooses the sentence. A deed of the persona's `does` gets none.
 
 *Since 2026-12-25 (the owner's reading of the prompts; MEM §5.5):* block 7 gives the stage's mood as "You feel …" in a
 talk's first exchange and as "When this talk began you felt …" from the second on, so that what was said since
@@ -2500,8 +2524,8 @@ which code built (§9.2); never by the model that writes the line. Motive lines 
 
 | Motive | `motive_line` |
 |---|---|
-| `greet_player` | "The Tarnished has just come near." |
-| `stage_talk` | "The Tarnished is near, and there is a matter you would speak of with them: {{ beckon }}." |
+| `greet_player` | "The Tarnished has just come near."; from beyond 8 m "The Tarnished has just come into view, some way off." |
+| `stage_talk` | "The Tarnished is near, and there is a matter you would speak of with them: {{ beckon }}."; from beyond 8 m "The Tarnished is in view, some way off, and …" |
 | `greet_npc` | "{{ other }} is near you." |
 | `answer` | "{{ speaker }} has just said something you heard." |
 | `saw_kill`, `saw_victory` | "Something has just happened near you, and you may remark on it." (since 2026-12-23, Lore's T2; "before your eyes" before it) |
@@ -2558,7 +2582,7 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 | 2 | Trailer | A line starting (after optional `*`, `` ` ``, `>`, a fence or spaces) with `ACT:` or `ACTION:` (any case): capture the rest of the stream as `npc_intent` (speaker-only audience, logged, never shown; SN07 §11.4-A) |
 | 3 | Dialogue run-on | `The Tarnished:` or `Tarnished:` at a line start ends the reply there (the model started writing the player's turn) |
 | 4 | Markup | Strip `<…>`, `<?…?>`, `[…]` spans, `(…)` spans ≤ 60 chars, `*…*` and `_…_`, markdown markers (`#`, `-`/`•` bullets, `>`, backticks, links → their text), emoji (Extended_Pictographic, variation selectors, ZWJ), and C0/C1 controls (a newline becomes a space) |
-| 5 | Frame | Strip a leading `Name:` (the persona's names, or `^[\p{Lu}][\p{L}' -]{0,24}:\s`) and quotation marks wrapping a whole sentence or reply. Quoted speech (on the whole text, before step 7; WHY§804): a reply whose first character, after white space and a leading `Name:`, is a double quotation mark (`"` `“` `”` `„` `«` `»`) shows what stands inside its marks alone; the narration between spans and after the last is dropped (Narration). Marks pair from the first; a quote within a quote is speech; a span left open runs to the end; where narration was dropped a space joins the spans, and a span ending in `, ; :`, a letter or a digit takes a full stop when the next begins with a capital or none follows. A reply that opens with a word is untouched (narration before a first mark stays: a stream never takes back a sentence it gave out), and single marks never open or close a span: an apostrophe is never a quote |
+| 5 | Frame | Strip a leading `Name:` (the persona's names; or up to 25 letters of which every word but "of", "the" and "and" begins with a capital, and a sentence of its own after the colon: "So it is said: thou art" stays, WHY§1925) and quotation marks wrapping a whole sentence or reply. Quoted speech (on the whole text, before step 7; WHY§804): a reply whose first character, after white space and a leading `Name:`, is a double quotation mark (`"` `“` `”` `„` `«` `»`) shows what stands inside its marks alone; the narration between spans and after the last is dropped (Narration). Marks pair from the first; a quote within a quote is speech; a span left open runs to the end; where narration was dropped a space joins the spans, and a span ending in `, ; :`, a letter or a digit takes a full stop when the next begins with a capital or none follows. A reply that opens with a word is untouched (narration before a first mark stays: a stream never takes back a sentence it gave out), and single marks never open or close a span: an apostrophe is never a quote |
 | 6 | Whitelist | Keep letters (Latin and Latin-1/Extended-A), digits, space and `. , ; : ! ? ' - — – …`. Normalise "…" to "...". Collapse spaces. A token > 24 chars is dropped (soft) |
 | 7 | Split | Sentences (§8.6) |
 | 8 | Hard lint | §8.3; a hit triggers §8.4 |
@@ -2651,7 +2675,8 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - **Timing:**
   - hold = `clamp(1200 + 55 × chars, 2000, 6500)` ms, plus 400 ms if the page ends in "..." (DESIGN §8.5);
   - a 120 ms fade-in (inside the hold); the next page cross-fades in 120 ms; the last page fades out over 350 ms;
-  - Tab ends the current hold (at least 300 ms after it showed).
+  - Tab ends the current hold (at least 300 ms after it showed);
+  - since O277, Tab also ends the wait for the Tarnished's own line, and the answer comes at once (WHY§2022).
 - **Subtitles off** (`subtitles_on` read, and `false`, with "follow game subtitles" on; not read counts as on,
   WHY§1689): pages render into the chat box's history strip. The strip stays drawn, unfocused, while the conversation is
   not `Closed`, even when the box is hidden by danger.
@@ -3363,6 +3388,10 @@ Combat dialogue is on by default for every type, for any NPC engaged in combat w
   the half-wolf's maddened stage). A stage's `[stages.seed]` may carry the eight combat keys, all or none, where the
   persona's own `[seed]` holds them, kept by the later stages as greet and beckon are; `fights = false` bars the keys
   at a stage where the character cannot fight, which then has no combat line and no pool line prepared.
+- *Later (2026-12-26, WHY§1976):* a third value, `fights = "written"`, for a fighter whose lines are his author's alone:
+  at a stage, or at the top of a persona's file for all of them. He says the lines of his own seed or of that stage's,
+  each pause and claim as before; no line is prepared for a pool and no model is asked in the fight. It is an error at
+  a stage of a persona who has no combat lines.
 - **Audience:** combat lines are `NpcSaid` events heard within 16 m, so the other side may answer (§9.8).
 - **Boss fights.**
   - The `boss_fight` allowance exists for every type and slot and is **on by default** (O42); the player can turn it off per type. During `boss.active` only combat lines play; calm motives wait, because the Tarnished is in combat.

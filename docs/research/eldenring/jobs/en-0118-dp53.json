@@ -1,0 +1,63 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0118-dp53",
+ "title": "Who calls a helper to Radahn's fight, and what the marks beside a called one mean (DP53)",
+ "about": "Reads your game's own scripts for the festival in Caelid: what sets or clears the marks of the helpers who can be called to the fight, and what is checked before. The answers are numbers: no text and no name leaves your PC. It needs the game closed and takes a few seconds.",
+ "needs": "0.2.70",
+ "ops": [
+  {
+   "op": "read_asks",
+   "as": "t_dp53",
+   "flags": [
+    3618,
+    1051362739,
+    1051369259,
+    1051369359,
+    1052389200,
+    1052389250,
+    1252382180,
+    1252382181,
+    1252382182,
+    1252382183,
+    1252382184,
+    1252382185,
+    1252382186,
+    1252382187,
+    1252382190,
+    1252382191,
+    1252382192,
+    1252382193,
+    1252382194,
+    1252382195,
+    1252382196,
+    1252382197,
+    1252382890,
+    1252382895
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "en-0118-dp53",
+   "tables": [
+    "t_dp53"
+   ],
+   "columns": {
+    "t_dp53": [
+     "map",
+     "event",
+     "step",
+     "flag",
+     "sets",
+     "flags",
+     "ways",
+     "asked",
+     "set",
+     "clear"
+    ]
+   },
+   "notes": [
+    "event_asks"
+   ]
+  }
+ ]
+}

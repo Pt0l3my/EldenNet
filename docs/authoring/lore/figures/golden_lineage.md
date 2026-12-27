@@ -106,6 +106,8 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Leaves out:** the dragon's name and what became of him (level 3, on another's road); that the dragons came
   against the capital itself (held by the capital's own entry, not by this claim).
 - **Test questions:** which dragon; why the capital honours dragons.
+- **Later (B172, 2026-12-27):** "fortissax" is a search word of the line, so whoever names that dragon is told of the
+  friendship. The text still keeps the name out.
 - **Lexicon:** none new.
 
 ### malenia: the swordswoman of the battle in the east (B19)
@@ -198,3 +200,8 @@ names its profile and that profile never links it (proposal 0006 §3.1).
   any land's talk (0009 §2.2).
 - **Leaves out:** what he is, and who else he is met as. No line tells it before his fall.
 
+### half_siblings: half siblings
+- **Held to be so:**
+  - [WIKI] Radahn and Malenia are half-siblings, both of them Radagon's. Rennala bore him, and Marika bore her.
+- **Rests on:** the wiki on Starscourge Radahn, and the primer's notes on the demigods; read again on 2026-12-27.
+- **Who would know it:** `kind:learned`, `kind:faithful~rumour`, `kind:sorcery~rumour`. The sheet is B136.

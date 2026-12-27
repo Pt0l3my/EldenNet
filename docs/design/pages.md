@@ -111,7 +111,7 @@ as EldenNet's space fills them. EldenNet's own part of the frame is its rail, §
 EldenNet                                   [collapse]
 Home
 AI                 ▸ Providers · Models · Self-test · Payloads · Director (WIP)
-Voice              ▸ Text and subtitles · Text-to-speech and Voice samples (a try-out) · Speech-to-text (WIP)
+Voice              ▸ Text and subtitles · Text-to-speech, Voice samples, Custom voice samples (try-outs) · Speech-to-text (WIP)
 Characters         ▸ Journey · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
@@ -674,6 +674,26 @@ shorter than 10, nearest to 8, one that is theirs alone before one shared with a
 - *Where it stays.* The words and the sound are read from the player's own files in a process beside the game; a
   recording in use is kept as a file in `%APPDATA%\EldenNet\voices\game`; nothing of either goes into a log, a report
   or a download, and a recording goes nowhere but to the speech server the player gave.
+- *The player's own voice files (O277, proposal 0022; from the package after prealpha.15).* **You** stand first in the
+  list, for the player's typed lines; then those with a file of the player's own. On the right, between the one in use
+  and the recordings: **Your own voice files** (Hear, Use, Remove, and a drop zone with Add file, `voice.add`, in the
+  browser view on this PC) and **The part in use** (which seconds of the file, Another part, `voice.part`, and what is
+  said there, `voice.words`). For the player alone, **Another's voice** follows. Everybody EldenNet speaks for is
+  listed, whether the game's recordings could be read or not. The page's files are File 1, File 2 and so on: the name
+  of an added file never reaches EldenNet. **Open the folder** (`voice.folder` with the character's id) opens that
+  character's own folder on this PC, in both views; a sound file put there is taken while their page is open, and the
+  row beside the button says what came of it. The name of such a file is in no log and on no page.
+- *The same evening, by the owner's word on prealpha.16 (O277's note, WHY§2042, WHY§2044; engine wip/b32), in place of
+  that section:* a page of its own beside this one, **Custom voice samples** (`voice.custom`), holds the voices the
+  player brings, for everybody: the drop zone (`voice.add`, several at once, with the file's name), Open the folder
+  (`voice.folder` with the id `custom`), and each voice with its name, whoever speaks with it, Hear, Another part and
+  Remove (deletes it from the PC, asked once more). Here, **Custom voice sample** has the button Choose a voice, whose
+  window lists them (`voice.library`, `voice.choose`), and the one they have with its switch (`voice.turn`), Hear and
+  Remove (`voice.take_off`, off this character alone). **In use** has one row at most, and a row's button is drawn only
+  where it does something. The names are shown on these pages alone, both topics private.
+- *Say it (2026-12-26, WHY§2037; engine wip/b32).* Under In use a line for words of the player's own: `voice.try` with
+  the character's id and `words`, at most 200 bytes, said by the player's speech server in that voice. It is for names:
+  how one sounds, and how a spelling for `names.txt` would. The words are kept nowhere and are in no log.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every
@@ -1009,7 +1029,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* `safety.level` has no row until it has an effect (WHY§1674); its
   key stays in settings.toml. `knowledge.lines` reads "Things a character recalls for a reply".
 - *2026-12-25 (WHY§1909):* the shortcut to `range.talk_m` is on Speaking up. It never said how near the Tarnished must be
-  to talk, only when somebody speaks to them first, and since O255 a line is heard up to 16 m away.
+  to talk, only when somebody speaks to them first, since O255 a line is heard up to 16 m away, and up to
+  25 m by whoever is in view (WHY§1988).
 
 **Speaking up** (`behaviour.speaking`; 0.3 for named NPCs, 0.4 for all).
 
@@ -1200,6 +1221,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   *In a test build (O265):* what the tester answered, wrote and pictured goes with them, for the last eight starts,
   under `steps/`: the answers and notes whole, and the newest pictures up to 44 MB and 400 of them, stored as they are.
   The answer says how many pictures are in the file, and how many had no room and where those are.
+  *Since 2026-12-26 (WHY§2041):* the launcher's window packs the same with the game closed, from the same code
+  ([proposal 0020](../proposals/0020-the-launchers-window.md) §9).
 
 #### 4.6.8 Tools
 
@@ -1448,6 +1471,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 - **SP3. Names as the game shows them.** On-screen names come from the runtime name of the current row, or the
   first-meeting name (the pre-reveal fallback); a veiled persona stays veiled; regions by the names of regions
   entered. GraceUI stores no name.
+  *Since 2026-12-27 (O278):* a list's search also finds somebody by a name not told yet. The names stand in a member of
+  the row that no column names (`also`), for the search alone; no page draws one.
 - **SP4. Seen before listed.** Named NPCs without a shipped general profile appear once seen; regions once entered;
   bosses and invaders without a shipped bio never by name before the game names them, and bosses never by name outside
   a live bar except in the roster. The roster is the exception: every NPC type, and every named NPC and named boss
@@ -1545,7 +1570,7 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | Pause AI for the session | Home's header | Quick switches | 0.2 |
 | Hotkeys | Settings › Hotkeys (EldenNet's); GraceUI › Hotkeys (the menu key) | Conversation | 0.6 |
 | The menu's own options, the theme | GraceUI › Menu | Top bar (theme) | 0.6 |
-| The browser dashboard (always on, G4) | GraceUI › Browser view | Home › Status (the address), F11, the launcher's first screen | 0.2 / 0.6 |
+| The browser dashboard (always on, G4) | GraceUI › Browser view | **Open in browser** and the address, blurred until it is clicked, at the top of the menu in game (GraceUI's D492, from 0.2.181); the launcher's **Dashboard**, with the game closed | 0.2 / 0.6 |
 | Developer options, latency toasts, recordings | Settings › Developer | Logs, Traces | 0.2 |
 | Degradation ladder, read groups, capabilities, gate, unknown builds | System › Status › Health | Top bar lamp, Home › Status | 0.2 |
 | Checks waiting on spikes | System › Status › Checks | Row badges everywhere | 0.2 |

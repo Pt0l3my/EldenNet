@@ -8,9 +8,10 @@ It was written for the first builds, the last time for 0.1.0-play.7. Since 0.1.0
 sheet of its own and shows its steps over the game, and those come first where they differ. What stays true here is who
 to go to, how to get there and what should happen. **System › Status** shows the version you play.
 
-**Installing, since 0.1.0-prealpha.12:** unpack the package into the game's folder `Game`, so that `EldenNet.exe` lies
-beside `eldenring.exe` with the folders `EldenNet` and `GraceUI`, and start `EldenNet.exe`. Your settings, memories,
-voices and logs stay in `%APPDATA%\EldenNet`.
+**Installing, since 0.1.0-prealpha.13:** unpack the package into a folder of its own, outside the game, and start
+`EldenNet.exe` there. Its window lists your copies of the game. Press **Install EldenNet** or **Update** on the one you
+want, then **Launch**. Your settings, memories, voices and logs stay in `%APPDATA%\EldenNet`. For tests take a copy of
+the game without other mods.
 
 **What was new in 0.1.0-play.7, all from your own evening with play.6:**
 

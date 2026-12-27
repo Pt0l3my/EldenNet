@@ -16,6 +16,11 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Lexicon:** Dragonbarrow.
 - **Later (B28, 2026-12-22):** [W] Fort Faroth stands in Dragonbarrow. No garrison is left there, only its dead. [W]
   The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
+- **Later (B159, 2026-12-26):** the Divine Tower of Caelid stands in the Dragonbarrow and is the tower asked of in
+  Caelid too. LIKELY: that it is in sight from there follows from where it stands, at the edge of the high ground.
+- **Later (B172, 2026-12-27):** `heights#mother` has the grey mother's name, Greyoll. The player's own map calls the
+  land after her, so it gives nothing away. The dragon on the long bridge has a line of its own,
+  `figures.dragons.greyll`.
 
 ### sanctum: the hall at the far end (B18)
 - **Held to be so:**
@@ -35,3 +40,31 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 
 - **Later (2026-12-22, library batch B27):** `heights#mother`. The facts, their audience and the reading are in
   `docs/authoring/lore/batch-27.md`.
+
+### caves: caves, mines and lesser ruins by name (B154)
+- **Held to be so:**
+  - [WIKI s0] Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it,
+    and two beastmen with blades live at the back.
+  - [WIKI s0] The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's
+    battlemages is held in its ring.
+- **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
+  left out.
+- **Who would know it, and from when:** its own people, Caelid, hunters, warriors and the learned as rumour, from the
+  start.
+- **Leaves out:** what the two beastmen guard.
+- **Second wordings (B176, 2026-12-27):** `sellia_gaol`, of level 1, once `flag('boss.hugues')` holds. Whoever was
+  there is told of as gone. Neither who did it nor that anyone did is said.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One lives alone in a shack at the western end, the Isolated Merchant's Shack.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
+
+### wayside: places that the map names (B180)
+- **Held to be so:**
+  - [WIKI s0] In the Dragonbarrow is the Deep Siofra Well. A lift in it goes far down.
+- **Rests on:** each place's own page on the wiki: where it lies and what lives there. Read on 2026-12-27.
+- **Leaves out:** What lies below, and that the river's upper reach is another than the one under Limgrave.
+- **Who would know it, and from when:** those of the land; Caelid's folk and the learned as hearsay. From the start.

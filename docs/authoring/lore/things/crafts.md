@@ -53,3 +53,46 @@ smith is named or placed here.
   those who look for it (a questline).
 - **Test questions:** whether the rot can be cured.
 - **Lexicon:** none.
+
+### grease: grease
+- **Held to be so:**
+  - [WIKI] Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy
+    light, and none of them lasts long.
+- **Rests on:** the wiki on the greases (B103).
+- **Who would know it:** `kind:warrior`, `kind:soldier`, `kind:trader`, `kind:crafter`, `kind:robber`,
+  `kind:tarnished`. The sheet is B103.
+
+### tailoring: tailoring
+- **Held to be so:**
+  - [WIKI] Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits
+    differently. Tarnished see to it while they rest at grace.
+  - [WIKI] Mushrooms give a soap that takes off mud, blood and a little poison.
+- **Rests on:** the wiki on the Tailoring Tools and Soap; read again on 2026-12-27.
+- **Who would know it:** `kind:folk`, `kind:noble`, `kind:trader`, `kind:crafter`, `kind:tarnished`. The sheet is B104.
+
+### thrown: thrown
+- **Held to be so:**
+  - [WIKI] Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it
+    are of a strange clay that mends by itself after every break.
+  - [WIKI] The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such
+    a pot does not rise again.
+- **Rests on:** the wiki on Kukri, the pots and the Holy Water Pot; read again on 2026-12-27.
+- **Who would know it:** `kind:warrior`, `kind:soldier`, `kind:robber`, `kind:hunter`, `kind:trader`, `kind:crafter`,
+  `kind:tarnished`. The sheet is B104.
+
+### unalloyed_gold: unalloyed gold
+- **Held to be so:**
+  - [WIKI] Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is
+    wrought of it is held to shut out the will of powers from beyond.
+- **Rests on:** the wiki on the Unalloyed Gold Needle; read again on 2026-12-27.
+- **Who would know it:** `kind:learned`, `kind:faithful~rumour`, `kind:crafter~rumour`. The sheet is B103.
+
+### wounds: wounds
+- **Held to be so:**
+  - [WIKI] Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at
+    once run with blood, and a few put a foe to sleep.
+  - [WIKI] There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others
+    for bleeding, for the cold and for sleep.
+- **Rests on:** the wiki on Frostbite and Hemorrhage, and the remedies (B174); read again on 2026-12-27.
+- **Who would know it:** `kind:warrior`, `kind:soldier`, `kind:hunter`, `kind:crafter`, `kind:tarnished`,
+  `kind:trader~rumour`. The sheet is B103.

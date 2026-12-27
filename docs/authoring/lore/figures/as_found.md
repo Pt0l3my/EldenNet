@@ -4,6 +4,9 @@ For `knowledge/lore/figures/as_found.toml` (B42, the spoiler-free versions; prop
 characters' own files, each read on its sheet, and tells no more than a stranger sees at the first meeting. Ids are
 `lore-note:figures.as_found.<section>`.
 
+**Later (B167, 2026-12-27):** the lines stay as they are. The words that ask who is around here ("who else lives", "met
+anyone") find a person only in the land the line tells of, and only while they are still there by their own story.
+
 ### bernahl: as anyone finds them
 - **Held to be so:**
   - [seen] A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of
@@ -11,7 +14,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:stormhill`, `home:limgrave~rumour`, `kind:trader`, `kind:traveller`;
   from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `bernahl.at_manor` on: they have left the place (B171).
 - **Leaves out:** whom he joins, and that he leaves.
 
 ### gostoc: as anyone finds them
@@ -30,7 +33,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
     passers-by, sure that the land is owed to his house.
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:traveller~rumour`; from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `kenneth.at_fort` on: they have left the place (B171).
 - **Leaves out:** what became of the fort, and whom he serves later.
 
 ### patches: as anyone finds them
@@ -39,8 +42,11 @@ characters' own files, each read on its sheet, and tells no more than a stranger
     and bargains when he loses.
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:traveller~rumour`, `kind:trader`; from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
-- **Leaves out:** where he turns up later, and his snares.
+- **Versions:** a second one from `patches.lake` on: they have left the place (B171). A third from
+  `patches.ambush_again`, `patches.last_shop` or `patches.begged_off` on: back in the cave, and trading (his last
+  stage).
+- **Leaves out:** where he turns up later, and his snares. B145 looked at the chest that he leaves out as bait: no step
+  of the game says that the Tarnished has met with it, so it stays out.
 
 ### roderika: as anyone finds them
 - **Held to be so:**
@@ -49,7 +55,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** her persona's summary and first stage.
 - **Who would know it, and from when:** `home:stormhill`, `home:limgrave~rumour`, `home:stormveil~rumour`; from the
   start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `roderika.in_hold` on: they have left the place (B171).
 - **Leaves out:** her name, the Hold, and what gift she has.
 
 ### blaidd: as anyone finds them
@@ -59,7 +65,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`; once the journey is
   under way (one Great Rune held).
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `blaidd.sworn` on: they have left the place (B171).
 - **Leaves out:** whom he serves, whom he hunts, what he is to her.
 
 ### jerren: as anyone finds them
@@ -69,7 +75,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:caelid`, `kind:soldier~rumour`; once the journey is under way (one
   Great Rune held).
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `jerren.at_the_body` on: they have left the place (B171).
 - **Leaves out:** the festival, and whom he hunts after it.
 
 ### iji: as anyone finds them
@@ -97,7 +103,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** her persona's summary and first stage.
 - **Who would know it, and from when:** `home:liurnia`, `kind:traveller~rumour`; once the journey is under way (one
   Great Rune held).
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `rya.on_plateau` or `rya.at_home` on: they have left the place (B171).
 - **Leaves out:** the necklace, whom she serves, what she is.
 
 ### tanith: as anyone finds them
@@ -116,7 +122,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
     one and offering counsel.
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`; from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `varre.audience` on: they have left the place (B171).
 - **Leaves out:** whom he serves, his own name for a maidenless one, and where he goes.
 
 ### kale: as anyone finds them
@@ -136,7 +142,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader`, `kind:traveller~rumour`, `kind:hunter~rumour`;
   from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `yura.near_academy` on: they have left the place (B171). Whom he hunted stands before
+  the word that he has gone, which closes the line (V93, B180).
 - **Leaves out:** whom above all he hunts, and how it ends.
 
 ### boc: as anyone finds them
@@ -146,7 +153,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's first stage.
 - **Who would know it, and from when:** `home:limgrave`, `kind:trader~rumour`, `kind:traveller~rumour`; from the
   start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `boc.collapsed` or `boc.things_back` or `boc.attendant` on: they have left the place
+  (B171).
 - **Leaves out:** who it is, and what he lost.
 
 ### irina: as anyone finds them
@@ -165,7 +173,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 - **Rests on:** his persona's first stage; the wiki on Alexander: calls for help as one comes near.
 - **Who would know it, and from when:** `home:stormhill`, `kind:trader`, `home:limgrave~rumour`,
   `kind:traveller~rumour`; from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `alexander.tunnel` or `alexander.festival` on: they have left the place (B171). It
+  says "on Stormhill" and no longer in which part, as a model took where he had been for where he went (V91, B177).
 - **Leaves out:** his name, where he was going, and what becomes of him.
 
 ### nepheli: as anyone finds them
@@ -191,7 +200,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
     for a spare key to his academy.
 - **Rests on:** his persona's first stage.
 - **Who would know it, and from when:** `home:liurnia`, `kind:sorcery~rumour`; from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `thops.dead` on: they have left the place (B171).
 - **Leaves out:** his name, his study, and his end.
 
 ### miriel: as anyone finds them
@@ -209,7 +218,7 @@ characters' own files, each read on its sheet, and tells no more than a stranger
     Liurnia's shallows, and has met strangers with a challenge.
 - **Rests on:** his persona's first stage.
 - **Who would know it, and from when:** `home:liurnia`; from the start.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `boggart.at_moat` on: they have left the place (B171).
 - **Leaves out:** the necklace, the gaol, and his end.
 
 ### gowry: as anyone finds them
@@ -227,5 +236,36 @@ characters' own files, each read on its sheet, and tells no more than a stranger
     certain fruit to guide her to a far light.
 - **Rests on:** her persona's first stage; the wiki on Hyetta: stands there only once the letter has been taken.
 - **Who would know it, and from when:** `home:liurnia`; once `irina.letter_taken` has passed and Liurnia is reached.
-- **Versions:** none; it says what has been so or has been seen, and stays true.
+- **Versions:** a second one from `hyetta.at_door` on: they have left the place (B171).
 - **Leaves out:** what the fruit is, what the light is, and whose face she has.
+
+### edgar: as his land knows him
+- **Held to be so:**
+  - [seen] Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the
+    castle's servants rose.
+- **Rests on:** his persona's summary and first stages; the wiki on Castle Morne and on Edgar: he holds out on the
+  castle's wall.
+- **Who would know it, and from when:** `home:weeping_peninsula`; `home:limgrave`, `kind:soldier` and `kind:trader` as
+  rumour; from the start. He is named, unlike the others here: a commander's name goes with his post.
+- **Versions:** a second one, of level 1, from `edgar.at_body` on: he has left the castle.
+- **Leaves out:** his daughter, why he left, and what he becomes.
+
+### goldmask: as anyone finds him
+- **Held to be so:**
+  - [seen] At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great
+    golden mask. He holds out his arms, and answers no one.
+- **Rests on:** the stages of his disciple's persona, and `further_on`'s lines on the two of them.
+- **Who would know it, and from when:** `home:altus`; `kind:guided`, `kind:traveller` and `kind:trader` as rumour; from
+  the start until `corhyn.in_capital`. From then on `further_on` tells of him beside his disciple. The disciple himself
+  seeks him, and asks the Tarnished: a tie keeps this line from him until `corhyn.found_master`, so that nobody's
+  hearsay tells him first.
+- **Versions:** none.
+- **Leaves out:** his name, whom he studies, and what he finds.
+
+**B171 (2026-12-27), the second wordings.** Fourteen of these people leave the place of their line. From their own step
+on, the line says that they were there for a time and have gone. Rests on the stages of their persona files, whose
+places come from the wiki and from the game's own scripts. It never says where they went: nobody on the road knows, and
+the lines of `further_on`, `manor`, `carian`, `the_hold` and `road` tell it to those who do.
+
+**B173 (2026-12-27), gone in one sentence.** Sixteen second wordings, the fourteen of B171 and the two of B77, say in
+their first sentence that the person has gone. The facts, the steps and the levels stay.

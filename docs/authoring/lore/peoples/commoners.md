@@ -15,3 +15,19 @@ For `knowledge/lore/peoples/commoners.toml` (B4). Rests on the primer's `peoples
   is another thing (powers: frenzy, s2).
 - **Test questions:** what drove the common folk mad; whether they can be cured.
 - **Lexicon:** Shattering (public).
+- **Later (2026-12-26, B139):** three parts more. `weddings`: the only weddings told of are those of queens and lords,
+  before the war (Marika's two, Rennala's one); nothing is said of common folk. `looks`: they are withered by age and
+  not by a sickness, since nobody dies of age any more. `boards`: the board about the neck shows the Erdtree and is
+  worn of their own will (the wiki's page on their clothes). `few` and `children` are now rumours for everybody else,
+  since anyone on the road can see it.
+
+### miners: the men in the tunnels (B141)
+- **Held to be so:**
+  - [W, the pages on the miners and the glintstone miners] They are found in tunnels and mining caves, are at work there
+    and attack whoever comes in. Those in tunnels of glintstone are overgrown with crystal.
+- **Who would know it, and from when:** kind:crafter, kind:sorcery, kind:trader, kind:traveller, kind:tarnished~rumour,
+  kind:folk~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** what they have forgotten of their craft; which tunnel lies where; any cause for the crystal, which our
+  sources don't give.
+- **Test questions:** who the men in the tunnels are; why crystal grows on them.

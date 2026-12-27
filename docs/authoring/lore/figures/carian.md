@@ -55,3 +55,10 @@ Tarnished is in her service, so that none of them is named to someone who has no
 
 - **Later (2026-12-23, library batch B38):** `rennala#children` [W, the page on Rennala]: she bore the champion
   children, Radahn among them. The others are not named: one is first met under another name. Level 2.
+
+### loretta: loretta
+- **Held to be so:**
+  - [WIKI] Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and
+    rode off to find a home for the albinaurics.
+- **Rests on:** the wiki on Loretta, Knight of the Haligtree; read again on 2026-12-27.
+- **Who would know it:** `faction:carian`, `home:liurnia~rumour`, `kind:soldier~rumour`. The sheet is B103.
