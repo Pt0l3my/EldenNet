@@ -98,7 +98,7 @@ For each reply, in this order:
    brought back stays near, so that a talk doesn't lose its thread.
 3. **Free places** go to the heaviest and newest, as today.
 
-They stand under "What this brings back to you", the best one last. The block's bound grows with the number set. The
+They stand under "You remember of this:" (Lore's wording: it is what anybody would say aloud), the best one last. The block's bound grows with the number set. The
 same choice serves lines spoken unasked, with the place, the people and the event in place of the player's line.
 
 ### 5.5 What the player sees
