@@ -4015,6 +4015,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     body with a skeleton of its own, from a reading round: which joint is the head, and the bounds that tell a right one.
     Later the same day (WHY§2056): the layout has a row a body, and the words clear each head by the same gap. Left: the
     rows of the giant smith and of the merchant by his fire, from Lodestar's package 68.
+    Later (2026-12-27, WHY§2063): in the owner's evening with prealpha.17 no look at a head's joint was good, so the
+    words kept the height by the table. The check held joints for plain turns, which not everybody's are. Mended on
+    wip/b33, and the log tells what a refused look saw. To judge again with the next package.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -5738,6 +5741,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the talk that says them. Mended for prealpha.15.
     Later the same day (engine wip/b32, WHY§2037): Voice samples has a character say any words the player writes there
     (Say it), so a name and its spellings can be heard at once, where the plan was a voice check outside the game.
+    Later (2026-12-27, engine wip/b33, WHY§2062): a line that nobody asked for waits up to twenty seconds for its
+    voice, and a sentence the server failed at is asked for once more. The owner had read a guide's line and not heard
+    it.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
@@ -5766,6 +5772,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-27, engine ebe7d4a7, WHY§2058): 0.1.0-prealpha.17, with GraceUI 0.2.185 from its main branch, is with
     the owner: the page, the window to choose in, the switch and Remove, and nine steps. Left: what they find, and a
     real FUZ.
+    Later the same day: the owner played it, and "all the NPCs worked with custom voice sample". Left: a real FUZ.
 
 ### S17.3 Later [idea]
 

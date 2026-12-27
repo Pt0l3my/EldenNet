@@ -2077,6 +2077,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2059 | 2026-12-27 | A word that asks who is around belongs to where the person stands now | FACT | `#knowledge` `#search` |
 | 2060 | 2026-12-27 | Somebody missing from a list may stand there by the name a rule gives them | FACT | `#pages` `#voices` |
 | 2061 | 2026-12-27 | A file that is still there by its name may be another file | FACT | `#logs` `#privacy` |
+| 2062 | 2026-12-27 | A line nobody asked for waits for its voice, and a sentence that failed is asked for once more | FACT | `#voices` `#pacing` |
+| 2063 | 2026-12-27 | Not every head stands in a plain turn, and a check that refuses everybody must say what it saw | LIKELY | `#layout` `#floating` |
 
 ## Entries
 
@@ -29249,3 +29251,41 @@ still names the person or the place.
   stands by the name at the end. A full log that its writer only put aside keeps both and is found by its second name.
 - (METHOD) A test under Wine makes the new file only after moving the old one off: Wine keeps the name of a deleted file
   as long as it is open, and puts nothing in an open file's place.
+
+### 2062. A line nobody asked for waits for its voice, and a sentence that failed is asked for once more
+
+`2026-12-27` · FACT · `#voices` `#pacing` · refs: O260, O252, WHY§1878, WHY§1884, WHY§2060
+
+- (FACT) The owner's evening with 0.1.0-prealpha.17, in their words: "melina would talk to me when I am close to a grace
+  but her voice would not reach until I talk to her first." Both logs show it. Her line was let through, and its
+  sentence reached the speech server a second later. There the model ran on past the sentence's end, was started again
+  by the server, ran on again, and the server answered with its error 500 after thirteen seconds. EldenNet had shown the
+  words without a voice after two. Her next sentence came out well, and it happened to be an answer: chance, no rule.
+- (FACT) Two seconds are right for an answer, for the player is waiting for it. Nobody waits for a greeting or a
+  thought: such a line can take its time, and without its sound it is missed. It waits for its voice up to twenty
+  seconds now (`kOwnVoiceMs`), and one that must be said by a time goes without half a second before that.
+- (FACT) A speech model draws lots at each try, so the same sentence may well come out at the next. After an error of
+  the server's own, a silent sound or one that ran on, EldenNet asks once more; the two count as one failure against
+  the server. Nothing told of a sentence dropped before it was made: the log has a line for it now.
+- (FACT) Looked at beside it and left as they are: two greetings in the same evening were dropped at 20 m, where the
+  player had walked off within about three seconds.
+- (METHOD) A tester's rule for when something fails ("until I talk to her first") is what they saw, and worth following
+  to its first line in the log. The rule itself may be chance.
+
+### 2063. Not every head stands in a plain turn, and a check that refuses everybody must say what it saw
+
+`2026-12-27` · LIKELY · `#layout` `#floating` · refs: O257, WHY§2008, WHY§2012, WHY§2056
+
+- (FACT) The words over a head were to hang from the head's own joint for bodies of the common model. In the same
+  evening not one of 12,788 looks was good, and each was refused by the same check: that the row's three lengths are
+  equal and at right angles. The player and one other had passed it in the round that found the joint.
+- (LIKELY) Bodies are drawn broader or taller than the common one, and their joints with them. In that round's own
+  record two joints at one person's chest are missing where the player's stand, at places that lie within every limit:
+  rows of unequal length, and by person (read by the session that ran it).
+- (FACT) A row need only be finite and of a sound length now. What tells a head from something else is where it stands:
+  80 to 140 mm from the neck, 0.25 to 2.2 m over the feet and within a metre of them. The wider range for the neck is a
+  guess; 103 to 108 mm were measured on two people.
+- (FACT) The count of refusals told which check it was and not what stood there, so that the evening couldn't settle the
+  cause. The log now holds the last refused look's numbers beside the counts (`joint_seen`).
+- (METHOD) A check that has met two people is a guess about the third. Its refusals are logged with the numbers they
+  were made on, from the first package on.
