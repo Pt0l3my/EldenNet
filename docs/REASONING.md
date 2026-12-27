@@ -29384,6 +29384,9 @@ still names the person or the place.
 - What to do: before the long check, list the cases that use the changed thing (here two, both with the clock's jumps)
   and run each in Debug and in Release. And hold two events of a test further apart than the longest wait seen between
   two readings.
+- Later (2026-12-27, by the Lodestar session): the same night the next package's check went red too, for a merge after
+  which only the package's own targets had been built. After a merge, build every target once for Windows, going on past
+  errors (`ninja -k 0`), before the long check begins.
 
 ### 2070. Two in three characters are listed by how they look, so a search by their name found nobody
 
