@@ -10316,6 +10316,8 @@ def check_speaks_aloud_late(r):
     need(len(voices.said) == 2 and len(set(voices.said)) == 1, "the sentence's tries: %d" % len(voices.said), failures)
     need(made and made[0][0] is None and made[0][1] >= 1000 * LATE_BREAKS_S, "the voice's time: %s" % made, failures)
     need(made and shown and 0 <= shown[0] - made[0][2] <= 300, "the line didn't wait for its voice", failures)
+    alone = [int(e.get("alone_ms", 0)) for e in r.events("ELDENNET", "voice_line")]
+    need(made and 1000 * LATE_BREAKS_S <= alone[0] <= made[0][1], "the server's own time: %s" % alone, failures)
     return failures
 
 

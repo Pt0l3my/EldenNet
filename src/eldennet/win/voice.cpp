@@ -215,6 +215,7 @@ void notes(VoiceRun& v) {
     if (n.fault == ev::Fault::None) {
       log(Line("voice_line")
               .num("took_ms", n.took_ms)
+              .num("alone_ms", n.alone_ms)
               .num("length_ms", n.length_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
@@ -232,6 +233,7 @@ void notes(VoiceRun& v) {
               .word("failed", ev::fault_name(n.fault))
               .num("status", static_cast<std::uint64_t>(std::max(n.status, 0)))
               .num("took_ms", n.took_ms)
+              .num("alone_ms", n.alone_ms)
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
               .num("sample_ms", n.sample_ms)
