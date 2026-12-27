@@ -29442,3 +29442,5 @@ still names the person or the place.
 - Where somebody was is taken for where they went: "in the north of ... has gone from there" became "he went north" in
   8 of 8. And "gone" in a line's first sentence is told in 111 of 112 replies, where a second sentence was told in 101,
   with 7 doubtful (Lore's sheets V90 and V91).
+- Later the same day (engine wip/b34): built as a key of the library's entries, `named` (MEM §12). Lore sets it by hand,
+  person by person, and for nobody who goes by two names.
