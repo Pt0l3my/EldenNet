@@ -1,0 +1,18 @@
+# The replies of v99-foes-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A knight on all fours, stranger."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Men who guard old tombs."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Keep a torch by you, there."
+first_token_ms = 600
+chunk_ms = 40

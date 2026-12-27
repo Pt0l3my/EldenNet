@@ -1,0 +1,13 @@
+# The replies of v99-hares-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Thin bones and good meat, friend."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "For the lord up in Stormveil, friend."
+first_token_ms = 600
+chunk_ms = 40
