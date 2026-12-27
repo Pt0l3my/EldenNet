@@ -502,7 +502,7 @@ TEST_CASE("memory pages: every memory is listed, those beside the short list too
   };
   CHECK(rows().size() == 3);
   CHECK(listed()["memories"] == "5 memories");
-  KeepsakeFacts horse{"They lost their horse in the marsh.", Stays::Weighty, Learned::Told, "You", false, 700000};
+  KeepsakeFacts horse{"They lost their horse in the marsh.", Stays::Weighty, Learned::Told, "You", false, 700000, {}};
   horse.item = "k9";
   horse.subjects = {"horse", "marsh"};
   KeepsakeFacts bread = horse;

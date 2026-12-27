@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <nlohmann/json.hpp>
@@ -47,7 +48,28 @@ std::vector<std::string> split(const std::string& text, char by) {
   return out;
 }
 
+// EN_BIG_SEARCH_MODEL=<the player's bigger model as its author publishes it>, 137 MB that no build fetches: it is held
+// to the same numbers in place of ours.
+std::string big_model() {
+#if defined(_MSC_VER)  // whose library marks getenv unsafe
+  char* value = nullptr;
+  std::size_t size = 0;
+  if (_dupenv_s(&value, &size, "EN_BIG_SEARCH_MODEL") != 0 || value == nullptr) return {};
+  const std::string out(value);
+  std::free(value);
+  return out;
+#else
+  const char* value = std::getenv("EN_BIG_SEARCH_MODEL");
+  return value == nullptr ? std::string() : value;
+#endif
+}
+
 std::shared_ptr<const recall::Model> shipped() {
+  if (const std::string big = big_model(); !big.empty()) {
+    auto model = recall::Model::open_file(big);
+    REQUIRE(model.has_value());
+    return *model;
+  }
   std::ifstream in(EN_SEARCH_MODEL_FILE, std::ios::binary);
   if (std::string_view(EN_SEARCH_MODEL_FILE).empty() || !in.good()) return nullptr;
   auto model = recall::Model::open(std::string(std::istreambuf_iterator<char>(in), {}));
@@ -60,6 +82,7 @@ core::MeaningSearch search_of(const std::shared_ptr<const recall::Model>& model)
   m.model = model->name();
   m.least = model->least();
   m.twin = model->twin();
+  m.cjk = model->cjk();
   m.line = [model](std::string_view line) { return model->embed(line, recall::Side::Asked); };
   m.like = [](std::span<const float> line, std::string_view kept) { return recall::likeness(line, kept); };
   m.alike = [](std::string_view a, std::string_view b) { return recall::likeness(a, b); };

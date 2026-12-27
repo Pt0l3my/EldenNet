@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-27 topics.json of the six states: `search.model`, the bigger search model's state on Behaviour › Awareness
+  (0023 R7), and that page's new setting.
 - 2026-12-27 `tests/pages/golden/*` whose pages show History › Memories or Behaviour › Awareness, and topics.json of the
   six states: memory recall (O283). A character's memories are all listed, with how much each matters to them, a search
   over their words and subjects and two filters; Matters stands beside Edit and Delete; and Awareness has Memories in a

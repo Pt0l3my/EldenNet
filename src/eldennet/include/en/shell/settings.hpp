@@ -93,6 +93,9 @@ struct FloatingSettings {
 inline constexpr core::WholeBounds kFloatingSize{75, 200};
 inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
 
+// memory.search_model's words (O284).
+inline constexpr std::array<std::string_view, 2> kSearchModels = {"small", "bigger"};
+
 // The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: the player's own speech server. Its address
 // is theirs, for no log. The address is what turns voices on: without one nothing is sent and nothing sounds, and whoever
 // gives one wants to hear them (the owner's test of prealpha.11: address, recording and try right, the switch overlooked).
@@ -117,6 +120,7 @@ struct Settings {
   bool debug_panel = false;       // debug.panel: the F11 debug view (PAGES SP8: a developer view, off by default)
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
+  bool bigger_search = false;     // memory.search_model: the bigger one is picked (search_model.hpp)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
   FloatingSettings floating;      // floating.*: Floating Text's size, height and names
   VoiceSettings voice;            // voice.*: the spoken voices' switch, server, volume and fallbacks
@@ -182,8 +186,8 @@ inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 [[nodiscard]] bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e);
 
 // Every setting that can change while the game runs or waits for its next start, with its value, as the change that gives
-// it: behaviour_values, enabled, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
-// each `allow.<slot>` the file has.
+// it: behaviour_values, enabled, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, memory.search_model, the
+// chat box's five and each `allow.<slot>` the file has.
 [[nodiscard]] std::vector<SettingsEdit> page_values(const Settings& s);
 // What the player changed in settings.toml by hand between two readings of it (ARCH §11.6): page_values' keys whose
 // value differs, one no longer there with its default, and an `allow.<slot>` no longer there with an empty set.

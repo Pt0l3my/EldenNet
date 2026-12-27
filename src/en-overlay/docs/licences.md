@@ -22,6 +22,9 @@ under the MIT License. The full text is in the `LICENSE.txt` file.
 | dr_mp3, with minimp3 | 0.7.4 | Public domain | Reads the MP3 files you hand in for a voice |
 | GraceUI's connection files | GraceUI 0.2.192 | MIT | Connect EldenNet to GraceUI |
 
+A bigger model that finds memories, Bekko Embedding v1 a25m by hotchpotch, under the MIT License, isn't part of
+EldenNet: it is fetched from its author's page if you pick it on Behaviour › Awareness.
+
 Each Windows program of EldenNet also contains Microsoft's C runtime, under Microsoft's terms for its redistribution.
 EldenNet uses Windows's own HTTP library for its requests, and ships no copy of it. Its checks of saves and of
 GraceUI's files use hashes written by EldenNet itself, from their published specifications. Each licence was read

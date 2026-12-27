@@ -12,6 +12,7 @@
 #include "../../src/speech/sha256.hpp"
 #include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
+#include "en/core/sum.hpp"
 
 using namespace en::core;
 
@@ -71,6 +72,14 @@ bool has(const LintVerdict& v, SoftHit h) { return std::find(v.soft.begin(), v.s
 TEST_CASE("SHA-256 gives NIST's examples") {
   CHECK(speech::sha256_hex("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
   CHECK(speech::sha256_hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  // In pieces of any size (sum.hpp): the same sum as of the whole.
+  for (std::size_t n = 0; n < 200; ++n) {
+    std::string text(n, 'e');
+    for (std::size_t k = 0; k < n; ++k) text[k] = static_cast<char>('a' + k % 23);
+    Sum sum;
+    for (std::size_t at = 0, piece = 1; at < n; at += piece, piece = piece * 5 % 71) sum.add(text.substr(at, piece));
+    CHECK(sum.hex() == speech::sha256_hex(text));
+  }
   CHECK(speech::sha256_hex("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq") ==
         "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1");
   CHECK(speech::sha256_hex(std::string(1000000, 'a')) ==

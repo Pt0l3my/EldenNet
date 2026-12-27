@@ -7,6 +7,7 @@
 #include "dll.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "files.hpp"
+#include "search_model.hpp"
 
 namespace eldennet {
 
@@ -22,12 +23,14 @@ SRWLOCK g_lock = SRWLOCK_INIT;
 std::shared_ptr<const en::recall::Model>* g_model = nullptr;
 std::atomic<std::uint32_t> g_turn{0};
 std::atomic<std::uint64_t> g_took_us{0};
+std::atomic<bool> g_missing{false};
 
 }  // namespace
 
 void search_open(const std::wstring& dll_dir) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     const std::uint64_t from = mono_ms();
+    g_missing.store(true, std::memory_order_release);  // until it is open
     std::optional<std::string> bytes = read_text(dll_dir + L"\\search.model", kMostBytes);
     if (!bytes) {
       log(Line("search").word("state", "off").word("why", "no_file"), LogLevel::Warn);
@@ -45,24 +48,29 @@ void search_open(const std::wstring& dll_dir) noexcept {
     std::swap(g_model, kept);
     ReleaseSRWLockExclusive(&g_lock);
     delete kept;  // whoever still asks the one before holds it themselves
+    g_missing.store(false, std::memory_order_release);
     g_turn.fetch_add(1, std::memory_order_release);
   });
 }
 
+bool search_missing() noexcept { return g_missing.load(std::memory_order_acquire); }
+
 std::shared_ptr<const en::recall::Model> search_model() noexcept {
+  if (auto bigger = bigger_search_model()) return bigger;
   AcquireSRWLockShared(&g_lock);
   std::shared_ptr<const en::recall::Model> model = g_model != nullptr ? *g_model : nullptr;
   ReleaseSRWLockShared(&g_lock);
   return model;
 }
 
-std::uint32_t search_turn() noexcept { return g_turn.load(std::memory_order_acquire); }
+std::uint32_t search_turn() noexcept { return g_turn.load(std::memory_order_acquire) + bigger_search_turn(); }
 
 std::uint64_t search_took_us() noexcept { return g_took_us.exchange(0, std::memory_order_relaxed); }
 
 en::store::Meaning search_for_store() {
   en::store::Meaning m;
   m.model = [] {
+    if (bigger_search_coming()) return std::string();
     const auto model = search_model();
     return model ? std::string(model->name()) : std::string();
   };
@@ -84,6 +92,7 @@ std::optional<en::core::MeaningSearch> search_for_core() {
   m.model = model->name();
   m.least = model->least();
   m.twin = model->twin();
+  m.cjk = model->cjk();
   m.line = [model](std::string_view line) {
     const std::uint64_t from = mono_us();
     std::vector<float> of = model->embed(line, en::recall::Side::Asked);

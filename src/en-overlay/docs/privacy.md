@@ -2,7 +2,8 @@
 
 EldenNet keeps what it needs on this PC, writes nothing personal into its logs and reports, and sends nothing anywhere
 but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server, and
-one to GitHub that looks for a new version, once a day at most unless you ask it to. You can turn that one off.
+one to GitHub that looks for a new version, once a day at most unless you ask it to. You can turn that one off. One more
+goes to huggingface.co, and only if you pick a bigger model to find memories with.
 
 ## What EldenNet keeps on this PC
 
@@ -19,6 +20,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | voices | The recordings you gave characters, those taken from your game, and how you want names said |
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
+| search | The bigger model that finds memories, only if you picked it: 137 MB, and nothing of yours |
 
 Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
 of your journey.
@@ -44,6 +46,18 @@ once a day**. GitHub is then asked only when you press the button.
 
 **Open its page** opens GitHub in your own browser, as if you had typed the address. The zip file you then give the
 launcher is read on this PC alone.
+
+## The bigger model that finds memories
+
+To find the memories that fit what you say, EldenNet uses a small model of its own, inside its folder and on this PC
+alone. With **How memories are found**, on Behaviour › Awareness, you can pick a bigger one. EldenNet then fetches its
+file, 137 MB, from huggingface.co, where its author publishes it, encrypted. The request names EldenNet and the file and
+nothing else: nothing of this PC, of your memories or of your journey, and no account. Like any service on the internet,
+huggingface.co sees the network address your connection comes from. EldenNet checks that what came is that very file,
+and throws anything else away.
+
+It is asked for only when you pick it or press **Fetch**, never by itself. Once it is here it works on this PC alone, as
+the small one does. Pick **EldenNet's own** again and press **Remove**, and it is gone from the disk.
 
 ## The logs
 

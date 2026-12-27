@@ -36,6 +36,7 @@
 #include "en/proto/graceui_pin.hpp"
 #include "en/shell/record.hpp"
 #include "en/shell/types_facts.hpp"
+#include "search_model.hpp"
 
 namespace eldennet {
 
@@ -739,6 +740,14 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     said("now");
     return true;
   }
+  if (e.key == en::overlay::kSearchModelKey) {  // the bigger search model (O284), likewise: picked, it is fetched
+    if (!search_model_pick(e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
   if (e.key.rfind("voice.", 0) == 0) {  // the spoken voices' (O260), likewise
     if (!voice_change(s, e)) {
       said("refused", LogLevel::Warn);
@@ -1193,6 +1202,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.perf = &perf;
       facts.voice = voice_facts(s);  // Voice › Text-to-speech (voice.cpp)
       facts.samples = voice_samples(s);  // Voice › Voice samples (samples.cpp)
+      facts.search_model = search_model_tick(s);  // Behaviour › Awareness' search model (search_model.cpp)
       // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
@@ -1247,6 +1257,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       if (space->space.take_setup_invite()) link->invite = true;
       if (const auto what = space->space.take_voice_try()) voice_try(s, *what);
       voice_samples_asked(s, space->space);
+      if (const auto what = space->space.take_search_ask()) search_model_asked(*what);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",

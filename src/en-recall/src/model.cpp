@@ -1,15 +1,18 @@
 #include "en/recall/model.hpp"
 
 #include <algorithm>
-#include <array>
 #include <bit>
 #include <cmath>
 #include <cstring>
+#include <fstream>
+#include <mutex>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <utility>
 
+#include "curve.hpp"
 #include "kernels.hpp"
+#include "modern.hpp"
 #include "pieces.hpp"
 
 namespace en::recall {
@@ -37,29 +40,6 @@ struct Norm {
 struct Layer {
   Matrix q, k, v, o, up, down;
   Norm norm1, norm2;
-};
-
-// x's own normal curve ("gelu"), from a table: x times the share of a normal spread that lies below x.
-class Curve {
- public:
-  Curve() {
-    for (std::size_t i = 0; i < at_.size(); ++i) {
-      const double x = kLow + static_cast<double>(i) / kSteps;
-      at_[i] = static_cast<float>(x * 0.5 * (1.0 + std::erf(x / std::sqrt(2.0))));
-    }
-  }
-  [[nodiscard]] float operator()(float x) const noexcept {
-    if (!(x > kLow)) return 0.0F;  // and what is no number
-    if (x >= -kLow) return x;
-    const float f = (x - kLow) * kSteps;
-    const auto i = static_cast<std::size_t>(f);
-    const float part = f - static_cast<float>(i);
-    return at_[i] + part * (at_[i + 1] - at_[i]);
-  }
-
- private:
-  static constexpr float kLow = -8.0F, kSteps = 256.0F;
-  std::array<float, static_cast<std::size_t>(16 * 256) + 2> at_{};
 };
 
 void normalise(float* x, std::size_t n, std::size_t dims, const Norm& by) {
@@ -141,6 +121,7 @@ class Net final : public Model {
   std::size_t dims() const noexcept override { return dims_; }
   float least() const noexcept override { return least_; }
   float twin() const noexcept override { return twin_; }
+  bool cjk() const noexcept override { return false; }  // its word list has some of their signs, and no sense of them
 
   std::vector<std::int32_t> cut(std::string_view text, Side side) const override {
     return side == Side::Asked && !ask_.empty() ? pieces_.cut(ask_ + std::string(text), places_)
@@ -293,6 +274,29 @@ proto::Expected<std::shared_ptr<const Model>, std::string> Model::open(std::stri
   auto net = std::make_shared<Net>();
   if (auto wrong = net->read(std::move(bytes), way)) return proto::Unexpected{std::move(*wrong)};
   return std::shared_ptr<const Model>(std::move(net));
+}
+
+proto::Expected<std::shared_ptr<const Model>, std::string> Model::open_file(const std::filesystem::path& path,
+                                                                           Way way) {
+  struct File {
+    std::ifstream in;
+    std::mutex one;
+  };
+  const auto file = std::make_shared<File>();
+  file->in.open(path, std::ios::binary | std::ios::ate);
+  const std::streamoff size = file->in ? static_cast<std::streamoff>(file->in.tellg()) : -1;
+  constexpr std::streamoff kMost = std::streamoff{1} << 30;
+  if (size <= 0 || size > kMost) return proto::Unexpected{std::string("the file can't be read")};
+  const auto read = [file](std::uint64_t from, std::span<char> to) {
+    const std::scoped_lock lock(file->one);
+    file->in.clear();
+    file->in.seekg(static_cast<std::streamoff>(from));
+    return static_cast<bool>(file->in.read(to.data(), static_cast<std::streamsize>(to.size())));
+  };
+  std::string bytes(static_cast<std::size_t>(size), '\0');
+  if (!read(0, bytes)) return proto::Unexpected{std::string("the file can't be read")};
+  if (!bytes.starts_with("GGUF")) return open(std::move(bytes), way);
+  return open_modern(bytes, read, way == Way::Plain ? plain_kernels() : best_kernels(), path.stem().string());
 }
 
 std::string pack(std::span<const float> v) {

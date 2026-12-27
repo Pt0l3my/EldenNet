@@ -14,6 +14,8 @@ search to what was measured then. Nothing in it is from the game.
 (`remind.hpp`), and prints what it found. Without the model's file (`EN_WITH_SEARCH_MODEL=OFF`) it has nothing to
 measure and says so.
 
+`EN_BIG_SEARCH_MODEL=<file>` puts the bigger model that a player may pick (0023 R7) in its place, held to the same.
+
 A new model or a new rule is tried here first, at 510 memories: at 110 every model looks good. Its two likenesses,
 `least` and `twin`, are measured here too, as each model has a scale of its own.
 
