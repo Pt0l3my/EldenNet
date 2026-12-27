@@ -1938,6 +1938,26 @@ owner's yes and for the next run they make anyway.
 - **Next** is a trial in the game: a line of somebody far from both banks' people, with that number for its voice. It stands unheard for as long as the sound lasts, or it is
   passed over at once, and then that bank isn't there.
 
+### 21.13 A silent sound's number, handed over (`test/silent-voice`, the messages' version 13, 2026-12-27)
+
+Lodestar's next trial puts such a number into one person's rows and looks how long the line stands. The takeover would ask the same (proposal 0018).
+
+| | |
+|---|---|
+| Asked | `silence`: any voice of that person's, as their row of the talk sheet has it |
+| Told | At most 8 voices to stand there instead: the number, how long it lasts in ms, and `own` (it lies in a bank that the asked voice plays from) or `common` (in the one that goes by no number). The longest first, own before common at the same length, each length once of either. None when there is none |
+
+- **What counts as silent:** an event all of whose sounds come from the maker 101, each with a length that is told. One that also plays a recording, something that isn't in its bank, or more than the reader follows, doesn't count.
+  Nor does one with an entry on its way that couldn't be read, or that plays a group of a bank where a sound or a group
+  couldn't (Engine Support's find, y1.195; the game's banks have no such entry today). Of
+  several sounds the shortest is told. None is longer than a minute, so that no line can hang.
+- **The number.** An event has only its name's sum in the bank. The sum can be undone letter by letter, so the reader goes from both ends of the nine digits to the middle and has the number in some ms. The game goes by the sum alone,
+  so a number that has it by chance does as well: about every fourth sum has a second one. A number that a text has goes first, then the lowest. So the rows aren't needed any more, and that answers the open point of §21.12.
+- **For the sounds of the expansion's own names** the same with ten digits behind their beginning (§21.10).
+- **Both columns take the same number,** the man's and the woman's: in 10,235 of 10,308 rows they are the same anyway.
+- **The number is for the player's running game alone:** in memory, in no log, no report and no file. A log may have the length and own or common.
+- **Still open:** whether the common bank is there in play, and whether 5 to 15 s are enough. The trial tells both.
+
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
 `leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
