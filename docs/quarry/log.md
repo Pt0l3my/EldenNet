@@ -3221,6 +3221,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Leaving with the question up,** if the game has saved: the guide's first offer LIKELY doesn't come again, the witch's talk LIKELY does, without her call (it asks for 1042369412 clear).
 - **Not answered by any run:** how many lines stand before a question, whether chance picks among them, and the same for Kale, Fia and Sellen. The reader's `lines` could tell in play (0013 §20.11), or a count that the owner allows.
 - **Silent sounds in play (Lodestar 62, its package 69):** for one person and three lines, a line whose voice leads to one of them isn't heard, nothing else sounds, none is skipped, and it stands as long as the sound lasts, within 0.07 s. Both lay in the common bank, so LIKELY they do for everybody (y1.193).
+- **Later (2026-12-27, Lodestar 70, its round 64; FACT for one play):** the witch says seven lines before her question, and the first six were the same in the same order when she began anew. The number in the menus' memory that tells which entry of a list was chosen held nothing at her question, before or after the answer. So it can be held against the numbers on offer for a list alone, never for a box with a question.
 
 ### y1.206 The search model's fast way added a wide row up in 32 bits, which need not hold it
 
@@ -3249,6 +3250,7 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Nothing asked tells that the first lines were heard:** 406, set by the time the question is up, is asked nowhere in this talk, and 412 only for her call. So quitting to the title with the question up LIKELY brings the first talk again from its beginning, as long as 407 and 408 are clear. After a no it doesn't come again.
 - **408 isn't a part of a yes:** in play, over the talk that gave the bell, 407 was set and 408 never was (FACT for one talk, Lodestar 65, its round 45). So it stands for the no, or for leaving her.
 - **Not known:** whether walking away ends the talk, and whether that sets 408. How far off the player is is no flag, and the runs leave it out.
+- **Later (2026-12-27, Lodestar 70, its round 64; FACT for one play):** running off while she speaks ends the talk and does not set 408. After the title and a loading she began anew, with the same six lines in the same order. So 408 is LIKELY for the no alone. With a yes the flags came in this order: 415 as the player drew near, 406 and 412 as the talk began, then after the answer 407 with 60110, 405, then 409 and 410 while 415 was cleared, and last 413. That fits the roads above: 407 first, and 409 and 410 by the road that asks for it.
 
 ### y1.209 What a character with many memories costs: reading them on the core's thread is the largest part
 
