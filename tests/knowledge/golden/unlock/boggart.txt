@@ -913,11 +913,18 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 
 == boggart @ late_on
 = as @ after_godrick
+- self - - s0 text necklace
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.altus.rule#lord
+- known topic rumour s0 v0 lore.places.leyndell.capital#king
++ self - - s2 text at_moat
+    You have set up in the capital's outer moat, and trade there. You warn this Tarnished to keep well away from the
+    Dung Eater, whom you knew in gaol: he kills people and fouls their bodies, so that their souls stay cursed. He did
+    it to a friend of yours while you stood by, too frightened to move.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -933,6 +940,12 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
++ known topic rumour s2 v1 lore.places.leyndell.capital#king
+    Morgott, the king who held Leyndell unseen through the Shattering, is dead.
++ known topic rumour s3 text lore.places.leyndell.capital#ash
+    Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
 
 == boggart @ midway
 = as @ after_godrick

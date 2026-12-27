@@ -56,3 +56,8 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "weeping_peninsul
 "prisoner.freed" = true
 "prisoner.asks_curses" = true
 "prisoner.dead" = true
+# Those who went on (B169).
+"corhyn.found_master" = true
+"millicent.went_on" = true
+"millicent.armed" = true
+"boggart.at_moat" = true

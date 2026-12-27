@@ -35,3 +35,6 @@ reached = ["limgrave", "stormhill", "roundtable", "liurnia", "raya_lucaria", "ca
 "rya.asks_death" = true
 "diallos.joined" = true
 "diallos.in_jarburg" = true
+# Those who went on (B169).
+"rya.on_plateau" = true
+"millicent.went_on" = true

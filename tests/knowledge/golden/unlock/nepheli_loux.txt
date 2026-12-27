@@ -1029,6 +1029,11 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
+    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
++ known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
+    Plateau.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1041,6 +1046,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
@@ -1289,6 +1296,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
+    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
+    mask.
++ known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
+    A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
+    alone.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1301,6 +1314,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s2 text lore.figures.the_hold.corhyn#left
+    Corhyn has left the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
@@ -1419,6 +1434,14 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
+    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
+    golden mask.
++ known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
++ known topic rumour s2 text lore.figures.further_on.boggart
+    A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1484,6 +1507,15 @@ known topic fact s0 text lore.figures.the_hold.vyke
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
++ known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
+    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
+    mask.
++ known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
+    A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
+    Erdtree-Gazing Hill, travelling alone.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord

@@ -1254,6 +1254,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 
 == gowry @ after_morgott
 = as @ fresh
+- self - - s0 text needle_sought
+- self - - s0 text pity
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1264,6 +1266,14 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ self - - s1 text girl_healed
+    The girl has the needle, and you are grateful to this Tarnished.
++ self - - s1 text daughter
+    You call the girl, Millicent, one of your daughters: you found her as an infant in the rot's swamp, and say so
+    freely.
++ known topic fact s1 text met_first
+    You first met this Tarnished in your shack, a stranger to you then, and told them of a girl who was sick with the
+    rot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1278,6 +1288,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s2 v4 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -1499,6 +1511,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 
 == gowry @ erdtree_burned
 = as @ fresh
+- self - - s0 text needle_sought
+- self - - s0 text pity
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1510,6 +1524,14 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ self - - s1 text girl_healed
+    The girl has the needle, and you are grateful to this Tarnished.
++ self - - s1 text daughter
+    You call the girl, Millicent, one of your daughters: you found her as an infant in the rot's swamp, and say so
+    freely.
++ known topic fact s1 text met_first
+    You first met this Tarnished in your shack, a stranger to you then, and told them of a girl who was sick with the
+    rot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1528,6 +1550,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns. Where it was gold it smoulders red, and there is no country from which it can't be seen.
++ known topic fact s2 v4 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -1619,6 +1643,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 
 == gowry @ late_on
 = as @ fresh
+- self - - s0 text needle_sought
+- self - - s0 text pity
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.figures.redmane.radahn#general
 - known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1630,6 +1656,14 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ self - - s1 text girl_healed
+    The girl has the needle, and you are grateful to this Tarnished.
++ self - - s1 text daughter
+    You call the girl, Millicent, one of your daughters: you found her as an infant in the rot's swamp, and say so
+    freely.
++ known topic fact s1 text met_first
+    You first met this Tarnished in your shack, a stranger to you then, and told them of a girl who was sick with the
+    rot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1648,6 +1682,8 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns. Where it was gold it smoulders red, and there is no country from which it can't be seen.
++ known topic fact s2 v4 lore.powers.grace.road#on
+    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -1678,14 +1714,27 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 
 == gowry @ midway
 = as @ fresh
+- self - - s0 text needle_sought
+- self - - s0 text pity
 - known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ self - - s1 text girl_healed
+    The girl has the needle, and you are grateful to this Tarnished.
++ self - - s1 text daughter
+    You call the girl, Millicent, one of your daughters: you found her as an infant in the rot's swamp, and say so
+    freely.
++ known topic fact s1 text met_first
+    You first met this Tarnished in your shack, a stranger to you then, and told them of a girl who was sick with the
+    rot.
 + known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s1 v3 lore.powers.grace.road#on
+    The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
+    capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul

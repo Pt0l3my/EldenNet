@@ -4,19 +4,19 @@
 
 @ after_godrick: 340 records, 11 locked texts open
 @ after_mohg: 351 records, 55 locked texts open
-@ after_morgott: 343 records, 39 locked texts open
+@ after_morgott: 343 records, 44 locked texts open
 @ after_radahn: 340 records, 22 locked texts open
 @ after_rykard: 342 records, 23 locked texts open
 @ ashen: 360 records, 97 locked texts open
 @ capital_reached: 342 records, 20 locked texts open
-@ erdtree_burned: 356 records, 68 locked texts open
+@ erdtree_burned: 356 records, 71 locked texts open
 @ festival: 340 records, 22 locked texts open
 @ fresh: 340 records, 0 locked texts open
 @ lake_no_rune: 340 records, 0 locked texts open
-@ late_on: 350 records, 82 locked texts open
-@ midway: 342 records, 38 locked texts open
+@ late_on: 350 records, 87 locked texts open
+@ midway: 342 records, 41 locked texts open
 @ two_runes: 340 records, 15 locked texts open
-= 799 texts open from the start, 136 locked
+= 799 texts open from the start, 146 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -62,6 +62,7 @@ lore.figures.golden_lineage.shardbearers#unfound place: after_mohg, after_morgot
     erdtree_burned, late_on
 lore.figures.golden_lineage.shardbearers#blood_lord event: after_mohg, ashen, erdtree_burned, late_on
 lore.figures.manor.tanith#gone event: late_on
+lore.figures.further_on.rya event: midway
 lore.figures.manor.rya#away event: late_on, midway
 lore.figures.manor.bernahl event: late_on, midway
 lore.figures.manor.bernahl#left event: late_on, midway
@@ -89,7 +90,11 @@ lore.figures.the_hold.nepheli#left event: late_on
 lore.figures.road.nepheli_court event: late_on
 lore.figures.road.kenneth event: late_on
 lore.figures.road.gostoc event: late_on
-lore.figures.the_hold.corhyn#left event: late_on, midway
+lore.figures.the_hold.corhyn#left event: after_morgott, erdtree_burned, late_on, midway
+lore.figures.further_on.corhyn_on_the_road#seen~0 event: late_on, midway
+lore.figures.further_on.corhyn_on_the_road#seen~1 event: late_on
+lore.figures.further_on.corhyn_in_the_capital event: after_morgott
+lore.figures.further_on.corhyn_in_the_snow event: erdtree_burned
 lore.figures.the_hold.gideon#left event: ashen, late_on
 lore.figures.the_hold.fia#left event: late_on
 lore.figures.the_hold.d#killed event: late_on
@@ -103,11 +108,16 @@ lore.figures.the_hold.roderika#newcomer event: midway
 lore.figures.the_hold.roderika#tuner event: ashen, late_on
 lore.figures.the_hold.ensha#gone event: late_on
 person.ranni#true_name event: midway
+lore.figures.further_on.boggart event: late_on
 person.devin@devin place: after_mohg, ashen, erdtree_burned
 lore.figures.the_hold.dung_eater#room~1 event: after_mohg, ashen, late_on
 lore.figures.the_hold.dung_eater#room~2 event: ashen, late_on
 lore.figures.the_hold.dung_eater#room~3 event: late_on
 lore.figures.the_hold.dung_eater#cries event: ashen
+lore.figures.further_on.millicent_on_the_plateau#seen~0 event: after_morgott, late_on, midway
+lore.figures.further_on.millicent_on_the_plateau#seen~1 event: after_morgott, late_on
+lore.figures.further_on.millicent_on_the_plateau#seen~2 event: after_morgott
+lore.figures.further_on.millicent_in_the_snow event: erdtree_burned
 lore.figures.as_found.hyetta event: midway
 person.shabriri@shabriri place: ashen, erdtree_burned, late_on
 person.polyanna@amy place: ashen

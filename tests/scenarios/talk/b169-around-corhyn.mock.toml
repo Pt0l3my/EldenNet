@@ -1,0 +1,13 @@
+# The replies of b169-around-corhyn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A traveller or two, no more than that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "One or two might, if you ask them kindly."
+first_token_ms = 600
+chunk_ms = 40

@@ -408,6 +408,8 @@ known topic rumour s0 text lore.things.arms.storied
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
 + known always fact s2 text bio_knows_when_1
     The Erdtree lets no one in. Beating you has changed nothing of that.
++ known topic fact s2 text lore.figures.further_on.corhyn_in_the_capital
+    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -586,6 +588,8 @@ known topic rumour s0 text lore.things.arms.storied
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known always fact s2 text bio_knows_when_0
     This Tarnished has beaten you. You lie where you fell, and can bar the way to the thrones no longer.
++ known topic fact s2 text lore.figures.further_on.boggart
+    A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general

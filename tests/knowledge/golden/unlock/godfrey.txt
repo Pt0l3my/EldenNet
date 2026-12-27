@@ -535,6 +535,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s2 text lore.figures.further_on.corhyn_in_the_capital
+    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
 + known topic rumour s2 v1 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
@@ -764,6 +766,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s2 text lore.figures.further_on.boggart
+    A rough man, his face shut in an iron mask, has been seen boiling crabs in the outer moat of Leyndell.
 + known topic rumour s2 v1 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
