@@ -1355,7 +1355,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       }
     }
     const auto rs = rec.find("stages");
-    std::string at, named, hears = "all", road, where;
+    std::string at, named, hears = "all", road, where, state;
     std::vector<std::pair<std::string, std::string>> where_in;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
@@ -1379,6 +1379,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         si.road = road;
         si.where = where;
         si.where_in = where_in;
+        if (st.contains("state")) state = json_string(st, "state");
+        si.dead = state == "senseless";
         si.heard = json_string(st, "heard");
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;

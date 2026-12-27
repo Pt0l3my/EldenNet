@@ -1,0 +1,13 @@
+# The replies of b167-around-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "My men, and few besides."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "No one I would call a friend."
+first_token_ms = 600
+chunk_ms = 40

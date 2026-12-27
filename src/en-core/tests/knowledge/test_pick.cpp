@@ -950,14 +950,14 @@ TEST_CASE("B159: no place of another land comes along beside what is pointed at"
   }
 }
 
-TEST_CASE("B140: `near` is a place's alone") {
+TEST_CASE("B140: `near` is not for a thing that stands in no land") {
   std::string errors;
   for (const std::string& e : units_errors([](std::vector<ContentFile>& files) {
          after(files, kBridgeFile, kBridgeId, "near = [\"span\"]\n");
        })) {
     errors += e + "\n";
   }
-  CHECK(errors.find("only a place has words of its own land") != std::string::npos);
+  CHECK(errors.find("only a place, or a person found in a land, has words of its own land") != std::string::npos);
 }
 
 namespace {
@@ -1273,4 +1273,141 @@ TEST_CASE("B157: ruins are those at hand") {
   CHECK(has(asked("roderika", "stormhill"), "limgrave.roads#soldiers"));  // the Gatefront Ruins lie below the hill
   CHECK(has(asked("thops", "liurnia"), "liurnia.ruins"));
   CHECK_FALSE(has(asked("thops", "liurnia"), "limgrave.roads#soldiers"));
+}
+
+// ---- B167: who else is around here ----
+
+// The people of `figures.as_found` that a question brings to `speaker` in a region, once these steps have passed.
+std::string found_people(const UnitsWorld& w, const std::string& speaker, const std::string& line,
+                         const std::string& region, const std::vector<std::string>& steps = {}) {
+  Moment m;
+  m.player = {line};
+  m.region = region;
+  return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+    FlagState fs = read;
+    if (region.empty()) {
+      fs.region.reset();
+    } else {
+      fs.region = region;
+    }
+    for (const std::string& step : steps) {
+      const auto i = w.knowledge.catalogue().find(step);
+      REQUIRE_MESSAGE(i.has_value(), step);
+      fs.bits[*i] = 1;
+      if (*i < fs.passed.size()) fs.passed[*i] = 1;
+    }
+    std::string out;
+    const std::string of = "lore.figures.as_found.";
+    const std::size_t who = units_subject(w, speaker);
+    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(who, fs, w.knowledge.derive(fs), talk)) {
+      if (l.id.starts_with(of)) out += (out.empty() ? "" : " ") + l.id.substr(of.size());
+    }
+    return out;
+  });
+}
+
+bool among(const std::string& found, const std::string& one) {
+  return (" " + found + " ").find(" " + one + " ") != std::string::npos;
+}
+
+TEST_CASE("B167: who else is around here is whoever of this land is there still") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  // Where each of them is once they have gone on: a step of theirs that takes them off this ground.
+  const std::vector<std::pair<std::string, std::string>> gone = {
+      {"bernahl", "bernahl.at_manor"}, {"kenneth", "kenneth.in_court"}, {"patches", "patches.lake"},
+      {"roderika", "roderika.in_hold"}, {"blaidd", "blaidd.sworn"}, {"varre", "varre.audience"},
+      {"yura", "yura.near_academy"}, {"alexander", "alexander.tunnel"}};
+  std::vector<std::string> all;
+  for (const auto& [who, step] : gone) all.push_back(step);
+  for (const char* line : {"Who else lives around here?", "Have you met anyone around here?", "Who else is out here?",
+                           "Does anyone live near here?", "Is there anyone here who can help me?"}) {
+    CAPTURE(line);
+    const std::string now = found_people(w, "kale", line, "limgrave");
+    CAPTURE(now);
+    CHECK(among(now, "blaidd"));
+    CHECK(among(now, "yura"));
+    for (const char* far : {"iji", "gowry", "jerren", "boggart", "gostoc", "miriel", "thops", "rya"}) {
+      CHECK_FALSE(among(now, far));
+    }
+    // One who has gone on is no longer around, and the others are.
+    const std::string later = found_people(w, "kale", line, "limgrave", {"blaidd.sworn"});
+    CHECK_FALSE(among(later, "blaidd"));
+    CHECK(among(later, "yura"));
+    // All of them gone: nobody, and nobody of another land instead (the Engine's K1168).
+    CHECK(found_people(w, "kale", line, "limgrave", all) == "");
+  }
+  for (const auto& [who, step] : gone) {
+    CAPTURE(who);
+    CHECK_FALSE(among(found_people(w, "kale", "Who else lives around here?", "limgrave", {step}), who));
+  }
+}
+
+TEST_CASE("B167: a person is found by name and by look wherever they went, and the talk may be of another land") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>&) {});
+  const std::vector<std::string> gone = {"blaidd.sworn"};
+  CHECK(among(found_people(w, "kale", "Do you know Blaidd?", "limgrave", gone), "blaidd"));
+  CHECK(among(found_people(w, "kale", "Do you know Blaidd?", "limgrave"), "blaidd"));
+  // "In Caelid" isn't here, and where the land isn't known nobody is said to be near.
+  CHECK(found_people(w, "kale", "Have you met anyone in Caelid?", "limgrave") == "");
+  CHECK(found_people(w, "kale", "Who else lives around here?", "") == "");
+}
+
+TEST_CASE("B167: the dead are not around, and a person without a story is where the line says") {
+  const auto world = [](const char* state) {
+    return units_world_with([state](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path != "personas/blaidd.toml") continue;
+        f.text += std::string("\n[[stages]]\nid = \"on_the_ground\"\nwhen = \"flag('yura.dragon_dead')\"\n") +
+                  "at = \"limgrave\"\nstate = \"" + state + "\"\nroad = \"He is by the old ruins in the Mistwood.\"\n";
+      }
+    });
+  };
+  const char* const line = "Who else lives around here?";
+  const std::vector<std::string> then = {"blaidd.sworn", "yura.dragon_dead"};
+  CHECK(among(found_people(world("awake"), "kale", line, "limgrave", then), "blaidd"));
+  CHECK_FALSE(among(found_people(world("senseless"), "kale", line, "limgrave", then), "blaidd"));
+
+  // A line on a character that has no stages. Its id comes before the others', of whom Kalé holds a full turn.
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    files.push_back({"knowledge/lore/figures/an_old_man.toml",
+                     std::string("schema = 1\n[[entry]]\nid = \"lore.figures.an_old_man.warden\"\n") +
+                         "about = \"test_tollwarden\"\nwhen = [\"true\"]\nspoiler = 0\naudience = [\"all\"]\n" +
+                         "subjects = [\"region:limgrave\"]\ntopics = [\"toll\", \"tollgate\"]\n" +
+                         "near = [\"who else lives\"]\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\n" +
+                         "drafted = \"assisted\"\nreview = \"test\"\n" +
+                         "text = \"An old man takes the toll by the gate.\"\n",
+                     ContentOrigin::Shipped});
+  });
+  const auto comes = [&](const std::string& region) {
+    Moment m;
+    m.player = {line};
+    m.region = region;
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = region;
+      return shape(w.knowledge.knowledge_lines(units_subject(w, "kale"), fs, w.knowledge.derive(fs), talk))
+                 .find("lore.figures.an_old_man.warden") != std::string::npos;
+    });
+  };
+  CHECK(comes("limgrave"));
+  CHECK_FALSE(comes("stormhill"));
+}
+
+TEST_CASE("B167: only a person found in a land has `near` words") {
+  const auto errors = [](const std::string& more) {
+    std::string all;
+    for (const std::string& e : units_errors_adding(
+             "knowledge/lore/figures/by_the_road.toml",
+             "schema = 1\n[[entry]]\nid = \"lore.figures.by_the_road.warden\"\n" + more +
+                 "when = [\"true\"]\nspoiler = 0\naudience = [\"all\"]\ntopics = [\"toll\", \"tollgate\"]\n"
+                 "near = [\"who else lives\"]\nsrc = [\"lore-note:x\"]\ncontent = \"base\"\ndrafted = \"assisted\"\n"
+                 "review = \"test\"\ntext = \"An old man takes the toll by the gate.\"\n")) {
+      all += e + "\n";
+    }
+    return all;
+  };
+  const std::string says = "only a place, or a person found in a land, has words of its own land";
+  CHECK(errors("about = \"test_tollwarden\"\n").find(says) != std::string::npos);
+  CHECK(errors("subjects = [\"region:limgrave\"]\n").find(says) != std::string::npos);
+  CHECK(errors("about = \"test_tollwarden\"\nsubjects = [\"region:limgrave\"]\n") == "");
 }

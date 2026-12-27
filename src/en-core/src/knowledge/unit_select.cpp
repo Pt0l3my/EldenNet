@@ -1055,9 +1055,34 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       }
     });
   }
-  // Most talk names nothing that stands in the land: then no place's words count otherwise than they did.
+  // "Who else is around here?" asks for those of this land who are there still (Lore's B167). A line on a person tells
+  // of a place where they were found, and holds for good; its `near` words count while that place is in the land at
+  // hand and the person's own stage has them alive in it. One without stages is where the line says.
+  const auto still_there = [&](const OpenUnit& u) {
+    if (a_place(u) || u.at_hand.empty() || !in_land(u.subjects)) return false;
+    for (std::size_t p = 0; p < personas_.size() && p < view.personas.size(); ++p) {
+      const std::string& id = personas_[p].id;
+      const bool this_one = std::any_of(u.subjects.begin(), u.subjects.end(), [&id](const std::string& s) {
+        return s.starts_with("npc:") && std::string_view(s).substr(4) == id;
+      });
+      if (!this_one) continue;
+      const KnowledgePersona::StageInfo& now = personas_[p].stages[view.personas[p]];
+      const std::string region = "region:" + (now.at == "here" ? now.named : now.at);
+      return !now.dead && std::find(u.subjects.begin(), u.subjects.end(), region) != u.subjects.end();
+    }
+    return true;
+  };
+  const auto of_person = [&](const OpenUnit& u) {
+    if (!still_there(u)) return 0;
+    int most = 0;
+    for (const std::string& t : u.at_hand) most = std::max(most, land_term(t).score);
+    return most;
+  };
+  // Most talk names nothing that stands in the land, and nobody there: then no words count otherwise than they did.
   bool on_ground = !at_hand.empty() || !pointed.empty();
-  if (on_ground) {
+  const bool of_people = std::any_of(open.begin(), open.end(), [&](const OpenUnit& u) { return of_person(u) > 0; });
+  bool elsewhere = false;  // the talk is of another land
+  if (on_ground || of_people) {
     std::vector<std::string_view> spoken;  // the names said, in the lines this pick reads
     const auto names_of = [&](const Spoken& line) {
       for (const std::string& w : line.words) {
@@ -1082,7 +1107,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       }
     });
     // A name that places of another land answer to, and none of this one: the talk is of that land.
-    on_ground = std::find(answers.begin(), answers.end(), kThere) == answers.end();
+    elsewhere = std::find(answers.begin(), answers.end(), kThere) != answers.end();
+    on_ground = on_ground && !elsewhere;
     // A longer phrase takes its word with it, whether or not the speaker can tell of the place: "the Witchbane Ruins"
     // are not the ruins at hand. One that is a word of this land too ("the manor") takes nothing.
     const auto same = [](const Term* a) { return [a](const Term* b) { return same_phrase(a->words, b->words); }; };
@@ -1094,7 +1120,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     });
   }
   const auto touched = [&](const OpenUnit& u) {
-    if (!on_ground || !a_place(u)) return said(u.topics, none_out);
+    if (!a_place(u)) return said(u.topics, none_out) + (elsewhere ? 0 : of_person(u));
+    if (!on_ground) return said(u.topics, none_out);
     if (!in_land(u.subjects)) {
       return said(u.topics, [&](const Term& t) {
         const auto within = [&](const Term* h) { return phrase_in(t.words, h->words); };

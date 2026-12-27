@@ -428,7 +428,8 @@ struct Reader {
     return looks;
   }
 
-  // `near` (Lore's B140) is for a thing that stands in a land, and says nothing that a topic of its unit says already.
+  // `near` (Lore's B140) is for a thing that stands in a land, or for somebody found in one (B167), and says nothing
+  // that a topic of its unit says already.
   void near_of(const LoreEntry& e) {
     const auto has = [](const std::vector<std::string>& in, const std::string& w) {
       return std::any_of(in.begin(), in.end(), [&](const std::string& t) { return same_topic(t, w); });
@@ -437,7 +438,11 @@ struct Reader {
       const std::string where = p != nullptr ? p->at : e.at;
       const std::size_t line = p != nullptr ? p->line : e.line;
       if (near_words.empty()) return;
-      if (e.category != "places") error(line, where + ".near", "only a place has words of its own land");
+      const auto a_land = [](const std::string& s) { return s.starts_with("region:"); };
+      const bool found_there = !e.about.empty() && std::any_of(e.subjects.begin(), e.subjects.end(), a_land);
+      if (e.category != "places" && !found_there) {
+        error(line, where + ".near", "only a place, or a person found in a land, has words of its own land");
+      }
       for (std::size_t i = 0; i < near_words.size(); ++i) {
         const std::string& w = near_words[i];
         if (has(e.topics, w) || (p != nullptr && (has(p->topics, w) || has(e.at_hand, w)))) {
