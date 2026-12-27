@@ -265,8 +265,8 @@ known topic fact s0 text lore.places.weeping_peninsula.headland#witchbane
 known topic fact s0 text lore.places.weeping_peninsula.landmarks
     The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there.
 known topic fact s0 text lore.places.weeping_peninsula.landmarks#soldiers
-    The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at
-    the Stormgate.
+    The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return, are
+    Godrick's, like those at the Stormgate.
 known topic fact s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic fact s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
@@ -449,6 +449,24 @@ known topic rumour s0 v0 lore.figures.carian.rennala#queen
 known topic rumour s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+    Beside the highway in the south of Caelid lies a dragon that is rotting alive. It still rises at whoever comes near.
+    Its name is Ekzykes.
+known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+    On the long bridge of the Dragonbarrow, on the way to the Bestial Sanctum, a grey dragon falls on whoever crosses.
+    Its name is Greyll.
+known topic rumour s0 v0 lore.figures.dragons.smarag#seen
+    In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
+    name is Smarag.
+known topic rumour s0 text lore.figures.dragons.adula
+    About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
+    Adula.
+known topic rumour s0 v0 lore.figures.dragons.makar#seen
+    At the top of the Ruin-Strewn Precipice, across the old way up to the Altus Plateau, lies a great crawling wyrm with
+    fire dripping from its jaws. Its name is Makar.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s0 text lore.figures.golden_lineage.marika#by_name
     The best known of Marika's children are Godwyn, by Godfrey, and the twins Malenia and Miquella, by Radagon.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
@@ -886,6 +904,7 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.smarag#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.summonwater#boatman
@@ -898,6 +917,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s0 v1 lore.figures.dragons.smarag#seen
+    The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1023,8 +1044,19 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.jerren#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+- known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+- known topic rumour s0 v0 lore.figures.dragons.makar#seen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ self - - s1 text bereaved
+    Your daughter is dead by the road where she waited for you. You have sworn to be revenged for her.
++ self - - s1 text us_castle
+    This Tarnished killed the great misbegotten that held your castle, and so left you free to go to your daughter.
++ known topic fact s1 text met_first
+    You first met this Tarnished at your post at Castle Morne, and told them you would not leave it while the castle's
+    sword was unsafe.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1032,10 +1064,18 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s2 v1 lore.figures.as_found.jerren#seen
-    An old swordsman of the Redmanes, in a ragged pointed hood, long spoke for Redmane Castle to whoever reached it. He
-    has gone from there since.
+    The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.ekzykes#seen
+    The dragon Ekzykes, which lay rotting beside the highway in the south of Caelid, is seen there no more.
++ known topic rumour s1 v1 lore.figures.dragons.greyll#seen
+    The grey dragon Greyll, which kept the long bridge on the way to the Bestial Sanctum, is seen there no more.
++ known topic rumour s1 v1 lore.figures.dragons.makar#seen
+    The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate

@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["hunted a man for a time at the old ruins in the Mistwood. He has gone on since"]
+prompt_has = ["who hunted a man at the old ruins in the Mistwood has gone from there"]
 prompt_lacks = ["has been seen at the old ruins"]
 
 [[step]]
@@ -66,7 +66,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["He has left it since"]
+prompt_has = ["used to rob those who came into Murkwater Cave has gone from there"]
 prompt_lacks = ["Patches is still", "begs and bargains when he loses"]
 
 [[step]]
@@ -95,7 +95,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["sat alone in the Stormhill Shack for a time"]
+prompt_has = ["grieving for her companions in the Stormhill Shack has gone from there"]
 prompt_lacks = ["has been seen sitting alone"]
 
 [[step]]

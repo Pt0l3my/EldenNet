@@ -99,6 +99,22 @@ text    = "The Shaded Castle, in the north of the Altus Plateau, stands in a mar
   lexicon = ["House", "Marais"]
   text    = "The Shaded Castle was long the seat of House Marais, headsmen from father to son."
 
+  # B172: who holds it now. That he hunted sellers for their bells is not here.
+  [[entry.part]]
+  id      = "holder"
+  audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:hunter~rumour"]
+  topics  = ["elemer", "holds the shaded castle", "knight in briars", "briar knight", "red briars", "red thorns"]
+  lexicon = ["Elemer"]
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.shaded_lord')"]
+    spoiler = 2
+    text    = "Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead."
+
 # B140: the soldiers in gold, whom one meets on every road up here.
 [[entry]]
 id      = "lore.places.altus.guard"

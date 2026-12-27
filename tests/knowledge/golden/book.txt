@@ -7,24 +7,29 @@
 @ after_morgott: 348 records, 44 locked texts open
 @ after_radahn: 345 records, 23 locked texts open
 @ after_rykard: 347 records, 23 locked texts open
-@ ashen: 365 records, 98 locked texts open
+@ ashen: 365 records, 99 locked texts open
 @ capital_reached: 347 records, 20 locked texts open
 @ erdtree_burned: 361 records, 73 locked texts open
 @ festival: 345 records, 22 locked texts open
 @ fresh: 345 records, 0 locked texts open
 @ lake_no_rune: 345 records, 0 locked texts open
-@ late_on: 355 records, 103 locked texts open
+@ late_on: 355 records, 109 locked texts open
 @ midway: 347 records, 45 locked texts open
 @ two_runes: 345 records, 15 locked texts open
-= 804 texts open from the start, 161 locked
+= 813 texts open from the start, 168 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
+lore.figures.dragons.ekzykes#seen~1 event: late_on
 beast.fortissax@fortissax place: after_mohg, ashen, erdtree_burned
 beast.god_serpent@god_serpent event: after_rykard, ashen, late_on, midway
+lore.figures.dragons.greyll#seen~1 event: late_on
+lore.figures.dragons.lansseax#seen~1 event: late_on
+lore.figures.dragons.makar#seen~1 event: late_on
 beast.placidusax@placidusax place: ashen, late_on
 beast.placidusax#fall event: -
 beast.regal_ancestor@regal_ancestor place: after_mohg, ashen, erdtree_burned
+lore.figures.dragons.smarag#seen~1 event: ashen
 beast.theodorix@theodorix place: ashen, erdtree_burned
 lore.peoples.merchants.road_traders#curse event: after_mohg, ashen, erdtree_burned
 lore.peoples.omens.horned#royal event: after_mohg, after_morgott, ashen, erdtree_burned, late_on
@@ -126,6 +131,7 @@ lore.figures.the_hold.dung_eater#room~1 event: after_mohg, ashen, late_on
 lore.figures.the_hold.dung_eater#room~2 event: ashen, late_on
 lore.figures.the_hold.dung_eater#room~3 event: late_on
 lore.figures.the_hold.dung_eater#cries event: ashen
+lore.figures.as_found.edgar#seen~1 event: late_on
 lore.figures.further_on.millicent_on_the_plateau#seen~0 event: after_morgott, late_on, midway
 lore.figures.further_on.millicent_on_the_plateau#seen~1 event: after_morgott, late_on
 lore.figures.further_on.millicent_on_the_plateau#seen~2 event: after_morgott
@@ -150,6 +156,7 @@ person.siluria@siluria place: after_mohg, ashen, erdtree_burned
 person.phillia@phillia place: ashen, erdtree_burned
 person.rykard@rykard place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned, late_on, midway
 person.rykard#fall event: after_rykard, ashen, late_on, midway
+lore.places.altus.shaded_castle#holder~1 event: late_on
 lore.places.caelid.redmane_castle#festival~1 event: festival, midway
 lore.places.caelid.redmane_castle#festival~2 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned,
     late_on
