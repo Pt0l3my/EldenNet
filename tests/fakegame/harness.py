@@ -9416,7 +9416,7 @@ def browse_forget(paths, out):
             view.sub(E, topic)
         view.wait(E, "payloads", lambda b: any(x.get("ended") == "shown" for x in rows(b)), timeout=150)
         ask = lambda name, **args: view.command(E, name, args)
-        out["open"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["open"] = ask("memory.forget_npc", id=FORGET_KEEPER, confirm=True)
         view.wait(E, "memories/1", lambda b: any(x.get("id") == FORGET_KEEPER for x in rows(b)), timeout=60)
         listed = view.wait(E, "conversations/1", lambda b: len(rows(b)) == 1, timeout=15)
         talk = "conversation/" + rows(listed)[0]["id"]
@@ -9424,7 +9424,7 @@ def browse_forget(paths, out):
         out["said"] = view.wait(E, talk, lambda b: len(b.get("lines", [])) >= 4, timeout=60)
         out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
                                    lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
-        out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
+        out["unconfirmed"] = ask("memory.forget_npc", id=FORGET_KEEPER)
         out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
         # An archive of them all in their folder, as the menu's button leaves one (the browser saves its own elsewhere):
         # it goes with them.
@@ -9433,7 +9433,7 @@ def browse_forget(paths, out):
         with open(os.path.join(logs, out["packed"]["file"]["name"]), "wb") as f:
             f.write(view.download(out["packed"]))
         out["archives"] = [n for n in os.listdir(logs) if n.endswith(".7z")]
-        out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
+        out["npc"] = ask("memory.forget_npc", id=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
         for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were

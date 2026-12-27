@@ -1345,7 +1345,7 @@ std::string MemoryPages::command(std::string_view name, const json& args, const 
     requests_.push_back(MemoryRequest{MemoryRequest::Kind::ForgetJourney, f->current, {}, 0, ask});
     return {};
   }
-  const auto key = args.find("key");
+  const auto key = args.find("id");  // the row's, under the word the page's action names (space.toml)
   if (key == args.end() || !key->is_string()) return "invalid_value";
   const auto k = member_key(key->get<std::string>());
   if (!k) return "invalid_value";
