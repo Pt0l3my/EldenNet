@@ -457,6 +457,14 @@ that the entry Talk starts in it. The menus' number for a person's list (`npc_me
 when it is up. A run opens 64 places in all, and a line with both gone takes four: so two changes, of eight lines each
 at the most.
 
+**What it showed (round 63, 2026-12-27).** The list opened by itself both times after words that were neither heard nor
+seen, and worked as ever. His last words, after the list was closed, were heard and seen: the program had let go after a
+second without a line, while the list was open. So for the takeover: hold a person's lines hidden for as long as the
+menus' number for a person's list is not 0, and count the silence only from there, two seconds of it, for his last words
+came up to 1.1 s after the list had gone. That number LIKELY also says which entry was chosen. The second change was not
+played as planned, for the entry it named was gone after one use; the player talked to him anew, which was a second
+proof of the same.
+
 **A choice inside a talk (package 72; proposed by the owner and allowed by them, both on 2026-12-27).** They named two
 scenes for a new test character: the guide's first offer at a grace, and after it the witch's first meeting at the
 ruined church. Round 45 read both. Engine's advice (K1281), and the plan: the witch alone. The takeover leaves the guide
