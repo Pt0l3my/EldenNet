@@ -330,7 +330,7 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
 
   f = samples_world();
   const auto tried = [&](const char* person) { return s.body(std::string("voice.person/") + person, now())["tried"]; };
-  constexpr std::string_view kBefore = "Try it has your speech server say a sentence in this voice.";
+  constexpr const char* kBefore = "Try it has your speech server say a sentence in this voice.";
   CHECK(tried("lantern_keeper")["sentence"] == kBefore);
   v.tried = VoiceFacts::Try::Running;
   v.tried_as = "lantern_keeper";
