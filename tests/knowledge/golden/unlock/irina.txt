@@ -291,7 +291,7 @@ known topic fact s0 text lore.places.weeping_peninsula.wayside#forest_tower
 known topic fact s0 v0 lore.places.weeping_peninsula.talk#now
     The talk on the Weeping Peninsula is of Castle Morne, whose servants rose against their masters and took it.
 known topic fact s0 text lore.places.weeping_peninsula.animals
-    Sheep and tortoises graze on the Weeping Peninsula, and harm nobody. The wolves do, and so do the great bats.
+    The sheep and tortoises of the Weeping Peninsula are harmless, but its wolves and great bats are not.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -757,7 +757,7 @@ known topic rumour s0 text lore.places.altus.traders
 known topic rumour s0 v0 lore.places.altus.talk#now
     The talk on the Altus Plateau is, as ever, of Leyndell, and of the king there whom no one sees.
 known topic rumour s0 text lore.places.altus.animals
-    Tortoises and hares live on the Altus Plateau, and harm nobody. The bears there do.
+    The tortoises and hares of the Altus Plateau are harmless, but its bears are not.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -888,7 +888,7 @@ known topic rumour s0 text lore.places.limgrave.way_out
 known topic rumour s1 v1 lore.places.limgrave.talk#now
     The talk in Limgrave is of the death of its lord, and of the road through his castle, which lies open now.
 known topic rumour s0 text lore.places.limgrave.animals
-    Sheep, deer and hares graze in Limgrave, and harm nobody. The wolves do, and so do the bears of the Mistwood.
+    The sheep, deer and hares of Limgrave are harmless, but its wolves and the bears of the Mistwood are not.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -909,8 +909,8 @@ known topic rumour s0 text lore.places.liurnia.traders
 known topic rumour s0 v0 lore.places.liurnia.talk#now
     The talk by the lake is, as ever, of the academy, and of why its gates are shut.
 known topic rumour s0 text lore.places.liurnia.animals
-    Deer and tortoises live about Liurnia's lake, and harm nobody. The danger is in the water, from huge crabs and great
-    lobsters.
+    The deer and tortoises about Liurnia's lake are harmless, but the huge crabs and great lobsters in its water are
+    not.
 known topic rumour s0 text lore.places.mountaintops.traders
     On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic rumour s0 text lore.places.mountaintops.animals
