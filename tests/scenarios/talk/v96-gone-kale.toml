@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["Varré is there no longer."]
+prompt_has = ["That was Varré, who is there no longer."]
 
 [[step]]
 do = "esc"
@@ -65,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["Roderika is there no longer."]
+prompt_has = ["That was Roderika, who is there no longer."]
 
 [[step]]
 do = "esc"
@@ -93,4 +93,4 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["is there no longer."]
+prompt_has = ["who is there no longer."]

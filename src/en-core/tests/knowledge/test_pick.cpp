@@ -667,7 +667,7 @@ TEST_CASE("V95: a line on one who has left says so with the name") {
     });
   };
   const std::string gone = "A stranger who waited by the castle road has gone from there.";
-  CHECK(told("    left    = true\n", "Do you know Orven?") == gone + " Orven is there no longer.");
+  CHECK(told("    left    = true\n", "Do you know Orven?") == gone + " That was Orven, who is there no longer.");
   CHECK(told("", "Do you know Orven?") == gone + " That is Orven.");
 }
 

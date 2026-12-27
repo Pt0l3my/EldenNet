@@ -1719,7 +1719,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const bool said = phrase_in(name, newest.words) ||  // where a misspelled name was read as this one
                       std::any_of(talk.player.begin(), talk.player.end(),
                                   [&name](const std::string& line) { return phrase_in(name, topic_words(line)); });
-    if (said) l.text += u->left ? " " + u->named + " is there no longer." : " That is " + u->named + ".";
+    // "Yura is there no longer." alone is read as a second person beside the one the line describes (V113, V114).
+    if (said) l.text += u->left ? " That was " + u->named + ", who is there no longer." : " That is " + u->named + ".";
   }
   return out;
 }
