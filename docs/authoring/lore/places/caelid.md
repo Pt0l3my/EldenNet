@@ -177,6 +177,8 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
     shuffle about it, and one keeps to a corner inside.
     *2026-12-27, after V94:* the line says that it lies far to the west of Sellia and that nobody lives there [WIKI s0:
     no person and no merchant], since the sage who lives in a shack near Sellia took it for his own.
+    *2026-12-27, after V95:* he still did in 3 of 8 replies of the smaller model, so the line now begins with what it
+    is, "a hut where nobody lives", and says where it lies after that. Nothing in it is new.
   - [WIKI s0] The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the
     town, beyond its sealed door.
   - [WIKI s0] The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it,
