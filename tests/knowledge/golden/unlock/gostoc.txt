@@ -487,6 +487,9 @@ known topic rumour s0 v0 lore.figures.as_found.jerren#seen
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.
+known topic rumour s0 v0 lore.figures.as_found.edgar#seen
+    Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
+    servants rose.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.loretta
@@ -824,7 +827,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -834,7 +837,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ after_mohg
 = as @ fresh
@@ -854,7 +858,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -879,7 +883,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ after_morgott
 = as @ fresh
@@ -899,7 +904,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -924,7 +929,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ after_radahn
 = as @ fresh
@@ -943,10 +949,10 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -965,7 +971,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ after_rykard
 = as @ fresh
@@ -983,7 +990,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -1001,7 +1008,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ ashen
 = as @ fresh
@@ -1026,10 +1034,9 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1065,7 +1072,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ capital_reached
 = as @ fresh
@@ -1083,7 +1091,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -1101,7 +1109,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ erdtree_burned
 = as @ fresh
@@ -1125,7 +1134,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s2 v2 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1154,7 +1163,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ festival
 = as @ fresh
@@ -1173,7 +1183,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -1193,7 +1203,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == gostoc @ lake_no_rune
 = as @ fresh
@@ -1222,6 +1233,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.jerren#seen
+- known topic rumour s0 v0 lore.figures.as_found.edgar#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1240,32 +1252,30 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s1 text stock_food
     Of food there are only pickled fowl's feet for sale here.
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
-    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
-    there in the arts of battle. He has gone on since.
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
 + known topic fact s1 v1 lore.figures.as_found.kenneth#seen
-    A nobleman in a rich robe, of the house of Haight, called down to passers-by from a ruin in the east of Limgrave for
-    a time. He has gone down from it since.
+    The nobleman in a rich robe, of the house of Haight, who called down to passers-by from a ruin in the east of
+    Limgrave has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.patches#seen
-    A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since.
+    The bald man with a spear and a shield who used to rob those who came into Murkwater Cave has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.blaidd#seen
-    A tall warrior with the head of a wolf hunted a man for a time at the old ruins in the Mistwood. He has gone on
-    since.
+    The tall warrior with the head of a wolf who hunted a man at the old ruins in the Mistwood has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.varre#seen
-    A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been
+    The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their
-    own kind. He has gone on since.
+    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
+    Tarnished who kill their own kind.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
-    A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late.
+    The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1281,8 +1291,9 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s2 v1 lore.figures.as_found.jerren#seen
-    An old swordsman of the Redmanes, in a ragged pointed hood, long spoke for Redmane Castle to whoever reached it. He
-    has gone from there since.
+    The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there.
++ known topic rumour s1 v1 lore.figures.as_found.edgar#seen
+    The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1312,14 +1323,13 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
-    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
-    there in the arts of battle. He has gone on since.
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1349,7 +1359,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
-    A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
+    The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -1367,4 +1377,5 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.

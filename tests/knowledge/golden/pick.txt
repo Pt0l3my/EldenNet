@@ -112,6 +112,7 @@ always  fact    stock_lacks
 =4      rumour  lore.places.stormhill.hill#carriages
 
 == irina_after_a_fight_near: irina at fresh
+=3      fact    lore.figures.as_found.edgar#seen
 =3      fact    lore.places.weeping_peninsula.headland#castle
 
 == nepheli_sees_the_smith_fall: nepheli_loux at after_godrick

@@ -631,7 +631,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 
@@ -654,7 +655,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -688,7 +690,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -713,8 +716,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -725,7 +728,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -752,7 +756,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -804,7 +809,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -905,7 +911,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -940,7 +947,8 @@ known topic rumour s0 text lore.things.wayside.skulls
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -974,7 +982,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -1022,11 +1031,11 @@ known topic rumour s0 text lore.things.wayside.skulls
 + news - fact s2 text tree_burned_own
     The great tree has gone up in flames.
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
-    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
-    there in the arts of battle. He has gone on since.
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1138,11 +1147,11 @@ known topic rumour s0 text lore.things.wayside.skulls
 + self - - s1 text by_the_fire
     You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for.
 + known topic fact s2 v1 lore.figures.as_found.bernahl#seen
-    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
-    there in the arts of battle. He has gone on since.
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1238,7 +1247,8 @@ known topic rumour s0 text lore.things.wayside.skulls
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord

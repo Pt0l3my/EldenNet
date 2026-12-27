@@ -144,6 +144,15 @@ known topic fact s0 text lore.figures.carian.rennala#left
     of it.
 known topic fact s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic fact s0 v0 lore.figures.dragons.smarag#seen
+    In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
+    name is Smarag.
+known topic fact s0 text lore.figures.dragons.adula
+    About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
+    Adula.
+known topic fact s0 v0 lore.figures.dragons.makar#seen
+    At the top of the Ruin-Strewn Precipice, across the old way up to the Altus Plateau, lies a great crawling wyrm with
+    fire dripping from its jaws. Its name is Makar.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -613,6 +622,9 @@ known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
+known topic rumour s0 v0 lore.figures.as_found.edgar#seen
+    Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
+    servants rose.
 known topic rumour s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
@@ -934,8 +946,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks
     The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#soldiers
-    The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at
-    the Stormgate.
+    The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return, are
+    Godrick's, like those at the Stormgate.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
     The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
@@ -1110,8 +1122,8 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1140,6 +1152,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 == sellen @ ashen
 = as @ after_godrick
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.figures.dragons.smarag#seen
 - known topic fact s0 v0 lore.places.limgrave.summonwater#boatman
 - known topic fact s0 v0 lore.places.limgrave.sentinel_road#rider
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
@@ -1154,6 +1167,8 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 v1 lore.figures.dragons.smarag#seen
+    The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v1 lore.places.limgrave.summonwater#boatman
@@ -1175,8 +1190,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1320,6 +1334,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 - known topic fact s0 v0 lore.figures.as_found.thops#seen
 - known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.figures.dragons.makar#seen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
@@ -1327,37 +1342,40 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 - known topic rumour s0 v0 lore.figures.as_found.bernahl#seen
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v0 lore.figures.as_found.alexander#seen
+- known topic rumour s0 v0 lore.figures.as_found.edgar#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
 + known topic fact s1 v1 lore.figures.as_found.kenneth#seen
-    A nobleman in a rich robe, of the house of Haight, called down to passers-by from a ruin in the east of Limgrave for
-    a time. He has gone down from it since.
+    The nobleman in a rich robe, of the house of Haight, who called down to passers-by from a ruin in the east of
+    Limgrave has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.patches#seen
-    A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since.
+    The bald man with a spear and a shield who used to rob those who came into Murkwater Cave has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.blaidd#seen
-    A tall warrior with the head of a wolf hunted a man for a time at the old ruins in the Mistwood. He has gone on
-    since.
+    The tall warrior with the head of a wolf who hunted a man at the old ruins in the Mistwood has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
-    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
+    The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.varre#seen
-    A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been
+    The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their
-    own kind. He has gone on since.
+    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
+    Tarnished who kill their own kind.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
-    A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late.
+    The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 v1 lore.figures.as_found.thops#seen
-    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
 + known topic fact s2 v1 lore.figures.as_found.boggart#seen
-    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
-    He has gone on since.
+    The rough man in an iron mask who long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows, has gone
+    from there.
 + known topic fact s3 v1 lore.figures.as_found.hyetta#seen
-    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
-    She has gone on since.
+    The blind young woman who was met here and there about Liurnia's lake, asking travellers for a certain fruit, has
+    gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v1 lore.figures.dragons.makar#seen
+    The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
@@ -1374,14 +1392,15 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s2 v1 lore.figures.as_found.bernahl#seen
-    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
-    there in the arts of battle. He has gone on since.
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
++ known topic rumour s1 v1 lore.figures.as_found.edgar#seen
+    The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
@@ -1406,7 +1425,7 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 - known topic rumour s1 v1 lore.places.weeping_peninsula.rule#lord
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
-    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
+    The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
@@ -1421,14 +1440,13 @@ known topic fact s0 text lore.powers.moon_and_stars.stars#moon
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s2 v1 lore.figures.as_found.bernahl#seen
-    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
-    there in the arts of battle. He has gone on since.
+    The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his
+    silver helm, and gave lessons in the arts of battle.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from
+    there.
 + known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival

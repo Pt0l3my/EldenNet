@@ -1057,7 +1057,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   }
   // "Who else is around here?" asks for those of this land who are there still (Lore's B167). A line on a person tells
   // of a place where they were found, and holds for good; its `near` words count while that place is in the land at
-  // hand and the person's own stage has them alive in it. One without stages is where the line says.
+  // hand and the person's own stage has them alive in it. One whose stages name no place is where the line says: so is
+  // every character without a persona file.
   const auto still_there = [&](const OpenUnit& u) {
     if (a_place(u) || u.at_hand.empty() || !in_land(u.subjects)) return false;
     for (std::size_t p = 0; p < personas_.size() && p < view.personas.size(); ++p) {
@@ -1069,8 +1070,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       const auto& stages = personas_[p].stages;
       if (stages.empty()) return true;
       const KnowledgePersona::StageInfo& now = stages[std::min(view.personas[p], stages.size() - 1)];
-      const std::string region = "region:" + (now.at == "here" ? now.named : now.at);
-      return !now.dead && std::find(u.subjects.begin(), u.subjects.end(), region) != u.subjects.end();
+      const std::string& at = now.at == "here" ? now.named : now.at;
+      if (now.dead || at.empty()) return !now.dead;
+      return std::find(u.subjects.begin(), u.subjects.end(), "region:" + at) != u.subjects.end();
     }
     return true;
   };

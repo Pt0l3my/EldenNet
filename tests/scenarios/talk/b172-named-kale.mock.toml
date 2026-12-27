@@ -1,0 +1,23 @@
+# The replies of b172-named-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "A dutiful sort, by what I hear."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nobody I would sell to twice."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Something big that sleeps badly by a road."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "He never bought a thing from me."
+first_token_ms = 600
+chunk_ms = 40

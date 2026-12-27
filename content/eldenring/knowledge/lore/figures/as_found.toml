@@ -24,7 +24,7 @@ src     = ["lore-note:figures.as_found.bernahl"]
 lexicon = ["Warmaster", "Shack", "Stormhill"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -37,7 +37,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('bernahl.at_manor')"]
     spoiler = 2
-    text    = "A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons there in the arts of battle. He has gone on since."
+    text    = "The veteran knight who long kept the Warmaster's Shack on Stormhill has gone from there. He had beasts worked on his silver helm, and gave lessons in the arts of battle."
 
 [[entry]]
 id      = "lore.figures.as_found.gostoc"
@@ -69,7 +69,7 @@ src     = ["lore-note:figures.as_found.kenneth"]
 lexicon = ["Haight", "Limgrave"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -82,7 +82,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('kenneth.at_fort')"]
     spoiler = 1
-    text    = "A nobleman in a rich robe, of the house of Haight, called down to passers-by from a ruin in the east of Limgrave for a time. He has gone down from it since."
+    text    = "The nobleman in a rich robe, of the house of Haight, who called down to passers-by from a ruin in the east of Limgrave has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.patches"
@@ -97,7 +97,7 @@ src     = ["lore-note:figures.as_found.patches"]
 lexicon = ["Murkwater", "Cave"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -110,7 +110,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('patches.lake')"]
     spoiler = 1
-    text    = "A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since."
+    text    = "The bald man with a spear and a shield who used to rob those who came into Murkwater Cave has gone from there."
 
     [[entry.part.version]]
     when    = ["passed('patches.ambush_again') || passed('patches.last_shop') || passed('patches.begged_off')"]
@@ -131,7 +131,7 @@ src     = ["lore-note:figures.as_found.roderika"]
 lexicon = ["Stormhill", "Shack"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -144,7 +144,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('roderika.in_hold')"]
     spoiler = 1
-    text    = "A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has gone on since."
+    text    = "The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.blaidd"
@@ -160,7 +160,7 @@ src     = ["lore-note:figures.as_found.blaidd"]
 lexicon = ["Mistwood"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -173,7 +173,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('blaidd.sworn')"]
     spoiler = 2
-    text    = "A tall warrior with the head of a wolf hunted a man for a time at the old ruins in the Mistwood. He has gone on since."
+    text    = "The tall warrior with the head of a wolf who hunted a man at the old ruins in the Mistwood has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.jerren"
@@ -189,7 +189,7 @@ src     = ["lore-note:figures.as_found.jerren"]
 lexicon = ["Redmanes", "Redmane", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -202,7 +202,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('jerren.at_the_body')"]
     spoiler = 2
-    text    = "An old swordsman of the Redmanes, in a ragged pointed hood, long spoke for Redmane Castle to whoever reached it. He has gone from there since."
+    text    = "The old swordsman of the Redmanes, in a ragged pointed hood, who long spoke for Redmane Castle has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.iji"
@@ -252,7 +252,7 @@ src     = ["lore-note:figures.as_found.rya"]
 lexicon = ["Liurnia"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -265,7 +265,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('rya.on_plateau') || passed('rya.at_home')"]
     spoiler = 2
-    text    = "A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since."
+    text    = "The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.tanith"
@@ -296,7 +296,7 @@ src     = ["lore-note:figures.as_found.varre"]
 lexicon = ["Limgrave"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -309,7 +309,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('varre.audience')"]
     spoiler = 2
-    text    = "A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been there of late."
+    text    = "The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been there of late."
 
 [[entry]]
 id      = "lore.figures.as_found.kale"
@@ -341,7 +341,7 @@ src     = ["lore-note:figures.as_found.yura"]
 lexicon = ["Agheel", "Lake", "Tarnished"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -354,7 +354,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('yura.near_academy')"]
     spoiler = 1
-    text    = "A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their own kind. He has gone on since."
+    text    = "The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting Tarnished who kill their own kind."
 
 [[entry]]
 id      = "lore.figures.as_found.boc"
@@ -368,7 +368,7 @@ src     = ["lore-note:figures.as_found.boc"]
 lexicon = ["Agheel", "Lake"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -381,7 +381,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('boc.collapsed') || passed('boc.things_back') || passed('boc.attendant')"]
     spoiler = 1
-    text    = "A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late."
+    text    = "The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late."
 
 [[entry]]
 id      = "lore.figures.as_found.irina"
@@ -412,7 +412,7 @@ src     = ["lore-note:figures.as_found.alexander"]
 lexicon = ["Stormhill"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -425,7 +425,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('alexander.tunnel') || passed('alexander.festival')"]
     spoiler = 2
-    text    = "A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone on since."
+    text    = "The huge living jar that was stuck fast in the ground in the north of Stormhill is out of it now, and has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.nepheli"
@@ -440,7 +440,7 @@ src     = ["lore-note:figures.as_found.nepheli"]
 lexicon = ["Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B77-gone-on-since"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -452,7 +452,7 @@ review  = "B77-gone-on-since"
     [[entry.part.version]]
     when    = ["flag('boss.godrick') && !passed('nepheli.lord')"]
     spoiler = 1
-    text    = "A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since."
+    text    = "The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.rogier"
@@ -467,7 +467,7 @@ src     = ["lore-note:figures.as_found.rogier"]
 lexicon = ["Stormveil", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B77-gone-on-since"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -478,7 +478,7 @@ review  = "B77-gone-on-since"
     [[entry.part.version]]
     when    = ["flag('boss.godrick')"]
     spoiler = 1
-    text    = "A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since."
+    text    = "The sorcerer in a pointed hat who rested in Stormveil Castle's chapel has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.thops"
@@ -493,7 +493,7 @@ src     = ["lore-note:figures.as_found.thops"]
 lexicon = ["Church", "Irith"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -506,7 +506,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('thops.dead')"]
     spoiler = 2
-    text    = "A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late."
+    text    = "The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of late."
 
 [[entry]]
 id      = "lore.figures.as_found.miriel"
@@ -538,7 +538,7 @@ src     = ["lore-note:figures.as_found.boggart"]
 lexicon = ["Boilprawn", "Shack", "Liurnia"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -551,7 +551,7 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('boggart.at_moat')"]
     spoiler = 2
-    text    = "A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows. He has gone on since."
+    text    = "The rough man in an iron mask who long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows, has gone from there."
 
 [[entry]]
 id      = "lore.figures.as_found.gowry"
@@ -583,7 +583,7 @@ src     = ["lore-note:figures.as_found.hyetta"]
 lexicon = ["Liurnia"]
 content = "base"
 drafted = "assisted"
-review  = "B171-who-has-left"
+review  = "B173-gone-said-first"
 
   [[entry.part]]
   id      = "seen"
@@ -596,4 +596,48 @@ review  = "B171-who-has-left"
     [[entry.part.version]]
     when    = ["passed('hyetta.at_door') && passed('irina.letter_taken') && reached('liurnia')"]
     spoiler = 3
-    text    = "A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit. She has gone on since."
+    text    = "The blind young woman who was met here and there about Liurnia's lake, asking travellers for a certain fruit, has gone from there."
+
+# B172: two whom the Tarnished asks for by name. The second goes on with his follower (`further_on`).
+[[entry]]
+id      = "lore.figures.as_found.edgar"
+about   = "edgar"
+audience = ["home:weeping_peninsula", "home:limgrave~rumour", "kind:soldier~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+subjects = ["region:weeping_peninsula"]
+topics  = ["edgar", "commander of castle morne", "commands castle morne", "in charge of castle morne", "lord of castle morne"]
+near    = ["commander", "in command", "in charge", "commands the castle", "who else lives", "met anyone", "people around here", "anyone here who can"]
+src     = ["lore-note:figures.as_found.edgar"]
+lexicon = ["Castle", "Morne", "Edgar"]
+content = "base"
+drafted = "assisted"
+review  = "B172-asked-by-name"
+
+  [[entry.part]]
+  id      = "seen"
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's servants rose."
+
+    [[entry.part.version]]
+    when    = ["passed('edgar.at_body')"]
+    spoiler = 1
+    text    = "The knight Edgar, who commanded Castle Morne, has left the castle."
+
+[[entry]]
+id      = "lore.figures.as_found.goldmask"
+about   = "goldmask"
+audience = ["home:altus", "kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["!passed('corhyn.in_capital')"]
+spoiler = 0
+subjects = ["region:altus"]
+topics  = ["goldmask", "golden mask", "gold mask", "mask of gold", "silent man", "his arms held out"]
+near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
+src     = ["lore-note:figures.as_found.goldmask"]
+lexicon = ["Forest-Spanning", "Greatbridge", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B172-asked-by-name"
+text    = "At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden mask. He holds out his arms, and answers no one."

@@ -210,6 +210,15 @@ known topic fact s0 text lore.figures.carian.rennala#left
     of it.
 known topic fact s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic fact s0 v0 lore.figures.dragons.smarag#seen
+    In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
+    name is Smarag.
+known topic fact s0 text lore.figures.dragons.adula
+    About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
+    Adula.
+known topic fact s0 v0 lore.figures.dragons.makar#seen
+    At the top of the Ruin-Strewn Precipice, across the old way up to the Altus Plateau, lies a great crawling wyrm with
+    fire dripping from its jaws. Its name is Makar.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -816,9 +825,15 @@ known topic rumour s0 text lore.figures.as_found.tanith
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
+known topic rumour s0 text lore.figures.as_found.goldmask
+    At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
+    mask. He holds out his arms, and answers no one.
 known topic rumour s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman, fought Radahn in Caelid. She was sworn as the blade of her twin brother,
     Miquella.
@@ -1362,7 +1377,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v1 lore.places.limgrave.castle#lord
@@ -1399,7 +1415,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1470,6 +1487,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
@@ -1481,7 +1499,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1553,7 +1572,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1605,7 +1625,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1640,6 +1661,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.figures.dragons.smarag#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -1661,9 +1683,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 v1 lore.figures.dragons.smarag#seen
+    The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1693,8 +1718,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1783,7 +1807,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1826,6 +1851,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
@@ -1837,7 +1863,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1946,7 +1973,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1985,6 +2013,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.figures.as_found.thops#seen
 - known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
+- known topic fact s0 v0 lore.figures.dragons.makar#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
@@ -1994,6 +2023,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.as_found.roderika#seen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
@@ -2005,17 +2035,20 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
-    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
+    The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.thops#seen
-    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
 + known topic fact s2 v1 lore.figures.as_found.boggart#seen
-    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
-    He has gone on since.
+    The rough man in an iron mask who long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows, has gone
+    from there.
 + known topic fact s3 v1 lore.figures.as_found.hyetta#seen
-    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
-    She has gone on since.
+    The blind young woman who was met here and there about Liurnia's lake, asking travellers for a certain fruit, has
+    gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s1 v1 lore.figures.dragons.makar#seen
+    The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -2045,8 +2078,10 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
@@ -2107,7 +2142,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + known topic fact s2 v1 lore.figures.as_found.rya#seen
-    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
+    The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
@@ -2120,8 +2155,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
@@ -2171,7 +2205,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
 + known topic fact s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
