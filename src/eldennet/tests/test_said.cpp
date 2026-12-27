@@ -83,8 +83,9 @@ TEST_CASE("said: a sentence as it is written, and as it goes to the speech serve
     if (gone) continue;
     const std::string said_as = p["said"].value_or(std::string("?"));
     CHECK(voice::to_say(written) == said_as);
-    const std::vector<std::string> requests = asked(subtitle, true);
-    CHECK((requests.empty() ? std::string() : requests.front()) == said_as);
+    std::string requests;  // a sentence each, and the same words when they are put together
+    for (const std::string& r : asked(subtitle, true)) requests += (requests.empty() ? "" : " ") + r;
+    CHECK(requests == said_as);
   }
 }
 
