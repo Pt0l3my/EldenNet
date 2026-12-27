@@ -114,7 +114,7 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // recording heard sounds on this PC; and the bigger search model is fetched onto its disk (O284).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack",
+                                            "memory.forget_journey", "memory.edit", "memory.delete", "memory.weigh", "report.save", "logs.open", "logs.pack",
                                             "voice.try", "voice.folder", "voice.hear", "voice.remove",
                                             "voice.add", "search.fetch", "search.stop", "search.remove"});
   CHECK(pages["file_commands"] == json{"voice.add"});  // a sound file of the player's own (O277)

@@ -105,6 +105,10 @@ class Modern final : public Model {
 
   std::string_view name() const noexcept override { return name_; }
   std::size_t dims() const noexcept override { return dims_; }
+  // Its author's file names neither. `least` was measured with BGE-small's, on 0023 §4's lines; `twin` on 36 invented
+  // memories, each beside a second telling and one close by that says something else (WHY§2096).
+  float least() const noexcept override { return 0.27F; }
+  float twin() const noexcept override { return 0.88F; }
   // The net makes no difference between the two sides.
   std::vector<std::int32_t> cut(std::string_view text, Side) const override { return pieces_.cut(text, kPlaces); }
 

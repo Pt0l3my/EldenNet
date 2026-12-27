@@ -74,6 +74,8 @@ class Net final : public Model {
     if (text("net") != "bert" || text("cut") != "wordpiece") return "a net this version doesn't know";
     name_ = text("name");
     ask_ = text("ask");
+    least_ = share("least");
+    twin_ = share("twin");
     words_ = side("words");
     dims_ = side("dims");
     places_ = side("places");
@@ -81,7 +83,7 @@ class Net final : public Model {
     heads_ = side("heads");
     const std::size_t layers = side("layers");
     if (words_ == 0 || dims_ == 0 || places_ < 4 || inner_ == 0 || heads_ == 0 || layers == 0 || layers > 64 ||
-        dims_ % heads_ != 0) {
+        dims_ % heads_ != 0 || least_ <= 0 || twin_ <= least_ || twin_ >= 1) {
       return "its sizes don't fit";
     }
     word_.w = matrix("words", words_, dims_, word_.scale);
@@ -117,6 +119,8 @@ class Net final : public Model {
 
   std::string_view name() const noexcept override { return name_; }
   std::size_t dims() const noexcept override { return dims_; }
+  float least() const noexcept override { return least_; }
+  float twin() const noexcept override { return twin_; }
 
   std::vector<std::int32_t> cut(std::string_view text, Side side) const override {
     return side == Side::Asked && !ask_.empty() ? pieces_.cut(ask_ + std::string(text), places_)
@@ -194,6 +198,11 @@ class Net final : public Model {
     const auto it = head_.find(key);
     return it != head_.end() && it->is_string() ? it->get<std::string>() : std::string();
   }
+  float share(const char* key) const {  // a number between 0 and 1; 0 when it is none
+    const auto it = head_.find(key);
+    const double v = it != head_.end() && it->is_number() ? it->get<double>() : 0.0;
+    return v > 0 && v < 1 ? static_cast<float>(v) : 0.0F;
+  }
   std::size_t side(const char* key, std::size_t most = kSideMax) const {
     const auto it = head_.find(key);
     if (it == head_.end() || !it->is_number_unsigned()) return 0;
@@ -218,9 +227,10 @@ class Net final : public Model {
     return {};
   }
   Floats floats(const std::string& key, std::size_t count) {
-    Floats out(whole_ ? count : 0);
     const std::string_view from = part(key, count, sizeof(float));
-    if (!from.empty() && !out.empty()) std::memcpy(out.data(), from.data(), from.size());
+    if (from.empty()) return {};  // no room is made for what the file hasn't got
+    Floats out(count);
+    std::memcpy(out.data(), from.data(), from.size());
     return out;
   }
   Norm norm(const std::string& key) {
@@ -246,6 +256,7 @@ class Net final : public Model {
   bool whole_ = true;
   std::size_t read_ = 0;  // how far into the body the parts read reach
   std::string name_, ask_;
+  float least_ = 0, twin_ = 0;
   std::size_t words_ = 0, dims_ = 0, places_ = 0, inner_ = 0, heads_ = 0;
   Matrix word_;
   Floats place_;

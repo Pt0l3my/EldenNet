@@ -91,14 +91,22 @@ void StoreHandle::housekeeping() {
 void StoreHandle::run() {
   const std::function<bool()> stop = [this] { return stopping(); };
   std::vector<proto::DbRequest> appends;
+  bool reading = false;  // memories are being read for the search by meaning
   for (;;) {
     proto::DbRequest req;
-    // The timeout paces housekeeping only: every request runs as soon as it arrives.
-    if (!requests_.pop_wait(req, std::chrono::milliseconds(250), stop)) {
+    // The timeout paces what is done in idle time only: every request runs as soon as it arrives, or once the one
+    // vector being made is ready.
+    if (!requests_.pop_wait(req, std::chrono::milliseconds(reading ? 10 : 250), stop)) {
       if (stop()) return;
-      housekeeping();
+      reading = core_.make_vector();
+      if (reading) {
+        dirty_ = true;
+      } else {
+        housekeeping();
+      }
       continue;
     }
+    reading = false;
     // Drain what is there: consecutive appends wait for their run's end, everything else runs at once, in order.
     for (;;) {
       if (before_) before_();

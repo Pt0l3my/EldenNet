@@ -149,6 +149,8 @@ known topic fact s0 text lore.places.stormveil.within#stitched
 known topic fact s0 text lore.places.stormveil.peril
     In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
     war hawks attack along the cliff.
+known topic fact s0 text lore.places.stormveil.beyond
+    Behind Stormveil Castle, to the north, the cliffs fall to Liurnia and its lake, and a path winds down to the shore.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith

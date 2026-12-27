@@ -45,6 +45,7 @@ struct SearchFacts {
   Trouble trouble = Trouble::None;
   bool picked = false;
   std::uint64_t have = 0, size = 0;  // bytes
+  bool own = true;  // EldenNet's own model is there; without either, memories are found by their words
 
   friend bool operator==(const SearchFacts&, const SearchFacts&) = default;
 };

@@ -44,6 +44,11 @@ class Model {
 
   [[nodiscard]] virtual std::string_view name() const noexcept = 0;
   [[nodiscard]] virtual std::size_t dims() const noexcept = 0;
+  // Two likenesses as this net gives them, measured and kept in its file, since each net has a scale of its own: from
+  // `least` on a memory may be what a line is about, and from `twin` on two memories may tell the same thing,
+  // or its opposite: nothing is ever dropped by it.
+  [[nodiscard]] virtual float least() const noexcept = 0;
+  [[nodiscard]] virtual float twin() const noexcept = 0;
   // The text's numbers, their length one. What is longer than the net's places is cut at its end; a text with no word
   // in it gets numbers too (the net's own for nothing).
   [[nodiscard]] virtual std::vector<float> embed(std::string_view text, Side side) const = 0;

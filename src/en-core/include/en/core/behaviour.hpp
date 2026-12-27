@@ -206,6 +206,16 @@ struct KnowledgeLimits {
   friend constexpr bool operator==(const KnowledgeLimits&, const KnowledgeLimits&) = default;
 };
 
+// `memory` (O283; proposal 0023 §5.5): how many memories a reply holds at most, the few that are always there for their
+// weight among them.
+struct MemoryLimits {
+  std::uint32_t lines = 8;
+
+  static constexpr WholeBounds kLines{3, 16};
+
+  friend constexpr bool operator==(const MemoryLimits&, const MemoryLimits&) = default;
+};
+
 // The allowance keys (NPC §1.4's table), in its order. `actions` and `gestures` are seams: shown as "later version",
 // never on (O41).
 enum class Allow : std::uint8_t {
@@ -285,6 +295,7 @@ struct Behaviour {
   Autonomy autonomy;
   Pools pools;
   KnowledgeLimits knowledge;
+  MemoryLimits memory;
   Safety safety = Safety::Faithful;
   AllowTable allow;
 

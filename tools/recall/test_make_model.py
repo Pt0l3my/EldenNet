@@ -14,7 +14,8 @@ KEPT = HERE.parents[1] / "tests/fixtures/recall"
 
 def make(weights, tokenizer, out):
     return subprocess.run([sys.executable, "-I", str(HERE / "make_model.py"), str(weights), str(tokenizer), str(out),
-                           "--name", "tiny", "--ask", "find: ", "--heads", "4"], capture_output=True, text=True)
+                           "--name", "tiny", "--ask", "find: ", "--heads", "4",
+                           "--least", "0.5", "--twin", "0.9"], capture_output=True, text=True)
 
 
 class MakeModel(unittest.TestCase):

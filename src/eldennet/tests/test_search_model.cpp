@@ -118,6 +118,21 @@ TEST_CASE("the bigger model's address, size and sum are pinned") {
   CHECK(m.sum.size() == 64);
 }
 
+TEST_CASE("where EldenNet's own model is missing, its row says so, and what finds memories then") {
+  ov::SearchFacts f;
+  f.own = false;
+  auto own = ov::search_model_body(f)["rows"][0];
+  CHECK(own["mark"] == "Not here");
+  CHECK(own["state"].get<std::string>().find("by their words alone") != std::string::npos);
+  f.picked = true;
+  f.state = State::Here;  // the bigger one serves
+  own = ov::search_model_body(f)["rows"][0];
+  CHECK(own["mark"] == "Not here");
+  CHECK(own["state"].get<std::string>().find("by their words alone") == std::string::npos);
+  f.own = true;
+  CHECK_FALSE(ov::search_model_body(f)["rows"][0].contains("mark"));
+}
+
 TEST_CASE("picking it fetches it, checks it and has it serve; picking the small one again leaves the file") {
   Place p;
   SearchModel m = p.begun(false);

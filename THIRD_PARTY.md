@@ -37,6 +37,20 @@ checked against its SHA-256 when the build is configured.
   and the blessing in the source's header in place of a legal notice), read on 2026-11-27, with no clause on AI use.
   It needs no notice; it is credited here.
 
+## The search model
+
+- **bge-small-en-v1.5** (O284; proposal 0023), by the Beijing Academy of Artificial Intelligence: the weights and the word
+  list of [its own page](https://huggingface.co/BAAI/bge-small-en-v1.5) at revision
+  `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, fetched when a build is configured and checked by SHA-256:
+  `model.safetensors` `3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad`, `tokenizer.json`
+  `d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66` (`cmake/search_model.cmake`). Changed:
+  `tools/recall/make_model.py` writes its numbers with one byte each, in a file of our own form, which ships as
+  `EldenNet\search.model` and is checked by its SHA-256 as well. No weight is in this repository.
+- Use: en-recall reads it, our own code, to find which of a character's memories a line is about, on the player's PC.
+- Licence: MIT, as its page says, read on 2026-12-27, with no clause on AI use; the text is the one of its authors'
+  [FlagEmbedding](https://github.com/FlagOpen/FlagEmbedding) (`third_party/bge-small/LICENSE`), and goes with every
+  package.
+
 ## libogg and libvorbis
 
 - **libogg 1.3.5 and libvorbis 1.3.7** (proposals 0013 §21 and 0022), by the Xiph.Org Foundation: the sources of their own

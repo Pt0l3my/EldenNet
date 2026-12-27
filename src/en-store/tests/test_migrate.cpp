@@ -41,7 +41,7 @@ TEST_CASE("migrate: the shipped playthrough migrations are numbered from 1 with 
   CHECK(set[0].name == "0001_init.sql");
 }
 
-TEST_CASE("migrate: 0001 on an empty file makes MEM §8.7's tables, checked whole; a second run changes nothing") {
+TEST_CASE("migrate: 0001 on an empty file and what follows it make MEM §8.7's tables, checked whole; a second run changes nothing") {
   TempDir dir;
   Db db = fresh(dir);
   const auto set = playthrough_migrations();
@@ -53,10 +53,10 @@ TEST_CASE("migrate: 0001 on an empty file makes MEM §8.7's tables, checked whol
   CHECK_FALSE(std::filesystem::exists(dir.path() / "pre.sqlite"));
   CHECK(user_version(db).value_or(0) == top_of(set));
   CHECK(meta_get(db, "app").value_or(std::nullopt) == "eldennet.playthrough");
-  CHECK(meta_get(db, "schema_min_reader").value_or(std::nullopt) == "1");
+  CHECK(meta_get(db, "schema_min_reader").value_or(std::nullopt) == "6");  // 0006: an older build would leave rows behind
   for (const char* t : {"meta", "epochs", "events", "event_audience", "conversations", "npc_facts", "npc_journal",
                         "npc_lived", "memory_progress", "memory_jobs", "persona_aliases", "forgotten", "npc_intents",
-                        "decisions", "memories", "memory_actors", "memories_fts", "embeddings"}) {
+                        "decisions", "memories", "memory_vectors"}) {
     CAPTURE(std::string(t));
     CHECK(test::count(db, t) >= 0);
   }

@@ -2034,7 +2034,7 @@
         "steps": [
           "Choose a journey at the top: the current one shows first; an earlier one is read only.",
           "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
-          "Edit gives a memory other words, and Delete makes them forget that one alone.",
+          "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it.",
           "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
           "A backup is taken before you change or forget anything; Backups says how many are kept."
         ]
@@ -2067,7 +2067,7 @@
         {
           "id": "memories",
           "title": "What they remember",
-          "description": "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again.",
+          "description": "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it. If several tell of the same thing, delete each: from one that stays they may write it down again.",
           "blocks": [
             {
               "kind": "component",
@@ -2096,6 +2096,15 @@
                   }
                 },
                 {
+                  "id": "weigh",
+                  "label": "Matters",
+                  "command": "memory.weigh",
+                  "key": "weigh",
+                  "tone": "secondary",
+                  "choices_from": "memory.weights",
+                  "chosen": "stays"
+                },
+                {
                   "id": "delete",
                   "label": "Delete",
                   "command": "memory.delete",
@@ -2103,7 +2112,26 @@
                   "tone": "destructive",
                   "confirm": "They forget this one memory, and keep the others. A backup is taken before your first change of a session."
                 }
-              ]
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "text",
+                    "subjects"
+                  ],
+                  "label": "Find a memory"
+                },
+                "filters": [
+                  {
+                    "column": "kind",
+                    "label": "What it is"
+                  },
+                  {
+                    "column": "stays",
+                    "label": "How much it matters"
+                  }
+                ]
+              }
             }
           ]
         },
@@ -2599,6 +2627,7 @@
               "kind": "settings",
               "keys": [
                 "features.memory",
+                "memory.lines",
                 "memory.search_model"
               ]
             },
@@ -4179,6 +4208,10 @@
       "shape": "state"
     },
     {
+      "id": "memory.weights",
+      "shape": "state"
+    },
+    {
       "id": "wizard",
       "shape": "state"
     },
@@ -4423,6 +4456,7 @@
     "memory.forget_journey",
     "memory.edit",
     "memory.delete",
+    "memory.weigh",
     "chat.reset",
     "pools.prebake",
     "pacing.quiet",
@@ -4469,6 +4503,7 @@
     "memory.forget_journey",
     "memory.edit",
     "memory.delete",
+    "memory.weigh",
     "report.save",
     "logs.open",
     "logs.pack",

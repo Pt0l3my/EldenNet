@@ -69,6 +69,11 @@ bool search_can(const SearchFacts& f, SearchAsk what) noexcept {
 json search_model_body(const SearchFacts& f) {
   const bool serves = f.picked && f.state == State::Here;
   json own{{"id", "small"}, {"name", "EldenNet's own"}, {"state", serves ? "Not in use" : "In use"}};
+  if (!f.own) {
+    own["state"] = std::string("Its file is missing or damaged.") +
+                   (serves ? "" : " Memories are found by their words alone.") + " Install EldenNet again to get it back.";
+    own["mark"] = "Not here", own["tone"] = "ember";
+  }
   json bigger{{"id", kSearchBigger}, {"name", "The bigger one"}, {"state", words_of(f)}};
   if (search_can(f, SearchAsk::Fetch)) bigger["fetch"] = kSearchBigger;
   if (search_can(f, SearchAsk::Stop)) bigger["stop"] = kSearchBigger;

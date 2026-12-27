@@ -90,6 +90,7 @@ autonomy = { enabled = false, period_s = 300, with_you_s = 1200 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
 knowledge = { lines = 6 }
+memory = { lines = 12 }
 safety = { level = "gentle" }
 [reactions]
 engaged      = { on = true, cooldown_s = 25 }
@@ -117,6 +118,7 @@ reactions = false
   CHECK(b.pacing.talk_max == 2);
   CHECK(b.pools.max_jobs_per_session == 0);
   CHECK(b.knowledge.lines == 6);
+  CHECK(b.memory.lines == 12);
   CHECK(b.safety == en::core::Safety::Gentle);
   CHECK(b.reactions.at(Reaction::Engaged).cooldown_s == 25);
   CHECK_FALSE(b.reactions.at(Reaction::PlayerFell).on);
@@ -140,6 +142,9 @@ reactions = false
       {"knowledge = { lines = 17 }\n", "knowledge.lines"},
       {"knowledge = { lines = 3 }\n", "knowledge.lines"},
       {"knowledge = { topics = 3 }\n", "knowledge.topics"},
+      {"memory = { lines = 2 }\n", "memory.lines"},
+      {"memory = { lines = 17 }\n", "memory.lines"},
+      {"memory = { most = 3 }\n", "memory.most"},
       {"safety = { level = \"none\" }\n", "safety.level"},
       {"safety = { gore = true }\n", "safety.gore"},
       {"[reactions]\nautonomy = { on = false }\n", "reactions.autonomy"},
@@ -386,6 +391,7 @@ TEST_CASE("settings: every behaviour value the pages may show is the change that
   b.features.barks = false;
   b.autonomy = {false, 600};
   b.knowledge.lines = 6;
+  b.memory.lines = 5;
   b.safety = en::core::Safety::Gentle;
   Behaviour from_defaults;
   std::map<std::string, double> numbers;

@@ -13,6 +13,7 @@
 #include "en/core/asked_deed.hpp"
 #include "en/core/dialogue_prompt.hpp"
 #include "en/core/own_harm.hpp"
+#include "en/core/remind.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 #include "en/prompt/source.hpp"
@@ -457,6 +458,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
                     {"summary", ""},  {"settled", json::array()},
                     {"seen", json::array()}, {"proved", json::array()},
                     {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
+                    {"reminded", json::array()},
                     {"spoken", false}};
   if (const TarnishedBlock* t = context.tarnished) {
     tarnished["looks"] = t->looks;
@@ -470,7 +472,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     const auto lines = [](const std::vector<TarnishedBlock::Line>& g) {
       json a = json::array();
       for (const auto& l : g) {
-        a.push_back({{"text", l.text}, {"weight", l.weight}, {"protect", l.protect}, {"fallen", l.fallen}});
+        a.push_back({{"text", l.text}, {"weight", l.weight}, {"protect", l.protect}, {"fallen", l.fallen},
+                     {"whose", l.whose.empty() ? std::string() : " (" + l.whose + ")"}});
       }
       return a;
     };
@@ -479,6 +482,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["said"] = lines(t->said);
     tarnished["heard"] = lines(t->heard);
     tarnished["others"] = lines(t->others);
+    tarnished["reminded"] = lines(t->reminded);
   }
   d["tarnished"] = std::move(tarnished);
   // Block 7's knowledge lines: `kb.lines` keeps the selection's order for the trim; the three groups are what the
@@ -771,7 +775,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       return true;
     };
     // One step of block 8's trim (MEM §4.4): what is remembered of others first, the lightest last in it, then the
-    // lightest keepsake that is not the protected one.
+    // lightest keepsake that is not the protected one, then of what the moment brings back the farthest from it.
     constexpr std::size_t kTarnished = static_cast<std::size_t>(Block::Tarnished);
     const auto trim_tarnished = [&]() -> bool {
       if (json& others = data["tarnished"]["others"]; !others.empty()) {
@@ -791,7 +795,12 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
           break;
         }
       }
-      if (group == nullptr) return false;
+      if (group == nullptr) {
+        json& reminded = data["tarnished"]["reminded"];
+        if (reminded.empty()) return false;
+        reminded.erase(reminded.begin());
+        return true;
+      }
       group->erase(group->begin() + static_cast<std::ptrdiff_t>(at));
       return true;
     };
@@ -822,7 +831,9 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     std::vector<prompt::Message> all = assembled();
     const json& note = data["persona"]["instructions"];
     const std::uint32_t note_room = note.is_string() && !note.get_ref<const std::string&>().empty() ? kNoteRoom : 0;
-    while (tokens_of(all) > kPromptTarget + note_room) {
+    // What the moment brings back has room of its own, a memory's for each, so that nothing else is cut for it.
+    const std::uint32_t memory_room = kRemindedRoom * static_cast<std::uint32_t>(data["tarnished"]["reminded"].size());
+    while (tokens_of(all) > kPromptTarget + note_room + memory_room) {
       if (trim_history()) {
         render_block(kHistory);
       } else if (trim_tarnished()) {
@@ -837,7 +848,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       all = assembled();
     }
     const std::uint32_t total = tokens_of(all);
-    if (total > kPromptHardCap + note_room) {
+    if (total > kPromptHardCap + note_room + memory_room) {
       return proto::Unexpected{refusal(PromptRefusal::OverCap, "persona " + persona + ": about " +
                                                                    std::to_string(total) + " tokens after every trim")};
     }
@@ -847,6 +858,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       const std::uint32_t cap = task && form == TaskForm::Taken     ? kTakenCap
                                 : task && form == TaskForm::Unasked ? kUnaskedCap
                                 : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
+                                      (kBlocks[i].block == Block::Tarnished ? memory_room : 0) +
                                       (task && context.passage != nullptr ? kPassageRoom : 0) +
                                       (task && !data["asked_deed"].get_ref<const std::string&>().empty() ? kDeedRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};

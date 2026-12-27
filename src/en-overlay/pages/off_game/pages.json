@@ -1778,6 +1778,36 @@
               "row_detail": {
                 "family": "memory.one",
                 "key": "id"
+              },
+              "row_actions": [
+                {
+                  "id": "weigh",
+                  "label": "Matters",
+                  "command": "memory.weigh",
+                  "key": "weigh",
+                  "tone": "secondary",
+                  "choices_from": "memory.weights",
+                  "chosen": "stays"
+                }
+              ],
+              "filter_bar": {
+                "search": {
+                  "columns": [
+                    "text",
+                    "subjects"
+                  ],
+                  "label": "Find a memory"
+                },
+                "filters": [
+                  {
+                    "column": "kind",
+                    "label": "What it is"
+                  },
+                  {
+                    "column": "stays",
+                    "label": "How much it matters"
+                  }
+                ]
               }
             }
           ]
@@ -2193,6 +2223,7 @@
               "kind": "settings",
               "keys": [
                 "features.memory",
+                "memory.lines",
                 "memory.search_model"
               ]
             },
@@ -4511,6 +4542,10 @@
       "shape": "state"
     },
     {
+      "id": "memory.weights",
+      "shape": "state"
+    },
+    {
       "id": "wizard",
       "shape": "state"
     },
@@ -4747,6 +4782,7 @@
     "report.build",
     "report.part",
     "report.save",
+    "memory.weigh",
     "chat.reset",
     "pacing.quiet",
     "pacing.default",
@@ -4798,6 +4834,7 @@
     "profile.save",
     "profile.reset",
     "profile.restore",
+    "memory.weigh",
     "report.save",
     "logs.open",
     "logs.pack",

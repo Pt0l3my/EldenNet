@@ -488,7 +488,8 @@ known topic rumour s0 v0 lore.places.leyndell.peril#streets
 known topic rumour s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.limgrave.roads#lie
-    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+    In Limgrave, Agheel Lake and the Mistwood lie east of the road; south, the Bridge of Sacrifice leads to the Weeping
+    Peninsula.
 known topic rumour s0 text lore.places.limgrave.roads#soldiers
     Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic rumour s0 text lore.places.limgrave.east_woods

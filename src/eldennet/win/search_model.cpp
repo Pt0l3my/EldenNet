@@ -18,6 +18,7 @@
 #include "en/llm/transport.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/search_model.hpp"
+#include "search.hpp"
 
 namespace eldennet {
 
@@ -126,6 +127,7 @@ DWORD WINAPI job_main(void* param) noexcept {
 struct Held {
   SearchModel model;
   std::filesystem::path folder;
+  en::overlay::SearchFacts said;  // the page's
   bool begun = false;
 };
 Held& held() {
@@ -182,7 +184,9 @@ const en::overlay::SearchFacts* search_model_tick(const Shell& s) noexcept {
       h.model.ended(std::move(none));
     }
     hand_out(h.model);
-    return &h.model.facts();
+    h.said = h.model.facts();
+    h.said.own = !search_missing();
+    return static_cast<const en::overlay::SearchFacts*>(&h.said);
   });
 }
 

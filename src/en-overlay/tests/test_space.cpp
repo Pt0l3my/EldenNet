@@ -604,7 +604,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "providers.add", "providers.remove", "providers.key", "providers.use",
                                           "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "report.save", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey", "memory.edit", "memory.delete",
+                                          "memory.forget_npc", "memory.forget_journey", "memory.edit", "memory.delete", "memory.weigh",
                                           "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
@@ -686,8 +686,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                                  command == "memory.delete" || command == "voice.remove" ||
                                                  command == "search.remove"));
           CHECK(a.value("confirm", std::string()).empty() ==
-                (command == "models.list" || command == "memory.edit" || command == "search.fetch" ||
-                 command == "search.stop" || (command.starts_with("voice.") && command != "voice.remove")));
+                (command == "models.list" || command == "memory.edit" || command == "memory.weigh" ||
+                 command == "search.fetch" || command == "search.stop" ||
+                 (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -709,7 +710,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   // Three on each of the two tables of Models and servers, Memories' Edit, Delete and Forget this character, eight on Voice
   // samples and four on Custom voice samples.
-  CHECK(row_actions == 24);  // and three on the search model's
+  CHECK(row_actions == 25);  // and three on the search model's
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
@@ -872,7 +873,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
-                {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
+                {"features.memory", true}, {"memory.lines", 8}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}, {"floating.bold", false}, {"voice.on", true}, {"voice.volume", 80},
                 {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
@@ -894,11 +895,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 101);
+  CHECK(s.values().size() == 102);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 101);
+  CHECK(body["description"].size() == 102);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

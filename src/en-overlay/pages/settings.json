@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "9c25f6595a3c637e"
+    "hash": "26072c4c143ead4c"
   },
   "settings": [
     {
@@ -992,6 +992,29 @@
       ],
       "home": "behaviour.awareness",
       "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "memory.lines",
+      "type": "integer",
+      "default": 8,
+      "min": 3,
+      "max": 16,
+      "step": 1,
+      "label": "Memories in a reply",
+      "help": "How many of a character's memories of you and of others go into each reply. All of them are kept; these are the weightiest, and those that what you say brings back. More makes each reply cost a little more and start a little later. Takes effect from the next reply.",
+      "synonyms": [
+        "memory",
+        "memories",
+        "remember",
+        "recall",
+        "lines",
+        "prompt",
+        "tokens"
+      ],
+      "home": "behaviour.awareness",
+      "effect": "next_request",
       "availability": "live",
       "locked": false
     },

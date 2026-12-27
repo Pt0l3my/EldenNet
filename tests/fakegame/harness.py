@@ -1199,6 +1199,8 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         os.makedirs(folder)
         dll = os.path.join(folder, "eldennet.dll")
         shutil.copy2(paths["eldennet_probe" if probe else "eldennet"], dll)
+        if "search_model" in paths:
+            shutil.copy2(paths["search_model"], os.path.join(folder, "search.model"))
         shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
         with open(os.path.join(paths["case"], "gal-leads.toml")) as f:
             leads = f.read()
@@ -8189,7 +8191,7 @@ def install_search_model(paths):
 
 def check_search_model(r):
     failures = []
-    with open(source_path("tests", "fixtures", "recall", "tiny-modern.model"), "rb") as f:
+    with open(SEARCH_NET, "rb") as f:
         net = f.read()
     data = os.path.join(r.paths["appdata"], "EldenNet")
     kept, settings = os.path.join(data, "search"), os.path.join(data, "config", "settings.toml")
@@ -9860,6 +9862,134 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
           "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
           "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too, and the "
           "archive of all logs")
+
+
+# What they remember comes back when the talk touches it (O283; proposal 0023), through the store, the core and the net
+# beside the DLL. A first talk leaves five memories; the three weightiest are in every reply, and of the two light ones
+# the second talk's line brings back the one it is about: by its meaning, for the line and the memory share no word that
+# tells anything, and without the net by its words. The other stays where it is, and so does the one the first time.
+RECALL_KEYS = "1500:b,1700:return,2300:return,2900:escape,3600:b,3800:return,4400:escape"
+RECALL_WEIGHTY = ["They carry a brass bell that belonged to their sister.",
+                  "They promised to bring oil for the lamp before winter.",
+                  "They walked here from the coast in nine days."]
+RECALL_LIGHT = ["They lost their horse in the marsh east of the lamp.", "They dislike the taste of eel."]
+RECALL_MEMORY = {"summary": "A traveller told a little of their road.", "keep": [], "over": [], "told_name": None,
+                 "disposition_delta": 1, "keepsakes": [
+                     {"id": None, "text": text, "basis": "said", "weight": weight, "about": "tarnished",
+                      "emotion": "calm", "subjects": subjects, "tags": [], "refs": ["L3"], "check_key": None}
+                     for text, weight, subjects in
+                     [(t, 0.6, ["their road"]) for t in RECALL_WEIGHTY] +
+                     [(RECALL_LIGHT[0], 0.3, ["their horse", "the marsh"]), (RECALL_LIGHT[1], 0.3, ["food"])]]}
+RECALL_REPLY = ["Then you walk the rest. "]
+
+
+def install_recall(paths):
+    install_store([TALK_REPLY, FORGET_REPLY, RECALL_REPLY])(paths)
+    TALK_RUNS[paths["case"]].memories = [json.dumps(RECALL_MEMORY)]
+    path = os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml")
+    with open(path) as f:
+        text = f.read()
+    with open(path, "w") as f:
+        f.write(text.replace('kind = "local"\n', 'kind = "local"\njson_mode = "json_schema"\n') +
+                '\n[slots.memory]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n')
+
+
+def check_recall(how):
+    def check(r):
+        server = TALK_RUNS.pop(r.paths["case"], None)
+        counts = server.snapshot() if server is not None else {}
+        if server is not None:
+            server.close()
+        failures = any_line(r, "LAUNCHER", "end", kind="clean")
+        need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
+        looks = r.events("ELDENNET", "memory_recall")
+        need(len(looks) == 1, "the times something was brought back: %s" % looks, failures)
+        failures += any_line(r, "ELDENNET", "memory_recall", all=5, weighty=3, brought=1, meaning=int(how == "meaning"),
+                             words=int(how == "words"), kin=0)
+        asked = call_text(r.paths, "requests.log")
+        heading = "You remember of this:"
+        need(asked.count(heading) == 1, "the heading stands %d times" % asked.count(heading), failures)
+        last = asked[asked.rfind(heading):] if heading in asked else ""
+        need(RECALL_LIGHT[0] in last.replace("\\n", "\n").split("\n\n")[0], "what came back: %s" % last[:400], failures)
+        need(RECALL_LIGHT[1] not in asked, "the light one the line isn't about was in a request", failures)
+        for text in RECALL_WEIGHTY:
+            need(text in asked, "a weighty one isn't there: %s" % text, failures)
+        files = store_files(r)
+        need(len(files) == 1, "playthrough files: %s" % files, failures)
+        if len(files) == 1:
+            need(store_query(files[0], "SELECT count(*) FROM memories") == [(5,)], "the memories in the file", failures)
+            need(store_query(files[0], "SELECT count(*) FROM memory_vectors") == [(5 if how == "meaning" else 0,)],
+                 "the memories' numbers in the file", failures)
+        # The log says how many and how, never a word of theirs.
+        log = call_text(r.paths, "eldennet.log")
+        need("memory_recall" in log and "horse" not in log and "marsh" not in log, "a memory's words in the log",
+             failures)
+        return failures + store_log_is_clean(r)
+    return check
+
+
+# The player's bigger model in place of the shipped one (O284, 0023 R7): the tests' small net of that kind, whose numbers
+# mean nothing, so what comes back isn't looked at; but the store reads all five by it, whoever served first.
+SEARCH_NET = source_path("tests", "fixtures", "recall", "tiny-modern.model")
+
+
+def search_net_ask():
+    with open(SEARCH_NET, "rb") as f:
+        net = f.read()
+    return "%d %s http://127.0.0.1:9/nobody" % (len(net), hashlib.sha256(net).hexdigest())
+
+
+def with_the_bigger_net(paths):
+    folder = os.path.join(paths["appdata"], "EldenNet", "search")
+    os.makedirs(folder)
+    shutil.copy2(SEARCH_NET, os.path.join(folder, "test.model"))
+    install_recall(paths)
+
+
+def check_recall_bigger(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = any_line(r, "LAUNCHER", "end", kind="clean")
+    got = [(e.get("work"), e.get("result")) for e in r.events("ELDENNET", "search_model")]
+    need(got == [("open", "ok")], "the bigger model's jobs: %s" % got, failures)
+    failures += any_line(r, "ELDENNET", "memory_recall", all=5, weighty=3)
+    files = store_files(r)
+    need(len(files) == 1, "playthrough files: %s" % files, failures)
+    if len(files) == 1:
+        by = store_query(files[0], "SELECT model, count(*) FROM memory_vectors GROUP BY model")
+        need(by == [("test", 5)], "whose numbers the memories have: %s" % by, failures)
+    return failures + store_log_is_clean(r)
+
+
+def recall_case(name, typed, how, needs, prepare, what, env=STORE_ENV, check=None):
+    case(name, LGAME + ["--dll", "{eldennetdll}", "--console"] +
+         game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", RECALL_KEYS,
+              "--type-at", "1560:" + TALK_TYPED + ",2160:" + FORGET_TYPED + ",3660:" + typed, frames=4600),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",) + needs, toolchains=("clang-cl",), env=env,
+         timeout=240, prepare=prepare, check=check or check_recall(how), what=what)
+
+
+def without_the_net(paths):
+    if os.path.exists(os.path.join(paths["endir"], "search.model")):
+        os.remove(os.path.join(paths["endir"], "search.model"))
+    install_recall(paths)
+
+
+recall_case("launcher-eldennet-graceui-recall", "I miss my old mare", "meaning", ("search_model",),
+            install_eldennet(TALK_SETTINGS, probe=True, then=install_recall),
+            "Five memories kept, three in every reply: a line about the fourth in other words brings it back by its "
+            "meaning, under its own heading, and leaves the fifth; each has its numbers in the file, and the log says "
+            "how many came and how, no word of theirs")
+recall_case("launcher-eldennet-graceui-recall-by-words", "Seen my horse in the marsh", "words", (),
+            install_eldennet(TALK_SETTINGS, probe=True, then=without_the_net),
+            "The same without the net's file: a line that shares a memory's words brings it back by them")
+recall_case("launcher-eldennet-graceui-recall-bigger", "Seen my horse in the marsh", "bigger", ("search_model",),
+            install_eldennet(TALK_SETTINGS + '[memory]\nsearch_model = "bigger"\n', probe=True,
+                             then=with_the_bigger_net),
+            "The player's bigger model, picked and on this PC: opened at the start, asked of nobody, and the memories' "
+            "numbers in the file are all its own, though the shipped one served until it was open",
+            env=dict(STORE_ENV, ELDENNET_TEST_SEARCH_MODEL=search_net_ask()), check=check_recall_bigger)
 
 
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the

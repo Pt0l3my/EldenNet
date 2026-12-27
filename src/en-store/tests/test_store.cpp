@@ -852,8 +852,9 @@ TEST_CASE("store: a forget reaches every table that holds something of a persona
              "INSERT INTO memory_progress (journey, persona, watermark, updated_pt) VALUES " + k + "1, 1)",
              "INSERT INTO memory_jobs (journey, persona, state, created_pt) VALUES " + k + "'queued', 1)",
              "INSERT INTO npc_intents (journey, persona, t_play_ms, raw) VALUES " + k + "1, 'x')",
-             "INSERT INTO memories (journey, persona, type, basis, about, emotion, importance, content, src_events, "
-             "src_key, t_play_ms) VALUES " + k + "'x', 'x', 'x', 'x', 1, 'x', '[]', x'00', 1)",
+             "INSERT INTO memories (journey, persona, item, version, state, body) VALUES " + k +
+                 "'k1', 1, 'held', '{\"id\":\"k1\",\"text\":\"x\"}')",
+             std::string("INSERT INTO memory_vectors SELECT max(id), 'm', x'00' FROM memories"),
              "INSERT INTO decisions (journey, subject, t_play_ms, task, options, backend) VALUES " + k +
                  "1, 'x', '[]', 'rules')",
          }) {
@@ -875,11 +876,13 @@ TEST_CASE("store: a forget reaches every table that holds something of a persona
   };
   rig.ok(rig.send(db::Forget{1, "kale", kHour + kMin}));
   CHECK(left("persona = 'kale' AND journey = 1") == "0000000");
+  CHECK(rig.count("memory_vectors") == 3);  // a memory's vector goes with it
   CHECK(left("persona = 'kale' AND journey = 2") == "1111111");
   CHECK(left("persona = 'lantern_keeper'") == "1111111");
   CHECK(rig.value("SELECT group_concat(subject || journey, ' ') FROM decisions") == "lantern_keeper1 kale2");
   rig.ok(rig.send(db::Forget{1, "", kHour + 2 * kMin}));
   CHECK(left("journey = 1") == "0000000");
+  CHECK(rig.count("memory_vectors") == 1);
   CHECK(left("journey = 2") == "1111111");
   CHECK(rig.value("SELECT group_concat(subject || journey, ' ') FROM decisions") == "kale2");
 }

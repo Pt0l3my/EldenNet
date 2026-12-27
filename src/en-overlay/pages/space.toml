@@ -35,7 +35,7 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "memory.edit", "memory.delete", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
+            "memory.edit", "memory.delete", "memory.weigh", "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
             "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try", "voice.folder",
             "voice.hear", "voice.use", "voice.back", "voice.again", "voice.choose", "voice.turn", "voice.take_off",
             "voice.part", "voice.words", "voice.remove", "voice.add", "search.fetch", "search.stop", "search.remove"]
@@ -48,7 +48,7 @@ slow_commands = ["profile.draft", "logs.pack", "voice.add"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "memory.edit", "memory.delete", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
+                      "memory.edit", "memory.delete", "memory.weigh", "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder", "voice.hear", "voice.remove",
                       "voice.add", "search.fetch", "search.stop", "search.remove"]
 # Answered with a file, which the browser saves (GraceUI D464; O258).
 download_commands = ["logs.pack"]
@@ -210,6 +210,11 @@ private = true
 
 [[topic]]
 id = "voice.library"
+shape = "state"
+
+# How much a memory matters to them: the four a player chooses from (proposal 0023 §5.5).
+[[topic]]
+id = "memory.weights"
 shape = "state"
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
@@ -1205,6 +1210,21 @@ help = "Named characters remember what you do and say, from one session to the n
 synonyms = ["memory", "memories", "remember", "journal", "forget", "features"]
 home = "behaviour.awareness"
 effect = "next_moment"
+availability = "live"
+
+# How many of a character's memories a reply holds (O283; proposal 0023 §5.5), found by what the talk is about.
+[[setting]]
+key = "memory.lines"
+type = "integer"
+default = 8
+min = 3
+max = 16
+step = 1
+label = "Memories in a reply"
+help = "How many of a character's memories of you and of others go into each reply. All of them are kept; these are the weightiest, and those that what you say brings back. More makes each reply cost a little more and start a little later. Takes effect from the next reply."
+synonyms = ["memory", "memories", "remember", "recall", "lines", "prompt", "tokens"]
+home = "behaviour.awareness"
+effect = "next_request"
 availability = "live"
 
 # Which model finds memories by their meaning (O284; proposal 0023 §5.3). Picking the bigger one fetches it, from this
@@ -2708,7 +2728,7 @@ help.purpose = "See each thing a character remembers of this journey, and change
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Choose a character. Each thing they remember has a row of its own: press it to read all of it.",
-  "Edit gives a memory other words, and Delete makes them forget that one alone.",
+  "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it.",
   "To make them forget everything, use Forget this character; for everyone, Forget this journey at the top.",
   "A backup is taken before you change or forget anything; Backups says how many are kept.",
 ]
@@ -2728,7 +2748,7 @@ confirm_after_ms = 1000
 [[page.sections]]
 id = "memories"
 title = "What they remember"
-description = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again."
+description = "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it. If several tell of the same thing, delete each: from one that stays they may write it down again."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -2736,7 +2756,11 @@ component = "table"
 topic = "journal"
 props = { field = "memories", empty = "Nothing written yet." }
 row_detail = { family = "memory.one", key = "id" }
-row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "weigh", label = "Matters", command = "memory.weigh", key = "weigh", tone = "secondary", choices_from = "memory.weights", chosen = "stays" }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+
+[page.sections.blocks.filter_bar]
+search = { columns = ["text", "subjects"], label = "Find a memory" }
+filters = [{ column = "kind", label = "What it is" }, { column = "stays", label = "How much it matters" }]
 
 [[page.sections]]
 id = "card"
@@ -3030,7 +3054,7 @@ title = "Their memory"
 
 [[page.sections.blocks]]
 kind = "settings"
-keys = ["features.memory", "memory.search_model"]
+keys = ["features.memory", "memory.lines", "memory.search_model"]
 
 [[page.sections.blocks]]
 kind = "component"

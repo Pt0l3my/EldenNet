@@ -260,6 +260,10 @@ struct Active {
   };
   std::vector<ShownUnit> shown_units;
   std::vector<std::string> knowledge_last;
+  // The memories the last replies brought back, by reply (O283), so that a talk keeps its thread; and the numbers of
+  // what is being asked about now, for a reply that is asked for again.
+  std::map<proto::ReplyId, std::vector<std::string>> reminded;
+  TalkNumbers moment_numbers;
   // What the persona remembers of the Tarnished, for its file's memory criteria (proposal 0008 §3 rule 4): the four
   // counts as the store held them when the conversation opened, the same to its last line.
   Recall recall;
@@ -786,7 +790,7 @@ struct Conversation::Impl {
         for (const std::string& l : *lines) out.push_back({l});
       }
       out.push_back({b->summary});
-      for (const auto* lines : {&b->seen, &b->proved, &b->said, &b->heard, &b->others}) {
+      for (const auto* lines : {&b->seen, &b->proved, &b->said, &b->heard, &b->others, &b->reminded}) {
         for (const TarnishedBlock::Line& l : *lines) out.push_back({l.text});
       }
     }
@@ -1693,6 +1697,7 @@ struct Conversation::Impl {
     // ended conversation, across sessions; without the store, block 8 holds the player's own words of them alone, and
     // the tail is this session's.
     std::optional<TarnishedBlock> tarnished;
+    std::function<bool(std::string_view)> proved;  // whether a claim's check key holds now (MEM §2.5)
     // One who cannot see is never told how the Tarnished looks.
     const std::string looks =
         in->world.cast != nullptr && p.sees() && !p.shut_in(stage_of(conv->persona))
@@ -1726,6 +1731,7 @@ struct Conversation::Impl {
           return false;
         };
       }
+      proved = at.proved;
       std::vector<std::string> lived;  // the lived layer (MEM §13.6)
       if (bundle != nullptr && bundle->lived) {
         if (const auto l = lived_of(*bundle->lived)) lived = lived_lines(*l);
@@ -1804,6 +1810,27 @@ struct Conversation::Impl {
     ctx.knowledge = known.texts;
     ctx.asked_unknown = known.asked.unknown;
     ctx.self_lines = known.self;
+    // What is said now brings back, out of every memory there is (O283; proposal 0023 §5.4).
+    if (tarnished && bundle != nullptr && !bundle->memories.empty()) {
+      TalkMoment moment;
+      for (const std::string& said : recap) moment.line += (moment.line.empty() ? "" : " ") + said;
+      std::size_t from = split;  // the exchange before it
+      while (from > 0 && conv->turns[from - 1].who != Turn::Who::Tarnished) --from;
+      while (from > 0 && conv->turns[from - 1].who == Turn::Who::Tarnished) --from;
+      for (std::size_t i = from; i < split; ++i) {
+        moment.before += (moment.before.empty() ? "" : " / ") + conv->turns[i].text;
+      }
+      moment.people = known.people;
+      moment.keys = known.keys;
+      if (const proto::WorldSnapshot* s = snap(); s != nullptr && s->place) moment.place = s->place->place_id;
+      for (const auto& [reply, ids] : conv->reminded) {
+        if (reply != r.id && reply + 2 >= r.id) moment.lately.insert(moment.lately.end(), ids.begin(), ids.end());
+      }
+      RemindNote note = remind(*tarnished, bundle->memories, moment, in->world.meaning, in->world.memory_lines, proved,
+                               &conv->moment_numbers);
+      conv->reminded[r.id] = note.ids;
+      out->reminded.push_back(std::move(note));
+    }
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;
       if (const auto l = bundle->lived ? lived_of(*bundle->lived) : std::nullopt) {
@@ -1814,7 +1841,7 @@ struct Conversation::Impl {
         towards = in->world.names_for ? lived_towards(*l, known.people, in->world.names_for(conv->persona))
                                       : lived_towards(*l, known.people, by_record);
       }
-      add_others(*tarnished, *bundle->journal, known.people, towards);
+      add_others(*tarnished, *bundle->journal, known.people, towards, bundle->memories);
     }
     // What they talked through before this talk, save what this one has come back to: that is open again.
     if (tarnished && bundle != nullptr && in->world.world_model != nullptr) {

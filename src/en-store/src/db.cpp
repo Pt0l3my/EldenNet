@@ -230,6 +230,13 @@ Stmt& Stmt::bind(int i, std::string_view v) {
   }
   return *this;
 }
+Stmt& Stmt::bind_blob(int i, std::string_view v) {
+  if (v.size() > INT_MAX ||
+      sqlite3_bind_blob(st_, i, v.data(), static_cast<int>(v.size()), SQLITE_TRANSIENT) != SQLITE_OK) {
+    bind_failed_ = true;
+  }
+  return *this;
+}
 Stmt& Stmt::bind(int i, double v) {
   if (sqlite3_bind_double(st_, i, v) != SQLITE_OK) bind_failed_ = true;
   return *this;
@@ -276,6 +283,11 @@ std::string Stmt::text(int i) const {
   // SAFETY: SQLite's text is bytes of UTF-8, `n` of them, until the statement steps on.
   return t != nullptr && n > 0 ? std::string(reinterpret_cast<const char*>(t), static_cast<std::size_t>(n))
                                : std::string();
+}
+std::string Stmt::blob(int i) const {
+  const void* b = sqlite3_column_blob(st_, i);
+  const int n = sqlite3_column_bytes(st_, i);
+  return b != nullptr && n > 0 ? std::string(static_cast<const char*>(b), static_cast<std::size_t>(n)) : std::string();
 }
 std::optional<std::int64_t> Stmt::opt_i64(int i) const noexcept {
   if (null(i)) return std::nullopt;

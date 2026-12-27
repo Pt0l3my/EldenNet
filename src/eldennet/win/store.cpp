@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "dll.hpp"
+#include "search.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/spill.hpp"
 #include "en/shell/steamid.hpp"
@@ -174,6 +175,10 @@ void store_start(Shell& s, std::vector<en::core::CoreInput>& to_core) noexcept {
     cfg.wall = [] { return static_cast<std::int64_t>(std::time(nullptr)); };
     cfg.mono_ms = [] { return mono_ms(); };
     cfg.free_bytes = [](const std::filesystem::path& p) { return free_bytes(p); };
+    if (s.host == nullptr) {  // off game the core only reads: no memory needs its numbers there
+      search_open(s.paths.dll_dir);
+      cfg.meaning = search_for_store();
+    }
     HANDLE wake = s.wake;
     link->handle = en::store::Store::spawn(std::move(cfg), [wake] { SetEvent(wake); });
     g_store = link;

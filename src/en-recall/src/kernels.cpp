@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <vector>
 
 #if defined(__x86_64__) || defined(_M_X64)
@@ -88,7 +89,8 @@ EN_RECALL_FAST float dot_fast(const float* a, const float* b, std::size_t n) {
 
 // A row of x as whole numbers of 16 bits, its largest 32,000: as good as the float for a product with one byte, and
 // twice as many fit in a register. The two products of a pair are 2 * 127 * 32,000 at most, and a row of kInMax adds
-// 256 of them into each sum of 32 bits, which holds 264. Answers what one step of them is worth.
+// 256 of them into each sum of 32 bits, which holds 264; the sums are added up in 64. Answers what one step of them is
+// worth.
 constexpr float kMost = 32000.0F;
 constexpr std::size_t kInMax = 4096;
 
@@ -114,10 +116,12 @@ EN_RECALL_FAST __m256i add_products(__m256i sum, __m256i w, const std::int16_t* 
   return _mm256_add_epi32(sum, _mm256_madd_epi16(w, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(x))));
 }
 
-EN_RECALL_FAST std::int32_t sum_of(__m256i v) {
-  const __m128i half = _mm_add_epi32(_mm256_castsi256_si128(v), _mm256_extracti128_si256(v, 1));
-  const __m128i two = _mm_add_epi32(half, _mm_unpackhi_epi64(half, half));
-  return _mm_cvtsi128_si32(_mm_add_epi32(two, _mm_shuffle_epi32(two, 1)));
+// The eight sums together: each fits in 32 bits, but all of them needn't from a row of 529 on.
+EN_RECALL_FAST std::int64_t sum_of(__m256i v) {
+  const __m256i four = _mm256_add_epi64(_mm256_cvtepi32_epi64(_mm256_castsi256_si128(v)),
+                                        _mm256_cvtepi32_epi64(_mm256_extracti128_si256(v, 1)));
+  const __m128i two = _mm_add_epi64(_mm256_castsi256_si128(four), _mm256_extracti128_si256(four, 1));
+  return _mm_cvtsi128_si64(_mm_add_epi64(two, _mm_unpackhi_epi64(two, two)));
 }
 
 // Four rows of x at a time: a row of W is widened once for all four.
@@ -144,7 +148,7 @@ EN_RECALL_FAST void multiply_fast(const float* x, std::size_t n, std::size_t in,
         sc = add_products(sc, v, c + i);
         sd = add_products(sd, v, d + i);
       }
-      std::int32_t ra = sum_of(sa), rb = sum_of(sb), rc = sum_of(sc), rd = sum_of(sd);
+      std::int64_t ra = sum_of(sa), rb = sum_of(sb), rc = sum_of(sc), rd = sum_of(sd);
       for (std::size_t i = wide; i < in; ++i) {
         ra += a[i] * row[i];
         rb += b[i] * row[i];
@@ -160,7 +164,7 @@ EN_RECALL_FAST void multiply_fast(const float* x, std::size_t n, std::size_t in,
       const std::int16_t* a = whole.data() + t * in;
       __m256i s = _mm256_setzero_si256();
       for (std::size_t i = 0; i < wide; i += 16) s = add_products(s, sixteen(row + i), a + i);
-      std::int32_t r = sum_of(s);
+      std::int64_t r = sum_of(s);
       for (std::size_t i = wide; i < in; ++i) r += a[i] * row[i];
       y[t * out + o] = static_cast<float>(r) * step[t] * scale[o] + bias[o];
     }

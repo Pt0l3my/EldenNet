@@ -31,7 +31,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   id      = "road"
   audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["road north", "into liurnia", "through the castle"]
-  near    = ["out of this land", "out of here", "leave this land", "beyond this land"]
+  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this"]
   text    = "The only road into Liurnia runs through Stormveil Castle."
 
   # A road and no more: it tells nothing of the castle or of what lies beyond. An NPC's own file may keep it for
@@ -161,7 +161,7 @@ id      = "lore.places.liurnia.highways"
 when    = ["true"]
 spoiler = 0
 topics  = ["highway", "east shore", "road north", "bellum highway", "road to the manor"]
-near    = ["this road", "road lead", "which road"]
+near    = ["this road", "road go", "road lead", "which road"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.liurnia.lift", "lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.highways"]
 lexicon = ["Castle", "Bellum", "Highway", "Grand", "Lift", "Dectus", "Caria", "Manor"]
@@ -173,7 +173,7 @@ text    = "A highway follows the east shore of Liurnia's lake north, from the cl
   [[entry.part]]
   id      = "bellum"
   topics  = ["bellum highway", "road to the lift", "north-east"]
-  near    = ["out of this land", "out of here", "leave this land", "beyond this land", "further on", "beyond here"]
+  near    = ["out of this land", "out of here", "leave this land", "do I leave", "beyond this", "further on", "beyond here"]
   text    = "The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus."
 
   [[entry.part]]

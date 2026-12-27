@@ -4,7 +4,7 @@
 // of the wrong type or out of its range refuses the whole file, and the defaults are used, with the problems for the log
 // (never a value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
 // first conversation's polish and handed to the core (WHY§476), and since v0.4 `pacing`, `reactions`, `autonomy`,
-// `pools`, `knowledge`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
+// `pools`, `knowledge`, `memory`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
 // §11.5 defines for later increments (ui, budget, hotkeys, augur) are accepted as tables and not read yet. Two tables
 // are this build's own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe` (the read-only
 // round and S0-D's fault injection).
@@ -176,7 +176,7 @@ struct SettingsEdit {
 inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 
 // Whether `key` is one of the behaviour keys the core takes (ARCH §11.5's `features.*`, `range.*`, `pacing.*`,
-// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `safety.level` and kPoolJobsKey).
+// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `memory.lines`, `safety.level` and kPoolJobsKey).
 [[nodiscard]] bool is_behaviour_key(std::string_view key) noexcept;
 // The behaviour as the pages show it: each of those keys with its value, as the change that gives it.
 [[nodiscard]] std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b);

@@ -237,13 +237,13 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   CHECK(all.find("Summary: (nothing yet)") != std::string::npos);
   CHECK(all.find("Return only the JSON object, with exactly these keys.") != std::string::npos);
   const json schema = memory_schema();
-  CHECK(schema["required"].size() == 6);
-  CHECK(schema["properties"]["keepsakes"]["maxItems"] == 6);
+  CHECK(schema["required"].size() == 7);
+  CHECK(schema["properties"]["keepsakes"]["maxItems"] == 10);  // five new ones, and as many reworded
   CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
-        json::array({"passing", "kept", "never forgotten"}));
+        json::array({"passing", "kept", "weighty", "never forgotten"}));
 }
 
-TEST_CASE("memory job: a weight is one of three words, shown and answered; the word shown leaves it as it was") {
+TEST_CASE("memory job: a weight is one of four words, shown and answered; the word shown leaves it as it was") {
   const Shipped s;
   JobInput in = s.input(evidence());
   const auto of = [&](const json& weight, json id = nullptr) {
@@ -254,11 +254,13 @@ TEST_CASE("memory job: a weight is one of three words, shown and answered; the w
     REQUIRE(v->journal.keepsakes.size() == 1);
     return v->journal;
   };
-  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.3));
+  // What was done to them weighs a little more than its word, but never as much as what they never forget.
+  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.4));
   CHECK(of("kept").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("weighty").keepsakes[0].weight == doctest::Approx(0.65));
   CHECK(of("never forgotten").keepsakes[0].weight == doctest::Approx(0.9));
-  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.5));  // no word of the three
-  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.6));  // no word of the four
+  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.6));
   CHECK(of(0.7).keepsakes[0].weight == doctest::Approx(0.7));  // as it was asked before
   // A keepsake of the journal: the word it stood under keeps its weight, another moves it by one step (0.2).
   in.journal = of(0.5);
@@ -266,13 +268,14 @@ TEST_CASE("memory job: a weight is one of three words, shown and answered; the w
   REQUIRE(m.has_value());
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
-  CHECK(all.find("k1 [seen, kept, about") != std::string::npos);
+  CHECK(all.find("k1 [seen, weighty, about") != std::string::npos);
   CAPTURE(all);
-  CHECK(all.find("0.5") == std::string::npos);
+  CHECK(all.find("0.6") == std::string::npos);
+  CHECK(of("weighty", "k1").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.6));
   CHECK(of("kept", "k1").keepsakes[0].weight == doctest::Approx(0.5));
-  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.5));
-  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.7));
-  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.8));
+  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.4));
   CHECK(protected_keepsake(of("never forgotten", "k1")).has_value());
 }
 
@@ -379,6 +382,36 @@ TEST_CASE("memory job: step 6, keepsakes: refs, basis, pronouns, the world model
   CHECK(k1->check_key == std::optional<std::string>("slew:godrick"));  // the old key stays; radahn was not offered
   CHECK(std::any_of(w->journal.keepsakes.begin(), w->journal.keepsakes.end(),
                     [](const Keepsake& x) { return x.id == "k2"; }));  // the protected keepsake, re-inserted
+}
+
+// The page deletes and rewords a memory by its number in every version kept (O282), and lived entries cite by it.
+TEST_CASE("memory job: a memory's number is never given again, though the newest ones have gone") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  proto::JournalVersion kept;  // eight were made; the player deleted the last, and the lightest had left the list
+  kept.persona = "kale";
+  kept.version = 4;
+  kept.summary = "Wren came by the church.";
+  kept.keepsakes = R"([{"id":"k1","text":"They came in out of the rain.","basis":"seen","weight":0.5}])";
+  kept.next_keepsake = 9;
+  in.journal = journal_of(kept);
+  REQUIRE(in.journal.has_value());
+  const json one = json::array({keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"})});
+  const auto v = validate_reply(reply(one, "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(v.has_value());
+  REQUIRE(v->journal.keepsakes.size() == 2);
+  CHECK(v->journal.keepsakes[1].id == "k9");
+  CHECK(v->next_keepsake == 10);
+  // The next talk adds none, and the one after it goes on from there.
+  in.journal = v->journal;
+  std::erase_if(in.journal->keepsakes, [](const Keepsake& k) { return k.id == "k9"; });
+  const auto none = validate_reply(reply(json::array(), "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(none.has_value());
+  CHECK(none->next_keepsake == 10);
+  in.journal = none->journal;
+  const auto w = validate_reply(reply(one, "Wren came by.", nullptr, 0, {"k1"}), "stop", in, {});
+  REQUIRE(w.has_value());
+  CHECK(w->journal.keepsakes.back().id == "k10");
 }
 
 TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the character's name never leaks untold") {

@@ -44,6 +44,10 @@ struct MemoryLink {
   std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
   std::set<std::uint16_t> past;                        // and those whose events (History › Events)
   std::set<std::uint16_t> books;                       // and those whose encyclopedia, made by `whole`
+  // The characters whose every memory a view read last, the newest last, and what was read.
+  using Whose = std::pair<std::uint16_t, std::string>;
+  std::vector<Whose> kept_of;
+  std::map<Whose, std::vector<ov::KeepsakeFacts>> kept;
   bool whole = false;                                  // the player's switch, as the space holds it
   std::pair<std::uint64_t, bool> book_of{};            // the core's revision and the switch the books were made at
   std::uint64_t read = 0;                          // answers taken, for the log
@@ -65,6 +69,8 @@ struct MemoryLink {
     graphs.clear();
     past.clear();
     books.clear();
+    kept_of.clear();
+    kept.clear();
     world_rev = 0;
     news_of.clear();
     open = false;
@@ -104,6 +110,7 @@ void refresh(Shell& s, MemoryLink& m, std::uint64_t now) {
   ask(s, m, db::PageQuery{db::PageQuery::What::Backups});
   for (const std::uint16_t j : m.graphs) ask(s, m, db::PageQuery{db::PageQuery::What::Graph, j});
   for (const std::uint16_t j : m.past) ask(s, m, db::PageQuery{db::PageQuery::What::Seen, j});
+  for (const auto& [j, who] : m.kept_of) ask(s, m, db::PageQuery{db::PageQuery::What::Kept, j, 0, who});
 }
 
 std::string name_of(const en::core::Core& core, const std::string& persona) {
@@ -180,6 +187,33 @@ void lived_facts(const en::core::Core& core, const db::MemoryCard& c, ov::Member
   if (l->manner) add(*l->manner, Kind::Manner, l->manner_pt.value_or(l->as_of_pt));
 }
 
+using Cites = std::vector<std::pair<en::proto::EventId, en::proto::RowId>>;
+
+ov::KeepsakeFacts keepsake_facts(const en::core::Core& core, const en::core::Keepsake& k, const Cites& cites) {
+  static_assert(en::core::kWeightWords.size() == ov::kStays);
+  ov::KeepsakeFacts out;
+  out.text = k.text;
+  const std::string_view word = en::core::weight_word(k.weight);
+  for (std::size_t i = 0; i < ov::kStays; ++i) {
+    if (word == en::core::kWeightWords[i].word) out.stays = static_cast<ov::Stays>(i);
+  }
+  out.how = k.basis == en::core::Keepsake::Basis::Said    ? ov::Learned::Told
+            : k.basis == en::core::Keepsake::Basis::Heard ? ov::Learned::Heard
+                                                          : ov::Learned::Seen;
+  out.about = k.about == "tarnished" ? "You"
+              : k.about == "self"    ? "Themselves"
+              : k.about == "world"   ? "The world"
+                                     : name_of(core, std::string(en::core::about_npc(k)));
+  out.about_persona = std::string(en::core::about_npc(k));
+  out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
+  out.convs = cited_conversations(k.refs, cites);
+  out.item = k.id;
+  out.emotion = k.emotion;
+  out.tags = k.tags;
+  out.subjects = k.subjects;
+  return out;
+}
+
 // `now`: the play time, by which a talk the journal has taken in is told word for word no more (fresh_tail).
 ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c, std::optional<std::int64_t> now) {
   namespace fact = en::core::fact;
@@ -209,31 +243,12 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c, s
       m.told_name_heard = c.journal->told_name_heard;
       const std::optional<std::size_t> kept = en::core::protected_keepsake(*j);
       for (std::size_t i = 0; i < j->keepsakes.size(); ++i) {
-        const en::core::Keepsake& k = j->keepsakes[i];
-        ov::KeepsakeFacts out;
-        out.text = k.text;
-        const std::string_view word = en::core::weight_word(k.weight);
-        out.stays = word == en::core::kWeightWords[2].word   ? ov::Stays::Always
-                    : word == en::core::kWeightWords[1].word ? ov::Stays::Long
-                                                             : ov::Stays::Passing;
-        out.how = k.basis == en::core::Keepsake::Basis::Said    ? ov::Learned::Told
-                  : k.basis == en::core::Keepsake::Basis::Heard ? ov::Learned::Heard
-                                                                : ov::Learned::Seen;
-        out.about = k.about == "tarnished" ? "You"
-                    : k.about == "self"    ? "Themselves"
-                    : k.about == "world"   ? "The world"
-                                           : name_of(core, std::string(en::core::about_npc(k)));
-        out.about_persona = std::string(en::core::about_npc(k));
-        out.kept = kept && *kept == i;
-        out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
-        out.convs = cited_conversations(k.refs, c.cites);
-        out.item = k.id;
-        out.emotion = k.emotion;
-        out.tags = k.tags;
-        m.keepsakes.push_back(std::move(out));
+        m.keepsakes.push_back(keepsake_facts(core, j->keepsakes[i], c.cites));
+        m.keepsakes.back().kept = kept && *kept == i;
       }
     }
   }
+  m.kept = c.kept;
   lived_facts(core, c, m);
   if (c.talk) {
     const bool taken_in = c.journal && !c.journal->summary.empty() && c.journal->upto_event_id >= c.talk->last;
@@ -507,6 +522,14 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
                   [](const ov::MemberFacts& a, const ov::MemberFacts& b) { return a.name < b.name; });
         break;
       }
+      case W::Kept: {
+        std::vector<ov::KeepsakeFacts>& kept = m->kept[{q.journey, q.persona}];
+        kept.clear();
+        for (const en::core::Memory& of : en::core::memories_of(rows->kept)) {
+          kept.push_back(keepsake_facts(core, of.k, rows->cites));
+        }
+        break;
+      }
       case W::Transcript: {
         std::vector<ov::LineFacts>& lines = f.transcripts[q.conv];
         lines.clear();
@@ -591,6 +614,13 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
     std::vector<ov::JourneyFacts> js;
     for (auto& [n, j] : m->journeys) {
       for (ov::MemberFacts& mm : j.members) {
+        mm.others.clear();
+        if (const auto k = m->kept.find({n, mm.persona}); k != m->kept.end()) {  // those beside the short list
+          std::copy_if(k->second.begin(), k->second.end(), std::back_inserter(mm.others), [&](const auto& x) {
+            return std::none_of(mm.keepsakes.begin(), mm.keepsakes.end(),
+                                [&](const auto& s) { return s.item == x.item; });
+          });
+        }
         for (const ov::JourneyFacts& old : f.journeys) {
           if (old.journey != n) continue;
           for (const ov::MemberFacts& o : old.members) {
@@ -646,9 +676,25 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
           break;
         case ov::MemoryRequest::Kind::Change:  // which kind of memory, and what is done with it: never its words
           log(Line("memory_forget").word("what", "one").word("kind", r.item.substr(0, 1))
-                  .word("how", r.text ? "edit" : "delete").num("journey", r.journey));
-          s.memory_changes_asked.push_back(
-              en::core::CoreInput::ChangeMemory{r.journey, r.persona, r.item, r.text, r.ask});
+                  .word("how", r.text ? "edit" : r.stays ? "weigh" : "delete").num("journey", r.journey));
+          s.memory_changes_asked.push_back(en::core::CoreInput::ChangeMemory{
+              r.journey, r.persona, r.item, r.text, r.ask,
+              r.stays ? std::optional(en::core::kWeightWords.at(static_cast<std::size_t>(*r.stays)).written)
+                      : std::nullopt});
+          break;
+        case ov::MemoryRequest::Kind::Kept:
+          if (g_memory != nullptr && g_memory->open) {
+            constexpr std::size_t kViews = 3;  // the game's and the browser's, and one a view is turning from
+            MemoryLink& m = *g_memory;
+            const MemoryLink::Whose whose{r.journey, r.persona};
+            std::erase(m.kept_of, whose);
+            m.kept_of.push_back(whose);
+            if (m.kept_of.size() > kViews) {
+              m.kept.erase(m.kept_of.front());
+              m.kept_of.erase(m.kept_of.begin());
+            }
+            ask(s, m, db::PageQuery{db::PageQuery::What::Kept, r.journey, 0, r.persona});
+          }
           break;
         case ov::MemoryRequest::Kind::Transcript:
           if (g_memory != nullptr && g_memory->open) {

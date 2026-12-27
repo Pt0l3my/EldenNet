@@ -93,7 +93,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["the road runs south to Morne"]
+prompt_has = ["the road ends at Castle Morne"]
 
 [[step]]
 do = "esc"

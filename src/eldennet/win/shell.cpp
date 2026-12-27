@@ -6,6 +6,7 @@
 #include <deque>
 
 #include "dll.hpp"
+#include "search.hpp"
 
 #include <psapi.h>
 
@@ -467,6 +468,10 @@ DWORD core_loop(void* param) noexcept {
       s.gate_open = out.state.gate_open;  // for the DLL's own C4 refusals (ai_submit)
       s.dormant = out.state.dormant;
       for (const en::core::BarkNote& n : out.barks) log_note(n);
+      for (const en::core::RemindNote& n : out.reminded) {  // counts alone: no memory's word, nor its number
+        log(Line("memory_recall").num("all", n.all).num("weighty", n.weighty).num("brought", n.ids.size())
+                .num("meaning", n.by[0]).num("words", n.by[1]).num("kin", n.by[2]).num("us", search_took_us()));
+      }
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
         outbox.push_back(std::move(c));
@@ -515,6 +520,8 @@ DWORD core_loop(void* param) noexcept {
 #else
     store_start(s, store_in);
 #endif
+    std::uint32_t meaning_turn = search_turn();
+    core->set_meaning(search_for_core());
     for (en::core::CoreInput& i : store_in) step(std::move(i), mono_ms());
     // Pause AI (D15): the pages' ask (ai_pause) or the tests' switch, taken by the core at once: the ladder to L2, or
     // back to what the rest of the state gives.
@@ -566,6 +573,11 @@ DWORD core_loop(void* param) noexcept {
         log(Line("guard").word("caught", en::proto::to_string(component)), LogLevel::Error);
       }
       take_pause(now);
+      // The model that finds memories, when another one serves: the player's bigger one here or gone (search.hpp).
+      if (const std::uint32_t turn = search_turn(); turn != meaning_turn) {
+        meaning_turn = turn;
+        core->set_meaning(search_for_core());
+      }
       // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
       if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
         core->set_name_tables(std::move(*n));
