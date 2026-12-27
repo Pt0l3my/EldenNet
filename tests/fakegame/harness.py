@@ -9896,6 +9896,8 @@ RECALL_MEMORY = {"summary": "A traveller told a little of their road.", "keep": 
                      [(t, 0.6, ["their road"]) for t in RECALL_WEIGHTY] +
                      [(RECALL_LIGHT[0], 0.3, ["their horse", "the marsh"]), (RECALL_LIGHT[1], 0.3, ["food"])]]}
 RECALL_REPLY = ["Then you walk the rest. "]
+# Room for the three weightiest and one more: with the eight lines of a new player all five would stand in every reply.
+RECALL_LINES = "[memory]\nlines = 4\n"
 
 
 def install_recall(paths):
@@ -9918,6 +9920,7 @@ def check_recall(how):
         failures = any_line(r, "LAUNCHER", "end", kind="clean")
         need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
         looks = r.events("ELDENNET", "memory_recall")
+        print("the looks: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in looks))
         need(len(looks) == 1, "the times something was brought back: %s" % looks, failures)
         failures += any_line(r, "ELDENNET", "memory_recall", all=5, weighty=3, brought=1, meaning=int(how == "meaning"),
                              words=int(how == "words"), kin=0)
@@ -9926,7 +9929,10 @@ def check_recall(how):
         need(asked.count(heading) == 1, "the heading stands %d times" % asked.count(heading), failures)
         last = asked[asked.rfind(heading):] if heading in asked else ""
         need(RECALL_LIGHT[0] in last.replace("\\n", "\n").split("\n\n")[0], "what came back: %s" % last[:400], failures)
-        need(RECALL_LIGHT[1] not in asked, "the light one the line isn't about was in a request", failures)
+        print("under the heading: %s" % last[:500])
+        # (The job that weighs a talk reads every memory there is, and may.)
+        need(not any(RECALL_LIGHT[1] in l and '"ABOUT ' not in l for l in asked.splitlines()),
+             "the light one the line isn't about was in a reply's request", failures)
         for text in RECALL_WEIGHTY:
             need(text in asked, "a weighty one isn't there: %s" % text, failures)
         files = store_files(r)
@@ -9992,15 +9998,15 @@ def without_the_net(paths):
 
 
 recall_case("launcher-eldennet-graceui-recall", "I miss my old mare", "meaning", ("search_model",),
-            install_eldennet(TALK_SETTINGS, probe=True, then=install_recall),
+            install_eldennet(TALK_SETTINGS + RECALL_LINES, probe=True, then=install_recall),
             "Five memories kept, three in every reply: a line about the fourth in other words brings it back by its "
             "meaning, under its own heading, and leaves the fifth; each has its numbers in the file, and the log says "
             "how many came and how, no word of theirs")
 recall_case("launcher-eldennet-graceui-recall-by-words", "Seen my horse in the marsh", "words", (),
-            install_eldennet(TALK_SETTINGS, probe=True, then=without_the_net),
+            install_eldennet(TALK_SETTINGS + RECALL_LINES, probe=True, then=without_the_net),
             "The same without the net's file: a line that shares a memory's words brings it back by them")
 recall_case("launcher-eldennet-graceui-recall-bigger", "Seen my horse in the marsh", "bigger", ("search_model",),
-            install_eldennet(TALK_SETTINGS + '[memory]\nsearch_model = "bigger"\n', probe=True,
+            install_eldennet(TALK_SETTINGS + RECALL_LINES + 'search_model = "bigger"\n', probe=True,
                              then=with_the_bigger_net),
             "The player's bigger model, picked and on this PC: opened at the start, asked of nobody, and the memories' "
             "numbers in the file are all its own, though the shipped one served until it was open",
