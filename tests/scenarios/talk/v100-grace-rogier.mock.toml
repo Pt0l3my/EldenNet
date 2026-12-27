@@ -1,0 +1,13 @@
+# The replies of v100-grace-rogier.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "By grace, from one to the next."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rest there till the hour suits you."
+first_token_ms = 600
+chunk_ms = 40

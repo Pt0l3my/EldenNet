@@ -76,6 +76,9 @@ known topic fact s0 text lore.customs.roads.perils#caves
 known topic fact s0 text lore.customs.roads.perils#mist
     Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
     until one of the two is dead.
+known topic fact s0 text lore.customs.roads.heights
+    A long drop hurts anybody, and past a certain height it kills the strong as surely as the weak. Whoever goes
+    overladen comes off worse.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -308,6 +311,18 @@ known topic rumour s0 text lore.customs.war.fighting#saddle
 known topic rumour s0 text lore.customs.war.fighting#unseen
     Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
     unseen, and one stroke in the back does the work of many.
+known topic rumour s0 text lore.customs.war.arms
+    Every weapon asks something of its bearer: strength, a quick hand, a sharp mind or faith. One that suits the arm
+    serves better than a famous one that does not.
+known topic rumour s0 text lore.customs.war.arms#reach
+    A spear keeps a foe at a distance, and can be thrust without lowering one's guard. A short blade has no reach, but
+    it is quick, and deadly to a foe who is off balance.
+known topic rumour s0 text lore.customs.war.arms#bow
+    A bow takes both hands and stops no blow, so an archer keeps well away. Great bows can knock even a man in armour
+    off balance, and take arrows of their own.
+known topic rumour s0 text lore.customs.war.arms#pair
+    Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither
+    hand is left to guard with.
 known topic rumour s0 v0 lore.figures.as_found.jerren#seen
     An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
     whoever reaches it.

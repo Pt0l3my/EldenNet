@@ -134,7 +134,7 @@ id = "thing.spirit_springs"
 kind = "thing"
 title = "Spirit springs"
 themes = ["travel"]
-entries = ["lore.things.wayside.updraughts"]
+entries = ["lore.things.wayside.updraughts", "lore.customs.roads.heights"]
 see = ["beast.spirit_beasts"]
 opens = "start"
 

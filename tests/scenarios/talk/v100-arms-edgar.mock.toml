@@ -1,0 +1,23 @@
+# The replies of v100-arms-edgar.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The one your arm can carry, stranger."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "If you keep your distance."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You can, with no guard left."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not far, before it kills."
+first_token_ms = 600
+chunk_ms = 40

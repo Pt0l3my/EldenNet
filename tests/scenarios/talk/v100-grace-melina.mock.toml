@@ -1,0 +1,8 @@
+# The replies of v100-grace-melina.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Through grace, wherever you have found it."
+first_token_ms = 600
+chunk_ms = 40

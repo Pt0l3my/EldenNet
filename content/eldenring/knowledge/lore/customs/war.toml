@@ -73,7 +73,7 @@ text    = "Many quick cuts will not move someone braced in armour. A heavy strok
 
   [[entry.part]]
   id      = "shield"
-  topics  = ["good shield", "better shield", "my shield", "use a shield", "need a shield", "kind of shield", "blocking blows", "how to block", "block a blow", "block his", "parry"]
+  topics  = ["good shield", "better shield", "my shield", "use a shield", "need a shield", "kind of shield", "blocking blows", "how to block", "block a blow", "block his", "parry", "do I block"]
   text    = "A good metal shield stops a blade outright, while one of wood or hide lets some of the blow through. Either way each blow tires the arm behind it."
 
   [[entry.part]]
@@ -95,3 +95,30 @@ text    = "Many quick cuts will not move someone braced in armour. A heavy strok
   id      = "unseen"
   topics  = ["sneak", "unseen", "without being seen", "get past", "slip past", "past the soldiers", "avoid the soldiers", "avoid them", "get behind", "stab in the back", "from behind"]
   text    = "Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes unseen, and one stroke in the back does the work of many."
+
+[[entry]]
+id      = "lore.customs.war.arms"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:trader", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["best weapon", "which weapon", "good weapon", "kind of weapon", "what weapon should", "weapon for me", "best sword", "which sword", "use this sword", "use this weapon"]
+src     = ["lore-note:customs.war.arms"]
+content = "base"
+drafted = "assisted"
+review  = "B185-the-practical-questions"
+text    = "Every weapon asks something of its bearer: strength, a quick hand, a sharp mind or faith. One that suits the arm serves better than a famous one that does not."
+
+  [[entry.part]]
+  id      = "reach"
+  topics  = ["use a spear", "with a spear", "a spear better", "spear any good", "use a dagger", "with a dagger", "are daggers", "a dagger better", "dagger any good"]
+  text    = "A spear keeps a foe at a distance, and can be thrust without lowering one's guard. A short blade has no reach, but it is quick, and deadly to a foe who is off balance."
+
+  [[entry.part]]
+  id      = "bow"
+  topics  = ["a bow", "my bow", "longbow", "archery", "shoot arrows", "with arrows", "be an archer"]
+  text    = "A bow takes both hands and stops no blow, so an archer keeps well away. Great bows can knock even a man in armour off balance, and take arrows of their own."
+
+  [[entry.part]]
+  id      = "pair"
+  topics  = ["two swords", "two blades", "two weapons", "sword in each hand", "blade in each hand", "second sword"]
+  text    = "Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither hand is left to guard with."
