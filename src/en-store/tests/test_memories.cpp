@@ -244,6 +244,44 @@ TEST_CASE("memories: a file of before has every one its versions still hold, but
   CHECK(healthy(*file).value_or(false));
 }
 
+TEST_CASE("memories: the journal's list takes eight and, beside them, six of others; an older file's versions stay whole") {
+  Rig rig;
+  rig.open_at(kMin);
+  rig.happened(kMin);
+  std::vector<std::string> all;
+  for (int i = 1; i <= 8; ++i) all.push_back(memory(i, "Number " + std::to_string(i) + "."));
+  for (int i = 9; i <= 14; ++i) all.push_back(memory(i, "Of another.", 0.6, 100, "npc:p" + std::to_string(i / 2)));
+  rig.ok(rig.journal(1, kMin, all));
+  CHECK(rig.held().size() == 14);
+  all.push_back(memory(15, "One too many."));
+  CHECK(std::holds_alternative<db::Failed>(rig.send(rig.journal(2, 2 * kMin, all)).result));
+
+  TempDir dir;
+  auto file = Db::open(dir.path() / "old.sqlite", FileKind::Playthrough, true);
+  REQUIRE(file);
+  std::vector<Migration> five = playthrough_migrations();
+  five.resize(5);
+  REQUIRE(migrate(*file, five, {}));
+  // Every column with a value of its own, and one row with all that may be missing missing.
+  REQUIRE(exec(*file, "INSERT INTO npc_journal (journey, persona, version, as_of_pt, from_event_id, upto_event_id, "
+                      "conv_id, summary, keepsakes, next_keepsake, disposition, told_name, told_name_verified, "
+                      "told_name_heard, model_fp, prompt_hash, persona_hash, job_id, written_wall, feeling) VALUES "
+                      "(2, 'kale', 3, 4, 5, 6, 7, 'eight', '[]', 9, 1, 'eleven', 12, 13, '14', '15', '16', 17, 18, "
+                      "'nineteen'), (2, 'kale', 4, 4, 5, 6, NULL, '', '[]', 9, -1, NULL, 0, 0, '', '', '', NULL, 1, "
+                      "NULL)"));
+  const std::string rows =
+      "SELECT group_concat(json_array(journey, persona, version, as_of_pt, from_event_id, upto_event_id, conv_id, "
+      "summary, keepsakes, next_keepsake, disposition, told_name, told_name_verified, told_name_heard, model_fp, "
+      "prompt_hash, persona_hash, job_id, written_wall, feeling)) FROM npc_journal";
+  const std::string before = value(*file, rows);
+  REQUIRE(before.find("nineteen") != std::string::npos);
+  REQUIRE(migrate(*file, playthrough_migrations(), dir.path() / "before.sqlite"));
+  CHECK(value(*file, rows) == before);
+  CHECK(value(*file, "SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name = 'journal_asof' AND "
+                     "tbl_name = 'npc_journal'") == "1");
+  CHECK(healthy(*file).value_or(false));
+}
+
 TEST_CASE("memories: one is worded anew or deleted by hand wherever it stands, its vector with it") {
   Rig rig;
   rig.open_at(kHour);
