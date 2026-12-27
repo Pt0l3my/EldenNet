@@ -348,6 +348,12 @@ one answer may draw one keepsake from it for each person it is about, where any 
 is shown as the first, one of 0.7 or more as the last. A keepsake answered with the word it was shown under keeps its
 weight; another word moves it by the 0.2 above. The store, the pages and every rule here keep the number.
 
+*2026-12-27, as built for recall (O283; proposal 0023; engine wip/b35):* the list above is what a prompt always has at
+hand, not all that is kept. Every memory a version ever held stays in the store as a row of its own (§8.7), with its
+subjects (two to five short phrases that say what it is about), and what leaves the list by weight is kept there and
+can come back (§4.5). There are four words: `passing` (0.3), `lasting` (0.5), `weighty` (0.65) and `never forgotten`
+(0.9); a job writes up to 5 new ones, and names in `over` what nobody will speak of again, but never one of 0.7 or more.
+
 **Eviction**, when more than 8 remain: first, new keepsakes beyond 3 per job are dropped, lowest weight first; then unprotected keepsakes are dropped by `(weight ascending, updated_pt ascending)` until 8 remain. The protected keepsake is never evicted.
 
 ### 2.4 Disposition
@@ -655,6 +661,10 @@ no schema may write "null" or "None." as text.
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
 tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails (§3.6 step 1) and is retried.
 
+*2026-12-27, as built for recall (O283):* two more keys: `over`, a list of ids (an answer without it is read as an
+empty one), and in each keepsake `subjects`, two to five phrases of at most 40 bytes. The job is also shown up to eight
+older memories that its talk touches, so that what is remembered already is changed and not written a second time.
+
 ### 3.6 Validation in code (in order; R15 caps throughout)
 
 1. **Parse.** Raw output ≤ 8 KB, JSON depth ≤ 6. A field of the wrong kind never throws: null takes the default, and
@@ -828,6 +838,20 @@ The summary is never cut mid-sentence; at ≤ 160 tokens it always fits.
 *2026-12-27 (O283):* proposal 0023 is the plan for recall and takes the place of the v1.x part below: every memory in
 the store, the choice made anew for each reply by meaning, references and importance, no gate at first. The seam's two
 phases stand.
+
+*2026-12-27, as built (O283, O284; WHY§2097; engine wip/b35):* the bundle carries every memory that is held, with the
+numbers the search model made of it, and `remind.hpp` chooses among them in RAM for each reply.
+- **What is asked.** The line at hand, and the line with the one before it. A memory's likeness is the better of the
+  two. It comes back when that reaches the model's own bound; else when the two share rare words; else when they share a
+  key of the encyclopedia. Without the model, by words and keys alone.
+- **What settles close ones.** A little is added for the weight, for somebody near or named, for a shared key, for one
+  brought back in the last two replies and for the same place. Nothing is added for shared words: that made it worse.
+- **What is told once.** Only the very same words. One that lies very near to another waits behind all the rest and
+  comes where there is room, since two memories that say the opposite lie as near as two tellings of one (WHY§2096).
+- **Where they stand.** Three memories stay in block 8 for their weight. The rest of its places go to what the moment
+  brings back, under "You remember of this:", the best one last. "Memories in a reply" (Behaviour, `memory.lines`, 3 to
+  16, 8 at first) says how many there are in all; the block's cap grows by 40 tokens for each one brought back.
+- **Unasked lines** and the game's own lines told anew bring memories back in the same way.
 
 The core is pure, so recall has two phases: what to read, then what to show. Its rule is WHY§99's: code gathers the
 records a call needs, by id, and a model only picks among them.
@@ -1665,6 +1689,12 @@ WAL with `NORMAL` keeps every committed transaction through a hard kill of the g
   say it in place of "Load a character to see this."
 
 ### 8.7 Schema: playthrough file, migration `0001_init.sql` (original)
+
+*2026-12-27 (O283; migration 0006, engine wip/b35):* `memories` and `memory_vectors` take the place of the four recall
+tables reserved below. A row is one wording of one memory, tied to the version of the journal that wrote it (`journey`,
+`persona`, `version`, `keepsake`), with its state (held, or over), text, weight, subjects, people, references and place;
+its numbers go with it. A rollback, a Forget, an Edit, a Delete and another weight hold for the rows as for the versions
+(§9). The list in `npc_journal` may hold fourteen, where 0001 took eight and refused a version with more (QY284).
 
 *2026-11-28 (WHY§718):* `meta` holds no `steamid64`. The SteamID is never recorded, and the account's folder is named
 by it already; an open deletes the key from a file an earlier build wrote. `meta` also holds `account_pick` (§8.2's

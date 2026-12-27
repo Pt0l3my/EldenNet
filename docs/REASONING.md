@@ -2112,6 +2112,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2094 | 2026-12-27 | What finds the right memory: words miss half, a small model finds most, and hundreds are harder than a hundred | FACT | `#memory` `#recall` |
 | 2095 | 2026-12-27 | A voice led to a silent sound is unheard, and the line stands as long as that sound | FACT | `#takeover` `#voices` |
 | 2096 | 2026-12-27 | To a search model an opposite is as near as a second telling, so nearness may order memories but never drop one | FACT | `#memory` `#recall` |
+| 2097 | 2026-12-27 | Recall measured through the very code: added words and weights hardly help, and a line in other letters fools the net | FACT | `#memory` `#recall` `#eval` |
+| 2098 | 2026-12-27 | A list the core lets grow longer than the file takes loses the whole version | FACT | `#memory` `#store` `#method` |
 
 ## Entries
 
@@ -29878,3 +29880,41 @@ still names the person or the place.
   met; and a file of 200 bytes could ask for 4 GB, as room was made before the file was checked. Both mended.
 - METHOD: a rule that throws something away is tried on pairs that look alike and mean the opposite before it is
   trusted. Ours had been tried on second tellings alone.
+
+### 2097. Recall measured through the very code: added words and weights hardly help, and a line in other letters fools the net
+
+`2026-12-27` · FACT · `#memory` `#recall` `#eval` · refs: O283, O284, WHY§2094, WHY§2096
+
+- The test set now lies in the repository (`tests/recall`, engine wip/b35): 510 memories, 183 lines by two hands, 36
+  pairs. `en_recall_sets_tests` makes the numbers with the shipped model and asks `reminded()`, so what is measured is
+  what a reply gets.
+- With 510 memories the right one is among the first five for 48 of 60 own lines and 78 of 90 of the second hand's;
+  among the first eight for 49 and 83. By shared words alone 33 and 50. With 110 memories 51 and 84. The bounds in the
+  test stand at 80 and 86 in the hundred.
+- The first form added a little for shared words to the likeness. It lost two of the 60 and one of the 90, and twice
+  as much more: so nothing is added now. Words still bring back a memory that the model misses. Weight alone moved one
+  line of 150 either way.
+- A lower bound for likeness (0.45 to 0.50 in place of 0.53) finds one more of 150 and brings more to idle lines
+  ("Good morning"): left as it is.
+- Memories that begin "The Tarnished ..." in place of "They ..." are found as well (49 of 60, 79 of 90), so the job
+  may name who did what, which tells opposites apart for the reader.
+- Chinese, Japanese and Korean lines lie near to everything for this model: Quarry's trial brought 4.0, 4.5 and 5.2 of
+  20 memories they had nothing to do with, up to 9 (QY285). For such a line the model isn't asked, until one that
+  knows the letters is chosen; shared keys and words still count. Hungarian and Polish brought none, German, French,
+  Spanish and Russian 0.2 to 0.3.
+
+### 2098. A list the core lets grow longer than the file takes loses the whole version
+
+`2026-12-27` · FACT · `#memory` `#store` `#method` · refs: QY284, O45, WHY§1509
+
+- `npc_journal`'s CHECK of the first schema takes eight keepsakes. Since the memories of others got a room of their
+  own (2026-12-22) the core could write fourteen. The file refuses such a version, and with it the summary, the
+  feeling and every new memory of that talk. Nobody is told, the job is tried again at the next start and refused
+  again.
+- Found by Quarry by reading and tried on a store. The owner's five sessions show no refused write (`failed=0` in each
+  last `store_status`), so nothing of theirs is lost.
+- Mended twice: prealpha.20 keeps eight in all, the lightest going; with recall, migration 0006 makes the table anew
+  for fourteen.
+- *Method:* a bound that stands both in the schema and in code gets one test that sends the longest list the code can
+  make to a real store. The core's case had checked the fourteen, and the store's cases had never been given more than
+  eight.

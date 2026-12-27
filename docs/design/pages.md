@@ -1003,6 +1003,10 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   Edit opens a window with the memory's own words in one field (GraceUI's protocol 1.44): Enter or OK keeps them, Escape
   leaves them. The section says to delete each of several rows that tell of the same thing, since from one that stays
   they may write it down again.
+- *2026-12-27 (O283; engine wip/b35):* the table lists every memory kept, the newest 400 of them, with a column for how
+  much it matters and a bar to search (its words and its subjects) and to filter by kind and by weight. A row of the
+  journey being played has a third button, Matters (`memory.weigh`): Passing, Ordinary, Weighty or Never forgotten. The
+  document also says what brings a memory back.
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
   Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are
