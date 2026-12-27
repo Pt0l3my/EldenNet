@@ -1253,6 +1253,27 @@ views (O78, O79). The icons alone (K603).
 **Open, for later.** Which kinds come after icons (recommended: only those a mod's author looks up by a number), and
 models, a job of their own.
 
+### 18.10 One small picture at a time, for a list of things (K1333.2, 2026-12-27, `test/small-pictures`)
+
+For the grid of a merchant's wares that the owner wants on the floating panel (proposal 0024 §6). **Nothing asks this
+yet:** the wares themselves wait for the owner's answer (O285), and the viewer of §18.9 stays as it is.
+
+- **Asked** (`small`, the messages' version 14): the kind, the number, and the longest side wished: 64, 128 or 256 pixels.
+- **Answered:** how wide and how high the picture became, how many of its pixels can be seen, and the pixels, row by row.
+  No tiles and no edge to cut off. The shape is kept: the sides are halved as often as both need to fit, so a square icon
+  fills the side wished, and one that is smaller already stays as it is. A picture that is wholly clear comes without
+  pixels. No name comes with it.
+- **Which picture:** the first of the number's pack, from the low quality where there is one: 512 pixels a side are enough
+  for 256, and they unpack in a third of the time (y1.214). Where the low quality is missing, the high one serves.
+- **One question for each,** where the viewer needs two (the pack, then a tile). At most 256 KiB an answer.
+- **What is kept:** nothing. The pack is let go with its answer, and the one that the viewer looks at stays in hand. Whoever
+  asks keeps what it shows, in memory, while it shows it.
+- **Faults:** `not_found` for a number without a picture; else the words of §18.2.
+- **The checks,** with invented packs: the low one before the high; the high one where the low is missing; every side; a
+  picture that isn't square; one that is smaller than was asked; the viewer's own picture right after a small one; a pack
+  that isn't one, and one too large. The tests fail with the high quality taken first, with one halving too many, and with
+  the rows taken in the wrong width.
+
 ## 19. A viewer for the game's models (O78)
 
 *A draft of 2026-12-24, answered by Engine the same day (§19.6). Built on 2026-12-26 after the owner's "go for it": §19.7 has what was built, and where it differs from
