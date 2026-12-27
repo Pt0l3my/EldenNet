@@ -9,6 +9,7 @@ here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
   "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
   "lies ahead", "what is ahead", "safe here", "am I safe", "any danger", "danger here", "dangerous here",
+  "who lives here", "anyone live here", "anybody live here", "who lives in this land",
 ]
 # Bare words that ask it of one who goes along with the Tarnished, and what says that they mean the person or somewhere
 # else (B100). Of nobody else: who stands in one place has much to say of it, at every "here".
@@ -1196,7 +1197,8 @@ says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does 
 topic = "lord of stormveil"
 
 [[alias]]
-says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there"]
+says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there",
+         "further on", "beyond here"]
 topic = "other region"
 
 [[alias]]
@@ -1386,3 +1388,8 @@ topic = "silver ball"
 [[alias]]
 says = ["best armour", "best armor", "armour should I", "armor should I", "roll properly", "why am I so slow", "too slow in this", "armour is the best"]
 topic = "good armour"
+
+# B189: who lives where the two stand, asked without "else": the lines on neighbours answer it.
+[[alias]]
+says  = ["who lives here", "anyone live here", "anybody live here", "who lives in this land"]
+topic = "who else lives"

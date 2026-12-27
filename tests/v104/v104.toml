@@ -1,0 +1,45 @@
+# V104: who lives where they stand, and what lies further on, asked of five people (docs/lore/reviews/V104 on
+# docs/lore).
+#   eldennet-engine eval --set tests/v104/v104.toml --jobpack <folder>
+schema = 1
+name = "v104"
+
+[[run]]
+pack = "v104-who-lives-here"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v104-here-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v104-who-lives-here"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v104-here-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v104-who-lives-here"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v104-here-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v104-who-lives-here"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v104-here-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v104-who-lives-here"
+code = "here"
+kind = "test_question"
+scenario = "../scenarios/talk/v104-here-nepheli.toml"
+arms = ["positive"]
+repeat = 8

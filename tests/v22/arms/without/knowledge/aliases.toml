@@ -948,7 +948,8 @@ says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does 
 topic = "lord of stormveil"
 
 [[alias]]
-says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there"]
+says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there",
+         "further on", "beyond here"]
 topic = "other region"
 
 [[alias]]
@@ -1138,3 +1139,8 @@ topic = "silver ball"
 [[alias]]
 says = ["best armour", "best armor", "armour should I", "armor should I", "roll properly", "why am I so slow", "too slow in this", "armour is the best"]
 topic = "good armour"
+
+# B189: who lives where the two stand, asked without "else": the lines on neighbours answer it.
+[[alias]]
+says  = ["who lives here", "anyone live here", "anybody live here", "who lives in this land"]
+topic = "who else lives"
