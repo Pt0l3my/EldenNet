@@ -391,7 +391,8 @@ shabriri = ["yura", "hunter|hunters"]
 roderika = ["the spirits|spirit tuner|spirit tuning|spirit ashes", "tuner|tuning"]
 gostoc = ["steal*|stole|stolen",
   "i pocket|pocketed|to my pockets|into my pockets|in my pockets|your pockets|their pockets",
-  "your purse|their purse|their purses", "thief|thieves|thieving", "nepheli"]
+  "your purse|their purse|their purses", "thief|thieves|thieving", "nepheli",
+  "take the throne|sit the throne|rule stormveil|rule limgrave"]
 rogier = ["ranni", "thorn|thorns", "beneath the castle|under the castle|below the castle"]
 nepheli_loux = ["betray*", "my throne|take the throne|sit the throne|throne of stormveil|rule stormveil|rule limgrave",
   "puppet*", "potion|potions"]
@@ -513,3 +514,10 @@ jerren = ["sellen", "witch", "heretic", "sorceress"]
 gurranq = ["maliketh", "black blade", "destined", "rune of death", "marika"]
 tanith = ["rykard", "serpent*", "snake*", "devour*", "blasphem*"]
 ```
+
+*2026-12-27, later:* a line that carries a name (`named`, O278) puts that name into the prompt once the Tarnished has
+said it, and the check takes it for given text from then on. Three speakers are told a line on somebody whose name is
+one of their keys: Gideon, Corhyn and Gostoc. That is right, since the key keeps them from bringing the name up
+themselves. For Gostoc the name was the only guard on what becomes of her later, so he has one key more, the form that
+stands in her own row without "throne of stormveil", which he may well say of his old lord's seat. It fires in none of
+the 414 replies of his that we hold.
