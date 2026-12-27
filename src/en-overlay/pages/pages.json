@@ -4118,7 +4118,7 @@
       "shape": "state"
     },
     {
-      "id": "names",
+      "id": "search.people",
       "shape": "state"
     },
     {
@@ -4490,7 +4490,7 @@
     "topic": "journeys"
   },
   "finds": {
-    "topic": "names",
+    "topic": "search.people",
     "hint": "Search pages, settings and people"
   },
   "graphs": [

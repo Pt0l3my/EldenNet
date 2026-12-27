@@ -71,7 +71,7 @@ TEST_CASE("names: nobody where neither list has anybody, and no more than GraceU
 TEST_CASE("names: made only while the search is open, and the names are looked at anew then") {
   Space s;
   CHECK_FALSE(s.search_open());
-  s.watched(R"({"op":"sub","topic":"names"})");
+  s.watched(R"({"op":"sub","topic":"search.people"})");
   CHECK(s.search_open());
   CHECK_FALSE(s.samples_shown());  // no recording is read for it
 }

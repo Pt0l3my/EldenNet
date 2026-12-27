@@ -64,7 +64,7 @@ scope = { label = "Journey", topic = "journeys" }
 # What the search at the top finds beside the pages and the settings (GraceUI D508, protocol 1.43; names.hpp): everybody
 # on Named NPCs and on Voice samples, by the name their list shows or by what else they may be looked for by (O278).
 # GraceUI watches the topic only while the search is open.
-finds = { topic = "names", hint = "Search pages, settings and people" }
+finds = { topic = "search.people", hint = "Search pages, settings and people" }
 # ai.pause is not: a paired device may pause and resume as it may run the self-test, and it writes nothing. And by D221
 # as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
 
@@ -179,9 +179,10 @@ shape = "state"
 id = "voice"
 shape = "state"
 
-# The people for the search at the top (names.hpp).
+# The people for the search at the top (names.hpp). GraceUI takes a page for one that draws it when any word of the
+# page's own data is this id, a field's name too: the id is one that nothing else is called.
 [[topic]]
-id = "names"
+id = "search.people"
 shape = "state"
 
 # Voice › Voice samples (O270): everyone with recordings in the player's own game, and one person's, with their words:

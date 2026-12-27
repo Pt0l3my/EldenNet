@@ -620,7 +620,14 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
   CHECK(pages["minor"] == 44);
-  CHECK(pages["finds"] == json{{"topic", "names"}, {"hint", "Search pages, settings and people"}});
+  CHECK(pages["finds"] == json{{"topic", "search.people"}, {"hint", "Search pages, settings and people"}});
+  // GraceUI turns the whole space away when a page names that topic, and takes any word of a page's data for its name, a
+  // field's too: the page lint looks at topics alone and passes such a space.
+  const std::function<bool(const json&)> names_it = [&](const json& node) {
+    if (node.is_structured()) return std::any_of(node.begin(), node.end(), names_it);
+    return node == pages["finds"]["topic"];
+  };
+  CHECK_FALSE(names_it(pages["pages"]));
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -3547,7 +3554,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
-  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "names"}) topics[topic] = s.body(topic, f);
+  for (const char* topic : {"voice.people", "voice.custom", "voice.library", "search.people"}) topics[topic] = s.body(topic, f);
   if (f.samples->lines_there) {
     const std::string member = "voice.person/" + f.samples->open;
     topics[member] = s.body(member, f);

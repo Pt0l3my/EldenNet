@@ -830,9 +830,6 @@
     ],
     "rows": []
   },
-  "names": {
-    "rows": []
-  },
   "nearby": {
     "columns": [
       {
@@ -1093,6 +1090,9 @@
     "share": {
       "blocked": "Say what happened first: write it above, then press Add to the report."
     }
+  },
+  "search.people": {
+    "rows": []
   },
   "selftest": {},
   "shortlived": {

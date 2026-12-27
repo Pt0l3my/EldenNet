@@ -14,7 +14,7 @@ struct CharacterFacts;
 struct MemoryFacts;
 struct SampleFacts;
 
-inline constexpr std::string_view kNamesTopic = "names";
+inline constexpr std::string_view kNamesTopic = "search.people";
 
 // Null facts: nobody of that page. The people of Named NPCs are the current journey's, as its list is at first.
 [[nodiscard]] nlohmann::json names_body(const CharacterFacts* characters, const MemoryFacts* memory,
