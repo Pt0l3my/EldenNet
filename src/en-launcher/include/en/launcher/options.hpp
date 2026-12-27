@@ -14,7 +14,8 @@
 
 namespace en::launcher {
 
-enum class Action : std::uint8_t { Start, BackupOnly, Cleanup, Diagnostics, Watch, Help, CheckJob, CheckSteps, Update };
+enum class Action : std::uint8_t { Start, BackupOnly, Cleanup, Diagnostics, Watch, Help, CheckJob, CheckSteps, Update,
+                                    PackJob };
 // When the DLL is loaded: into the suspended process (the default, ARCH §4.6), once the game's window shows, or a
 // while after (`title`: `title_wait_s` after the window, about when the title screen shows; a late load, ARCH §3.3).
 enum class InjectAt : std::uint8_t { Suspended, Window, Title };
@@ -61,6 +62,8 @@ struct Options {
   bool allow_sheet = false;                 // --allow-sheet
   bool allow_write = false;                 // --allow-write (O268)
   std::optional<std::string> check_job;     // --check-job FILE: read a job file, say what it holds, and exit
+  std::optional<std::string> pack_job;      // --pack-job ID: a job's files into one, for sending (job_run.hpp)
+  std::optional<std::string> pack_to;       // --pack-to DIR: the tests' folder for it, in place of the player's Downloads
   // --steps FILE: a package's list of steps for its tester (answers.hpp), beside a plain start; the panel shows it.
   std::optional<std::string> steps;
   std::optional<std::string> check_steps;   // --check-steps FILE: read such a file, say what it holds, and exit

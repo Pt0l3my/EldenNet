@@ -17,7 +17,7 @@
 
 namespace en::trial {
 
-inline constexpr std::uint32_t kAbi = 1;
+inline constexpr std::uint32_t kAbi = 2;
 
 enum class Place : std::uint32_t {
   Look = 1,        // whom a person looks at in a talk: a handle in their speech part, 8 bytes
@@ -64,13 +64,22 @@ struct Guard {
   std::uint32_t spare = 0;
 };
 
+// The numbers of the game's own silent sounds, as the reader of the player's files found them (first-writes §7): a long
+// one and a shorter one, 0 for none. They are given once, before anything is written, and stand in memory alone.
+struct Mutes {
+  std::uint32_t longest = 0, shorter = 0;
+};
+inline constexpr std::uint32_t kMostSound = 999'999'999;  // a voice's number has nine digits at most
+
 // What may be put into a row's number, whoever asks: none; and into a voice's, a number of the soundless kind too, which
-// ends in 999 (or 998, should the row's own be that very number). Never another text, and never another line's voice.
-[[nodiscard]] constexpr bool may_stand(Place place, std::uint64_t ours) noexcept {
+// ends in 999 (or 998, should the row's own be that very number), or one of the silent sounds given. Never another
+// text, and never another line's voice.
+[[nodiscard]] constexpr bool may_stand(Place place, std::uint64_t ours, const Mutes& mutes = {}) noexcept {
   if (place == Place::Look) return true;
   if (ours == 0xFFFFFFFF) return true;
   const bool voice = place == Place::LineVoice || place == Place::LineVoiceOther;
-  return voice && ours <= 999'999'999 && ours % 1000 >= 998;
+  if (!voice || ours == 0 || ours > kMostSound) return false;
+  return ours % 1000 >= 998 || ours == mutes.longest || ours == mutes.shorter;
 }
 
 struct Ask {
@@ -115,6 +124,8 @@ class Ledger {
 
   explicit Ledger(Memory& memory) noexcept : memory_(memory) {}
 
+  // The silent sounds a voice may be led to: taken once, and only while no place has been. False when it was refused.
+  [[nodiscard]] bool give(const Mutes& mutes) noexcept;
   // Takes a place and writes it once. Its number (0 and up) for `close` and `told`, or a No.
   [[nodiscard]] std::int32_t open(const Ask& ask, std::uint64_t now_us) noexcept;
   // One of ours is to go back.
@@ -150,6 +161,7 @@ class Ledger {
   Memory& memory_;
   std::array<Slot, kTold> slots_{};
   std::uint32_t used_ = 0;
+  Mutes mutes_;
   std::uint64_t heard_us_ = 0;
   bool stopped_ = false;
 };
@@ -166,6 +178,7 @@ struct Api {
   std::uint32_t (*stopped)() noexcept = nullptr;  // 1 once the tester's key was pressed
   std::uint32_t (*count)() noexcept = nullptr;
   std::uint32_t (*told)(std::int32_t id, Told* out) noexcept = nullptr;
+  std::uint32_t (*give)(std::uint32_t longest, std::uint32_t shorter) noexcept = nullptr;  // the ledger's; 1 when taken
 };
 
 }  // namespace en::trial

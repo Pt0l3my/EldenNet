@@ -1,0 +1,65 @@
+# Package 69: one person's voice led to a silent sound of the game's own (0018; the owner's yes of 2026-12-27, first-writes
+# section 7). Round 58: with the voice's number at none the game skips the line; round 59: with a number that no sound has the
+# talk ends, or another sound plays. Here the number leads to a sound that is there and silent: the longest the game has
+# for him, then a shorter one, then the longest with the text gone too. The numbers come from the reader of the player's
+# files (eldennet-devkit.exe) while he speaks, stand in memory alone and go nowhere. The report says how
+# long each sound lasts and how long each line stood, by no number of either.
+schema = 1
+id = "p69-mute"
+what = "Varre's repeated words, his voice led to a silent sound"
+
+[seek]
+fields = ["talk_record.speaker", "menus.subtitle_talk", "menus.open_kinds", "menus.screen_state"]
+# Rides along, read alone: 3063 is LIKELY the high plateau reached. This character has not been there: it should be clear.
+flags = [[3063, 3063]]
+
+[[step]]
+do = "Load your TEST character at The First Step"
+detail = "ABOUT 6 MINUTES, no fight. BRING: the test character of packages 66 and 67. WHERE: the grace The First Step, south-west of Limgrave. Game sound on, voice volume up, subtitles on. FROM HERE ON OPEN NO MENU until the last step: a menu puts the change back at once. When you can move, press Pause."
+button = "I am at The First Step"
+expect = ["looks"]
+
+[[step]]
+do = "Hear Varre once, until he only repeats himself"
+detail = "WHO: White Mask Varre, in white robes and a smooth white mask, beside the grace. The test character has him repeating the same few words already: one talk is enough. With another one talk until he does. Nothing is changed yet. When he is silent, press Pause."
+button = "He only repeats himself"
+expect = ["line"]
+trial = "learn"
+
+[[step]]
+do = "Hear the repeated words once more, as they are"
+detail = "Talk to him once, skip nothing, and let him finish: the program notes which lines these are and how long each lasts. Stay by him. When he is silent, press Pause."
+button = "He has finished"
+expect = ["line"]
+trial = "learn"
+
+[[step]]
+wait = 20
+title = "Stand by him, and don't talk to him yet"
+detail = "The program looks up the silent sound in your own game files. WHEN THIS TIME IS OVER THE FIRST CHANGE BEGINS: his voice leads to that sound."
+mark = true
+
+[[step]]
+do = "CHANGE 1: a silent sound in place of his voice"
+detail = "Count to five, then talk to him and SKIP NOTHING. Do you hear him, or any other sound? Is there text? Does each line stay as long as before, longer, or rush by? Do his hands move? A line may stand 15 seconds. When it is over, press Pause. STUCK for 30 seconds? The talk key, Pause, and STUCK in the note. Still stuck? End, and quit. AFTER THE PRESS THE SECOND CHANGE: a shorter silent sound."
+button = "It is over"
+trial = "mute"
+
+[[step]]
+do = "CHANGE 2: a shorter silent sound"
+detail = "Count to five, then talk to him and skip nothing. The same questions: any sound, text, how long each line stays, his hands. When it is over, press Pause. STUCK for 30 seconds? The talk key, then Pause, and STUCK in the note. Still stuck? End, and quit the game. AFTER THE PRESS THE THIRD CHANGE: the silent sound, and no subtitle."
+button = "It is over"
+trial = "mute_short"
+
+[[step]]
+do = "CHANGE 3: a silent sound and no subtitle"
+detail = "Count to five, then talk to him and skip nothing. No text may show and no voice sound. Does the talk still last? Do his hands move? Can you walk again only when it is over? Then press Pause: that puts everything back. STUCK for 30 seconds? The talk key, then Pause, and STUCK in the note. Still stuck? End, and quit the game."
+button = "It is over"
+trial = "mute_both"
+
+[[step]]
+do = "Hear the words once more, as they are"
+detail = "Nothing is changed any more. Talk to him and skip nothing: do you hear him and see the text as at first? When he is silent, press Pause."
+button = "He has finished"
+expect = ["line"]
+trial = "learn"

@@ -131,8 +131,10 @@ enum class Fld : std::uint8_t {
   // The second way, to a table in the body's own axes, and the turn that brings those into the world's (round 60's
   // file; roles.cpp).
   FigureRigAt, RigJoints, BodyTurn,
+  // The compass's heading, and a switch beside it that is LIKELY its own (round 38's tape; the owner's O280; roles.cpp).
+  CompassHeading, CompassOn,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::BodyTurn) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::CompassOn) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 

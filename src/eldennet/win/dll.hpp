@@ -500,6 +500,9 @@ void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& 
 // The game's own executable as UTF-8, which every reader is asked to open first: this process's, or the one that the
 // dashboard was started for. Empty when it isn't known, or no UTF-8 can write it.
 [[nodiscard]] std::string game_path(const Shell& s);
+// The same, for the reader that is asked beside the game; in a probe build the invented game of a test, if there is one
+// (ELDENNET_TEST_RECORDINGS; recordings.cpp).
+[[nodiscard]] std::string reader_game(const Shell& s);
 
 // ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
 // T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say

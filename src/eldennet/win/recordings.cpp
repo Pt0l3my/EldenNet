@@ -86,13 +86,16 @@ void test_ask(Asking& a) {
 
 }  // namespace
 
+std::string reader_game(const Shell& s) {
+#if EN_PROBE
+  if (!test_game().empty()) return test_game();
+#endif
+  return game_path(s);
+}
+
 Recordings& recordings(const Shell& s) {
   if (g_asking == nullptr) {
-    std::string game = game_path(s);
-#if EN_PROBE
-    if (!test_game().empty()) game = test_game();
-#endif
-    g_asking = new Asking(s.paths.dll_dir + L"\\eldennet-devkit.exe", std::move(game));
+    g_asking = new Asking(s.paths.dll_dir + L"\\eldennet-devkit.exe", reader_game(s));
   }
   return g_asking->recordings;
 }

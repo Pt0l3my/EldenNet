@@ -87,7 +87,8 @@ TEST_CASE("pack: the logs, the crash records, GraceUI's and a test's answers go 
   w.write("steps/invented-1/answers.jsonl", "{}\n");
   w.write("steps/invented-1/notes.txt", "a note\n");
   w.write("steps/invented-1/job.toml", "x = 1\n");
-  w.write("steps/invented-1/shots/a.jpg", std::string(5000, 'j'));
+  w.write("steps/invented-1/shots/shot-000001000-press.jpg", std::string(5000, 'j'));
+  w.write("steps/invented-1/shots/holiday.jpg", "x");  // which the tester put there
   const There there = look(w.places());
   CHECK(there.files == 9);
   CHECK(there.bytes == 15 + 15 + 15 + 3 + 12 + 12 + 3 + 7 + 5000);
@@ -114,11 +115,11 @@ TEST_CASE("pack: the logs, the crash records, GraceUI's and a test's answers go 
   CHECK(made.size() == p.bytes);
   for (const char* const in : {"eldennet.log", "launcher.1.log", "requests.log", "crashes/one.json",
                                "GraceUI/graceui.log", "GraceUI/graceui-previous.log", "steps/invented-1/answers.jsonl",
-                               "steps/invented-1/notes.txt", "steps/invented-1/shots/a.jpg"}) {
+                               "steps/invented-1/notes.txt", "steps/invented-1/shots/shot-000001000-press.jpg"}) {
     CAPTURE(in);
     CHECK(holds(made, in));
   }
-  for (const char* const never : {"secrets.toml", "one.dmp", "settings.json", "job.toml", ".7z", ".part"}) {
+  for (const char* const never : {"secrets.toml", "one.dmp", "settings.json", "job.toml", "holiday", ".7z", ".part"}) {
     CAPTURE(never);
     CHECK_FALSE(holds(made, never));
   }
@@ -237,7 +238,7 @@ TEST_CASE("pack: a folder of the caller's goes in whole and never a save, a dump
   w.write("ER0000.sl2", "a save");
   Ask a = ask(w);
   a.whole = (w.at / "probe" / "invented-job").wstring();
-  a.without = {"sheet.html"};
+  a.without = {"Sheet.html"};
   a.files = {{(w.at / "start.log").wstring(), "start-files.log"},
              {(w.at / "none.json").wstring(), "newest.json"},
              {(w.at / "ER0000.sl2").wstring(), "notes.txt"}};
@@ -281,6 +282,44 @@ TEST_CASE("pack: a folder of the caller's goes in whole and never a save, a dump
     CAPTURE(never);
     CHECK_FALSE(holds(made, never));
   }
+}
+
+TEST_CASE("pack: of the caller's folder only the files they know as their own, and the others are counted") {
+  const World w;
+  w.write("job/report.json", "{}\n");
+  w.write("job/my-save.rar", "the player's");
+  w.write("job/shots/step-1.jpg", std::string(700, 'j'));
+  w.write("job/shots/holiday.jpg", std::string(700, 'j'));
+  w.write("job/again-2/report.json", "{}\n");
+  w.write("job/sheet.html", "stays here");
+  w.write("out/x", "");
+  Ask a;
+  a.whole = (w.at / "job").wstring();
+  a.whole_as = "invented";
+  a.without = {"sheet.html"};
+  a.folder = (w.at / "out").wstring();
+  a.name = "EldenNet-invented";
+  std::vector<std::string> asked;
+  a.takes = [&](std::string_view path) {
+    asked.emplace_back(path);
+    return path == "report.json" || path == "again-2/report.json" || path == "shots/step-1.jpg";
+  };
+  // What a pack that was cut off left in Windows' folder for such files.
+  const fs::path part = fs::temp_directory_path() / "EldenNet-logs-0.0.1-2020-01-01-000001.part";
+  std::ofstream(part, std::ios::binary) << "cut off";
+  const Packed p = pack(a);
+  REQUIRE(p.ok);
+  CHECK_FALSE(fs::exists(part));
+  CHECK(p.files == 3);
+  CHECK(p.others == 2);
+  std::sort(asked.begin(), asked.end());
+  CHECK(asked == std::vector<std::string>{"again-2/report.json", "my-save.rar", "report.json", "shots/holiday.jpg",
+                                          "shots/step-1.jpg"});
+  const std::string made = w.read("../out/" + p.file);
+  CHECK(holds(made, "invented/again-2/report.json"));
+  CHECK(holds(made, "invented/shots/step-1.jpg"));
+  CHECK_FALSE(holds(made, "my-save.rar"));
+  CHECK_FALSE(holds(made, "holiday.jpg"));
 }
 
 TEST_CASE("pack: what one packed stream has no room for lies in the archive as it is") {
@@ -334,6 +373,15 @@ TEST_CASE("pack: by a name and in a folder of the caller's it takes no other fil
     CHECK(pack(a).file == "EldenNet-invented.7z");
     CHECK(pack(a).file == "EldenNet-invented-2.7z");
     CHECK(w.archives().size() == 1);
+    a.name.clear();
+    REQUIRE(pack(a).ok);  // the next by our own name takes the place of the last by that name alone
+    CHECK(w.archives().size() == 1);
+    CHECK(fs::exists(w.at / "logs" / "EldenNet-invented.7z"));
+    remove_archives(a.places.logs);  // a forget takes them all: each holds what was said
+    CHECK(w.archives().empty());
+    CHECK_FALSE(fs::exists(w.at / "logs" / "EldenNet-invented.7z"));
+    CHECK_FALSE(fs::exists(w.at / "logs" / "EldenNet-invented-2.7z"));
+    CHECK(fs::exists(w.at / "logs" / "eldennet.log"));
   }
   SUBCASE("in a folder, by our own name") {
     a.name.clear();
@@ -364,7 +412,7 @@ TEST_CASE("pack: the most of the pictures, in bytes, or all of them") {
   const World w;
   w.write("logs/eldennet.log", "ELDENNET start\n");
   for (int i = 0; i < 6; ++i) {
-    w.write(("steps/invented-1/shots/" + std::to_string(i) + ".jpg").c_str(), std::string(1000, 'j'));
+    w.write(("steps/invented-1/shots/shot-" + std::to_string(i) + ".jpg").c_str(), std::string(1000, 'j'));
   }
   Ask a = ask(w);
   a.whole = (w.at / "round").wstring();

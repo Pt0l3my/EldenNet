@@ -146,8 +146,13 @@ std::uint32_t api_told(std::int32_t id, Told* out) noexcept {
   return 1;
 }
 
-constexpr Api kApi{kAbi,      sizeof(Api), &api_open,  &api_close, &api_close_all,
-                   &api_heard, &api_stopped, &api_count, &api_told};
+std::uint32_t api_give(std::uint32_t longest, std::uint32_t shorter) noexcept {
+  const Held held;
+  return g_state->ledger.give({longest, shorter}) ? 1u : 0u;
+}
+
+constexpr Api kApi{kAbi,       sizeof(Api),  &api_open,  &api_close, &api_close_all,
+                   &api_heard, &api_stopped, &api_count, &api_told,  &api_give};
 
 }  // namespace
 

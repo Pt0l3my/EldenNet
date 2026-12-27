@@ -371,9 +371,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     wchar_t hook[256] = {};
     const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_ANSWERS", hook, 256);
     if (n > 0 && n < 256) answer_hooks = parse_answer_hook(narrow(std::wstring_view(hook, n)));
-    if (plan.steps_share != nullptr) {
-      more.move_key = RegisterHotKey(nullptr, kMoveHotkey, MOD_NOREPEAT, VK_F7) != 0;
-      say("list move_key=%d", more.move_key ? 1 : 0);
+    more.packs = plan.packs;
+    if (plan.steps_share != nullptr || plan.packs) {
+      const bool f7 = RegisterHotKey(nullptr, kMoveHotkey, MOD_NOREPEAT, VK_F7) != 0;
+      more.move_key = f7 && plan.steps_share != nullptr;
+      more.pack_key = f7 && plan.packs;
+      say("list move_key=%d pack_key=%d", more.move_key ? 1 : 0, more.pack_key ? 1 : 0);
     }
   }
   bool s0_stopped = false;  // T1's start has stopped, and eldennet.dll's report of it was looked for
@@ -777,6 +780,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     if (!more.answers) return;
     if (what == More::Wrong) tell_answer(Answer::Wrong, by, now);
     if (what == More::Skip) tell_answer(Answer::Skipped, by, now);
+    if (what == More::Pack && more.packs && !more.pack_asked && at_end(tasks->rows(now))) {
+      more.pack_asked = r.pack_asked = true;
+      say("pack asked=1 by=%s", by);
+      if (!panel.is_open()) tell_said(std::string(kPackAsked));  // else it stands at the list's foot
+    }
 #if defined(EN_LAUNCHER_SHOTS)
     if (what == More::Picture && more.picture) own_picture(by, now);
 #endif
@@ -850,8 +858,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       }
 #endif
       if (msg.message == WM_HOTKEY && msg.wParam == kMoveHotkey) {
-        list_left = !list_left;
-        say("list left=%d", list_left ? 1 : 0);
+        if (more.packs && at_end(tasks->rows(now))) {
+          tell_more(More::Pack, "key", now);
+        } else if (more.move_key) {
+          list_left = !list_left;
+          say("list left=%d", list_left ? 1 : 0);
+        }
         continue;
       }
       if (msg.message == kPanelMore && msg.hwnd == nullptr) {
@@ -952,8 +964,10 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       // Where EldenNet's own Mark holds the key, a press still confirms the step, by the Mark it leaves.
       const bool key_works = hotkey || (listed && w::mark_source(b.marks) == w::MarkSource::EldenNet);
       // The foot: the list's own word, else how the compare of the saves stands.
-      const std::string foot = panel_footer.empty() && saves ? std::string(saves->line()) : panel_footer;
-      panel.show(rows, foot.empty() ? gathered_line : foot, key_works, note, asks, more_buttons(more, rows));
+      std::string foot = panel_footer.empty() && saves ? std::string(saves->line()) : panel_footer;
+      if (foot.empty()) foot = gathered_line;
+      if (more.pack_asked) foot += (foot.empty() ? "" : " ") + std::string(kPackAsked);
+      panel.show(rows, foot, key_works, note, asks, more_buttons(more, rows));
       if (st::Share* const sh = plan.steps_share) {
         // The same words in the game's own picture, over GraceUI's menu too, whichever window is in front. The panel's
         // own window stands in only until the picture has them (steps_place.hpp).
@@ -968,7 +982,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           // Past the list's end only a note, and what a key has just done, come back into the picture for as long.
           const bool over = !panel.is_open();
           st::View view;
-          if (!over) view = steps_view(rows, foot.empty() ? gathered_line : foot, hotkey, more, {});
+          if (!over) view = steps_view(rows, foot, hotkey, more, {});
           const bool there = over || !view.rows.empty();  // else the window has the list, and the picture nothing
           view.left = list_left;
           if (there && now < said_until) view.said = said;
@@ -1209,7 +1223,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   if (hotkey) UnregisterHotKey(nullptr, kMarkHotkey);
   if (more.wrong_key) UnregisterHotKey(nullptr, kWrongHotkey);
   if (more.skip_key) UnregisterHotKey(nullptr, kSkipHotkey);
-  if (more.move_key) UnregisterHotKey(nullptr, kMoveHotkey);
+  if (more.move_key || more.pack_key) UnregisterHotKey(nullptr, kMoveHotkey);
 #if defined(EN_LAUNCHER_SHOTS)
   if (more.picture_key) UnregisterHotKey(nullptr, kPictureHotkey);
 #endif

@@ -201,6 +201,82 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
     }
   }
   std::unique_ptr<Surfaces> s(new Surfaces(api, me));
+  if (!s->make_look(fonts, answer, report)) return nullptr;
+  // The hotkeys (§48, §49): stable action ids, players' names; the chord with the talk key where GraceUI has chords.
+  const GraceUiApi1* t = api.table();
+  GraceUiHotkeyDesc talk{};
+  talk.size = sizeof talk;
+  talk.key = kKeyTalk;
+  talk.pad_chord = api.has_cap(GRACEUI_CAP_PAD_CHORDS) ? kTalkChord : 0u;
+  talk.action = kActionTalk.data();
+  talk.action_length = kActionTalk.size();
+  talk.name = kNameTalk.data();
+  talk.name_length = kNameTalk.size();
+  GraceUiStatus st = GRACEUI_API1_COVERS(t, register_hotkey) ? t->register_hotkey(me, &talk, &s->talk_)
+                                                              : GRACEUI_NOT_YET;
+  report.chord = talk.pad_chord != 0 ? "asked" : "no_cap";
+  if (st != GRACEUI_OK && st != GRACEUI_UNBOUND && talk.pad_chord != 0) {
+    talk.pad_chord = 0;  // the key alone, then
+    report.chord = "refused";
+    st = t->register_hotkey(me, &talk, &s->talk_);
+  }
+  if ((st != GRACEUI_OK && st != GRACEUI_UNBOUND) || s->talk_ == 0) {
+    report.state = "hotkey";
+    return nullptr;
+  }
+  report.talk = st == GRACEUI_OK ? "bound" : "unbound";
+  if (const GraceUiStatus k = api.register_hotkey(me, kActionSkip, kNameSkip, kKeySkip, 0, s->skip_);
+      k != GRACEUI_OK && k != GRACEUI_UNBOUND) {
+    s->skip_ = 0;  // no skip key: the pages hold their time
+  }
+  s->take_wake(report);
+  s->hotkey_by_ = api.has_cap(GRACEUI_CAP_HOTKEY_BY);  // ABI 1.7 (D243): what pressed a hotkey
+  // ABI 1.15 (D350): one set of panels for the session, moved in place at each display.
+  s->bounds_cap_ = api.has_cap(GRACEUI_CAP_PANEL_BOUNDS) && GRACEUI_API1_COVERS(t, set_panel_bounds);
+  // ABI 1.8 (D259): Floating Text's callback for each frame, set at its first use.
+  s->on_present_cap_ = api.has_cap(GRACEUI_CAP_ON_PRESENT) && GRACEUI_API1_COVERS(t, set_on_present);
+  // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
+  // §3.7); without them the box takes the keyboard and the pad alone, as before.
+  // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
+  s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
+                    GRACEUI_API1_COVERS(t, set_pointer_shape);
+  // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
+  // is plain words.
+  s->open_page_cap_ = api.has_cap(GRACEUI_CAP_OPEN_PAGE) && GRACEUI_API1_COVERS(t, open_page);
+  // ABI 1.10 (D276): Steam's floating keyboard for the line, on a pad (NPC §5.6); without it the box says how to type.
+  s->keyboard_cap_ = api.has_cap(GRACEUI_CAP_PAD_KEYBOARD) && GRACEUI_API1_COVERS(t, pad_keyboard);
+  s->take_display(answer);
+  s->describe_talk();
+  s->keys(false);  // the game's, until a world is there to talk in
+  report.state = "ready";
+  return s;
+}
+
+std::unique_ptr<Surfaces> Surfaces::make_steps(const graceui::Api& api, GraceUiConsumer me, const Fonts& fonts,
+                                               const GraceUiConnectAnswer& answer, SurfacesReport& report) {
+  report = SurfacesReport{};
+  for (const char* cap : {GRACEUI_CAP_PANELS, GRACEUI_CAP_TEXTURES, GRACEUI_CAP_DISPLAY, GRACEUI_CAP_FACES,
+                          GRACEUI_CAP_PANEL_BOUNDS, GRACEUI_CAP_ON_PRESENT}) {
+    if (!api.has_cap(cap)) {
+      report.state = "no_caps";
+      return nullptr;
+    }
+  }
+  std::unique_ptr<Surfaces> s(new Surfaces(api, me));
+  if (!s->make_look(fonts, answer, report)) return nullptr;
+  const GraceUiApi1* t = api.table();
+  s->take_wake(report);
+  s->bounds_cap_ = GRACEUI_API1_COVERS(t, set_panel_bounds);
+  s->take_display(answer);
+  report.state = "ready";
+  return s;
+}
+
+// What everything EldenNet draws is drawn with: its white and its faces. False (and `report` says so) without the white.
+bool Surfaces::make_look(const Fonts& fonts, const GraceUiConnectAnswer& answer, SurfacesReport& report) {
+  const graceui::Api& api = api_;
+  const GraceUiConsumer me = me_;
+  Surfaces* const s = this;
   // A white texture of EldenNet's own for the solid shapes, in its registration window (before any submit).
   static constexpr std::array<std::uint32_t, 16> kWhite = {
       0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu,
@@ -214,7 +290,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   white.pixels = kWhite.data();
   if (api.register_texture(me, white, s->white_) != GRACEUI_OK || s->white_ == 0) {
     report.state = "texture";
-    return nullptr;
+    return false;
   }
   // EldenNet's faces: GraceUI's own fonts, scaled with the display, before warm-up (§33 item 2), of the type GraceUI's
   // Plain text asks for at connect (O134, D268; an older GraceUI, without the cap, leaves plain_text as graceui-sys
@@ -274,64 +350,25 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   report.ui = s->ui_face_ != 0 ? file_of(Role::Ui) : std::string_view("graceui");
   report.name = s->name_face_ != 0 ? file_of(Role::Name) : report.text;
   report.tarnished = s->italic_face_ != 0 ? file_of(Role::Italic) : report.text;
-  // The hotkeys (§48, §49): stable action ids, players' names; the chord with the talk key where GraceUI has chords.
-  const GraceUiApi1* t = api.table();
-  GraceUiHotkeyDesc talk{};
-  talk.size = sizeof talk;
-  talk.key = kKeyTalk;
-  talk.pad_chord = api.has_cap(GRACEUI_CAP_PAD_CHORDS) ? kTalkChord : 0u;
-  talk.action = kActionTalk.data();
-  talk.action_length = kActionTalk.size();
-  talk.name = kNameTalk.data();
-  talk.name_length = kNameTalk.size();
-  GraceUiStatus st = GRACEUI_API1_COVERS(t, register_hotkey) ? t->register_hotkey(me, &talk, &s->talk_)
-                                                              : GRACEUI_NOT_YET;
-  report.chord = talk.pad_chord != 0 ? "asked" : "no_cap";
-  if (st != GRACEUI_OK && st != GRACEUI_UNBOUND && talk.pad_chord != 0) {
-    talk.pad_chord = 0;  // the key alone, then
-    report.chord = "refused";
-    st = t->register_hotkey(me, &talk, &s->talk_);
-  }
-  if ((st != GRACEUI_OK && st != GRACEUI_UNBOUND) || s->talk_ == 0) {
-    report.state = "hotkey";
-    return nullptr;
-  }
-  report.talk = st == GRACEUI_OK ? "bound" : "unbound";
-  if (const GraceUiStatus k = api.register_hotkey(me, kActionSkip, kNameSkip, kKeySkip, 0, s->skip_);
-      k != GRACEUI_OK && k != GRACEUI_UNBOUND) {
-    s->skip_ = 0;  // no skip key: the pages hold their time
-  }
-  // GraceUI's wait handle (ABI 1.5, D212): T6 waits on it, with its 100 ms as the fallback.
-  if (api.has_cap(GRACEUI_CAP_WAKE) && GRACEUI_API1_COVERS(t, wake_event)) {
+  return true;
+}
+
+// GraceUI's wait handle (ABI 1.5, D212): T6 waits on it, with its 100 ms as the fallback.
+void Surfaces::take_wake(SurfacesReport& report) {
+  const GraceUiApi1* t = api_.table();
+  if (api_.has_cap(GRACEUI_CAP_WAKE) && GRACEUI_API1_COVERS(t, wake_event)) {
     void* event = nullptr;
-    if (t->wake_event(me, &event) == GRACEUI_OK && event != nullptr) s->wake_ = event;
+    if (t->wake_event(me_, &event) == GRACEUI_OK && event != nullptr) wake_ = event;
   }
-  report.wake = s->wake_ != nullptr;
-  s->hotkey_by_ = api.has_cap(GRACEUI_CAP_HOTKEY_BY);  // ABI 1.7 (D243): what pressed a hotkey
-  // ABI 1.15 (D350): one set of panels for the session, moved in place at each display.
-  s->bounds_cap_ = api.has_cap(GRACEUI_CAP_PANEL_BOUNDS) && GRACEUI_API1_COVERS(t, set_panel_bounds);
-  // ABI 1.8 (D259): Floating Text's callback for each frame, set at its first use.
-  s->on_present_cap_ = api.has_cap(GRACEUI_CAP_ON_PRESENT) && GRACEUI_API1_COVERS(t, set_on_present);
-  // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
-  // §3.7); without them the box takes the keyboard and the pad alone, as before.
-  // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
-  s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
-                    GRACEUI_API1_COVERS(t, set_pointer_shape);
-  // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
-  // is plain words.
-  s->open_page_cap_ = api.has_cap(GRACEUI_CAP_OPEN_PAGE) && GRACEUI_API1_COVERS(t, open_page);
-  // ABI 1.10 (D276): Steam's floating keyboard for the line, on a pad (NPC §5.6); without it the box says how to type.
-  s->keyboard_cap_ = api.has_cap(GRACEUI_CAP_PAD_KEYBOARD) && GRACEUI_API1_COVERS(t, pad_keyboard);
-  if (answer.display_width != 0 && answer.display_height != 0 && answer.ui_scale_default > 0) {
-    s->display_.width = static_cast<float>(answer.display_width);
-    s->display_.height = static_cast<float>(answer.display_height);
-    s->display_.content_scale = static_cast<float>(answer.display_height) / 1080.0f * answer.ui_scale /
-                                answer.ui_scale_default;
-  }
-  s->describe_talk();
-  s->keys(false);  // the game's, until a world is there to talk in
-  report.state = "ready";
-  return s;
+  report.wake = wake_ != nullptr;
+}
+
+void Surfaces::take_display(const GraceUiConnectAnswer& answer) noexcept {
+  if (answer.display_width == 0 || answer.display_height == 0 || answer.ui_scale_default <= 0) return;
+  display_.width = static_cast<float>(answer.display_width);
+  display_.height = static_cast<float>(answer.display_height);
+  display_.content_scale =
+      static_cast<float>(answer.display_height) / 1080.0f * answer.ui_scale / answer.ui_scale_default;
 }
 
 void Surfaces::describe_talk() {

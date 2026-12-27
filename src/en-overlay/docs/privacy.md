@@ -109,7 +109,8 @@ read one before you give it to anyone. Each time you play they begin anew, and t
 there, whose names begin with `dashboard-`. **Pack all logs**, on System › Logs and under Logs in EldenNet's own window,
 puts them into one file with the other logs, on this PC and only when you press it. A forget on History › Memories
 clears the page and deletes these files, and a packed one in the same folder. A packed one your browser saved is yours
-to delete, and so is a copy you put elsewhere.
+to delete, and so is a copy you put elsewhere. The same goes for the file in your Downloads folder that a test build
+makes of its tester's logs, notes and pictures, when they press F7 after its list's last step.
 
 ## Voices
 

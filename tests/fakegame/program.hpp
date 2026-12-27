@@ -220,7 +220,7 @@ struct Options {
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names
-  bool pass_time = false;              // the clock jumps twice in the world: five hours 14 s in, three hours 26 s in
+  bool pass_time = false;              // the clock jumps twice in the world: five hours 22 s in, three hours 34 s in
   bool flag_set = false;               // a flag of the store's second block is set 30 s into the world
   // The foes watch (the thirty-sixth round). bar_span: triples (from, to, character): the gauge board's first bar
   // names that character near (0 the first) from the world's second `from` to its second `to`, and no one outside
@@ -232,6 +232,11 @@ struct Options {
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
   std::vector<std::uint32_t> bar_span;
+  // view_turns (package 70): pairs (tenth of a second of the world, degrees, rising): the view's heading goes from the one
+  // to the next in a line and stands still after the last. The gauge board lies at the start of a block of 64 KiB, which
+  // holds the heading and a switch where the layout's leads say (the switch is off while the board's state is not 3), and
+  // three pointers behind it lies a strip whose place goes with the heading (CompassStrip's words).
+  std::vector<std::uint32_t> view_turns;
   // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
   std::vector<std::uint32_t> own_menu;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's

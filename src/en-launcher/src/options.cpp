@@ -151,6 +151,14 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
         o.check_job = v;
         set_action(Action::CheckJob);
       }
+    } else if (arg == "--pack-job") {
+      if ((ok = need())) {
+        o.pack_job = v;
+        o.console = true;  // it asks there, and says there where the file is
+        set_action(Action::PackJob);
+      }
+    } else if (arg == "--pack-to") {
+      if ((ok = need())) o.pack_to = v;
     } else if (arg == "--steps") {
       if ((ok = need())) o.steps = v;
     } else if (arg == "--steps-anew") {
@@ -293,8 +301,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   using proto::watch::Spike;
   if (actions > 1) {
     return proto::Unexpected{
-        std::string("--backup-only, --cleanup, --print-diagnostics, --watch, --check-job, --check-steps and --help go "
-                    "alone")};
+        std::string("--backup-only, --cleanup, --print-diagnostics, --watch, --check-job, --check-steps, --pack-job "
+                    "and --help go alone")};
   }
   if (o.vanilla && (o.dll || !o.also.empty() || o.spike != Spike::None || o.inject_at != InjectAt::Suspended)) {
     return proto::Unexpected{
@@ -340,6 +348,7 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
     return proto::Unexpected{
         std::string("--steps goes with a start, and not with --read, --vanilla-offline or --spike")};
   }
+  if (o.pack_to && !o.pack_job) return proto::Unexpected{std::string("--pack-to goes with --pack-job")};
   if (o.steps_anew && !o.steps) return proto::Unexpected{std::string("--steps-anew goes with --steps")};
   if (o.steps_pace_s != 0 && !o.steps) return proto::Unexpected{std::string("--steps-pace-s goes with --steps")};
   if (o.allow_sheet && !o.read_job && !o.check_job) {
@@ -391,6 +400,9 @@ std::string usage_text() {
          "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet,\n"
          "                       --allow-write where it is one of the trials that change something in the game\n"
          "  --check-job FILE     read a job file, say what it asks for or why it is refused, and exit\n"
+         "  --pack-job ID        the last line of a job's start file: the job's files into one .7z for sending, where\n"
+         "                       F7 asked for it at the job's end, or now with F7 in this console; into the player's\n"
+         "                       Downloads folder (--pack-to DIR: the tests' own)\n"
          "  --steps FILE         beside a plain start: a package's list of steps for its tester, on the same panel;\n"
          "                       each start's answers go to steps\\<id>-<n>; a list left with steps to do goes on at\n"
          "                       the next start, or from its first step with --steps-anew (--steps-pace-s S: the\n"

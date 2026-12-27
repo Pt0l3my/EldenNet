@@ -768,11 +768,18 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
     CHECK_MESSAGE(false, describe(f));
   }
   // Invented keys for the pilot: a word of his profile, a phrase of a line of his, a stem, one that is nowhere, and one
-  // key of three forms, two of which stand in one line of his.
+  // key of three forms, two of which stand in one line of his, and the first in none.
   const auto key = [](std::string_view plain) { return light_key(plain).value().fingerprint; };
   LightKeys invented;
-  std::vector<std::string> shot = {key("arrows"), key("bolts"), key("quivers")};
+  std::vector<std::string> shot = {key("arrows"), key("bolts")};
+  std::string nowhere;
+  for (const char* const word : {"quivers", "fletchings", "bowstrings", "slings", "javelins", "catapults", "arbalests",
+                                 "harpoons", "slingstones", "blowpipes"}) {
+    if (nowhere.empty() || key(word) < key(nowhere)) nowhere = word;
+  }
+  shot.push_back(key(nowhere));
   std::sort(shot.begin(), shot.end());
+  REQUIRE(shot.front() == key(nowhere));
   invented.words = {key("customer"), key("washed out"), key("glimmerstone")};
   invented.words.insert(invented.words.end(), shot.begin(), shot.end());
   invented.stems = {key("telescop*")};
@@ -791,12 +798,13 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   CHECK(finds(all, {"KN22 warn lexicon/lightcheck.toml", "kale: ", id("customer") + " stands in their own profile"}));
   CHECK(finds(all, {"kale: ", id("washed out") + " stands in trade, which they may tell from the start"}));
   CHECK(finds(all, {"kale: ", id("telescop*") + " stands in "}));
+  CHECK(finds(all, {"kale: ", id(nowhere) + " stands in "}));  // by its first form, though another is what stands there
   CHECK_FALSE(finds(all, {id("glimmerstone")}));
   CHECK_FALSE(finds(all, {"telescop"}));  // never the word
   // What is let stand is no finding, and letting stand what stands nowhere is one.
-  // A key of several forms is let stand by any form's id, one that stands nowhere among them.
+  // A key of several forms is let stand by any form's id.
   const std::vector<std::string> left = told(
-      {{"kale", id("customer")}, {"kale", id("glimmerstone")}, {"kale", id("telescop*")}, {"kale", id("quivers")}});
+      {{"kale", id("customer")}, {"kale", id("glimmerstone")}, {"kale", id("telescop*")}, {"kale", id("arrows")}});
   CHECK(left.size() == 2);
   CHECK(finds(left, {id("washed out")}));
   CHECK(finds(left, {"kale: the key " + id("glimmerstone") + " is allowed in an open line, and stands in none"}));

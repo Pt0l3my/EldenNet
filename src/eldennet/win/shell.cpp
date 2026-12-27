@@ -503,7 +503,7 @@ DWORD core_loop(void* param) noexcept {
     std::vector<en::core::CoreInput> store_in;
     std::vector<en::proto::DbResult> db_in;
 #if EN_PROBE
-    // A read round (not an observer's run) starts no store, as it connects to no GraceUI (boot.cpp): on the tester's
+    // A read round (not an observer's run) starts no store, whether it shows its list or not: on the tester's
     // PC the core would open a playthrough's file and take a backup under EldenNet's saves folder at the first load,
     // which a read round's README never lists (Engine's ruling, 2026-11-28). The core then runs with no account, as
     // it does where no account folder is found.
