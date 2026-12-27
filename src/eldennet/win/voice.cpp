@@ -208,10 +208,7 @@ void give(Shell& s, VoiceRun& v) {
 
 void notes(VoiceRun& v) {
   for (const ev::SpeechNote& n : v.voices->notes()) {
-    // A character's sample that the model keeps running on with gives way to another recording of theirs.
-    if (const std::optional<bool> ran = ev::ran_past(n); ran && samples_said(n.sample, *ran)) {
-      log(Line("samples_change").word("why", "ran_on").num("sample_ms", n.sample_ms));
-    }
+    const bool ran = ev::ran_past(n).value_or(false);  // the model spoke on past the sentence's end
     if (n.fault == ev::Fault::None) {
       log(Line("voice_line")
               .num("took_ms", n.took_ms)
@@ -220,6 +217,7 @@ void notes(VoiceRun& v) {
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
               .num("sample_ms", n.sample_ms)
+              .flag("ran", ran)
               .flag("again", n.again));
       v.took.push_back(n.took_ms);
       if (v.took.size() > 9) v.took.erase(v.took.begin());
@@ -237,6 +235,7 @@ void notes(VoiceRun& v) {
               .num("letters", n.letters)
               .word("of", ev::of_name(n.of))
               .num("sample_ms", n.sample_ms)
+              .flag("ran", ran)
               .flag("again", n.again),
           LogLevel::Warn);
       // One no longer wanted (its words went by, or the player went on) says nothing about the server.

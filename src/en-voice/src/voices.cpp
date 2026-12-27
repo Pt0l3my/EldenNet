@@ -91,7 +91,6 @@ SpeechNote Voices::note_of(const Line& l) const {
   if (l.sample) {
     n.of = l.sample == cast_.everyone ? Of::Everyone : l.sample->from_game ? Of::Game : Of::File;
     n.sample_ms = l.sample->length_ms;
-    n.sample = l.sample->id;
   } else if (!l.voice.empty()) {
     n.of = Of::Named;
   }

@@ -229,7 +229,6 @@ TEST_CASE("voices: a talk that ends before its voice has come says so, and how l
   CHECK(notes[0].took_ms >= 9'000);
   CHECK(notes[0].alone_ms >= 9'000);
   CHECK(ran_past(notes[0]) == true);
-  CHECK(notes[0].sample == s.cast().samples["wren"]->id);
   CHECK(notes[1].took_ms >= 9'000);
   CHECK(notes[1].alone_ms == 0);  // it waited behind the first
   CHECK_FALSE(ran_past(notes[1]).has_value());

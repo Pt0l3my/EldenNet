@@ -9432,22 +9432,23 @@ def browse_forget(paths, out):
         out["journal"] = view.wait(E, "journal/" + FORGET_KEEPER,
                                    lambda b: any(m.get("whole") == FORGET_MEMORY["summary"] for m in kept(b)),
                                    timeout=60)
-        # Each memory by itself (O282), by the keys its row carries: one opened, worded anew, and taken away; then their
-        # last talk. The others stay, and so do the calls' files.
+        # Each memory by itself (O282), by the keys its row carries: their last talk taken away, then one memory opened,
+        # worded anew, and taken away too. The others stay, and so do the calls' files.
         by = lambda b, kind: next(m for m in kept(b) if m["kind"] == kind)
         one = by(out["journal"], "A memory")
         view.sub(E, "memory.one/" + one["id"])
         out["one"] = view.wait(E, "memory.one/" + one["id"], lambda b: b.get("title") == "A memory", timeout=15)
+        out["talk"] = ask("memory.delete", **{"delete": by(out["journal"], "Your last talk")["delete"], "confirm": True})
+        view.wait(E, "journal/" + FORGET_KEEPER, lambda b: kept(b) and "Your last talk" not in {m["kind"] for m in kept(b)},
+                  timeout=15)
         out["edit"] = ask("memory.edit", edit=one["edit"], value=FORGET_EDITED)
         out["edited"] = view.wait(E, "journal/" + FORGET_KEEPER,
                                   lambda b: any(m.get("whole") == FORGET_EDITED for m in kept(b)), timeout=15)
         out["edited_store"] = [store_query(f, "SELECT keepsakes FROM npc_journal") for f in store_paths(paths)]
         out["not_asked"] = ask("memory.delete", **{"delete": one["delete"]})
         out["delete"] = ask("memory.delete", **{"delete": one["delete"], "confirm": True})
-        out["talk"] = ask("memory.delete", **{"delete": by(out["edited"], "Your last talk")["delete"], "confirm": True})
         out["after"] = view.wait(E, "journal/" + FORGET_KEEPER,
-                                 lambda b: {m["kind"] for m in kept(b)}.isdisjoint({"A memory", "Your last talk"}),
-                                 timeout=15)
+                                 lambda b: "A memory" not in {m["kind"] for m in kept(b)}, timeout=15)
         out["again"] = ask("memory.delete", **{"delete": one["delete"], "confirm": True})
         out["after_store"] = [store_query(f, "SELECT keepsakes FROM npc_journal") for f in store_paths(paths)]
         out["unconfirmed"] = ask("memory.forget_npc", id=FORGET_KEEPER)
@@ -9465,7 +9466,7 @@ def browse_forget(paths, out):
         for topic in (talk, "journal/" + FORGET_KEEPER):  # the pages open on them emptied, not left as they were
             view.wait(E, topic, lambda b: b == {}, timeout=15)
         out["journey"] = ask("memory.forget_journey", confirm=True)
-    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+    except (browser.BrowserError, OSError, ValueError, KeyError, StopIteration) as e:
         out["error"] = repr(e)
     finally:
         if view is not None:
@@ -10368,7 +10369,9 @@ def check_speaks_aloud_late(r):
     made = [(e.get("failed"), int(e.get("took_ms", 0)), int(e["t"])) for e in r.events("ELDENNET", "voice_line")]
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     print("asked for %d; made: %s; shown at %s" % (len(voices.said), made, shown))
-    need(len(voices.said) == 2 and len(set(voices.said)) == 1, "the sentence's tries: %d" % len(voices.said), failures)
+    said = voices.said  # each sentence is asked for by itself: the first one twice, and then the one after it
+    need(len(said) == 3 and said[0] == said[1] != said[2], "the sentences' tries: %d of %d" % (len(said), len(set(said))),
+         failures)
     need(made and made[0][0] is None and made[0][1] >= 1000 * LATE_BREAKS_S, "the voice's time: %s" % made, failures)
     need(made and shown and 0 <= shown[0] - made[0][2] <= 300, "the line didn't wait for its voice", failures)
     alone = [int(e.get("alone_ms", 0)) for e in r.events("ELDENNET", "voice_line")]

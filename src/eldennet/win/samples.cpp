@@ -330,8 +330,6 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
 
 std::map<std::string, std::shared_ptr<const ev::Sample>, std::less<>> samples_now() { return run().book.samples(); }
 
-bool samples_said(std::string_view sample, bool ran) { return run().book.said(sample, ran); }
-
 std::optional<ev::Sound> samples_heard() { return run().book.take_heard(); }
 
 const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vector<std::string>& own_files) {
