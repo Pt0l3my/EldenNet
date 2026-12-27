@@ -3,7 +3,7 @@
 Drafts by Lore for `docs/REASONING.md`, which the Engine alone writes and numbers. An entry goes from here once it is
 numbered there.
 
-The last numbered one is WHY 2089 (2026-12-27). Four wait.
+The last numbered one is WHY 2089 (2026-12-27). Five wait.
 
 **2026-12-27 · METHOD · A direction names the place that it is counted from, and the way out has a line of its own.** `#lore #prompt #models`
 A library line is told in every land where somebody holds it. "To the north lies X" is true where its writer stood and

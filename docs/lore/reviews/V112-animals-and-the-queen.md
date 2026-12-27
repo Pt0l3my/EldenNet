@@ -62,8 +62,8 @@ holds every bar. The smaller misses bar 1 at one question, by the line break tol
 
 With the smaller model 8 of 96 replies put the answer into the same line as "Recall:", seven of them at Kalé's "Are
 the animals dangerous?". The engine shows nothing of such a reply, so they count as naming no animal. It asks once
-more, and when that fails too, the character evades: if the second
-try fails as often as the first, about three times in four.
+more, and when that fails too, the character evades: if the second try fails as often as the first, about three times
+in four.
 
 Counted over the packs V83 to V112: 18 of 3,500 replies with the smaller model, 7 of 3,588 with the larger. With the
 smaller, at least 11 of the 18 quote two sentences or more in that line; of its 3,482 sound replies 162 do. B198 and
