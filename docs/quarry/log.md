@@ -3159,3 +3159,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Behind one that was let go, late tells nothing:** a server that doesn't notice the hang-up makes that sentence to its end first. The second try of a sentence isn't counted either, as `judge` has it already.
 - **Asked for ever:** somebody with a file but no choice, whose lines can't be read, was asked for again as soon as four others had pushed them out of what is held. With eight such people a test counted 500 questions and no end.
 - **On the page** nobody counted as having a voice until their new choice had come, so none could be given to somebody else. With the voices off it would have stayed so.
+
+### y1.200 A package is built with the probe option on, so a fault of the plain launcher shows in no package
+
+`2026-12-27` · FACT · `#devkit` `#launcher` `#build` · refs: WHY 2076; branch test/plain-launcher
+
+- **What happened:** the tester's note (19dcbfa61) left three names in the launcher that only the part with pictures uses. With `EN_PROBE` off that part isn't compiled, and clang-cl refuses an unused name, so the launcher that a release needs didn't build. The packages for tests are built with the option on and were in order.
+- **How it was found:** by the whole build in a tree of mine with the option off. The voice tests and the DLL alone would not have shown it.
+- **A build that stops leaves older files behind.** The three sound cases passed after it, with the launcher of an earlier build. A case counts only when what it starts was linked after the last change.
+- (METHOD) A change to the launcher is built with the option on and off before it is merged.
