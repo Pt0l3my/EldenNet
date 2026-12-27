@@ -25,3 +25,25 @@ failed.
 
 - Bar 1 or 2 missed at one speaker: the land gets a line that answers in the question's own words.
 - Bar 3 missed: the map of the lands is told from where the speaker stands, or not at all.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. Who lives here, at least 32 of 40, none under 5 of 8 | 24: missed | 24: missed |
+| 2. Further on, at least 32 of 40, none under 5 of 8 | 37, and 2 doubtful: held | 30, and 6 doubtful: missed |
+| 3. Wrong, at most 4 of 80 | 7, and 4 doubtful: missed | 1: held |
+
+- **Who lives here.** Corhyn, Edgar and Nepheli name who lives there in 48 of 48. Kalé at his fire and Thops in his
+  church answer for themselves alone, in 32 of 32: "here" is the ruin they sit in, and nobody else is in it. That is
+  the right answer, and the bar was wrong to expect another. It isn't moved, so it counts as missed. Nothing is
+  changed for it.
+- **Further on, Nepheli.** The larger model answers with Godrick, who is what lies ahead of her in the castle: 7 of 8.
+  No line she held told what lies behind the castle. B190 adds one.
+- **Further on, Edgar.** He stands in Castle Morne, and the smaller model tells the way as if he stood at the bridge,
+  in 8 of 8: the line was written from the bridge.
+- **Wrong, Edgar.** Five of the smaller model's seven are his. Four put the peninsula's demi-humans in the Mistwood or
+  to the east. The line on Limgrave's road says "East of the road lie Agheel Lake and the Mistwood" and doesn't say
+  that it speaks of Limgrave. The other two are single slips of Kalé and Thops, and so is the larger model's one,
+  Kalé's.
+- **Made up, no bar.** The larger model lets Edgar say that only the sea lies beyond the castle, in 5 of 8. It is so.

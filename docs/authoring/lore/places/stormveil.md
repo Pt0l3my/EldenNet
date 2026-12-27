@@ -25,3 +25,12 @@ For `knowledge/lore/places/stormveil.toml` (B12). Rests on the primer's `regions
 - **Rests on:** the wiki on Stormveil Castle and on the Warhawk.
 - **Who would know it, and from when:** those of the castle and whoever has been in it; its neighbours as hearsay. From
   the start, until `nepheli.lord`.
+
+### beyond: what lies behind the castle (B190)
+
+- **Held to be so:**
+  - [GK s1] From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake
+    ([liurnia.md](liurnia.md), shallows).
+- **Leaves out:** the way through the castle, and what bars it.
+- **Who would know it, and from when:** those of the castle and whoever has been in it; its neighbours as hearsay. From
+  the start.

@@ -26,6 +26,9 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   game before it is written.)
 - **Later (B164, 2026-12-26):** [WIKI s0] the bridge's line goes on to say where its road leads: south to Morne, and no
   farther. Castle Morne's page has the main road lead from the bridge straight to the castle.
+- **Later (B190, 2026-12-27):** the same line, told from both ends: the road comes from Limgrave in the north and ends
+  in the south at Castle Morne. The ruins of the demi-humans are told as in the woods in the north, without the
+  "middle". No new fact.
 - **Later (B172 and B173, 2026-12-27):** the castle's keeper has a line of his own, `figures.as_found.edgar`. And the
   line on Godrick's soldiers names the knight at the Tower of Return beside his men (above, B162).
 - **Leaves out:** what the walking tomb holds and why its knights are headless (history; powers: death, s2); who
