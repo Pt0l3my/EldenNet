@@ -93,6 +93,9 @@ class Voices {
   void use(Cast cast);
   // Whose sample is whose from here on, and nothing else of the cast: what sounds or is being made goes on as it was.
   void learn(std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples);
+  // The name a persona is shown by now, which a server that keeps voices by name is told; without one, the persona's
+  // id. The player is the Tarnished.
+  void called(const std::string& persona, std::string name) { called_[persona] = std::move(name); }
   void volume(double volume) { mixer_->volume(volume); }
 
   void take(std::span<const proto::SpeechOrder> orders);
@@ -149,6 +152,7 @@ class Voices {
   std::shared_ptr<Mixer> mixer_;
   Output output_;
   Cast cast_;
+  std::map<std::string, std::string, std::less<>> called_;  // by persona
   std::vector<Piece> pieces_;
   std::vector<Speaker> speakers_;
   std::uint64_t channels_ = 0;

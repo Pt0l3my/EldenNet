@@ -88,12 +88,12 @@ TEST_CASE("said: a sentence as it is written, and as it goes to the speech serve
   }
 }
 
-TEST_CASE("said: which sentences of a reply are one request") {
+TEST_CASE("said: each sentence of a reply is one request") {
   const toml::table t = pairs();
-  const auto* together = t["together"].as_array();
-  REQUIRE(together != nullptr);
-  CHECK(together->size() >= 7);
-  for (const auto& n : *together) {
+  const auto* requests = t["requests"].as_array();
+  REQUIRE(requests != nullptr);
+  CHECK(requests->size() >= 8);
+  for (const auto& n : *requests) {
     const toml::table& p = *n.as_table();
     CAPTURE(p["why"].value_or(std::string()));
     CHECK(asked(shown(strings(p["written"])), p["whole"].value_or(false)) == strings(p["said"]));

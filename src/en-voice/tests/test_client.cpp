@@ -167,7 +167,18 @@ TEST_CASE("speech page: the sample is handed in once, the sound fetched from the
   const Reply r = c.speak(line("Well \"met\".", "", s));
   CHECK(r.fault == Fault::None);
   CHECK(r.sound.seconds() == doctest::Approx(0.62).epsilon(0.03));
-  CHECK(p.last_upload.find(s->wav) != std::string::npos);
+  const std::size_t at = p.last_upload.find("RIFF");
+  REQUIRE(at != std::string::npos);
+  const std::string sent = p.last_upload.substr(at, s->wav.size());
+  REQUIRE(sent.size() == s->wav.size());
+  std::size_t other = 0;
+  for (std::size_t i = 0; i < sent.size(); ++i) {
+    if (sent[i] == s->wav[i]) continue;
+    ++other;
+    CHECK((static_cast<unsigned char>(sent[i]) ^ static_cast<unsigned char>(s->wav[i])) == 1);  // no ear can tell
+  }
+  CHECK(other > 0);
+  CHECK(other < sent.size() / 100);
   REQUIRE(p.last_data.size() == 29);
   CHECK(p.last_data[0] == 0);  // as the page gives it
   CHECK(p.last_data[1] == "Well \"met\".");
@@ -227,7 +238,20 @@ TEST_CASE("speech page: a prefix that doesn't begin with a slash leads to nobody
   for (const std::string& url : wires->urls) CHECK(url.starts_with("http://localhost:80/"));
 }
 
-TEST_CASE("speech page: a proxy that takes the page's calls and doesn't say so; a recording's name is its sound's") {
+TEST_CASE("speech page: one that worked at a sentence for seconds and then broke down isn't asked for it again") {
+  PageStandIn p;
+  Client c = client(p.base());
+  p.fails = true;
+  CHECK(c.speak(line("Well met.", "", sample())).fault == Fault::Server);
+  CHECK(p.calls == 2);  // it said so at once: it may have been started anew
+  p.works_ms = 2300;
+  const Reply r = c.speak(line("Well met.", "", sample()));
+  CHECK(r.fault == Fault::Server);
+  CHECK(r.took < 4000ms);
+  CHECK(p.calls == 3);
+}
+
+TEST_CASE("speech page: a proxy that takes the page's calls and doesn't say so; a recording's name is the speaker's") {
   PageStandIn p;
   p.bare = true;
   Client c = client(p.base());
@@ -239,10 +263,31 @@ TEST_CASE("speech page: a proxy that takes the page's calls and doesn't say so; 
   CHECK(p.last_data[0].is_null());
   CHECK(p.last_data[1] == "Well met.");
   CHECK(p.last_data[3]["path"] == "kept/sample 1.wav");
-  CHECK(p.last_upload.find("filename=\"eldennet-" + s->sound + ".wav\"") != std::string::npos);
+  CHECK(p.last_upload.find("filename=\"EldenNet.wav\"") != std::string::npos);  // nobody's own
   // The same recording with its words written down since is the same voice there: not handed in again.
   CHECK(c.speak(line("Again.", "", make_sample(s->wav, "Well met."))).fault == Fault::None);
   CHECK(p.uploads == 1);
+  const auto as = [&](const char* who, std::shared_ptr<const Sample> from) {
+    Line l = line("Well met.", "", std::move(from));
+    l.called = who;
+    CHECK(c.speak(l).fault == Fault::None);
+    return p.last_upload;
+  };
+  const auto sound_of = [](const std::string& upload) { return upload.substr(upload.find("RIFF")); };
+  const std::string wren = as("Andr\xC3\xA9 Wren", s);
+  CHECK(wren.find("filename=\"Andre Wren.wav\"") != std::string::npos);
+  CHECK(p.uploads == 2);
+  // Another who speaks from the same recording has a voice of their own there, and hands in one that differs.
+  const std::string miller = as("Miller", s);
+  CHECK(miller.find("filename=\"Miller.wav\"") != std::string::npos);
+  CHECK(p.uploads == 3);
+  CHECK(sound_of(miller) != sound_of(wren));
+  (void)as("Andr\xC3\xA9 Wren", s);
+  CHECK(p.uploads == 3);
+  // Another recording of theirs goes under the same name.
+  const std::string later = as("Andr\xC3\xA9 Wren", sample(7));
+  CHECK(later.find("filename=\"Andre Wren.wav\"") != std::string::npos);
+  CHECK(p.uploads == 4);
 }
 
 TEST_CASE("speech queue: sentences come back in their order; what isn't wanted doesn't") {

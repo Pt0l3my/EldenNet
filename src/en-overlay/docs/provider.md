@@ -121,7 +121,8 @@ serves. The names it answers with stand on its row on AI › Models and servers.
 Only once you give a speech server, under Voice › Text-to-speech, and while **Spoken voices** is on or when you press
 Try it there. Each sentence of an answer goes to your speech server as it is to be said, with the recording that speaks
 for the character, yours or one out of your own game, and the words said in it. The recording goes along with its first
-sentence, or with each, as the server asks. Neither a name of yours nor anything about this PC goes with them.
+sentence, or with each, as the server asks, under the character's name, such as `Lantern Keeper.wav`, and your own
+voice as `Tarnished.wav`. Neither a name of yours nor anything about this PC goes with them.
 
 If you chose a voice for yourself, under Voice › Voice samples, what you type in the chat box goes there too, sentence
 by sentence, with that voice. Without one, your own lines go to your provider alone.

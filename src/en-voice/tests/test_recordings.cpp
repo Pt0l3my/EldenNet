@@ -32,6 +32,22 @@ TEST_CASE("recordings: names are compared without capitals, accents and marks") 
   CHECK(plain_name("...").empty());
 }
 
+TEST_CASE("recordings: a character's name as a speech server is told it") {
+  CHECK(voice_name("Wren") == "Wren");
+  CHECK(voice_name("Old Miller Andr\xC3\xA9") == "Old Miller Andre");
+  CHECK(voice_name("\xC3\x89lise of the Ford") == "Elise of the Ford");
+  CHECK(voice_name("Miller's Wife, the \"Elder\"") == "Millers Wife the Elder");
+  CHECK(voice_name("Jar-Wright \xE2\x80\x93 the first") == "Jar-Wright the first");
+  CHECK(voice_name("../wren.wav\r\n") == "wren wav");
+  CHECK(voice_name(std::string(200, 'w')).size() == 60);
+  // In letters a file's name may not keep: a number, the same each time, and another for another name.
+  const std::string one = voice_name("\xD0\x9C\xD0\xB8\xD1\x80"), two = voice_name("\xD0\x9C\xD0\xB0\xD0\xBA");
+  CHECK(one.starts_with("Voice "));
+  CHECK(one != two);
+  CHECK(one == voice_name("\xD0\x9C\xD0\xB8\xD1\x80"));
+  CHECK(voice_name("").starts_with("Voice "));
+}
+
 TEST_CASE("recordings: each is given to its person by id or name, once; one for everyone; nobody's is told") {
   const std::vector<Person> people = {{"wren", "Wren of the Ford"}, {"old_miller", "Miller"}};
   std::vector<Recording> files;

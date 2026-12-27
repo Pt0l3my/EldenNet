@@ -5631,9 +5631,9 @@ case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "
 
 
 # The spoken voices (O260): the same conversation with voices on, a recording of the partner's own in the voices folder,
-# and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, in order, with
-# the one recording handed over once under a name made of its sound; the reply's first page waits for its sentence, and
-# the next comes when that is said, not when it is read. This PC has no sound device: the voices keep their time without
+# and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, by itself and in
+# order, with the one recording handed over once under the speaker's name; the reply's first page waits for its sentence,
+# and the next comes when that is said, not when it is read. This PC has no sound device: the voices keep their time without
 # one. What is said, the server's address and the recording's name are in no log line.
 VOICE_RUNS = {}
 ALOUD_REPLY = ["Evening, traveller. ", "The lamp burns low tonight, but it still burns, ",
@@ -5660,12 +5660,10 @@ def check_talk_aloud(r):
     server = VOICE_RUNS.pop(r.paths["case"])
     server.close()
     failures = check_talk(r)
-    # A greeting of two words is asked for together with the sentence after it: alone it would sound clipped (Lore's B128).
-    greeting, *others = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
-    reply = [greeting + " " + others[0]] + others[1:]
+    # A greeting of two words is asked for by itself too: a speech model given two sentences runs on (WHY 2082).
+    reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
     need(server.said == reply, "the sentences asked for: %d of %d" % (len(server.said), len(reply)), failures)
-    need(len(server.names) == 1 and re.fullmatch(r"eldennet-[0-9a-f]{16}\.wav", server.names[0]),
-         "the recordings handed over: %s" % server.names, failures)
+    need(server.names == ["Lantern Keeper.wav"], "the recordings handed over: %s" % server.names, failures)
     failures += any_line(r, "ELDENNET", "voice_files", files=2, good=2)
     failures += any_line(r, "ELDENNET", "voices", on=1, server=1, own=1, everyone=0, files=2)
     failures += any_line(r, "ELDENNET", "voice_output", state="no_device")
@@ -5679,8 +5677,8 @@ def check_talk_aloud(r):
     shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
     lengths, ready = [int(e.get("length_ms", 0)) for e in made], [int(e["t"]) for e in made]
     print("pages at %s; sentences of %s ms, ready at %s" % (shown, lengths, ready))
-    need(len(shown) == 2 and len(lengths) == 2 and 0 <= shown[0] - ready[0] <= 250 and
-         0 <= shown[1] - shown[0] - lengths[0] <= 1500, "the pages don't keep the voice's time", failures)
+    need(len(shown) == 2 and len(lengths) == 3 and 0 <= shown[0] - ready[0] <= 250 and
+         0 <= shown[1] - shown[0] - lengths[0] - lengths[1] <= 1700, "the pages don't keep the voice's time", failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
     for words in ("Keeper", "keeper.wav", "localhost", ":%d" % server.port, "Invented", "road"):
         need(words not in text, "the log holds %s" % words, failures)
@@ -6665,11 +6663,11 @@ def check_talk_aloud_both(r):
     server = VOICE_RUNS.pop(r.paths["case"])
     server.close()
     failures = check_talk(r)
-    greeting, *others = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
-    reply = [greeting + " " + others[0]] + others[1:]
+    reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
     print("asked for: %s, with %d samples" % ([len(s) for s in server.said], len(server.names)))
     need(server.said[:1] == [TALK_TYPED] and server.said[1:] == reply, "what was asked for", failures)
-    need(len(server.names) == 2 and len(set(server.names)) == 2, "the samples: %s" % server.names, failures)
+    # The owner's words: "it's always <NPC name>.wav ... For the player: Tarnished.wav", whatever file was chosen.
+    need(server.names == ["Tarnished.wav", "Lantern Keeper.wav"], "the samples: %s" % server.names, failures)
     made = r.events("ELDENNET", "voice_line")
     need(len(made) == len(reply) + 1 and not any(e.get("failed") for e in made), "the lines made: %s" % made, failures)
     need({e.get("of") for e in made} == {"file"}, "whose samples: %s" % [e.get("of") for e in made], failures)

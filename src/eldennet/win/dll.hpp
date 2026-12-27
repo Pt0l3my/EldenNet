@@ -416,7 +416,7 @@ void work_put(Shell& s) noexcept;       // T10: what the player puts into a char
 // T6: one of the `voice.*` settings changed; false when it is refused.
 bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
 // T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.
-void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
+void voice_orders(Shell& s, const en::core::Core& core, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
 void voice_core_gone(Shell& s) noexcept;
 // T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
 [[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, en::core::Core& core,
@@ -614,7 +614,7 @@ void read_overrides(const Shell& s, ContentRead& out);
 bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.
-void conversation_out(Shell& s, en::core::Outputs& out) noexcept;
+void conversation_out(Shell& s, const en::core::Core& core, en::core::Outputs& out) noexcept;
 
 // ---- The game's own lines for the talk at hand (game_lines.cpp; O267) ----
 // T6, after each step of the core: what it wants to know of the talk; asked for once, whenever it changes.
