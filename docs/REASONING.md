@@ -29351,6 +29351,8 @@ still names the person or the place.
   of them 39 of 64 lacked the leaving. The note isn't the whole cause, for another speaker's notes lacked it too and 7
   of 8 replies told it.
 - The lines now begin with the leaving (B173), and V91 tries them.
+- Later (2026-12-27, V91): it holds. With the leaving in the first sentence the smaller model tells of it in 55 of 56
+  replies and the larger in 56 of 56, so this is a FACT.
 
 ### 2067. A name among the search words alone is unknown to the model
 
@@ -29389,6 +29391,9 @@ still names the person or the place.
 - What to do: before the long check, list the cases that use the changed thing (here two, both with the clock's jumps)
   and run each in Debug and in Release. And hold two events of a test further apart than the longest wait seen between
   two readings.
+- Later (2026-12-27, by the Lodestar session): the same night the next package's check went red too, for a merge after
+  which only the package's own targets had been built. After a merge, build every target once for Windows, going on past
+  errors (`ninja -k 0`), before the long check begins.
 
 ### 2070. Two in three characters are listed by how they look, so a search by their name found nobody
 
@@ -29442,6 +29447,8 @@ still names the person or the place.
 - Where somebody was is taken for where they went: "in the north of ... has gone from there" became "he went north" in
   8 of 8. And "gone" in a line's first sentence is told in 111 of 112 replies, where a second sentence was told in 101,
   with 7 doubtful (Lore's sheets V90 and V91).
+- Later the same day (engine wip/b34): built as a key of the library's entries, `named` (MEM §12). Lore sets it by hand,
+  person by person, and for nobody who goes by two names.
 
 ### 2074. The keys' age is watched by a lint, and the prompt's own words are counted both ways
 
