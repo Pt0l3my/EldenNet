@@ -373,6 +373,15 @@ TEST_CASE("pack: by a name and in a folder of the caller's it takes no other fil
     CHECK(pack(a).file == "EldenNet-invented.7z");
     CHECK(pack(a).file == "EldenNet-invented-2.7z");
     CHECK(w.archives().size() == 1);
+    a.name.clear();
+    REQUIRE(pack(a).ok);  // the next by our own name takes the place of the last by that name alone
+    CHECK(w.archives().size() == 1);
+    CHECK(fs::exists(w.at / "logs" / "EldenNet-invented.7z"));
+    remove_archives(a.places.logs);  // a forget takes them all: each holds what was said
+    CHECK(w.archives().empty());
+    CHECK_FALSE(fs::exists(w.at / "logs" / "EldenNet-invented.7z"));
+    CHECK_FALSE(fs::exists(w.at / "logs" / "EldenNet-invented-2.7z"));
+    CHECK(fs::exists(w.at / "logs" / "eldennet.log"));
   }
   SUBCASE("in a folder, by our own name") {
     a.name.clear();
