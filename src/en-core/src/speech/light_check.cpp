@@ -91,14 +91,6 @@ std::vector<std::string> light_keys_in(std::string_view text, const LightKeys& k
       for (std::size_t n = 0; n < kLightPhraseWords && i + n < words.size(); ++n) {
         phrase += (n == 0 ? "" : " ") + words[i + n];
         std::string fp = word_fingerprint(phrase);
-        if (found(keys.words, fp)) {
-          out.push_back(std::move(fp));
-          continue;
-        }
-        // The plain plural of a key's last word: "lanterns" for "lantern", never "glass" for "glas".
-        const std::string& last = words[i + n];
-        if (last.size() < kLightPluralMin || !last.ends_with('s') || last.ends_with("ss")) continue;
-        fp = word_fingerprint(std::string_view(phrase).substr(0, phrase.size() - 1));
         if (found(keys.words, fp)) out.push_back(std::move(fp));
       }
     }
@@ -163,7 +155,7 @@ std::string light_prompt_text(std::span<const proto::Message> messages) {
       const std::size_t end = rest.find('\n');
       const std::string_view line = rest.substr(0, end);
       checks = line == kChecksHeader || (checks && line.substr(0, 2) == "- ");
-      if (!checks && !tarnished_line(line) && !line.starts_with(kUnknownLine)) {
+      if (!checks && !tarnished_line(line)) {
         out.append(line);
         out += '\n';
       }

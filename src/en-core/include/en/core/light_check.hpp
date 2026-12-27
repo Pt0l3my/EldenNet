@@ -14,8 +14,8 @@
 //     any word it begins; SHA-256 of kLightStemDomain followed by the stem.
 // Words are light_words': lint_words' (lower case, accents stripped, cut at anything but letters, digits and an
 // apostrophe inside a word), each losing a trailing possessive ("'s", or a lone apostrophe), so a hyphenated pair is
-// two words and a name's possessive is the name. A word or a phrase is met in its plain plural too, one 's' at its end
-// (L1 §2). Pure (ARCH §2.3): the check never keeps or reports the text that fired.
+// two words and a name's possessive is the name. Pure (ARCH §2.3): the check never keeps or reports the text that
+// fired.
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -36,8 +36,6 @@ inline constexpr std::string_view kLightDomain = "eldennet.light.v1:";
 inline constexpr std::string_view kLightStemDomain = "eldennet.light.stem.v1:";
 inline constexpr std::size_t kLightPhraseWords = 3;
 inline constexpr std::size_t kLightStemMin = 5;
-// The shortest word taken for a plural: "is", "as" and "his" are none.
-inline constexpr std::size_t kLightPluralMin = 4;
 // A stem is tried at each length from kLightStemMin up to this, or the word's length if shorter.
 inline constexpr std::size_t kLightStemMax = 32;
 
@@ -96,12 +94,9 @@ struct LightKey {
 // memory job's talk line, its id first: `L3 The Tarnished: "..."`), so that the player's own words never silence a key
 // (L1 §2, §9). A memory job's checks block is left out too, its kChecksHeader line and the "- " lines under it: each
 // check rewords a claim of the Tarnished's, and a kept sentence would carry the key into every later prompt as memory
-// (the Lore session's e269). And so is the line on what the Tarnished asked about and the character knows nothing of,
-// kUnknownLine: it is there because the player said the name, and says that the character was never told of it. Lines
-// are joined by '\n'.
+// (the Lore session's e269). Lines are joined by '\n'.
 inline constexpr std::string_view kTarnishedQuote = "The Tarnished: \"";
 inline constexpr std::string_view kChecksHeader = "CHECKS YOU MAY ATTACH TO A \"said\" KEEPSAKE";  // 05_checks.j2
-inline constexpr std::string_view kUnknownLine = "You know nothing of this yourself:";  // dialogue/07_knowledge.j2
 [[nodiscard]] std::string light_prompt_text(std::span<const proto::Message> messages);
 
 // The keys of `persona` that may fire in a reply to `messages`: its keys without those the prompt's text silences.

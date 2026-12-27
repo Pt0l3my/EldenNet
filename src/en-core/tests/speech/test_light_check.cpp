@@ -90,11 +90,7 @@ TEST_CASE("light_keys_in: whole words, phrases in order, stems at a word's start
   const LightKeys k = invented();
   CHECK(light_keys_in("A glimmerstone, I think.", k) == V{fp("glimmerstone")});
   CHECK(light_keys_in("The GLIMMERSTONE's light.", k) == V{fp("glimmerstone")});
-  CHECK(light_keys_in("glimmerstones", k) == V{fp("glimmerstone")});  // its plain plural (L1 §2)
-  CHECK(light_keys_in("the glimmerstones' light", k) == V{fp("glimmerstone")});
-  CHECK(light_keys_in("Ask the pale ferrymans.", k) == V{fp("the pale ferryman")});
-  CHECK(light_keys_in("glimmerstoness", k).empty());
-  CHECK(light_keys_in("glimmerstoned", k).empty());
+  CHECK(light_keys_in("glimmerstones", k).empty());  // a whole-word key is that word alone
   CHECK(light_keys_in("Two lanterns burned.", k) == V{fp("two lanterns")});
   CHECK(light_keys_in("two-lanterns", k) == V{fp("two lanterns")});
   CHECK(light_keys_in("lanterns two", k).empty());
@@ -179,29 +175,6 @@ TEST_CASE("light_prompt_text: every message's lines but those that quote the Tar
   only.stems = {fp("vexil*")};
   one.set("keeper", only);
   CHECK(light_for(one, "keeper", m) == nullptr);  // every key silenced
-}
-
-TEST_CASE("light_keys_in: a key of its own that ends as a plural does, and words too short for one") {
-  LightKeys k;
-  k.words = {fp("vexillas"), fp("hi"), fp("glas")};
-  std::sort(k.words.begin(), k.words.end());
-  CHECK(light_keys_in("Vexillas came.", k) == V{fp("vexillas")});
-  CHECK(light_keys_in("his glass", k).empty());
-  CHECK(light_keys_in("hi", k) == V{fp("hi")});
-}
-
-TEST_CASE("light_prompt_text: the line on what the character knows nothing of silences no key") {
-  const std::vector<en::proto::Message> m = {
-      en::proto::Message::system("You know: The vexillum stands.\n"
-                                 "You know nothing of this yourself: the glimmerstone."),
-      en::proto::Message::user("The Tarnished: \"What of the glimmerstone?\"")};
-  CHECK(light_prompt_text(m) == "You know: The vexillum stands.\n");
-  LightList list;
-  list.set("keeper", invented());
-  const auto left = light_for(list, "keeper", m);
-  REQUIRE(left != nullptr);
-  CHECK(light_keys_in("The glimmerstone is hers.", *left) == V{fp("glimmerstone")});
-  CHECK(light_keys_in("The vexillum.", *left).empty());
 }
 
 TEST_CASE("light_prompt_text: a memory job's talk lines of the Tarnished are left out, its own and the rest kept") {
