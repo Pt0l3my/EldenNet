@@ -17988,7 +17988,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
                 "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7,
-                "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7}
+                "p69-mute": [1] * 8, "p70-compass": [1] * 10, "p71-list": [1] * 7, "p72-choice": [1] * 6}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -20049,12 +20049,13 @@ def job_trial_save(words, why, stopped=False):
 
 
 # Varre's talk: four lines at first, and the last two of them again and again.
-def talk_of(starts):
-    script = []
+def talk_of(starts, whole=(0,)):
+    """A talk from each of the seconds: of four lines at the places in `whole`, of the last two of them at the others."""
+    script, spans = [], []
     for n, at in enumerate(starts):
-        lines = range(7001, 7005) if n == 0 else range(7003, 7005)
+        lines = range(7001 if n in whole else 7003, 7005)
         script += [(at + i, at + i + 1, line) for i, line in enumerate(lines)]
-    spans = [(script[0][0], script[3][1])] + [(at, at + 2) for at in starts[1:]]
+        spans.append((at, at + len(lines)))
     return ["--line-sheet", "--talk-lines", "--talk-who", ",".join("0" for _ in spans),
             "--talk-spans", ",".join("%d,%d" % s for s in spans),
             "--talk-script", ",".join("%d,%d,%d" % s for s in script)]
@@ -20180,6 +20181,26 @@ def job_trial_list(result, d, foes, pictured, folder):
     return failures
 
 
+def job_trial_choice(result, d, foes, pictured, folder):
+    """Four lines learned from a first talk; then the title, and the world anew; and there the same four with the silent
+    sound and no text, for either body, by the game's own word at each line. What is said after them is as it was, and
+    all of it is back at the end."""
+    failures = []
+    told, spans, places = trial_report(result, failures, d)
+    need(told.get("trial_sheet") == 2, "the sheet's proof: %s" % told.get("trial_sheet"), failures)
+    silence_said(result, failures, how="found", why="none", starts="1")
+    need([(s["what"], s["mark"], s["begun"], s["why"], s["opened"], s["lines"], s["learned"]) for s in spans] ==
+         [(2, 1, 1, 0, 0, 4, 4), (11, 4, 1, 0, 16, 4, 4)], "the steps: %s" % spans, failures)
+    said = [(e["text"], e["voice"], e["other"]) for e in result.events("FAKEGAME", "spoken")]
+    need(said == [("1", "1", "1")] * 4 + [("0", "2", "2")] * 4 + [("1", "1", "1")] * 2,
+         "the lines as the game had them: %s" % said, failures)
+    changes = sheet_changes(result)
+    need(changes and changes[-1] == 0 and max(changes) == 16, "the sheet, by the game: %s" % changes, failures)
+    need(all(p["end"] == 2 and p["writes"] == 1 for p in places) and len(places) == 16, "the places: %s" % places, failures)
+    failures += job_fields(d, PACKAGE.read_job("p72-choice")[0].decode())[0]
+    return failures
+
+
 def job_trial_no_sound(result, d, foes, pictured, folder):
     """With no reader beside the DLL there is no silent sound: the steps that want one say so, and nothing is changed."""
     failures = []
@@ -20255,6 +20276,16 @@ case("launcher-eldennet-trial-list",
      env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
      prepare=install_trial(None, job="p71-list", more=silent_game), check=check_read_job("p71-list", job_trial_list),
      what="the package of the trials' job p71-list, by its start file's own line: %s" % " ".join(job_trial_list.__doc__.split()))
+case("launcher-eldennet-trial-choice",
+     LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
+     start_file_line("p72-choice", "eldennet-launcher.exe") + ["--read-pace-s", "8"] + PACE_MS +
+     game(*JOB_GAME, *talk_of((8, 29, 37), (0, 1)), "--retitle-at-s", "17", "--retitle-for-s", "3",
+          "--close-window-at", "4040", frames=4160),
+     program="{launcher}", needs=EN_TRIAL_NEEDS + ("devkit_child",), toolchains=("clang-cl",),
+     env=dict(EN_ENV, ELDENNET_TEST_RECORDINGS="{whole_game}"), timeout=300, cwd="{case}",
+     prepare=install_trial(None, job="p72-choice", more=silent_game), check=check_read_job("p72-choice", job_trial_choice),
+     what="the package of the trials' job p72-choice, by its start file's own line: %s" %
+          " ".join(job_trial_choice.__doc__.split()))
 case("launcher-eldennet-trial-refused", trial_args(TRIAL_LOOK, *TRIAL_NEAR, frames=1500), exit=None,
      program="{launcher}", needs=EN_TRIAL_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=120,
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(TRIAL_LOOK)),
