@@ -946,3 +946,15 @@ topic = "goods in stock"
 [[alias]]
 says  = ["rules limgrave", "lord of limgrave", "ruler of limgrave", "ruler does limgrave", "king of limgrave"]
 topic = "lord of stormveil"
+
+[[alias]]
+says  = ["out of this land", "beyond this land", "leave this land", "next land", "way out of here", "lands are there"]
+topic = "other region"
+
+[[alias]]
+says  = ["sword mended", "blade mended", "weapon mended", "armour mended", "sword sharpened", "sword repaired"]
+topic = "mend my sword"
+
+[[alias]]
+says  = ["smith nearby", "smith close by", "smith live near"]
+topic = "smith near"

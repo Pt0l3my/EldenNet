@@ -22,7 +22,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   [[entry.part]]
   id      = "ways"
   topics  = ["way up", "precipice", "mine in the cliff"]
-  near    = ["lift", "cliff"]
+  near    = ["lift", "cliff", "out of this land", "out of here", "leave this land", "beyond this land"]
   lexicon = ["Ruin-Strewn", "Precipice"]
   text    = "Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the cliffs north of Liurnia's lake."
 
@@ -119,7 +119,7 @@ text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the ca
   [[entry.part]]
   id      = "bridge"
   topics  = ["bridge to the capital", "bridge on the plateau"]
-  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead"]
+  near    = ["bridge", "the road", "this road", "that road", "which road", "road go", "road lead", "out of this land"]
   text    = "In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge."
 
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.

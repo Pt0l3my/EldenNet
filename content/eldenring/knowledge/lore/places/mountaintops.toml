@@ -25,7 +25,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "way"
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
   topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands", "to the snowy mountains", "to the snow"]
-  near    = ["this road", "lift"]
+  near    = ["this road", "lift", "out of this land", "out of here", "leave this land", "beyond this land"]
   lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
   text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
 
@@ -58,7 +58,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "zamor"
   topics  = ["zamor", "ruined town", "knights in the snow", "up in the snow", "live in the snow", "lives in the snow"]
-  near    = ["town", "the knights", "these knights", "those knights"]
+  near    = ["town", "the knights", "these knights", "those knights", "village"]
   lexicon = ["Zamor", "Grand", "Lift", "Rold"]
   text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 
