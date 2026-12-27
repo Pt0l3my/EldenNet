@@ -119,6 +119,14 @@ class SampleBook {
     bool own = false;   // SamplePerson's
     std::vector<std::string> also;  // SamplePerson's
     std::size_t unnamed = 0;  // so many of the rows, from the first, the game has no name for
+
+    // What the page says of them: the choice, or the file they speak from while the choice is being made anew.
+    [[nodiscard]] std::optional<Use> in_use() const {
+      if (use || !ours || !sample || !made) return use;
+      return Use{*made, sample->length_ms, false};
+    }
+    // Whether they speak from it now, so that somebody else may have it too.
+    [[nodiscard]] bool ready() const { return sample && (!use || made == use->recording); }
   };
 
   // Whom EldenNet speaks for, in the order they are shown. The list made anew keeps what was chosen.

@@ -451,11 +451,20 @@ TEST_CASE("samples: what EldenNet chose by the former rule is chosen anew, its f
     next.read_sample("miller", file[0].wav, file[0].words);
     CHECK(next.samples().contains("miller"));
     CHECK(next.entry("miller")->use.has_value() == player);
+    // To the page they have a voice all the while, which somebody else may have too.
+    REQUIRE(next.entry("miller")->in_use());
+    CHECK(next.entry("miller")->in_use()->player == player);
+    CHECK(next.entry("miller")->in_use()->millis == 8'000);
+    CHECK(next.entry("miller")->ready());
+    CHECK_FALSE(next.entry("wren")->in_use());
+    CHECK_FALSE(next.entry("wren")->ready());
     if (player) continue;
     REQUIRE(next.next(true, false, near) == Ask{What::Lines, 20, {}, true});
     next.told_lines(20, std::vector<GameLine>{line(200, 8'000), {{201, 0}, 6'000, true, std::string(90, 'x')}});
     CHECK(next.entry("miller")->use->recording.voice == 201);
     CHECK(next.next(true, false, near) == Ask{What::Sound, 0, {201, 0}, true});
+    CHECK(next.entry("miller")->in_use()->recording.voice == 201);
+    CHECK_FALSE(next.entry("miller")->ready());  // the new one is on its way
   }
   // By today's rule: as it was, and nothing is asked for again.
   SampleBook same;
