@@ -165,6 +165,10 @@ def drawn(text):
     return [f"GraceUI's drawing in {whole / 60:.0f} minutes:"] + ["  " + s for s in out] if out else []
 
 
+def number(f, key):
+    return int(f[key]) if f.get(key, "").isdigit() else 0
+
+
 def middle(values):
     v = sorted(values)
     return (v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2
@@ -177,9 +181,6 @@ def taken(run):
     lines = [f for k, f, _ in run if k == "game_lines"]
     if not notes and not lines:
         return []
-
-    def number(f, key):
-        return int(f[key]) if f.get(key, "").isdigit() else 0
 
     def of(what):
         return [f for f in notes if f.get("what") == what]
@@ -294,6 +295,43 @@ def taken(run):
     return said
 
 
+# What a speech server came to (en-voice's Fault), in words.
+VOICE_FAULTS = {"stopped": "no longer wanted", "address": "no address that is allowed", "no_connection": "nobody there",
+                "timed_out": "no answer in time", "busy": "the server busy", "refused": "refused",
+                "not_found": "no such call there", "bad_request": "the request not taken",
+                "server": "the server broke down", "no_sound": "an answer without a sound", "too_large": "too large",
+                "needs_sample": "no sample to speak with", "takes_no_sample": "a server that takes no sample"}
+
+
+def aloud(run):
+    """The sentences that a speech server made: how many, how long each took beside how long it is, and what failed."""
+    made, failed, again, back = [], {}, 0, 0
+    for kind, f, _ in run:
+        if kind != "voice_line":
+            continue
+        again += f.get("again") == "1"
+        if "failed" in f:
+            failed[f["failed"]] = failed.get(f["failed"], 0) + 1
+        else:
+            made.append((number(f, "took_ms"), number(f, "length_ms")))
+            back += f.get("again") == "1"
+    if not made and not failed:
+        return []
+    s = f"Voices: {len(made)} sentence{'s' if len(made) != 1 else ''} made"
+    if made:
+        took, length = (sum(m[i] for m in made) for i in (0, 1))
+        s += (f", in {middle([m[0] for m in made]) / 1000:.1f} s as a rule and "
+              f"{max(m[0] for m in made) / 1000:.1f} s at most")
+        if length:
+            s += f"; a second of speech took {took / length:.1f} s to make"
+    if failed:
+        s += f"; {sum(failed.values())} failed (" + ", ".join(
+            f"{n} {VOICE_FAULTS.get(k, k)}" for k, n in sorted(failed.items(), key=lambda at: (-at[1], at[0]))) + ")"
+    if again:
+        s += f"; {again} asked for once more, {back} of them made then"
+    return [s + "."]
+
+
 def answer(run):
     """What a player would ask first, in words, worked out from the run's lines."""
     said, world, opened, shut, last_why = [], None, None, 0, None
@@ -404,6 +442,7 @@ def answer(run):
                 s += ("; looks for that place that found none: " +
                       ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda at: -at[1])))
         said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
+    said += aloud(run)
     said += taken(run)
     said += faults
     if failed:
