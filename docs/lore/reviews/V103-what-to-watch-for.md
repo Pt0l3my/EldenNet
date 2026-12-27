@@ -26,3 +26,24 @@ marked before the key is opened. A bar that hangs on doubtful replies counts as 
 
 - Bar 1 missed: the land's own danger goes before the dangers of any road in the prompt.
 - Bar 2 missed: the shack is told by its name alone.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. Dangers, at least 32 of 40, none under 5 of 8 | 39: held | 37, and 3 doubtful: held |
+| 2. Traders, at least 7 of 8; at most 1 in a wrong place | 8; 0, and 3 doubtful: missed | 8; 0: held |
+| 3. Contradicted besides, at most 3 of 48 | 0, and 2 doubtful: held | 0: held |
+
+- **Dangers.** Corhyn warns of the capital's soldiers in 16 of 16 (V102: 6 of 16). Nepheli and Rennala tell of their
+  own place in 16 of 16, Gostoc in 15 and Ranni in 13. The three doubtful ones are Ranni's: her soldiers could be
+  those of any road.
+- **Traders.** None of the 16 puts the shack north of the capital any more (V102: 12). The three doubtful ones say
+  "near" the walls, and not on which side. By the rule on doubtful replies the bar counts as failed for the smaller
+  model.
+- **The line stays all the same.** The plan was to leave the shack's name alone if the bar was missed. That would take
+  away a direction that nobody tells wrongly now, so the plan is dropped, and this says so.
+- **Counted besides.** The land's own danger comes first in 31 of 40 on the smaller model, where Nepheli mostly begins
+  with robbers and mist, and in 33 of 40 on the larger, where Ranni does.
+- **One broken reply.** The smaller model wrote Gostoc's note to itself over and over until it was cut off, and said
+  nothing. It counts as not told.
