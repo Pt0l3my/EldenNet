@@ -1,0 +1,35 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0122-dp54",
+ "title": "Every flag of Kalé's talk (DP54)",
+ "about": "Lists every flag that one of your game's own talk scripts sets, clears or checks, in the order of the script. The answer holds numbers only, 500 rows at most: no dialogue, no number of a line and no name. It reads the game's files only, and should take a few seconds. Close the game first; Smithbox isn't needed.",
+ "needs": "0.2.70",
+ "ops": [
+  {
+   "op": "list_talks",
+   "as": "t_dp54",
+   "talks": [
+    800006000
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "en-0122-dp54",
+   "tables": [
+    "t_dp54"
+   ],
+   "columns": {
+    "t_dp54": [
+     "block",
+     "script",
+     "order",
+     "flag",
+     "does"
+    ]
+   },
+   "notes": [
+    "talk_lists"
+   ]
+  }
+ ]
+}

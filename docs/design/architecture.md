@@ -1009,7 +1009,7 @@ this PC" look through one folder (the tests').
 | Its end | It goes as the game's window shows. `EldenNet.exe` stays as the crash watcher, and shows the window again should the game break off |
 | Updates (O274, proposal [0021](../proposals/0021-updates.md)) | A page in the list's place. GitHub's list of releases is asked for on a press, and once a day at most as the window opens, unless the page's tick is taken away (`look_for_updates`, `looked_on`, `newest_seen` in `launcher.toml`), on a thread beside the window (`win/releases.cpp`: WinHTTP, one GET, the name "EldenNet" and nothing else). A zip dropped or picked is read by our own reader (`zip.hpp`), unpacked into `EldenNet.update` beside `EldenNet.exe` and held against its `SHA256SUMS`; an older version is refused |
 | A new version put in place | The new `EldenNet.exe` does it: started from `EldenNet.update` with `--update-to DIR --after PID`, it waits for the old one's end, exchanges the folders as it does in a copy of the game (its GraceUI goes in whatever lies there, but never over a newer one where that folder is the game's own), starts what now stands there and leaves it one line to say; that one's window says it and deletes `EldenNet.update` |
-| Logs (WHY§2041; proposal 0020 §9) | A page in the list's place: how much there is, the folder, and Pack all logs, which is en-logs' `pack` on the main thread, with the bar and Cancel of a start. The folder opens with the file chosen (`SHOpenFolderAndSelectItems`), else alone |
+| Logs (WHY§2041; proposal 0020 §9) | A page in the list's place: how much there is, the folder, and Pack all logs, which is en-logs' `pack` on the main thread, with the bar and Cancel of a start. The folder opens with the file chosen (`SHOpenFolderAndSelectItems`), else alone. F7 past a test list's last step (O281): the window comes back on this page once the game has closed and packs into the Downloads folder (`pack_steps`) |
 | The steps of a test package | Drawn in the game's own picture by EldenNet's DLL, on GraceUI's topmost layer: the list beside the game, a strip at the menu's foot while the menu is open. The launcher keeps the keys, the answers and the pictures, and hands the text over in shared memory named by the game's process (`steps_view.hpp`). Its own small window stands in where nothing draws them (WHY§1986). A tester's note is written in the list too: the launcher's field has the keyboard and does the editing without being seen, and the list draws its words, lines and mark. F7 moves the list to the other side (WHY§2076) |
 | The icon (O275) | `src/en-launcher/icon`: one drawing by code, its picture, and the ten sizes scaled from it, in both programs and the window |
 
@@ -2807,7 +2807,7 @@ fallback = "google/gemma-4-31b-it"
 | `BadRequest` | HTTP 400/404/422 | Retry once without the optional fields (`json_schema`, `stream_options`, the rest of `extra_body`), but never without the reasoning switch or the quantisation floor (below), then a toast | Seed | Drop | Retry once stripped the same way, then requeue | Not counted (our request) |
 | `Server` | HTTP 5xx, connection reset | Fallback model once | Seed | Retry once | Requeue | +1 |
 | `Empty` | `[DONE]` with no content | Fallback model once | Seed | Batch rejected | Retry | +1 |
-| `Truncated` | `finish_reason = length` before a full sentence | Show the complete sentences | Seed | Keep valid lines | Retry | +1 |
+| `Truncated` | `finish_reason = length` before a full sentence | Show the complete sentences | Seed | Keep valid lines | Asked again shorter, twice at most, by the job itself, not the client (since 2026-12-27, WHY§2101) | +1 |
 | `Refused` | A content-filter finish, or a refusal pattern | Authored deflection (DESIGN §2.7) | Seed | Drop | Keep the journal | Not counted |
 
 **The reasoning switch is never stripped** (WHY§98). A reasoning model sent without it may spend the whole budget
@@ -2863,7 +2863,7 @@ otherwise; No model for a job with none (PAGES §4.6.2).
 | `bark_live` | Call-out replies; generic autonomy ticks (DESIGN §9.8) | 32 | 0.9 | 1.5 s | 3 s | 0 | Seed |
 | `bark_pool` | Pool batches | 600 | 1.0 | 15 s | 60 s | 1 | Keep seeds |
 | `bark_fight` | One line of one fighter, as something happens to them (O262, since 2026-12-25) | 40 | 1.0 | 1.5 s | 3 s | 0 | Seed |
-| `memory` | Journal job; the lived layer's update (MEM §13.8) | 500 | 0.3 | 20 s | 60 s | 2, then requeue | Keep the journal, or the lived version |
+| `memory` | Journal job; the lived layer's update (MEM §13.8) | 1,200 (500 before O283) | 0.3 | 20 s | 120 s | 2, then requeue | Keep the journal, or the lived version |
 | `selftest` | Wizard | 32 | 0 | 10 s | 20 s | 0 | Show the error |
 | `draft` | The profile helper: one draft per click (DESIGN §7.7; NPC §4.7) | 500 | 0.7 | 20 s | 60 s | 0 | Show the error; nothing is written |
 | `decisions` | Decision calls (§11.8): in v1 the next speaker and whom it addresses, and whom the player's line addresses when two or more may answer (O97); the recall gate after v1; at most 12 options, the top 5 logprobs where offered (§11.1) | 100 | 0 (impl) | 1.5 s (3 s local, impl) | 5 s | 0 (a `system_one` call: one chat-format retry, O96) | The rules fallback: the task's rule (§11.8), after a `system_one` call's chat retry on the fallback model (O96) |

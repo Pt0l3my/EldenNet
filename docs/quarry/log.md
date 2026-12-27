@@ -3168,3 +3168,120 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **How it was found:** by the whole build in a tree of mine with the option off. The voice tests and the DLL alone would not have shown it.
 - **A build that stops leaves older files behind.** The three sound cases passed after it, with the launcher of an earlier build. A case counts only when what it starts was linked after the last change.
 - (METHOD) A change to the launcher is built with the option on and off before it is merged.
+
+### y1.201 A name that nobody knows: what the detector takes for one, asked with 20,000 words
+
+`2026-12-27` · FACT (counted with the shipped content of feat/lore 5fabbdce8) · METHOD · `#devkit` `#lore` `#knowledge` · refs: B182, V94, V95; branch test/name-asked
+
+- **What it is:** a question that names somebody whom no text of the content holds gets one line in the prompt, that the speaker knows nothing of them. It has to be sparing: a line about an everyday word would make a character deny a thing that everybody knows.
+- **Counted:** of 197 questions on the game's own names, the people and places of the base game are all known; unknown are the expansion's people, some items, and Serosh, Leonard and Polyanna. Of 380 questions as a player would type them, 24 named something, about a third of them rightly. Of the 3,000 most used English words about 290 pass for a name in small letters, nearly all of them words that nobody would ask a character about.
+- **What it costs:** 0.06 to 0.2 ms a question, 3 ms at the most.
+- **Two texts were missing** from what counts as told before: what somebody near has just said, and the game's own next line that a reply is to tell. The prompt could deny a name that stood in it. Mended, with a case.
+- (METHOD) A rule that looks at words is tried on a whole list of common words, and on questions as people type them. The list shows how large the gap is, the questions show whether it matters. The list itself (its data is under a share-alike licence) stays out of the repository.
+- **Later (2026-12-27, on feat/lore 561e30142, B183):** 12 of the 380 questions are left, about half of them rightly named, and 277 of the 3,000 words. Of our own 128 characters three are told as unknown by name, Polyanna, Maureen and Ravenmount: their files give a description in place of a name, and the name is the game's alone.
+- **Later (2026-12-27, on feat/lore 486de25d0, B184):** six of the 380 questions are left, all rightly named (football, karate and the like). Of the game's own names only the expansion's are left, and made-up ones are still told as unknown. A question costs what it did.
+
+### y1.202 Voices by name, one sentence a request: tried with 200,000 replies, and what a second recording under one name may do
+
+`2026-12-27` · FACT (tried with a program over the shipped code), LIKELY for the servers · `#devkit` `#voice` `#privacy` · refs: WHY 2082, WHY 2083; asked by Engine (K1247); branch test/said-apart
+
+- **The order holds:** 200,000 random replies of up to six sentences, handed over in random pieces and on random pages, with a voice that is slow or fails, made 644,698 orders. No word was lost or said twice, none came out of its order, and no order held two sentences.
+- **The names hold:** of our 128 characters no two get the same file name, and none becomes a number.
+- **A second recording under one name:** some servers go on using the copy that they were given first. There a sample that EldenNet replaced by itself would have changed nothing that is heard, while the log told of a change. LIKELY, from the code and our own guide. Engine has taken that exchange out since (WHY 2082, 2083).
+- **A test that looks at one request must look at all of one line's:** since each sentence is asked for by itself, a line is several requests. One case still compared the first alone and failed. It puts them together again now.
+
+### y1.203 Deleted from the page, still in the file: what one memory's delete has to take with it
+
+`2026-12-27` · FACT (each find shown by a test that failed first), LIKELY where it says so · `#devkit` `#memory` `#privacy` `#store` · refs: O282, WHY 2085, MEM §9.5; asked by Engine (K1252); branch test/one-memory
+
+- **The words stayed in the save's file.** In the write-ahead log, which a Forget empties and the new change didn't. And in freed pages: `secure_delete = FAST` clears what it writes anyway and leaves a freed page as it was. A character's journal over about 1 KB lies partly in such pages. The second held for a full Forget as well, in every package so far. Mended with `secure_delete = ON` and an emptied log.
+- **What was freed before that** stays until its page is used again. Only a `VACUUM` would clear it. The copies in backups keep the words by design: they are the undo.
+- **A line asked for with the old memory** was still said after the delete. **A talk begun before the store had answered** was told the deleted talk from the session's own copy. Both go with the change now, as with a Forget.
+- **In order as it was:** a rollback brings nothing back, a memory job under way is asked again from the changed journal, an open page says "Gone" by itself, and no log holds the words.
+- **What may come back, LIKELY:** an entry that is made from other memories, such as how somebody sees the player. It is written anew from them at the next update.
+- (METHOD) Whether something is deleted is asked of the bytes of the file, not of a query. And doctest ran a test with two groups of three SUBCASEs three times too often, with none of the second group chosen, so nothing had been deleted there: loops are safer.
+
+### y1.204 Proposal 0023 read before it is built: numbers given twice, an index that keeps words, and what an old version doesn't tell
+
+`2026-12-27` · FACT for the first two (a test each), LIKELY for the others (read, not tried) · `#devkit` `#memory` `#privacy` `#store` · refs: O282, O283, proposal 0023, MEM §2.3; branch test/memory-numbers
+
+- **A memory's number was given again.** The design says never. The store keeps `next_keepsake` in every version, and nothing read it back: the next number was reckoned from the memories still on the list. When the newest had left, by the player's delete or as the lightest, the next new one got its number. Since O282 an edit goes by the number through every version kept, so it could reword another memory, seen after an older save is loaded. Mended: the journal reads its next number back. Playthroughs from before may hold one number for two memories; `since_pt` tells them apart.
+- **FTS5 keeps what was deleted.** The word index made ready in the first migration (`memories_fts`) only marks a deleted entry, and the word stays in the file, whatever `secure_delete` says: twice in our trial with SQLite 3.54.1 and 200 rows, after an emptied log and closing. With FTS5's own option `secure-delete` it is gone.
+- **An old version doesn't say why a memory left it:** as the lightest, or let go by the model because it no longer matters. The second kind, such as a paid debt, would come back as if it still held, if all are taken in. One that left while its group had room was not put out for its weight.
+- **A row has one wording, a journal has versions.** A row made before the cut of a rollback and changed after it would keep the later words.
+- (METHOD) I had told Engine that a number is never given again, from the design's sentence and the stored field, without looking for the place that reads the field. A field that is written and never read is worth a search of its own.
+- *Later (2026-12-27):* the mend trusts the number stored, and the old code had stored it too low once the newest memory had left. So a playthrough begun before it can still give a number that an older version holds. The migration of proposal 0023 has to set the next number past the highest in any version, and an edit has to find its memory by number and `since_pt` together (QY280; by reading, not tried).
+
+### y1.205 The first offers of the guide and of the witch: what a no leaves open, by the flags alone
+
+`2026-12-27` · FACT for what the scripts ask and set (en-0092, en-0096, en-0109; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` · refs: y1.72, y1.78, y1.80; DP52 to DP54; Lodestar 62
+
+- **The guide:** the road where she comes by herself needs 4681 clear, and no script that was read clears 4681 again. So her first offer LIKELY comes once. 4680, her accord, has a second road, with 4655 and 1042379200 set and 4653 and 4654 clear: LIKELY the entry for her in a grace's list, where the offer stands until it is taken.
+- **The witch at the church:** her talk sets 1042369408 while 1042369407 is clear, LIKELY by a no, and 1042369407 can still come after it. So she LIKELY asks twice. 1042369410 ends it, and what a second no does isn't known.
+- **Leaving with the question up,** if the game has saved: the guide's first offer LIKELY doesn't come again, the witch's talk LIKELY does, without her call (it asks for 1042369412 clear).
+- **Not answered by any run:** how many lines stand before a question, whether chance picks among them, and the same for Kale, Fia and Sellen. The reader's `lines` could tell in play (0013 §20.11), or a count that the owner allows.
+- **Silent sounds in play (Lodestar 62, its package 69):** for one person and three lines, a line whose voice leads to one of them isn't heard, nothing else sounds, none is skipped, and it stands as long as the sound lasts, within 0.07 s. Both lay in the common bank, so LIKELY they do for everybody (y1.193).
+
+### y1.206 The search model's fast way added a wide row up in 32 bits, which need not hold it
+
+`2026-12-27` · FACT · `#recall` `#method` · refs: 0023 §5.3; O283, O284; test/recall-wide 3fe8d4b56; QY282
+
+- **What was wrong:** `multiply_fast` takes a row of numbers as whole ones up to 32,000, times one byte. The note at it reckoned one of the eight sums, which holds 4,096 numbers. The eight are then added up, in 32 bits as well, and from 529 numbers on that need not fit. With every number at its largest a row of 544 gave -65,130 for 69,088.
+- **What came of it: nothing yet.** The shipped model's widest row is 1,536. In 140 texts its largest sum was 14.2 % of what 32 bits hold. Another net could give a wrong number without a word, and the search would only seem a little worse. Now the eight are added up in 64 bits.
+- **The lesson:** a bound that a note proves for one step says nothing of the step after it. The test for it is the largest input at each width, held against the plain way; the comparison with the published numbers could not have shown it.
+- **Beside it:** room was made for what a file's head says before the file was asked whether it holds it. A head of 200 bytes could ask for terabytes and end in an exception instead of a refusal.
+
+### y1.207 A list of memories that the file refused whole, and three lesser faults in what is remembered
+
+`2026-12-27` · FACT · `#memory` `#store` `#method` · refs: MEM §2.3; 0023 §5.1; O283; test/journal-eight 6059aba02, test/journal-wide 9f8d0475d; QY284 to QY286, K1292
+
+- **The fault:** since e0b1a41f8 (2026-12-22) the memory job could hand over eight memories and up to six of others beside them, while the file's own check on `npc_journal` takes eight in all. A list of nine was refused as a whole version, so the character kept nothing of that talk. `StorePath::commit_journal` doesn't look at the answer, so nobody was told. In the owner's logs of five sessions it never came up (K1292).
+- **The mend in two steps:** prealpha.20 drops the least of all beyond eight. With the memories as rows of their own, migration 0006 makes the table anew and takes fourteen.
+- **Why no test saw it:** the cases of the job end at its answer, and the store's cases began with lists of their own. Neither gave the job's largest answer to a real store. The new case does.
+- **New memories had no numbers in the next talk:** the core reads a character's memories right after they are kept, and the store numbers them for the search later, in idle time, without telling anybody. The core now asks again after a second, then after twice as long each time, eight times at most. Asking at the next talk's start would be too late for that talk's first line.
+- **What is never forgotten could be named over:** the memory model may say that a memory no longer holds, and only one of the Tarnished was spared. Now every memory of a weight of 0.7 or more is. And one that is over leaves a full room first, whatever it weighed.
+
+### y1.208 The witch's first talk at the church: which of its flags brings the same lines back
+
+`2026-12-27` · FACT for what the scripts ask and set (en-0082, en-0092, en-0095, en-0109; game 2.7.2.0); LIKELY for what it means · `#devkit` `#talk` `#quests` · refs: y1.72, y1.80, y1.205; Lodestar 64, 65
+
+- **Three roads, chosen by 1042369407 and 1042369408:** both clear, the first talk, which sets 408, 407, 405 and 406; 408 alone, a road of its own, which sets 407, 410 and 1042362732; 407 set, which sets 409, 410 and 1042362732. So the second question isn't a part of the first talk, and only after the second or third road she goes.
+- **Nothing asked tells that the first lines were heard:** 406, set by the time the question is up, is asked nowhere in this talk, and 412 only for her call. So quitting to the title with the question up LIKELY brings the first talk again from its beginning, as long as 407 and 408 are clear. After a no it doesn't come again.
+- **408 isn't a part of a yes:** in play, over the talk that gave the bell, 407 was set and 408 never was (FACT for one talk, Lodestar 65, its round 45). So it stands for the no, or for leaving her.
+- **Not known:** whether walking away ends the talk, and whether that sets 408. How far off the player is is no flag, and the runs leave it out.
+
+### y1.209 What a character with many memories costs: reading them on the core's thread is the largest part
+
+`2026-12-27` · FACT for the build and PC here (GCC, one thread, the least of three or four goes); LIKELY for a player's PC · `#memory` `#recall` `#performance` · refs: 0023 §5; test/recall-numbers f3007dc35; y1.207
+
+| Memories | The store keeps the first list | The store reads all | The core takes them in | Choosing eight for a line | A new journal version |
+|---|---|---|---|---|---|
+| 100 | 1.1 ms | 0.2 ms | 1.9 ms | 0.3 ms | 0.4 ms |
+| 1,000 | 5.2 ms | 1.1 ms | 19 ms | 3 ms | 0.5 ms |
+| 5,000 | 25 ms | 5.6 ms | 100 ms | 18 ms | 8.4 ms |
+
+- Invented memories of 18 words and three subjects, numbers of 384 each. The time the model takes for the line itself isn't in it.
+- **Taking them in** is reading each one's JSON and cutting its words to their stems, 20 µs a memory. It comes with every read: an approach, a talk, a kept journal, and now up to eight goes more until the numbers are there. All of it is on a thread of EldenNet's own, so no frame waits for it.
+- **Memories that say nearly the same** double the choice at 5,000 (36 ms), since each is held against those already told.
+- **What it means:** a talk writes five new ones at most, so 1,000 are 200 talks with one person. No change is needed. Should it ever be, what was taken in once could stay as long as the row's text is the same. The row's number alone doesn't tell that: a change by hand puts other words into the same row.
+
+### y1.210 Four faults between the memory model's answer and what is kept, and how long that answer is
+
+`2026-12-27` · FACT for the code at 27a55b773 (read, and each shown by a case); LIKELY for what a model writes · `#memory` `#recall` `#llm` · refs: 0023 §5; MEM §2.3, §3.5, §3.7; O283; test/recall-second; K1304, QY289
+
+- **Two memories of one line: the second went.** A new memory that cites the same events as another new one counts as the same moment and is dropped. That is right for what was seen to happen. But players tell two things in one line, a horse's name and a sword's, and the job is now asked for one thing each. Now, where nothing but lines of the talk is cited, only a memory that says the same goes: more than half of the shorter one's words are the other's too.
+- **An answer cut short was asked for again in the same words.** The client ends it as an error, and the core made "the provider's fault" of every error. So "Answer shorter" never reached the model, and one talk could cost nine calls that all end alike: three of the client's in each of three goes. The core now keeps the client's word for cut short and for empty, and the client no longer repeats a cut one: three calls at most.
+- **Another search model, chosen while the game runs:** whoever's memories were held already kept the old model's numbers, which count for nothing under the new one, until their next talk ended. Now they are asked for anew as soon as the model changes.
+- **An answer of the store's from before a write stood in for the one after it.** While a character's memories were on their way, no second reading was asked for, not even after a new memory was written. The one on its way is now let go. The repeated asking of y1.207 had made this likelier.
+- **How long an answer is,** counted with two public models' word lists (Qwen 2.5 and Mistral Nemo) on invented memories of 14 to 23 words:
+
+| New memories | On one line | Indented |
+|---|---|---|
+| 3 | 475 to 490 tokens | 572 to 585 |
+| 5 | 696 to 718 | 853 to 873 |
+| 5, and two changed | 961 to 989 | 1,178 to 1,204 |
+
+  The slot's 500 tokens dated from three memories without subjects; Engine has raised it to 1,200.
+- **Forget and delete while numbers are made:** nothing found. The store does it all on one thread, one after the other. It reads the words afresh for each, never gives a row's number again, and the numbers go with their row.
+- **Found by the tools' own tests, which hadn't run on the new memories yet (135 cases, 7 failed):** the oracle (MEM §9.6) read columns that migration 0006 dropped. With the new ones it holds: a trimmed file has the memories of a replay up to the cut, and the third goes with the version that wrote it. The five others are C11's probes, below. And the command took C11 for the new set of talks, since both say `kind = "memory"`.
+- **A memory came back for every line, whatever was said.** Without the search model, all 20 of C11's prompts, "Do you remember my name?" among them, held the castle's lord under "You remember of this:". A memory counted as kin to the line when it shared a key with the whole situation. In a trial without those keys it came back for the two lines that ask about him and for none of the other 18, by their words alone.

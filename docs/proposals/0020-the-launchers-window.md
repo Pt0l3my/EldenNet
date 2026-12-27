@@ -173,3 +173,17 @@ does, and no longer the folder alone:
   are different programs, so the launcher looks at the end whether each log that it packed is still there: the file
   itself, not its name alone, for the next call to a model makes a new log by the same name (WHY§2061).
 - **The launcher's log** has counts, sizes and times, and neither a name nor a path.
+
+*Since 2026-12-27 (O281): F7 past a test list's last step.* The owner's wish: one key at the end of a test, and one file to
+send. While steps are left, F7 moves the list to the other side as before; once the last one is done it reads "Pack your
+files for sending: F7". The file is made when the game has closed, for the logs are whole only then: the window comes
+back by itself, on this page, packs, and opens the Downloads folder with the file chosen.
+
+- **What goes in** is this page's list, but every picture of the last starts, not the newest 44 MB of them. Of a list's
+  folder only what the launcher wrote there goes in, by its names: a file that the tester put beside them stays out.
+- **Its name** says what it is and the day: `EldenNet-<version>-steps-<day>.7z`. A second one of the day has `-2` behind
+  it; neither replaces a file or removes one.
+- **Where**: the folder that Windows calls Downloads, wherever the player has moved it, and the logs folder where there is
+  none. Neither the log nor the window names its path, which holds the account's name: "your Downloads folder".
+- **A forget** can't reach the Downloads folder: the guide says that this file is the tester's to delete. One that stands
+  in the logs folder goes with the logs, whatever its name.

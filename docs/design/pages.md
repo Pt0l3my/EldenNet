@@ -150,6 +150,11 @@ from 1.1 (D104). Outside the rail: First light (the setup flow), search and conf
 
 GraceUI's (D82): GraceUI §4.3, which also lists what EldenNet's space indexes and what it never indexes (D21, SP9).
 
+*2026-12-27 (O278; engine wip/b34; GraceUI's protocol 1.43):* it finds people too. The space's `finds` names the topic
+`search.people`: a row for each person on Named NPCs and on Voice samples, by the name the list shows, which opens that
+page with the person chosen. A name not told yet finds them as well (O278) and is never drawn. The rows are made only
+while the search is open. The topic's id is a word nothing else in the pages is called by (WHY§2091).
+
 ### 4.4 States of the whole menu
 
 | State | Usable | The rest says |
@@ -192,6 +197,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.self_awareness` | NPCs know what they said and how they are | Behaviour › Awareness | Quick switches | Next moment |
 | `features.status_awareness` | NPCs notice statuses | Behaviour › Awareness | Quick switches | Next moment |
 | `features.memory` | Named NPCs remember | Behaviour › Awareness (since 2026-12-22, WHY§1505) | Quick switches | Off: next moment; on: next load |
+| `memory.search_model` | How memories are found: EldenNet's own small model, or the bigger one | Behaviour › Awareness (2026-12-27, O284) | | Now: the bigger one once it is there |
 | `features.labels` | Floating Text (else the foot of the screen and the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
 | `features.game_talks` | EldenNet speaks the game's talks (O267), off at first; on the pages of a build that does something with them, and there alone | Settings › Interface until Voice › Text and subtitles is built | — | Next moment |
 | `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
@@ -995,6 +1001,13 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   last talk's lines. Each row of the journey being played has Delete and, but for the last talk, Edit
   (`memory.delete`, `memory.edit`): the row's members `delete` and `edit` hold its key, and an earlier journey's rows
   have neither. The master list counts memories. Off game the buttons are left out (`off_game.toml`, `row_actions`).
+  Edit opens a window with the memory's own words in one field (GraceUI's protocol 1.44): Enter or OK keeps them, Escape
+  leaves them. The section says to delete each of several rows that tell of the same thing, since from one that stays
+  they may write it down again.
+- *2026-12-27 (O283; engine wip/b35):* the table lists every memory kept, the newest 400 of them, with a column for how
+  much it matters and a bar to search (its words and its subjects) and to filter by kind and by weight. A row of the
+  journey being played has a third button, Matters (`memory.weigh`): Passing, Ordinary, Weighty or Never forgotten. The
+  document also says what brings a memory back.
 - **Related.** Conversations, Characters › Named NPCs, Settings › Developer.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* Their journal holds their own words alone; the facts stand under
   Between you, with one line on memory work only while some is waiting; the backups are one sentence. The meetings are
@@ -1079,12 +1092,17 @@ Reactions, its limits on Pacing, its switch on Speaking up. What follows stands 
 - **Purpose.** What NPCs know of themselves and of statuses (O35, O40).
 - **Sections.** **Self-awareness**: `features.self_awareness` (their own recent lines, and how they are now).
   **Their memory** (since 2026-12-22, WHY§1505): `features.memory`, whose row says that the journey's pages stay empty
-  while it is off.
+  while it is off. *Since 2026-12-27 (O284, proposal 0023 R7):* `memory.search_model`, sensitive, and under it the two
+  models that find memories, a row each: which one is in use, and for the bigger one its size and where it comes from,
+  how much of it is here, or why it isn't. Its buttons, on this PC alone: **Fetch**, **Stop**, **Remove**. Picking it
+  fetches it; a start never does, and EldenNet's own serves until it is there and whenever it can't be used. The row
+  names the site, never a path or a whole address.
   **Status awareness**: `features.status_awareness`; the seven statuses in our words (frost, poison, rot, bleeding,
   madness, sleep, blight), each "live" or "waits on the status check" (S8); the Afflictions reaction rows and the
   `status_reactions` and awareness allowances per kind (shortcuts). A later-version line: fleeing, healing, gestures
   and warnings while a status builds (O41).
-- **Data.** Reads `settings`, `kinds`. Writes `settings.set`.
+- **Data.** Reads `settings`, `kinds`, `search.model`. Writes `settings.set`, `search.fetch`, `search.stop`,
+  `search.remove`.
 - **Related.** Reactions, Characters › NPC types, Behaviour › Acts (WIP).
 
 **Reactions** (`behaviour.reactions`; 0.4).

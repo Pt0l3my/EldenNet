@@ -3664,6 +3664,20 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
     audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
     since slice 3 (engine 264572a), the game itself at S12.3.
+- f Memory recall: every memory kept with references, importance and subjects, and the right ones for each reply [active]
+  - refs: O283, O284, O202, O282, MEM§4.5, WHY§2094, WHY§2096, docs/proposals/0023-memory-recall.md
+  - gives: the owner, 2026-12-27: "Build memory recall", with a large store, a search by meaning as SkyrimNet has, and a
+    setting for how many a reply gets. Seven parts, R1 to R7 (0023 §6), for the package after prealpha.20. The owner
+    said yes to BGE-small in the download the same day, and SkyrimNet's bigger model comes as a choice that fetches it
+    (O284).
+    Later (2026-12-27, WHY§2096, engine wip/recall fba40df0f): R1 to R5 are written: the search model, the store's rows,
+    the memory job, the choice for each reply, the setting and the page. The store's and the choice's tests pass; the
+    whole suites, the build for Windows and two cases on the stand-in game come next, then R6. R7 is Engine Support's.
+    Later (2026-12-27, WHY§2099): R7 is written too: the bigger net in our own code with the published numbers, its fetch
+    and its row on Behaviour › Awareness. Its checks on the merged engine come next.
+    Later the same day (engine wip/b35 27a55b77): R1 to R6 are on one branch with Lore's newest lines, and the suites
+    pass on Linux. The memories and lines it was measured on, and fourteen talks for the memory job, are in the
+    repository; the talks went to the owner as a Jobrunner pack. Left: Windows, the two stand-in cases, R7, the package.
 
 ### S12.2 GraceUI 0.3
 
@@ -3765,12 +3779,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2084; engine wip/b34): the owner pressed it in prealpha.19 and it was refused: the page and
     the command named the character by different words, and no test had sent what the page sends. Mended, and every
     button and form of the pages is pressed by a test now. Left: the press in the next package.
+    Later the same day (engine 6059aba0): the press is a step of 0.1.0-prealpha.20, which the owner has.
 - c Each memory by itself: to read, to edit, to delete [active]
   - refs: O282, MEM§9.5, PAGES§4.6.5
   - gives: the owner's wish of 2026-12-27: whatever a character remembers in a row of its own, opened by a press, and
     Edit and Delete for that one alone. The store, the core, the page and the two commands are written (WHY§2085;
     engine wip/b34), with Delete on the page. Left: the window for Edit (GraceUI's protocol 1.44), the package, and the
     owner's own hand.
+    Later the same day (WHY§2090, WHY§2091): Edit is on the page too, tried in a browser on GraceUI 0.2.190, and a
+    deleted memory leaves nothing in the file. Left: the package and the owner's own hand.
+    Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20, with GraceUI 0.2.192, and a step for each
+    of reading, changing and deleting. Left: what they find.
 
 ## S13 v0.4 War cries
 
@@ -4108,6 +4127,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the log took the head's own place. That settles it for the common body.
     Later the same day (WHY§2080; engine wip/b34): the giant smith's row and the merchant's are in, by a second table of
     their joints. For the package after prealpha.19. Left: the owner's look at those two.
+    Later the same day (engine 6059aba0): both are in 0.1.0-prealpha.20, which the owner has. Three more bodies wait for
+    what they see (Lodestar's offer).
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -4152,6 +4173,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     in the player's own files; the one loudness of all voices only without it, and with the owner's word.
     Active (audit of 2026-12-27): O267 is worked on every day. Next is one voice led to a silent sound of the game's own
     (O279).
+    Later (2026-12-27, WHY§2095): that is played, and works. The line is unheard, stands as long as the silent sound, up
+    to five seconds, and all went back. The game's loudness is not needed. Next is whether a list still comes up after
+    hidden lines (Lodestar's package 71, beside another person), then a choice, each with the owner's yes.
+    Later the same day: package 71 is played too. With both changes on another person a list opens by itself and
+    works as ever. Silence alone doesn't end a talk: an open list is silent as well. A choice inside a talk is
+    package 72, with the owner since the evening. Engine Support plans the part that hides the lines in EldenNet
+    itself, a file of its own that holds all that EldenNet may write into the game, loaded for its switch alone.
+    Later that evening: package 72 is played, and a choice inside a talk opens after hidden lines too. What had to be
+    learnt from tests is learnt; when a talk is over stands in WHY§2095. Next is EldenNet's own part, and a package of
+    its own kind that hides lines goes to the owner as a question first.
 - u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4231,6 +4262,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O281): F7, once the list is at its end, packs the round's logs, answers, notes and pictures into
     one file in the player's Downloads folder, named by what it is and the day; for Lodestar's packages and for
     EldenNet's own lists. Lodestar's half and the launcher's packing are written; Engine Support joins them.
+    Done the same day (engine feat/support): the two halves are one. For EldenNet's lists the launcher's window comes
+    back once the game has closed, packs, and opens the folder with the file chosen; two stand-in cases read the file
+    back. For the package after prealpha.19.
+    Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20, with GraceUI 0.2.192; F7 is the end of
+    its list.
 
 ### S13.3 GraceUI 0.4
 
@@ -5597,6 +5633,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     First Lodestar finds the element by reading alone, then a small test package tries both. Beside it Grace builds the
     placing on the screen: arrows, a hold that grows faster over three seconds, Enter to go back. Then the switch and X
     and Y under Settings › Interface, and all as it was once the feature is off.
+- k A person's menu beside them in the world, and its rows in the prompt [waiting]
+  - refs: O285, O41, docs/proposals/0024-a-persons-menu-in-the-world.md
+  - gives: the owner's wish of 2026-12-27, to find out first whether it can be done. Three steps, each by itself: the
+    titles of the rows that stand now, in the person's prompt, from the talk scripts on the player's own PC; the screen
+    with those rows beside the person, turned to the player's character, by a key, a setting or by what is said (Grace
+    tried it on the stand-in game, and it can be drawn); a merchant's goods to look at. Buying and selling would change
+    the game, so they are a decision of their own, after these. Waits for the owner's word on O285.
+    Later the same day: the screen is decided (GraceUI's G54), and the owner wishes for more: that a person begins with
+    one of their rows, that the player's own words find a row, and that quests go on that way. Recommended for the last:
+    the game's own keys pressed for the player, so that the game plays the row itself (0024 §7), as a question of its own.
 
 ### S15.2 GraceUI 0.6
 
@@ -5906,6 +5952,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2082; engine wip/b34): her first and third words came fast, the second never: the server ran
     past the line's end. The cause was ours, a short opening joined to the sentence after it. Each sentence is asked for
     by itself now, and the exchange of a recording by itself is out again, since it rested on the wrong cause.
+    Later (2026-12-27, engine wip/b34): the search at the top of the menu finds people as well, on Named NPCs and on
+    Voice samples (GraceUI 0.2.190).
+    Later the same day (engine 6059aba0): both are with the owner in 0.1.0-prealpha.20.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
@@ -5938,6 +5987,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O277's note, WHY§2083; engine wip/b34): with prealpha.19 in hand, the owner wants every recording
     sent under its character's name, the player's as Tarnished. Built, for the next package. A server that keeps the
     first recording under a name goes on with it after a change: the guide says so.
+    Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20.
 
 ### S17.3 Later [idea]
 
@@ -5957,6 +6007,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O85, O46
 - h The recall gate: candidate memories gathered in code, one picked by a decision call, behind the Recall seam [idea]
   - refs: MEM§4.5, DESIGN§13, WHY§99
+  - gives: Later (2026-12-27, O283): merged into S12.1.f, which recalls without a gate at first; a gate comes back only if
+    the measure there asks for one.
 - i 3D renders of an NPC's, a place's or an object's model for the journey's steps, after alpha [idea]
   - refs: O213, O73, O74, O75, WHY§1122
   - gives: the owner's priority for a step's picture, put after alpha (O213): a render of the model where one applies,

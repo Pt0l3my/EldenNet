@@ -4387,6 +4387,9 @@ player's model preset (off by default) is added only if testing shows misses tha
 decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
 talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.
 
+*Later (2026-12-27, O283, O284):* for memories, embeddings are wanted now, no longer "later, optional". The
+encyclopedia's entries stay picked by keys and rules, as decided here.
+
 ## O203
 
 **A country known only as told, in a character's [belongs]: a third list, `heard`?** · *Open since 2026-12-05
@@ -6890,6 +6893,23 @@ would be a question of its own.
 
 **Follows from.** O267, O268; DataPiler's DP65.
 
+*Later (2026-12-27, to Lodestar):* "Allow Kalé trial". Package 71 may do the same, the voice led to a silent sound and
+the subtitle gone, in one merchant's own lines and nobody else's, with the character made for tests, and puts everything
+back. It asks whether the list with his shop in it still comes up after hidden lines. A choice inside a talk, a yes or a
+no, is not in it and needs a yes of its own.
+
+*Note (2026-12-27).* Package 69 was played: the silent sound does what it should (WHY§2095, proposal 0018 §5).
+
+*Later (2026-12-27, to Lodestar):* "Allow Ranni trial". Package 72 may do the same with the witch alone, at the church
+where she is first met, with a character made for tests, and puts everything back. It covers her lines before her
+question and nothing beside them. She is heard once and answered no, then talked to again with those lines hidden and
+answered yes. It asks whether the question still opens and whether the answer counts. The owner was told what could go
+wrong: that character could miss her bell and the ashes, which are sold elsewhere too.
+
+*Note (2026-12-27).* The order was changed before it was played, inside the same yes: a talk after a no takes a road of
+its own, LIKELY with other lines. So she is heard up to her question and not answered, the same character is loaded
+again from the title, and the same lines are hidden then; the answer is yes, with nothing changed any more.
+
 ## O280
 
 **May EldenNet move and hide the game's own compass?** · *2026-12-27 · Decided by the owner*
@@ -6983,3 +7003,74 @@ before stays under AI › Payloads, and the player's own record of a talk under 
 protocol 1.44, a window to edit a text from a row.
 
 **Follows from.** O43, O45; GraceUI's D13, which this replaces for EldenNet's pages.
+
+## O283
+
+**Every memory kept, and the right ones recalled for each reply** · *2026-12-27 · Decided by the owner*
+
+**Question.** A character keeps 8 memories of the Tarnished and 6 of others; the heaviest 7 stand in every prompt,
+whatever is talked of, and there is no search and no setting. Shall real recall be built, with a setting for how many?
+
+**Decision.** Yes, and more than was offered: many memories for each character, each with firm references, importance
+and subjects, and a search by meaning as SkyrimNet has, so that only the fitting ones come into a prompt.
+
+**Owner's words.** "Build memory recall"; then "yes we need a robust referencing system when embedding memories so we
+can allow a large sum of memories per NPC and not to worry that only the right ones get recalled every dialogue into the
+prompt. / I reckon we should also add importance scoring, subjects, and smart memory embedding system from SkyrimNet."
+(2026-12-27)
+
+**What we settle ourselves, unless the owner says otherwise.** Up to 5,000 memories a character; "Memories in a reply"
+from 3 to 16, 8 at first; the heaviest two and the protected one always in; the search on the player's own processor,
+with nothing to set up; the encyclopedia stays on keys and rules (O202).
+
+**What it changes.** Proposal 0023; MEM §2.3, §3.5, §4 and §8.7; the pages History › Memories, the setting beside "They
+remember you", and the pages on privacy; the roadmap's S12.1.f, which takes in S17.3.h.
+
+**Follows from.** O16, O84, O202 (amended), O282.
+
+## O284
+
+**May EldenNet carry the search model BGE-small-en-v1.5?** · *2026-12-27 · Decided by the owner, as recommended, and wider*
+
+**Question.** The search by meaning (O283) needs a small language model, which is a new thing to ship. It writes
+nothing: it only turns a text into numbers. MIT licence, by the Beijing Academy of Artificial Intelligence (BAAI).
+**Options:** (a) BGE-small, about 34 MB, inside the download: the package grows from about 17 MB to about 50 MB, and the
+game holds about as much more memory; it works from the first start, offline; (b) all-MiniLM-L6-v2, 23 MB, Apache-2.0,
+the one SkyrimNet began with: smaller, and weaker once a character has hundreds of memories (79 against 88 %); (c) the
+same model fetched at the first start: the download stays small, but one more thing can fail; (d) no model: words and
+references alone, which find about half.
+**Recommended:** (a).
+
+**Decision.** (a), and SkyrimNet's own model beside it as a choice: Bekko Embedding v1, the a25m size (MIT), fetched
+only when the player picks it.
+
+**Owner's words.** "yeah sure, can we also ship the bigger embedding model that SN has? / or have it downloaded when
+selected, that's okay too" (2026-12-27)
+
+**What we settle ourselves.** Fetched when selected, not shipped: it is about 230 MB, the package without it about 50.
+It comes from its author's page at a pinned revision and with a pinned sum, into EldenNet's own folder, and the page
+says so before it is picked; until it is there, and when it can't be had, BGE-small serves. Measured beside it: a right
+memory among the first five in 94 against 91 % at 310 memories and 92 against 88 % at 510, on the second hand's lines;
+as much on ours at 510 (82 %).
+
+**Follows from.** O283; proposal 0023 §4 (WHY§2094).
+
+*Later (2026-12-27):* it is 137 MB, not 230: the model's author publishes it with one byte a number too, and our own
+code gives the published net's numbers from that file (WHY§2099). It comes from huggingface.co, into
+`%APPDATA%\EldenNet\search`. Picking it begins the fetch, and no start of the game ever does.
+
+## O285
+
+**May EldenNet's reader hand out which rows a person's menu can hold?** · *2026-12-27 · Open*
+
+**Question.** The owner asked whether the titles of a person's menu can be read and fed into the prompt, and wishes for
+that menu as a floating screen beside the person (proposal 0024). The rows stand in the talk scripts, which our reader
+opens on the player's own PC. DP52 let it hand out flags alone. For this it would hand out, for one person, the rows their
+script can put on the list: each as the number of its text and the flags asked on the way there; and the two numbers a
+shop is opened with. The words themselves come from the game's own table while it runs, and none of it is kept, logged or
+shipped. **Options:** (a) yes, for EldenNet in play and for our research, where counts and row numbers alone go into the
+repository; (b) the menu as it stands on the screen, read from memory once the player has opened it: only a place to find,
+but nobody could then speak of their rows before the player pressed the key; (c) no.
+**Recommended:** (a), with a row told only when all that is asked on its way is known and holds now.
+
+**Follows from.** DP52, O41; proposal 0024 §3.
