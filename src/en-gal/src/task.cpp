@@ -168,7 +168,11 @@ void GalTask::tick_running(const GameThread& gt, const FrameCtx& frame) {
     talk();
   }
   flush(gt);
-  if (backend_.inert()) go_inert(InertWhy::Structural);
+  if (backend_.inert()) {
+    go_inert(InertWhy::Structural);
+  } else {
+    io_.after_step(gt, backend_, now);
+  }
 }
 
 // The talk's channel: what a reading told goes out, and the next ask goes in once the one before is answered.

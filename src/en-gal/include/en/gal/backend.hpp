@@ -971,6 +971,8 @@ class ErBackend final : public proto::GameBackend {
     std::uint8_t misses = 0;         // its failed proofs running (test_misses)
   };
   std::vector<ParamProof> params_;  // one a table, in the layout's order
+  std::uint32_t talk_windows_ = 0;  // both stand while a talk's window is up, a list or a question; 0: not named
+  std::uint32_t grace_menu_ = 0;    // and this one beside them while it is a grace's own menu
   std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;

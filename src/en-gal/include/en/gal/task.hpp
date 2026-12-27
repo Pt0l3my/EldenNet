@@ -43,6 +43,9 @@ class TaskIo {
   // the game's, and commands and snapshots are recorded. False: there is none, or no room, and it is told later.
   virtual bool pop_talk(proto::TalkAsk&) noexcept { return false; }
   virtual bool push_talk(const proto::TalkTold&) noexcept { return true; }
+  // The end of each invocation of a task that runs, never of an inert one: for a consumer that must look at the game as
+  // often as the task does (the lines hidden while EldenNet says them, O267). It waits for nothing and allocates nothing.
+  virtual void after_step(const proto::GameThread&, ErBackend&, std::uint64_t /*now_us*/) noexcept {}
 };
 
 struct TaskOptions {

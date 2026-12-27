@@ -88,12 +88,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   }
   if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
     if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
-      std::uint32_t status = 0, system = 0;
+      std::uint32_t status = 0, system = 0, modal = 0, held = 0;
       for (const auto& [bit, name] : names->values) {
         if (name == "status") status = bit;
         if (name == "system") system = bit;
+        if (name == "modal") modal = bit;
+        if (name == "held") held = bit;
+        if (name == "grace") grace_menu_ = bit;
       }
       if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+      if (modal != 0 && held != 0) talk_windows_ = modal | held;      // each stands alone at other times
     }
   }
   params_.reserve(discovery.layout().params().size());
@@ -1067,10 +1071,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
       }
     }
-    if (name_pages_ != 0) {
-      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
-        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
-      }
+    if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+      const auto kinds = static_cast<std::uint32_t>(*n);
+      if (name_pages_ != 0) out.ui.name_page = (kinds & name_pages_) != 0;
+      // A grace's own menu has both as well (Lodestar's rounds), and a bit of its own beside them.
+      if (talk_windows_ != 0) out.ui.talk_window = (kinds & (talk_windows_ | grace_menu_)) == talk_windows_;
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
     // and another after the session's first (the layout's notes; WHY§1005, WHY§1748).

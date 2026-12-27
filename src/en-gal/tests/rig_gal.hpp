@@ -88,6 +88,14 @@ class FakeIo final : public TaskIo {
   std::size_t talk_count = 0;
   bool talk_full = false;
 
+  // The end of each step: how many, the last one's time, and how many snapshots were out by then.
+  void after_step(const proto::GameThread&, ErBackend&, std::uint64_t now_us) noexcept override {
+    ++steps;
+    step_us = now_us;
+    step_published = published;
+  }
+  std::uint64_t steps = 0, step_us = 0, step_published = 0;
+
   const proto::WorldSnapshot& last() const { return *last_; }
   template <class K>
   std::size_t count_life() const {
