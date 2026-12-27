@@ -2125,6 +2125,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2107 | 2026-12-27 | Asked for news that the prompt does not hold, a talkative speaker makes some up | FACT | `#lore` `#prompt` `#models` |
 | 2108 | 2026-12-27 | A note quoted in two sentences swallows the answer after it | METHOD | `#lore` `#prompt` `#recall` |
 | 2109 | 2026-12-27 | A name added to a description has to say whose it is | METHOD | `#lore` `#prompt` `#models` |
+| 2110 | 2026-12-27 | A line about nothing is known by lying near what people say to anybody | FACT | `#memory` `#recall` `#quarry` |
+| 2111 | 2026-12-27 | Two of a list's five lines for the player would have failed the search they were to show | METHOD | `#testing` `#recall` `#packages` |
 
 ## Entries
 
@@ -30028,6 +30030,7 @@ still names the person or the place.
   asks.
 - The words over the big smith's head hung from his head's own place in every one of 6,086 looks (WHY§2080), and the
   voices all came: 36 sentences, 1.1 s as a rule and 1.6 s at most.
+- Later (2026-12-27, WHY§2110): a bound that moves with the line does part them. No fixed one does.
 
 ### 2103. An answer that ended up in the Recall line is asked for again without that line
 
@@ -30112,3 +30115,38 @@ still names the person or the place.
   closing words must say that the name belongs to the one described; that both sentences are true isn't enough. The
   same as with two true lines side by side, which the smaller model joins into one false one: what belongs together
   has to be said. Lore's sheets V113 and V114.
+
+### 2110. A line about nothing is known by lying near what people say to anybody
+
+`2026-12-27` · FACT · `#memory` `#recall` `#quarry` · refs: O283, O284, WHY§2094, WHY§2100, WHY§2102
+
+- No fixed bound parts a line about nothing ("Good morning.", "How much is that?") from a line about something: both
+  lie about as near to some memory. Quarry found what does. The search model now also holds the numbers of 110 lines
+  that people say to anybody: prices, the weather, the way, how are you. A line that lies near these has to lie nearer
+  to a memory before that memory counts: its own bound is its mean likeness to the three nearest of them, less a
+  margin measured for each model, and never below the model's fixed bound.
+- The line said before is held to a bound of its own. With one bound for both, "Tell me more." lost its thread: it is
+  an everyday line, and what it is about stands in the line before.
+- What small talk still brought came by shared words ("morning"). A memory that shared words alone bring must now lie
+  almost at the model's bound, or one of the shared words must be a name in it, for no search model has met an
+  invented name.
+- Measured at 110 and at 510 memories, the first eight: right ones 139 and 132 of 150 (before: 140 and 132), and the
+  33 idle lines bring 60 and 147 memories (before: 142 and 231).
+- A caution of Quarry's: the margin and the bars were chosen on the same 183 lines they are measured with, so real
+  talk may do a little worse. The log's counts of what is brought back will tell.
+- The numbers of the everyday lines are made once at each start, on a thread of the lowest priority, about two seconds
+  of one processor here. Until they are there the fixed bound holds.
+
+### 2111. Two of a list's five lines for the player would have failed the search they were to show
+
+`2026-12-27` · METHOD · `#testing` `#recall` `#packages` · refs: WHY§2094, WHY§2102
+
+- prealpha.21's list has the player tell a character four things and then bring them back "by what you say", with
+  words that aren't in them. The lines had been written by feeling. Tried on the shipped model before the package was
+  built, "I miss riding." lay at 0.48 from the lost horse and "Should I learn to swim?" at 0.48 from the fear of deep
+  water, both under the bound of 0.53. The player would have seen a feature fail that works.
+- "My mare is gone." (0.63), "The sea frightens me." (0.73) and "The cloth I wear is from home." (0.62) do it, on the
+  bigger model as well. This is WHY 2102's rule at work: a step for the player is tried with exactly the lines it
+  tells them to say, on the very model they will have.
+- What it says of the search itself: a small model knows that a mare is a horse, and doesn't reach from riding to a
+  horse that ran off. That is its limit, and no rule of ours mends it.

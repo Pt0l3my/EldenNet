@@ -114,6 +114,12 @@ price and stock beside it; the rows stay for talk, choices and questions. The pi
 at run time, are held in memory alone while the wares are open, and stand in no file, log or report. A cell shows the
 item's name until its picture has come. Buying from it stays the question of §7.
 
+And, beside a picture of the game's own shop: "keep in mind you only really need the items with the tabs and header, and
+then description of the selected items." So the shop's title, its tabs, what the player holds, and of each good its
+name, words, price, stock, kind and picture; no status of the character and no scaling. Every icon is a square of 512 in
+the smaller of the game's two qualities, which is enough for a cell; forty of them take 0.8 s at the very most on the
+owner's PC (Quarry's QY295). How many goods the largest shop holds, the first look in play has to count.
+
 ## 7. A row played for real
 
 A row's lines told by us alone leave the game not knowing. Its script sets a quest's flags, gives a thing or opens a
