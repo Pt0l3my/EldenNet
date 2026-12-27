@@ -475,6 +475,34 @@ TEST_CASE("a failed render sends nothing and takes the failed request's path") {
   CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
 }
 
+TEST_CASE("a name that the prompt itself tells of is no name nobody knows (B182)") {
+  auto pack = load_content(rig_content(kWrenRecord));
+  REQUIRE(pack.has_value());
+  const auto world = Knowledge::build(*pack);
+  REQUIRE(world.has_value());
+  Rig r;
+  r.world_model = &*world;
+  r.knowledge.emplace().personas.resize(8);
+  std::vector<std::string> unknown;
+  SUBCASE("nobody told of them") { unknown = {"Osbert"}; }
+  SUBCASE("somebody by has just said the name") { r.overheard = {"Mire just said to you: \"Osbert is late.\""}; }
+  SUBCASE("something else was said") {
+    r.overheard = {"Mire just said to you: \"Mind the reeds.\""};
+    unknown = {"Osbert"};
+  }
+  SUBCASE("the game's next line, to be told now, names them") {
+    r.game_talk = GameTalk{kKeeper, {{41, "Osbert holds the ford."}}, {}};
+  }
+  SUBCASE("it names somebody else") {
+    r.game_talk = GameTalk{kKeeper, {{41, "The ford is drowned."}}, {}};
+    unknown = {"Osbert"};
+  }
+  r.open_box();
+  r.say("Who is Osbert?");
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.stub.prompt.unknown == unknown);
+}
+
 TEST_CASE("a stage's own self (StageSelf): its lines stand in for an answer, however many they are") {
   Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"undone\"\nwhen = \"runes_held >= 1\"\n[stages.self]\n"
                                    "reply_words_max = 10\ndeflections = [\"Gone.\", \"Can't.\", \"No.\", \"Lost.\"]\n");

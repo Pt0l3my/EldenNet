@@ -775,8 +775,9 @@ struct Conversation::Impl {
     std::vector<std::string> people;
     TurnAsked asked;  // what the newest line names (proposal 0015 §6)
   };
-  // What stands before the Tarnished's newest line, oldest first: the memories this prompt shows, the earlier talk it
-  // shows and this one. A name told in any of them is no name the speaker has never heard (name_asked.hpp).
+  // What stands beside the Tarnished's newest line: the memories this prompt shows, what was just heard, the matter to
+  // be told now, and, oldest first, the earlier talk it shows and this one. A name told in any of them is no name the
+  // speaker has never heard (name_asked.hpp).
   [[nodiscard]] std::vector<SaidBefore> said_before(const DialogueContext& ctx) const {
     std::vector<SaidBefore> out;
     if (const TarnishedBlock* b = ctx.tarnished; b != nullptr) {
@@ -788,6 +789,10 @@ struct Conversation::Impl {
       for (const auto* lines : {&b->seen, &b->proved, &b->said, &b->heard, &b->others}) {
         for (const TarnishedBlock::Line& l : *lines) out.push_back({l.text});
       }
+    }
+    for (const std::string& l : ctx.scene.just_now) out.push_back({l});  // what somebody by has just said
+    if (ctx.passage != nullptr) {
+      for (const GameLine& l : ctx.passage->lines) out.push_back({l.text});  // the game's own, to be told now
     }
     for (const Turn& turn : ctx.earlier) out.push_back({turn.text, turn.who == Turn::Who::Tarnished});
     for (const Turn& turn : conv->turns) out.push_back({turn.text, turn.who == Turn::Who::Tarnished});
