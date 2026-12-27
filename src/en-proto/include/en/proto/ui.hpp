@@ -176,6 +176,18 @@ struct TalkHint {
   bool operator==(const TalkHint&) const = default;
 };
 
+// ---- What the one at hand can be asked, on a screen beside them in the world (proposal 0024 §4) ----
+
+struct PersonMenu {
+  ChrHandle body;                    // whom the screen stands beside: the render feed has their place
+  std::string name;                  // as the game shows it
+  std::vector<std::string> entries;  // as ChatBox::offers: never empty here
+  bool at_hand = false;              // the game itself offers to talk with them now
+  bool talking = false;              // the box is open on them
+
+  bool operator==(const PersonMenu&) const = default;
+};
+
 // ---- Toasts (NPC §10.5): GraceUI notices ----
 
 enum class ToastLevel : std::uint8_t { Info, Warning, Error };
@@ -250,6 +262,8 @@ struct UiModel {
   std::optional<PageView> page;  // the lower third (or the strip's page), or nothing
   ChatBox chat;
   std::optional<TalkHint> hint;
+  // The partner's or the hint's target's, while what they can be asked is known and no talk of the game's own is up.
+  std::optional<PersonMenu> person;
   // The toasts up now, oldest first: the core keeps NPC §10.5's policy (at most two, six seconds each, the queue, the
   // rate limit, held during a boss fight), so a surface shows what is listed and lets go of what is no longer.
   std::vector<Toast> toasts;

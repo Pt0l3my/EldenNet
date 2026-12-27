@@ -82,6 +82,7 @@ UiModel sample_model() {
   m.page = sample_page();
   m.chat = sample_box();
   m.hint = TalkHint{HintVerb::Answer, "Oswin the Lamplighter", ChrHandle{kBigHandle}};
+  m.person = PersonMenu{ChrHandle{kBigHandle}, "Oswin the Lamplighter", {"About the lamps", "Purchase"}, true, false};
   m.toasts = {Toast{7, ToastLevel::Warning, "No answer: provider timed out"}, Toast{8, ToastLevel::Error, "x"}};
   ChoicePanel c;
   c.id = 9;
@@ -173,6 +174,7 @@ TEST_CASE("a whole model round-trips with its version; an empty one is the defau
   const json empty = UiModel{};
   CHECK(empty["page"].is_null());
   CHECK(empty["hint"].is_null());
+  CHECK(empty["person"].is_null());
   CHECK(empty["choice"].is_null());
   CHECK(m["choice"]["bullets"][1]["tone"] == "stage");
   CHECK(m["barks"][0]["surface"] == "feed");

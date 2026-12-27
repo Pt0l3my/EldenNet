@@ -164,6 +164,7 @@ void read(const json& j, const At& at, PageView& out);
 void read(const json& j, const At& at, HistoryLine& out);
 void read(const json& j, const At& at, ChatBox& out);
 void read(const json& j, const At& at, TalkHint& out);
+void read(const json& j, const At& at, PersonMenu& out);
 void read(const json& j, const At& at, Toast& out);
 void read(const json& j, const At& at, ChoiceBullet& out);
 void read(const json& j, const At& at, ChoicePanel& out);
@@ -256,6 +257,12 @@ void read(const json& j, const At& at, TalkHint& out) {
   Fields(j, at)("verb", out.verb)("name", out.name)("target", out.target).done();
 }
 
+void read(const json& j, const At& at, PersonMenu& out) {
+  out = PersonMenu{};
+  Fields(j, at)("body", out.body)("name", out.name)("entries", out.entries)("at_hand", out.at_hand)(
+      "talking", out.talking).done();
+}
+
 void read(const json& j, const At& at, Toast& out) {
   out = Toast{};
   Fields(j, at)("id", out.id)("level", out.level)("text", out.text).done();
@@ -291,7 +298,7 @@ void read(const json& j, const At& at, UiModel& out) {
   out = UiModel{};
   check_version(j, at);
   std::uint32_t version = 0;
-  Fields(j, at)("version", version)("page", out.page)("chat", out.chat)("hint", out.hint)("toasts", out.toasts)(
+  Fields(j, at)("version", version)("page", out.page)("chat", out.chat)("hint", out.hint)("person", out.person)("toasts", out.toasts)(
       "choice", out.choice)("barks", out.barks)
       .done();
 }
@@ -441,6 +448,10 @@ json write(const ChatBox& v) {
 
 json write(const TalkHint& v) { return {{"verb", to_string(v.verb)}, {"name", v.name}, {"target", v.target.raw}}; }
 
+json write(const PersonMenu& v) {
+  return {{"body", v.body.raw}, {"name", v.name}, {"entries", v.entries}, {"at_hand", v.at_hand}, {"talking", v.talking}};
+}
+
 json write(const Toast& v) { return {{"id", v.id}, {"level", to_string(v.level)}, {"text", v.text}}; }
 
 json write(const ChoiceBullet& v) { return {{"tone", to_string(v.tone)}, {"text", v.text}}; }
@@ -472,6 +483,7 @@ json write(const UiModel& v) {
           {"page", v.page ? write(*v.page) : json(nullptr)},
           {"chat", write(v.chat)},
           {"hint", v.hint ? write(*v.hint) : json(nullptr)},
+          {"person", v.person ? write(*v.person) : json(nullptr)},
           {"toasts", std::move(toasts)},
           {"choice", v.choice ? write(*v.choice) : json(nullptr)},
           {"barks", std::move(barks)}};

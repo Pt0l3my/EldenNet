@@ -705,7 +705,8 @@ void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold) 
   in[1] = in[0];
   in[1].ki.dwFlags = KEYEVENTF_KEYUP;
   if (hold != 0) {
-    // Ctrl held across frames (the chat box's mouse given to the camera while it is): its press or its release alone.
+    // A key held across frames (Ctrl, for the chat box's mouse given to the camera; N, for the screen beside somebody):
+    // its press or its release alone.
     const UINT sent = SendInput(1, &in[hold == 1 ? 0 : 1], sizeof(INPUT));
     Sleep(25);
     while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
@@ -785,9 +786,46 @@ void grace_lan() {
   status("grace_lan found=%d set=%d", grace != nullptr ? 1 : 0, set != nullptr ? 1 : 0);
 }
 
+namespace {
+
+// What EldenNet's probe build last wrote to --hits-file; empty where there is none.
+std::string read_hits() {
+  const std::wstring& file = options().hits_file;
+  if (file.empty()) return {};
+  HANDLE f = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (f == INVALID_HANDLE_VALUE) return {};
+  char buf[8192];
+  DWORD got = 0;
+  const BOOL read = ReadFile(f, buf, sizeof buf, &got, nullptr);
+  CloseHandle(f);
+  return read ? std::string(buf, got) : std::string();
+}
+
+// The panel EldenNet stands in the world (its proposal 0024 §4), by the number its probe build writes to --hits-file as
+// "beside PANEL": how GraceUI drew it last (ABI 1.27's test build), its four corners and its size in the display's pixels.
+void report_standing(std::uint64_t frame, HMODULE grace) {
+  const auto get = export_of<uint32_t (*)(uint64_t, GraceUiTestStanding*)>(grace, "GraceUI_Test_GetStanding");
+  const std::string hits = read_hits();
+  const std::size_t at = hits.rfind("beside ");
+  if (get == nullptr || at == std::string::npos) return;
+  GraceUiTestStanding s{};
+  s.size = sizeof s;
+  if (get(std::strtoull(hits.c_str() + at + 7, nullptr, 10), &s) == 0) return;
+  status("standing frame=%llu stands=%u visible=%u alpha=%.2f angle=%.2f left=%.1f top=%.1f right=%.1f bottom=%.1f "
+         "width=%.0f height=%.0f list=%u held=%u layouts=%u",
+         static_cast<unsigned long long>(frame), s.stands, s.visible, s.alpha, s.angle,
+         std::min(s.corners[0], s.corners[4]), std::min(s.corners[1], s.corners[3]),
+         std::max(s.corners[2], s.corners[6]), std::max(s.corners[5], s.corners[7]), s.width, s.height, s.list, s.held,
+         s.layouts);
+}
+
+}  // namespace
+
 void grace_report(std::uint64_t frame) {
   HMODULE grace = reported_copy();
   report_copies(frame, grace);
+  report_standing(frame, grace);
   const auto get_state = export_of<uint32_t (*)(GraceUiTestState*)>(grace, "GraceUI_Test_GetState");
   const auto get_consumer = export_of<uint32_t (*)(uint32_t, GraceUiTestConsumer*)>(grace, "GraceUI_Test_GetConsumer");
   const auto get_notice = export_of<uint32_t (*)(uint32_t, GraceUiTestNotice*)>(grace, "GraceUI_Test_GetNotice");
@@ -1060,19 +1098,10 @@ void inject_mouse(LONG dx, LONG dy, DWORD flags, DWORD data = 0) {
 
 // What EldenNet's probe build last wrote to --hits-file: a point of the kind's rectangle (put in `rect`), or false.
 bool hit_point(const Options::PointerStep& st, float& x, float& y, long (&rect)[4]) {
-  const std::wstring& file = options().hits_file;
-  if (file.empty()) return false;
-  HANDLE f = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
-                         OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-  if (f == INVALID_HANDLE_VALUE) return false;
-  char buf[8192];
-  DWORD got = 0;
-  const BOOL read = ReadFile(f, buf, sizeof buf - 1, &got, nullptr);
-  CloseHandle(f);
-  if (!read) return false;
-  buf[got] = '\0';
+  const std::string text = read_hits();
+  if (text.empty()) return false;
   // Lines "KIND INDEX X0 Y0 X1 Y1", and "box X0 Y0 X1 Y1", "sheet X0 Y0 X1 Y1" (index 0).
-  const char* line = buf;
+  const char* line = text.c_str();
   while (*line != '\0') {
     char kind[32] = {};
     std::size_t k = 0;

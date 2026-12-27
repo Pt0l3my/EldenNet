@@ -9,6 +9,8 @@ using proto::TalkTold;
 
 namespace {
 
+constexpr std::size_t kAsksWord = 48;  // a word of the log's
+
 std::vector<TalkAsk> flags_asked(std::uint32_t ref, const std::vector<std::uint32_t>& ids) {
   std::vector<TalkAsk> out;
   for (const std::uint32_t id : ids) {
@@ -114,7 +116,12 @@ void RowsReading::found(std::uint32_t ref, std::optional<RowsFound> found, std::
   n.lists = found->lists;
   n.all = found->all;
   n.held = static_cast<std::uint32_t>(found->rows.size());
-  n.asks = found->asks;
+  for (const core::TalkRow& row : found->rows) ++n.leads[static_cast<std::size_t>(row.leads)];
+  for (const std::uint32_t ask : found->asks) {
+    const std::string one = std::to_string(ask);
+    if (n.asks.size() + 1 + one.size() > kAsksWord) break;
+    n.asks += (n.asks.empty() ? "" : "-") + one;
+  }
   n.flags = static_cast<std::uint32_t>(flags_.size());
   n.questions = questions_;
   n.ms = static_cast<std::uint32_t>(now_ms - since_ms_);

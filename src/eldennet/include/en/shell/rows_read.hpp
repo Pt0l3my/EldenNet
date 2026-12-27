@@ -15,6 +15,7 @@
 //   kRowsAgainMs, a few times.
 //
 // Pure. The words are the game's: in memory alone, and gone with the want.
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -48,7 +49,8 @@ struct RowsFound {
   std::vector<core::TalkRow> rows;   // that hold, in the script's order
   std::uint32_t lists = 0;           // that the talk has, further ones and questions among them
   std::uint32_t all = 0;             // the entries of the one it begins with, held or not
-  std::uint32_t asks = 0;            // of them, those that hang on something that is no flag
+  std::vector<std::uint32_t> asks;   // what is asked on the way to one that isn't told, and is no flag: the questions'
+                                     // own numbers, each once
   std::vector<std::uint32_t> needs;  // flags it hadn't been told
   bool more = false;                 // something was left out for a limit
 };
@@ -58,7 +60,9 @@ class RowsReading {
   // For the log: numbers and fixed words.
   struct Note {
     std::string_view what;  // "known", or why nothing is: "failed" (the reader had no answer), "flags", "late"
-    std::uint32_t lists = 0, all = 0, held = 0, asks = 0, flags = 0, questions = 0, ms = 0;
+    std::uint32_t lists = 0, all = 0, held = 0, flags = 0, questions = 0, ms = 0;
+    std::array<std::uint32_t, 5> leads{};  // of those that hold, by core::TalkRow::Leads
+    std::string asks;                      // as RowsFound's, "9-14", the first few
     bool changed = false;  // a flag did: asked for anew
     bool more = false;
   };

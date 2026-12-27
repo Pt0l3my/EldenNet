@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "3015634e1a1d1522"
+    "hash": "c4bc220a1f475dab"
   },
   "settings": [
     {
@@ -131,6 +131,46 @@
         "talk",
         "chat box",
         "features"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "offers.screen",
+      "type": "choice",
+      "default": "talk",
+      "choices": [
+        {
+          "value": "near",
+          "label": "Whenever I could talk to them"
+        },
+        {
+          "value": "talk",
+          "label": "While we talk, or I hold its key"
+        },
+        {
+          "value": "key",
+          "label": "Only while I hold its key"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ],
+      "label": "Beside them in the world",
+      "help": "The same entries on a floating screen beside the person, turned to your character. Its key is N at first, held down, and GraceUI › Hotkeys changes it. The chat box shows the entries whether the screen does or not. Takes effect at once.",
+      "synonyms": [
+        "menu",
+        "floating",
+        "screen",
+        "panel",
+        "beside",
+        "options",
+        "choices",
+        "hold",
+        "key"
       ],
       "home": "settings.interface",
       "effect": "now",

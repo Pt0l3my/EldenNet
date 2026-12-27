@@ -461,8 +461,23 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   REQUIRE(s.last.ui.hint);  // before a talk: of the one the key would reach
   CHECK(s.last.rows_want == s.last.ui.hint->target);
   CHECK(s.last.rows_want == proto::ChrHandle{0x500});
-  (void)s.feed(rows_of(0x500, kLampwright));
-  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  CHECK_FALSE(s.last.ui.person);  // nothing is known of it yet
+  Outputs o = s.feed(rows_of(0x500, kLampwright));
+  REQUIRE(o.ui.person);  // for the screen beside them: whose, and what it holds, before a word is said
+  CHECK(o.ui.person->body == proto::ChrHandle{0x500});
+  CHECK(o.ui.person->name == o.ui.hint->name);
+  CHECK(o.ui.person->entries == std::vector<std::string>{"See the lamps", "Ask after the ford"});
+  CHECK_FALSE(o.ui.person->talking);
+  CHECK_FALSE(o.ui.person->at_hand);  // the game offers nothing with them
+  const auto tracks = std::ranges::find_if(o.game, [](const proto::GameCommand& c) {
+    return std::holds_alternative<proto::GameCommand::SetTracked>(c.payload);
+  });
+  REQUIRE(tracks != o.game.end());  // their place is wanted in each frame, before anybody speaks
+  CHECK(std::get<proto::GameCommand::SetTracked>(tracks->payload).handles[0] == proto::ChrHandle{0x500});
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(o.ui.person);
+  CHECK(o.ui.person->talking);
+  CHECK(o.ui.person->name == o.ui.chat.partner);
   CHECK(o.rows_want == proto::ChrHandle{0x500});
   CHECK(o.ui.chat.offers == std::vector<std::string>{"See the lamps", "Ask after the ford"});
 
@@ -484,6 +499,7 @@ TEST_CASE("the list of whoever is talked to is asked for, stands in the box, and
   CHECK(o.ui.chat.offers == std::vector<std::string>{"Ask after the ford"});
   o = s.feed(rows_of(0x501, kLampwright));
   CHECK(o.ui.chat.offers.empty());
+  CHECK_FALSE(o.ui.person);
   o = s.feed(rows_of(0x500, kLampwright));
   CHECK(o.ui.chat.offers.size() == 2);
 

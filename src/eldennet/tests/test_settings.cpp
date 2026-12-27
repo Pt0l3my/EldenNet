@@ -738,6 +738,24 @@ TEST_CASE("settings: Floating Text's size, height, names and boldness, within th
   }
 }
 
+TEST_CASE("settings: when the screen beside somebody shows, and back from the pages' edit (proposal 0024 §4)") {
+  CHECK(kOffersScreen[parse_settings("", false).settings.offers_screen] == "talk");
+  for (std::size_t i = 0; i < kOffersScreen.size(); ++i) {
+    const LoadedSettings s = parse_settings("[offers]\nscreen = \"" + std::string(kOffersScreen[i]) + "\"\n", false);
+    REQUIRE(s.problems.empty());
+    CHECK(s.settings.offers_screen == i);
+  }
+  for (const char* wrong : {"screen = \"always\"", "screen = true", "window = \"near\""}) {
+    CAPTURE(std::string(wrong));
+    const LoadedSettings s = parse_settings(std::string("[offers]\n") + wrong + "\n", false);
+    CHECK(s.refused);
+    CHECK(kOffersScreen[s.settings.offers_screen] == "talk");
+  }
+  const auto edited = edit_settings("", {SettingsEdit{"offers.screen", true, false, "never", false, 0}}, false);
+  REQUIRE(edited.ok);
+  CHECK(kOffersScreen[parse_settings(edited.text, false).settings.offers_screen] == "never");
+}
+
 TEST_CASE("settings: the spoken voices, on once a server is given, and back from the pages' edits (O260)") {
   CHECK(parse_settings("", false).settings.voice.on);
   CHECK(parse_settings("", false).settings.voice.server.empty());

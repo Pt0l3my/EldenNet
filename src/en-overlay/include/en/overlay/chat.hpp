@@ -42,6 +42,7 @@
 #include <vector>
 
 #include "en/overlay/barks.hpp"
+#include "en/overlay/beside.hpp"
 #include "en/overlay/floating.hpp"
 #include "en/overlay/steps.hpp"
 #include "en/overlay/surfaces.hpp"
@@ -58,6 +59,10 @@ inline constexpr std::string_view kActionTalk = "talk";
 inline constexpr std::string_view kActionSkip = "skip-page";
 inline constexpr std::string_view kNameTalk = "Talk";
 inline constexpr std::string_view kNameSkip = "Skip the page";
+// Held, it shows what somebody near can be asked, on the screen beside them (beside.hpp).
+inline constexpr std::uint32_t kKeyMenu = 0x4E;  // VK 'N', beside the talk key
+inline constexpr std::string_view kActionMenu = "their-menu";
+inline constexpr std::string_view kNameMenu = "Show what they can be asked (hold)";
 // The chat box's pad chord (NPC §5.6, O11; GraceUI D204): D-pad Up, the anchor, then View (XInput's BACK).
 inline constexpr std::uint32_t kTalkChord = GRACEUI_PAD_CHORD(0x0001u, 0x0020u);
 
@@ -255,6 +260,14 @@ class Surfaces {
   }
   [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
   [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
+  // The screen beside the one at hand (beside.hpp): when the player wants it, taken at the next show; and what gives
+  // GraceUI its place in each of the game's frames, set before the first show and living longer than the surfaces.
+  // "off" where GraceUI can't stand a panel in the world.
+  void beside(beside::When when) noexcept { beside_when_ = when; }
+  void stand(beside::Stand* s) noexcept;
+  [[nodiscard]] bool beside_works() const noexcept { return stand_ != nullptr; }
+  [[nodiscard]] bool beside_shown() const noexcept { return beside_.shown; }
+  [[nodiscard]] std::uint64_t beside_panel() const noexcept { return beside_.id; }  // for the tests: 0 before its first
   // A package's test steps in the picture (steps.hpp), after each show: read from the launcher's section, drawn when
   // they, the menu or the display changed, and gone when the list is, or the launcher. `mono`: the section's clock.
   void show_steps(proto::steps::Share& share, std::uint64_t now, std::uint64_t mono);
@@ -283,6 +296,8 @@ class Surfaces {
   bool over_panel();
   bool over_works(std::uint64_t now);
   void show_over(std::uint64_t now);
+  // The screen beside the one at hand: made at its first use, given its list as that changes, and hidden with them.
+  void show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now);
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
@@ -519,6 +534,15 @@ class Surfaces {
   std::optional<surfaces::PortraitSide> portrait_side_;
   bool portrait_by_words_ = false;                    // it stands beside the subtitles, no box being up
   std::optional<proto::ConvId> portrait_spoke_;       // the talk its character has spoken in: the box has it from then on
+  // The screen beside the one at hand: its panel, whose list GraceUI draws; the key that shows it, held or not; and the
+  // list and the place's words as last given.
+  Panel beside_;
+  beside::When beside_when_ = beside::When::Talk;
+  beside::Stand* stand_ = nullptr;
+  std::uint32_t menu_ = 0;
+  bool menu_held_ = false;
+  std::string beside_list_;
+  beside::Who beside_who_;
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

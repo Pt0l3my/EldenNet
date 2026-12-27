@@ -527,7 +527,8 @@
             {
               "kind": "settings",
               "keys": [
-                "features.offers"
+                "features.offers",
+                "offers.screen"
               ]
             }
           ]

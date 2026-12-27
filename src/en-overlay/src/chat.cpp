@@ -229,6 +229,15 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
       k != GRACEUI_OK && k != GRACEUI_UNBOUND) {
     s->skip_ = 0;  // no skip key: the pages hold their time
   }
+  // ABI 1.27 (D519 to D521): a list of GraceUI's drawing, stood in the world, and a key told of as it is let go. Without
+  // the three there is no screen beside anybody, and no key for it.
+  if (api.has_cap(GRACEUI_CAP_WORLD_PANELS) && api.has_cap(GRACEUI_CAP_LIST_PANELS) &&
+      api.has_cap(GRACEUI_CAP_HOTKEY_RELEASE)) {
+    if (const GraceUiStatus k = api.register_hotkey(me, kActionMenu, kNameMenu, kKeyMenu, 0, s->menu_);
+        k != GRACEUI_OK && k != GRACEUI_UNBOUND) {
+      s->menu_ = 0;  // no key: the screen by the setting alone
+    }
+  }
   s->take_wake(report);
   s->hotkey_by_ = api.has_cap(GRACEUI_CAP_HOTKEY_BY);  // ABI 1.7 (D243): what pressed a hotkey
   // ABI 1.15 (D350): one set of panels for the session, moved in place at each display.
@@ -397,9 +406,10 @@ bool Surfaces::keys(bool live) noexcept {
   if (live == keys_live_ || !api_.has_cap(GRACEUI_CAP_HOTKEY_PAUSE) || !GRACEUI_API1_COVERS(t, set_hotkey_enabled)) {
     return false;
   }
-  for (const std::uint32_t id : {talk_, skip_}) {
+  for (const std::uint32_t id : {talk_, skip_, menu_}) {
     if (id != 0 && t->set_hotkey_enabled(me_, id, live ? 1u : 0u) != GRACEUI_OK) return false;  // asked again next time
   }
+  if (!live) menu_held_ = false;  // a paused key's end may never be told
   keys_live_ = live;
   return true;
 }
@@ -424,10 +434,19 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
         }
         return true;
       }
+      if (e.hotkey_id != 0 && e.hotkey_id == menu_) {
+        menu_held_ = true;
+        return true;
+      }
       return false;
+    case GRACEUI_EVENT_HOTKEY_RELEASED:
+      if (e.hotkey_id == 0 || e.hotkey_id != menu_) return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_);
+      menu_held_ = false;
+      return true;
     case GRACEUI_EVENT_HOTKEY_CHANGED:
+      if (e.hotkey_id != 0 && e.hotkey_id == menu_) menu_held_ = false;
       if (e.hotkey_id != 0 && e.hotkey_id == talk_) describe_talk();
-      return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_);
+      return e.hotkey_id != 0 && (e.hotkey_id == talk_ || e.hotkey_id == skip_ || e.hotkey_id == menu_);
     case GRACEUI_EVENT_DISPLAY:
       display_.width = static_cast<float>(e.display_width);
       display_.height = static_cast<float>(e.display_height);
@@ -1294,6 +1313,59 @@ void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
   }
 }
 
+void Surfaces::stand(beside::Stand* s) noexcept {
+  const GraceUiApi1* t = api_.table();
+  if (s == nullptr || !api_.has_cap(GRACEUI_CAP_WORLD_PANELS) || !GRACEUI_API1_COVERS(t, set_panel_place) ||
+      !api_.has_cap(GRACEUI_CAP_LIST_PANELS) || !GRACEUI_API1_COVERS(t, set_panel_list)) {
+    return;
+  }
+  s->through(t->set_panel_place, me_);
+  stand_ = s;
+}
+
+void Surfaces::show_beside(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now) {
+  if (stand_ == nullptr) return;
+  const auto gone = [&] {
+    if (beside_who_ != beside::Who{}) stand_->who(beside_who_ = {});
+    hide(beside_);
+  };
+  if (!model.person || !beside::shows(beside_when_, *model.person, menu_held_)) return gone();
+  if (beside_.id == 0) {
+    // Its size and its place are GraceUI's from its first list and its first place on.
+    GraceUiPanelDesc d{};
+    d.size = sizeof d;
+    d.layer = GRACEUI_LAYER_PANEL;
+    d.anchor = GRACEUI_ANCHOR_CENTRE;
+    d.width = std::round(460.0f * display_.content_scale);
+    d.height = std::round(200.0f * display_.content_scale);
+    beside_.desc = d;
+    if (api_.create_panel(me_, d, beside_.id) != GRACEUI_OK) {
+      beside_.id = 0;
+      ++counts_.refused;
+      stand_ = nullptr;  // asked once: the chat box has the same entries
+      return;
+    }
+  }
+  if (std::string list = beside::list_of(*model.person); list != beside_list_) {
+    if (api_.set_panel_list(me_, beside_.id, list) != GRACEUI_OK) {
+      ++counts_.refused;
+      return gone();  // GraceUI's log says what it refused
+    }
+    beside_list_ = std::move(list);
+  }
+  const floating::Stature is = floating::tall_of(tall_, model.person->body);
+  const beside::Who who{beside_.id, model.person->body, is.tall_m * is.share};
+  if (who != beside_who_) stand_->who(beside_who_ = who);
+  if (beside_.shown) return;
+  // Shown once it has a place, so that it never lies on the display first; until the feed has them, the next show tries.
+  if (!camera.usable(now) || !stand_->first(*camera.feed, who)) return;
+  if (api_.show_panel(me_, beside_.id) == GRACEUI_OK) {
+    beside_.shown = true;
+  } else {
+    ++counts_.refused;
+  }
+}
+
 void Surfaces::address(std::size_t who) {
   // "@Name " at the line's start, replacing an address it had, the caret at the line's end (§3.5).
   std::string line = "@" + heard_names_[who] + " ";
@@ -2016,6 +2088,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     asked_ = false;
     hide(box_);
     show_portrait(model, now);  // gone with the box, at once
+    show_beside(model, camera, now);
     last_box_.reset();
   } else {
     bool opening = false;
@@ -2178,6 +2251,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     }
     show_sheet(now);  // §3.6: the gear's sheet beside the box, while it is open
     show_portrait(model, now);  // O243: the picture of one without a body, beside the box
+    show_beside(model, camera, now);
     if (opening) {
       asked_ = true;
       if (!box_.shown) {

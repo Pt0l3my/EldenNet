@@ -10434,6 +10434,50 @@ case("launcher-eldennet-graceui-chatbox-asks", LGAME + ["--dll", "{eldennetdll}"
      timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_asks,
      what="What a person's own list holds (O285): its entries in the prompt and as buttons in the chat box, a click that "
           "says one, and the game's words in no log and not in what is kept")
+# The same entries on a screen beside the person in the world (proposal 0024 §4), through GraceUI's test build: nothing
+# before its key; N held, the list stands beside them and turns with the picture; let go, it is gone; in a talk it stands
+# without the key, while the box has the keyboard; and closed, it goes with the talk.
+BESIDE_KEYS = "1500:n_down,1640:n_up,1760:b,2000:escape"
+BESIDE_REPORTS = "1480,1560,1580,1600,1620,1700,1860,1940,2080"
+
+
+def check_beside(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}))(r)
+    failures += any_line(r, "ELDENNET", "own_list", what="known", held=4)
+    seen = {e.get("frame"): e for e in r.events("FAKEGAME", "standing")}
+    need(sorted(seen, key=int) == ["1560", "1580", "1600", "1620", "1860", "1940"],
+         "a screen beside them at frames %s" % sorted(seen, key=int), failures)
+    for frame, e in seen.items():
+        need(e.get("stands") == "1" and e.get("list") == "1" and e.get("held") == "0",
+             "the screen at %s: %s" % (frame, e), failures)
+    for frame in ("1600", "1620", "1940"):  # well after it came: read by the player, its left edge on the left
+        e = seen.get(frame, {})
+        need(e.get("visible") == "1" and float(e.get("alpha", 0)) > 0.9, "not to be read at %s: %s" % (frame, e), failures)
+        need(float(e.get("right", 0)) - float(e.get("left", 0)) > 60 and
+             float(e.get("bottom", 0)) - float(e.get("top", 0)) > 20, "its corners at %s: %s" % (frame, e), failures)
+    states = [(e.get("state"), e.get("talking")) for e in r.events("ELDENNET", "beside")]
+    need([s for s, _ in states] == ["shown", "gone", "shown", "gone"], "shown and gone: %s" % states, failures)
+    last = r.events("ELDENNET", "beside")[-1:] or [{}]
+    need(int(last[0].get("placed", 0)) > 200 and last[0].get("refused") == "0",  # a place in each of the game's frames
+         "its places: %s" % last, failures)
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "eldennet.log"), encoding="utf-8") as f:
+        log = f.read().lower()
+    for _, words, _ in ASKS:
+        need(words.lower() not in log, "eldennet.log holds an entry: %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-beside", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", BESIDE_KEYS, "--cursor-once", "--hits-file", "{hits}",
+          "--grace-report", BESIDE_REPORTS, frames=2140),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}", ELDENNET_TEST_ROWS="{rows}"),
+     timeout=240, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_asks), check=check_beside,
+     what="What a person can be asked, on a screen beside them in the world: with its key held and in a talk, drawn by "
+          "GraceUI where the game's own thread puts it in each frame, and gone with them")
 # The box's size and kept place, and Ctrl's look around (proposal 0012 §3.7, §3.9), through GraceUI's test build: B
 # opens the box; its top-left corner dragged 100 px left and 60 px up resizes it, the opposite corner staying (wider by
 # whole per cents, taller by whole rows); Esc closes it and B opens it again where it was left. Ctrl held hides the

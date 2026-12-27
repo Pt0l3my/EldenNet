@@ -1934,6 +1934,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   store_.pump(at, out.db);
   out.ui = std::move(co.ui);
   want_rows(out);
+  person_menu(out);
   if (const auto who = conversation_.bodiless()) show_portrait(*who, out);
   choice_model(at, out);
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
@@ -1967,6 +1968,21 @@ void Core::want_rows(Outputs& out) {
     }
   }
   if (rows_ && rows_->body != out.rows_want.value_or(proto::ChrHandle{})) rows_.reset();
+}
+
+// What the one at hand can be asked, for the screen beside them (proposal 0024 §4). None while a talk of the game's own
+// is up, whose own window has the same: the two are never there together. A companion with no body has no place for one.
+void Core::person_menu(Outputs& out) {
+  if (!rows_ || rows_->rows.empty() || !last_ || companion_of(rows_->body)) return;
+  if (augur_.world().world().native_talk_since) return;
+  proto::PersonMenu m;
+  m.body = rows_->body;
+  m.talking = conversation_.body() == m.body;
+  m.name = m.talking ? out.ui.chat.partner : out.ui.hint ? out.ui.hint->name : std::string();
+  if (m.name.empty()) return;
+  m.at_hand = last_->ui.offer_at_hand == m.body;
+  for (const TalkRow& row : rows_->rows) m.entries.push_back(row.words);
+  out.ui.person = std::move(m);
 }
 
 // PersonaAway's points (DESIGN §6.5): each met persona's last-seen point that has not fired yet, from the open file's
@@ -2762,7 +2778,7 @@ void Core::track_none(Outputs& out) {
   out.game.push_back(proto::GameCommand{proto::GameCommand::SetTracked{}});
 }
 
-// The render feed's heads (ARCH §7.4), with Floating Text on (O257): whom the Tarnished talks with, from the talk's
+// The render feed's heads (ARCH §7.4): the one whose list stands beside them, and with Floating Text on (O257) whom the Tarnished talks with, from the talk's
 // opening, so that their head is known before their first page; the page's speaker; and the speakers of the lines in the
 // model a label may show (surface Label); each once, at most eight, the oldest line's first; a SetTracked whenever they
 // change, and SetTracked{} once none is left. With it off, no page has a body and nobody is read each frame.
@@ -2774,6 +2790,7 @@ void Core::track_barks(Outputs& out) {
     (void)want.handles.try_push_back(h);
   };
   if (behaviour_.features.labels && state_.phase == Phase::InWorld) add(conversation_.body());
+  if (out.ui.person) add(out.ui.person->body);  // the screen beside them stands by the feed, labels or none
   if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) add(out.ui.page->body);
   for (const proto::BarkView& v : out.ui.barks) {
     if (v.surface != proto::BarkSurface::Label) continue;

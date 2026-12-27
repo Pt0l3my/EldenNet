@@ -1,0 +1,77 @@
+// What somebody can be asked, on a screen beside them in the world (proposal 0024 §4; GraceUI G54, ABI 1.27): GraceUI
+// draws the list and stands it there; here are its words, when it shows, and where. The player says when: it takes no
+// input, for the same entries are the chat box's buttons (surfaces.hpp's `offers`).
+//
+// Portable, on en-proto, nlohmann/json and graceui.h's types. T6 says who (chat.cpp), and the game's own thread says where
+// in each of its frames (Stand), so that the screen moves with the picture.
+#pragma once
+
+#include <atomic>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "en/proto/latest.hpp"
+#include "en/proto/render.hpp"
+#include "en/proto/ui.hpp"
+#include "graceui.h"
+
+namespace en::overlay::beside {
+
+// offers.screen (Settings › Interface).
+enum class When : std::uint8_t {
+  Near,   // whenever the game itself offers to talk with them, in a talk, and with the key
+  Talk,   // in a talk with them, and while its key is held near them
+  Key,    // while its key is held alone
+  Never,
+};
+[[nodiscard]] bool shows(When when, const proto::PersonMenu& m, bool held) noexcept;
+
+// The list as GraceUI takes it (set_panel_list): the name over the entries, each whole within GraceUI's limits.
+[[nodiscard]] std::string list_of(const proto::PersonMenu& m);
+
+// Whom the screen stands beside. `tall_m` is where their head ends, 0 for most people's.
+struct Who {
+  std::uint64_t panel = 0;  // 0: no screen
+  proto::ChrHandle body;
+  float tall_m = 0.0f;
+  friend bool operator==(const Who&, const Who&) = default;
+};
+inline constexpr float kTallM = 1.7f;    // most people's
+inline constexpr float kLargeM = 2.2f;   // past it a body is as wide as it is tall, or nearly
+inline constexpr float kWideShare = 0.3f;  // and the screen stands clear of this share of its height
+
+// Where it stands in this frame: by the camera, their feet and the Tarnished's. None where one of the three isn't there.
+[[nodiscard]] std::optional<GraceUiPlace> place_of(const proto::RenderFeed& feed, const Who& who) noexcept;
+
+// The place given in each of the game's frames, from the game's own thread: it waits for nothing and allocates nothing.
+// GraceUI hides a screen whose place has grown old, so a feed without them needs no word. It lives as long as the DLL.
+class Stand {
+ public:
+  using Put = GraceUiStatus (*)(GraceUiConsumer consumer, std::uint64_t panel, const GraceUiPlace* place);
+  // T1 at connect, once, before the first frame that matters; never taken back: GraceUI answers for as long as the game runs.
+  void through(Put put, GraceUiConsumer me) noexcept;
+  // T6: whom it stands beside from now on.
+  void who(const Who& w) noexcept { who_.publish(w); }
+  // T6, before a screen shows: its first place, by the newest feed it has, so that it never lies on the display first.
+  bool first(const proto::RenderFeed& feed, const Who& w) noexcept;
+  // The game's thread.
+  void frame(const proto::RenderFeed& feed) noexcept;
+
+  struct Counts {
+    std::uint32_t placed = 0, refused = 0;
+  };
+  [[nodiscard]] Counts counts() const noexcept {
+    return {placed_.load(std::memory_order_relaxed), refused_.load(std::memory_order_relaxed)};
+  }
+
+ private:
+  bool put(const proto::RenderFeed& feed, const Who& w) noexcept;
+  std::atomic<Put> put_{nullptr};
+  GraceUiConsumer me_{};
+  proto::Latest<Who> who_;
+  std::atomic<std::uint32_t> placed_{0}, refused_{0};
+};
+
+}  // namespace en::overlay::beside

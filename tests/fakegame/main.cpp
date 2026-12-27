@@ -175,7 +175,8 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
                                     {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
                                     {L"e", 0x45, 0x12},
                                     {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
-                                    {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D}};
+                                    {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D},
+                                    {L"n_down", 0x4E, 0x31}, {L"n_up", 0x4E, 0x31}};
   std::size_t at = 0;
   while (at < list.size()) {
     const std::size_t end = std::min(list.find(L',', at), list.size());
@@ -192,7 +193,7 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
       if (name == n.name) {
         k.vk = n.vk;
         k.scan = n.scan;
-        k.hold = name == L"ctrl_down" ? 1 : name == L"ctrl_up" ? 2 : 0;
+        k.hold = name.ends_with(L"_down") ? 1 : name.ends_with(L"_up") ? 2 : 0;
       }
     }
     if (k.vk == 0) return false;

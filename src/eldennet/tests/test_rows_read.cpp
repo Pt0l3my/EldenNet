@@ -44,7 +44,7 @@ struct World {
     RowsFound out;
     out.lists = 2;
     out.all = 4;
-    out.asks = 1;
+    out.asks = {9, 14};
     out.rows.push_back({1, "See the lamps", Leads::Shop});
     if (!flag(7001)) {
       out.needs.push_back(7001);
@@ -116,7 +116,8 @@ TEST_CASE("rows: the flags the script asks about are read until none is new, the
   CHECK(notes[0].what == "known");
   CHECK(notes[0].all == 4);
   CHECK(notes[0].held == 2);
-  CHECK(notes[0].asks == 1);
+  CHECK(notes[0].asks == "9-14");
+  CHECK(notes[0].leads == std::array<std::uint32_t, 5>{0, 1, 1, 0, 0});
   CHECK(notes[0].flags == 2);
   CHECK(notes[0].questions == 3);
   CHECK_FALSE(notes[0].changed);

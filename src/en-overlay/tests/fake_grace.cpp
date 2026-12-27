@@ -1099,6 +1099,33 @@ GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t panel, const GraceUiPr
   return GRACEUI_OK;
 }
 
+// ABI 1.27's (D519): where one of the mod's panels stands in the world; a null lays it on the display again.
+GraceUiStatus set_panel_place(GraceUiConsumer me, uint64_t panel, const GraceUiPlace* place) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  const auto it = g.panels.find(panel);
+  if (it == g.panels.end()) return GRACEUI_REFUSED;
+  if (place == nullptr) {
+    it->second.place.reset();
+    return GRACEUI_OK;
+  }
+  if (place->size < sizeof(GraceUiPlace) || !(place->fov_y > 0.0f)) return GRACEUI_REFUSED;
+  if (it->second.place && place->frame != 0 && place->frame < it->second.place->frame) return GRACEUI_OK;  // let go
+  it->second.place = *place;
+  return GRACEUI_OK;
+}
+
+// ABI 1.27's (D520): a list GraceUI draws; only that it is there is looked at.
+GraceUiStatus set_panel_list(GraceUiConsumer me, uint64_t panel, const char* json, uint64_t length) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  const auto it = g.panels.find(panel);
+  if (it == g.panels.end() || length > GRACEUI_LIST_BYTES_MAX) return GRACEUI_REFUSED;
+  it->second.list = json == nullptr ? std::string() : std::string(json, static_cast<std::size_t>(length));
+  ++it->second.lists_given;
+  return GRACEUI_OK;
+}
+
 }  // namespace
 
 void Grace::frame(std::uint64_t time_us) {
@@ -1166,6 +1193,8 @@ Grace::Grace() {
   table.set_hotkey_enabled = &set_hotkey_enabled;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
+  table.set_panel_place = &set_panel_place;
+  table.set_panel_list = &set_panel_list;
   table.capture = &capture;
   table.forget_pictures = &forget_pictures;
   table.show_picture = &show_picture;
@@ -1199,6 +1228,16 @@ void Grace::press(const std::string& action, std::uint32_t count, std::uint32_t 
       e.hotkey_by = std::find(caps.begin(), caps.end(), "hotkey-by") != caps.end() ? by : 0u;
       queue(*this, e);
     }
+  }
+}
+
+void Grace::let_go(const std::string& action) {
+  if (std::find(caps.begin(), caps.end(), "hotkey-release") == caps.end()) return;
+  for (std::size_t i = 0; i < hotkeys.size(); ++i) {
+    if (hotkeys[i].action != action || !hotkeys[i].enabled) continue;
+    GraceUiEvent e = event_of(GRACEUI_EVENT_HOTKEY_RELEASED);
+    e.hotkey_id = static_cast<std::uint32_t>(i + 1);
+    queue(*this, e);
   }
 }
 

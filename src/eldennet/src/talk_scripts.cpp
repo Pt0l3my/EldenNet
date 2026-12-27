@@ -143,9 +143,11 @@ RowsFound rows_of(msg::ChoicesFound& f) {
   for (msg::ChoicesFound::List& l : f.lists) {
     if (!l.first || l.box) continue;
     out.all = static_cast<std::uint32_t>(l.rows.size());
-    out.asks = 0;
+    out.asks.clear();
     for (msg::ChoicesFound::Row& row : l.rows) {
-      if (!row.asks.empty()) ++out.asks;
+      for (const std::uint32_t ask : row.asks) {
+        if (std::ranges::find(out.asks, ask) == out.asks.end()) out.asks.push_back(ask);
+      }
       if (row.sure && !row.words.empty()) out.rows.push_back({row.answer, std::move(row.words), leads_of(row)});
     }
     if (!out.rows.empty()) break;

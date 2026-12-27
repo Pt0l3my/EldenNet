@@ -105,7 +105,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     if (options.closed) caps += " wake tiles";
     if (options.surfaces) {
       caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page "
-              "hotkey-pause on-present";
+              "hotkey-pause on-present world-panels list-panels hotkey-release";
     }
   }
   graceui::Mod mod;

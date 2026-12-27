@@ -51,6 +51,9 @@ struct Panel {
   std::uint32_t last_commands = 0;
   GraceUiPresentHook hook{};  // set_on_present's (ABI 1.8, D259): `callback` null for none
   std::vector<GraceUiDrawVert> drawn;  // what its callback drew in the last frame; empty where it kept its own list
+  std::string list;                    // set_panel_list's (ABI 1.27, D520, behind "list-panels"), as it was given
+  std::optional<GraceUiPlace> place;   // set_panel_place's last (ABI 1.27, D519, behind "world-panels")
+  std::uint32_t lists_given = 0;
 };
 
 struct Hotkey {
@@ -242,6 +245,7 @@ struct Grace {
   // A press of a hotkey (by its action), as poll gives it: bound or not, as if the player had bound it since. Silent
   // while a holder has input, as GraceUI's are (D77), and while it is paused (D280). `by`: what pressed it (GRACEUI_HOTKEY_BY_*, D243), written only
   // with the "hotkey-by" cap, as GraceUI 0.2.38 writes it (an older one leaves 0).
+  void let_go(const std::string& action);  // a hotkey's end (ABI 1.27, D521), told with the "hotkey-release" cap
   void press(const std::string& action, std::uint32_t count = 1, std::uint32_t by = GRACEUI_HOTKEY_BY_KEY);
   // The overlay's warm-up: the atlas baked (faces too late after it, glyph tables ready), then the display's event.
   void warm_up();

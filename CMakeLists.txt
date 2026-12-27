@@ -132,11 +132,11 @@ endif()
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
-    "graceui.h|32ef7ca7181999263c33b621729f60f1913c3d279711923b8184fcbf5b2538ed"
+    "graceui.h|d7ad09cf95224191fd3268c7d452d3fdba9f6ea8d9b1d5ecd5bb0a351da385d3"
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
-    "graceui_sys.hpp|622b7fd4d0dbeaed8164d33816e1bab20d22620b4be3b3764c61259dbfb88251"
+    "graceui_sys.hpp|61c1613599bccd0a1c9af7a685e3a50bfdd1912969e2a120012b295f521ae1c6"
     "graceui_imgui.hpp|52180b6cc5348f563c3e17bb8770ca0a007a491d794bce14bf70f1b543e3f4bb"
-    "graceui_test.h|5db435dd7f6aaa2207b268ac4ac5afb47ead507919afa8904531504496bc0d7d")
+    "graceui_test.h|d993474c013bb3f8245e7ab2025dcf720aa32984eb74242b1a61fb17e6e78eb5")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)

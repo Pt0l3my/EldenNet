@@ -828,6 +828,7 @@ class Core {
   std::optional<std::tuple<std::uint64_t, bool, std::uint64_t, std::size_t>> away_key_;
   void refresh_away();
   void want_rows(Outputs& out);
+  void person_menu(Outputs& out);
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play

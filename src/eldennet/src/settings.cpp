@@ -312,6 +312,18 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// offers (proposal 0024 §4): when the screen with what somebody can be asked stands beside them.
+void read_offers(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "offers." + std::string(k.str());
+    if (k.str() == "screen") {
+      if (const auto w = r.word(v, where, kOffersScreen)) s.offers_screen = static_cast<std::uint8_t>(*w);
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 // floating (O257): Floating Text's size, height, names and boldness.
 void read_floating(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
@@ -629,6 +641,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build, core::Tak
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "floating") {
           if (const toml::table* t = r.table(v, key)) read_floating(r, *t, s);
+        } else if (key == "offers") {
+          if (const toml::table* t = r.table(v, key)) read_offers(r, *t, s);
         } else if (key == "voice") {
           if (const toml::table* t = r.table(v, key)) read_voice(r, *t, s);
         } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
@@ -802,6 +816,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
   flag("floating.bold", s.floating.bold);
+  text("offers.screen", kOffersScreen[s.offers_screen % kOffersScreen.size()]);
   flag("voice.on", s.voice.on);
   text("voice.server", s.voice.server);
   number("voice.volume", s.voice.volume);

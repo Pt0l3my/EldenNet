@@ -360,7 +360,7 @@ TEST_CASE("talk scripts: a person's own list: the entries that hold of the one t
                                        {4, "Go", Leads::Leave}, {5, "Hm", Leads::Unknown}});
   CHECK(heard[0].rows->lists == 3);
   CHECK(heard[0].rows->all == 5);
-  CHECK(heard[0].rows->asks == 1);
+  CHECK(heard[0].rows->asks == std::vector<std::uint32_t>{15});
   CHECK(heard[0].rows->needs == std::vector<std::uint32_t>{7003});
   const auto notes = r.scripts.take_notes();
   REQUIRE(notes.size() == 1);

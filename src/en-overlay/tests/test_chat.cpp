@@ -171,7 +171,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
                       "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause "
-                      "on-present");
+                      "on-present world-panels list-panels hotkey-release");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -720,6 +720,115 @@ TEST_CASE("chat: the portrait beside the box comes with the first words, moves w
   n.now += 100;
   (void)n.show(w);
   CHECK(n.o->surfaces()->portrait_panel() == 0);
+}
+
+// The screen beside somebody (proposal 0024 §4), with a GraceUI that can stand one in the world.
+TEST_CASE("chat: what somebody can be asked stands beside them when the player wants it, and only with a place") {
+  using beside::When;
+  Session s(Session::Extra{{"world-panels", "list-panels", "hotkey-release", "hotkey-pause"}});
+  REQUIRE(s.g.hotkeys.size() == 3);
+  CHECK(s.g.hotkeys[2].action == "their-menu");
+  CHECK(s.g.hotkeys[2].key == 0x4E);  // N
+  beside::Stand stand;
+  s.o->surfaces()->stand(&stand);
+  REQUIRE(s.o->surfaces()->beside_works());
+  s.o->surfaces()->keys(true);
+  const auto screen = [&]() -> const fake::Panel* {
+    const auto it = s.g.panels.find(s.o->surfaces()->beside_panel());
+    return it == s.g.panels.end() ? nullptr : &it->second;
+  };
+  const auto up = [&] { return screen() != nullptr && screen()->shown; };
+
+  proto::RenderFeed feed;
+  feed.seq = 1;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1.5f, -4, 1};
+  feed.fov_rad = 0.8f;
+  feed.camera_ok = true;
+  feed.self_ok = true;
+  proto::Head h;
+  h.handle = proto::ChrHandle{0x500};
+  h.present = true;
+  h.pos = {0.5f, 0, 2};
+  REQUIRE(feed.heads.try_push_back(h));
+  const auto show = [&](const proto::UiModel& m) {
+    s.now += 100;
+    (void)s.o->surfaces()->show(m, s.now, barks::Camera{&feed, s.now, true});
+  };
+
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps", "Ask after the ford"}};
+  show(m);
+  CHECK(screen() == nullptr);  // near them, and no key: nothing, and no panel made for it
+  // Its key held: the list, a place, and then the screen, which never lay on the display.
+  s.g.press("their-menu");
+  (void)s.poll();
+  show(m);
+  REQUIRE(up());
+  REQUIRE(screen()->place);
+  CHECK(screen()->place->beside[2] == 2.0f);
+  CHECK(screen()->list.find("Ask after the ford") != std::string::npos);
+  CHECK(screen()->lists_given == 1);
+  show(m);
+  CHECK(screen()->lists_given == 1);  // the same words are given once
+  // From then on the game's own thread moves it, in each of its frames.
+  feed.seq = 2;
+  feed.heads[0].pos[2] = 2.5f;
+  stand.frame(feed);
+  CHECK(screen()->place->beside[2] == 2.5f);
+  // Let go: gone, and no place given any more.
+  s.g.let_go("their-menu");
+  (void)s.poll();
+  show(m);
+  CHECK_FALSE(up());
+  feed.seq = 3;
+  feed.heads[0].pos[2] = 3.0f;
+  stand.frame(feed);
+  CHECK(screen()->place->beside[2] == 2.5f);
+
+  // In a talk with them it stands without the key, and what has changed on the list is given.
+  m.person->talking = true;
+  m.person->entries.pop_back();
+  show(m);
+  CHECK(up());
+  CHECK(screen()->list.find("Ask after the ford") == std::string::npos);
+  s.o->surfaces()->beside(When::Never);
+  show(m);
+  CHECK_FALSE(up());
+  // Whenever the game offers a talk with them.
+  s.o->surfaces()->beside(When::Near);
+  m.person->talking = false;
+  show(m);
+  CHECK_FALSE(up());
+  m.person->at_hand = true;
+  show(m);
+  CHECK(up());
+  m.person.reset();  // walked away
+  show(m);
+  CHECK_FALSE(up());
+
+  // Nobody to stand beside in the feed: no screen, until there is.
+  m.person = proto::PersonMenu{proto::ChrHandle{0x501}, "Ferry guard", {"Pay the toll"}, true};
+  show(m);
+  CHECK_FALSE(up());
+  feed.heads[0].handle = proto::ChrHandle{0x501};
+  feed.seq = 4;
+  show(m);
+  CHECK(up());
+  CHECK(s.g.refused_lists == 0);
+}
+
+TEST_CASE("chat: a GraceUI that can't stand a panel in the world is asked for none, and has no key for it") {
+  Session s;
+  CHECK(s.g.hotkeys.size() == 2);
+  beside::Stand stand;
+  s.o->surfaces()->stand(&stand);
+  CHECK_FALSE(s.o->surfaces()->beside_works());
+  s.o->surfaces()->beside(beside::When::Near);
+  proto::UiModel m;
+  m.person = proto::PersonMenu{proto::ChrHandle{0x500}, "Lantern-Keeper", {"See the lamps"}, true, true};
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->beside_panel() == 0);
 }
 
 TEST_CASE("chat: with the box gone as the line is sent, the portrait stands beside the words and goes with them (O243, O253)") {

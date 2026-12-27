@@ -287,7 +287,13 @@ std::optional<en::core::CoreInput::Rows> read_rows(Shell& s, const en::proto::Wo
   for (const RowsReading::Note& n : t.rows.notes()) {
     Line l("own_list");
     l.word("what", n.what).num("row", t.rows_whose.row).num("lists", n.lists).num("entries", n.all)
-        .num("held", n.held).num("asks", n.asks).num("flags", n.flags).num("questions", n.questions).num("ms", n.ms);
+        .num("held", n.held).num("flags", n.flags).num("questions", n.questions).num("ms", n.ms);
+    // Of those that hold, what each leads to, counted; and which questions the others hang on.
+    using Leads = en::core::TalkRow::Leads;
+    for (const Leads of : {Leads::Unknown, Leads::Talk, Leads::Shop, Leads::Other, Leads::Leave}) {
+      if (const std::uint32_t c = n.leads[static_cast<std::size_t>(of)]; c != 0) l.num(en::core::to_string(of), c);
+    }
+    if (!n.asks.empty()) l.word("asks", n.asks);
     if (n.changed) l.flag("changed", true);
     if (n.more) l.flag("more", true);
     log(l);
