@@ -36,6 +36,7 @@ TEST_CASE("recordings: a character's name as a speech server is told it") {
   CHECK(voice_name("Wren") == "Wren");
   CHECK(voice_name("Old Miller Andr\xC3\xA9") == "Old Miller Andre");
   CHECK(voice_name("\xC3\x89lise of the Ford") == "Elise of the Ford");
+  CHECK(voice_name("Der Gro\xC3\x9F" "bauer") == "Der Grossbauer");
   CHECK(voice_name("Miller's Wife, the \"Elder\"") == "Millers Wife the Elder");
   CHECK(voice_name("Jar-Wright \xE2\x80\x93 the first") == "Jar-Wright the first");
   CHECK(voice_name("../wren.wav\r\n") == "wren wav");

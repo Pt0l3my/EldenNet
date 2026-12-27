@@ -9510,7 +9510,8 @@ def check_forget(r):
         need(d[what].get("ok") is True, "one memory's %s: %s" % (what, d[what]), failures)
     need(d["not_asked"].get("error") == "confirm_required", "one memory's Delete, not confirmed: %s" % d["not_asked"],
          failures)
-    need(d["again"].get("error") == "not_found", "one memory's Delete, once more: %s" % d["again"], failures)
+    need(d["again"].get("error") == "not_now" and "do not remember" in d["again"].get("detail", ""),
+         "one memory's Delete, once more: %s" % d["again"], failures)
     need(kept(d["edited"], "A memory") == [FORGET_EDITED], "the memory worded anew: %s" % d["edited"], failures)
     need(kept(d["after"], "The story so far") == [FORGET_MEMORY["summary"]], "the others after a Delete: %s" % d["after"],
          failures)

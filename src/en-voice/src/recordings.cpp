@@ -58,6 +58,7 @@ std::string voice_name(std::string_view name) {
   bool lost = false, gap = false;
   for (std::size_t i = 0; i < name.size() && out.size() < 60;) {
     const char first = name[i];
+    const bool sharp = name.substr(i, 2) == "\xC3\x9F";  // the German one, which is two
     char c = first;
     if (static_cast<unsigned char>(first) >= 0x80) {
       std::size_t at = i;
@@ -68,8 +69,8 @@ std::string voice_name(std::string_view name) {
         c = ' ';
         ++i;
       } else {
-        // The capitals stand in the first half of the letters.
-        if (static_cast<unsigned char>(name[i + 1]) < 0xA0) c = static_cast<char>(c - ('a' - 'A'));
+        // The capitals stand in the first half of the letters, and at its end the sharp s.
+        if (static_cast<unsigned char>(name[i + 1]) < 0x9F) c = static_cast<char>(c - ('a' - 'A'));
         i = at;
       }
     } else {
@@ -82,6 +83,7 @@ std::string voice_name(std::string_view name) {
     }
     if (std::exchange(gap, false)) out += ' ';
     out += c;
+    if (sharp) out += c;
   }
   if (!lost && !out.empty()) return out;
   proto::Blake3 hash;

@@ -742,11 +742,28 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   const json k1 = {{"delete", "2.lantern_keeper.k1"}, {"confirm", true}};
   CHECK(one("memory.delete", k1, Forgot::Done)["ok"] == true);
   CHECK(one("memory.edit", {{"edit", "2.lantern_keeper.k1"}, {"value", "They brought oil."}}, Forgot::Done)["ok"] == true);
-  CHECK(one("memory.delete", k1, Forgot::Gone)["detail"] == "They do not remember this any more.");
+  const json gone = one("memory.delete", k1, Forgot::Gone);
+  CHECK(gone["error"] == "not_now");  // a word that GraceUI passes on
+  CHECK(gone["detail"] == "They do not remember this any more.");
   CHECK(one("memory.delete", k1, Forgot::Failed)["detail"] ==
         "Nothing was changed: EldenNet could not write to its folder. Check that the drive has room, then try again.");
   const json refused = json::parse(s.command(frame, title));
   CHECK(refused["error"] == "not_now");
+  // Refusals of our own go out as one of GraceUI's words too, with the reason: another word is a fault to it, and the
+  // player would read "Something went wrong".
+  const auto said = [&](const char* name, const json& a) {
+    return json::parse(s.command(
+        json{{"v", 1}, {"t", "cmd"}, {"space", "eldennet"}, {"id", 9}, {"name", name}, {"args", a}}.dump(), f, 40));
+  };
+  const json early = said("memory.forget_npc", {{"id", "1.lantern_keeper"}, {"confirm", true}});
+  CHECK(early["error"] == "not_now");
+  CHECK(early["detail"] == "An earlier journey is read only.");
+  const json nobody = said("memory.forget_npc", {{"id", "2.ferry_warden"}, {"confirm", true}});
+  CHECK(nobody["error"] == "not_now");
+  CHECK(nobody["detail"] == "They are not on this page any more.");
+  const json never = said("memory.delete", {{"delete", "2.lantern_keeper.k7"}, {"confirm", true}});
+  CHECK(never["error"] == "not_now");
+  CHECK(never["detail"] == "They do not remember this any more.");
 }
 
 TEST_CASE("memory pages: what a page showed of someone goes with the Forget, whether it is open or opened again") {

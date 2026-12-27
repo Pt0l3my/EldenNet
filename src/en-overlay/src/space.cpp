@@ -2163,7 +2163,7 @@ std::string Space::answer(const json& id, std::string_view error, std::string_vi
   if (error.empty()) {
     r["ok"] = true;
   } else {
-    r["error"] = error;
+    r["error"] = error_word(error);
     if (!detail.empty()) r["detail"] = detail;  // protocol 1.1's words under the row (§28 item 1)
   }
   return text_of(r);
@@ -2793,6 +2793,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                : error == "not_now"          ? "Load a character first."
                                : error == "confirm_required" ? "Confirm to forget."
                                : error == "not_found" && one ? kMemoryGone
+                               : error == "not_found"        ? "They are not on this page any more."
                                                              : std::string_view());
     }
     if (name == kSetupStep) {  // First light's Back, Skip, Next and Done (setup.hpp)
@@ -3415,26 +3416,18 @@ std::vector<std::pair<std::uint64_t, std::string>> Space::take_answers() {
 void Space::forgotten(std::uint64_t ask, Forgot end) {
   const auto it = forgetting_.find(ask);
   if (it == forgetting_.end()) return;
-  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", it->second.id}};
-  switch (end) {
-    case Forgot::Done:
-      r["ok"] = true;
-      break;
-    case Forgot::Refused:
-      r["error"] = "busy";
-      r["detail"] = kForgetBusy;
-      break;
-    case Forgot::Failed:
-      r["error"] = "internal";
-      r["detail"] = std::string(it->second.one ? "Nothing was changed" : "Nothing was forgotten") +
-                    ": EldenNet could not write to its folder. Check that the drive has room, then try again.";
-      break;
-    case Forgot::Gone:
-      r["error"] = "not_found";
-      r["detail"] = kMemoryGone;
-      break;
-  }
-  answers_.emplace_back(it->second.reply, text_of(r));
+  const auto result = [&] {
+    switch (end) {
+      case Forgot::Done: return answer(it->second.id, "", "");
+      case Forgot::Refused: return answer(it->second.id, "busy", kForgetBusy);
+      case Forgot::Gone: return answer(it->second.id, "not_found", kMemoryGone);
+      case Forgot::Failed: break;
+    }
+    return answer(it->second.id, "internal",
+                  std::string(it->second.one ? "Nothing was changed" : "Nothing was forgotten") +
+                      ": EldenNet could not write to its folder. Check that the drive has room, then try again.");
+  }();
+  answers_.emplace_back(it->second.reply, result);
   forgetting_.erase(it);
 }
 
