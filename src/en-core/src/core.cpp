@@ -1875,6 +1875,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
+  w.memory_lines = behaviour_.memory.lines;
+  w.meaning = meaning_ ? &*meaning_ : nullptr;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
   w.hearing = [this](std::optional<std::size_t> partner) {
     std::vector<std::size_t> out;
@@ -1914,6 +1916,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // ARCH §11.8: each decision call's one row, at the play time it ended.
   game_talk_.told.insert(game_talk_.told.end(), co.told.begin(), co.told.end());
   out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
+  out.reminded.insert(out.reminded.end(), std::make_move_iterator(co.reminded.begin()),
+                      std::make_move_iterator(co.reminded.end()));
   out.voice.insert(out.voice.end(), std::make_move_iterator(co.voice.begin()), std::make_move_iterator(co.voice.end()));
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
@@ -2456,6 +2460,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   ctx.now = play_at(last_.get(), augur_.world().player());
   // The others by what the keeper calls them, or what it sees of them (Lore's e461).
   if (const auto keeper = directory_.find(r.job.persona)) ctx.name_of = names_for(*keeper);
+  ctx.meaning = meaning_ ? &*meaning_ : nullptr;
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);
 }
@@ -2679,7 +2684,8 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
     jv.persona_hash = idx && !directory_.persona(*idx).hash.empty() ? directory_.persona(*idx).hash : std::string("-");
     jv.job_id = run.job.id;
     count_journal_change(lived_due_[run.job.persona], run.input->journal, v->journal);  // MEM §13.2's due count
-    store_.commit_journal(proto::db::CommitJournal{std::move(jv), run.job.id, std::move(v->verified)});
+    store_.commit_journal(proto::db::CommitJournal{std::move(jv), run.job.id, std::move(v->verified),
+                                                   keepsakes_json(v->beyond), std::move(v->over)});
     memory_run_.reset();
     store_.pump(at, out.db);
     return;

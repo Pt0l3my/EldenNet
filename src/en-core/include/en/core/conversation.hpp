@@ -50,6 +50,7 @@
 #include "en/core/light_check.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/prompt.hpp"
+#include "en/core/remind.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
 #include "en/proto/calls.hpp"
@@ -251,6 +252,10 @@ struct ConversationWorld {
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
   // null takes block 6 (a) from `log`, and block 8 holds no more than `memory_off` gives it.
   const StorePath* store = nullptr;
+  // How many memories a reply holds (the setting `memory.lines`), and the search by meaning among all of them (O283;
+  // remind.hpp). Null: no net is there, and words, people and subjects alone bring a memory back.
+  std::size_t memory_lines = kMemoryLinesDefault;
+  const MeaningSearch* meaning = nullptr;
   // No memory at all (StorePath::Mode::Off): the persona then knows of the Tarnished what this session's log holds, and
   // with nothing there block 8 says that they have never spoken, as an open store with no meeting does.
   bool memory_off = false;
@@ -402,6 +407,7 @@ struct ConversationOutput {
   std::optional<KeyNote> key;  // the talk key went down on this step
   std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
   std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
+  std::vector<RemindNote> reminded;  // what each reply's prompt was given to remember, for the log: counts alone
   std::optional<HeldNote> held;  // an answer held back, going on or dropped on this step
 };
 

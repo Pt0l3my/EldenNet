@@ -618,6 +618,7 @@ struct JobInputResult {
   EventId watermark = 0;
   std::vector<StoredEvent> evidence;          // above the watermark, up to the job's upto, the persona's own rows
   std::vector<ConversationRow> conversations;  // those the evidence's speech belongs to, for `shown_context`
+  std::vector<MemoryRow> memories;             // every one it holds, by number (O283)
 };
 struct LivedInputResult {
   std::optional<LivedVersion> lived;

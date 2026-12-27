@@ -733,6 +733,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     if (const auto* res = std::get_if<db::BundleResult>(&r.result)) {
       MemoryBundle m;
       if (res->journal) m.journal = journal_of(*res->journal);
+      m.memories = memories_of(res->memories);
       m.prev_tail = res->prev_tail;
       m.pending = res->pending_count;
       m.lived = res->lived;

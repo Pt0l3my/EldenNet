@@ -756,6 +756,9 @@ Result<proto::db::JobInputResult> job_input(const Playthrough& pt, const proto::
     if (!*got) continue;
     out.conversations.push_back(read_conv(*cs));
   }
+  auto all = memories_of(pt.db, out.job.journey, out.job.persona);
+  if (!all) return Unexpected{all.error()};
+  out.memories = std::move(*all);
   return out;
 }
 
