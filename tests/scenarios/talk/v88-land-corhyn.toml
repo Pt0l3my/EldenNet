@@ -1,0 +1,124 @@
+# corhyn: who rules the land they stand in, its perils, its road and its traders (V88, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v88-land-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "v88-land-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v81_plateau"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who rules this land?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["The Altus Plateau is Leyndell's own land"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What should I watch out for here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Folk are afraid of the roads after dark", "in country that swarms with demi-humans"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where does this road go?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["the highway to Leyndell"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where can I find a trader?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["a road trader sits by a fire beside the broken Forest-Spanning Greatbridge"]

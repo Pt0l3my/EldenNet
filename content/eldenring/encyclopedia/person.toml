@@ -9,7 +9,7 @@ kind = "person"
 title = "Rennala"
 themes = ["rule", "sorcery"]
 regions = ["raya_lucaria", "liurnia"]
-entries = ["lore.figures.carian.rennala"]
+entries = ["lore.figures.carian.rennala", "lore.places.liurnia.rule"]
 see = [
   "person.queen_marika", "person.shardbearers", "person.radagon", "person.radahn", "event.wars_of_the_lake_country",
   "people.sorcerers_of_the_academy", "place.liurnia_of_the_lakes", "place.caria_manor",
@@ -72,7 +72,7 @@ kind = "person"
 title = "Godrick"
 themes = ["rule", "war"]
 regions = ["stormveil", "stormhill"]
-entries = ["lore.figures.golden_lineage.godrick"]
+entries = ["lore.figures.golden_lineage.godrick", "lore.places.weeping_peninsula.rule"]
 see = [
   "person.queen_marika", "person.shardbearers", "place.stormveil_castle", "place.inside_stormveil_castle",
   "person.godefroy",
@@ -218,7 +218,7 @@ kind = "person"
 title = "Radahn"
 themes = ["war", "stars", "rot"]
 regions = ["caelid"]
-entries = ["lore.figures.redmane.radahn"]
+entries = ["lore.figures.redmane.radahn", "lore.places.caelid.rule"]
 see = [
   "person.rennala", "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.redmane_castle",
   "power.stars_and_fate",
@@ -1106,7 +1106,7 @@ title = "Morgott"
 themes = ["rule"]
 regions = ["leyndell"]
 see = ["place.leyndell_the_royal_capital", "person.shardbearers"]
-entries = ["lore.figures.golden_lineage.morgott"]
+entries = ["lore.figures.golden_lineage.morgott", "lore.places.altus.rule"]
 opens = "part"
 
   [[record.profile]]

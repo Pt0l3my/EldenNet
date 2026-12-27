@@ -11,7 +11,7 @@ audience = ["home:mountaintops", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east", "so cold", "how cold does it get", "cold in the mountains", "cold up there", "snowy mountains", "snowy mountain"]
-near    = ["snow", "snowing", "cold"]
+near    = ["snow", "snowing", "cold", "who rules", "ruler", "lord of this", "whose land"]
 see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.mountaintops.snows"]
 lexicon = ["Mountaintops", "Giants"]
@@ -49,7 +49,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "castle"
   topics  = ["castle sol", "castle in the north", "chain bridges", "northern castle"]
-  near    = ["castle", "chain"]
+  near    = ["castle", "chain", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here"]
   looks   = ["knights", "armoured", "halberd", "teleporting", "vanishing", "disappearing", "reappearing", "flickering"]
   lexicon = ["Castle", "Sol"]
   text    = "Castle Sol stands in the north of the Mountaintops, past great chains that serve as bridges. The shades of banished knights hold it, each gone from one spot and at once standing in another."
@@ -173,3 +173,18 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["lord contender's evergaol", "lord contender"]
   lexicon = ["Lord", "Contender", "Evergaol", "Mountaintops", "Tarnished", "Elden"]
   text    = "The Lord Contender's Evergaol stands on the shore of the frozen lake on the Mountaintops. A Tarnished is held in it who once came close to being Elden Lord."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.mountaintops.traders"
+audience = ["home:mountaintops", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader in the snow", "trader of the mountaintops"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+src     = ["lore-note:places.mountaintops.traders"]
+lexicon = ["Mountaintops", "Stargazers'", "Ruins"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins."

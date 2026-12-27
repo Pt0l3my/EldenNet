@@ -338,6 +338,8 @@ known topic rumour s0 text lore.places.gelmir.caves#seethewater
 known topic rumour s0 text lore.places.gelmir.caves#grave
     The Gelmir Hero's Grave is high on Mount Gelmir. Molten rock runs along its passages, and great chariots roll
     through it.
+known topic rumour s0 text lore.places.gelmir.traders
+    Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon

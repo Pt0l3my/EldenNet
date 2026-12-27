@@ -233,6 +233,18 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#battlemages
 known topic fact s0 text lore.peoples.sorcerers.joined
     Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
     hammer breaks them best.
+known topic fact s0 text lore.places.altus.traders
+    On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
+    trades keeps a shack in the north of the capital's outskirts.
+known topic fact s0 text lore.places.caelid.traders
+    In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north.
+known topic fact s0 text lore.places.dragonbarrow.traders
+    A trader lives alone in a shack at the western end of the Dragonbarrow.
+known topic fact s0 text lore.places.gelmir.traders
+    Halfway up Mount Gelmir a road trader camps on a ledge that is reached by ladders.
+known topic fact s0 text lore.places.limgrave.traders
+    Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by
+    the road just east of the Saintsbridge.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -348,11 +360,21 @@ known topic fact s0 text lore.places.liurnia.tombs#cuckoo_gaol
 known topic fact s0 text lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
+known topic fact s0 v0 lore.places.liurnia.rule#lord
+    Liurnia has a queen, Rennala, and she keeps within the academy.
+known topic fact s0 text lore.places.liurnia.traders
+    In Liurnia one road trader camps by the lake's south shore, another a little past Bellum Church, and a third near
+    the far end of the bridge that runs south-east from the academy's gate.
+known topic fact s0 text lore.places.mountaintops.traders
+    On the Mountaintops a hermit who trades has a fire under the bridge south of the Stargazers' Ruins.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
 known topic fact s0 text lore.places.volcano_manor.house#kin
     Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
+known topic fact s0 text lore.places.weeping_peninsula.traders
+    On the Weeping Peninsula one road trader camps beside the road to Castle Morne, and another lives alone in a shack
+    at the western end.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -580,6 +602,8 @@ known topic rumour s0 text lore.places.altus.tombs#sainted
 known topic rumour s0 text lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
+known topic rumour s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts

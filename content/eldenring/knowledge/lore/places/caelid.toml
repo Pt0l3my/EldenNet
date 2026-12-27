@@ -11,7 +11,7 @@ audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]
-near    = ["sky", "these trees"]
+near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
@@ -23,7 +23,7 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
   [[entry.part]]
   id      = "beasts"
   topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds", "animals here"]
-  near    = ["dogs", "birds", "beasts", "creatures"]
+  near    = ["dogs", "birds", "beasts", "creatures", "watch out for", "look out for", "beware of", "any dangers"]
   text    = "What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp."
 
   [[entry.part]]
@@ -86,7 +86,7 @@ id      = "lore.places.caelid.highway"
 when    = ["true"]
 spoiler = 0
 topics  = ["highway", "south road", "road east", "great bridge"]
-near    = ["this road", "bridge"]
+near    = ["this road", "bridge", "road lead", "which road"]
 see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
 src     = ["lore-note:places.caelid.highway"]
 lexicon = ["Impassable", "Greatbridge"]
@@ -271,3 +271,40 @@ review  = "B154-caves-and-tombs-by-name"
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["War-Dead", "Catacombs", "Wailing", "Dunes", "Radahn", "Malenia"]
   text    = "The War-Dead Catacombs are at the north end of the Wailing Dunes. The shades of two armies fight on in there, Radahn's soldiers against Malenia's."
+
+# B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
+[[entry]]
+id      = "lore.places.caelid.rule"
+when    = ["true"]
+spoiler = 0
+topics  = ["caelid's lord", "caelid's ruler"]
+near    = ["who rules", "rules this", "ruler", "lord of this", "lord here", "who is the lord", "in charge here", "whose land"]
+src     = ["lore-note:places.caelid.rule"]
+lexicon = ["Radahn"]
+content = "base"
+drafted = "assisted"
+review  = "B164-who-rules-here"
+
+  [[entry.part]]
+  id      = "lord"
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Caelid is the general Radahn's land, and his soldiers hold it in his name."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    spoiler = 1
+    text    = "Caelid was the general Radahn's land, and has had no lord since his death."
+
+# B165: where the land's traders are to be found.
+[[entry]]
+id      = "lore.places.caelid.traders"
+audience = ["home:caelid", "home:dragonbarrow~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["traders of caelid", "trader on the highway"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+src     = ["lore-note:places.caelid.traders"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "In Caelid one road trader camps where the highway forks in the south, and another just off the highway in the north."

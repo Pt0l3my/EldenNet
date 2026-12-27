@@ -10,7 +10,8 @@ schema = 1
 id      = "lore.places.limgrave.roads"
 when    = ["true"]
 spoiler = 0
-topics  = ["grassland", "gate", "coast", "the road", "this road", "that road", "which road", "old road", "a road", "any road"]
+topics  = ["grassland", "gate", "coast", "old road", "road in limgrave", "road below"]
+near    = ["the road", "this road", "that road", "which road", "a road", "any road", "road go", "road lead"]
 see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.limgrave.roads"]
 lexicon = ["Stormgate", "Castle", "Agheel", "Lake", "Mistwood", "Bridge", "Sacrifice"]
@@ -29,7 +30,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
   id      = "soldiers"
   subjects = ["region:stormhill"]     # B157: the ruins at hand on the hill above too
   topics  = ["soldiers", "camp", "gate", "gatefront ruins", "gatefront", "limgrave"]
-  near    = ["ruins"]
+  near    = ["ruins", "watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers."
 
   [[entry.part]]
@@ -109,7 +110,8 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
   id      = "lord"
-  topics  = ["ruler", "lord of the castle", "castle's lord", "lord here", "lord of stormveil", "lord of this castle", "who is the lord", "who is your lord", "lord like", "who rules"]
+  topics  = ["lord of the castle", "castle's lord", "lord of stormveil"]
+  near    = ["who rules", "ruler", "lord of this", "who is the lord", "who is your lord", "lord like", "in charge here", "whose land"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
@@ -397,3 +399,19 @@ review  = "B154-caves-and-tombs-by-name"
   topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
   lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
   text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
+
+# B165: where the land's traders are to be found. The one in the Church of Elleh has a line of his own (B63).
+[[entry]]
+id      = "lore.places.limgrave.traders"
+audience = ["home:limgrave", "home:stormhill~rumour", "home:weeping_peninsula~rumour", "faction:merchants", "kind:trader", "kind:traveller~rumour", "kind:learned~rumour"]
+subjects = ["region:stormhill"]
+when    = ["true"]
+spoiler = 0
+topics  = ["trader on the shore", "trader in the mistwood"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+src     = ["lore-note:places.limgrave.traders"]
+lexicon = ["Coastal", "Cave", "Fort", "Haight", "Saintsbridge", "Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B165-where-to-find-a-trader"
+text    = "Road traders camp by the shore near the Coastal Cave, beside the road through the Mistwood to Fort Haight, and by the road just east of the Saintsbridge."

@@ -32,7 +32,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "king"
   topics  = ["king of leyndell", "king of the capital", "unseen king", "who rules leyndell"]
-  near    = ["king", "throne"]
+  near    = ["king", "throne", "who rules", "ruler", "rules this", "lord of this", "lord here", "in charge here"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "Leyndell has long been kept by a king no one sees, who held it through the Shattering."

@@ -30,6 +30,7 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
   id      = "wolves"
   subjects = ["region:limgrave"]
   topics  = ["wolf", "wolf pack"]
+  near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "Wolves come down on the Stormhill road in packs when the wind is up."
 
   [[entry.part]]

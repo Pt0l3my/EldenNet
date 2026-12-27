@@ -233,6 +233,11 @@ known topic fact s0 text lore.places.altus.tombs#sainted
 known topic fact s0 text lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
+known topic fact s0 v0 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
+known topic fact s0 text lore.places.altus.traders
+    On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
+    trades keeps a shack in the north of the capital's outskirts.
 known topic fact s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic fact s0 text lore.places.leyndell.capital#dragon
@@ -483,6 +488,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == godfrey @ after_mohg
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.leyndell.capital#king
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -491,6 +497,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -518,6 +526,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == godfrey @ after_morgott
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.leyndell.capital#king
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -526,6 +535,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic fact s2 v4 lore.powers.grace.road#on
@@ -601,6 +612,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == godfrey @ ashen
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.leyndell.capital#king
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
@@ -610,6 +622,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic fact s3 text lore.places.leyndell.capital#ash
@@ -664,6 +678,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == godfrey @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.leyndell.capital#king
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
@@ -673,6 +688,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -737,6 +754,7 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 
 == godfrey @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.places.altus.rule#lord
 - known topic fact s0 v0 lore.places.leyndell.capital#king
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
@@ -746,6 +764,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s2 v1 lore.places.altus.rule#lord
+    The Altus Plateau is Leyndell's own land, and neither has had a king since the unseen one died.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic fact s3 text lore.places.leyndell.capital#ash
