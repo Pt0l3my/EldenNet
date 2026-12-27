@@ -129,6 +129,9 @@ struct KnPart {
   // An entry's part only: the name its text gives the one the entry is about. Whoever holds the text knows it
   // (Knowledge::names_known); empty where the text describes and doesn't name.
   std::string called;
+  // An entry's part only, where its text describes the one it is about and gives no name: the name as the Tarnished
+  // would say it. Once they have, the line ends with it (Knowledge::pick_turn; WHY 2073), and never before.
+  std::string named;
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
   // An entry's part only, in `places`: its `near` (windows.h defines `near` as nothing), the words that find it only

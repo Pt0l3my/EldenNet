@@ -576,6 +576,41 @@ TEST_CASE("B106: what a person says of themselves, when the line is put to their
   CHECK(asked(world(""), "Who are you?") == kPost + " " + about);
 }
 
+TEST_CASE("WHY 2073: a line that gives no name says whose it is, once the Tarnished has said the name") {
+  const auto world = [](const std::string& key) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      after(files, "knowledge/lore/figures/strangers.toml", "topics  = [\"stranger\", \"waiting\", ", "\"orven\", ");
+      after(files, "knowledge/lore/figures/strangers.toml", "about   = \"test_stake\"\n", key);
+    });
+  };
+  const auto told = [](const UnitsWorld& w, std::vector<std::string> player, std::string reply = {}) {
+    Moment m;
+    m.player = std::move(player);
+    m.reply = std::move(reply);
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      const std::size_t warden = units_subject(w, "test_tollwarden");
+      const std::vector<KnowledgeLine> lines = w.knowledge.knowledge_lines(warden, fs, w.knowledge.derive(fs), talk);
+      for (const KnowledgeLine& l : lines) {
+        if (l.id == kStranger) return l.text;
+      }
+      return std::string();
+    });
+  };
+  const std::string line =
+      "A stranger has waited by the castle road since the last rains, and asks every traveller the same question.";
+  const UnitsWorld w = world("named   = \"Orv\u00e9n\"\n");
+  // By their name, typed with its accent or without, and from then on for the rest of the talk.
+  CHECK(told(w, {"Do you know Orven?"}) == line + " That is Orv\u00e9n.");
+  CHECK(told(w, {"Have you seen Orv\u00e9n's cloak?"}) == line + " That is Orv\u00e9n.");
+  CHECK(told(w, {"Do you know Orven?", "Hm.", "I see.", "Well.", "Where is the stranger now?"}) ==
+        line + " That is Orv\u00e9n.");
+  // Asked in any other way the name isn't told, and the speaker's own word for them is no name of the Tarnished's.
+  CHECK(told(w, {"Who is the stranger on the road?"}) == line);
+  CHECK(told(w, {"Who is the stranger on the road?"}, "Orven, they call him.") == line);
+  // A text without the key stands as it always did.
+  CHECK(told(world(""), {"Do you know Orven?"}) == line);
+}
+
 TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
   // Words the shipped library has nowhere, since how many of its units hold a word is what counts.

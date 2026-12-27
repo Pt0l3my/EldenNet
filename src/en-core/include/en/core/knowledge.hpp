@@ -427,6 +427,7 @@ struct OpenUnit {
                                        // place's region, a figure's profile, and its entry's and its part's keys
   std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
   std::vector<Call> names;             // a library unit, or what stands in for some: whom it names, and how
+  std::string named{};                 // a library unit that describes somebody: the name to add once it was said
   std::vector<std::string> at_hand;    // a place's unit: its `near`, search words in its own land alone (B140); a
                                        // person's: while the person is there too (B167)
 
