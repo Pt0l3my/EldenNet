@@ -570,7 +570,8 @@ TEST_CASE("memory job: what the two agreed on is the Tarnished's word too, where
     CHECK(k->refs == std::vector<std::string>{"e:2", "e:3"});
   }
   // An answer that denies, asks or speaks of something else bears nothing out.
-  for (const char* answer : {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up."}) {
+  for (const char* answer :
+       {"I owe you nothing", "no deal", "i don't owe you", "Sixty runes for a lantern?", "The wind is up."}) {
     CAPTURE(answer);
     CHECK_FALSE(kept(answer).has_value());
   }
@@ -657,6 +658,33 @@ TEST_CASE("memory job: the lines carry MEM §2.3's fields: stable refs, kinds, a
   const JobInput bare = s.input(r);
   CHECK(bare.notes[0].keys.empty());
   CHECK(bare.context[0].keys.empty());
+}
+
+TEST_CASE("memory job: two things told in one line are two memories, and one thing told twice is one") {
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  r.evidence[0].text = "My horse is called Bramble, and this is my sword, Old Tom.";
+  const JobInput in = s.input(r);
+  const ValidateCtx ctx;
+  const auto taken = [&](const json& ks) {
+    const auto v = validate_reply(reply(ks), "stop", in, ctx);
+    REQUIRE(v.has_value());
+    std::vector<std::string> out;
+    for (const Keepsake& k : v->journal.keepsakes) out.push_back(k.text);
+    return std::pair{out, v->same_moment};
+  };
+  const std::string horse = "The Tarnished's horse is called Bramble.";
+  const std::string sword = "The Tarnished calls their sword Old Tom.";
+  CHECK(taken(json::array({keepsake(horse, "said", {"L1"}), keepsake(sword, "said", {"L1"})})) ==
+        std::pair{std::vector<std::string>{horse, sword}, 0u});
+  // The same told again in other words.
+  CHECK(taken(json::array({keepsake(horse, "said", {"L1"}),
+                           keepsake("They named their horse Bramble.", "said", {"L1"})})) ==
+        std::pair{std::vector<std::string>{horse}, 1u});
+  // What was seen to happen is one moment, whatever is said of it.
+  const std::string struck = "The Tarnished struck me.";
+  CHECK(taken(json::array({keepsake(struck, "seen", {"N1"}), keepsake("I fled down the road.", "seen", {"N1"})})) ==
+        std::pair{std::vector<std::string>{struck}, 1u});
 }
 
 TEST_CASE("memory job: step 6, MEM §2.3's fields: the feeling and tags from their lists, code's four from what is cited") {

@@ -19,6 +19,9 @@ MemorySet shipped() {
   const auto text = read_file(EN_TOOLS_RECALL "/talks.toml", 64 * 1024);
   REQUIRE(text.has_value());
   CHECK(is_memory_set(*text));
+  const auto probes = read_file(EN_TOOLS_C11 "/c11.toml", 256 * 1024);
+  REQUIRE(probes);
+  CHECK_FALSE(is_memory_set(*probes));  // it goes its own way (probe_set_kind)
   auto set = parse_memory_set(*text, EN_TOOLS_RECALL);
   REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
   return std::move(*set);
@@ -100,6 +103,7 @@ TEST_CASE("a set of talks: a reply is read as the job reads one, and the sheet n
   // Kept as it was; said to be over; and no JSON at all.
   CHECK(what(asks.read(kept, reply(json::array(), {"k1"}, json::array()), "stop"), "k1") == "as it was");
   CHECK(what(asks.read(over, reply(json::array(), json::array(), {"k1"}), "stop"), "k1") == "over");
+  CHECK(what(asks.read(over, reply(json::array(), json::array(), json::array()), "stop"), "k1") == "off the list");
   CHECK_FALSE(asks.read(kept, "I would rather not.", "stop").failure.empty());
 
   std::string text;

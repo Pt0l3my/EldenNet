@@ -10,7 +10,7 @@
 #include "en/core/memory_job.hpp"
 
 #include "en/core/light_check.hpp"
-#include "en/core/remind.hpp"
+#include "en/core/remind.hpp"  // stems_of
 #include "reply_text.hpp"
 
 namespace en::core {
@@ -38,6 +38,14 @@ std::vector<std::string> event_refs(const std::vector<std::string>& refs) {
   }
   std::sort(out.begin(), out.end());
   return out;
+}
+
+// Whether two texts, by their words (stems_of), tell the same: more than half of the shorter one's are the other's too.
+bool same_told(const std::vector<std::string>& a, const std::vector<std::string>& b) {
+  const std::set<std::string_view> x(a.begin(), a.end()), y(b.begin(), b.end());
+  if (x.empty() || y.empty()) return x.empty() && y.empty();
+  const auto both = std::ranges::count_if(x, [&](std::string_view w) { return y.contains(w); });
+  return static_cast<std::size_t>(both) * 2 > std::min(x.size(), y.size());
 }
 
 template <std::size_t N>
@@ -198,6 +206,11 @@ const char* to_string(JobFailure f) noexcept {
   return "parse";
 }
 
+JobFailure failure_of(proto::ErrorClass e) noexcept {
+  if (e == proto::ErrorClass::Truncated) return JobFailure::Truncated;
+  return e == proto::ErrorClass::Empty ? JobFailure::Empty : JobFailure::Provider;
+}
+
 std::string_view retry_reminder(JobFailure f) noexcept {
   switch (f) {
     case JobFailure::Summary:
@@ -297,7 +310,8 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   }
   std::uint32_t fresh = 0;
   bool name_claimed = false;
-  std::vector<std::vector<std::string>> moments;  // the event refs of each new keepsake taken (MEM §2.3)
+  // Of each new keepsake taken (MEM §2.3): the event refs it cites, and its words.
+  std::vector<std::pair<std::vector<std::string>, std::vector<std::string>>> moments;
   for (const json& item : o["keepsakes"]) {
     if (!item.is_object() || !item.contains("text") || !item["text"].is_string()) continue;
     Keepsake k;
@@ -484,7 +498,15 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     // memory for each it is about.
     std::vector<std::string> mine = before == nullptr ? event_refs(k.refs) : std::vector<std::string>();
     if (cites_other && !mine.empty()) mine.push_back(k.about);
-    if (!mine.empty() && std::find(moments.begin(), moments.end(), mine) != moments.end()) {
+    // One line of the talk may tell of two things, a horse and a sword: what cites nothing but the talk's own lines is
+    // the same memory only when it says the same.
+    const bool talk = std::all_of(cited.begin(), cited.end(), [](const JobLine* l) {
+      return l->kind == JobLine::Kind::Talk && !l->exchange;
+    });
+    const std::vector<std::string> said = stems_of(k.text);
+    if (!mine.empty() && std::ranges::any_of(moments, [&](const auto& m) {
+          return m.first == mine && (!talk || same_told(m.second, said));
+        })) {
       ++v.same_moment;
       continue;
     }
@@ -507,7 +529,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     } else {
       if (fresh >= 5) continue;  // at most 5 new per job (3 until O283)
       ++fresh;
-      if (!mine.empty()) moments.push_back(std::move(mine));
+      if (!mine.empty()) moments.emplace_back(std::move(mine), said);
       k.id = "k" + std::to_string(next++);
       // What was done weighs more than what was said, but only the answer itself says "never forgotten".
       const bool done = k.type == "deed" || k.type == "death";
