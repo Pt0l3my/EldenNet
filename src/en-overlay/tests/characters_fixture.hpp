@@ -28,6 +28,7 @@ inline ProfileRow weaver() {
   ProfileRow r;
   r.key = "persona.weaver";
   r.name = "Ysolde";
+  r.also = {"Isaura", "the weaver"};
   r.role = "a weaver of fishing nets";
   r.models = {61, 62};
   r.summary = "A quick-handed woman mending nets on a jetty, who looks up only when a stranger stops.";

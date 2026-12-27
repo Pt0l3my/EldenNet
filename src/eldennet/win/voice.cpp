@@ -90,6 +90,7 @@ std::vector<ev::SamplePerson> known_of(const en::core::Core& core) {
     if (row != nullptr) {
       p.talk_code = row->talk_code.value_or(0);
       p.own = row->own;
+      p.also = core.other_names(i, p.name);
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
       p.rows.insert(p.rows.end(), row->voice_rows.begin(), row->voice_rows.end());
     }

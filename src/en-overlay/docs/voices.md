@@ -23,7 +23,8 @@ server nothing is sent and nobody speaks.
 ## Voices from your game
 
 Voice › Voice samples lists everybody your game has recordings of, and EldenNet's other characters too. Choose
-somebody to see each recording with its words and its length, and the one in use.
+somebody to see each recording with its words and its length, and the one in use. Many are listed by the name of a
+first meeting, or by how they look, until your game has told you their name: **Find a character** knows that name too.
 
 - EldenNet chooses one by itself: longer than 3 seconds and shorter than 10, the nearest to 8.
 - **Hear** plays one, on the PC the game runs on. **Use** has the character speak with it from the next answer on.

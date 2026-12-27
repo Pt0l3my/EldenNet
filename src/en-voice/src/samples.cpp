@@ -201,6 +201,7 @@ void SampleBook::rebuild() {
     e.name = p.name;
     e.ours = true;
     e.own = p.own;
+    e.also = p.also;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
       if (!speaks(p, i)) continue;
       e.shared = e.shared || taken[i] > 1;

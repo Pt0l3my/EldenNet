@@ -174,6 +174,7 @@ TEST_CASE("met: a character of the player's own speaks for whom it was written, 
   w.snaps(6);
   CHECK(w.core.shown_name(own) == "Reed Cutter");
   CHECK(w.core.met()[0].persona == own);  // no longer one without a profile
+  CHECK(w.core.other_names(own, "Reed Cutter") == std::vector<std::string>{});  // the id is no name of theirs (O278)
   w.chars.clear();
   w.snaps(4);
   CHECK(w.core.shown_name(own) == "Reed Cutter");  // out of sight, and still by whom it was written for

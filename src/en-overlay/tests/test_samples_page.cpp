@@ -397,6 +397,25 @@ TEST_CASE("samples page: the player stands first, and a custom voice is named be
   CHECK(rows[1].starts_with("46 recordings · “Old Marrec” can't be read"));
 }
 
+TEST_CASE("samples page: a name not told yet is there for the search alone (O278)") {
+  const SampleFacts f = files_world();
+  const json list = samples_people_body(f), custom = voice_custom_body(f)["files"];
+  CHECK(list["rows"][1]["name"] == "Lantern-Keeper");
+  CHECK(list["rows"][1]["also"] == json::array({"Oswin", "keeper of the lantern"}));
+  CHECK_FALSE(list["rows"][0].contains("also"));  // the player
+  CHECK(custom["rows"][1]["used"] == "Lantern-Keeper");
+  CHECK(custom["rows"][1]["also"] == json::array({"Oswin", "keeper of the lantern"}));
+  CHECK_FALSE(custom["rows"][0].contains("also"));
+  for (const json* t : {&list, &custom}) {
+    for (const json& c : (*t)["columns"]) CHECK(c["id"] != "also");
+    for (const json& r : (*t)["rows"]) {
+      for (const auto& [key, value] : r.items()) {
+        if (key != "also") CHECK(value.dump().find("Oswin") == std::string::npos);
+      }
+    }
+  }
+}
+
 TEST_CASE("samples page: the custom voices in one place, with whoever speaks with each") {
   SampleFacts f = files_world();
   json b = voice_custom_body(f);

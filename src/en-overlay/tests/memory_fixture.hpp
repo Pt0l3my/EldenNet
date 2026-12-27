@@ -132,7 +132,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     ferry.last_met_pt = 3000000;
     first.members = {ferry, keeper};
     first.conversations = {ConversationFacts{7, "lantern_keeper", "Oswin the Lamplighter", 8800000, 8900000, "travel",
-                                             6}};
+                                             6, {"lantern keeper"}}};
     // The journey graph's moments (S14.3.b): a fight beside the ferry's warden against a great foe then felled, a talk
     // with the lamplighter, and a seen death of someone never met, which no page draws (SP4, SP5). The talk has its
     // picture (S14.3.e), named as its node's `image`; the fight beside has none.
