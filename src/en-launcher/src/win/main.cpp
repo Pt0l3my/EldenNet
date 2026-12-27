@@ -611,6 +611,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
     plan.job = &c.job->job;
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
     if (c.o.allow_write) plan.compare_saves = c.p.saves;
+    plan.packs = true;
   }
   if (c.steps) {
     plan.steps = &c.steps->file;
@@ -660,6 +661,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
       keep_job_logs(c.p, read_folder(c));
       // Which run each file came from (K326): beside the runs, for the tester to send back with them.
       say("read job_summary=%d", write_job_summary(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
+      if (res.pack_asked) say("pack kept=%d", ask_pack(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
     }
   }
 
@@ -896,6 +898,7 @@ int do_start(Ctx& c) {
     }
     c.job_run = std::move(*made);
     say("job folder=1 id=%s again=%u", c.job->job.id.c_str(), c.job_run->again);
+    (void)take_pack(c.p.en / L"probe", c.job->job.id);  // the word of a run whose console was closed before it packed
     if (c.job_run->again != 0) {
       console_line("This job has run before: this run's files go into a folder of their own, again-" +
                        std::to_string(c.job_run->again) + ", and the earlier ones stay as they are.",
@@ -1793,6 +1796,92 @@ int do_check_job(const Ctx& c) {
   return kExitDone;
 }
 
+// --pack-job: a job's files into one for sending (the owner, 2026-12-27). The start file calls it once the game has
+// closed and the page of the pictures is written: at once where F7 asked for it at the list's end, else F7 here does.
+// The file goes into the player's Downloads folder (their word of that day), or into the probe folder where that can't be.
+constexpr std::string_view kPackHead = "EldenNet pack: ";
+
+int do_pack_job(const Ctx& c) {
+  const std::string& id = *c.o.pack_job;
+  const fs::path probe = c.p.en / L"probe";
+  const std::string name = gal::job::folder_of(id);
+  std::error_code ec;
+  const auto close = [&](int code) {
+    if (!c.o.no_dialogs) {
+      console_line("Press any key to close this window.", kPackHead);
+      (void)wait_key();
+    }
+    return code;
+  };
+  if (name.empty() || !fs::is_directory(probe / widen(name), ec)) {
+    say("pack_job there=0");
+    console_line("This job has no files, so there is nothing to pack.", kPackHead);
+    return close(kExitCannot);
+  }
+  const bool word = take_pack(probe, id);
+  bool now = word;
+  if (!word && c.o.no_dialogs) now = c.o.yes;
+  if (!word && !c.o.no_dialogs) {
+    console_line("Press F7 to pack this job's files into one for sending. Any other key closes this window.", kPackHead);
+    now = wait_key() == VK_F7;
+  }
+  say("pack_job there=1 asked=%d now=%d", word ? 1 : 0, now ? 1 : 0);
+  if (!now) return kExitDone;
+
+  console_line("Packing this job's files. This can take a minute or two.", kPackHead);
+  int shown = 0;  // in tenths
+  const ULONGLONG from = GetTickCount64();
+  const std::optional<fs::path> downloads = c.o.pack_to ? path_from_utf8(*c.o.pack_to) : downloads_folder();
+  fs::path to = downloads.value_or(probe);
+  en::logs::Packed done;
+  try {
+    en::logs::Ask ask;
+    ask.folder = to.wstring();
+    ask.name = pack_name(id, local_stamp());
+    ask.whole = (probe / widen(name)).wstring();
+    ask.whole_as = name;
+    ask.without = {std::string(kSheetPage)};
+    ask.pictures_most = std::nullopt;  // all of them: the round looks at each
+    for (const PackFile& f : pack_files(probe, c.p.crashes, id)) ask.files.push_back({f.file.wstring(), f.name});
+    ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
+      const int tenth = whole == 0 ? 0 : static_cast<int>(at * 10 / whole);
+      if (tenth <= shown || tenth >= 10) return;
+      console_line(std::to_string(tenth * 10) + "% packed", kPackHead);
+      shown = tenth;
+    };
+    done = en::logs::pack(ask);
+    if (!done.ok && to != probe) {
+      say("pack_job downloads=0");
+      to = probe;
+      ask.folder = to.wstring();
+      shown = 0;
+      done = en::logs::pack(ask);
+    }
+  } catch (const std::bad_alloc&) {  // told as any other failure
+    done.ok = false;
+  }
+  const bool in_downloads = to != probe;
+  say("pack_job ok=%d in=%s files=%zu unread=%zu left=%zu bytes=%llu unpacked=%llu ms=%llu", done.ok ? 1 : 0,
+      in_downloads ? "downloads" : "probe", done.files, done.unread, done.left, static_cast<unsigned long long>(done.bytes),
+      static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(GetTickCount64() - from));
+  if (!done.ok) {
+    console_line("The files could not be packed. They are all where they were, in the probe folder's " + name + ".",
+                 kPackHead);
+    return close(kExitCannot);
+  }
+  if (done.unread != 0) {
+    console_line(std::to_string(done.unread) + " of them could not be read and are not in it.", kPackHead);
+  }
+  console_line("Packed: " + done.file + ", " + std::to_string(done.files) + " files, " +
+                   std::to_string((done.bytes + (std::uint64_t{1} << 20) - 1) >> 20) + " MB, in " +
+                   (in_downloads ? "your Downloads folder." : "the probe folder, since Downloads could not be written."),
+               kPackHead);
+  console_line("Look through the pictures before you send it: leave out any that shows something of your own.",
+               kPackHead);
+  if (!c.o.no_dialogs) say("open what=packed ok=%d", show_in_folder(to / widen(done.file)) ? 1 : 0);
+  return close(kExitDone);
+}
+
 // --check-steps: a package's list of steps, read as a start reads it, and each step as the panel will show it.
 int do_check_steps(const Ctx& c) {
   const auto steps = load_steps(*c.o.check_steps);
@@ -1907,7 +1996,7 @@ int run_launcher() {
   }
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
-                                           "check_job", "check_steps", "update"};
+                                           "check_job", "check_steps", "update", "pack_job"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -1944,6 +2033,9 @@ int run_launcher() {
       break;
     case Action::Update:
       code = do_update(c);
+      break;
+    case Action::PackJob:
+      code = do_pack_job(c);
       break;
     case Action::Help:
       break;

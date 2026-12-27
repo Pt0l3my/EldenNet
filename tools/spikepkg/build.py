@@ -609,7 +609,8 @@ def writes(parsed):
 def read_cmd(label, name, job, word, trial=False):
     """One job's start file: from the package's own folder, the launcher with --read and the job's file by its hash;
     once the launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's last run by
-    the same id); then a pause so that its console stays readable.
+    the same id); then the launcher again, which packs the job's files into one where F7 asked for it, or asks
+    here, and waits for a key so that the console stays readable; a pause of the file's own only where it can't.
 
     What it does goes into files too, in the probe folder that the owner sends back, so that no line of the console is
     ever asked for (the owner's word, 2026-12-22): start-files.log has the launcher's exit code and the sheet's own
@@ -631,7 +632,8 @@ def read_cmd(label, name, job, word, trial=False):
         "@echo off",
         "rem EldenNet's package %s (%s), %s: %s. %s has the steps." % (number, label, name[:-4], parsed["what"], sheet),
         "rem " + does,
-        "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written.",
+        "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written, and the",
+        "rem job's files are packed into one where F7 asked for it, or asks for it here.",
         "setlocal",
         "cd /d \"%~dp0\"",
         "eldennet-launcher.exe --read --read-job jobs\\%s.toml --read-job-sha256 %s%s" % (
@@ -650,7 +652,9 @@ def read_cmd(label, name, job, word, trial=False):
         "echo.",
         "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
         "echo job-%s. %s says what comes next." % (job, sheet),
-        "pause", ""]))
+        "echo.",
+        "eldennet-launcher.exe --pack-job %s" % job,
+        "if errorlevel 1 pause", ""]))
 
 
 def gal_hash(files):

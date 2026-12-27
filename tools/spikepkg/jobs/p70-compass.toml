@@ -77,6 +77,6 @@ expect = ["looks"]
 
 [[step]]
 do = "Set the HUD back as you had it"
-detail = "The same line, as it stood before this job. Back in the world, press Pause. That was all: quit the game by its own menu."
+detail = "The same line, as it stood before this job. Back in the world, press Pause."
 button = "HUD is as I had it"
 expect = ["looks"]

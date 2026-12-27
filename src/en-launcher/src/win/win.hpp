@@ -61,6 +61,9 @@ void say(const char* fmt, ...);
 // A plain sentence for the owner, on the console only (the read-only round's steps, --read), after who says it
 // ("EldenNet read: "): never in the log, which keeps to say()'s numbers and words.
 void console_line(std::string_view text, std::string_view who);
+// The next key pressed in the launcher's console, by its virtual-key code; one pressed before the call does not count,
+// nor Shift, Ctrl and the like alone. 0: there is no console to press one in.
+[[nodiscard]] unsigned wait_key();
 
 #if defined(EN_LAUNCHER_SHOTS)
 // ---- The foes watch's pictures (probe/shots.cpp; only where the probe option is on) ----
@@ -165,6 +168,9 @@ void put_graceui(const fs::path& carried, const fs::path& into, bool tells = tru
 // ---- The system (sys.cpp) ----
 
 [[nodiscard]] std::optional<fs::path> appdata_folder();
+// Where Windows keeps this player's downloads, wherever they moved it. Its path holds the account's name: it goes into
+// no log and on no console line.
+[[nodiscard]] std::optional<fs::path> downloads_folder();
 [[nodiscard]] std::optional<fs::path> steam_folder();  // the registry's Steam path
 [[nodiscard]] bool steam_running(const std::vector<ProcessEntry>& processes);
 [[nodiscard]] std::vector<ProcessEntry> list_processes();
@@ -434,6 +440,7 @@ struct WatchPlan {
   std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
   ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
   proto::steps::Share* steps_share = nullptr;  // the way of its words into the game's picture; none: the panel alone
+  bool packs = false;  // the run's files can be packed into one when the game has closed: F7 at the list's end asks
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;
@@ -471,6 +478,7 @@ struct WatchResult {
   std::optional<S0Facts> s0;  // an S0 run: eldennet.dll's report of it, as last written
   bool panel_shown = false;   // the tester's panel was shown beside the game
   bool window_seen = false;   // the game's window showed
+  bool pack_asked = false;    // the tester wants the run's files packed (plan.packs)
 };
 
 // Watches the game until it ends (O71): the crash event, EldenNet's status, the Marks, the module lists.

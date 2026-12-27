@@ -286,6 +286,15 @@ TEST_CASE("options: a job file goes with --read and the hash its package names i
   CHECK(check.action == Action::CheckJob);
   CHECK(*check.check_job == "a.toml");
   CHECK(parse_error({"--check-job", "a.toml", "--cleanup"}).find("go alone") != std::string::npos);
+  const Options pack = parse_ok({"--pack-job", "p70-compass"});
+  CHECK(pack.action == Action::PackJob);
+  CHECK(*pack.pack_job == "p70-compass");
+  CHECK(pack.console);  // it asks there
+  CHECK_FALSE(pack.pack_to.has_value());
+  CHECK(*parse_ok({"--pack-job", "p70-compass", "--pack-to", "a"}).pack_to == "a");
+  CHECK(parse_error({"--pack-to", "a"}) == "--pack-to goes with --pack-job");
+  CHECK(parse_error({"--pack-job"}) == "missing value for --pack-job");
+  CHECK(parse_error({"--pack-job", "p70-compass", "--cleanup"}).find("go alone") != std::string::npos);
   CHECK(usage_text().find("--read-job FILE") != std::string::npos);
   CHECK(usage_text().find("--check-job FILE") != std::string::npos);
 

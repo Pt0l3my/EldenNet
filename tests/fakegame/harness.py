@@ -17876,9 +17876,11 @@ TRIAL_JOBS = {job: PACKAGE.read_cmd("0.1.0-test", name, job, word, trial=True).d
               for name, job, word in PACKAGE.TRIAL_JOBS + PACKAGE.TRIAL_PROOF_JOBS}
 
 
-def start_file_line(job, program):
-    """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy."""
+def start_file_line(job, program, packs=False):
+    """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy. The
+    launcher stands there twice, and `packs` asks for the second line, which packs the job's files."""
     lines = [l.strip() for l in {**READ_JOBS, **TRIAL_JOBS}[job].splitlines() if l.strip().startswith(program + " ")]
+    lines = [l for l in lines if (" --pack-job " in l) == packs]
     assert len(lines) == 1, "the start file of %s runs %s %d times" % (job, program, len(lines))
     return lines[0].split(" > ")[0].split()[1:]  # (where it sends what the program prints is the command window's)
 
@@ -18111,6 +18113,72 @@ def check_read_job(file, more):
         failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
         return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
     return check
+
+
+def check_pack(result, job, folder):
+    """F7 at the job's end (the owner's wish of 2026-12-27; ELDENNET_TEST_ANSWERS presses it): the launcher keeps the word and
+    packs nothing while the game runs. The start file's last line then makes one .7z of the job's own folder and the
+    launcher's log, by its name and the day, without the pictures' page, any save, or another job's files; a second one of
+    the day has a name of its own; without the word, or a job, nothing is packed; and where the player's Downloads folder
+    can't be had, the file stands in the probe folder."""
+    failures, probe = [], os.path.dirname(folder)
+    downloads = os.path.join(os.path.dirname(result.paths["appdata"]), "downloads of the test")
+    os.makedirs(downloads)
+    need([(e.get("asked"), e.get("by")) for e in result.events("LAUNCHER", "pack") if "asked" in e] == [(1, "test")] and
+         [e.get("kept") for e in result.events("LAUNCHER", "pack") if "kept" in e] == [1],
+         "the word to pack: %s" % result.events("LAUNCHER", "pack"), failures)
+    need(os.path.exists(os.path.join(probe, "pack-asked.txt")), "the word does not stand in the probe folder", failures)
+
+    def archives(where=downloads):
+        return sorted(n for n in os.listdir(where) if n.endswith((".7z", ".part")))
+
+    def packs(what, *more, to=downloads):
+        code, out, err, killed = launch(result.args, [result.paths["launcher"], "--no-dialogs", "--appdata",
+                                                      result.as_win(result.paths["appdata"]), "--pack-to",
+                                                      result.as_win(to)] + list(more) + what, result.env, 240)
+        need(not killed, "the packing did not end", failures)
+        return code & 0xFF, out + err
+
+    need(archives(probe) == [], "packed while the game ran: %s" % archives(probe), failures)
+    # What must stay out: another job's files, and a copy of a save among this job's own.
+    os.makedirs(os.path.join(probe, "job-another"), exist_ok=True)
+    for planted in (os.path.join(probe, "job-another", "job.toml"), os.path.join(folder, "ER0000.sl2")):
+        with open(planted, "wb") as f:
+            f.write(b"planted by the test")
+    want = {}
+    for top, _, names in os.walk(folder):
+        for n in names:
+            if n not in ("foes-sheet.html", "ER0000.sl2"):
+                with open(os.path.join(top, n), "rb") as f:
+                    want[os.path.relpath(os.path.join(top, n), probe).replace(os.sep, "/")] = f.read()
+    with open(os.path.join(probe, "launcher-last.log"), "rb") as f:
+        want["launcher-last.log"] = f.read()
+    line = start_file_line(job, "eldennet-launcher.exe", packs=True)
+    code, said = packs(line)
+    made = archives()
+    need(code == 0 and len(made) == 1 and
+         re.fullmatch(r"EldenNet-%s-\d{4}-\d\d-\d\d\.7z" % re.escape(job), made[0]) is not None,
+         "the packing: exit %s, %s, %s" % (code, made, said[-400:]), failures)
+    if len(made) == 1:
+        with open(os.path.join(downloads, made[0]), "rb") as f:
+            held = read_7z(f.read())
+        need(set(held) == set(want), "in the packed file: more %s, less %s" % (
+            sorted(set(held) - set(want))[:6], sorted(set(want) - set(held))[:6]), failures)
+        need([n for n in want if n in held and held[n] != want[n]] == [], "files that differ from those on the disk", failures)
+        print("    packed: %d files, %d bytes of %d" % (
+            len(held), os.path.getsize(os.path.join(downloads, made[0])), sum(map(len, want.values()))))
+    code, said = packs(line)
+    need(code == 0 and archives() == made, "packed without the word: exit %s %s" % (code, archives()), failures)
+    code, said = packs(line, "--yes")  # (F7 in the console, once the game has closed)
+    need(code == 0 and len(made) == 1 and archives() == sorted([made[0], made[0][:-3] + "-2.7z"]),
+         "the second of the day: exit %s %s" % (code, archives()), failures)
+    for no_job in ("p1-none", "..", "job-another"):
+        need(packs(["--pack-job", no_job], "--yes")[0] == 3 and len(archives()) == 2, "packed for %s" % no_job, failures)
+    need(archives(probe) == [], "in the probe folder too: %s" % archives(probe), failures)
+    code, said = packs(line, "--yes", to=os.path.join(downloads, "not there"))
+    need(code == 0 and archives(probe) == made and len(archives()) == 2,
+         "without a Downloads folder: exit %s %s" % (code, archives(probe)), failures)
+    return failures
 
 
 def rows_by(flat, n):
@@ -18936,7 +19004,7 @@ def job_compass(result, d, foes, pictured, folder):
     need({s[3] for s in stands["hud_leads.compass_on"]} >= {0, 1} if stands["hud_leads.compass_on"] else False,
          "the switch: %s" % stands["hud_leads.compass_on"], failures)
     need(pictured == list(range(1, 11)), "the presses' pictures: %s" % pictured, failures)
-    return failures
+    return failures + check_pack(result, "p70-compass", folder)
 
 
 # --near-rig's body, from the actor's own object (tests/fakegame/fakegame.hpp): the rig's word; in the rig, its joints and
@@ -19142,13 +19210,15 @@ JOB_CASES = {
     "p60-liurnia": ("5", ["--lock-spans", "10,20,45,55"], 7200, job_kinds("p60-liurnia", [1, 5], 9)),
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),
 }
+JOB_PACKS = ("p70-compass",)  # F7 at their last row: the title's wait, their own steps, and it (check_pack)
 for number, job in enumerate(READ_JOBS, 1):
     pace, happen, close_at, more = JOB_CASES[job]
     case("launcher-eldennet-read-job%d" % number,
          LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}"] +
          start_file_line(job, "eldennet-launcher.exe") + ["--read-pace-s", pace] + PACE_MS +
          game(*JOB_GAME, *happen, "--close-window-at", str(close_at), frames=close_at + 120),
-         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=300, cwd="{case}",
+         program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), timeout=300, cwd="{case}",
+         env=dict(EN_ENV, ELDENNET_TEST_ANSWERS="%d=pack" % (len(PACKAGE.read_job(job)[2]["step"]) + 2)) if job in JOB_PACKS else EN_ENV,
          prepare=install_eldennet(None, probe=True, gal_change=read_lines_gal if job.startswith("p65-") else
                                   read_compass_gal if job.startswith("p70-") else read_foes_gal,
                                   then=with_job_file(job)),

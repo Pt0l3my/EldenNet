@@ -59,8 +59,8 @@ The steps
    It must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
 
    THE LIST IS THE NEW ONE you asked for: drawn in the game's own picture, by the GraceUI in your game's folder. F7
-   moves it to the other side of the screen. Where no GraceUI is there, or one too old, the list stands in a window of
-   its own as before, and the console says which and why.
+   moves it to the other side of the screen; at the last row F7 packs your files instead (step 4). Where no GraceUI is
+   there, or one too old, the list stands in a window of its own as before, and the console says which and why.
 
 3. DO THE LIST'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
    confirmed with the PAUSE KEY. Press it when the row says so, not sooner: each press marks a moment in the files, and
@@ -108,29 +108,31 @@ The steps
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
-4. Quit the game when the last row says so. The console says whether the job's files passed their check, and the start
-   file then writes a page of the job's pictures for you to look at (foes-sheet.html in the job's folder). It stays
-   on your PC.
+4. AT THE LAST ROW PRESS F7, the button you asked for: your files will be packed into one. Then quit the game. The
+   packing begins once the game has closed, since only then are the logs whole. The console says whether the job's
+   files passed their check, a page of the job's pictures is written for you to look at (foes-sheet.html in the job's
+   folder; it stays on your PC), and the files are packed into YOUR DOWNLOADS FOLDER, as you chose. It can take a
+   minute or two. Explorer then opens with the packed file chosen in it. It names itself: EldenNet-p70-compass- and the
+   day, and a second one of the same day ends in -2.
+   Forgot F7? The console asks once more after the game has closed: press F7 there, or any other key to close it.
 
-5. SEND BACK the whole folder
+5. LOOK THROUGH THE PICTURES, then SEND BACK THE PACKED FILE. The pictures are in the job's folder, under shots:
 
-     %APPDATA%\EldenNet\probe
+     %APPDATA%\EldenNet\probe\job-p70-compass
 
-   the same place as last time (type %APPDATA%\EldenNet into Explorer's address bar), with the folder of the job
-   you ran in it: job-p70-compass. The older jobs' folders can stay out.
+   (type %APPDATA%\EldenNet into Explorer's address bar). If one shows something you would not send, delete it, run
+   nothing again, and pack that folder with 7-Zip in place of the packed file: a missing picture breaks nothing.
 
-   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
-   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
-   answers.jsonl (how each row ended: as expected, went wrong or skipped), notes.txt (your notes, and the steps you
-   were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape) and
-   lodestar-turns.bin (the numbers that turned with the view: the one file this job is about, 64 MB at the very most).
-   LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
-   foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
-   with 7-Zip.
-   If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
+   What is in the packed file: job.toml (the job's own file), job-runs.json (which run each file came from, and how the
+   game ended), lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the
+   pictures, answers.jsonl (how each row ended: as expected, went wrong or skipped), notes.txt (your notes, and the
+   steps you were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape) and
+   lodestar-turns.bin (the numbers that turned with the view: the one file this job is about, 64 MB at the very most);
+   beside them start-files.log and launcher-last.log, and EldenNet's own record if the game ended with an error. The
+   page of the pictures is not in it, nor any save, nor any other job's files.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
-   then again-2), and the first run's stay as they are. Send both.
+   then again-2), and the first run's stay as they are. Both go into the packed file.
 
 6. TELL ME IN THE CHAT, in a line each: did the compass go away with the HUD set to Off, and did it go away by itself
    with Auto? Did the new list show in the game's picture, and was anything wrong with it? And did the game stutter?
@@ -214,8 +216,8 @@ What it never does
   - It never changes your saves or the game's files (steam_appid.txt aside, which the launcher writes beside the game
     while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
   - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-    The launcher holds six keys while the job runs, Pause, Scroll Lock, F7, F8, F9 and F10 (five, without F7, where the
-    list stands in its own window), and gives them back when the game ends. The note box takes the keyboard only while
+    The launcher holds six keys while the job runs, Pause, Scroll Lock, F7, F8, F9 and F10, and gives them back when the
+    game ends. F7 packs files of this job on your PC and sends them nowhere. The note box takes the keyboard only while
     it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
     or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
@@ -232,7 +234,8 @@ What is in it
   the .cmd files          The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
-                          loads EldenNet, lists the steps, takes the pictures and watches the game until it ends.
+                          loads EldenNet, lists the steps, takes the pictures, watches the game until it ends, and
+                          packs the job's files into one where you ask for it with F7.
   eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
