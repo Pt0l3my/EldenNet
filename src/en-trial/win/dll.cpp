@@ -2,6 +2,7 @@
 // eldennet.dll in the package of the trials alone, for a job whose start file carries --allow-write (O268).
 //
 // It reads and writes by en-ledger's hands alone (src/en-ledger/win/hands.cpp).
+// It does not open beside eldennet-hand.dll, the file that takes a talk over in play.
 #include <windows.h>
 
 #include <cstddef>
@@ -123,6 +124,7 @@ constexpr Api kApi{kAbi,       sizeof(Api),  &api_open,  &api_close, &api_close_
 extern "C" __declspec(dllexport) const en::trial::Api* EldenNetTrial_Open(std::uint32_t abi) {
   static SRWLOCK once = SRWLOCK_INIT;
   if (abi != kAbi) return nullptr;
+  if (GetModuleHandleW(L"eldennet-hand.dll") != nullptr) return nullptr;  // two ledgers would undo each other's work
   AcquireSRWLockExclusive(&once);
   if (g_state == nullptr) {
     alignas(State) static std::byte room[sizeof(State)];  // never destroyed: it lives as long as the game

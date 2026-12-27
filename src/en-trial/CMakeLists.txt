@@ -37,4 +37,11 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_director.cpp)
   target_link_libraries(en_trial_tests PRIVATE en_ledger en_trial_plan en_doctest)
   add_test(NAME en_trial_tests COMMAND en_trial_tests)
+  if(TARGET eldennet-trial)  # the file itself, loaded: whether it opens beside the other one that writes
+    add_executable(en_trial_alone_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_alone.cpp)
+    target_compile_definitions(en_trial_alone_tests PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+    target_link_libraries(en_trial_alone_tests PRIVATE en_trial_abi en_doctest)
+    add_dependencies(en_trial_alone_tests eldennet-trial)
+  endif()
 endif()
