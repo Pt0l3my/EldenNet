@@ -17,7 +17,7 @@ namespace en::logs {
 namespace {
 
 constexpr std::size_t kStarts = 8, kPictures = 400;  // the starts of a test that go in, and their pictures
-constexpr int kDeep = 4;                             // the folders in a round's folder, one in another
+constexpr int kDeep = 4;                             // the folders in the caller's, one in another
 constexpr int kNumbers = 999;                        // the archives by one name
 constexpr const wchar_t* kArchives[] = {L"EldenNet-logs-*.7z", L"EldenNet-logs-*.part"};
 
@@ -97,15 +97,32 @@ void steps_of(const std::wstring& folder, std::vector<Found>& out, std::vector<F
   }
 }
 
-// All of a round's folder but what no archive of ours holds.
-void round_of(const std::wstring& folder, const std::string& under, int deep, std::vector<Found>& out,
-              std::vector<Found>& shots) {
+// All of the caller's folder but what they leave out and what no archive of ours holds.
+void whole_of(const std::wstring& folder, const std::string& under, const std::vector<std::string>& without, int deep,
+              std::vector<Found>& out, std::vector<Found>& shots) {
   for (Found& f : files_of(folder, L"*", under, 5000)) {
-    if (kept_back(std::string_view(f.name).substr(under.size()))) continue;
-    (f.name.ends_with(".jpg") ? shots : out).push_back(std::move(f));
+    const std::string_view name = std::string_view(f.name).substr(under.size());
+    if (kept_back(name) || std::find(without.begin(), without.end(), name) != without.end()) continue;
+    (name.ends_with(".jpg") ? shots : out).push_back(std::move(f));
   }
   if (deep == 0) return;
-  for (const Found& f : files_of(folder, L"*", under, 200, true)) round_of(f.path, f.name + "/", deep - 1, out, shots);
+  for (const Found& f : files_of(folder, L"*", under, 200, true)) {
+    whole_of(f.path, f.name + "/", without, deep - 1, out, shots);
+  }
+}
+
+// The caller's single files, there or not: one that can't be opened is counted.
+void ones_of(const std::vector<One>& files, std::vector<Found>& out) {
+  for (const One& one : files) {
+    const std::string own = utf8_of(one.path.substr(one.path.find_last_of(L"\\/") + 1).c_str());
+    if (one.name.empty() || kept_back(own) || kept_back(std::string_view(one.name).substr(one.name.rfind('/') + 1))) {
+      continue;
+    }
+    WIN32_FILE_ATTRIBUTE_DATA is{};
+    const bool there = GetFileAttributesExW(one.path.c_str(), GetFileExInfoStandard, &is) != 0;
+    out.push_back({one.path, one.name,
+                   {there ? std::uint64_t{is.nFileSizeHigh} << 32 | is.nFileSizeLow : 0, 0}});
+  }
 }
 
 // Of the pictures, the newest there is room for. The others are counted.
@@ -127,16 +144,17 @@ std::size_t add_pictures(std::vector<Found>& all, std::vector<Found>& shots, std
 }
 
 // All that goes in, the logs folder's own first: `logs` of them. `left`: the pictures there was no room for.
-std::vector<Found> all_of(const Places& p, std::optional<std::uint64_t> pictures_most, std::size_t& logs,
-                          std::size_t& left) {
+std::vector<Found> all_of(const Ask& ask, std::size_t& logs, std::size_t& left) {
+  const Places& p = ask.places;
   std::vector<Found> all = files_of(p.logs, L"*.log", "");
   logs = all.size();
   for (Found& f : files_of(p.crashes, L"*.json", "crashes/")) all.push_back(std::move(f));
   for (Found& f : files_of(p.grace, L"graceui*.log", "GraceUI/")) all.push_back(std::move(f));
   std::vector<Found> shots;
   steps_of(p.steps, all, shots);
-  round_of(p.round, "round/", kDeep, all, shots);
-  left = add_pictures(all, shots, pictures_most);
+  whole_of(ask.whole, ask.whole_as.empty() ? std::string() : ask.whole_as + "/", ask.without, kDeep, all, shots);
+  ones_of(ask.files, all);
+  left = add_pictures(all, shots, ask.pictures_most);
   return all;
 }
 
@@ -146,6 +164,13 @@ bool folder_there(const std::wstring& folder) {
 }
 
 std::wstring wide_of(std::string_view ascii) { return {ascii.begin(), ascii.end()}; }
+
+// Windows' own for files that are being made, with its `\` at the end.
+std::wstring scratch_folder() {
+  wchar_t at[MAX_PATH + 2];
+  const DWORD n = GetTempPathW(MAX_PATH + 2, at);
+  return n != 0 && n < MAX_PATH + 2 ? std::wstring(at, n) : std::wstring();
+}
 
 // Puts a whole archive into a folder of the caller's by the first of its names that is free: `<stem>.7z`, `<stem>-2.7z`
 // and so on. Empty where it can't.
@@ -209,7 +234,9 @@ bool one_deleted(const std::vector<Said>& said) {
 There look(const Places& places) {
   std::size_t logs = 0, left = 0;
   There out;
-  for (const Found& f : all_of(places, kPicturesMost, logs, left)) {
+  Ask ask;
+  ask.places = places;
+  for (const Found& f : all_of(ask, logs, left)) {
     ++out.files;
     out.bytes += f.weighs.bytes;
   }
@@ -224,7 +251,7 @@ void remove_archives(const std::wstring& logs) {
 
 Packed pack(const Ask& ask) {
   Packed out;
-  if (!ask.folder.empty() && !folder_there(ask.folder)) return out;
+  if (ask.folder.empty() ? ask.places.logs.empty() : !folder_there(ask.folder)) return out;
   SYSTEMTIME t{};
   GetLocalTime(&t);
   constexpr std::size_t kLabelMax = 32;
@@ -233,8 +260,8 @@ Packed pack(const Ask& ask) {
                 static_cast<int>(std::min(ask.label.size(), kLabelMax)), ask.label.c_str(), t.wYear % 10000u,
                 t.wMonth % 100u, t.wDay % 100u, t.wHour % 100u, t.wMinute % 100u, t.wSecond % 100u);
   std::size_t logs = 0;
-  const std::vector<Found> all = all_of(ask.places, ask.pictures_most, logs, out.left);
-  std::uint64_t whole = 0, done = 0;
+  const std::vector<Found> all = all_of(ask, logs, out.left);
+  std::uint64_t whole = 0, done = 0, packed = 0;
   for (const Found& f : all) whole += f.weighs.bytes;
   std::vector<std::unique_ptr<File>> held;
   std::vector<ArchiveFile> files;
@@ -252,7 +279,8 @@ Packed pack(const Ask& ask) {
     if (i < logs) said.push_back({f.path, which(held.back()->get())});
     ArchiveFile a;
     a.name = f.name;
-    a.stored = f.picture;
+    a.stored = f.picture || f.weighs.bytes > ask.packed_most - packed;
+    if (!a.stored) packed += f.weighs.bytes;
     out.pictures += f.picture ? 1 : 0;
     BY_HANDLE_FILE_INFORMATION info{};
     if (GetFileInformationByHandle(held.back()->get(), &info) != 0) {
@@ -309,9 +337,10 @@ Packed pack(const Ask& ask) {
   }
   const bool ours = ask.folder.empty() && given.empty();
   if (ours) remove_archives(ask.places.logs);  // the one before, and what a pack that was cut off left
-  const std::wstring logs_in = ask.places.logs + L"\\";
-  const std::wstring in = ask.folder.empty() ? logs_in : ask.folder + L"\\";
-  const std::wstring part = logs_in + wide_of(name) + L".part";
+  const std::wstring in = (ask.folder.empty() ? ask.places.logs : ask.folder) + L"\\";
+  const std::wstring made_in = ask.places.logs.empty() ? scratch_folder() : ask.places.logs + L"\\";
+  if (made_in.empty()) return out;
+  const std::wstring part = made_in + wide_of(name) + L".part";
   std::optional<ArchiveMade> made;
   {
     const File to(CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr));
