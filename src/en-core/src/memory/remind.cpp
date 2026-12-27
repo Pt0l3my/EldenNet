@@ -214,23 +214,28 @@ std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& mo
     if (std::abs(a.score - b.score) > 1e-9) return a.score > b.score;
     return all[a.at].k.updated_pt > all[b.at].k.updated_pt;
   });
-  // Of two that tell the same thing the better one, and none that tells what is shown already.
+  // Nothing is told twice. What only lies as near as a second telling comes after the rest, in the room they leave, and
+  // is never dropped for it: to a net "I owe them" and "They owe me" are as good as one (ES198).
   std::vector<std::size_t> told;
   for (std::size_t i = 0; i < all.size(); ++i) {
     if (std::ranges::find(shown, all[i].k.id) != shown.end()) told.push_back(i);
   }
   std::vector<Reminded> out;
+  std::vector<Reminded> twins;
   for (const Reminded& r : found) {
     if (out.size() == most) break;
     const Memory& m = all[r.at];
+    if (std::ranges::any_of(told, [&](std::size_t t) { return all[t].k.text == m.k.text; })) continue;
     const bool twin = std::ranges::any_of(told, [&](std::size_t t) {
       const Memory& o = all[t];
-      if (o.k.text == m.k.text) return true;
       return meaning != nullptr && meaning->alike && !m.vec.empty() && m.model == o.model &&
              m.model == meaning->model && meaning->alike(m.vec, o.vec) >= meaning->twin;
     });
-    if (twin) continue;
     told.push_back(r.at);
+    (twin ? twins : out).push_back(r);
+  }
+  for (const Reminded& r : twins) {
+    if (out.size() == most) break;
     out.push_back(r);
   }
   return out;

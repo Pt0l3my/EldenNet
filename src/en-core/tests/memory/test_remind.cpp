@@ -5,6 +5,7 @@
 #include <map>
 #include <nlohmann/json.hpp>
 
+#include "en/core/facts.hpp"
 #include "en/core/memory.hpp"
 #include "en/core/remind.hpp"
 
@@ -13,7 +14,8 @@ using namespace en::core;
 
 namespace {
 
-Keepsake keepsake(const std::string& id, const std::string& text, double weight = 0.5, const std::string& about = "tarnished") {
+Keepsake keepsake(const std::string& id, const std::string& text, double weight = 0.5,
+                  const std::string& about = "tarnished") {
   Keepsake k;
   k.id = id;
   k.text = text;
@@ -22,12 +24,14 @@ Keepsake keepsake(const std::string& id, const std::string& text, double weight 
   return k;
 }
 
-// Numbers of a net that knows three things: the sea, bread and the dead.
-std::vector<float> felt(std::string_view text) {
+// Numbers of a net that knows three things: the sea, bread and the dead. What it knows nothing of is like nothing else.
+std::vector<float> felt(std::string_view text, bool asked = false) {
   const auto has = [&](std::initializer_list<const char*> words) {
-    return std::ranges::any_of(words, [&](const char* w) { return text.find(w) != std::string_view::npos; }) ? 1.0f : 0.0f;
+    return std::ranges::any_of(words, [&](const char* w) { return text.find(w) != std::string_view::npos; }) ? 1.0f
+                                                                                                             : 0.0f;
   };
-  std::vector<float> v = {has({"sea", "ship", "sail"}), has({"bread", "bake", "oven"}), has({"grave", "died", "buried"}), 0.2f};
+  std::vector<float> v = {has({"sea", "ship", "sail"}), has({"bread", "bake", "oven"}),
+                          has({"grave", "died", "buried"}), asked ? 0.0f : 0.2f, asked ? 0.2f : 0.0f};
   float n = 0;
   for (const float x : v) n += x * x;
   for (float& x : v) x /= std::sqrt(n);
@@ -51,7 +55,7 @@ MeaningSearch net() {
   m.model = "tiny";
   m.least = 0.5f;
   m.twin = 0.999f;
-  m.line = [](std::string_view line) { return felt(line); };
+  m.line = [](std::string_view line) { return felt(line, true); };
   m.like = like;
   m.alike = [](std::string_view a, std::string_view b) {
     std::vector<float> v(a.size() / sizeof(float));
@@ -117,8 +121,9 @@ TEST_CASE("remind: a memory is read as the store wrote it, its subjects among it
 }
 
 TEST_CASE("remind: what a line is about comes first, and what it is not about doesn't come") {
-  const std::vector<Memory> all = kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship was lost at sea."),
-                                        keepsake("k3", "They buried a friend by the road."), keepsake("k4", "They laugh loudly.")});
+  const std::vector<Memory> all =
+      kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "Their ship was lost at sea."),
+            keepsake("k3", "They buried a friend by the road."), keepsake("k4", "They laugh loudly.")});
   const MeaningSearch m = net();
   TalkMoment at;
   at.line = "Will you sail again?";
@@ -136,12 +141,15 @@ TEST_CASE("remind: what a line is about comes first, and what it is not about do
 }
 
 TEST_CASE("remind: a net's numbers are asked for once a line, also when a reply is asked for again") {
-  const std::vector<Memory> all = kept({keepsake("k1", "They bake their own bread.")});
+  std::vector<Keepsake> ks = {keepsake("k1", "They bake their own bread.")};
+  for (int i = 2; i <= 9; ++i)
+    ks.push_back(keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i)));
+  const std::vector<Memory> all = kept(ks);
   MeaningSearch m = net();
   int asked = 0;
   m.line = [&](std::string_view line) {
     ++asked;
-    return felt(line);
+    return felt(line, true);
   };
   TalkMoment at;
   at.line = "Is the oven warm?";
@@ -162,7 +170,8 @@ TEST_CASE("remind: a net's numbers are asked for once a line, also when a reply 
 
 TEST_CASE("remind: without numbers a shared rare word brings a memory back, a common one doesn't") {
   std::vector<Keepsake> ks;
-  for (int i = 1; i <= 40; ++i) ks.push_back(keepsake("k" + std::to_string(i), "They spoke of roads and weather, day " + std::to_string(i) + "."));
+  for (int i = 1; i <= 40; ++i)
+    ks.push_back(keepsake("k" + std::to_string(i), "They spoke of roads and weather, day " + std::to_string(i) + "."));
   ks.push_back(keepsake("k41", "They owe the ferryman a silver ring."));
   const std::vector<Memory> all = kept(ks, false);
   TalkMoment at;
@@ -175,7 +184,8 @@ TEST_CASE("remind: without numbers a shared rare word brings a memory back, a co
 }
 
 TEST_CASE("remind: a memory whose numbers are still to come is found by its words beside those that have some") {
-  std::vector<Memory> all = kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "They owe the ferryman a silver ring.")});
+  std::vector<Memory> all =
+      kept({keepsake("k1", "They bake their own bread."), keepsake("k2", "They owe the ferryman a silver ring.")});
   all[1].model.clear();
   all[1].vec.clear();
   const MeaningSearch m = net();
@@ -185,8 +195,8 @@ TEST_CASE("remind: a memory whose numbers are still to come is found by its word
 }
 
 TEST_CASE("remind: people, subjects and the thread of the talk settle what lies close together") {
-  std::vector<Keepsake> ks = {keepsake("k1", "The ship was old."), keepsake("k2", "The ship was new."), keepsake("k3", "The ship was red."),
-                              keepsake("k4", "The ship was blue.")};
+  std::vector<Keepsake> ks = {keepsake("k1", "The ship was old."), keepsake("k2", "The ship was new."),
+                              keepsake("k3", "The ship was red."), keepsake("k4", "The ship was blue.")};
   ks[1].about = "npc:boc";
   ks[2].actors = {"persona:sellen"};
   ks[3].keys = {"places.sea"};
@@ -216,22 +226,30 @@ TEST_CASE("remind: people, subjects and the thread of the talk settle what lies 
   CHECK(r[0].by == RemindedBy::Kin);
 }
 
-TEST_CASE("remind: of two memories that tell the same thing one comes") {
-  const std::vector<Memory> all = kept({keepsake("k1", "Their ship was lost at sea.", 0.3), keepsake("k2", "They lost a ship on the sea.", 0.65),
-                                        keepsake("k3", "They bake bread on a ship.")});
+TEST_CASE("remind: a memory as near to another as a second telling waits for the rest, and isn't dropped") {
+  const std::vector<Memory> all =
+      kept({keepsake("k1", "Their ship was lost at sea.", 0.3), keepsake("k2", "They lost a ship on the sea.", 0.65),
+            keepsake("k3", "They bake bread on a ship.")});
   const MeaningSearch m = net();
   TalkMoment at;
   at.line = "Were you ever at sea?";
-  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k2", "k3"});
-  // Nor one that tells what is shown already.
+  CHECK(ids(all, reminded(all, at, &m, {}, 2)) == std::vector<std::string>{"k2", "k3"});
+  // It may as well say the opposite ("I owe them", "They owe me"), so it comes where there is room.
+  CHECK(ids(all, reminded(all, at, &m, {}, 5)) == std::vector<std::string>{"k2", "k3", "k1"});
   const std::vector<std::string> shown = {"k1"};
-  CHECK(ids(all, reminded(all, at, &m, shown, 5)) == std::vector<std::string>{"k3"});
+  CHECK(ids(all, reminded(all, at, &m, shown, 5)) == std::vector<std::string>{"k3", "k2"});
+  // The very same words are told once.
+  const std::vector<Memory> same =
+      kept({keepsake("k1", "Their ship was lost at sea."), keepsake("k2", "Their ship was lost at sea.")});
+  CHECK(reminded(same, at, &m, {}, 5).size() == 1);
+  CHECK(reminded(same, at, &m, shown, 5).empty());
 }
 
 TEST_CASE("remind: the block gets what is brought back in the room of the lightest, the nearest last") {
   Journal j;
   std::vector<Keepsake> ks;
-  for (int i = 1; i <= 7; ++i) ks.push_back(keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i) + ".", 0.1 * i));
+  for (int i = 1; i <= 7; ++i)
+    ks.push_back(keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i) + ".", 0.1 * i));
   ks[6].basis = Keepsake::Basis::Seen;
   j.keepsakes = ks;
   std::vector<Keepsake> every = ks;
@@ -239,12 +257,12 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
   every.back().basis = Keepsake::Basis::Seen;
   every.push_back(keepsake("k21", "They bake bread on a ship."));
   every.back().check_key = "slew:x";
-  every.push_back(keepsake("k22", "They sail for a dead king.", 0.3));
+  every.push_back(keepsake("k22", "They sail past an old grave.", 0.3));
   every.back().basis = Keepsake::Basis::Heard;
   const std::vector<Memory> all = kept(every);
   BlockNow now;
-  now.spoken = true;
-  TarnishedBlock b = tarnished_block({}, &j, now);
+  const proto::PersonaFacts met{"keeper", {proto::FactRow{std::string(fact::kMetCount), "1", std::nullopt, 0}}};
+  TarnishedBlock b = tarnished_block(&met, &j, now);
   REQUIRE(b.seen.size() + b.proved.size() + b.said.size() + b.heard.size() == 7);
   const MeaningSearch m = net();
   TalkMoment at;
@@ -270,15 +288,15 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
   CHECK(b.cap == kBlock8Cap + 3 * kRemindedRoom);
   CHECK(block_tokens(b) <= b.cap);
   // Three at most: those that are there for their weight, and nothing beside them.
-  b = tarnished_block({}, &j, now);
+  b = tarnished_block(&met, &j, now);
   CHECK(remind(b, all, at, &m, 3, nullptr).ids.empty());
   CHECK(b.reminded.empty());
   CHECK(b.seen.size() + b.said.size() == 3);
   // One on the list that the line is about moves over, and isn't told twice.
-  j.keepsakes[3].text = "They were born on a ship.";
+  j.keepsakes[3].text = "They were born on a ship, bake bread and buried two brothers.";
   every[3].text = j.keepsakes[3].text;
   const std::vector<Memory> moved = kept(every);
-  b = tarnished_block({}, &j, now);
+  b = tarnished_block(&met, &j, now);
   (void)remind(b, moved, at, &m, 8, nullptr);
   CHECK(std::ranges::count(b.said, std::string("k4"), &TarnishedBlock::Line::id) == 0);
   CHECK(std::ranges::count(b.reminded, std::string("k4"), &TarnishedBlock::Line::id) == 1);
@@ -286,11 +304,13 @@ TEST_CASE("remind: the block gets what is brought back in the room of the lighte
 
 TEST_CASE("remind: a talk that brings nothing back leaves the block as it was, within the setting") {
   Journal j;
-  for (int i = 1; i <= 7; ++i) j.keepsakes.push_back(keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i) + ".", 0.1 * i));
+  for (int i = 1; i <= 7; ++i)
+    j.keepsakes.push_back(
+        keepsake("k" + std::to_string(i), "They laughed at story " + std::to_string(i) + ".", 0.1 * i));
   const std::vector<Memory> all = kept(j.keepsakes);
   BlockNow now;
-  now.spoken = true;
-  const TarnishedBlock before = tarnished_block({}, &j, now);
+  const proto::PersonaFacts met{"keeper", {proto::FactRow{std::string(fact::kMetCount), "1", std::nullopt, 0}}};
+  const TarnishedBlock before = tarnished_block(&met, &j, now);
   TarnishedBlock b = before;
   const MeaningSearch m = net();
   TalkMoment at;

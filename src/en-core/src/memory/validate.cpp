@@ -445,7 +445,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       ++v.same_moment;
       continue;
     }
-    // The weight as one of three words; the one the job showed for a keepsake leaves it as it was. A number, which the
+    // The weight as one of four words; the one the job showed for a keepsake leaves it as it was. A number, which the
     // job took before, is read still.
     const auto weighed = [&]() -> double {
       const auto it = item.find("weight");

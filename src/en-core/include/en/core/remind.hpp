@@ -29,7 +29,7 @@ namespace en::core {
 struct MeaningSearch {
   std::string model;
   float least = 0;  // from here on a memory may be what a line is about
-  float twin = 1;   // from here on two memories tell the same thing
+  float twin = 1;   // from here on two may be one thing told twice: the second waits for room
   std::function<std::vector<float>(std::string_view line)> line;
   std::function<float(std::span<const float> line, std::string_view kept)> like;
   std::function<float(std::string_view kept, std::string_view other)> alike;
@@ -60,8 +60,8 @@ struct TalkNumbers {
   std::vector<float> line, whole;
 };
 
-// The memories `moment` brings back, the best first, at most `most`: none told in `shown` already, and of two that tell
-// the same thing the better one.
+// The memories `moment` brings back, the best first, at most `most`: none told in `shown` already, and what lies as near
+// to another as a second telling (or its opposite, which a net can't tell from one) after all the rest.
 [[nodiscard]] std::vector<Reminded> reminded(std::span<const Memory> all, const TalkMoment& moment,
                                              const MeaningSearch* meaning, std::span<const std::string> shown,
                                              std::size_t most, TalkNumbers* numbers = nullptr);
