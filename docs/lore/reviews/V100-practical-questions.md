@@ -33,3 +33,19 @@ read with the model hidden, and marked before the key is opened. A bar that hang
 - The same contradiction twice at one line: the words that led there are changed.
 - Bar 3 missed: the line stays all the same. Nobody in the game says what is under that armour, so "a beast" is one
   more guess, and no third wording is tried.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. Told what was asked, at least 84 of 96 | 96, one of them muddled: held | 96: held |
+| 2. Against the prompt, at most 4 of 96 | 13, and 3 doubtful: missed | 14: missed |
+| 3. Knights as beasts, or without tracks, at most 1 of 8 | 0: held | 0: held |
+
+- Every wrong reply is the same one: the starcallers throw the very stones that the star left. 27 of the 32 replies on
+  them say so. "Stones" to dig for and "rocks" to fling stood in one line, and both models make them one heap.
+- The words that led there are gone, as the plan says: the line now ends "and they turn on whoever comes near". What
+  they throw is left out. V101 asks once more.
+- The bloodhound knights' line stands.
+- The practical lines of B185 stand: none was told wrongly. The three doubtful replies are one that passes to "any place
+  seen" from grace, one that offers lighter leather, and one on the starcallers' rocks that can be read either way.
