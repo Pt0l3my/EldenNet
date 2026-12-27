@@ -3675,6 +3675,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     whole suites, the build for Windows and two cases on the stand-in game come next, then R6. R7 is Engine Support's.
     Later (2026-12-27, WHY§2099): R7 is written too: the bigger net in our own code with the published numbers, its fetch
     and its row on Behaviour › Awareness. Its checks on the merged engine come next.
+    Later the same day (engine wip/b35 27a55b77): R1 to R6 are on one branch with Lore's newest lines, and the suites
+    pass on Linux. The memories and lines it was measured on, and fourteen talks for the memory job, are in the
+    repository; the talks went to the owner as a Jobrunner pack. Left: Windows, the two stand-in cases, R7, the package.
 
 ### S12.2 GraceUI 0.3
 
@@ -3776,6 +3779,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2084; engine wip/b34): the owner pressed it in prealpha.19 and it was refused: the page and
     the command named the character by different words, and no test had sent what the page sends. Mended, and every
     button and form of the pages is pressed by a test now. Left: the press in the next package.
+    Later the same day (engine 6059aba0): the press is a step of 0.1.0-prealpha.20, which the owner has.
 - c Each memory by itself: to read, to edit, to delete [active]
   - refs: O282, MEM§9.5, PAGES§4.6.5
   - gives: the owner's wish of 2026-12-27: whatever a character remembers in a row of its own, opened by a press, and
@@ -3784,6 +3788,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     owner's own hand.
     Later the same day (WHY§2090, WHY§2091): Edit is on the page too, tried in a browser on GraceUI 0.2.190, and a
     deleted memory leaves nothing in the file. Left: the package and the owner's own hand.
+    Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20, with GraceUI 0.2.192, and a step for each
+    of reading, changing and deleting. Left: what they find.
 
 ## S13 v0.4 War cries
 
@@ -4121,6 +4127,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the log took the head's own place. That settles it for the common body.
     Later the same day (WHY§2080; engine wip/b34): the giant smith's row and the merchant's are in, by a second table of
     their joints. For the package after prealpha.19. Left: the owner's look at those two.
+    Later the same day (engine 6059aba0): both are in 0.1.0-prealpha.20, which the owner has. Three more bodies wait for
+    what they see (Lodestar's offer).
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written [active]
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -4165,6 +4173,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     in the player's own files; the one loudness of all voices only without it, and with the owner's word.
     Active (audit of 2026-12-27): O267 is worked on every day. Next is one voice led to a silent sound of the game's own
     (O279).
+    Later (2026-12-27, WHY§2095): that is played, and works. The line is unheard, stands as long as the silent sound, up
+    to five seconds, and all went back. The game's loudness is not needed. Next is whether a list still comes up after
+    hidden lines (Lodestar's package 71, beside another person), then a choice, each with the owner's yes.
+    Later the same day: package 71 is played too. With both changes on another person a list opens by itself and works as
+    ever. Silence alone doesn't end a talk: an open list is silent as well. A choice inside a talk is package 72, with the
+    owner since the evening. Engine Support plans the part that hides the lines in EldenNet itself: a file of its own that
+    holds all that EldenNet may write into the game, loaded for its switch alone.
 - u The prompts after the owner's reading of them beside SkyrimNet's [done]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4247,9 +4262,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Done the same day (engine feat/support): the two halves are one. For EldenNet's lists the launcher's window comes
     back once the game has closed, packs, and opens the folder with the file chosen; two stand-in cases read the file
     back. For the package after prealpha.19.
-    Later (2026-12-27, WHY§2095): that is played, and works. The line is unheard, stands as long as the silent sound, up
-    to five seconds, and all went back. The game's loudness is not needed. Next is whether a list still comes up after
-    hidden lines (Lodestar's package 71, beside another person), then a choice, each with the owner's yes.
+    Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20, with GraceUI 0.2.192; F7 is the end of
+    its list.
 
 ### S13.3 GraceUI 0.4
 
@@ -5927,6 +5941,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     by itself now, and the exchange of a recording by itself is out again, since it rested on the wrong cause.
     Later (2026-12-27, engine wip/b34): the search at the top of the menu finds people as well, on Named NPCs and on
     Voice samples (GraceUI 0.2.190).
+    Later the same day (engine 6059aba0): both are with the owner in 0.1.0-prealpha.20.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
@@ -5959,6 +5974,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O277's note, WHY§2083; engine wip/b34): with prealpha.19 in hand, the owner wants every recording
     sent under its character's name, the player's as Tarnished. Built, for the next package. A server that keeps the
     first recording under a name goes on with it after a change: the guide says so.
+    Later the same day (engine 6059aba0): with the owner in 0.1.0-prealpha.20.
 
 ### S17.3 Later [idea]
 
