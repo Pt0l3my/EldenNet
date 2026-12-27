@@ -1123,6 +1123,38 @@ TEST_CASE("barks: a fighter's call says that the Tarnished struck first where it
   CHECK(told(true, true) == "Struck first: <>");
 }
 
+TEST_CASE("barks: the moment's own words say who struck first, in the three moments of being struck alone") {
+  const Skirmish f;
+  const Card card = f.soldier();
+  const auto told = [&](const char* trigger, StruckFirst::When when) {
+    FightAsk ask;
+    ask.card = &card;
+    ask.key = PoolKey{card.id, card.hash, card.variants[0].id, trigger, "vs:tarnished"};
+    ask.struck_first = when;
+    const auto sent = fight_messages(f.prompts, ask);
+    REQUIRE(sent.has_value());
+    std::string all;
+    for (const proto::Message& m : *sent) {
+      for (const proto::Part& part : m.parts) all += part.text;
+    }
+    return all;
+  };
+  using enum StruckFirst::When;
+  const std::string first = "The Tarnished, a living warrior, struck first; the speaker had no quarrel with them.";
+  for (const char* trigger : {"struck_hard", "low_hp"}) {
+    CAPTURE(trigger);
+    CHECK(told(trigger, Now).find(first) != std::string::npos);
+    CHECK(told(trigger, Earlier) == told(trigger, Now));
+    CHECK(told(trigger, No).find("struck first") == std::string::npos);
+  }
+  CHECK(told("engaged", Now).find("The moment: the Tarnished, a living warrior, has just struck the speaker") !=
+        std::string::npos);
+  CHECK(told("engaged", Now).find("caught sight") == std::string::npos);
+  CHECK(told("engaged", No).find("has just caught sight of the Tarnished") != std::string::npos);
+  CHECK(told("engaged", Earlier) == told("engaged", No));
+  for (const char* trigger : {"ally_fell", "foe_fell"}) CHECK(told(trigger, Now) == told(trigger, No));
+}
+
 TEST_CASE("barks: a fighter who asks nothing once struck first has a short line there, and asks elsewhere") {
   const auto questions = [](bool asks, bool struck_first) {
     Skirmish f;

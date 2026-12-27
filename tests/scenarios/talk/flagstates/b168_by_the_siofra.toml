@@ -1,0 +1,20 @@
+# Blaidd by the river under the earth, looking for the way into the hidden city (B168; V89 on docs/lore). Invented test
+# data, our own: catalogue aliases and their values; an alias not listed reads false. No flag id and no text of the game.
+schema = 1
+state = "b168_by_the_siofra"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable", "underground"]
+region = "underground"
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"blaidd.darriwil" = true
+"blaidd.sworn" = true
+"blaidd.searching" = true
+"ranni.met_in_tower" = true
+"ranni.in_service" = true

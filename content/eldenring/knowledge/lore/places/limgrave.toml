@@ -383,6 +383,7 @@ review  = "B154-caves-and-tombs-by-name"
 
   [[entry.part]]
   id      = "deathtouched"
+  subjects = ["region:stormhill"]
   topics  = ["deathtouched catacombs", "deathtouched"]
   near    = ["any tombs", "any catacombs", "tombs are there", "catacombs are there", "tombs around", "catacombs around", "are there tombs", "are there catacombs"]
   lexicon = ["Deathtouched", "Catacombs", "Stormhill"]
@@ -397,6 +398,7 @@ review  = "B154-caves-and-tombs-by-name"
 
   [[entry.part]]
   id      = "stormhill_gaol"
+  subjects = ["region:stormhill"]
   topics  = ["stormhill evergaol", "evergaol on stormhill", "gaol on stormhill"]
   lexicon = ["Stormhill", "Evergaol", "Godfrey", "Elden", "Lord"]
   text    = "The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days, who served Godfrey, the first Elden Lord."
@@ -409,7 +411,7 @@ subjects = ["region:stormhill"]
 when    = ["true"]
 spoiler = 0
 topics  = ["trader on the shore", "trader in the mistwood"]
-near    = ["merchant", "trader", "where can I buy", "who sells", "buy supplies", "buy arrows", "buy anything", "any shops"]
+near    = ["merchant", "trader", "where can I buy", "who sells", "any shops", "buy goods", "a shop"]
 src     = ["lore-note:places.limgrave.traders"]
 lexicon = ["Coastal", "Cave", "Fort", "Haight", "Saintsbridge", "Mistwood"]
 content = "base"

@@ -404,3 +404,13 @@ regions = ["mountaintops"]
 entries = ["lore.places.mountaintops.traders"]
 see = ["place.mountaintops_of_the_giants"]
 opens = "start"
+
+[[record]]
+id = "people.traders_under_the_earth"
+kind = "people"
+title = "The traders under the earth"
+themes = ["trade", "travel"]
+regions = ["underground"]
+entries = ["lore.places.underground.traders"]
+see = ["place.rivers_under_the_earth"]
+opens = "start"

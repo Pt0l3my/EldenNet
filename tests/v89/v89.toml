@@ -1,0 +1,45 @@
+# V89: who else is around, asked where somebody is and where nobody is, and what of the land one asks for in other words
+# (B166, B167, B168; docs/lore/reviews/V89 on docs/lore).
+#   eldennet-engine eval --set tests/v89/v89.toml --jobpack <folder>
+schema = 1
+name = "v89"
+
+[[run]]
+pack = "v89-who-is-near"
+code = "near"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v89-who-is-near"
+code = "near"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v89-who-is-near"
+code = "near"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v89-who-is-near"
+code = "near"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-corhyn.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v89-who-is-near"
+code = "near"
+kind = "test_question"
+scenario = "../scenarios/talk/v89-near-blaidd.toml"
+arms = ["positive"]
+repeat = 8

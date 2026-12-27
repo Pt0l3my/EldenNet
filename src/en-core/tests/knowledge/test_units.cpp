@@ -388,11 +388,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b154 = e.id.starts_with("lore.places.") && (e.id.ends_with(".caves") || e.id.ends_with(".tombs"));
     // Sheet B107: the ruins and towers that the map names.
     const bool b107 = e.id == "lore.places.liurnia.ruins" || e.id == "lore.places.weeping_peninsula.landmarks";
-    // Sheet B164: who rules a land; sheet B165: where its traders are to be found.
+    // Sheet B164: who rules a land; sheet B165: where its traders are to be found, and B168 under the earth.
     const bool b164 = e.id.starts_with("lore.places.") && e.id.ends_with(".rule");
-    const bool b165 = e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
+    const bool b168 = e.id == "lore.places.underground.traders";
+    const bool b165 = !b168 && e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
                         : b164 ? "B164-who-rules-here"
+                        : b168 ? "B168-questions-that-found-nothing"
                         : b165 ? "B165-where-to-find-a-trader"
                         : b107 ? "B107-ruins-and-towers-by-name"
                         : b104 ? "B104-what-else-one-asks"
@@ -586,7 +588,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
-                   "lore.places.underground.blood_palace", "lore.places.volcano_manor.house",
+                   "lore.places.underground.blood_palace", "lore.places.underground.traders",
+                   "lore.places.volcano_manor.house",
                    "lore.places.weeping_peninsula.headland", "lore.places.weeping_peninsula.landmarks",
                    "lore.places.weeping_peninsula.caves", "lore.places.weeping_peninsula.tombs",
                    "lore.places.weeping_peninsula.rule",
