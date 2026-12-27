@@ -2095,6 +2095,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2077 | 2026-12-27 | A question that takes the wrong thing for granted beats the line, unless one sentence holds both | FACT | `#lore` `#prompt` |
 | 2078 | 2026-12-27 | The name that stands with its line only once the player has said it does no harm | FACT | `#lore` `#recall` |
 | 2079 | 2026-12-27 | A record's title brings everything under it | METHOD | `#lore` `#recall` `#encyclopedia` |
+| 2080 | 2026-12-27 | A file for the player's own folder is made in ours, and moved there when it is whole | DECIDED | `#logs` `#launcher` `#privacy` |
 
 ## Entries
 
@@ -29538,3 +29539,19 @@ still names the person or the place.
 - In records of their own, and with topics that name no land, 9 of 1,635 questions still change, and none loses a line
   that answered it.
 - Only the comparison of all picks before and after shows it: each new line by itself looked right (Lore's sheet B180).
+
+### 2080. A file for the player's own folder is made in ours, and moved there when it is whole
+
+`2026-12-27` · DECIDED · `#logs` `#launcher` `#privacy` · refs: O258, O265, WHY 1904, WHY 2041
+
+- The owner wants one file of a test round by a key past its last step: logs, answers, notes and pictures, named by what
+  it is and the day. Pack all logs has all of it for a package's own list, so en-logs' `pack` takes three things more: a
+  folder and a name of the caller's, a focused job's folder, and the most of the pictures as a number or none.
+- Pack all logs clears its own folder: the archive before it goes, and a part file that a closed program left. In a
+  folder of the player's nothing of that is right. So such an archive stands in the logs folder until it is whole, and
+  only then moves, on Windows' word that no file has the name yet; else it is `-2`, `-3` and so on. Nothing half made is
+  ever left in the player's folder, and nothing there is replaced or removed.
+- A forget while it is made still takes it, from there too. One that is finished is the player's: a forget later leaves
+  it, as it leaves one that they downloaded.
+- A job's folder goes in whole, so what may not leave the PC is kept back by the name there: a save or a copy of one, a
+  dump, the keys' file, and other archives.
