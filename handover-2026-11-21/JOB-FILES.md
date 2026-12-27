@@ -274,6 +274,9 @@ split, or left out. The package's builder refuses a job with a longer wait; a st
 The dry run is read once more with one question: could someone who has never seen our
 notes walk there from this text alone?
 
+**A step names a box, a button or a page by the words that stand on it** (2026-12-27). At "Type kale in the search" the
+owner asked "which search?": the menu has more than one. Write the page, then the words on the box, then what to type.
+
 ## 6b. The panel, its keys, and a list of steps without a reading (O265, 2026-12-25)
 
 The owner asked for a panel in the game that says what to do, with checks and a screenshot. It is the rounds' own panel,
@@ -327,6 +330,14 @@ as long as the file is unchanged; `--steps-anew` begins at the first step.
 **Pictures beside a list** go by EldenNet's own looks (`set_look` on the watch block). None is taken at the title, during a
 load, on the status page or the system page, or where no look came or the last is older than two seconds. The test
 picture is deleted at once, because that folder goes out with the tester's logs.
+
+**From package 70 on the list is drawn in the game's own picture** (the owner's word, 2026-12-27; Engine's K1208 and
+K1209). GraceUI draws it, the one in the game's folder: a package carries none. If it is whole and new enough, the list
+is in the picture; else the panel's own window shows it as before, and the console says which and why. In a read round
+EldenNet connects to GraceUI for this alone: no key, no chord, no notice, no page. The keys in the table above stay the
+launcher's, and so does the note box, whose words the list shows while they are typed. The list leaves the picture for a
+press, a note and F9, and for every picture while the note box is open. F7 moves the list to the other side of the
+screen: no job may ask for F7. The sheet says in one bullet that GraceUI hooks the game's drawing and controls for it.
 
 ## 6c. Before a package is built again, its worth is weighed against its time (the owner's word, 2026-12-26)
 
