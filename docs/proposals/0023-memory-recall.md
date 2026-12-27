@@ -74,6 +74,28 @@ a character and journey; past that the lightest and oldest go, never one marked 
 playthrough's older versions still hold is taken in at the first start. Rolling back, Forget, a new journey and the
 page's Edit and Delete (O282) hold for a row as they do for the journal.
 
+*2026-12-27, before the store is built (y1.204, Quarry's reading; QY278):*
+
+- **One row a wording.** A row says whose memory it is, its number (`k12`), the journal version that wrote it, whether it
+  is held or over, and the memory itself as the journal writes it. A changed memory gets a further row; the newest one
+  counts. A rollback takes the rows of each journal version it takes, so a memory gets the words back that it had then.
+- **Written with the journal, in its transaction.** The store itself compares the new version's list with the newest
+  rows and writes what is new or changed. The core adds what never came on the list: a new memory lighter than all that
+  are kept, and what the memory model let go.
+- **Over is not left.** A memory that leaves the short list for want of room stays and is searched. One that the memory
+  model says no longer holds is over: its row says so, it is never recalled, and a rollback to before that brings it
+  back. In the versions written before this, a memory that left while its group had room to spare counts as let go and
+  isn't taken in; one that left a full list is.
+- **A number names one memory.** It was given again once its memory had left the list, which test/memory-numbers mends.
+  Where two memories of the old versions had the same number, the time of their first writing tells them apart: the
+  newer one is taken in under it.
+- **Edit and Delete go through every row** of that memory, as they go through every version of the journal, and take the
+  vectors made of its words along.
+- **No index of words.** The one reserved in the first tables was never filled, and it would keep a deleted word in the
+  file. It goes. Words are compared in memory, over the rows at hand.
+- **Vectors** belong to a row, one byte a number (384 bytes), with the name of the model that made them. The store's own
+  thread makes them while it has nothing else to do, a few at a time. A memory without one yet is found by its words.
+
 ### 5.2 What the memory job writes
 
 - **To be found again:** each new memory names people, places and things instead of "it" and "there".
@@ -82,6 +104,8 @@ page's Edit and Delete (O282) hold for a row as they do for the journal.
   forgotten. Code turns the word into a number and moves it by what it knows: a blow, a death, a promise proved.
 - Up to five new ones a talk, not three. The job is also shown the older memories the talk touches, so that it changes
   one instead of writing its twin.
+- **A word for "over":** it names the memories that no longer hold, a promise kept or a danger past. What it names
+  neither as kept nor as over only leaves the short list.
 
 ### 5.3 The search by meaning
 
@@ -103,8 +127,9 @@ For each reply, in this order:
    brought back stays near, so that a talk doesn't lose its thread.
 3. **Free places** go to the heaviest and newest, as today.
 
-They stand under "You remember of this:" (Lore's wording: it is what anybody would say aloud), the best one last. The block's bound grows with the number set. The
-same choice serves lines spoken unasked, with the place, the people and the event in place of the player's line.
+They stand under "You remember of this:" (Lore's wording: it is what anybody would say aloud), the best one last. The
+block's bound grows with the number set. The same choice serves lines spoken unasked, with the place, the people and
+the event in place of the player's line.
 
 ### 5.5 What the player sees
 
@@ -135,6 +160,7 @@ nobody can prepare, are searched by meaning.
 
 - No memory leaves the PC but in a prompt to the player's own provider, as today, and the pages on privacy say how many
   a reply carries.
-- A vector is made from a memory's words: it goes when the memory goes.
+- A vector is made from a memory's words: it goes when the memory goes. After a Delete, neither the word nor the vector
+  is left anywhere in the file; the test that looks for a deleted word looks in the rows too.
 - The model's file is data with a pinned sum, credited in THIRD_PARTY and the notices; it is fetched for the build and
   never committed.
