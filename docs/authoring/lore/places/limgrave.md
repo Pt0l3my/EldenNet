@@ -20,6 +20,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Lexicon:** none (the entry names no place by a proper noun; "the grassland", "the gate", "the castle").
 - **Later (B28, 2026-12-22):** [W] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a
   dragon's fire.
+- **Later (B172, 2026-12-27):** the line on the dragon, `roads#dragon`, is found by its name and by "the dragon at the
+  lake" in every land. The plain words "dragon" and "lake" find it in Limgrave only, for other lands have their own.
 
 ### east_woods: the misty woods and the howl
 - **Held to be so:**

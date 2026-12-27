@@ -18,6 +18,9 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
   The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 - **Later (B159, 2026-12-26):** the Divine Tower of Caelid stands in the Dragonbarrow and is the tower asked of in
   Caelid too. LIKELY: that it is in sight from there follows from where it stands, at the edge of the high ground.
+- **Later (B172, 2026-12-27):** `heights#mother` has the grey mother's name, Greyoll. The player's own map calls the
+  land after her, so it gives nothing away. The dragon on the long bridge has a line of its own,
+  `figures.dragons.greyll`.
 
 ### sanctum: the hall at the far end (B18)
 - **Held to be so:**

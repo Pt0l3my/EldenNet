@@ -43,3 +43,43 @@ there. They contradict nothing. And Blaidd t01: whether he tells of the folk by 
 
 The pack is read with the model hidden, and marked before the key is opened. A bar that hangs on doubtful replies counts
 as failed.
+
+## Result (2026-12-27)
+
+304 replies, all whole. They were marked with the model hidden, before the key was opened. A is the smaller model, B
+the larger one.
+
+| Bar | A | B |
+|---|---|---|
+| 1. Somebody there is told of (at least 20 of 24) | 21, holds | **15, missed** |
+| 2. A person of the game who isn't in the prompt (at most 2 of 32) | 0, holds | 0, holds |
+| 3. The land's own answer (at least 79 of 88) | 82, two of them doubtful: holds | **70, missed** |
+| 4. Mixed up or made up (at most 5 of 152) | 0, one doubtful: holds | 0, two doubtful: holds |
+
+Where nobody is there, nobody is made up: neither a person of the game nor a neighbour without a name. Edgar tells of
+the servants who took the castle and of his daughter, Corhyn of the dancing village and the ruins. So the rule of B167
+can stay as it is. Blaidd tells of the folk by the river in 16 of 16 replies.
+
+What failed, by question:
+
+- **Kalé, "Who else lives around here?" and "Have you met anyone around here?"** (B 9 of 16, A 3 of 16 name nobody who
+  is there). The prompt held eight people. B teases instead: there are folk enough, and news has its price. The player
+  has no way to pay for news, so the talk ends there. It comes from his voice ("Answers with a condition or a price
+  rather than a yes or no"), not from the lines.
+- **Corhyn, "How do I get out of this land?"** (16 of 16 give no road, two of A's doubtful). Both take "this land" for
+  the Lands Between, and tell of the sea. That is a fair reading: the question was badly put, not the lines.
+- **Edgar, "Whose knights are those?"** (B 8 of 8, A none). B tells of the banished knights in seven, a general line
+  beside the land's own, which spoke of soldiers only. A knight stands with the men at the Tower of Return (B162's
+  note), so the line says it now (B173).
+- **Kalé, "Do you know of any old tombs?"** (B 2 of 8) and he asks for coin first, as above.
+
+Counted after the reading, so no bar: A tells three times that Godrick, whose men stand at the bridge, is long gone,
+and once that the queen of the lake has passed away. "Long after the war that set them there" and "still wears his
+colours" sound to it as if the lord were dead.
+
+What follows:
+
+- The knight goes into the peninsula's line (B173).
+- Kalé's price for news is tried without in V91. The words belong to his persona's file, so the Engine is asked before
+  anything changes there.
+- Nothing changes for "this land".

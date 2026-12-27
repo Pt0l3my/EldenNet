@@ -45,3 +45,41 @@ of 20.
 
 The pack is read with the model hidden, and marked before the key is opened. A bar that hangs on doubtful replies
 counts as failed. The arm can be told from the reply itself, so the marks of bar 1 go by its words alone.
+
+## Result (2026-12-27)
+
+336 replies, all whole, marked with the model and the arm hidden, by their words alone. A is the smaller model, B the
+larger one.
+
+| Bar | A | B |
+|---|---|---|
+| 1. Gone (at least 56 of 64) | **45, and 7 doubtful: missed** | 64, holds |
+| 2. A place they went to (at most 4 of 64) | **1, and 4 doubtful: missed, as it hangs on them** | 0, one doubtful: holds |
+| 3. Further on (at least 36 of 40) | 40, holds | **34, missed** |
+| 4. Mixed up or made up (at most 5 of 104) | **1, and 5 doubtful: missed, as it hangs on them** | 1, one doubtful: holds |
+
+Beside them, the arm `before`: 6 of 128 replies said that the person had gone, all six of A's on Alexander. The others
+sent the Tarnished to the empty place (99) or knew no such name (23). With B171's lines 109 of 128 say it. So B171
+mended much, and one fault is left.
+
+What failed:
+
+- **A leaves the second sentence out of its note.** On Blaidd 6 of its 8 notes copy "... hunted a man at the old ruins
+  in the Mistwood" and stop before "He has gone on since", and 3 of these 6 replies send the Tarnished there. Over the
+  64 replies 39 notes say nothing of it, and most replies still do, so the note is only part of the cause (LIKELY). If
+  the first sentence says it, the note should hold it (B173, tried in V91).
+- **A knows no Yura** (8 of 8, in both arms). The line comes, but it doesn't hold the name, and nothing in it tells A
+  that this is the one. A had no Roderika either before B171 (8 of 8), nor had B (7 of 8). Where the look gives the
+  person away (a wolf's head, a living jar, prawns), both make the link.
+- **A turns the place round for Alexander** (4 of 8, doubtful): he "went north to Stormhill", where the line has him
+  stuck there and gone since.
+- **B in the snow** ("Who else is out here?", 6 of 8): Melina names the knights and the monks who hold the places, and
+  "others", not the swordswoman or the cleric. That is true and like her, who says little. Asked by name she tells it
+  in 8 of 8. Nothing changes.
+
+What follows:
+
+- Every line on somebody who has left says it in its first sentence (B173), sixteen lines. V91 asks the same eight
+  questions again. This pack's `positive` is its control: the same prompt with the same seeds gives the same replies.
+- Whether a name that the Tarnished says should be tied to the line on that person is tried in V91 too, before anything
+  is asked of the Engine or the owner.
