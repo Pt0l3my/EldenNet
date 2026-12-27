@@ -5937,6 +5937,15 @@ for name, way, check, what in (
 # a model or shown.
 def install_talk_reader(paths):
     install_talk_taken(paths)
+    # The number of the entry chosen last in a person's list, where --families keeps it: past the desk's copy.
+    layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
+    with open(layout) as f:
+        body = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert body.count(kinds) == 1, "the layout's open_kinds was not found"
+    with open(layout, "w") as f:
+        f.write(body.replace(kinds, kinds + ', npc_menu = { off = 0x100, ty = "u32", far = true, group = "ui", '
+                                            'status = "lead" }', 1))
     shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
 
 
@@ -5953,6 +5962,12 @@ def check_talk_reader(r):
          "the reader's steps: %s" % reader, failures)
     failures += any_line(r, "ELDENNET", "game_lines", what="unknown", lines=0, answers=0)
     failures += any_line(r, "ELDENNET", "game_lines", what="words", state="off")  # the fake game's table has none
+    # What the talk came to, in counts: its three lines, none of them named, and the one choice that the game's number
+    # showed, with no answers on offer to hold it against.
+    said = [e for e in r.events("ELDENNET", "game_lines") if e.get("what") == "said"]
+    print("what was said: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in said))
+    total = {k: sum(int(e.get(k, "-1")) for e in said) for k in ("named", "said", "offers", "chose", "on_offer")}
+    need(total == {"named": 0, "said": 3, "offers": 0, "chose": 1, "on_offer": 0}, "the counts: %s" % total, failures)
     talk = [(e.get("what"), e.get("ok"), e.get("lines")) for e in r.events("ELDENNET", "game_talk")]
     need(not any(what in ("asked", "answered") or (what == "met" and ok == "1") for what, ok, _ in talk),
          "a talk was taken over without its lines: %s" % talk, failures)
@@ -5963,6 +5978,7 @@ def check_talk_reader(r):
 case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
           "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1],
+          "--families", "1,30,35,2,35,41",
           "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,

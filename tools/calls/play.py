@@ -218,7 +218,13 @@ def taken(run):
     if ends:
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
-    heard = [f for f in lines if f.get("what") == "said"]
+    stretches = [f for f in lines if f.get("what") == "said"]
+    chose = sum(number(f, "chose") for f in stretches)
+    if chose:
+        known = sum(number(f, "chose") for f in stretches if number(f, "offers"))
+        said.append(f"Choices that the game's own number showed: {chose}; the answers on offer were known for {known}, and "
+                    f"{sum(number(f, 'on_offer') for f in stretches)} of these were one of them.")
+    heard = [f for f in stretches if number(f, "said")]
     if heard:
         firsts = [number(f, "first") for f in heard if number(f, "named")]
         s = f"The game itself spoke {times(len(heard))}"
