@@ -214,7 +214,7 @@ struct SoundBankReader {
       }
     }
     for (const auto& [number, actions] : events) {
-      SoundBank::Event& e = out.events_.emplace_back(SoundBank::Event{number, {}});
+      SoundBank::Event& e = out.events_.emplace_back(SoundBank::Event{number, {}, false});
       std::set<std::uint32_t> plays;
       for (const std::uint32_t action : actions) {
         const auto target = targets.find(action);
@@ -223,13 +223,13 @@ struct SoundBankReader {
           plays.insert(one->second);
         } else if (const auto many = below.find(target->second); many != below.end()) {
           if (many->second.size() > limits.max_steps - steps) {
-            out.cut_short_ = true;
+            out.cut_short_ = e.more = true;
             continue;
           }
           steps += static_cast<std::uint32_t>(many->second.size());
           plays.insert(many->second.begin(), many->second.end());
         } else if (!parents.contains(target->second)) {
-          ++out.elsewhere_;
+          ++out.elsewhere_, e.more = true;
         }
       }
       e.sounds.assign(plays.begin(), plays.end());

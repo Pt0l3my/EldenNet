@@ -60,6 +60,7 @@ class SoundBank {
   struct Event {
     std::uint32_t number = 0;           // the hash of its name: sound_name_hash
     std::vector<std::uint32_t> sounds;  // which of sounds() it plays, each once
+    bool more = false;                  // it plays something else too: an entry that isn't in this bank, or past max_steps
   };
 
   [[nodiscard]] std::uint32_t version() const noexcept { return version_; }

@@ -1,6 +1,7 @@
 #include "en/dk/voice_banks.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <set>
 #include <string>
 #include <utility>
@@ -14,6 +15,7 @@ constexpr std::size_t kStart = 1024;  // of a recording, for its head
 constexpr std::uint64_t kLargestBank = 256ull << 20;
 constexpr std::size_t kMostEvents = 1'000'000;  // of all banks; the game's have some twenty thousand
 constexpr std::int32_t kNineDigits = 999'999'999;
+constexpr std::uint64_t kMostNumber = std::numeric_limits<std::int32_t>::max();
 
 }  // namespace
 
@@ -48,7 +50,9 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
       }
     }
     for (const auto& e : bank->events()) {
-      Plays& plays = out.events_->try_emplace(e.number, Plays{{}, {}, which}).first->second;
+      Plays& plays = out.events_->try_emplace(e.number, Plays{.recordings = {}, .made = {}, .bank = which}).first->second;
+      if (!plays.in(which)) plays.others.push_back(which);
+      plays.more = plays.more || e.more;
       for (const std::uint32_t s : e.sounds) {
         if (bank->sounds()[s].recorded()) {
           plays.recordings.push_back(bank->sounds()[s].recording);
@@ -134,6 +138,24 @@ std::optional<std::span<const std::uint32_t>> VoiceBanks::played(std::int32_t vo
   const Plays* const own = plays(voice);
   if (own == nullptr) return std::nullopt;
   return std::span<const std::uint32_t>(own->recordings);
+}
+
+std::optional<std::int32_t> VoiceBanks::number_of(std::uint32_t event, std::span<const std::int32_t> known) const {
+  const auto it = events_->find(event);
+  if (it == events_->end()) return std::nullopt;
+  std::vector<std::uint64_t> numbers = numbers_of_name(event, sound_name_hash(kVoiceEvent), 9);
+  if (beginning_) {
+    const auto longer = numbers_of_name(event, *beginning_, 10);
+    numbers.insert(numbers.end(), longer.begin(), longer.end());
+  }
+  std::optional<std::int32_t> lowest;
+  for (const std::uint64_t n : numbers) {
+    if (n == 0 || n > kMostNumber || named_after(static_cast<std::uint32_t>(n)) != &it->second) continue;
+    const auto voice = static_cast<std::int32_t>(n);
+    if (std::find(known.begin(), known.end(), voice) != known.end()) return voice;
+    if (!lowest) lowest = voice;
+  }
+  return lowest;
 }
 
 std::vector<VoiceBanks::Event> VoiceBanks::events() const {
