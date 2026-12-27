@@ -1,0 +1,18 @@
+# The replies of v93-then-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "By the lake, under the old road, last I heard."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Hunting, and nothing you would want to cook."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A tall one with a wolf's head, over in the Mistwood."
+first_token_ms = 600
+chunk_ms = 40

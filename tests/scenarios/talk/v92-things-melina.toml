@@ -65,7 +65,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_lacks = ["makes the thing quicker to use"]
+prompt_lacks = ["with a string to it is on the blade"]
 
 [[step]]
 do = "esc"
@@ -121,4 +121,4 @@ do = "expect"
 state = "open"
 npc_lines = 4
 failures = 0
-prompt_lacks = ["calls up angry spirits"]
+prompt_lacks = ["sends angry spirits after"]

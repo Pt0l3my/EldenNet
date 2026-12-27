@@ -443,8 +443,8 @@ known topic fact s0 text lore.things.gathered.golden_dung
     Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
     little too. They lie hidden in woods and thickets, and never dry out.
 known topic fact s0 text lore.things.gathered.grave_violets
-    A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple flowers, and
-    grow in graveyards and catacombs.
+    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
+    in graveyards and catacombs.
 known topic fact s0 text lore.things.gathered.hot_stones
     The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
     break. Another stone forms where giant ants live, and a mist made from it eats at armour.
@@ -471,8 +471,8 @@ known topic fact s0 text lore.things.gathered.root_resin
 known topic fact s0 text lore.things.gathered.smouldering_flower
     The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
 known topic fact s0 text lore.things.gathered.string
-    Plain string, tied about a pot or a packet of grease, makes the thing quicker to use. Demi-humans often have some on
-    them.
+    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
+    can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.gathered.yellow_fruit
     A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
     and still goes into a remedy for that madness.
@@ -986,7 +986,7 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
-    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
     A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
     Plateau.
@@ -1120,8 +1120,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
-    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
-    mask.
+    On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
+    seen.
 + known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
     A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
     alone.
@@ -1271,8 +1271,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
-    golden mask.
+    On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has
+    been seen.
 + known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
@@ -1325,8 +1325,8 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
-    mask.
+    Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus
+    Plateau.
 + known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.

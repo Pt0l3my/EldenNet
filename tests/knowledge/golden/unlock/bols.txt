@@ -392,12 +392,24 @@ known topic fact s0 text lore.things.crafts.thrown
 known topic fact s0 text lore.things.from_the_land.fireflies
     Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
     whoever carries them.
+known topic fact s0 text lore.things.gathered.butterflies
+    Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and
+    arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it.
+known topic fact s0 text lore.things.gathered.blood_roses
+    A grease made with blood roses lets a blade draw more blood, and arrows are made with them too. They are red, and
+    grow where blood has soaked into the ground.
 known topic fact s0 text lore.things.gathered.cracked_crystal
     Poor, cracked crystal serves for throwing darts, and for arrowheads that splinter. It lies about in the crystal
     tunnels.
 known topic fact s0 text lore.things.gathered.crystal_buds
     The buds that have turned to crystal put magic into a blade's grease. They stand about Liurnia's lake, on young
     plants that never came to open.
+known topic fact s0 text lore.things.gathered.root_resin
+    Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
+    such roots, and by some trees above ground.
+known topic fact s0 text lore.things.gathered.string
+    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
+    can be flung behind one's back. Demi-humans often have some string on them.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -912,11 +924,11 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 + known topic fact s1 v1 lore.figures.dragons.makar#seen
     The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
 + known topic fact s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
-    Cuckoo's Evergaol stands empty now, a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one
-    held in it was a troll who had been a knight of Caria.
+    The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
+    in the west of Liurnia, north of the lesser Erdtree.
 + known topic fact s1 v1 lore.places.liurnia.tombs#malefactor
-    The Malefactor's Evergaol stands empty now, on the high ground in the south of Liurnia, looking over the lake. A
-    thief was held in it who stole forbidden fire.
+    The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
+    the high ground in the south of Liurnia, looking over the lake.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -942,13 +954,13 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
     The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
     outskirts of the capital, on the east side, and great chariots thunder along its passages.
 + known topic rumour s2 v1 lore.places.altus.tombs#lineage_gaol
-    The Golden Lineage Evergaol stands empty now, in the far south-west of Altus, near the Grand Lift of Dectus. One of
-    Godrick's own family was held in it, who grafted as he did.
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
-    The Sellia Evergaol stands empty now, on the high ground of the Dragonbarrow, above Sellia. One of the academy's
-    battlemages was held in its ring.
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 
 == bols @ midway
 = as @ after_godrick

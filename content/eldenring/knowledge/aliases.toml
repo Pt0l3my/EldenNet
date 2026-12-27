@@ -1107,7 +1107,7 @@ says  = ["silver people", "silver folk", "crawling people", "people who crawl"]
 topic = "albinauric"
 
 [[alias]]
-says  = ["flying city", "floating city", "city in the sky", "city in the storm"]
+says  = ["flying city", "floating city", "crumbling city", "city in the sky", "city in the storm"]
 topic = "floating in the sky"
 
 [[alias]]
@@ -1121,3 +1121,51 @@ topic = "crystal tear"
 [[alias]]
 says  = ["better skill", "new skill", "skill for my sword", "skill for my axe", "sword skill"]
 topic = "weapon skill"
+
+[[alias]]
+says  = ["big lift", "huge lift", "giant lift"]
+topic = "great lift"
+
+[[alias]]
+says  = ["castle in the snow", "castle up in the snow", "fort in the snow"]
+topic = "castle sol"
+
+[[alias]]
+says  = ["bowl on the mountain", "bowl of fire", "fire that never goes out", "fire never goes out"]
+topic = "giants' flame"
+
+[[alias]]
+says  = ["hand with rings", "hand wearing rings"]
+topic = "giant hand"
+
+[[alias]]
+says  = ["town with no people", "town with nobody", "town without people"]
+topic = "empty town"
+
+[[alias]]
+says  = ["people invade", "invade me", "invading me"]
+topic = "invader"
+
+[[alias]]
+says  = ["secret lift"]
+topic = "hidden snowfield"
+
+[[alias]]
+says  = ["dead prince"]
+topic = "murdered prince"
+
+[[alias]]
+says  = ["lived in these mountains", "lived in the mountains", "lived on this mountain"]
+topic = "mountain giants"
+
+[[alias]]
+says  = ["weapon as strong", "sword as strong", "blade as strong"]
+topic = "strengthen weapon"
+
+[[alias]]
+says  = ["else is about", "else is around", "anyone else about", "anyone else around", "is anyone about", "is anybody about", "anyone around", "anybody around"]
+topic = "people around here"
+
+[[alias]]
+says  = ["anybody else out here", "anybody else about", "anybody else around", "who else have you seen", "other travellers about", "alone out here", "is about these days", "is around these days"]
+topic = "people around here"
