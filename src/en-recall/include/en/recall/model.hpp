@@ -59,12 +59,12 @@ class Model {
   // The numbers of the pieces a text is cut into, its opening and closing ones among them.
   [[nodiscard]] virtual std::vector<std::int32_t> cut(std::string_view text, Side side) const = 0;
 
-  // The likeness from which on a memory may be what this very text is about, by its numbers as `Side::Asked`: `least`, or
-  // more for one that lies near to what people say to anybody ("How much is that?"), which else brings back whatever
+  // The likeness from which on a memory may be what this very text is about, by its numbers as `Side::Asked`: `least`,
+  // or more for one that lies near to what people say to anybody ("How much is that?"), which else brings back whatever
   // lies nearest. It is `least` for a net without a measure for it, and until `learn_everyday` is done.
   [[nodiscard]] float bound(std::span<const float> asked) const noexcept;
-  // Makes the numbers `bound` goes by, a hundred texts' worth of work (a few seconds of one processor at the slowest that
-  // the game runs on), once: whoever opens the model calls it, and others may ask all the while.
+  // Makes the numbers `bound` goes by, a hundred texts' worth of work (a few seconds of one processor at the slowest
+  // that the game runs on), once: whoever opens the model calls it, and others may ask all the while.
   void learn_everyday() const;
 
  protected:

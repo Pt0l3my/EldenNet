@@ -153,7 +153,7 @@ TEST_CASE("what is kept of a text is one byte a number, and is as alike as the t
   CHECK(pack(std::vector<float>(4, 0.0F)) == std::string(4, '\0'));
 }
 
-TEST_CASE("a text's own bound: more near to everyday lines, once they are learned, and the same for all without a measure") {
+TEST_CASE("a text's own bound: more near to everyday lines, once learned, and the same for all without a measure") {
   // The tiny net's file with a measure in its head.
   std::string file = fixture("tiny.model");
   std::uint32_t head = 0;
