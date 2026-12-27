@@ -190,14 +190,15 @@ TEST_CASE("store loop: the first quiet 250 ms after writes runs a passive checkp
   // The first checkpoint is due at once, after the open's writes.
   REQUIRE(wait_for([&] { return h->checkpoints() == 1; }));
   const auto after_first = fs::file_size(live);
-  // Few enough frames that SQLite's own checkpoint (at 1,000 pages) stays away, and rows long enough to need pages.
-  for (proto::EventId i = 0; i < 40; ++i) {
+  // Few enough frames that SQLite's own checkpoint (at 1,000 pages) stays away, and rows enough to need pages
+  // beside those that the tables the migrations dropped left free.
+  for (proto::EventId i = 0; i < 160; ++i) {
     proto::DbRequest r = append(2 + static_cast<std::uint64_t>(i), first + i, 61000 + i);
     std::get<db::Append>(r.op).event.text = std::string(500, 'x');
     REQUIRE(h->send(std::move(r)).has_value());
   }
-  const auto done = collect(*h, 40);
-  REQUIRE(done.size() == 40);
+  const auto done = collect(*h, 160);
+  REQUIRE(done.size() == 160);
   for (const proto::DbResult& r : done) CHECK(std::holds_alternative<db::Done>(r.result));
   std::this_thread::sleep_for(std::chrono::milliseconds(600));
   CHECK(h->checkpoints() == 1);  // within 10 s of the last: not yet
