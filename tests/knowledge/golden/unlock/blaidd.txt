@@ -179,31 +179,31 @@ known topic fact s0 text lore.customs.war.fighting#saddle
 known topic fact s0 text lore.customs.war.fighting#unseen
     Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
     unseen, and one stroke in the back does the work of many.
-known topic fact s0 text lore.figures.as_found.bernahl
+known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
-known topic fact s0 text lore.figures.as_found.kenneth
+known topic fact s0 v0 lore.figures.as_found.kenneth#seen
     A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to
     passers-by, sure that the land is owed to his house.
-known topic fact s0 text lore.figures.as_found.patches
+known topic fact s0 v0 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
-known topic fact s0 text lore.figures.as_found.rya
+known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
-known topic fact s0 text lore.figures.as_found.varre
+known topic fact s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
-known topic fact s0 text lore.figures.as_found.yura
+known topic fact s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
     kill their own kind, and warned travellers of the dragon there.
-known topic fact s0 text lore.figures.as_found.boc
+known topic fact s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
-known topic fact s0 text lore.figures.as_found.thops
+known topic fact s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
-known topic fact s0 text lore.figures.as_found.boggart
+known topic fact s0 v0 lore.figures.as_found.boggart#seen
     A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
     shallows, and has met strangers with a challenge.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
@@ -740,13 +740,13 @@ known topic rumour s0 text lore.customs.oaths.signs#stains
     they fell.
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
-known topic rumour s0 text lore.figures.as_found.roderika
+known topic rumour s0 v0 lore.figures.as_found.roderika#seen
     A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
     went on up to the castle.
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.
-known topic rumour s0 text lore.figures.as_found.alexander
+known topic rumour s0 v0 lore.figures.as_found.alexander#seen
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
@@ -1300,6 +1300,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - self - - s0 text quarry
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 - known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 text lore.places.caelid.rot_country
@@ -1323,6 +1324,9 @@ known topic rumour s0 text lore.things.wayside.stakes
     capital.
 + known topic fact s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -1386,6 +1390,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
@@ -1413,6 +1418,9 @@ known topic rumour s0 text lore.things.wayside.stakes
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
+    gone on since.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1561,14 +1569,65 @@ known topic rumour s0 text lore.things.wayside.stakes
 
 == blaidd @ late_on
 = as @ after_godrick
+- self - - s0 text quarry
+- known asked fact s0 text me_kept
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.kenneth#seen
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
+- known topic fact s0 v0 lore.figures.as_found.varre#seen
+- known topic fact s0 v0 lore.figures.as_found.yura#seen
+- known topic fact s0 v0 lore.figures.as_found.boc#seen
+- known topic fact s0 v0 lore.figures.as_found.thops#seen
+- known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v2 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
+- known topic rumour s0 v0 lore.figures.as_found.alexander#seen
+- known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
+- known topic rumour s0 text lore.places.volcano_manor.house#kin
+- known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
++ self - - s2 text sworn
+    This Tarnished has entered your lady's service too, so you speak her name to them: your lady is Ranni, of the lake
+    country's royal house, and you are her sworn blade.
++ self - - s2 text nokron
+    The two of you are to find Nokron, the Eternal City, for your lady. It lies somewhere under Limgrave. You mean to go
+    down by the well in the Mistwood and look for the road from there.
++ known asked fact s2 text me_family
+    You and your lady were brought up together, like brother and sister, and the queen her mother was glad of it. Of any
+    other family you don't speak.
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s1 v1 lore.figures.as_found.kenneth#seen
+    A nobleman in a rich robe, of the house of Haight, called down to passers-by from a ruin in the east of Limgrave for
+    a time. He has gone down from it since.
++ known topic fact s1 v1 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since.
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.varre#seen
+    A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been
+    there of late.
++ known topic fact s1 v1 lore.figures.as_found.yura#seen
+    A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their
+    own kind. He has gone on since.
++ known topic fact s1 v1 lore.figures.as_found.boc#seen
+    A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late.
++ known topic fact s2 v1 lore.figures.as_found.thops#seen
+    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
++ known topic fact s2 v1 lore.figures.as_found.boggart#seen
+    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
+    He has gone on since.
++ known topic fact s3 v1 lore.figures.as_found.hyetta#seen
+    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
+    She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1582,10 +1641,17 @@ known topic rumour s0 text lore.things.wayside.stakes
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v4 lore.powers.grace.road#on
-    Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
+    gone on since.
++ known topic rumour s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
     A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
     golden mask.
@@ -1608,13 +1674,26 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic rumour s3 text lore.places.underground.blood_palace
     In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
     dynasty to begin.
++ known topic fact s2 text lore.places.volcano_manor.house#kin
+    Rykard was born to Rennala, the lake country's queen, and to Radagon, the champion who left her.
++ known topic fact s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s2 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 
 == blaidd @ midway
 = as @ after_godrick
 - self - - s0 text quarry
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic rumour s1 v2 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
+- known topic rumour s0 v0 lore.figures.as_found.alexander#seen
 - known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
@@ -1630,7 +1709,12 @@ known topic rumour s0 text lore.things.wayside.stakes
 + self - - s2 text festival
     The way you seek stays shut until the general in the east is brought down, so you have come to his castle to see it
     done in the festival's fight.
-+ known topic fact s0 text lore.figures.as_found.hyetta
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1643,6 +1727,12 @@ known topic rumour s0 text lore.things.wayside.stakes
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
+    gone on since.
++ known topic rumour s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.

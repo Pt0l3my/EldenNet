@@ -56,6 +56,20 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "weeping_peninsul
 "prisoner.freed" = true
 "prisoner.asks_curses" = true
 "prisoner.dead" = true
+# Those who have left the place where anyone finds them (B171).
+"patches.lake" = true
+"yura.near_academy" = true
+"blaidd.sworn" = true
+"varre.audience" = true
+"boc.collapsed" = true
+"boc.things_back" = true
+"alexander.tunnel" = true
+"thops.dead" = true
+"jerren.at_the_body" = true
+"kenneth.at_fort" = true
+"rya.on_plateau" = true
+"irina.letter_taken" = true
+"hyetta.at_door" = true
 # Those who went on (B169).
 "corhyn.found_master" = true
 "millicent.went_on" = true

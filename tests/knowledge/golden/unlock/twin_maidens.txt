@@ -86,25 +86,25 @@ known topic fact s0 text lore.customs.war.fighting#saddle
 known topic fact s0 text lore.customs.war.fighting#unseen
     Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
     unseen, and one stroke in the back does the work of many.
-known topic fact s0 text lore.figures.as_found.bernahl
+known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
-known topic fact s0 text lore.figures.as_found.patches
+known topic fact s0 v0 lore.figures.as_found.patches#seen
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
-known topic fact s0 text lore.figures.as_found.blaidd
+known topic fact s0 v0 lore.figures.as_found.blaidd#seen
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
-known topic fact s0 text lore.figures.as_found.varre
+known topic fact s0 v0 lore.figures.as_found.varre#seen
     A courteous man in a white mask has been seen where newcomers first come up into Limgrave, greeting each one and
     offering counsel.
 known topic fact s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
-known topic fact s0 text lore.figures.as_found.yura
+known topic fact s0 v0 lore.figures.as_found.yura#seen
     A warrior of a far country has been seen camping under a ruined road by Agheel Lake. He was hunting Tarnished who
     kill their own kind, and warned travellers of the dragon there.
-known topic fact s0 text lore.figures.as_found.alexander
+known topic fact s0 v0 lore.figures.as_found.alexander#seen
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
@@ -362,7 +362,7 @@ known topic rumour s0 text lore.figures.as_found.gostoc
 known topic rumour s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.
-known topic rumour s0 text lore.figures.as_found.boc
+known topic rumour s0 v0 lore.figures.as_found.boc#seen
     A small voice has been heard calling from the brush by the road near Agheel Lake, with nobody there to be seen.
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
@@ -540,11 +540,15 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 
 == twin_maidens @ after_radahn
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.dung_eater
@@ -741,13 +745,37 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 
 == twin_maidens @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
+- known topic fact s0 v0 lore.figures.as_found.blaidd#seen
+- known topic fact s0 v0 lore.figures.as_found.varre#seen
+- known topic fact s0 v0 lore.figures.as_found.yura#seen
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.boc#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s1 v1 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since.
++ known topic fact s2 v1 lore.figures.as_found.blaidd#seen
+    A tall warrior with the head of a wolf hunted a man for a time at the old ruins in the Mistwood. He has gone on
+    since.
++ known topic fact s2 v1 lore.figures.as_found.varre#seen
+    A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been
+    there of late.
++ known topic fact s1 v1 lore.figures.as_found.yura#seen
+    A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their
+    own kind. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
     Corhyn has left the Roundtable Hold.
 + known topic fact s3 text lore.figures.the_hold.gideon#left
@@ -783,8 +811,13 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.figures.as_found.boc#seen
+    A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
     A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
     golden mask.
@@ -804,8 +837,16 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 
 == twin_maidens @ midway
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.bernahl#seen
+- known topic fact s0 v0 lore.figures.as_found.alexander#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
++ known topic fact s2 v1 lore.figures.as_found.bernahl#seen
+    A veteran knight, beasts worked on his silver helm, long kept the Warmaster's Shack on Stormhill, and gave lessons
+    there in the arts of battle. He has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.alexander#seen
+    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
+    on since.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
     Corhyn has left the Roundtable Hold.
 + known topic fact s2 text lore.figures.the_hold.rogier#asleep

@@ -564,14 +564,14 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
-known topic fact s0 text lore.figures.as_found.rya
+known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
-known topic fact s0 text lore.figures.as_found.thops
+known topic fact s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
-known topic fact s0 text lore.figures.as_found.boggart
+known topic fact s0 v0 lore.figures.as_found.boggart#seen
     A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
     shallows, and has met strangers with a challenge.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
@@ -1386,6 +1386,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
+- known topic fact s0 v0 lore.figures.as_found.thops#seen
+- known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
@@ -1415,6 +1418,16 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.thops#seen
+    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
++ known topic fact s2 v1 lore.figures.as_found.boggart#seen
+    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
+    He has gone on since.
++ known topic fact s3 v1 lore.figures.as_found.hyetta#seen
+    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
+    She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1437,6 +1450,7 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 
 == seluvis @ midway
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
@@ -1444,7 +1458,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s0 text lore.figures.as_found.hyetta
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

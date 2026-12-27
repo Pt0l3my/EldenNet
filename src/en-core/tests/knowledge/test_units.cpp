@@ -335,6 +335,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                            e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
+    // Sheet B171: those who leave the place where anyone finds them, with a second wording from then on.
+    static constexpr std::string_view kLeft[] = {"bernahl", "kenneth", "patches", "roderika", "blaidd",
+                                                 "jerren",  "rya",     "varre",   "yura",     "boc",
+                                                 "alexander", "thops", "boggart", "hyetta"};
+    const bool b171 = in(".figures.as_found.") &&
+                      std::any_of(std::begin(kLeft), std::end(kLeft),
+                                  [&e](std::string_view who) { return e.id.ends_with("." + std::string(who)); });
     // Sheet B170: things that people pick up, and the carriages.
     const bool b170 = e.id == "lore.customs.roads.carriages" || e.id == "lore.things.flasks.crystal_tears" ||
                       e.id == "lore.things.keys_and_tokens.rune_arcs" ||
@@ -400,6 +407,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b165 = !b168 && e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
                         : b164 ? "B164-who-rules-here"
+                        : b171 ? "B171-who-has-left"
                         : b170 ? "B170-things-picked-up"
                         : b169 ? "B169-those-who-went-on"
                         : b168 ? "B168-questions-that-found-nothing"

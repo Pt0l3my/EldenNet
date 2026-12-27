@@ -1143,7 +1143,8 @@ TEST_CASE("B142: the shipped library knows its people by their looks") {
   // Questions of a reader who had not seen the words.
   CHECK(asked("Who's the skinny one-armed fellow sneaking around the castle gate?").find(" lore.figures.as_found.gostoc=0") !=
         std::string::npos);
-  CHECK(asked("Who is that little hairy fellow who turned into a bush?").find(" lore.figures.as_found.boc=0") != std::string::npos);
+  CHECK(asked("Who is that little hairy fellow who turned into a bush?").find(" lore.figures.as_found.boc#seen=0") !=
+        std::string::npos);
   CHECK(asked("Ran into a sorcerer with a towering hat and a thin sword. Who was that?").find(" lore.figures.as_found.rogier#seen=0") !=
         std::string::npos);
   // Small talk finds nobody by them.
@@ -1311,7 +1312,9 @@ std::string found_people(const UnitsWorld& w, const std::string& speaker, const 
 }
 
 bool among(const std::string& found, const std::string& one) {
-  return (" " + found + " ").find(" " + one + " ") != std::string::npos;
+  // A line with a second wording stands in a part of its own.
+  return (" " + found + " ").find(" " + one + " ") != std::string::npos ||
+         (" " + found + " ").find(" " + one + "#seen ") != std::string::npos;
 }
 
 TEST_CASE("B167: who else is around here is whoever of this land is there still") {

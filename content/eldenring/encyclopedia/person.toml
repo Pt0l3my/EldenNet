@@ -500,7 +500,7 @@ title = "Varré"
 themes = ["travel", "outcasts"]
 entries = ["lore.figures.as_found.varre"]
 see = ["place.roads_of_limgrave"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "varre"
@@ -524,7 +524,7 @@ title = "Boc"
 themes = ["craft", "outcasts"]
 entries = ["lore.figures.as_found.boc"]
 see = ["people.demi_humans", "place.roads_of_limgrave"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "boc"
@@ -688,7 +688,7 @@ title = "Thops"
 themes = ["sorcery"]
 entries = ["lore.figures.as_found.thops"]
 see = ["place.academy_of_raya_lucaria", "people.sorcerers_of_the_academy", "power.teachers_of_sorcery_and_prayer"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "thops"
@@ -700,7 +700,7 @@ title = "Yura"
 themes = ["war", "travel"]
 entries = ["lore.figures.as_found.yura"]
 see = ["people.land_of_reeds", "place.murkwater_gorge", "people.bloody_fingers"]
-opens = "start"
+opens = "part"
 
   [[record.profile]]
   id = "yura"

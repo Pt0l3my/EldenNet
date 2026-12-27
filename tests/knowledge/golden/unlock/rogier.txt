@@ -191,16 +191,16 @@ known topic fact s0 text lore.figures.as_found.gostoc
 known topic fact s0 text lore.figures.as_found.iji
     A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
     a traveller's arms, and courteously told strangers to keep away from the manor.
-known topic fact s0 text lore.figures.as_found.rya
+known topic fact s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
-known topic fact s0 text lore.figures.as_found.thops
+known topic fact s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
-known topic fact s0 text lore.figures.as_found.boggart
+known topic fact s0 v0 lore.figures.as_found.boggart#seen
     A rough man, his face shut in an iron mask, has long boiled shellfish in the Boilprawn Shack, out in Liurnia's
     shallows, and has met strangers with a challenge.
 known topic fact s0 v0 lore.figures.carian.rennala#queen
@@ -804,7 +804,7 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
-known topic rumour s0 text lore.figures.as_found.roderika
+known topic rumour s0 v0 lore.figures.as_found.roderika#seen
     A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
     went on up to the castle.
 known topic rumour s0 text lore.figures.as_found.seluvis
@@ -1648,6 +1648,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + self - - s1 text balcony
@@ -1691,6 +1692,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
+    gone on since.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1976,7 +1980,10 @@ known topic fact s0 text lore.figures.the_hold.vyke
 == rogier @ late_on
 = as @ fresh
 - known asked fact s0 text me_fight
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
+- known topic fact s0 v0 lore.figures.as_found.thops#seen
+- known topic fact s0 v0 lore.figures.as_found.boggart#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1986,6 +1993,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
@@ -1996,6 +2004,16 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
     scroll is read.
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s2 v1 lore.figures.as_found.thops#seen
+    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
++ known topic fact s2 v1 lore.figures.as_found.boggart#seen
+    A rough man, his face shut in an iron mask, long boiled shellfish in the Boilprawn Shack, out in Liurnia's shallows.
+    He has gone on since.
++ known topic fact s3 v1 lore.figures.as_found.hyetta#seen
+    A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit.
+    She has gone on since.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -2026,6 +2044,12 @@ known topic fact s0 text lore.figures.the_hold.vyke
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
+    gone on since.
++ known topic rumour s2 text lore.figures.further_on.rya
+    A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
+    someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
     A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
     golden mask.
@@ -2076,11 +2100,15 @@ known topic fact s0 text lore.figures.the_hold.vyke
 == rogier @ midway
 = as @ fresh
 - known asked fact s0 text me_fight
+- known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.as_found.roderika#seen
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
-+ known topic fact s0 text lore.figures.as_found.hyetta
++ known topic fact s2 v1 lore.figures.as_found.rya#seen
+    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
++ known topic fact s0 v0 lore.figures.as_found.hyetta#seen
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -2091,6 +2119,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.figures.as_found.roderika#seen
+    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
+    gone on since.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
