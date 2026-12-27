@@ -490,6 +490,16 @@ messages::Answer Reader::reply(const messages::Small& question) {
   return out;
 }
 
+messages::Answer Reader::reply(const messages::Pictured& question) {
+  const auto list = icons();
+  if (!list) return messages::Fault{question.id, list.error()};
+  messages::PicturedFound out{question.id, {}};
+  for (const std::uint32_t number : question.numbers) {
+    if ((*list)->find_low(number) != nullptr) out.numbers.push_back(number);
+  }
+  return out;
+}
+
 messages::Answer Reader::reply(const messages::Models& question) {
   const auto list = characters();
   if (!list) return messages::Fault{question.id, list.error()};

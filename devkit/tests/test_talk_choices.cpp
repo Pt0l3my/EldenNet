@@ -109,6 +109,20 @@ const Row& row(const List& l, std::int64_t answer) {
   REQUIRE(at != l.rows.end());
   return *at;
 }
+// Every row of `some`, or every sure one, is among those of `all`, and is sure there as well.
+bool only_these(const TalkChoices& some, const TalkChoices& all, bool sure) {
+  std::set<std::array<std::int64_t, 3>> there;
+  for (const List& l : all.lists) {
+    for (const Row& r : l.rows) {
+      if (!sure || r.sure) there.insert({l.question, r.answer, r.text.value_or(-1)});
+    }
+  }
+  return std::all_of(some.lists.begin(), some.lists.end(), [&](const List& l) {
+    return std::all_of(l.rows.begin(), l.rows.end(), [&](const Row& r) {
+      return (sure && !r.sure) || there.contains({l.question, r.answer, r.text.value_or(-1)});
+    });
+  });
+}
 Row sure(std::int64_t answer, std::int64_t text, Leads leads) { return {answer, text, true, {}, {}, leads}; }
 
 // Waits for the key, then puts the list up, asks, and comes back: 1 says a line, 2 opens a shop, 3 asks yes or no, 99 is
@@ -355,6 +369,37 @@ TEST_CASE("talk choices: what isn't known may be otherwise a state later") {
   CHECK(answers(c.lists.at(0)) == "1? 2?");
 }
 
+TEST_CASE("talk choices: what was needed on the way counts still when it is asked again") {
+  // Whoever hasn't got it never comes here, so what is there with and without it isn't sure.
+  const auto has = [] { return asks(kHas); };
+  const TalkChoices c = choices({{1, {waits({to(1, has())}),
+                                     state({only_if(no(has()), offers(1, 900)), only_if(has(), offers(1, 900))}, {to(2, chosen(1))}), state({})}}});
+  CHECK(answers(c.lists.at(0)) == "1?");
+  CHECK(row(c.lists[0], 1).asks == std::vector<std::int64_t>{kHas});
+}
+
+TEST_CASE("talk choices: a state that only a way back comes to") {
+  const Words near = is(asks(kNear), 1);
+  const std::vector<TalkMachine> talk = {{1, {waits({to(1, flag(5)), to(2)}), state({offers(1, 900)}, {to(3, chosen(1)), to(2, near)}), waits({to(1, near)}), state({})}}};
+  CHECK(answers(choices(talk, {{5, false}}).lists.at(0)) == "1");
+  CHECK(answers(choices(talk, {{5, true}}).lists.at(0)) == "1");
+}
+
+TEST_CASE("talk choices: what was chosen on one of two ways isn't so on both") {
+  // A question that not everybody is asked, and one may come behind it without; there it is asked what was answered.
+  const auto yes = [] { return is(asks(kYesNo), 1); };
+  const Words near = is(asks(kNear), 1);
+  const TalkState last = state({clears(), offers(1, 900)}, {to(5, chosen(1))});
+  const auto then = [](const TalkChoices& c) {
+    const auto at = std::find_if(c.lists.begin(), c.lists.end(), [](const List& l) { return !l.box; });
+    REQUIRE(at != c.lists.end());
+    return answers(*at);
+  };
+  CHECK(then(choices({{1, {waits({to(1, asks(kHas)), to(3, near)}), state({box(31)}, {to(3, yes())}), state({}), waits({to(4, yes())}), last, state({})}}})) == "1?");
+  // And with another question up there, which not everybody is asked either.
+  CHECK(then(choices({{1, {waits({to(1, asks(kHas)), to(2, asks(kRank)), to(3, near)}), state({box(31)}, {to(3, yes())}), state({box(32)}, {to(3)}), waits({to(4, yes())}), last, state({})}}})) == "1?");
+}
+
 TEST_CASE("talk choices: a row that goes up as a state does its last calls") {
   TalkState s = waits({to(1, chosen(1)), to(1, closed())});
   s.lasts = {offers(1, 900)};
@@ -454,7 +499,7 @@ TEST_CASE("talk choices: limits are met without harm, and told") {
 TEST_CASE("talk choices: made-up talks of any shape come to an end") {
   std::mt19937 dice(20'261'227);
   const auto roll = [&](int n) { return static_cast<int>(dice() % static_cast<unsigned>(n)); };
-  std::size_t rows = 0, met = 0, again = 0;
+  std::size_t rows = 0, met = 0, again = 0, turns = 0;
   for (int round = 0; round < 8'000; ++round) {
     std::vector<TalkMachine> talk;
     const int machines = 1 + roll(5);
@@ -514,6 +559,22 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
     one_way.answers = {{kHas, 1}, {kRank, 2}};
     const TalkChoices all_known = choices(talk, one_way, {});
     one_way.answers.push_back({kNear, 1});
+    // However the flags that aren't known turn out: what was sure still is, and nothing is there that wasn't told of.
+    if (round < 2'000) {
+      TalkChoiceLimits all;
+      all.unseen = true;
+      const TalkChoices open = choices(talk, now({{1, true}, {2, false}}), all);
+      for (int turned = 0; turned < 8 && !open.cut_short; ++turned) {
+        const auto is_set = [&](int bit) { return (turned >> bit & 1) != 0; };
+        const Flags so = {{1, true}, {2, false}, {3, is_set(0)}, {4, is_set(1)}, {5, is_set(2)}};
+        const TalkChoices then = choices(talk, now(so), all);
+        if (then.cut_short) continue;
+        ++turns;
+        CAPTURE(turned);
+        CHECK(only_these(open, then, true));
+        CHECK(only_these(then, open, false));
+      }
+    }
     const Bytes file = invented::talk(talk);
     const Talk script = *Talk::open(file);
     const NextLines run = next_lines(script, one_way);
@@ -559,4 +620,5 @@ TEST_CASE("talk choices: made-up talks of any shape come to an end") {
   CHECK(rows > 3'000);
   CHECK(met > 200);
   CHECK(again > 50);
+  CHECK(turns > 10'000);
 }

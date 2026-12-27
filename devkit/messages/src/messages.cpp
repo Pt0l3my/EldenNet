@@ -104,11 +104,12 @@ class Fields {
     if (v->size() > most) return wrong(Broken::Range), nullptr;
     return v;
   }
-  std::vector<std::uint32_t> numbers(const json* v, std::size_t length, std::uint32_t most, bool rising) {
+  std::vector<std::uint32_t> numbers(const json* v, std::size_t length, std::uint32_t most, bool rising,
+                                     std::uint32_t least = 1) {
     std::vector<std::uint32_t> out;
     if (up_to(v, length) == nullptr) return out;
     for (const json& one : *v) {
-      const std::uint32_t n = whole(&one, 1, most);
+      const std::uint32_t n = whole(&one, least, most);
       if (rising && !out.empty() && n <= out.back()) wrong(Broken::Range);
       out.push_back(n);
     }
@@ -739,6 +740,13 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     if (std::find(kSmallSides.begin(), kSmallSides.end(), q.side) == kSmallSides.end()) f.wrong(Broken::Range);
     return finished<Small, Question>(f, q, none(body));
   }
+  if (word == "pictured") {
+    Pictured q;
+    q.id = f.number("id", 1);
+    q.kind = f.one_of<Pictures>("kind", kPictures);
+    q.numbers = f.numbers(f.next("numbers"), kMostPictured, kMost32, true, 0);
+    return finished<Pictured, Question>(f, std::move(q), none(body));
+  }
   if (word == "models") {
     Models q;
     q.id = f.number("id", 1);
@@ -914,6 +922,12 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
   if (word == "image") return drawn_of<ImageDrawn>(f, body);
   if (word == "view") return drawn_of<ViewDrawn>(f, body);
   if (word == "small") return small_of(f, body);
+  if (word == "pictured") {
+    PicturedFound a;
+    a.id = f.number("id", 1);
+    a.numbers = f.numbers(f.next("numbers"), kMostPictured, kMost32, true, 0);
+    return finished<PicturedFound, Answer>(f, std::move(a), none(body));
+  }
   if (word == "models") {
     ModelsFound a;
     a.id = f.number("id", 1);
@@ -1022,6 +1036,9 @@ std::string bytes_of(const Question& question) {
         } else if constexpr (std::is_same_v<Q, Small>) {
           return with_lengths({{"t", "small"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
                                {"number", q.number}, {"side", q.side}}, {});
+        } else if constexpr (std::is_same_v<Q, Pictured>) {
+          return with_lengths({{"t", "pictured"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
+                               {"numbers", q.numbers}}, {});
         } else if constexpr (std::is_same_v<Q, Models>) {
           return with_lengths({{"t", "models"}, {"id", q.id}}, {});
         } else if constexpr (std::is_same_v<Q, Model>) {
@@ -1103,6 +1120,8 @@ std::string bytes_of(const Answer& answer) {
         } else if constexpr (std::is_same_v<A, SmallDrawn>) {
           return with_lengths({{"t", "small"}, {"id", a.id}, {"width", a.width}, {"height", a.height},
                                {"seen", a.seen}}, a.pixels);
+        } else if constexpr (std::is_same_v<A, PicturedFound>) {
+          return with_lengths({{"t", "pictured"}, {"id", a.id}, {"numbers", a.numbers}}, {});
         } else if constexpr (std::is_same_v<A, ModelsFound>) {
           return with_lengths({{"t", "models"}, {"id", a.id}, {"models", a.models}, {"first", or_null(a.first)}}, {});
         } else if constexpr (std::is_same_v<A, ModelFound>) {

@@ -24,6 +24,7 @@ struct TalkChoiceLimits {
   std::uint32_t max_depth = 32;         // machines called by one another, and branches within branches
   std::size_t max_lists = 256;
   std::size_t max_rows = 1'024;  // on all of them, and as many calls that open something
+  bool unseen = false;           // tells also of lists that are taken down again before any state asks about them
 };
 
 struct TalkChoices {
