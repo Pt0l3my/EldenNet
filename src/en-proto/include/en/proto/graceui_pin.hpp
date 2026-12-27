@@ -162,12 +162,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // moves with the page data's minor, and the ABI and the headers stay; and at 0.2.190 for protocol 1.43 and 1.44, whom the
 // search at the top finds (D508) and a memory's words changed in a window (D511, O282), with the graphs and maps that the
 // mouse's wheel moves while it is held (D509);
+// and at 0.2.192 (main 52fe6e3) for the first letter typed after the chat's own key, which no longer goes missing
+// (D513, D515), and a refused space that says why in the log (D512): the floor stays;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 190};
-inline constexpr std::string_view kCommit = "a88cc2f";  // GraceUI's main (D169 to D511), GraceUI 0.2.190
+inline constexpr std::string_view kCommit = "52fe6e3";  // GraceUI's main (D169 to D516), GraceUI 0.2.192
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
