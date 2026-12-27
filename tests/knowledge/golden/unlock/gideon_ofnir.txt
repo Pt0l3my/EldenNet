@@ -2270,6 +2270,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 
 == gideon_ofnir @ erdtree_burned
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.as_found.patches#seen
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.as_found.rogier#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -2298,6 +2299,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text us_rune
     You have counted this Tarnished worth your attention since they won a Great Rune, and have been ready to share what
     you know of the shardbearers with them.
++ known topic rumour s2 v2 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen

@@ -2,14 +2,16 @@
 # Our own words, written from the research note docs/authoring/lore/figures/further_on.md and never from the game's
 # text. Each opens at the person's own step. A line says what has been seen, names no name, and gives away nothing of
 # why they went. `near` holds the words that ask who is around (B167): it finds them only while they are there. Of one
-# person's places only the last is told: side by side they would contradict each other.
+# person's places only the last is told: side by side they would contradict each other. Each line opens and closes with
+# the person's own stage (the Engine's second reading): the game moves somebody at a load, so while `corhyn.on_bridge` or
+# `corhyn.not_gone` says that he still stands in the old place, nothing is told of the new one, nor of the old.
 schema = 1
 
 [[entry]]
 id      = "lore.figures.further_on.rya"
 about   = "rya"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:altus"]
-when    = ["passed('rya.on_plateau')"]
+when    = ["passed('rya.on_plateau') && !passed('rya.at_home')"]
 spoiler = 2
 topics  = ["rya", "shy girl"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
@@ -51,7 +53,7 @@ review  = "B169-those-who-went-on"
 id      = "lore.figures.further_on.corhyn_in_the_capital"
 about   = "corhyn"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:leyndell"]
-when    = ["passed('corhyn.in_capital') && !passed('corhyn.in_snow')"]
+when    = ["passed('corhyn.in_capital') && !flag('corhyn.on_bridge') && !passed('corhyn.in_snow')"]
 spoiler = 2
 topics  = ["corhyn", "man of prayer", "golden mask"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
@@ -67,7 +69,7 @@ text    = "A gentle man in a cleric's robe has been seen on a height of Leyndell
 id      = "lore.figures.further_on.corhyn_in_the_snow"
 about   = "corhyn"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:mountaintops"]
-when    = ["passed('corhyn.in_snow')"]
+when    = ["passed('corhyn.in_snow') && !flag('corhyn.not_gone') && !passed('corhyn.in_ash') && !passed('corhyn.lost')"]
 spoiler = 3
 topics  = ["corhyn", "man of prayer", "golden mask"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
@@ -113,7 +115,7 @@ review  = "B169-those-who-went-on"
 id      = "lore.figures.further_on.millicent_in_the_snow"
 about   = "millicent"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:mountaintops"]
-when    = ["passed('millicent.in_snows')"]
+when    = ["passed('millicent.in_snows') && !passed('millicent.at_tree')"]
 spoiler = 3
 topics  = ["millicent", "golden arm"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]
@@ -129,7 +131,7 @@ text    = "A young swordswoman with a golden arm has been seen by the Ancient Sn
 id      = "lore.figures.further_on.boggart"
 about   = "boggart"
 audience = ["kind:guided~rumour", "kind:traveller~rumour", "kind:trader~rumour", "home:leyndell"]
-when    = ["passed('boggart.at_moat')"]
+when    = ["passed('boggart.at_moat') && !passed('boggart.dying')"]
 spoiler = 2
 topics  = ["boggart", "iron mask", "boiled crab"]
 near    = ["who else is out", "who else lives", "met anyone", "seen anyone", "people around here", "anyone live near", "anyone here who can"]

@@ -1458,6 +1458,7 @@ known topic rumour s0 text lore.things.wayside.stakes
 
 == blaidd @ erdtree_burned
 = as @ after_godrick
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.places.liurnia.rule#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -1466,6 +1467,8 @@ known topic rumour s0 text lore.things.wayside.stakes
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.caelid.rule#lord
++ known topic fact s2 v2 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater

@@ -112,6 +112,11 @@ review  = "B171-who-has-left"
     spoiler = 1
     text    = "A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since."
 
+    [[entry.part.version]]
+    when    = ["passed('patches.ambush_again') || passed('patches.last_shop') || passed('patches.begged_off')"]
+    spoiler = 2
+    text    = "A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there."
+
 [[entry]]
 id      = "lore.figures.as_found.roderika"
 about   = "roderika"
@@ -589,6 +594,6 @@ review  = "B171-who-has-left"
     text    = "A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit to guide her to a far light."
 
     [[entry.part.version]]
-    when    = ["passed('hyetta.at_door')"]
+    when    = ["passed('hyetta.at_door') && passed('irina.letter_taken') && reached('liurnia')"]
     spoiler = 3
     text    = "A blind young woman was met here and there about Liurnia's lake for a time, asking travellers for a certain fruit. She has gone on since."

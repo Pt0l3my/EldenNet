@@ -1408,6 +1408,109 @@ TEST_CASE("B167: a stage past the end of a person's list reads as their last one
   CHECK(among(found_people(w, "kale", line, "limgrave"), "blaidd"));
 }
 
+// The lines of one file of `figures` that "Where can I find X?" brings to a road trader, each with its wording's number,
+// once these steps have passed; and the stage that the person is in then, by its place in their file.
+std::pair<std::string, std::size_t> told_of(const UnitsWorld& w, const std::string& file, const std::string& who,
+                                            const std::vector<std::string>& steps) {
+  Moment m;
+  m.player = {"Where can I find " + who + "?"};
+  m.region = "limgrave";
+  return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+    FlagState fs = read;
+    for (const std::string& step : steps) {
+      const auto i = w.knowledge.catalogue().find(step);
+      REQUIRE_MESSAGE(i.has_value(), step);
+      fs.bits[*i] = 1;
+      if (*i < fs.passed.size()) fs.passed[*i] = 1;
+    }
+    std::string out;
+    const std::string of = "lore.figures." + file + ".";
+    const std::size_t kale = units_subject(w, "kale");
+    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(kale, fs, w.knowledge.derive(fs), talk)) {
+      if (!l.id.starts_with(of)) continue;
+      out += (out.empty() ? "" : " ") + l.id.substr(of.size()) + (l.version < 0 ? "" : ":" + std::to_string(l.version));
+    }
+    return std::pair{out, w.knowledge.active_stage(units_subject(w, who), fs)};
+  });
+}
+
+TEST_CASE("B169: each is told of where their own stage has them, in one line, and nowhere once they have gone on") {
+  const UnitsWorld w = units_world();
+  // The steps come one after another, as a journey takes them. A step with a minus goes out again.
+  struct Row {
+    const char* who;
+    std::vector<std::string> steps;
+    std::size_t stage;
+    std::string line;
+  };
+  const std::vector<Row> rows = {
+      {"corhyn", {}, 0, ""},
+      {"corhyn", {"corhyn.left_hold"}, 1, "corhyn_on_the_road#seen:0"},
+      {"corhyn", {"corhyn.found_master"}, 2, "corhyn_on_the_road#seen:1"},
+      {"corhyn", {"corhyn.on_bridge", "corhyn.in_capital"}, 2, ""},  // the next step has come, and he still stands there
+      {"corhyn", {"-corhyn.on_bridge"}, 3, "corhyn_in_the_capital"},
+      {"corhyn", {"corhyn.not_gone", "corhyn.riddle_answered", "corhyn.in_snow"}, 4, ""},  // one number; not gone yet
+      {"corhyn", {"-corhyn.not_gone"}, 5, "corhyn_in_the_snow"},
+      {"corhyn", {"story.erdtree_burned", "corhyn.in_ash"}, 6, ""},
+      {"corhyn", {"corhyn.lost"}, 7, ""},
+      {"millicent", {}, 0, ""},
+      {"millicent", {"millicent.healed"}, 1, ""},
+      {"millicent", {"millicent.at_shack"}, 2, ""},
+      {"millicent", {"millicent.went_on"}, 3, "millicent_on_the_plateau#seen:0"},
+      {"millicent", {"millicent.armed"}, 4, "millicent_on_the_plateau#seen:1"},
+      {"millicent", {"millicent.at_windmill"}, 5, "millicent_on_the_plateau#seen:2"},
+      {"millicent", {"millicent.in_snows"}, 6, "millicent_in_the_snow"},
+      {"millicent", {"millicent.at_tree"}, 7, ""},
+      {"millicent", {"millicent.sisters_beaten"}, 8, ""},
+      {"rya", {}, 0, ""},
+      {"rya", {"rya.invited"}, 1, ""},
+      {"rya", {"rya.on_plateau"}, 2, "rya"},
+      {"rya", {"rya.at_home"}, 3, ""},
+      {"rya", {"rya.true_shape"}, 4, ""},
+      {"boggart", {}, 0, ""},
+      {"boggart", {"boggart.prawn_seller"}, 1, ""},
+      {"boggart", {"boggart.at_moat"}, 2, "boggart"},
+      {"boggart", {"boggart.dying"}, 3, ""}};
+  std::string who;
+  std::vector<std::string> so_far;
+  for (const Row& row : rows) {
+    if (who != row.who) so_far.clear();
+    who = row.who;
+    for (const std::string& step : row.steps) {
+      if (step.starts_with("-")) {
+        std::erase(so_far, step.substr(1));
+      } else {
+        so_far.push_back(step);
+      }
+    }
+    CAPTURE(who);
+    CAPTURE(row.stage);
+    const auto [told, stage] = told_of(w, "further_on", who, so_far);
+    CHECK(stage == row.stage);
+    CHECK(told == row.line);
+  }
+}
+
+TEST_CASE("B171: whoever has left the place of their line is told of as gone, and Patches as back") {
+  const UnitsWorld w = units_world();
+  const std::vector<std::pair<std::string, std::vector<std::string>>> gone = {
+      {"bernahl", {"bernahl.at_manor"}}, {"patches", {"patches.lake"}}, {"roderika", {"roderika.in_hold"}},
+      {"blaidd", {"blaidd.sworn"}}, {"rya", {"rya.on_plateau"}}, {"varre", {"varre.audience"}},
+      {"yura", {"yura.near_academy"}}, {"boc", {"boc.collapsed"}}, {"alexander", {"alexander.tunnel"}},
+      {"thops", {"thops.dead"}}, {"boggart", {"boggart.at_moat"}}, {"jerren", {"jerren.at_the_body"}}};
+  for (const auto& [who, steps] : gone) {
+    CAPTURE(who);
+    CHECK(told_of(w, "as_found", who, {}).first == who + "#seen:0");
+    CHECK(told_of(w, "as_found", who, steps).first == who + "#seen:1");
+    CHECK(told_of(w, "as_found", who, steps).second != 0);  // their own stage has moved on with it
+  }
+  CHECK(told_of(w, "as_found", "patches", {"patches.lake", "patches.manor"}).first == "patches#seen:1");
+  for (const char* back : {"patches.ambush_again", "patches.last_shop", "patches.begged_off"}) {
+    CAPTURE(back);
+    CHECK(told_of(w, "as_found", "patches", {"patches.lake", "patches.manor", back}).first == "patches#seen:2");
+  }
+}
+
 TEST_CASE("B167: only a person found in a land has `near` words") {
   const auto errors = [](const std::string& more) {
     std::string all;

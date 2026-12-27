@@ -1105,6 +1105,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 
 == gostoc @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1121,6 +1122,8 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     love, and you need not hide it now.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead.
++ known topic fact s2 v2 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

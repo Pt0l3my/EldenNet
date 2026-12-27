@@ -26,6 +26,9 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 "runes.ge3" = true
 "runes.ge4" = true
 "runes.ge5" = true
+# Back where he was first met (B171).
+"patches.lake" = true
+"patches.last_shop" = true
 # Those who went on (B169).
 "corhyn.left_hold" = true
 "corhyn.found_master" = true

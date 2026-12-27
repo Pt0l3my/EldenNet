@@ -1885,6 +1885,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == d @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v0 lore.figures.as_found.patches#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
@@ -1901,6 +1902,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known asked fact s1 text me_rogier
     You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains
     you. You hold him up as a warning of what comes of dealings with the dead.
++ known topic fact s2 v2 lore.figures.as_found.patches#seen
+    A bald man with a spear and a shield is back in Murkwater Cave, it is said, and keeps shop there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
