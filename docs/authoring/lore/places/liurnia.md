@@ -217,3 +217,20 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the lake country, from the start.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] Liurnia has a queen, Rennala, and she keeps within the academy.
+  - [WIKI s1] Later she has been brought low in her own hall there.
+- **Rests on:** the notes on Caria and the academy. The line adds only whose land it is.
+- **Leaves out:** why she keeps within (figures.carian).
+- **Who would know it, and from when:** those of the land. The second once the queen has been beaten.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps just north of the lake's south shore.
+  - [WIKI s0] One is found a little past Bellum Church, in the north.
+  - [WIKI s0] One is near the far end of the bridge that runs south-east from the academy's main gate.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.

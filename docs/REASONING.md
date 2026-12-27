@@ -2072,6 +2072,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2054 | 2026-12-26 | Of two names nearly alike, the smaller model takes one and the other's place | FACT | `#content` |
 | 2055 | 2026-12-26 | One look at the game in seventy misses somebody who stands there | FACT | `#reader` `#talk` |
 | 2056 | 2026-12-26 | Whose joints are the neck and the head is a row of the layout, a body a row | DECIDED | `#reader` `#floating` |
+| 2057 | 2026-12-27 | An everyday question is answered for the land the two stand in | FACT | `#content` `#retrieval` |
 
 ## Entries
 
@@ -29145,6 +29146,9 @@ still names the person or the place.
   with the larger model (47 of 50) and not with the smaller (36), which then took the mine pointed at for the other one
   in 5 of 10 replies. The name told twice gave 46 and 36. The place first, as in V85, is what ships: nothing is mixed
   up, and the way to both is told in 29 and 40 of 50 replies, where it was 0 and 19.
+- Later (2026-12-26, V87): up to six lines on caves or tombs side by side were mixed up in 0 to 5 of 88 replies, the
+  doubtful ones counted, whichever came first, the name or the place. It is the likeness of the names that does it, not
+  the number of lines.
 
 ### 2055. One look at the game in seventy misses somebody who stands there
 
@@ -29174,3 +29178,16 @@ still names the person or the place.
   the table and the pose. A new body is then a few numbers of a reading round and no new code.
 - (METHOD) The invented giant of the tests counts its joints backwards, with its neck above its head's row, so that a
   reader that still thinks of the common body fails at once.
+
+### 2057. An everyday question is answered for the land the two stand in
+
+`2026-12-27` · FACT · `#content` `#retrieval` · refs: B164, B165, WHY§2054
+
+- (FACT) An everyday phrase ("who rules", "the road", "watch out for") set as a topic makes one land's line the answer
+  in every land. Set as a `near` phrase in each land's own line, it brings the line of the land the two stand in. In a
+  comparison of 19,747 turns 607 changed, and what went was another land's line, or a neighbour that had come with it.
+- (METHOD) A line for it wants an entry of its own: as a part of a busy entry it crowded that entry's other parts out.
+  And a scene that names no land finds none of these lines, which one of the sample prompts showed.
+- (FACT) Phrases reach the wordings they were written for and few others. Of fifteen questions held back, tried in seven
+  places each, the three on the road found their line in 18 of 21, the four on traders in 7 of 28, the four on dangers
+  in 7 of 28 and the four on lords in 4 of 28.

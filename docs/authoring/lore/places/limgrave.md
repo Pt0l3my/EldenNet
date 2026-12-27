@@ -190,3 +190,13 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   left out.
 - **Who would know it, and from when:** the folk of the land as fact, everybody else as the region's own rule has it,
   from the start.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps on the shore, south-east of the Coastal Cave's mouth.
+  - [WIKI s0] One camps beside the road between the Mistwood Ruins and Fort Haight.
+  - [WIKI s0] One camps by the road just east of the Saintsbridge.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Leaves out:** the one in the Church of Elleh, who has a line of his own (figures.as_found.kale).
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start. It holds on Stormhill too, where people have it as hearsay.

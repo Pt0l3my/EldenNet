@@ -150,3 +150,19 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the land's other lines, from the start.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] Caelid is the general Radahn's land, and his soldiers hold it in his name.
+  - [WIKI s1] After his death it has had no lord: a conclusion of ours, as on the peninsula.
+- **Rests on:** the notes on Redmane Castle and its soldiers.
+- **Leaves out:** what has become of the general (figures.redmane).
+- **Who would know it, and from when:** those of the land. The second once the general is dead.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps at a fork in the south of the highway.
+  - [WIKI s0] One camps just off the highway in the north.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.

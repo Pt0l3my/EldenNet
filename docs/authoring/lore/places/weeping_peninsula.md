@@ -23,6 +23,8 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   the start; further off, as rumour.
 - **Versions:** none in B4. (Whether the castle is still held once a traveller has been through it is to be seen in
   game before it is written.)
+- **Later (B164, 2026-12-26):** [WIKI s0] the bridge's line goes on to say where its road leads: south to Morne, and no
+  farther. Castle Morne's page has the main road lead from the bridge straight to the castle.
 - **Leaves out:** what the walking tomb holds and why its knights are headless (history; powers: death, s2); who
   waits by the road with a letter, and the castle's keeper and his sword (questlines: irina and edgar).
 - **Test questions:** what is inside the walking tomb; who commands the castle; what became of the castle's lord.
@@ -64,3 +66,22 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Rests on:** each place's own page: where it lies, what lives there and what waits at its end. The bosses' names are
   left out.
 - **Who would know it, and from when:** as for the headland, from the start.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] The peninsula is Godrick's, as Stormveil is, and Castle Morne was held in his name until the servants
+    there rose.
+  - [WIKI s1] After his fall it has had no lord: a conclusion of ours, since nobody in the game takes his place.
+- **Rests on:** Edgar's page (Godrick set him over the castle), Castle Morne's page, and the notes on Stormveil.
+- **Leaves out:** the name of the castle's keeper: he holds this line too, and shouldn't hear of himself as of somebody
+  else.
+- **Who would know it, and from when:** those of the land. The first from the start, the second once the lord of
+  Stormveil has fallen.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps beside the main road in the east, near Castle Morne.
+  - [WIKI s0] One lives alone in a shack at the very west of the peninsula.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
