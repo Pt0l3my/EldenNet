@@ -1857,6 +1857,7 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     fakegame::NpcMotion& m = w.motion[i];
     if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
+    if (i == 0 && !o.comes_near.empty() && w.world_s > 0.0f) continue;  // placed below alone, and never on the ring
     float* p = w.npcs[i]->a.parts->motion->pos;
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];

@@ -284,7 +284,7 @@ page history.memories:
   Oswin the Lamplighter
   3 memories
   WHAT THEY REMEMBER
-  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again.
   Details
   Memory What it is Play time
   Actions
@@ -704,7 +704,7 @@ page history.memories:
   Oswin the Lamplighter
   3 memories
   WHAT THEY REMEMBER
-  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again.
   Details
   Memory What it is Play time
   Actions
@@ -1133,7 +1133,7 @@ page history.memories:
   Oswin the Lamplighter
   3 memories
   WHAT THEY REMEMBER
-  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone.
+  Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again.
   Details
   Memory What it is Play time
   Actions
