@@ -148,6 +148,16 @@ end the steps that were not gathered by number, with a second run of the job, wh
   walk enters this one alone, and goes four steps deep. A walk of everything meets more points three steps deep than it
   keeps, so what it did not tell proves nothing (round 55, Kale). With a first step that is known, such a walk is short,
   and any job that takes the player to somebody of another model can carry it to find the head of that model.
+- `turns = true`, in `[seek]` (from package 70 on; Engine's K1214 and K1215): the numbers that turn with the view, for
+  the game's own compass (O280). From the first press on the walk goes behind the HUD's and the menus' pointers, copies
+  each object twice, and keeps what stood still; at two more directions of the view, 45 degrees apart or more, and back
+  at the first within 10, only what was another each time and came back is left. That is followed ten times a second.
+  All of it goes into `lodestar-turns.bin` (64 MB at most; read and checked by `tools/tape/turns.py`, whose `fit` says
+  how each number goes with the heading). The report has counts alone (`view_turns`), and says which cap was met. It goes
+  by the heading and never by a press, so a step may take its time; the view must stand still for some seconds in each
+  direction. `turned:1` to `turned:5` ask for the stages: the walk and its second copy done, the second direction, the
+  third, back at the first, and 300 degrees turned since. Without the lead `hud_leads.compass_heading`, or the way to the
+  sheet (which it must not enter), the search isn't made, and the log says so.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
