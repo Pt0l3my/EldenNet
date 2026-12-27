@@ -3122,3 +3122,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **The gap** (Engine Support's, from reading the change): the bank's reader passes over an entry that is shorter than it says, and counts it. When that was what an event does, or a sound in the group that it plays, the rest of the event could look like silence alone, though something in it wasn't known.
 - **Not so in the game's files:** on the owner's PC (2.7.2.0) every one of the 50,552 entries in the 74 banks was read, and no event plays anything outside its bank. So nothing told so far changes. After a game update it may.
 - **Mended:** such an event is told to play more than was read, and is no silent one. A sound under more groups than are followed (32) counts in the same way. The tests fail on the reader as it was.
+
+### y1.196 A sentence asked for again holds up the ones after it, so it goes first
+
+`2026-12-27` · FACT · `#voices` `#pacing` · refs: WHY§2062, O260, test/second-try
+
+- **From reading the voices' second try** (397cc0074, 262fbd24d on wip/b33). The speech server is asked for one sentence at a time, and a second try was put behind all that waited. A page says its sentences in order. So after a first sentence that ran on, the ones behind it were made and held back for it, and a page whose reading time ended before the second try came gave up all of them. Tried on a page of three sentences with 4 s to read: back after 3 s, all three are said; back after 6 s, none. Before there was a second try, the two good ones would have been heard.
+- **Mended by the order:** the second try goes before all that waits. It costs the page one sentence's time and no longer that of the whole reply.
+- **A line's two limits must know each other.** A line of their own waits for its voice up to 20 s, and is good for 30 s after it was written. One that first waits 10 s or more for something else, such as the game's own text on the screen, came to its end while it still waited for a voice that never came, and wasn't shown at all. The wait ends half a second before the line does now, as it did already for lines with a time to be said by.
+- (METHOD) A new wait is held against every other limit that runs at the same time, with a test each.
