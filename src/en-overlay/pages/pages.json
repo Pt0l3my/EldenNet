@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 43,
+  "minor": 44,
   "categories": [
     {
       "id": "home",
@@ -2082,6 +2082,19 @@
                 "key": "id"
               },
               "row_actions": [
+                {
+                  "id": "edit",
+                  "label": "Edit",
+                  "command": "memory.edit",
+                  "key": "edit",
+                  "tone": "secondary",
+                  "words": {
+                    "member": "whole",
+                    "label": "What they remember",
+                    "max": 900,
+                    "prose": true
+                  }
+                },
                 {
                   "id": "delete",
                   "label": "Delete",

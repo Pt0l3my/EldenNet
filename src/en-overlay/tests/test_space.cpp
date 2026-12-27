@@ -606,7 +606,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again",
                                           "voice.choose", "voice.turn", "voice.take_off", "voice.part",
                                           "voice.words", "voice.remove", "voice.add"}));
-  // The floor's minor, GraceUI 0.2.188's (D264: register_pages refuses a newer one): 1.43's own things in the search at
+  // The floor's minor, GraceUI 0.2.190's (D264: register_pages refuses a newer one): 1.44's window for a row's words
+  // (D511), on 1.43's own things in the search at
   // the top (D508), on 1.41's window to choose from (D502), 1.40's chosen row in a form and in a drop zone (D499), on 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
@@ -618,7 +619,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 43);
+  CHECK(pages["minor"] == 44);
   CHECK(pages["finds"] == json{{"topic", "names"}, {"hint", "Search pages, settings and people"}});
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
@@ -689,9 +690,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  // Three on each of the two tables of Models and servers, Memories' Delete and Forget this character, eight on Voice
+  // Three on each of the two tables of Models and servers, Memories' Edit, Delete and Forget this character, eight on Voice
   // samples and four on Custom voice samples.
-  CHECK(row_actions == 20);
+  CHECK(row_actions == 21);
   CHECK(forms == 5);  // two of Voice samples: Say it, and what a file says
   CHECK(uploads == 1);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words

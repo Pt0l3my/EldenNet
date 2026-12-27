@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 43,
+  "minor": 44,
   "categories": [
     {
       "id": "home",
@@ -4709,7 +4709,6 @@
     "report.build",
     "report.part",
     "report.save",
-    "memory.edit",
     "chat.reset",
     "pacing.quiet",
     "pacing.default",
@@ -4758,7 +4757,6 @@
     "profile.save",
     "profile.reset",
     "profile.restore",
-    "memory.edit",
     "report.save",
     "logs.open",
     "logs.pack",

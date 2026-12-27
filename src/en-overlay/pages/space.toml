@@ -2702,7 +2702,9 @@ tone = "destructive"
 confirm = "Everyone forgets everything of this journey: every memory, that you met, and your conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
 confirm_after_ms = 1000
 
-# Each memory in a row of its own (the owner, 2026-12-27; O282): a press on it reads it whole, Delete takes it away alone.
+# Each memory in a row of its own (the owner, 2026-12-27; O282): a press on it reads it whole, Edit opens a window with
+# its words (GraceUI's D511; the most a memory of any kind may hold, the store's bounds by kind being in the answer), and
+# Delete takes it away alone.
 [[page.sections]]
 id = "memories"
 title = "What they remember"
@@ -2714,7 +2716,7 @@ component = "table"
 topic = "journal"
 props = { field = "memories", empty = "Nothing written yet." }
 row_detail = { family = "memory.one", key = "id" }
-row_actions = [{ id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
+row_actions = [{ id = "edit", label = "Edit", command = "memory.edit", key = "edit", tone = "secondary", words = { member = "whole", label = "What they remember", max = 900, prose = true } }, { id = "delete", label = "Delete", command = "memory.delete", key = "delete", tone = "destructive", confirm = "They forget this one memory, and keep the others. A backup is taken before your first change of a session." }]
 
 [[page.sections]]
 id = "card"
