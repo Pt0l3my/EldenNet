@@ -732,6 +732,16 @@ struct UnitLint {
           if (!lacks(v.text) && std::none_of(v.said.begin(), v.said.end(), lacks)) continue;
           add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds no \"" + p.called + "\", its `called`");
         }
+        // A `named` is the name its text leaves out, and one the search finds the line by: else nobody could say it.
+        if (p.named.empty()) continue;
+        const auto it = [&](const std::string& topic) { return same_topic(topic, p.named); };
+        if (std::none_of(e.topics.begin(), e.topics.end(), it) && std::none_of(p.topics.begin(), p.topics.end(), it)) {
+          add("KN17", LintLevel::Error, e.file, p.line, p.at + ".named: \"" + p.named + "\" is none of its topics");
+        }
+        for (const KnVersion& v : p.versions) {
+          if (v.text.find(p.named) == std::string::npos) continue;
+          add("KN17", LintLevel::Error, e.file, v.line, v.at + ": holds \"" + p.named + "\", so it is `called` that");
+        }
       }
     }
     // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A

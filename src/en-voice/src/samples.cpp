@@ -13,6 +13,7 @@ using json = nlohmann::json;
 
 constexpr std::string_view kOther = "speaker-";
 constexpr std::size_t kNameMost = 128;
+constexpr std::uint32_t kPicks = 2;  // pick_line()'s rule: 1 looked at the length alone
 
 std::uint32_t far_from_best(std::uint32_t millis) noexcept {
   return millis > kPickNearMs ? millis - kPickNearMs : kPickNearMs - millis;
@@ -84,12 +85,24 @@ std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
   return make_sample(write_wav(sound), words, true);
 }
 
+std::uint32_t pace_of(std::string_view words, std::uint32_t millis) noexcept {
+  if (millis == 0) return 0;
+  const auto begins = [](char c) { return (static_cast<unsigned char>(c) & 0xC0u) != 0x80u; };  // a letter in UTF-8
+  const auto letters = static_cast<std::uint64_t>(std::count_if(words.begin(), words.end(), begins));
+  return static_cast<std::uint32_t>(letters * 1000 / millis);
+}
+
+std::uint32_t slow_as_ms(std::uint32_t pace) noexcept {
+  return pace >= 14 ? 0 : pace >= 12 ? 1'500 : pace >= 10 ? 3'000 : 6'000;
+}
+
 const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without) {
   const GameLine* best = nullptr;
   const auto before = [](const GameLine& a, const GameLine& b) {
     if (a.theirs != b.theirs) return a.theirs;
     if (a.sure != b.sure) return a.sure;
-    if (far_from_best(a.millis) != far_from_best(b.millis)) return far_from_best(a.millis) < far_from_best(b.millis);
+    const auto far = [](const GameLine& l) { return far_from_best(l.millis) + slow_as_ms(pace_of(l.words, l.millis)); };
+    if (far(a) != far(b)) return far(a) < far(b);
     return a.recording < b.recording;
   };
   for (const GameLine& l : lines) {
@@ -134,11 +147,11 @@ const std::vector<GameLine>* SampleBook::lines(std::string_view id) const noexce
   return h != nullptr && h->whole ? &h->all : nullptr;
 }
 
-// A file that was there at the start, by what is kept of it: one that nobody chose, or that nothing says which recording
-// it is of, is none, and another is made.
+// A file that was there at the start, by what is kept of it: one that nothing says which recording it is of is none,
+// and another is made. One that isn't the choice any more speaks until that one's sound has come.
 void SampleBook::take_file(Entry& e, std::shared_ptr<const Sample> sample) {
   const auto k = kept_.find(e.id);
-  if (!e.use || k == kept_.end() || !k->second.made) return;
+  if (k == kept_.end() || !k->second.made) return;
   e.sample = std::move(sample);
   e.made = k->second.made;
 }
@@ -201,6 +214,7 @@ void SampleBook::rebuild() {
     e.name = p.name;
     e.ours = true;
     e.own = p.own;
+    e.also = p.also;
     for (std::size_t i = 0; i < speakers_.size(); ++i) {
       if (!speaks(p, i)) continue;
       e.shared = e.shared || taken[i] > 1;
@@ -255,6 +269,7 @@ void SampleBook::read_kept(std::string_view file, std::string_view game) {
   const json j = json::parse(file, nullptr, false);
   if (!j.is_object() || number(j, "schema") != 1u) return;
   const bool same = text(j, "game") == game;
+  const bool former = number(j, "picks") != kPicks;  // EldenNet chose by another rule: what it chose, not the player
   if (const auto people = j.find("people"); people != j.end() && people->is_object()) {
     for (const auto& [id, v] : people->items()) {
       if (!v.is_object()) continue;
@@ -263,11 +278,19 @@ void SampleBook::read_kept(std::string_view file, std::string_view game) {
       if (voice && which && millis) {
         const auto by = v.find("player");
         k.use = Use{{*voice, *which}, *millis, by != v.end() && by->is_boolean() && by->get<bool>()};
+        if (former && !k.use->player) k.use.reset();
       }
       const auto made = v.find("made");
       if (made != v.end() && made->is_object()) {
         const auto of = number(*made, "voice"), take = number(*made, "which");
         if (of && take) k.made = GameRecording{*of, *take};
+      }
+      if (const auto up = v.find("given_up"); up != v.end() && up->is_array()) {
+        for (const json& r : *up) {
+          const auto of = r.is_object() ? number(r, "voice") : std::nullopt;
+          const auto take = r.is_object() ? number(r, "which") : std::nullopt;
+          if (of && take && k.given_up.size() < kGivenUpMost) k.given_up.push_back({*of, *take});
+        }
       }
       const auto none = v.find("none");
       k.none = same && none != v.end() && none->is_boolean() && none->get<bool>();
@@ -304,7 +327,8 @@ void SampleBook::read_kept(std::string_view file, std::string_view game) {
 
 std::optional<std::string> SampleBook::take_kept() {
   if (!std::exchange(kept_changed_, false)) return std::nullopt;
-  json j{{"schema", 1}, {"game", game_}, {"people", json::object()}, {"speakers", json::array()}};
+  json j{
+      {"schema", 1}, {"picks", kPicks}, {"game", game_}, {"people", json::object()}, {"speakers", json::array()}};
   for (const auto& [id, k] : kept_) {
     json v = json::object();
     if (k.use) {
@@ -314,6 +338,7 @@ std::optional<std::string> SampleBook::take_kept() {
       v["player"] = k.use->player;
     }
     if (k.made) v["made"] = {{"voice", k.made->voice}, {"which", k.made->which}};
+    for (const GameRecording& r : k.given_up) v["given_up"].push_back({{"voice", r.voice}, {"which", r.which}});
     if (k.none) v["none"] = true;
     if (!k.name.empty()) v["name"] = k.name;
     if (!v.empty()) j["people"][id] = std::move(v);
@@ -328,7 +353,7 @@ std::optional<std::string> SampleBook::take_kept() {
 void SampleBook::read_sample(std::string_view id, std::string_view wav, std::string_view words) {
   std::shared_ptr<const Sample> sample = make_sample(wav, words, true);
   if (!sample) return;
-  if (Entry* e = find(id); e != nullptr && !e->sample && e->use) {
+  if (Entry* e = find(id); e != nullptr && !e->sample) {
     take_file(*e, std::move(sample));
     ++change_;
     ++samples_change_;
@@ -399,6 +424,19 @@ void SampleBook::told_who(std::optional<std::vector<GameSpeaker>> all) {
   rebuild();
 }
 
+// EldenNet's choice: what makes no sample is left out, and so is what the model ran on with, unless there is nothing
+// else.
+const GameLine* SampleBook::pick(const Entry& e, const Held& h) const {
+  const auto p = poor_.find(e.id);
+  std::vector<GameRecording> without = p == poor_.end() ? std::vector<GameRecording>{} : p->second;
+  const std::size_t poor = without.size();
+  if (const auto k = kept_.find(e.id); k != kept_.end()) {
+    without.insert(without.end(), k->second.given_up.begin(), k->second.given_up.end());
+  }
+  if (const GameLine* l = pick_line(h.all, without)) return l;
+  return pick_line(h.all, std::span(without).first(poor));
+}
+
 void SampleBook::settle(Entry& e, const Held& h) {
   const auto line_of = [&](const GameRecording& r) {
     const auto it = std::find_if(h.all.begin(), h.all.end(), [&](const GameLine& l) { return l.recording == r; });
@@ -407,7 +445,7 @@ void SampleBook::settle(Entry& e, const Held& h) {
   const std::vector<GameRecording>& poor = poor_[e.id];
   const bool spent = e.use && std::find(poor.begin(), poor.end(), e.use->recording) != poor.end();
   if (e.use && !spent && line_of(e.use->recording) != nullptr) return;
-  if (const GameLine* l = pick_line(h.all, poor)) {
+  if (const GameLine* l = pick(e, h)) {
     use(e, *l, false);
   } else {
     e.use.reset();
@@ -472,7 +510,7 @@ void SampleBook::lines_here(std::uint32_t key, const std::vector<GameLine>& thei
       if (e.shared) part(e, h.all);
       h.whole = true;
       if (!e.ours) continue;
-      if (h.failed && (e.use || pick_line(h.all, poor_[e.id]) == nullptr)) {
+      if (h.failed && (e.use || pick(e, h) == nullptr)) {
         e.none = !e.sample;  // for now: what was chosen may be among those that couldn't be read
       } else {
         settle(e, h);
@@ -560,7 +598,7 @@ bool SampleBook::choose_own(std::string_view id) {
   Entry* e = find(id);
   const Held* h = held(id);
   if (e == nullptr || !e->ours || h == nullptr || !h->whole) return false;
-  const GameLine* l = pick_line(h->all, poor_[e->id]);
+  const GameLine* l = pick(*e, *h);
   if (l == nullptr) return false;
   use(*e, *l, false);
   return true;
@@ -576,13 +614,46 @@ bool SampleBook::hear(GameRecording recording) {
 void SampleBook::look_again() {
   if (who_ == Who::Asked) return;
   who_ = Who::NotAsked;
-  for (auto& [id, k] : kept_) k.none = false;
+  for (auto& [id, k] : kept_) k.none = false, k.given_up.clear();
   for (Entry& e : entries_) e.none = false;
   poor_.clear();
   failures_.clear();
   mute_.clear();
   kept_changed_ = true;
   ++change_;
+}
+
+bool SampleBook::said(std::string_view id, bool ran) {
+  if (id.empty()) return false;
+  if (said_.size() >= 40) said_.erase(said_.begin());
+  said_.emplace_back(id, ran);
+  if (!ran) return false;
+  // A server that is slow with everybody has no fault of the sample's.
+  std::size_t mine = 0, ran_mine = 0, others = 0, ran_others = 0;
+  for (auto it = said_.rbegin(); it != said_.rend(); ++it) {
+    if (it->first != id) {
+      ++others, ran_others += it->second ? 1 : 0;
+    } else if (mine < kLastSaid) {
+      ++mine, ran_mine += it->second ? 1 : 0;
+    }
+  }
+  if (ran_mine < kRanOn || others < kOthersLeast || ran_others * 4 > others) return false;
+  bool changed = false;
+  for (Entry& e : entries_) {
+    if (!e.ours || !e.sample || e.sample->id != id || !e.use || e.use->player || e.made != e.use->recording) continue;
+    std::vector<GameRecording>& up = kept_[e.id].given_up;
+    if (up.size() >= kGivenUpMost || std::find(up.begin(), up.end(), *e.made) != up.end()) continue;
+    up.push_back(*e.made);
+    e.use.reset();
+    kept_[e.id].use.reset();
+    kept_changed_ = true;
+    ++change_;
+    if (const Held* h = held(e.id); h != nullptr && h->whole) settle(e, *h);
+    changed = true;
+  }
+  // What it did is told: it doesn't count as another's against the one that comes after it.
+  if (changed) std::erase_if(said_, [&](const auto& s) { return s.first == id; });
+  return changed;
 }
 
 std::map<std::string, std::shared_ptr<const Sample>, std::less<>> SampleBook::samples() const {

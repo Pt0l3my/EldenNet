@@ -48,6 +48,15 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.as_found.goldmask
+    At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
+    mask. He holds out his arms, and answers no one.
+known topic fact s0 v0 lore.figures.dragons.makar#seen
+    At the top of the Ruin-Strewn Precipice, across the old way up to the Altus Plateau, lies a great crawling wyrm with
+    fire dripping from its jaws. Its name is Makar.
+known topic fact s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic fact s0 text lore.figures.golden_lineage.marika
     The Elden Ring had a queen for its bearer, and her name is Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -147,6 +156,8 @@ known topic fact s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 known topic fact s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+known topic fact s0 v0 lore.places.altus.shaded_castle#holder
+    The hall of the Shaded Castle is held now by a knight wound about with red briars. His name is Elemer.
 known topic fact s0 text lore.places.altus.guard
     Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
     lead them.
@@ -179,7 +190,7 @@ known topic fact s0 text lore.places.altus.tombs#unsightly
 known topic fact s0 text lore.places.altus.tombs#wyndham_tomb
     The Wyndham Catacombs open in the cliff at the top of the Wyndham Ruins. The dead do not lie quiet in them, and a
     great stone cat guards the last hall.
-known topic fact s0 text lore.places.altus.tombs#auriza
+known topic fact s0 v0 lore.places.altus.tombs#auriza
     The Auriza Hero's Grave is in the outskirts of the capital, on the east side. Great chariots thunder along its
     passages, and two knights who served Godfrey guard the tomb.
 known topic fact s0 text lore.places.altus.tombs#side_tomb
@@ -188,7 +199,7 @@ known topic fact s0 text lore.places.altus.tombs#side_tomb
 known topic fact s0 text lore.places.altus.tombs#sainted
     The Sainted Hero's Grave is on the Altus Plateau, west of the capital's outer walls. What walks there in shadow can
     only be hurt where light falls on it.
-known topic fact s0 text lore.places.altus.tombs#lineage_gaol
+known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
     The Golden Lineage Evergaol stands in the far south-west of Altus, near the Grand Lift of Dectus. One of Godrick's
     own family is held in it, who grafted as he did.
 known topic fact s0 v0 lore.places.altus.rule#lord
@@ -277,14 +288,14 @@ known topic rumour s0 text lore.figures.as_found.seluvis
     A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
     has looked down on whoever came to him.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
-    as guests, gracious to each, with a silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, a silent knight beside her, has long received the
+    Tarnished who came to her house as guests, gracious to each.
 known topic rumour s0 v0 lore.figures.as_found.thops#seen
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
 known topic rumour s0 text lore.figures.as_found.gowry
-    An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
-    with a sick girl.
+    An old man with the look of a sage, who has asked travellers for help with a sick girl, has long lived alone in a
+    shack near Sellia.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.carian.rennala#left
@@ -375,7 +386,7 @@ known topic rumour s0 text lore.places.gelmir.fort_laiedd
 known topic rumour s0 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
-known topic rumour s0 text lore.places.gelmir.caves#volcano_cave
+known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
     Volcano Cave is in the north of Mount Gelmir, past the soldiers' camps. Demi-humans live in it, under a queen of
     their own.
 known topic rumour s0 text lore.places.gelmir.caves#seethewater
@@ -500,10 +511,10 @@ known topic rumour s0 text lore.places.liurnia.tombs#black_knife
 known topic rumour s0 text lore.places.liurnia.tombs#cliffbottom
     The Cliffbottom Catacombs open at the foot of the cliffs on Liurnia's east side. Imps creep about in the dark there,
     and a great stone cat guards the last hall.
-known topic rumour s0 text lore.places.liurnia.tombs#cuckoo_gaol
+known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
     Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a
     troll who was a knight of Caria.
-known topic rumour s0 text lore.places.liurnia.tombs#malefactor
+known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
     The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held
     in it who stole forbidden fire.
 known topic rumour s0 v0 lore.places.liurnia.rule#lord
@@ -598,6 +609,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == gilika @ after_morgott
 = as @ fresh
+- known topic fact s0 text lore.figures.as_found.goldmask
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
@@ -746,6 +758,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == gilika @ erdtree_burned
 = as @ fresh
+- known topic fact s0 text lore.figures.as_found.goldmask
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
@@ -817,6 +830,11 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 
 == gilika @ late_on
 = as @ fresh
+- known topic fact s0 v0 lore.figures.dragons.makar#seen
+- known topic fact s0 v0 lore.figures.dragons.lansseax#seen
+- known topic fact s0 v0 lore.places.altus.shaded_castle#holder
+- known topic fact s0 v0 lore.places.altus.tombs#auriza
+- known topic fact s0 v0 lore.places.altus.tombs#lineage_gaol
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
@@ -824,18 +842,34 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.gelmir.caves#volcano_cave
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic rumour s0 v0 lore.places.liurnia.tombs#cuckoo_gaol
+- known topic rumour s0 v0 lore.places.liurnia.tombs#malefactor
 - known topic rumour s0 v0 lore.places.liurnia.rule#lord
++ known topic fact s1 v1 lore.figures.dragons.makar#seen
+    The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
++ known topic fact s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
 + known topic fact s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic fact s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
-    golden mask.
+    On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has
+    been seen.
 + known topic fact s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
++ known topic fact s2 v1 lore.places.altus.shaded_castle#holder
+    Elemer, the knight in red briars who held the hall of the Shaded Castle, is dead.
++ known topic fact s2 v1 lore.places.altus.tombs#auriza
+    The Auriza Hero's Grave has lost the two knights who guarded its tomb and once served Godfrey. It is in the
+    outskirts of the capital, on the east side, and great chariots thunder along its passages.
++ known topic fact s2 v1 lore.places.altus.tombs#lineage_gaol
+    The one of Godrick's own family who was held in the Golden Lineage Evergaol, and grafted as he did, is in it no
+    more. It stands empty in the far south-west of Altus, near the Grand Lift of Dectus.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -846,17 +880,27 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s2 v1 lore.figures.as_found.thops#seen
-    A poor scholar long sat in the ruined Church of Irith, near the lake's south shore. He has not been there of late.
+    The poor scholar who long sat in the ruined Church of Irith, near the lake's south shore, has not been there of
+    late.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s2 v1 lore.places.gelmir.caves#volcano_cave
+    The demi-humans of Volcano Cave have lost their queen, and live on in it without one. It is in the north of Mount
+    Gelmir, past the soldiers' camps.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#cuckoo_gaol
+    The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone
+    in the west of Liurnia, north of the lesser Erdtree.
++ known topic rumour s1 v1 lore.places.liurnia.tombs#malefactor
+    The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on
+    the high ground in the south of Liurnia, looking over the lake.
 + known topic rumour s1 v1 lore.places.liurnia.rule#lord
     Liurnia has a queen, Rennala, and she has been brought low in her own hall at the academy.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -871,8 +915,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic fact s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
-    mask.
+    Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus
+    Plateau.
 + known topic fact s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.

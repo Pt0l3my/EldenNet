@@ -539,6 +539,64 @@ known topic fact s0 text lore.things.from_the_land.feathers
 known topic fact s0 text lore.things.from_the_land.fireflies
     Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
     whoever carries them.
+known topic fact s0 text lore.things.gathered.butterflies
+    Some butterflies are of use to makers. One kind burns without ever being burnt up, and gives fire to greases and
+    arrows. Those of the Swamp of Aeonia carry the rot, and arrows and pots made with them spread it.
+known topic fact s0 text lore.things.gathered.blood_roses
+    A grease made with blood roses lets a blade draw more blood, and arrows are made with them too. They are red, and
+    grow where blood has soaked into the ground.
+known topic fact s0 text lore.things.gathered.centipedes
+    Dried centipedes with a golden shine go into a remedy for the blight of death. They turn up about churches, and
+    hunters of the risen dead carry them as charms.
+known topic fact s0 text lore.things.gathered.cracked_crystal
+    Poor, cracked crystal serves for throwing darts, and for arrowheads that splinter. It lies about in the crystal
+    tunnels.
+known topic fact s0 text lore.things.gathered.crystal_buds
+    The buds that have turned to crystal put magic into a blade's grease. They stand about Liurnia's lake, on young
+    plants that never came to open.
+known topic fact s0 text lore.things.gathered.dragonflies
+    The heads of large dragonflies go into cures for poison, and into cured meat that guards against it. Hunters keep
+    them for that.
+known topic fact s0 text lore.things.gathered.dragon_gravel
+    A grease against dragons is made with a small, sharp gravel, found where ancient dragons once fought. Many hold it
+    to be the dragons' own scales.
+known topic fact s0 text lore.things.gathered.golden_dung
+    Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
+    little too. They lie hidden in woods and thickets, and never dry out.
+known topic fact s0 text lore.things.gathered.grave_violets
+    A pot with grave violets in it sends angry spirits after whoever it is thrown at. They are purple flowers, and grow
+    in graveyards and catacombs.
+known topic fact s0 text lore.things.gathered.hot_stones
+    The smoking stones of Mount Gelmir have hot gas shut up in them, and go into pots that keep on burning where they
+    break. Another stone forms where giant ants live, and a mist made from it eats at armour.
+known topic fact s0 text lore.things.gathered.hunted_blood
+    The blood of hunting beasts goes into lures for other beasts, and into greases against dragons. Now and then one is
+    found with a horn that its kind never has, or several fangs from one root, and those are wanted for food and pots.
+known topic fact s0 text lore.things.gathered.light_stones
+    A stone that makes whatever shines beside it shine the stronger is worked into others that give off warmth, and mend
+    whoever stands by them. It is rare, and lies among the pieces of fallen ruins.
+known topic fact s0 text lore.things.gathered.lilies
+    A pale purple lily, sacred to those who follow Saint Trina, goes into pots and arrows that put a foe to sleep. One
+    of a fading gold is rarer still, and a branch worked with it wins an enemy over for a while.
+known topic fact s0 text lore.things.gathered.poison_flowers
+    Poisons for pots, arrows and blades are made with a flower that grows about foul water. Some hold that it can serve
+    as the cure too.
+known topic fact s0 text lore.things.gathered.red_leaves
+    A rare plant with swollen, dark red leaves goes into food and perfumers' smoke that lend strength for a fight.
+known topic fact s0 text lore.things.gathered.roe_and_eggs
+    The roe of a land octopus goes into a remedy that helps to stop bleeding. An owl's egg that never hatches goes into
+    one that keeps sleep away.
+known topic fact s0 text lore.things.gathered.root_resin
+    Nearly every grease for a blade begins with the resin of great roots. It is found in catacombs, which are dug among
+    such roots, and by some trees above ground.
+known topic fact s0 text lore.things.gathered.smouldering_flower
+    The fiercest fire pots are made with a flower of the high snows, which smoulders without burning up.
+known topic fact s0 text lore.things.gathered.string
+    A lump of grease with a string to it is on the blade in a moment, though it doesn't last, and a pot with a string
+    can be flung behind one's back. Demi-humans often have some string on them.
+known topic fact s0 text lore.things.gathered.yellow_fruit
+    A soft, overripe fruit takes away pain, and clouds the wits. It grows on a shrub where the yellow madness has been,
+    and still goes into a remedy for that madness.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
@@ -652,15 +710,39 @@ known topic rumour s0 text lore.figures.as_found.gostoc
 known topic rumour s0 v0 lore.figures.as_found.rya#seen
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
-    as guests, gracious to each, with a silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, a silent knight beside her, has long received the
+    Tarnished who came to her house as guests, gracious to each.
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.
 known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+    Set on bringing down the lord of Stormveil Castle, a warrior woman with a pair of axes has been seen inside it.
+known topic rumour s0 v0 lore.figures.as_found.edgar#seen
+    Castle Morne is commanded by a knight named Edgar, stern and dutiful, who has kept his post there since the castle's
+    servants rose.
+known topic rumour s0 text lore.figures.as_found.goldmask
+    At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
+    mask. He holds out his arms, and answers no one.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
+known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+    Beside the highway in the south of Caelid lies a dragon that is rotting alive. It still rises at whoever comes near.
+    Its name is Ekzykes.
+known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+    On the long bridge of the Dragonbarrow, on the way to the Bestial Sanctum, a grey dragon falls on whoever crosses.
+    Its name is Greyll.
+known topic rumour s0 v0 lore.figures.dragons.smarag#seen
+    In the shallows by the academy's rock, in Liurnia, a dragon lies asleep, its back grown over with blue crystal. Its
+    name is Smarag.
+known topic rumour s0 v0 lore.figures.dragons.adula#seen
+    About the three towers behind Caria Manor a crystal dragon has long hunted, and its breath is cold. Its name is
+    Adula.
+known topic rumour s0 v0 lore.figures.dragons.makar#seen
+    At the top of the Ruin-Strewn Precipice, across the old way up to the Altus Plateau, lies a great crawling wyrm with
+    fire dripping from its jaws. Its name is Makar.
+known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
+    On the roads of the Altus Plateau a four-winged dragon of the old kind comes down on travellers, with red lightning
+    for a blade. Her name is Lansseax.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
@@ -816,7 +898,7 @@ known topic rumour s0 text lore.places.dragonbarrow.heights
 known topic rumour s0 text lore.places.dragonbarrow.caves#barrow_cave
     Dragonbarrow Cave is in the cliff below the lesser Erdtree of the Dragonbarrow. Wolves and bears have it, and two
     beastmen with blades live at the back.
-known topic rumour s0 text lore.places.dragonbarrow.caves#sellia_gaol
+known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
     The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is
     held in its ring.
 known topic rumour s0 text lore.places.dragonbarrow.traders
@@ -916,7 +998,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 
 == bernahl @ after_mohg
 = as @ fresh
@@ -942,7 +1025,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -971,6 +1055,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -987,11 +1072,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.further_on.corhyn_in_the_capital
-    A gentle man in a cleric's robe has been seen on a height of Leyndell, beside a silent man in a golden mask.
+    On a height of Leyndell, beside a silent man in a golden mask, a gentle man in a cleric's robe has been seen.
 + known topic rumour s2 v2 lore.figures.further_on.millicent_on_the_plateau#seen
     A young swordswoman with a golden arm has been seen in Dominula, the windmill village in the north of the Altus
     Plateau.
@@ -1024,8 +1110,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1040,7 +1125,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1071,7 +1157,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1091,12 +1178,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.smarag#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1119,9 +1206,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s0 v1 lore.figures.dragons.smarag#seen
+    The dragon Smarag, which slept in the shallows by the academy's rock in Liurnia, is seen there no more.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
@@ -1164,7 +1254,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1181,6 +1272,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 text lore.figures.as_found.goldmask
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
@@ -1203,12 +1295,13 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s3 text lore.figures.further_on.corhyn_in_the_snow
-    A man in a cleric's robe has been seen on a bridge in the snow of the Mountaintops, beside a silent man in a golden
-    mask.
+    On a bridge in the snow of the Mountaintops, beside a silent man in a golden mask, a man in a cleric's robe has been
+    seen.
 + known topic rumour s3 text lore.figures.further_on.millicent_in_the_snow
     A young swordswoman with a golden arm has been seen by the Ancient Snow Valley Ruins on the Mountaintops, travelling
     alone.
@@ -1253,7 +1346,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
@@ -1290,9 +1384,16 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v0 lore.figures.as_found.rya#seen
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.as_found.edgar#seen
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
+- known topic rumour s0 v0 lore.figures.dragons.greyll#seen
+- known topic rumour s0 v0 lore.figures.dragons.adula#seen
+- known topic rumour s0 v0 lore.figures.dragons.makar#seen
+- known topic rumour s0 v0 lore.figures.dragons.lansseax#seen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+- known topic rumour s0 v0 lore.places.dragonbarrow.caves#sellia_gaol
 - known topic rumour s0 text lore.places.volcano_manor.house
 - known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 + self - - s2 text lord_fallen
@@ -1305,27 +1406,24 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     blade, parry, eruption and assassin's gambit, and an ash that takes the art out of a weapon. That is all, and no
     scroll or prayer book is read here.
 + known topic fact s1 v1 lore.figures.as_found.kenneth#seen
-    A nobleman in a rich robe, of the house of Haight, called down to passers-by from a ruin in the east of Limgrave for
-    a time. He has gone down from it since.
+    The nobleman in a rich robe, of the house of Haight, who called down to passers-by from a ruin in the east of
+    Limgrave has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.patches#seen
-    A bald man with a spear and a shield used to rob those who came into Murkwater Cave. He has left it since.
+    The bald man with a spear and a shield who used to rob those who came into Murkwater Cave has gone from there.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.blaidd#seen
-    A tall warrior with the head of a wolf hunted a man for a time at the old ruins in the Mistwood. He has gone on
-    since.
+    The tall warrior with the head of a wolf who hunted a man at the old ruins in the Mistwood has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.varre#seen
-    A courteous man in a white mask used to greet newcomers where they first come up into Limgrave. He has not been
+    The courteous man in a white mask who used to greet newcomers where they first come up into Limgrave has not been
     there of late.
 + known topic fact s1 v1 lore.figures.as_found.yura#seen
-    A warrior of a far country camped for a time under a ruined road by Agheel Lake, and hunted Tarnished who kill their
-    own kind. He has gone on since.
+    The warrior of a far country who camped under a ruined road by Agheel Lake has gone from there. He was hunting
+    Tarnished who kill their own kind.
 + known topic fact s1 v1 lore.figures.as_found.boc#seen
-    A small voice used to call from the brush by the road near Agheel Lake. It has not been heard there of late.
+    The small voice that used to call from the brush by the road near Agheel Lake has not been heard there of late.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1341,15 +1439,29 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s2 v1 lore.figures.as_found.rya#seen
-    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
+    The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
++ known topic rumour s1 v1 lore.figures.as_found.edgar#seen
+    The knight Edgar, who commanded Castle Morne, has left the castle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.dragons.ekzykes#seen
+    The dragon Ekzykes, which lay rotting beside the highway in the south of Caelid, is seen there no more.
++ known topic rumour s1 v1 lore.figures.dragons.greyll#seen
+    The grey dragon Greyll, which kept the long bridge on the way to the Bestial Sanctum, is seen there no more.
++ known topic rumour s3 v1 lore.figures.dragons.adula#seen
+    The crystal dragon Adula, which long hunted about the three towers behind Caria Manor, is seen there no more. Its
+    breath was cold.
++ known topic rumour s1 v1 lore.figures.dragons.makar#seen
+    The wyrm Makar, which lay across the way at the top of the Ruin-Strewn Precipice, is seen there no more.
++ known topic rumour s1 v1 lore.figures.dragons.lansseax#seen
+    The four-winged dragon Lansseax, which came down on travellers on the roads of the Altus Plateau, is seen there no
+    more.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v1 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the broken Forest-Spanning Greatbridge, beside a silent man in a
-    golden mask.
+    On the broken Forest-Spanning Greatbridge, beside a silent man in a golden mask, a gentle man in a cleric's robe has
+    been seen.
 + known topic rumour s2 v1 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman with a golden arm and a sword has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
@@ -1362,6 +1474,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 v1 lore.places.dragonbarrow.caves#sellia_gaol
+    The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high
+    ground of the Dragonbarrow, above Sellia.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -1428,24 +1543,22 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     blade, parry, eruption and assassin's gambit, and an ash that takes the art out of a weapon. That is all, and no
     scroll or prayer book is read here.
 + known topic fact s1 v1 lore.figures.as_found.roderika#seen
-    A young noblewoman in a red hood sat alone in the Stormhill Shack for a time, grieving for her companions. She has
-    gone on since.
+    The young noblewoman in a red hood who sat grieving for her companions in the Stormhill Shack has gone from there.
 + known topic fact s2 v1 lore.figures.as_found.alexander#seen
-    A huge living jar was stuck fast in the ground in the north of Stormhill for a time. He is out of it, and has gone
-    on since.
+    The huge living jar that was stuck fast in the ground on Stormhill is out of it now, and has gone from there.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s2 v1 lore.figures.as_found.rya#seen
-    A shy, kind girl stood alone out on Liurnia's lake for a time, asking passers-by for help. She has gone on since.
+    The shy, kind girl who stood alone out on Liurnia's lake, asking passers-by for help, has gone from there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.further_on.rya
     A shy, kind girl has been seen alone in the south of the Altus Plateau, near the ways up from Liurnia, waiting for
     someone.
 + known topic rumour s2 v0 lore.figures.further_on.corhyn_on_the_road#seen
-    A gentle man in a cleric's robe has been seen on the road across the Altus Plateau, asking after a man in a golden
-    mask.
+    Asking after a man in a golden mask, a gentle man in a cleric's robe has been seen on the road across the Altus
+    Plateau.
 + known topic rumour s2 v0 lore.figures.further_on.millicent_on_the_plateau#seen
     A young woman who has lost her right arm has been seen on the Altus Plateau, by the cliffs north of the
     Erdtree-Gazing Hill, travelling alone.
@@ -1500,7 +1613,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
-    A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
+    The warrior woman with a pair of axes who was inside Stormveil Castle about the time its lord fell has gone from
+    there.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within

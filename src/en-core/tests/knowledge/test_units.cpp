@@ -309,8 +309,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.peoples.sorcerers.crystal_folk";
     const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
-    // Sheet B77, the two in the storm castle, who have gone on once its lord has fallen.
-    const bool b77 = e.id == "lore.figures.as_found.nepheli" || e.id == "lore.figures.as_found.rogier";
+    // Sheet B174: what the things one gathers are good for.
+    const bool b174 = in(".things.gathered.");
     // Sheet B63, the people met on the road: as a stranger has seen them, like B42's.
     static constexpr std::string_view kMet[] = {"varre", "kale", "yura", "boc", "irina", "alexander", "thops",
                                                 "miriel", "boggart", "gowry", "hyetta"};
@@ -335,13 +335,17 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                            e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
-    // Sheet B171: those who leave the place where anyone finds them, with a second wording from then on.
+    // Sheet B171: those who leave the place where anyone finds them, with a second wording from then on. Sheet B173:
+    // its first sentence says it, for them and for the two of sheet B77.
     static constexpr std::string_view kLeft[] = {"bernahl", "kenneth", "patches", "roderika", "blaidd",
                                                  "jerren",  "rya",     "varre",   "yura",     "boc",
-                                                 "alexander", "thops", "boggart", "hyetta"};
-    const bool b171 = in(".figures.as_found.") &&
+                                                 "alexander", "thops", "boggart", "hyetta", "nepheli", "rogier"};
+    const bool b173 = in(".figures.as_found.") &&
                       std::any_of(std::begin(kLeft), std::end(kLeft),
                                   [&e](std::string_view who) { return e.id.ends_with("." + std::string(who)); });
+    // Sheet B172: the dragons by name, and two people whose name is in the book.
+    const bool b172 = in(".figures.dragons.") || e.id == "lore.figures.as_found.edgar" ||
+                      e.id == "lore.figures.as_found.goldmask";
     // Sheet B170: things that people pick up, and the carriages.
     const bool b170 = e.id == "lore.customs.roads.carriages" || e.id == "lore.things.flasks.crystal_tears" ||
                       e.id == "lore.things.keys_and_tokens.rune_arcs" ||
@@ -407,7 +411,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b165 = !b168 && e.id.starts_with("lore.places.") && e.id.ends_with(".traders");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
                         : b164 ? "B164-who-rules-here"
-                        : b171 ? "B171-who-has-left"
+                        : b173 ? "B173-gone-said-first"
+                        : b172 ? "B172-asked-by-name"
                         : b170 ? "B170-things-picked-up"
                         : b169 ? "B169-those-who-went-on"
                         : b168 ? "B168-questions-that-found-nothing"
@@ -421,6 +426,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
+                        : b174 ? "B174-what-it-is-good-for"
                         : e.id == "lore.powers.grace.road" ? "B73-the-first-hours"
                         : in(".rays") ? "B123-which-way-from-here"
                         : in(".dung_eater") ? "B127-the-one-in-the-locked-room"
@@ -436,7 +442,6 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
-                        : b77 ? "B77-gone-on-since"
                         : b63 ? "B63-the-people-on-the-road"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
@@ -513,10 +518,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.as_found.boc", "lore.figures.as_found.irina", "lore.figures.as_found.alexander",
                    "lore.figures.as_found.nepheli", "lore.figures.as_found.rogier", "lore.figures.as_found.thops",
                    "lore.figures.as_found.miriel", "lore.figures.as_found.boggart", "lore.figures.as_found.gowry",
-                   "lore.figures.as_found.hyetta",
+                   "lore.figures.as_found.hyetta", "lore.figures.as_found.edgar", "lore.figures.as_found.goldmask",
                    "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
                    "lore.figures.carian.seluvis",
-                   "lore.figures.carian.loretta", "lore.figures.further_on.rya",
+                   "lore.figures.carian.loretta", "lore.figures.dragons.ekzykes", "lore.figures.dragons.greyll",
+                   "lore.figures.dragons.smarag", "lore.figures.dragons.adula", "lore.figures.dragons.makar",
+                   "lore.figures.dragons.lansseax", "lore.figures.further_on.rya",
                    "lore.figures.further_on.corhyn_on_the_road", "lore.figures.further_on.corhyn_in_the_capital",
                    "lore.figures.further_on.corhyn_in_the_snow", "lore.figures.further_on.millicent_on_the_plateau",
                    "lore.figures.further_on.millicent_in_the_snow", "lore.figures.further_on.boggart",
@@ -640,7 +647,19 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
                    "lore.things.from_the_land.lightning_flowers", "lore.things.from_the_land.sunflowers",
                    "lore.things.from_the_land.game", "lore.things.from_the_land.bones",
-                   "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies", "lore.things.keys_and_tokens.imp_seals",
+                   "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies",
+                   "lore.things.gathered.butterflies", "lore.things.gathered.blood_roses",
+                   "lore.things.gathered.centipedes", "lore.things.gathered.cracked_crystal",
+                   "lore.things.gathered.crystal_buds", "lore.things.gathered.dragonflies",
+                   "lore.things.gathered.dragon_gravel", "lore.things.gathered.golden_dung",
+                   "lore.things.gathered.grave_violets", "lore.things.gathered.hot_stones",
+                   "lore.things.gathered.hunted_blood", "lore.things.gathered.light_stones",
+                   "lore.things.gathered.lilies", "lore.things.gathered.poison_flowers",
+                   "lore.things.gathered.red_leaves",
+                   "lore.things.gathered.roe_and_eggs", "lore.things.gathered.root_resin",
+                   "lore.things.gathered.smouldering_flower", "lore.things.gathered.string",
+                   "lore.things.gathered.yellow_fruit",
+                   "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.keys_and_tokens.memory_stones", "lore.things.keys_and_tokens.rune_arcs",
                    "lore.things.keys_and_tokens.bell_bearings",

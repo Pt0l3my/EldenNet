@@ -27,7 +27,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
 
   [[entry.part]]
   id      = "tomb"
-  topics  = ["walking tomb", "tomb", "bell", "headless"]
+  topics  = ["walking tomb", "tomb", "tolling bell", "headless"]
   near    = ["watch out for", "look out for", "beware of", "any dangers", "is it dangerous", "afraid of here", "fear here"]
   text    = "A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it."
 
@@ -88,7 +88,7 @@ text    = "The Tower of Return stands in the south-west of the Weeping Peninsula
   topics  = ["soldiers on the peninsula", "soldiers of the peninsula", "godrick's soldiers on the bridge"]
   near    = ["the soldiers", "these soldiers", "those soldiers", "whose soldiers", "soldiers around", "soldiers here", "the guards", "holds the bridge"]
   lexicon = ["Stormgate"]
-  text    = "The soldiers at the long bridge to the Weeping Peninsula, and at the Tower of Return, are Godrick's, like those at the Stormgate."
+  text    = "The soldiers at the long bridge to the Weeping Peninsula, and the knight and his men at the Tower of Return, are Godrick's, like those at the Stormgate."
 
   # B107: a landmark.
   [[entry.part]]

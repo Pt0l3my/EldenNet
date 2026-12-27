@@ -23,7 +23,7 @@ kind = "custom"
 title = "Churches"
 themes = ["faith", "travel"]
 entries = ["lore.customs.faith.churches"]
-see = ["custom.saint_trina", "place.church_of_elleh", "power.erdtree", "material.golden_centipedes"]
+see = ["custom.saint_trina", "place.church_of_elleh", "power.erdtree"]
 opens = "start"
 
 [[record]]

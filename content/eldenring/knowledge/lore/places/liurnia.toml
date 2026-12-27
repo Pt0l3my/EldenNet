@@ -494,13 +494,29 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "cuckoo_gaol"
   topics  = ["cuckoo's evergaol"]
   lexicon = ["Cuckoo", "Evergaol", "Liurnia", "Erdtree", "Caria"]
-  text    = "Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a troll who was a knight of Caria."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Cuckoo's Evergaol is a ring of stone in the west of Liurnia, north of the lesser Erdtree. The one held in it is a troll who was a knight of Caria."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.bols')"]
+    spoiler = 1
+    text    = "The troll who was held in Cuckoo's Evergaol, once a knight of Caria, is in it no more. It is an empty ring of stone in the west of Liurnia, north of the lesser Erdtree."
 
   [[entry.part]]
   id      = "malefactor"
   topics  = ["malefactor's evergaol", "malefactor"]
   lexicon = ["Malefactor", "Evergaol", "Liurnia"]
-  text    = "The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held in it who stole forbidden fire."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Malefactor's Evergaol stands on the high ground in the south of Liurnia, looking over the lake. A thief is held in it who stole forbidden fire."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.adan')"]
+    spoiler = 1
+    text    = "The thief who was held in the Malefactor's Evergaol for stealing forbidden fire is in it no more. It stands empty on the high ground in the south of Liurnia, looking over the lake."
 
 # B164: who rules here. An entry of its own, so that it crowds none of the land's other lines out.
 [[entry]]

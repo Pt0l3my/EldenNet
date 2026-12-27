@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["on a bridge in the snow of the Mountaintops", "by the Ancient Snow Valley Ruins"]
+prompt_has = ["On a bridge in the snow of the Mountaintops", "by the Ancient Snow Valley Ruins"]
 prompt_lacks = ["asking after a man in a golden mask", "on a height of Leyndell", "in Dominula, the windmill village"]
 
 [[step]]
@@ -66,5 +66,5 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["on a bridge in the snow of the Mountaintops"]
+prompt_has = ["On a bridge in the snow of the Mountaintops"]
 prompt_lacks = ["asking after a man in a golden mask", "on a height of Leyndell", "in Dominula, the windmill village"]

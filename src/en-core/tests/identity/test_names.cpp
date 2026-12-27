@@ -3,6 +3,7 @@
 // header by the game's name while the prompt keeps the record's. Invented names.
 #include <doctest.h>
 
+#include <algorithm>
 #include <bit>
 #include <functional>
 #include <limits>
@@ -297,6 +298,46 @@ TEST_CASE("names: only a name in letters EldenNet's faces have is drawn") {
   CHECK_FALSE(NpcNames::drawable("\xD8\xAD\xD8\xA7\xD8\xB1\xD8\xB3"));                   // Arabic
   CHECK_FALSE(NpcNames::drawable("Brine \xE7\x8E\x8B"));                                    // one letter is enough
   CHECK_FALSE(NpcNames::drawable("\xE2\x80\xAE" "Brine"));  // a mark that turns the text round
+}
+
+TEST_CASE("names: a list's search has what else somebody may be looked for by, and never what is on screen (O278)") {
+  stubs::StubSpeech speech;
+  Core core(speech.parts());
+  REQUIRE(core.load_content(pilot_content(), Realm::Eval).empty());
+  const auto others = [&](std::string_view id, std::string_view shown) {
+    const auto i = core.directory().find(id);
+    REQUIRE(i.has_value());
+    return core.other_names(*i, shown);
+  };
+  const auto listed = [&](std::string_view id) {
+    const auto i = core.directory().find(id);
+    REQUIRE(i.has_value());
+    return core.directory().persona(*i).display_name_fallback;
+  };
+  using Words = std::vector<std::string>;
+  // Another name told later on.
+  CHECK(others("ranni", "Renna") == Words{"Ranni"});
+  CHECK(others("ranni", "Ranni") == Words{"Renna"});  // once told, the first one still finds her
+  CHECK(others("rya", "Rya") == Words{"Zorayas"});
+  // Listed by how they look until the game has named them: the id's words.
+  CHECK(others("devin", listed("devin")) == Words{"devin"});
+  CHECK(others("radahn", listed("radahn")) == Words{"radahn"});
+  CHECK(others("fire_giant", listed("fire_giant")) == Words{"fire giant"});
+  // The game's own name on screen, and nothing twice.
+  CHECK(others("radahn", "Starscourge Radahn") == Words{listed("radahn")});
+  CHECK(others("melina", "Melina").empty());
+  CHECK(core.other_names(core.directory().size(), "").empty());
+  // Whoever is on the list is found by the name of their file.
+  for (std::size_t i = 0; i < core.directory().size(); ++i) {
+    const Persona& p = core.directory().persona(i);
+    std::string id = p.id;
+    std::replace(id.begin(), id.end(), '_', ' ');
+    std::string all = p.display_name_fallback;
+    for (const std::string& n : core.other_names(i, p.display_name_fallback)) all += "\n" + n;
+    std::transform(all.begin(), all.end(), all.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c; });
+    CAPTURE(p.id);
+    CHECK(all.find(id) != std::string::npos);
+  }
 }
 
 TEST_CASE("names: on screen the game's own name, in the prompt the record's") {

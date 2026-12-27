@@ -1057,7 +1057,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   }
   // "Who else is around here?" asks for those of this land who are there still (Lore's B167). A line on a person tells
   // of a place where they were found, and holds for good; its `near` words count while that place is in the land at
-  // hand and the person's own stage has them alive in it. One without stages is where the line says.
+  // hand and the person's own stage has them alive in it. One whose stages name no place is where the line says: so is
+  // every character without a persona file.
   const auto still_there = [&](const OpenUnit& u) {
     if (a_place(u) || u.at_hand.empty() || !in_land(u.subjects)) return false;
     for (std::size_t p = 0; p < personas_.size() && p < view.personas.size(); ++p) {
@@ -1069,8 +1070,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       const auto& stages = personas_[p].stages;
       if (stages.empty()) return true;
       const KnowledgePersona::StageInfo& now = stages[std::min(view.personas[p], stages.size() - 1)];
-      const std::string region = "region:" + (now.at == "here" ? now.named : now.at);
-      return !now.dead && std::find(u.subjects.begin(), u.subjects.end(), region) != u.subjects.end();
+      const std::string& at = now.at == "here" ? now.named : now.at;
+      if (now.dead || at.empty()) return !now.dead;
+      return std::find(u.subjects.begin(), u.subjects.end(), "region:" + at) != u.subjects.end();
     }
     return true;
   };
@@ -1592,6 +1594,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     answers(*u, 0);
   }
   for (Candidate& c : topic) out.push_back(std::move(c.line));
+  // A line that describes somebody and leaves out the name is lost on a smaller model when they are asked for by it
+  // (WHY 2073). Once the Tarnished has said the name in this talk, the line says whose it is, and never before.
+  for (KnowledgeLine& l : out) {
+    const auto u = std::find_if(open.begin(), open.end(), [&](const OpenUnit& o) { return o.id == l.id; });
+    if (u == open.end() || u->named.empty()) continue;
+    const std::vector<std::string> name = topic_words(u->named);
+    const bool said = phrase_in(name, newest.words) ||  // where a misspelled name was read as this one
+                      std::any_of(talk.player.begin(), talk.player.end(),
+                                  [&name](const std::string& line) { return phrase_in(name, topic_words(line)); });
+    if (said) l.text += " That is " + u->named + ".";
+  }
   return out;
 }
 

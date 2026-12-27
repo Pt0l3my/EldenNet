@@ -86,6 +86,15 @@ std::string users_of(const SampleFacts& f, std::uint32_t number) {
   return n > 3 ? out + " and " + std::to_string(n - 3) + " more" : out;
 }
 
+// What else those users_of names may be looked for by (O278).
+std::vector<std::string> also_of(const SampleFacts& f, std::uint32_t number) {
+  std::vector<std::string> out;
+  for (const SampleFacts::Person& p : f.people) {
+    if (number != 0 && p.file == number) out.insert(out.end(), p.also.begin(), p.also.end());
+  }
+  return out;
+}
+
 std::optional<std::uint32_t> number(std::string_view text) {
   std::uint32_t n = 0;
   const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), n);
@@ -166,6 +175,7 @@ json samples_people_body(const SampleFacts& f) {
     const int rank = rank_of(*p);
     rows.push_back(json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)},
                         {"group", rank == 4 && unread ? kUnread : kGroups[rank]}});
+    if (!p->also.empty()) rows.back()["also"] = p->also;  // for the search alone: no column names it (O278)
   }
   return json{{"columns", json::array({column("name", "Name"), column("count", "Recordings")})},
               {"rows", std::move(rows)}};
@@ -185,6 +195,7 @@ json voice_custom_body(const SampleFacts& f) {
              {"at", at++}};
     if (x.parts > 1) row["part"] = row["id"];
     if (x.unread) row["mark"] = "Can't be read", row["tone"] = "ember";
+    if (std::vector<std::string> also = also_of(f, x.number); !also.empty()) row["also"] = std::move(also);
     rows.push_back(std::move(row));
   }
   // Their folder, for the player to fill by hand: the way in the game's own menu, which takes no file.

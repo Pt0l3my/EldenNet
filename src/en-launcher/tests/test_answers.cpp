@@ -145,6 +145,15 @@ TEST_CASE("answers: the panel's words for the game's own picture name each key t
   // Without the Pause key only the panel's button confirms: the picture gets nothing, and the panel stays.
   CHECK(steps_view(list.rows(21'000), "", false, more, "").empty());
   CHECK(steps_view({}, "", true, more, "").empty());
+  // The key that moves the list is told where it is ours, and what the round gathered stands at each step.
+  more.move_key = true;
+  std::vector<TaskRow> rows = list.rows(21'000);
+  rows[0].gathered = en::proto::watch::kGathered;
+  v = steps_view(rows, "", true, more, "");
+  CHECK(v.keys == std::vector<std::string>{"Picture: F9", "Move this list: F7"});
+  CHECK(v.rows[0].said == gathered_text(rows[0]));
+  CHECK_FALSE(v.rows[0].said.empty());
+  CHECK(v.rows[1].said.empty());
 }
 
 TEST_CASE("answers: what the round gathered stands beside the tester's word; a skipped step is not asked about") {

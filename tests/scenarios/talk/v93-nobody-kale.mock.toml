@@ -1,0 +1,13 @@
+# The replies of v93-nobody-kale.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That name means nothing to me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I never sold her so much as a rope."
+first_token_ms = 600
+chunk_ms = 40

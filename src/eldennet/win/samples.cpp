@@ -135,6 +135,7 @@ void say_made(const ev::SampleBook& b, ev::GameRecording recording) {
     log(Line("samples_use")
             .word("who", !e.ours ? std::string_view("other") : e.own ? std::string_view("own") : e.id)
             .num("length_ms", e.use->millis)
+            .num("pace", ev::pace_of(e.sample->words, e.sample->length_ms))  // letters a second; 0: not known
             .word("by", e.use->player ? "player" : "eldennet"));
   }
 }
@@ -329,6 +330,8 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
 
 std::map<std::string, std::shared_ptr<const ev::Sample>, std::less<>> samples_now() { return run().book.samples(); }
 
+bool samples_said(std::string_view sample, bool ran) { return run().book.said(sample, ran); }
+
 std::optional<ev::Sound> samples_heard() { return run().book.take_heard(); }
 
 const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vector<std::string>& own_files) {
@@ -377,6 +380,7 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
     ov::SampleFacts::Person p;
     p.id = e.id;
     p.name = e.name;
+    p.also = e.also;
     p.ours = e.ours;
     p.unsure = e.unsure;
     p.number = e.keys.empty() ? 0 : e.keys.front();

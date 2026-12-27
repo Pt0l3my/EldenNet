@@ -23,8 +23,9 @@ text    = "Dragonbarrow is the high country in the north of Caelid, where dragon
   [[entry.part]]
   id      = "mother"
   audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour"]
-  topics  = ["grey dragon", "mother of dragons", "brood"]
-  text    = "The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the fort there."
+  topics  = ["grey dragon", "mother of dragons", "brood", "greyoll"]
+  lexicon = ["Greyoll"]
+  text    = "The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, Greyoll, who lay down long ago by the fort there."
 
   # B28: a landmark.
   [[entry.part]]
@@ -92,7 +93,15 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "sellia_gaol"
   topics  = ["sellia evergaol"]
   lexicon = ["Sellia", "Evergaol", "Dragonbarrow"]
-  text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Sellia Evergaol stands on the high ground of the Dragonbarrow, above Sellia. One of the academy's battlemages is held in its ring."
+
+    [[entry.part.version]]
+    when    = ["flag('boss.hugues')"]
+    spoiler = 1
+    text    = "The battlemage of the academy who was held in the Sellia Evergaol is in it no more. It stands empty on the high ground of the Dragonbarrow, above Sellia."
 
 # B165: where the land's traders are to be found.
 [[entry]]

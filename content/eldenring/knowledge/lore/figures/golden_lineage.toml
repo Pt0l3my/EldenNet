@@ -154,7 +154,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   [[entry.part]]
   id      = "dragons"
   audience = ["kind:learned", "home:leyndell~rumour"]
-  topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult"]
+  topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult", "fortissax"]
   text    = "In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to honour dragons after it."
 
   # B38: left out of B10 for want of a source.

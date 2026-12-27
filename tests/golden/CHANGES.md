@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-27 `tests/pages/{banner,multiplayer,off_game,title,world}/topics.json`: some rows of the lists of people hold a
+  member `also`, what else somebody may be looked for by (O278). No column names it, so no page's golden moved.
 - 2026-12-27 `tests/pages/golden/voice.samples-1920x1080.txt` and `tests/pages/world/topics.json`: the row that the page
   opens on, the player's own, has its data in the fixture now; and Say it stands in a section of its own, How it
   sounds, which is there only while a voice is in use (Grace's GR174).

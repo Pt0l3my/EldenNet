@@ -446,6 +446,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           out.id = static_cast<std::uint64_t>(c.id);
           out.persona = c.persona;
           out.name = name_of(core, c.persona);
+          if (const auto i = core.directory().find(c.persona)) out.also = core.other_names(*i, out.name);
           out.started_pt = static_cast<std::uint64_t>(c.started_pt);
           if (c.ended_pt) out.ended_pt = static_cast<std::uint64_t>(*c.ended_pt);
           out.end_reason = c.end_reason;
