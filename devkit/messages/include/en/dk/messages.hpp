@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 13;                // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 15;                // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -31,6 +31,7 @@ inline constexpr std::array<std::uint32_t, 3> kPlaces = {41, 31, 9};  // columns
 inline constexpr std::size_t kTileSide = 256;                // pixels
 inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
 inline constexpr std::size_t kMostImages = 128;              // told of one pack
+inline constexpr std::array<std::uint32_t, 3> kSmallSides = {64, 128, 256};  // that a small picture may be asked in
 inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
 inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
 inline constexpr std::uint32_t kViewLevels = 5;              // of a model's picture: 16 tiles each way, 8, 4, 2 and 1
@@ -45,6 +46,13 @@ inline constexpr std::size_t kMostOffers = 16;               // answers to one c
 inline constexpr std::size_t kMostLines = 32;                // before a choice, and behind each of its answers
 inline constexpr std::size_t kMostStays = 32;                // told of where one talk stays
 inline constexpr std::uint32_t kMostWith = 100;              // that an answer is held against, there
+inline constexpr std::size_t kMostLists = 16;                // of one talk
+inline constexpr std::size_t kMostRows = 80;                 // on all of them together
+inline constexpr std::size_t kMostUnder = 48;                // likewise, of ways from one list to another
+inline constexpr std::size_t kMostRowAsks = 8;               // of one row, and of all together:
+inline constexpr std::size_t kMostRowsAsk = 120;
+inline constexpr std::size_t kMostOpens = 48;                // of all rows together
+inline constexpr std::size_t kMostRowWords = 4'096;          // bytes of one row's
 inline constexpr std::uint32_t kMostRate = 192'000;          // samples a second
 inline constexpr std::size_t kMostSpeakers = 1'000;          // in one answer
 inline constexpr std::size_t kMostBodies = 64;               // of one speaker: rows, and as many talks
@@ -152,6 +160,15 @@ struct Image {  // one tile of one image of a pack
   std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
   friend bool operator==(const Image&, const Image&) = default;
 };
+// The first image of a pack made small, whole and in one answer, for a list of things that shows many at once. It is
+// read from the low quality where there is one: that is large enough, and unpacked in a third of the time.
+struct Small {
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  std::uint32_t number = 0;
+  std::uint32_t side = 128;  // one of kSmallSides: neither side of the picture is longer
+  friend bool operator==(const Small&, const Small&) = default;
+};
 struct Models {  // how many characters have a model
   std::uint32_t id = 0;
   friend bool operator==(const Models&, const Models&) = default;
@@ -188,6 +205,17 @@ struct Lines {
   std::vector<Known> known;                 // kMostKnown at most, by rising questions
   std::vector<std::int32_t> chosen;         // what the player answers, one choice after another: kMostChosen at most
   friend bool operator==(const Lines&, const Lines&) = default;
+};
+// What a person's lists hold as the flags stand (0013 §25; proposal 0024): the rows of the list that comes up when one talks
+// to them, and the answers of the questions inside their talk. Asked as Lines is: once to learn which flags the talk asks,
+// and again with those as they stand.
+struct Choices {
+  using Known = Lines::Known;
+  std::uint32_t id = 0;
+  std::uint32_t talk = 0, map = 0, entity = 0, row = 0;  // whose, and all else, as Lines has it
+  std::vector<std::uint32_t> on, off;
+  std::vector<Known> known;
+  friend bool operator==(const Choices&, const Choices&) = default;
 };
 // Everybody whose voice the game has, for a list to choose a sample from, for the player's own voice server (0013 §21.7,
 // O270). It takes three questions, all
@@ -240,7 +268,8 @@ struct FileSound {
   friend bool operator==(const FileSound&, const FileSound&) = default;
 };
 using Question = std::variant<Open, NoGame, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
-                              Sound, Models, Model, View, Words, File, FileSound, Silence>;
+                              Sound, Models, Model, View, Words, File, FileSound, Silence, Small,
+                              Choices>;
 
 // ---- Answers.
 
@@ -321,6 +350,15 @@ struct ImageDrawn {
   std::string pixels;      // as TileDrawn's, and as they are stored: a colour isn't worked into its alpha
   friend bool operator==(const ImageDrawn&, const ImageDrawn&) = default;
 };
+// Small's. The image's own shape is kept: each side is halved as often as both need to fit, rounded down but never 0,
+// and one that fits already stays as it is.
+struct SmallDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t width = 0, height = 0;  // 1 to the longest of kSmallSides
+  std::uint32_t seen = 0;  // as ImageDrawn's
+  std::string pixels;      // width times height of them, row by row from the top; none when seen is 0
+  friend bool operator==(const SmallDrawn&, const SmallDrawn&) = default;
+};
 // Numbers alone: a line is told by its row of the game's talk sheet, and what it says is for the asker to read. They
 // stand in no file and no log.
 struct LinesFound {
@@ -359,6 +397,53 @@ struct LinesFound {
   std::vector<std::uint32_t> needs;   // flags that the talk asks and the question didn't tell, rising: kMostFlags at most
   bool more = false;                  // something was left out for a limit above
   friend bool operator==(const LinesFound&, const LinesFound&) = default;
+};
+// The words are the game's own: for the player's screen and the model they use for dialogue, and for no file and no log.
+// A row that doesn't hold as the flags stand isn't told at all: it would tell what is still to come.
+struct ChoicesFound {
+  struct Opens {  // a call behind a row that is given a first and a last number, LIKELY of a shop's goods
+    std::uint32_t kind = 0;  // the call's own number: 22 is LIKELY for buying and 46 for selling
+    std::int32_t first = 0, last = 0;
+    bool sure = false;       // as a row's
+    friend bool operator==(const Opens&, const Opens&) = default;
+  };
+  // What choosing it comes to first. Leaves: to the same as closing the list without a choice; else somebody speaks, a further
+  // list or question comes up, the script asks the game for something else (such as a shop), or the talk ends or goes
+  // round without any of it.
+  enum class Leads : std::uint8_t { Unknown, Lines, List, Leaves, Nothing, Calls };
+  struct Row {
+    std::int32_t answer = 0;           // what choosing it gives: Lines::chosen
+    std::optional<std::int32_t> text;  // its text's number in the menus' tables
+    bool sure = false;  // all that is asked on the way to it is known, and holds: only then may it be shown to anybody
+    std::vector<std::uint32_t> asks;  // what else is asked there that nobody has answered, by rising questions; a sure one
+                                      // has none, and one that isn't sure and has none hangs on a flag of `needs`, or on
+                                      // something in the script that can't be read
+    std::vector<Opens> opens;  // up to the next list
+    std::string words;         // UTF-8; a sure one's alone, and empty where there is no text, or none that fits
+    Leads leads = Leads::Unknown;
+    friend bool operator==(const Row&, const Row&) = default;
+  };
+  struct Under {  // it comes up behind that answer of that list
+    std::uint32_t list = 0;  // in `lists`, never itself
+    std::int32_t answer = 0;
+    friend bool operator==(const Under&, const Under&) = default;
+  };
+  struct List {
+    bool box = false;    // a question with a box of its own, and no list: its answers are 1 and 2, and have no text
+    bool first = false;  // it may come up before anything was chosen
+    std::optional<std::int32_t> says;  // a box's own text, by its number, and the words of it as a row's
+    std::string words;
+    std::vector<Under> under;  // rising; empty only for a first one
+    std::vector<Row> rows;     // in the script's order, one at least
+    friend bool operator==(const List&, const List&) = default;
+  };
+  std::uint32_t id = 0;
+  LinesFound::Of of = LinesFound::Of::Unknown;
+  std::uint32_t talk = 0;            // its number; 0 unless there is one, and then there is nothing else either
+  std::vector<List> lists;
+  std::vector<std::uint32_t> needs;  // flags asked on the ways there that the question didn't tell, rising: kMostFlags at most
+  bool more = false;  // something was left out for a limit, or because the number of an answer can't be read
+  friend bool operator==(const ChoicesFound&, const ChoicesFound&) = default;
 };
 struct SpeakersFound {
   struct Speaker {
@@ -493,7 +578,8 @@ struct Fault {
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
                             ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound, ModelsFound, ModelFound,
-                            ViewDrawn, WordsFound, FileTaken, SilenceFound>;
+                            ViewDrawn, WordsFound, FileTaken, SilenceFound, SmallDrawn,
+                            ChoicesFound>;
 
 // ---- A message's bytes.
 
