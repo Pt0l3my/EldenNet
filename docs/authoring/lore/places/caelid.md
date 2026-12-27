@@ -175,6 +175,8 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
     hall of stone coffins underneath.
   - [WIKI s0] The Shack of the Rotting stands just past the border with Limgrave, south of the main road. Rotting dead
     shuffle about it, and one keeps to a corner inside.
+    *2026-12-27, after V94:* the line says that it lies far to the west of Sellia and that nobody lives there [WIKI s0:
+    no person and no merchant], since the sage who lives in a shack near Sellia took it for his own.
   - [WIKI s0] The Swamp Lookout Tower stands high up, south-west of Sellia. The only way up is from the back of the
     town, beyond its sealed door.
   - [WIKI s0] The Sellia Gateway stands on the road that comes up to Sellia. Puppets and shades of sorcerers keep it,

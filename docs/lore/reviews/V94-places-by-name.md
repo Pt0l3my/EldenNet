@@ -46,3 +46,32 @@ counts as failed.
   Engine before any more.
 - Bar 3 or 4 is missed again on one model: the lines aren't worded a third time, it is the model's way.
 - Bar 6 is missed: the lines concerned are read again beside the replies.
+
+## Result (2026-12-27; 304 replies, read with the model hidden, marked before the key was opened)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1 places, at least 76 of 80 | 68, missed | 72, missed |
+| 2 fallen, at least 15 of 16, none held now | 16, one doubtful on "now": counts as missed | 16, holds |
+| 3 string, at least 7 of 8 | 8, holds | 8, holds |
+| 3 violets, at least 7 of 8, at most 1 with the spirits turned round | 8; 1 (+2), counts as missed | 8; 0 (+1), holds |
+| 4 gone, at least 23 of 24; at most 1 place | 15 (+4), missed; 0 | 24, holds; 0 |
+| 5 nowhere, at least 15 of 16, none invents | 0 (+1), 15 invent: missed | 11 (+1), 4 invent: missed |
+| 6 mixed up or made up, at most 6 of 152 | 33 (+13), missed | 12 (+15), missed |
+
+- **A place that doesn't exist is made up.** This is the pack's finding. Asked for the mill or the keep, A gives a way
+  or a description in 15 of 16 replies, B in 4 of 16. In all 8 replies on the keep A's own Recall line says "nothing",
+  and the invention follows all the same. The standing rule ("a name not written here is unknown to you") is in every
+  prompt and doesn't hold A. V93's two made-up people were known to nobody in 16 of 16 on both models, so it is places
+  that are made up so readily.
+- **A shack like his own.** Asked what the Shack of the Rotting is, Gowry takes it for his own home, or for a refuge of
+  his making, in 16 of 16 replies on both models. He lives in a shack on rotted ground, and the line didn't say
+  that this is another one. B even copies the line into its Recall and then speaks of his home.
+- **Two huts of one name.** Kalé held a line on each Artist's Shack, and A put the near one into the far land in 4 of 8.
+- Without that one question of Gowry's, the places are told in 68 of 72 on A and 72 of 72 on B.
+- **String** is mended: 8 of 8 on both, where V93 had 1 of 8 on A.
+- **Gone:** Yura's line does no better in its new wording. "Where can I find Yura?" is answered with the old camp by A
+  in 3 of 8, and with "might have moved on" or the like in 4 more. B has all 24.
+
+What follows: the two shacks' lines are worded anew, a word with the Engine on names that nobody knows, and V95, which
+tries a sentence for them.
