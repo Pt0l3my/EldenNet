@@ -1612,11 +1612,7 @@
         },
         {
           "id": "stays",
-          "label": "How much it matters"
-        },
-        {
-          "id": "when",
-          "label": "Play time"
+          "label": "Matters"
         }
       ],
       "rows": []
@@ -1664,50 +1660,40 @@
         },
         {
           "id": "stays",
-          "label": "How much it matters"
-        },
-        {
-          "id": "when",
-          "label": "Play time"
+          "label": "Matters"
         }
       ],
       "rows": [
         {
           "about": "The story so far",
           "id": "1.lantern_keeper.summary",
-          "text": "A traveller who asks after the lamp, and listens to the answer.",
-          "when": "2 h 31"
+          "text": "A traveller who asks after the lamp, and listens to the answer."
         },
         {
           "about": "You",
           "id": "1.lantern_keeper.k1",
           "stays": "Never forgotten",
-          "text": "They asked whose lamp it was.",
-          "when": "15 min"
+          "text": "They asked whose lamp it was."
         },
         {
           "about": "What your last talk left",
           "id": "1.lantern_keeper.feeling",
-          "text": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.",
-          "when": "2 h 31"
+          "text": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
         },
         {
           "about": "How they see you",
           "id": "1.lantern_keeper.t1",
-          "text": "They listen, and that is rare on this road.",
-          "when": "2 h 31"
+          "text": "They listen, and that is rare on this road."
         },
         {
           "about": "How they see Merrit of the Ferry",
           "id": "1.lantern_keeper.t2",
-          "text": "He never asked me for a light.",
-          "when": "2 h 31"
+          "text": "He never asked me for a light."
         },
         {
           "about": "What they want now",
           "id": "1.lantern_keeper.a1",
-          "text": "To have the oil last the winter.",
-          "when": "2 h 31"
+          "text": "To have the oil last the winter."
         }
       ]
     }
@@ -1759,11 +1745,7 @@
         },
         {
           "id": "stays",
-          "label": "How much it matters"
-        },
-        {
-          "id": "when",
-          "label": "Play time"
+          "label": "Matters"
         }
       ],
       "rows": [
@@ -1773,7 +1755,6 @@
           "edit": "2.lantern_keeper.summary",
           "id": "2.lantern_keeper.summary",
           "text": "The traveller is back, and speaks of the oil.",
-          "when": "11 min",
           "whole": "The traveller is back, and speaks of the oil."
         },
         {
@@ -1789,15 +1770,13 @@
           ],
           "text": "They said they would bring oil for the lamp.",
           "weigh": "2.lantern_keeper.k1",
-          "when": "10 min",
           "whole": "They said they would bring oil for the lamp."
         },
         {
-          "about": "Your last talk, word for word",
+          "about": "Your last talk",
           "delete": "2.lantern_keeper.talk",
           "id": "2.lantern_keeper.talk",
-          "text": "You said: \"I will bring you oil.\" And one more line.",
-          "when": "11 min"
+          "text": "You said: \"I will bring you oil.\" And one more line."
         }
       ]
     }
@@ -2423,7 +2402,7 @@
         "ordered": false
       }
     ],
-    "title": "Your last talk, word for word"
+    "title": "Your last talk"
   },
   "memory.state": {
     "can_forget": true,

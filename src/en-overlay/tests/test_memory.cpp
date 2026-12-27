@@ -379,12 +379,12 @@ TEST_CASE("memory pages: each memory has a row of its own, opens whole, and can 
   REQUIRE(now.size() == 3);
   CHECK(now[0]["about"] == "The story so far");
   CHECK(now[1] == json{{"id", "2.lantern_keeper.k1"}, {"text", "They said they would bring oil for the lamp."},
-                       {"about", "Oil, a promise"}, {"when", "10 min"}, {"stays", "Ordinary"},
+                       {"about", "Oil, a promise"}, {"stays", "Ordinary"},
                        {"subjects", {"the Tarnished", "oil", "a promise"}},
                        {"weigh", "2.lantern_keeper.k1"},
                        {"delete", "2.lantern_keeper.k1"}, {"edit", "2.lantern_keeper.k1"},
                        {"whole", "They said they would bring oil for the lamp."}});
-  CHECK(now[2]["about"] == "Your last talk, word for word");
+  CHECK(now[2]["about"] == "Your last talk");
   CHECK(now[2]["text"] == "You said: \"I will bring you oil.\" And one more line.");
   CHECK(now[2]["delete"] == "2.lantern_keeper.talk");
   CHECK_FALSE(now[2].contains("edit"));  // a record of what was said: it can go, and says nothing else
