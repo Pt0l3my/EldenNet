@@ -63,8 +63,9 @@ The steps
    its own as before, and the console says which and why.
 
 3. DO THE LIST'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
-   confirmed with the PAUSE KEY, or with the row's button. Press it when the row says so, not sooner: each press marks
-   a moment in the files, and takes a picture of the game's window.
+   confirmed with the PAUSE KEY. Press it when the row says so, not sooner: each press marks a moment in the files, and
+   takes a picture of the game's window. (Where the list stands in a window of its own, its buttons do the same as the
+   keys. In the game's picture there is nothing to click.)
    The list shows the words of one row at a time: the one under way.
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
@@ -85,24 +86,24 @@ The steps
      Auto or Off. Remember how it stands before you change it; the last step sets it back.
      "NOT GATHERED" AT A TURN: most likely the view moved within the ten seconds. Do the rest all the same, and tell me.
 
-   NOTES. Press Scroll Lock (or click the list's last line) and a small box opens: type what you see or what went
-   otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
-   game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
-   step and a picture of that moment. Write no name of a person or an account in it.
+   NOTES. Press Scroll Lock and a box opens in the list itself: type what you see or what went otherwise than the step
+   says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the game. THE GAME GOES ON
+   WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the step and a picture of that
+   moment. Write no name of a person or an account in it.
    The game reads none of the keys you type into it, as package 55 showed.
 
-   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause, or the button "Went wrong". The row
-   ends as with Pause, and the box opens about it: say what happened, or press Escape to go on without words.
+   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause. The row ends as with Pause, and the box
+   opens about it: say what happened, or press Escape to go on without words.
 
-   A STEP YOU CANNOT DO: press F8, or the button "Skip". The rest still counts, and the list does not ask about it.
+   A STEP YOU CANNOT DO: press F8. The rest still counts, and the list does not ask about it.
 
-   A PICTURE of your own, whenever something is worth one: F9, or the button "Picture".
+   A PICTURE of your own, whenever something is worth one: F9. The list says for a few seconds whether it was kept.
 
    When a row says "Not gathered", the list asks what happened: what was on the screen, and what you did. Answer with
    Scroll Lock, at that moment or some steps later, or not at all, and go on with the next row. The box opens by itself
    only after F10.
 
-   The box needs the game in a window or borderless window: in exclusive full screen the game may minimise when the box
+   For notes the game must run in a window or borderless window: in exclusive full screen it may minimise when the box
    takes the keyboard.
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
@@ -192,7 +193,8 @@ that name a character; and the numbers that say which menu is up.
   it, and none while the main menu's system page or its status page is up, since both show your character's name. No
   picture is taken at the title but the test picture, and none at the list of your characters. A picture shows whatever
   the game showed: other pages with your character's name may be in one, so please look through them. An overlay's
-  drawing over the game would be in them too.
+  drawing over the game would be in them too. The list leaves the picture for a press, a note and F9; in the others it
+  may be seen. While you write a note it is in none.
 
 Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
 review. What I write down and tell Engine is places, counts and our own labels: no name, no text of the game's, not
