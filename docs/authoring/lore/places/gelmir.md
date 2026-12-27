@@ -56,3 +56,10 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Who would know it, and from when:** the mountain's own people; the manor on it, Altus, soldiers and the learned as
   rumour, from the start.
 - **Leaves out:** the shack on the slope.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One camps on a ledge halfway up the mountain. The way there goes over ladders.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.

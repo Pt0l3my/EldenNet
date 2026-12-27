@@ -74,3 +74,19 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
   left out.
 - **Who would know it, and from when:** Altus, the capital and Mount Gelmir; Liurnia and the learned as rumour, from
   the start.
+
+### rule: who rules the land (B164)
+- **Held to be so:**
+  - [WIKI s0] The plateau is Leyndell's own land, and one unseen king rules them both.
+  - [WIKI s2] After his death neither has had a king: a conclusion of ours, until the game crowns somebody.
+- **Rests on:** the notes on Leyndell (its king is seen by nobody) and the page of the Altus Plateau.
+- **Leaves out:** who the king is (leyndell.capital).
+- **Who would know it, and from when:** those of the land. The second once the capital's king is dead.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One sits by a fire beside the broken Forest-Spanning Greatbridge.
+  - [WIKI s0] A hermit who trades keeps a shack in the north of the capital's outskirts.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.

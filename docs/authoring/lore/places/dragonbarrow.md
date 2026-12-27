@@ -49,3 +49,10 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
 - **Who would know it, and from when:** its own people, Caelid, hunters, warriors and the learned as rumour, from the
   start.
 - **Leaves out:** what the two beastmen guard.
+
+### traders: where the land's traders are (B165)
+- **Held to be so:**
+  - [WIKI s0] One lives alone in a shack at the western end.
+- **Rests on:** each trader's own page on the wiki: where they sit. All of them stay where they are.
+- **Who would know it, and from when:** those of the land and the trading folk; travellers and the learned as hearsay.
+  From the start.
