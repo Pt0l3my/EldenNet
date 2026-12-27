@@ -435,6 +435,8 @@ known topic rumour s0 text lore.places.liurnia.wayside#moon_heights
 known topic rumour s0 text lore.places.liurnia.way_out
     The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
     Grand Lift of Dectus or a steep climb through the cliffs.
+known topic rumour s0 text lore.places.liurnia.wading
+    Liurnia's lake is no deep water: in most places it can be waded, or ridden across.
 known topic rumour s0 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 known topic rumour s0 text lore.places.mountaintops.snows#way
@@ -685,6 +687,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.runes_won
+    Whoever fells a foe has its runes at once, and a great foe carries a great many.
 known topic fact s0 text lore.figures.as_found.goldmask
     At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
     mask. He holds out his arms, and answers no one.

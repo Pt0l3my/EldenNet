@@ -104,6 +104,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.runes_won
+    Whoever fells a foe has its runes at once, and a great foe carries a great many.
 known topic fact s0 text lore.customs.war.hosts_at_war
     The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
 known topic fact s0 text lore.customs.war.hosts_at_war#horns
@@ -151,7 +153,7 @@ known topic fact s0 text lore.customs.war.arms#pair
 known topic fact s0 text lore.customs.war.great_foes
     What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring
     it down, and then its head is in reach.
-known topic fact s0 text lore.customs.war.great_foes#flying
+known topic fact s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic fact s0 v0 lore.figures.as_found.kenneth#seen
     A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to

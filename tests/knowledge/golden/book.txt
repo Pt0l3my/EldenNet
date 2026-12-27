@@ -16,7 +16,7 @@
 @ late_on: 370 records, 122 locked texts open
 @ midway: 362 records, 45 locked texts open
 @ two_runes: 360 records, 15 locked texts open
-= 877 texts open from the start, 183 locked
+= 879 texts open from the start, 183 locked
 
 lore.figures.dragons.adula#seen~1 event: late_on
 beast.astel@astel place: after_mohg, ashen, erdtree_burned

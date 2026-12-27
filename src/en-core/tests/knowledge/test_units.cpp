@@ -425,12 +425,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B188: what to watch out for, one entry a land.
     const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const bool b190 = e.id == "lore.places.stormveil.beyond";
+    const bool b194 = e.id == "lore.customs.war.flying_foes" || e.id == "lore.customs.trade.runes_won" ||
+                      e.id == "lore.places.liurnia.wading";
     const bool b193 = e.id == "lore.customs.roads.deep_water" || e.id == "lore.customs.roads.climbing" ||
                       e.id == "lore.customs.war.great_foes" || e.id == "lore.figures.carian.made_anew";
     const bool b192 = e.id == "lore.places.stormhill.way_out" || e.id == "lore.places.limgrave.way_out" ||
                       e.id == "lore.places.liurnia.way_out" || e.id == "lore.places.altus.way_out";
     const bool b191 = e.id.starts_with("lore.places.") && e.id.ends_with(".way_out");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b194 ? "B194-each-in-its-own-place"
                         : b193 ? "B193-questions-that-missed-their-line"
                         : b192 ? "B192-directions-that-hold-everywhere"
                         : b191 ? "B191-the-way-out-from-inside"
@@ -540,9 +543,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads", "lore.customs.roads.perils", "lore.customs.roads.carriages",
                    "lore.customs.roads.heights", "lore.customs.roads.deep_water", "lore.customs.roads.climbing",
-                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside",
+                   "lore.customs.trade.runes_won", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas", "lore.customs.war.fighting", "lore.customs.war.arms",
-                   "lore.customs.war.great_foes",
+                   "lore.customs.war.great_foes", "lore.customs.war.flying_foes",
                    "lore.figures.as_found.bernahl", "lore.figures.as_found.gostoc", "lore.figures.as_found.kenneth",
                    "lore.figures.as_found.patches", "lore.figures.as_found.roderika", "lore.figures.as_found.blaidd",
                    "lore.figures.as_found.jerren", "lore.figures.as_found.iji", "lore.figures.as_found.seluvis",
@@ -661,7 +665,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.rule",
                    "lore.places.liurnia.traders",
                    "lore.places.liurnia.wayside",
-                   "lore.places.liurnia.way_out",
+                   "lore.places.liurnia.way_out", "lore.places.liurnia.wading",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field",
                    "lore.places.mountaintops.caves", "lore.places.mountaintops.traders",

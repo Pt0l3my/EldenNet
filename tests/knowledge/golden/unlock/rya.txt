@@ -143,6 +143,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.customs.trade.runes_won
+    Whoever fells a foe has its runes at once, and a great foe carries a great many.
 known topic fact s0 v0 lore.figures.as_found.bernahl#seen
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
@@ -411,6 +413,8 @@ known topic fact s0 text lore.places.liurnia.wayside#moon_heights
 known topic fact s0 text lore.places.liurnia.way_out
     The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
     Grand Lift of Dectus or a steep climb through the cliffs.
+known topic fact s0 text lore.places.liurnia.wading
+    Liurnia's lake is no deep water: in most places it can be waded, or ridden across.
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.
@@ -701,7 +705,7 @@ known topic rumour s0 text lore.customs.war.arms#pair
 known topic rumour s0 text lore.customs.war.great_foes
     What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring
     it down, and then its head is in reach.
-known topic rumour s0 text lore.customs.war.great_foes#flying
+known topic rumour s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic rumour s0 v0 lore.figures.as_found.kenneth#seen
     A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to

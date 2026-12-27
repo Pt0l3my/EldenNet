@@ -621,3 +621,17 @@ content = "base"
 drafted = "assisted"
 review  = "B192-directions-that-hold-everywhere"
 text    = "The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the Grand Lift of Dectus or a steep climb through the cliffs."
+
+# B194: how deep the lake is, for whoever asks in its land about swimming (V108: "the lake takes what it touches").
+[[entry]]
+id      = "lore.places.liurnia.wading"
+when    = ["true"]
+spoiler = 0
+topics  = ["wade the lake", "ride across the lake"]
+near    = ["can I swim", "can you swim", "swim here", "swim across", "across the water", "cross the water", "over the water"]
+src     = ["lore-note:places.liurnia.shallows"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B194-each-in-its-own-place"
+text    = "Liurnia's lake is no deep water: in most places it can be waded, or ridden across."
