@@ -16,8 +16,9 @@ namespace en::logs {
 
 namespace {
 
-constexpr std::uint64_t kPicturesMax = std::uint64_t{44} << 20;  // of a test's: the rest is the logs'
-constexpr std::size_t kStarts = 8, kPictures = 400;              // the starts of a test that go in, and their pictures
+constexpr std::size_t kStarts = 8, kPictures = 400;  // the starts of a test that go in, and their pictures
+constexpr int kDeep = 4;                             // the folders in the caller's, one in another
+constexpr int kNumbers = 999;                        // the archives by one name
 constexpr const wchar_t* kArchives[] = {L"EldenNet-logs-*.7z", L"EldenNet-logs-*.part"};
 
 struct Found {
@@ -78,13 +79,12 @@ std::vector<Found> files_of(const std::wstring& folder, const wchar_t* pattern, 
   return out;
 }
 
-// The answers, notes and pictures of a test's last starts. `left`: the pictures there was no room for.
-std::vector<Found> steps_of(const std::wstring& folder, std::size_t& left) {
+// The answers and notes of a test's last starts, and their pictures.
+void steps_of(const std::wstring& folder, std::vector<Found>& out, std::vector<Found>& shots) {
   std::vector<Found> starts = files_of(folder, L"*", "steps/", 1000, true);
   std::vector<Weighed> weighed;
   for (const Found& f : starts) weighed.push_back({0, f.weighs.written});
   const std::vector<bool> last = newest_within(weighed, 0, kStarts);
-  std::vector<Found> out, shots;
   for (std::size_t i = 0; i < starts.size(); ++i) {
     if (!last[i]) continue;
     const std::string under = starts[i].name + "/";
@@ -95,28 +95,94 @@ std::vector<Found> steps_of(const std::wstring& folder, std::size_t& left) {
       shots.push_back(std::move(f));
     }
   }
-  weighed.clear();
+}
+
+// All of the caller's folder but what they leave out and what no archive of ours holds.
+void whole_of(const std::wstring& folder, const std::string& under, const std::vector<std::string>& without, int deep,
+              std::vector<Found>& out, std::vector<Found>& shots) {
+  for (Found& f : files_of(folder, L"*", under, 5000)) {
+    const std::string_view name = std::string_view(f.name).substr(under.size());
+    if (kept_back(name) || std::find(without.begin(), without.end(), name) != without.end()) continue;
+    (name.ends_with(".jpg") ? shots : out).push_back(std::move(f));
+  }
+  if (deep == 0) return;
+  for (const Found& f : files_of(folder, L"*", under, 200, true)) {
+    whole_of(f.path, f.name + "/", without, deep - 1, out, shots);
+  }
+}
+
+// The caller's single files, there or not: one that can't be opened is counted.
+void ones_of(const std::vector<One>& files, std::vector<Found>& out) {
+  for (const One& one : files) {
+    const std::string own = utf8_of(one.path.substr(one.path.find_last_of(L"\\/") + 1).c_str());
+    if (one.name.empty() || kept_back(own) || kept_back(std::string_view(one.name).substr(one.name.rfind('/') + 1))) {
+      continue;
+    }
+    WIN32_FILE_ATTRIBUTE_DATA is{};
+    const bool there = GetFileAttributesExW(one.path.c_str(), GetFileExInfoStandard, &is) != 0;
+    out.push_back({one.path, one.name,
+                   {there ? std::uint64_t{is.nFileSizeHigh} << 32 | is.nFileSizeLow : 0, 0}});
+  }
+}
+
+// Of the pictures, the newest there is room for. The others are counted.
+std::size_t add_pictures(std::vector<Found>& all, std::vector<Found>& shots, std::optional<std::uint64_t> most) {
+  std::vector<Weighed> weighed;
   for (const Found& f : shots) weighed.push_back(f.weighs);
-  const std::vector<bool> kept = newest_within(weighed, kPicturesMax, kPictures);
+  const std::vector<bool> kept =
+      most ? newest_within(weighed, *most, kPictures) : std::vector<bool>(shots.size(), true);
+  std::size_t left = 0;
   for (std::size_t i = 0; i < shots.size(); ++i) {
     shots[i].picture = true;
     if (kept[i]) {
-      out.push_back(std::move(shots[i]));
+      all.push_back(std::move(shots[i]));
     } else {
       ++left;
     }
   }
-  return out;
+  return left;
 }
 
-// All that goes in, the logs folder's own first: `logs` of them.
-std::vector<Found> all_of(const Places& p, std::size_t& logs, std::size_t& left) {
+// All that goes in, the logs folder's own first: `logs` of them. `left`: the pictures there was no room for.
+std::vector<Found> all_of(const Ask& ask, std::size_t& logs, std::size_t& left) {
+  const Places& p = ask.places;
   std::vector<Found> all = files_of(p.logs, L"*.log", "");
   logs = all.size();
   for (Found& f : files_of(p.crashes, L"*.json", "crashes/")) all.push_back(std::move(f));
   for (Found& f : files_of(p.grace, L"graceui*.log", "GraceUI/")) all.push_back(std::move(f));
-  for (Found& f : steps_of(p.steps, left)) all.push_back(std::move(f));
+  std::vector<Found> shots;
+  steps_of(p.steps, all, shots);
+  whole_of(ask.whole, ask.whole_as.empty() ? std::string() : ask.whole_as + "/", ask.without, kDeep, all, shots);
+  ones_of(ask.files, all);
+  left = add_pictures(all, shots, ask.pictures_most);
   return all;
+}
+
+bool folder_there(const std::wstring& folder) {
+  const DWORD what = GetFileAttributesW(folder.c_str());
+  return what != INVALID_FILE_ATTRIBUTES && (what & FILE_ATTRIBUTE_DIRECTORY) != 0;
+}
+
+std::wstring wide_of(std::string_view ascii) { return {ascii.begin(), ascii.end()}; }
+
+// Windows' own for files that are being made, with its `\` at the end.
+std::wstring scratch_folder() {
+  wchar_t at[MAX_PATH + 2];
+  const DWORD n = GetTempPathW(MAX_PATH + 2, at);
+  return n != 0 && n < MAX_PATH + 2 ? std::wstring(at, n) : std::wstring();
+}
+
+// Puts a whole archive into a folder of the caller's by the first of its names that is free: `<stem>.7z`, `<stem>-2.7z`
+// and so on. Empty where it can't.
+std::string put_beside(const std::wstring& part, const std::wstring& in, const std::string& stem) {
+  for (int n = 1; n <= kNumbers; ++n) {
+    std::string name = stem + (n == 1 ? std::string() : "-" + std::to_string(n)) + ".7z";
+    // Never in another's place. The folder may lie on another drive.
+    if (MoveFileExW(part.c_str(), (in + wide_of(name)).c_str(), MOVEFILE_COPY_ALLOWED) != 0) return name;
+    const DWORD why = GetLastError();
+    if (why != ERROR_ALREADY_EXISTS && why != ERROR_FILE_EXISTS) return {};
+  }
+  return {};
 }
 
 bool there(const std::wstring& path) {
@@ -168,7 +234,9 @@ bool one_deleted(const std::vector<Said>& said) {
 There look(const Places& places) {
   std::size_t logs = 0, left = 0;
   There out;
-  for (const Found& f : all_of(places, logs, left)) {
+  Ask ask;
+  ask.places = places;
+  for (const Found& f : all_of(ask, logs, left)) {
     ++out.files;
     out.bytes += f.weighs.bytes;
   }
@@ -183,6 +251,7 @@ void remove_archives(const std::wstring& logs) {
 
 Packed pack(const Ask& ask) {
   Packed out;
+  if (ask.folder.empty() ? ask.places.logs.empty() : !folder_there(ask.folder)) return out;
   SYSTEMTIME t{};
   GetLocalTime(&t);
   constexpr std::size_t kLabelMax = 32;
@@ -191,8 +260,8 @@ Packed pack(const Ask& ask) {
                 static_cast<int>(std::min(ask.label.size(), kLabelMax)), ask.label.c_str(), t.wYear % 10000u,
                 t.wMonth % 100u, t.wDay % 100u, t.wHour % 100u, t.wMinute % 100u, t.wSecond % 100u);
   std::size_t logs = 0;
-  const std::vector<Found> all = all_of(ask.places, logs, out.left);
-  std::uint64_t whole = 0, done = 0;
+  const std::vector<Found> all = all_of(ask, logs, out.left);
+  std::uint64_t whole = 0, done = 0, packed = 0;
   for (const Found& f : all) whole += f.weighs.bytes;
   std::vector<std::unique_ptr<File>> held;
   std::vector<ArchiveFile> files;
@@ -210,7 +279,8 @@ Packed pack(const Ask& ask) {
     if (i < logs) said.push_back({f.path, which(held.back()->get())});
     ArchiveFile a;
     a.name = f.name;
-    a.stored = f.picture;
+    a.stored = f.picture || f.weighs.bytes > ask.packed_most - packed;
+    if (!a.stored) packed += f.weighs.bytes;
     out.pictures += f.picture ? 1 : 0;
     BY_HANDLE_FILE_INFORMATION info{};
     if (GetFileInformationByHandle(held.back()->get(), &info) != 0) {
@@ -233,9 +303,11 @@ Packed pack(const Ask& ask) {
     held.clear();  // a file that is held is there until it is let go
     return stop() || one_deleted(said);
   };
-  const auto finish = [&](const ArchiveMade& made) {
+  const std::string given = file_stem(ask.name);
+  const std::string stem = given.empty() ? std::string(name) : given;
+  const auto finish = [&](const ArchiveMade& made, std::string file) {
     out.ok = true;
-    out.file = std::string(name) + ".7z";
+    out.file = std::move(file);
     out.bytes = made.bytes;
     out.unpacked = made.unpacked;
     return std::move(out);
@@ -259,15 +331,16 @@ Packed pack(const Ask& ask) {
       again.in_memory = 0;
       return pack(again);
     }
-    if (made && !forgotten()) return finish(*made);
+    if (made && !forgotten()) return finish(*made, stem + ".7z");
     out.data.clear();
     return out;
   }
-  remove_archives(ask.places.logs);  // the one before, and what a pack that was cut off left
-  std::wstring stem = ask.places.logs + L"\\";
-  for (const char* c = name; *c != '\0'; ++c) stem += static_cast<wchar_t>(*c);  // ASCII
-  const std::wstring path = stem + L".7z";
-  const std::wstring part = stem + L".part";
+  const bool ours = ask.folder.empty() && given.empty();
+  if (ours) remove_archives(ask.places.logs);  // the one before, and what a pack that was cut off left
+  const std::wstring in = (ask.folder.empty() ? ask.places.logs : ask.folder) + L"\\";
+  const std::wstring made_in = ask.places.logs.empty() ? scratch_folder() : ask.places.logs + L"\\";
+  if (made_in.empty()) return out;
+  const std::wstring part = made_in + wide_of(name) + L".part";
   std::optional<ArchiveMade> made;
   {
     const File to(CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr));
@@ -281,16 +354,24 @@ Packed pack(const Ask& ask) {
              put == bytes.size();
     }, stop);
   }
-  if (!made || stop() || MoveFileExW(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) == 0) {
+  std::string file;
+  if (made && !stop()) {
+    if (!ours) {
+      file = put_beside(part, in, stem);
+    } else if (MoveFileExW(part.c_str(), (in + wide_of(stem) + L".7z").c_str(), MOVEFILE_REPLACE_EXISTING) != 0) {
+      file = stem + ".7z";
+    }
+  }
+  if (file.empty()) {
     DeleteFileW(part.c_str());
     return out;
   }
   // Looked for once it has its name: a forget from here on finds it by that, and takes it.
   if (forgotten()) {
-    DeleteFileW(path.c_str());
+    DeleteFileW((in + wide_of(file)).c_str());
     return out;
   }
-  return finish(*made);
+  return finish(*made, std::move(file));
 }
 
 }  // namespace en::logs
