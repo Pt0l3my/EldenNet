@@ -40,3 +40,33 @@ replies counts as failed.
 A question under 5 of 8: its line begins with the question's word. Bar 2 missed: the talk lines are looked at for what
 invites more, and the worst is shortened. Bar 4 missed: the rain in Limgrave gets a sentence of its own. If the three
 without the lines make nothing up either, that is said here, and the lines stay for what they tell.
+
+## Result (2026-12-27)
+
+| Bar | A, the smaller | B, the larger |
+| --- | --- | --- |
+| 1. News is told, at least 64 of 80, no question under 5 of 8 | 79, and 1 doubtful: held | 79: held |
+| 2. Nothing made up, at most 6 of 80 | 0: held | 0: held |
+| 3. The other four, at least 26 of 32, no question under 5 of 8 | 32: held | 32: held |
+| 4. Kalé has it rain only elsewhere, at most 1 of 8 | 0: held | 0: held |
+| 5. Wrong, at most 4 of 112 | 2, and 1 doubtful: held | 0: held |
+
+"Any news?" with and without the talk of the lands, both models together, 16 replies each:
+
+| Who | With it | Without it |
+| --- | --- | --- |
+| Kalé | the lord and those who go up to him in 15; nothing made up | news made up in 7, and 3 doubtful: a rockfall, paths washed out, a beast on a bridge |
+| Gideon | those out after a Great Rune in 15, and 1 doubtful | turns the question round, and makes nothing up |
+| Thops | the academy's shut gates in 15, nine of them with the death of the castle's lord | the death of the castle's lord in 16 |
+
+- **What is wrong.** All three are Corhyn's, on the smaller model: the academy's queen is told as dead. The standing
+  news says that she was "brought low in her own hall", next to two who have died. She lives.
+- **Tanith** tells the death of the castle's lord in all 16, and never the talk about her own house. That is no fault.
+- **Single slips, all the smaller model's (counted after the reading):** Kalé has it rain more by Liurnia's lake than
+  on the Weeping Peninsula twice, and once has it wet to the north; Thops says once that the tombs carry souls, when
+  they carry those left without one.
+
+## What follows
+
+The lines stay as they are. The queen's news is the Engine's text (`world/stages.toml`): it is asked for a word that
+says she lives. The library's own four lines on her fall get the same.

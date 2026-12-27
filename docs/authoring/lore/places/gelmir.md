@@ -91,9 +91,25 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 
 ### talk: what is talked of there (B196)
 
-- **Held to be so:** - [OWN] the manor and the Tarnished whom it takes in; after its lord's fall, his death (level 2).
-  Every fact stands in the notes above or in the notes of its own land; that people talk of it is ours. - After the
-  burning of the Erdtree, that alone (level 2).
+- **Held to be so:**
+  - [OWN] the manor and the Tarnished whom it takes in; after its lord's fall, his death (level 2). Every fact stands
+    in the notes above or in the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
 - **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
 - **Who would know it, and from when:** whoever lives there (the mountain and the manor); others by hearsay. From the
   start.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: bears, giant rats; Mount Gelmir] Wolves, bears and great rats live there (LIKELY for the wolves and rats:
+    the land's page alone names them).
+- **Leaves out:** the serpents of the manor, which are its secret; hands that creep.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.
+
+### heat: why it is hot there (B197)
+
+- **Held to be so:**
+  - Molten rock runs down the mountain's sides, and hot springs burst out in its ravine: as in the notes above.
+- **Leaves out:** what burns under the mountain.
+- **Who would know it, and from when:** whoever stands there, from the start.

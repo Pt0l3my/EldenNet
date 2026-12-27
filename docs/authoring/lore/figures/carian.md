@@ -8,8 +8,8 @@ search word only: no line uses it.
 - **Held to be so:**
   - [F ER04§6 s1] Rennala held one of the great shards. That she is a queen and keeps to the academy's great
     library is our own world stage's line (`queen_fallen`), which this entry follows.
-  - [news] After `queen_fallen`: she has been brought low in her own hall. The stage's words, since she is not
-    killed.
+  - [news] After `queen_fallen`: she has been beaten in her own hall, and lives. The stage's words (B197): "brought
+    low" was told as her death.
 - **Who would know it, and from when:** the lake country, and the road by rumour, once the journey is under way (one
   Great Rune held).
 - **Versions:** two in one part (`queen`): before, and after the news.

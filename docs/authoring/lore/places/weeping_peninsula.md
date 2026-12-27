@@ -117,8 +117,17 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 
 ### talk: what is talked of there (B196)
 
-- **Held to be so:** - [OWN] Castle Morne, whose servants rose against their masters and took it. Every fact stands in
-  the notes above or in the notes of its own land; that people talk of it is ours. - After the burning of the Erdtree,
-  that alone (level 2).
+- **Held to be so:**
+  - [OWN] Castle Morne, whose servants rose against their masters and took it. Every fact stands in the notes above or
+    in the notes of its own land; that people talk of it is ours.
+  - After the burning of the Erdtree, that alone (level 2).
 - **Leaves out:** anything new: no event, no name, no rumour that the library does not hold.
 - **Who would know it, and from when:** whoever lives there (the peninsula); others by hearsay. From the start.
+
+### animals: what lives there (B197)
+
+- **Held to be so:**
+  - [WIKI: sheep, turtles; the Weeping Peninsula] Sheep and tortoises graze there; wolves and great bats are about
+    (LIKELY: the land's page alone names them).
+- **Leaves out:** the bears, whose place there is not known to us.
+- **Who would know it, and from when:** whoever lives there or passes through, from the start.

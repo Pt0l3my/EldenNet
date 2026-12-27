@@ -38,6 +38,19 @@ Two lines of B194 are reworded after V109:
   of two others on the war.
 - Rain in the south is LIKELY: the wiki has no page on the weather, and a search gave no list by land.
 
+## Later (2026-12-27): the second reading
+
+The Engine read the texts of B194 and B195 a second time. Two are reworded by it:
+
+- `customs.daily.inns` ends "... by a fire of their own, and a Tarnished at a site of grace". Everybody tells this
+  line, and most who live in the land neither see grace nor rest at it.
+- `places.liurnia.wading` begins "Nobody swims in Liurnia's lake, but it is no deep water". The "either" leaned on a
+  line that may not stand beside it.
+
+Read for the same fault, the first sentences of all 936 library texts hold one more:
+`peoples.invaders.bloody_fingers#nobles` said that hooded nobles serve the lord of blood "as well". They are "among
+those who serve" him now.
+
 ## Sources
 
 [W] the wiki's page on the Tarnished. Otherwise our own notes.

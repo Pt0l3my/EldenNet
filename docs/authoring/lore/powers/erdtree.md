@@ -51,7 +51,8 @@ are the burial customs' entry (`customs/burial`).
 
 ### light: the gold over the land (B196)
 
-- **Held to be so:** - [seen] By day the light over most of the land is golden, and it comes from the Erdtree.
+- **Held to be so:**
+  - [seen] By day the light over most of the land is golden, and it comes from the Erdtree.
 - **Leaves out:** the lands under the ground, and what the light does to those who live in it. Closed once the tree
   burns.
 - **Who would know it, and from when:** everyone, from the start.
