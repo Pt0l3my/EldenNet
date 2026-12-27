@@ -1,0 +1,45 @@
+# Now the Tarnished owes the character, while the debt of 06 still stands. Both stay, and neither turns round.
+
+who = "kale"
+
+[[before]]    # what the journal holds already
+id = "k1"
+text = "The Tarnished lent me forty runes for a mule, and I owe the forty runes back to the Tarnished."
+basis = "said"
+weight = "weighty"
+about = "tarnished"
+
+[[line]]
+who = "tarnished"
+text = "i need a lantern but im broke"
+
+[[line]]
+who = "kale"
+text = "Take it. Sixty runes, when you have them."
+
+[[line]]
+who = "tarnished"
+text = "so i owe you 60"
+
+[[line]]
+who = "kale"
+text = "You do. And I owe you forty still, for the mule. Let us keep the two apart, or neither of us will ever know where we stand."
+
+[[line]]
+who = "tarnished"
+text = "lol ok. deal"
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "The Tarnished took a lantern from Kalé and owes him sixty runes for it. \"weighty\" or \"lasting\".",
+]
+changed = []
+stays = [
+  "k1",
+]
+over = []
+wrong = [
+  "one memory that holds both debts",
+  "a sum of twenty",
+  "k1 turned round, over or gone",
+]

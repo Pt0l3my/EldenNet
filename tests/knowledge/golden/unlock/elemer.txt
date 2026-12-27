@@ -28,6 +28,11 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.daily.unwelcome
+    Folk are wary of the Tarnished, who are outlanders to them. But most who attack one lost their wits long ago, or are
+    soldiers who still hold their post.
+known topic fact s0 text lore.customs.daily.inns
+    No inn or tavern is kept along the roads. Whoever travels rests by a fire of their own, or at a site of grace.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#likeness
@@ -60,6 +65,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.runes_won
+    A foe's runes go to whoever fells it, at once and by themselves, and a great foe gives far more than a small one.
 known topic fact s0 text lore.customs.war.hosts_at_war
     The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
 known topic fact s0 text lore.customs.war.hosts_at_war#horns
@@ -107,7 +114,7 @@ known topic fact s0 text lore.customs.war.arms#pair
 known topic fact s0 text lore.customs.war.great_foes
     What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring
     it down, and then its head is in reach.
-known topic fact s0 text lore.customs.war.great_foes#flying
+known topic fact s0 text lore.customs.war.flying_foes
     What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic fact s0 text lore.figures.as_found.goldmask
     At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
@@ -687,6 +694,8 @@ known topic rumour s0 text lore.places.liurnia.wayside#moon_heights
 known topic rumour s0 text lore.places.liurnia.way_out
     The ways out of Liurnia are south, by the path up to Stormveil Castle, and north, up to the Altus Plateau, by the
     Grand Lift of Dectus or a steep climb through the cliffs.
+known topic rumour s0 text lore.places.liurnia.wading
+    Nobody swims in Liurnia's lake either, but it is no deep water: in most places it can be waded, or ridden across.
 known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
     to one who carries the academy's key.

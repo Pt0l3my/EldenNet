@@ -1,0 +1,52 @@
+# V110: eleven everyday questions, asked of six people (docs/lore/reviews/V110 on docs/lore).
+#   eldennet-engine eval --set tests/v110/v110.toml --jobpack <folder>
+schema = 1
+name = "v110"
+
+[[run]]
+pack = "v110-more-questions"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v110-more-hewg.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v110-more-questions"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v110-more-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v110-more-questions"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v110-more-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v110-more-questions"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v110-more-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v110-more-questions"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v110-more-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v110-more-questions"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v110-more-gowry.toml"
+arms = ["positive"]
+repeat = 8

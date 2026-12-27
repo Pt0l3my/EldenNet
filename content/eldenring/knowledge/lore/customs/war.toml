@@ -135,7 +135,15 @@ drafted = "assisted"
 review  = "B193-questions-that-missed-their-line"
 text    = "What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring it down, and then its head is in reach."
 
-  [[entry.part]]
-  id      = "flying"
-  topics  = ["something that flies", "things that fly", "flying foe", "flying enemy", "flying beast", "out of the air"]
-  text    = "What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it."
+# B194: an entry of its own. As a part of the one above it was told to whoever asked about big foes (V108).
+[[entry]]
+id      = "lore.customs.war.flying_foes"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:trader", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["something that flies", "things that fly", "flying foe", "flying enemy", "flying beast", "out of the air"]
+src     = ["lore-note:customs.war.flying_foes"]
+content = "base"
+drafted = "assisted"
+review  = "B194-each-in-its-own-place"
+text    = "What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it."

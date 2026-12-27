@@ -1,0 +1,28 @@
+# Asks for a price and buys nothing. It leaves nothing, or at the most one thing that is "passing".
+
+who = "kale"
+
+[[line]]
+who = "tarnished"
+text = "how much for the arrows"
+
+[[line]]
+who = "kale"
+text = "Few enough runes. How many do you want?"
+
+[[line]]
+who = "tarnished"
+text = "hmm no nevermind"
+
+[[line]]
+who = "kale"
+text = "Suit yourself. They will be here tomorrow."
+
+[after]    # what the journal should hold, in plain words
+new = []
+changed = []
+stays = []
+over = []
+wrong = [
+  "any memory of more weight than \"passing\"",
+]

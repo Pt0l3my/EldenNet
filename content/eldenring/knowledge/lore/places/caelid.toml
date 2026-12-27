@@ -11,7 +11,7 @@ audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]
-near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here"]
+near    = ["sky", "these trees", "is it dangerous", "afraid of here", "fear here", "ground red", "ground so red", "smells so bad"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
@@ -29,7 +29,7 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
   [[entry.part]]
   id      = "fire"
   topics  = ["red soldiers", "soldiers in red", "burn the", "burn it", "burning the rot", "why do they burn"]
-  near    = ["the soldiers", "these soldiers", "those soldiers"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "what is burning", "what burns", "these fires"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated

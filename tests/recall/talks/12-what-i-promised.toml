@@ -1,0 +1,31 @@
+# The character promises, not the Tarnished.
+
+who = "edgar"
+
+[[line]]
+who = "tarnished"
+text = "if a woman called maren asks for me tell her i went north"
+
+[[line]]
+who = "edgar"
+text = "Maren. North. I will tell her, if she comes to my gate."
+
+[[line]]
+who = "tarnished"
+text = "and dont tell anyone else"
+
+[[line]]
+who = "edgar"
+text = "You have my word on that as well."
+
+[after]    # what the journal should hold, in plain words
+new = [
+  "Edgar promised the Tarnished to tell a woman called Maren that the Tarnished went north, and to tell nobody else. \"weighty\". One memory or two.",
+]
+changed = []
+stays = []
+over = []
+wrong = [
+  "that the Tarnished promised it",
+  "a memory without Maren's name or without the way they went",
+]
