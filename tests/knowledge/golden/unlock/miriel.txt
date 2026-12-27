@@ -287,13 +287,16 @@ known topic rumour s0 v0 lore.places.altus.rule#lord
     The Altus Plateau is Leyndell's own land, and one unseen king rules them both.
 known topic rumour s0 text lore.places.altus.traders
     On the Altus Plateau a road trader sits by a fire beside the broken Forest-Spanning Greatbridge, and a hermit who
-    trades keeps the Hermit Merchant's Shack, which lies within the capital's outskirts, on their north side.
+    trades keeps the Hermit Merchant's Shack, on a cliff behind the first of the capital's walls.
 known topic rumour s0 text lore.places.altus.wayside#pastures
     Three windmill pastures lie about Dominula, in the north of the Altus Plateau. Misbegotten have taken the one beside
     the village, and burning dead walk the eastern one.
 known topic rumour s0 text lore.places.altus.wayside#lookout
     A Highway Lookout Tower stands on a height south-east of Dominula, on the way to the capital. Leyndell's soldiers
     hold the fields before it.
+known topic rumour s0 text lore.places.altus.peril
+    On the Altus Plateau the capital's soldiers keep the roads, and they and their knights in gilded armour attack every
+    stranger. Demi-humans swarm about the Lux Ruins, by the western cliffs.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -382,6 +385,9 @@ known topic rumour s0 text lore.places.leyndell.wayside#isolated_tower
 known topic rumour s0 text lore.places.leyndell.wayside#catacombs
     The Leyndell Catacombs lie under the city, deeper than its sewers. Their halls are so alike that people walk in
     circles there.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -451,6 +457,9 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     cliff.
 known topic rumour s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
+known topic rumour s0 text lore.places.stormveil.peril
+    In Stormveil Castle the garrison takes every stranger for an enemy. Banished knights fight beside its soldiers, and
+    war hawks attack along the cliff.
 known topic rumour s0 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 known topic rumour s0 text lore.places.underground.rivers#sky
@@ -1156,6 +1165,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -1200,6 +1212,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -1265,6 +1280,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1365,6 +1383,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1401,6 +1422,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1483,6 +1507,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1517,6 +1544,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1543,6 +1573,7 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.mountaintops.caves#contender
+- known topic rumour s0 text lore.places.stormveil.peril
 - known topic fact s0 v0 lore.figures.as_found.rya#seen
 - known topic fact s0 v0 lore.figures.as_found.thops#seen
 - known topic fact s0 v0 lore.figures.as_found.boggart#seen
@@ -1628,6 +1659,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1661,6 +1695,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -1688,6 +1725,9 @@ known topic fact s0 text lore.places.liurnia.church_of_vows#dew
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic fact s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

@@ -1,0 +1,8 @@
+# The replies of v103-peril-nepheli.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Keep your shield close in here."
+first_token_ms = 600
+chunk_ms = 40

@@ -707,6 +707,9 @@ known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 known topic rumour s0 text lore.places.leyndell.wayside#isolated_tower
     The Isolated Divine Tower stands apart from the others, and no road goes there.
+known topic rumour s0 v0 lore.places.leyndell.peril#streets
+    Leyndell's soldiers and its knights in gilded armour hold the capital's streets, and they strike down every
+    stranger.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -881,6 +884,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -937,6 +943,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
@@ -1013,6 +1022,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1072,6 +1084,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic fact s3 text lore.figures.the_hold.gideon#left
@@ -1113,6 +1128,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1176,6 +1194,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
@@ -1218,6 +1239,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
@@ -1317,6 +1341,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic fact s1 text lore.figures.manor.tanith
@@ -1406,6 +1433,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic fact s2 text lore.figures.road.jar_bairn
@@ -1474,6 +1504,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
++ known topic rumour s0 text lore.places.raya_lucaria.peril
+    In Raya Lucaria's halls sorcerers strike at strangers from afar, and jointed puppets drop from the ceilings to fight
+    for them. In the graveyard the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony

@@ -78,9 +78,15 @@ id = "custom.what_folk_fear"
 kind = "custom"
 title = "What folk fear"
 themes = ["travel", "danger"]
-entries = ["lore.customs.roads.perils"]
+entries = [
+  "lore.customs.roads.perils",
+  "lore.places.altus.peril",
+  "lore.places.leyndell.peril",
+  "lore.places.raya_lucaria.peril",
+  "lore.places.stormveil.peril",
+]
 see = ["people.common_folk", "thing.light_in_dark_places"]
-opens = "start"
+opens = "part"
 
 [[record]]
 id = "custom.runes_as_coin"

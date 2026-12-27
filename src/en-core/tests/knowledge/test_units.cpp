@@ -422,7 +422,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b184 = e.id == "lore.peoples.ancients.beastmen" || e.id == "lore.peoples.ancients.broken_city";
     // B186: Tarnished and others of name whom the player meets as foes.
     const bool b186 = e.id.starts_with("lore.figures.by_name.");
+    // B188: what to watch out for, one entry a land.
+    const bool b188 = e.id.starts_with("lore.places.") && e.id.ends_with(".peril");
     const char* sheet = b154  ? "B154-caves-and-tombs-by-name"
+                        : b188 ? "B188-what-to-watch-out-for"
                         : b186 ? "B186-fighters-by-name"
                         : b185 ? "B185-the-practical-questions"
                         : b184 ? "B184-the-last-foes-by-name"
@@ -596,6 +599,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.altus.rule",
                    "lore.places.altus.traders",
                    "lore.places.altus.wayside",
+                   "lore.places.altus.peril",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
                    "lore.places.caelid.cathedral",
@@ -618,6 +622,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.haligtree.tree", "lore.places.haligtree.tale",
                    "lore.places.leyndell.capital",
                    "lore.places.leyndell.wayside",
+                   "lore.places.leyndell.peril",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
                    "lore.places.limgrave.summonwater",
@@ -646,8 +651,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.mountaintops.wayside",
                    "lore.places.mountaintops.wayside_snowfield",
                    "lore.places.raya_lucaria.academy",
+                   "lore.places.raya_lucaria.peril",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
-                   "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
+                   "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.stormveil.peril",
+                   "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.underground.traders",
                    "lore.places.volcano_manor.house",
                    "lore.places.weeping_peninsula.headland", "lore.places.weeping_peninsula.landmarks",

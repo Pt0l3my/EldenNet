@@ -1,0 +1,50 @@
+# V103: what to watch out for, asked of five people where they stand, and Corhyn's traders again (docs/lore/reviews/V103
+# on docs/lore).
+#   eldennet-engine eval --set tests/v103/v103.toml --jobpack <folder>
+schema = 1
+name = "v103"
+
+[[run]]
+pack = "v103-what-to-watch-for"
+code = "peril"
+kind = "test_question"
+scenario = "../scenarios/talk/v88-land-corhyn.toml"
+arms = ["positive"]
+turns = [2, 4]
+repeat = 8
+
+[[run]]
+pack = "v103-what-to-watch-for"
+code = "peril"
+kind = "test_question"
+scenario = "../scenarios/talk/v103-peril-gostoc.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
+
+[[run]]
+pack = "v103-what-to-watch-for"
+code = "peril"
+kind = "test_question"
+scenario = "../scenarios/talk/v103-peril-nepheli.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
+
+[[run]]
+pack = "v103-what-to-watch-for"
+code = "peril"
+kind = "test_question"
+scenario = "../scenarios/talk/v103-peril-rennala.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
+
+[[run]]
+pack = "v103-what-to-watch-for"
+code = "peril"
+kind = "test_question"
+scenario = "../scenarios/talk/v103-peril-ranni.toml"
+arms = ["positive"]
+turns = [1]
+repeat = 8
