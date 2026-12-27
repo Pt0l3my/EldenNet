@@ -17,7 +17,7 @@ under the MIT License. The full text is in the `LICENSE.txt` file.
 | toml++ | 3.4.0 | MIT | Reads EldenNet's files and yours |
 | SQLite | 3.54.1 | Public domain | Keeps memories, conversations and combat lines in files on this PC |
 | Dear ImGui (its core alone) | 1.93.0 | MIT | Draws the developer view |
-| bge-small-en-v1.5 (`search.model`) | revision 5c38ec7 | MIT | Finds which of a character's memories a line is about |
+| bge-small-en-v1.5 (search.model) | revision 5c38ec7 | MIT | Finds which of a character's memories a line is about |
 | libogg and libvorbis | 1.3.5, 1.3.7 | BSD, 3 clauses | Decode the voices in your own game |
 | dr_mp3, with minimp3 | 0.7.4 | Public domain | Reads the MP3 files you hand in for a voice |
 | GraceUI's connection files | GraceUI 0.2.190 | MIT | Connect EldenNet to GraceUI |
