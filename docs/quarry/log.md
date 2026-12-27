@@ -3264,3 +3264,24 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Taking them in** is reading each one's JSON and cutting its words to their stems, 20 µs a memory. It comes with every read: an approach, a talk, a kept journal, and now up to eight goes more until the numbers are there. All of it is on a thread of EldenNet's own, so no frame waits for it.
 - **Memories that say nearly the same** double the choice at 5,000 (36 ms), since each is held against those already told.
 - **What it means:** a talk writes five new ones at most, so 1,000 are 200 talks with one person. No change is needed. Should it ever be, what was taken in once could stay as long as the row's text is the same. The row's number alone doesn't tell that: a change by hand puts other words into the same row.
+
+### y1.210 Four faults between the memory model's answer and what is kept, and how long that answer is
+
+`2026-12-27` · FACT for the code at 27a55b773 (read, and each shown by a case); LIKELY for what a model writes · `#memory` `#recall` `#llm` · refs: 0023 §5; MEM §2.3, §3.5, §3.7; O283; test/recall-second; K1304, QY289
+
+- **Two memories of one line: the second went.** A new memory that cites the same events as another new one counts as the same moment and is dropped. That is right for what was seen to happen. But players tell two things in one line, a horse's name and a sword's, and the job is now asked for one thing each. Now, where nothing but lines of the talk is cited, only a memory that says the same goes: more than half of the shorter one's words are the other's too.
+- **An answer cut short was asked for again in the same words.** The client ends it as an error, and the core made "the provider's fault" of every error. So "Answer shorter" never reached the model, and one talk could cost nine calls that all end alike: three of the client's in each of three goes. The core now keeps the client's word for cut short and for empty, and the client no longer repeats a cut one: three calls at most.
+- **Another search model, chosen while the game runs:** whoever's memories were held already kept the old model's numbers, which count for nothing under the new one, until their next talk ended. Now they are asked for anew as soon as the model changes.
+- **An answer of the store's from before a write stood in for the one after it.** While a character's memories were on their way, no second reading was asked for, not even after a new memory was written. The one on its way is now let go. The repeated asking of y1.207 had made this likelier.
+- **How long an answer is,** counted with two public models' word lists (Qwen 2.5 and Mistral Nemo) on invented memories of 14 to 23 words:
+
+| New memories | On one line | Indented |
+|---|---|---|
+| 3 | 475 to 490 tokens | 572 to 585 |
+| 5 | 696 to 718 | 853 to 873 |
+| 5, and two changed | 961 to 989 | 1,178 to 1,204 |
+
+  The slot's 500 tokens dated from three memories without subjects; Engine has raised it to 1,200.
+- **Forget and delete while numbers are made:** nothing found. The store does it all on one thread, one after the other. It reads the words afresh for each, never gives a row's number again, and the numbers go with their row.
+- **Found by the tools' own tests, which hadn't run on the new memories yet (135 cases, 7 failed):** the oracle (MEM §9.6) read columns that migration 0006 dropped. With the new ones it holds: a trimmed file has the memories of a replay up to the cut, and the third goes with the version that wrote it. The five others are C11's probes, below. And the command took C11 for the new set of talks, since both say `kind = "memory"`.
+- **A memory came back for every line, whatever was said.** Without the search model, all 20 of C11's prompts, "Do you remember my name?" among them, held the castle's lord under "You remember of this:". A memory counted as kin to the line when it shared a key with the whole situation. In a trial without those keys it came back for the two lines that ask about him and for none of the other 18, by their words alone.
