@@ -631,8 +631,8 @@ known topic fact s0 text lore.things.gathered.dragon_gravel
     A grease against dragons is made with a small, sharp gravel, found where ancient dragons once fought. Many hold it
     to be the dragons' own scales.
 known topic fact s0 text lore.things.gathered.golden_dung
-    Dung with a golden shine is packed into pots to throw, and it poisons whoever is hit, and the thrower a little too.
-    It lies hidden in woods and thickets, and never dries out.
+    Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a
+    little too. They lie hidden in woods and thickets, and never dry out.
 known topic fact s0 text lore.things.gathered.grave_violets
     A pot with grave violets in it calls up angry spirits against whoever it is thrown at. They are purple flowers, and
     grow in graveyards and catacombs.

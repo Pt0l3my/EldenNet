@@ -95,12 +95,12 @@ id      = "lore.things.gathered.golden_dung"
 audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
 when    = ["true"]
 spoiler = 0
-topics  = ["excrement", "gold tinged", "golden dung", "fetid pot"]
+topics  = ["excrement", "gold tinged", "golden droppings", "fetid pot"]
 src     = ["lore-note:things.gathered.golden_dung"]
 content = "base"
 drafted = "assisted"
 review  = "B174-what-it-is-good-for"
-text    = "Dung with a golden shine is packed into pots to throw, and it poisons whoever is hit, and the thrower a little too. It lies hidden in woods and thickets, and never dries out."
+text    = "Droppings with a golden shine are packed into pots to throw, and they poison whoever is hit, and the thrower a little too. They lie hidden in woods and thickets, and never dry out."
 
 [[entry]]
 id      = "lore.things.gathered.grave_violets"

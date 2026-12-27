@@ -1,0 +1,46 @@
+# V92: what gathered things are good for (B174), what a newcomer asks in plain words (B175), and who has fallen in the
+# evergaols (B176), as shipped; and the same things asked of somebody who has no line on them (docs/lore/reviews/V92 on
+# docs/lore).
+#   eldennet-engine eval --set tests/v92/v92.toml --jobpack <folder>
+schema = 1
+name = "v92"
+
+[[run]]
+pack = "v92-plain-words"
+code = "things"
+kind = "test_question"
+scenario = "../scenarios/talk/b174-gathered-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "plain"
+kind = "test_question"
+scenario = "../scenarios/talk/b175-newcomer-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "fallen"
+kind = "test_question"
+scenario = "../scenarios/talk/b176-fallen-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "smith"
+kind = "test_question"
+scenario = "../scenarios/talk/v92-things-hewg.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v92-plain-words"
+code = "none"
+kind = "test_question"
+scenario = "../scenarios/talk/v92-things-melina.toml"
+arms = ["positive"]
+repeat = 8
