@@ -12269,14 +12269,15 @@ def check_read(result, by_flag=False, events=False, marks=False):
                  "the flags' second step: %s" % [{k: o[k] for k in ("offset", "via", "readings", "empty")}
                                                  for o in deeper], failures)
             # Time was let pass twice (--pass-time): the clock's hour of the day, a fraction 0x18 bytes into the sky
-            # clock's object, rose at its pace and jumped twice, by five hours and by three.
+            # clock's object, rose at its pace and jumped twice, by five hours and by three. A jump holds what the clock
+            # went between the two readings besides, a thousandth of an hour in 60 ms: up to 25 s while the watch waits.
             clock = [o for o in watch["watched"] if o["label"] == "world_clock" and not o["wide"] and not o["deref"]]
             hits = [h for h in clock[0]["rise_hits"] if not h["whole"]] if clock else []
             jumps = [e for e in clock[0]["jump_events"] if e["as"] == "fraction" and e["offset"] == 0x18] if clock else []
             need(len(hits) == 1 and hits[0]["offset"] == 0x18 and hits[0]["jumps"] == 2 and hits[0]["rises"] >= 10 and
                  10_000 <= hits[0]["rate_micro"] <= 25_000 and len(jumps) == 2 and
-                 4_900 <= jumps[0]["to"] - jumps[0]["from"] <= 5_300 and
-                 2_900 <= jumps[1]["to"] - jumps[1]["from"] <= 3_300 and jumps[0]["second"] < jumps[1]["second"],
+                 5_000 <= jumps[0]["to"] - jumps[0]["from"] <= 5_420 and
+                 3_000 <= jumps[1]["to"] - jumps[1]["from"] <= 3_420 and jumps[0]["second"] < jumps[1]["second"],
                  "the clock's jumps: %s %s" % (hits, clock[0]["jump_events"] if clock else None), failures)
             # A flag was set (--flag-set): flag 7123, the bit of value 16 in byte 15 of the holder's fourth block of
             # 125 bytes. The sweep of the stretch the store's holder (0x20 bytes in) starts saw that bit go up.

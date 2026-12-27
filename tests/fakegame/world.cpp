@@ -1158,10 +1158,12 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     w.world_s += frame->dt;
     // --pass-time: time is let pass twice, five hours and then three, late enough that a watch begun late on a busy
     // machine has seen the clock rise a few times before (at 14 s a Debug run took the first jump for the clock's own
-    // pace, 2026-12-26). --flag-set: one flag is set, once.
+    // pace, 2026-12-26), and far enough apart that both never fall between two of its readings: the longer searches
+    // keep it waiting for 12 to 20 s once (with the jumps at 22 and 34 s it took the two for one, 2026-12-27).
+    // --flag-set: one flag is set, once.
     if (fakegame::options().pass_time) {
       if (before < 22.0f && w.world_s >= 22.0f) w.clock_s += 5.0f * 3600.0f;
-      if (before < 34.0f && w.world_s >= 34.0f) w.clock_s += 3.0f * 3600.0f;
+      if (before < 48.0f && w.world_s >= 48.0f) w.clock_s += 3.0f * 3600.0f;
     }
     if (fakegame::options().flag_set && before < 30.0f && w.world_s >= 30.0f) fakegame::set_late_flag();
     // --foe-flag ID,S[,E]: the flag is set at the world's second S and, where given, cleared at E.
