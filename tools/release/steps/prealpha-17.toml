@@ -43,7 +43,7 @@ minutes = 2
 title = "Buttons that answer"
 where = "Any page of the menu, in the game and in the browser."
 do = "Move the mouse over a few buttons and press one or two. Find a grey one and rest the mouse on it."
-should = "A button lights up under the mouse and moves as you press it. A grey one says why it can't be used."
+should = "A button lights up under the mouse, sinks as you press it, and says done or refused. A grey one says why it can't be used."
 button = "They answer"
 minutes = 1
 
