@@ -19,6 +19,7 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
   - [GK s0] Castle Morne stands at the peninsula's far tip.
   - [GK s0; the primer's level 1, lowered by the owner's ruling] Its misbegotten servants have risen against their
     masters and hold it.
+  - [WIKI s0] It walks in the west of the peninsula, east of the Isolated Merchant's Shack (read on 2026-12-27, B187).
 - **Who would know it, and from when:** folk of the headland and of the grassland's south, and road traders, from
   the start; further off, as rumour.
 - **Versions:** none in B4. (Whether the castle is still held once a traveller has been through it is to be seen in
