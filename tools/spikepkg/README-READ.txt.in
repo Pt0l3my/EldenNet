@@ -228,6 +228,12 @@ What it never does
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
 alone. The programs are labelled @LABEL@.
 
+About the check of this package: the programs are those of commit bb307c3a4, and the commit above adds only this note.
+Our check tool of that commit ran every step but one. That one, the unit tests of the debug build under Wine, ran past
+the tool's limit of half an hour, twice, with no test failed. So a newer version of the tool, commit d950d52ad, ran the
+longest suite in four parts on the same build. All 3,514 tests passed, and every one was counted. Engine agreed to this
+for package 70 alone.
+
 
 What is in it
 -------------
