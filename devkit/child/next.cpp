@@ -159,7 +159,13 @@ LinesFound lines_of(const Talk& talk, std::uint32_t number, const messages::Line
   }
   // Those that hold the run up come first, should there be too many.
   std::set<std::uint32_t> others;
-  for (const TalkFlag& f : list_talk_flags(talk).flags) {
+  // The game's own scripts, of some hundred states, are through long before this limit. One made to take long costs a
+  // tenth of a second with it, and gives the flags found until then.
+  TalkFlagLimits limits;
+  limits.max_work = 10'000'000;
+  const TalkFlags listed = list_talk_flags(talk, limits);
+  if (listed.read.cut_short) out.more = true;
+  for (const TalkFlag& f : listed.flags) {
     const bool known = has(question.on, f.flag) || has(question.off, f.flag) || f.flag == kFlagAlwaysOff ||
                        f.flag == kFlagAlwaysOn;
     if (f.does == TalkFlag::Does::Asks && !known) others.insert(f.flag);

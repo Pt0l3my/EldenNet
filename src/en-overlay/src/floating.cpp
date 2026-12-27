@@ -60,8 +60,10 @@ Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept {
   return it == all.end() ? Stature{} : it->is;
 }
 
+void Statures::look(std::uint64_t at) noexcept { newest_ = std::max(newest_, at); }
+
 void Statures::seen(proto::ChrHandle body, Stature now, std::uint64_t at) noexcept {
-  newest_ = std::max(newest_, at);
+  look(at);
   const auto it = std::find_if(all_.begin(), all_.end(), [&](const One& o) { return o.is.body == body; });
   if (it != all_.end()) {
     if (now.tall_m > 0.0f) it->is.is.tall_m = now.tall_m;

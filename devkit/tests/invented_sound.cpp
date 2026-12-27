@@ -1,6 +1,7 @@
 #include "invented_sound.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <string_view>
 
@@ -75,6 +76,12 @@ void BankSpec::line(std::uint32_t voice, std::uint32_t recording, std::uint8_t l
   events.push_back({en::dk::sound_name_hash(en::dk::voice_event_name(voice)), {n + 1}});
 }
 
+Bytes silence(float seconds) {
+  Bytes b;
+  put(b, std::bit_cast<std::uint32_t>(seconds), 4), put(b, 0, 8);
+  return b;
+}
+
 Bytes sound_bank(const BankSpec& spec) {
   Bytes out, head, index, data, entries;
   put(head, spec.version, 4), put(head, spec.number, 4), put(head, 0, 12);
@@ -93,7 +100,10 @@ Bytes sound_bank(const BankSpec& spec) {
   for (const SoundSpec& s : spec.sounds) {
     Bytes b;
     put(b, s.packer, 4), put(b, s.lies, 1), put(b, s.recording, 4), put(b, 1234, 4), put(b, 1, 1);
-    if ((s.packer & 15) == 2) put(b, 6, 4), put(b, 0x99, 6);
+    if ((s.packer & 15) == 2) {
+      const Bytes told = s.settings.value_or(Bytes(6, std::byte{0x99}));
+      put(b, told.size(), 4), put(b, told);
+    }
     node(b, s.effects, s.parent);
     entry(2, s.number, b);
   }
@@ -113,6 +123,11 @@ Bytes sound_bank(const BankSpec& spec) {
     Bytes b;
     node(b, 1, g.parent);
     entry(g.kind, g.number, b);
+  }
+  for (const auto& s : spec.settings) {
+    Bytes b;
+    put(b, s.packer, 4), put(b, s.bytes.size(), 4), put(b, s.bytes), put(b, 0, 7);
+    entry(s.kind, s.number, b);
   }
   for (const auto& [kind, bytes] : spec.others) entry(kind, 1, bytes);
   Bytes all;

@@ -83,8 +83,9 @@ line, a text, a script, a recording or a character.
   runs of a talk's rows are, whether a person's rows are their own, and how far `next_lines` gets in each script and
   what it halts at.
 - `voice_count` (0013 §21.4, DP59): the voices' banks (`sound_bank`) and recordings (`recording`), by packing, rate and
-  length, how many rows lead to one, and whether a person has enough of them. A recording is read by its head and by where
-  its packets begin and end. **Nothing is decoded there and there is no sound:** the library that counts can't reach the
+  length, how many rows lead to one, and whether a person has enough of them. And of the sounds that nobody hears (DP65),
+  made as silence or packed with nothing in them: how long they are, in how many banks, and whether a row leads there. A
+  recording is read by its head and by where its packets begin and end. **Nothing is decoded there and there is no sound:** the library that counts can't reach the
   decoder. What we know of the packing comes from the
   descriptions in ww2ogg (Adam Gashlin, BSD-3) and vgmstream (ISC); the code is our own.
 - `model_count` (0013 §19.4, DP57): of up to 200 characters, spread evenly, how large the models are and what hangs on a

@@ -253,6 +253,9 @@ struct Options {
   // near_off: triples (second, who, on): from then on the game has the who-th character near (from 1) switched off (0)
   // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
   std::vector<std::uint32_t> near_off;
+  // near_list: threes (from, to, how), frames: from the one to before the other the list of who is near stands as a
+  // reader beside the game may catch it between two of its states: 1, the farthest first, 90 m off; 2, nobody on it.
+  std::vector<std::uint32_t> near_list;
   // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
   // the first character near sits all the time. The third is of a kind that can speak.
@@ -480,6 +483,9 @@ void present_frame();
 void shot(std::uint64_t frame);
 // The frame of the script this frame plays: the frame itself, or with --repeat-every its place in the round.
 std::uint64_t script_frame(std::uint64_t frame) noexcept;
+
+// Now, on the clock EldenNet's log uses (QPC in milliseconds, en-proto's watch::mono_ms).
+std::uint64_t qpc_ms() noexcept;
 // --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
 // waits in it, so the line leaves it out); one `usage` line at each frame asked for.
 void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);

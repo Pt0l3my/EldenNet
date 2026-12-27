@@ -49,13 +49,14 @@ struct Both {
   bool allowed = false;  // a model call, by the last snapshot's step
   std::function<void()> after;
 
- private:
   std::uint64_t ms() const { return r.now / 1000; }
   Outputs step(CoreInput&& in) {  // and what the core asks of the reader goes to it, as in the DLL
     Outputs out = core.step(std::move(in), ms());
     for (en::proto::GameCommand& c : out.game) r.io.push_command(std::move(c));
     return out;
   }
+
+ private:
   void published() {
     for (; told_ < r.io.life_count; ++told_) (void)step(CoreInput{r.io.life[told_]});
     if (r.io.life_count == r.io.life.size()) r.io.life_count = told_ = 0;  // the rig's log is full: begun anew
@@ -112,6 +113,33 @@ class Flicker {
   std::uint64_t at_ = 0, was_ = 0, put_ = 0;
   std::uint32_t left_ = 0;
 };
+
+// Somebody to talk with: the tests' invented Wren on the first character's row, three metres off.
+std::vector<en::core::ContentFile> with_wren() {
+  std::vector<en::core::ContentFile> files = en::core::builtin_content();
+  files.push_back({"identity/personas.toml", R"toml(schema = 1
+[[persona]]
+id = "wren"
+file = "personas/wren.toml"
+npc_params = [ { param = 4100, form = "default", verified = true } ]
+)toml",
+                   en::core::ContentOrigin::Override});
+  files.push_back({"personas/wren.toml", R"toml(id = "wren"
+schema = 1
+display_name_fallback = "Wren"
+register = "colloquial"
+pronouns = "she"
+deflections = ["Not today.", "Ask the wind.", "That is mine to keep."]
+[[stages]]
+id = "base"
+when = "true"
+road = "You mend nets by the ford."
+at = "limgrave"
+state = "awake"
+)toml",
+                   en::core::ContentOrigin::Override});
+  return files;
+}
 
 }  // namespace
 
@@ -319,7 +347,7 @@ TEST_CASE("seam: the shipped content's flags, in a tree as large as the game's, 
     REQUIRE(ids.size() > 100);
     flags_as_many_as_the_games(r.w, ids);
     const std::size_t people = many ? 48 : r.w.npcs.size();  // as many as a reading looks at
-    for (std::size_t i = 0; r.w.npcs.size() < people; ++i) r.w.npcs.push_back(r.w.npcs[i]);
+    r.w.crowd(people);
     r.title();
     r.seconds(5);
     r.load();
@@ -361,4 +389,45 @@ TEST_CASE("seam: the shipped content's flags, in a tree as large as the game's, 
     // As much again to spare: the tables grow, and the game's tree is no flatter than this one.
     CHECK_MESSAGE(std::max(most, most_at_first) * 2 <= shipped, most_at_first);
   }
+}
+
+TEST_CASE("seam: the talk key opens the box on whoever stands there, in a look that caught the near list out of order") {
+  // The reader runs beside the game, whose list of who is near is filled anew and then sorted (K1150, K1155).
+  Both b;
+  Start& r = b.r;
+  REQUIRE(b.core.load_content(with_wren(), en::core::Realm::Game).empty());
+  (void)b.step(CoreInput{en::proto::NetHealth{true}});
+  const std::uint64_t roster = r.w.instance("characters");
+  r.w.mem.put<std::uint64_t>(r.w.instance("hud") + 0x10, 0);  // no boss's bar
+  r.good_world();
+  r.seconds(5);
+  const auto entry = [&](std::uint64_t i, std::uint64_t body, float far) {
+    r.w.mem.put<std::uint64_t>(r.w.near + 0x10 * i, body);
+    r.w.mem.put<float>(r.w.near + 0x10 * i + 0x8, far);
+  };
+  std::string what = "opened";
+  SUBCASE("the list in order") {}
+  SUBCASE("one far off stands first") {
+    entry(0, r.w.npcs[2], 90.0F);
+    entry(1, r.w.npcs[1], 7.0F);
+    entry(2, r.w.npcs[0], 3.0F);
+  }
+  SUBCASE("they are not on it yet") {
+    entry(0, r.w.npcs[1], 7.0F);
+    entry(1, r.w.npcs[2], 11.0F);
+    r.w.mem.put<std::uint64_t>(roster + 0x28, r.w.near + 0x20);
+  }
+  SUBCASE("the list is empty") { r.w.mem.put<std::uint64_t>(roster + 0x28, r.w.near); }
+  SUBCASE("they have gone for good") {
+    r.w.mem.put<std::uint64_t>(roster + 0x28, r.w.near);
+    r.seconds(1);
+    what = "free";  // a box with nobody in it (O255)
+  }
+  const std::uint64_t looks = r.io.published;
+  while (r.io.published == looks) r.steps(1);  // one look at it as it now stands
+  const Outputs out = b.step(CoreInput{en::proto::UiEvent{en::proto::UiEvent::OpenChat{en::proto::OpenVia::TalkKey}}});
+  REQUIRE(out.key.has_value());
+  CHECK_MESSAGE(out.key->what == what, out.key->what);
+  CHECK(out.key->who == (what == "opened" ? "wren" : ""));
+  CHECK(out.ui.chat.view == en::proto::BoxView::Open);
 }

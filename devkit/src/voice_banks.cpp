@@ -32,9 +32,12 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
     b.sounds = static_cast<std::uint32_t>(bank->sounds().size()), b.cut_short = bank->cut_short();
     std::map<std::uint32_t, const SoundBank::Recording*> inside;
     for (const auto& r : bank->recordings()) inside.emplace(r.number, &r);
+    const auto first_made = static_cast<std::uint32_t>(out.made_.size());
+    std::vector<std::uint32_t> made_before;  // for each sound, how many made ones stand before it
     for (const auto& s : bank->sounds()) {
+      made_before.push_back(static_cast<std::uint32_t>(out.made_.size()) - first_made);
       if (!s.recorded()) {
-        ++b.made;
+        ++b.made, out.made_.push_back({s.maker(), s.settings});
         continue;
       }
       Recording& r = named.try_emplace(s.recording, Recording{.number = s.recording, .lies = s.lies}).first->second;
@@ -45,9 +48,13 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
       }
     }
     for (const auto& e : bank->events()) {
-      auto& plays = out.events_->try_emplace(e.number, Plays{{}, which}).first->second.recordings;
+      Plays& plays = out.events_->try_emplace(e.number, Plays{{}, {}, which}).first->second;
       for (const std::uint32_t s : e.sounds) {
-        if (bank->sounds()[s].recorded()) plays.push_back(bank->sounds()[s].recording);
+        if (bank->sounds()[s].recorded()) {
+          plays.recordings.push_back(bank->sounds()[s].recording);
+        } else {
+          plays.made.push_back(first_made + made_before[s]);
+        }
       }
     }
     return std::nullopt;
@@ -119,10 +126,14 @@ const VoiceBanks::Plays* VoiceBanks::named_after(std::uint32_t voice) const {
   return e == events_->end() ? nullptr : &e->second;
 }
 
+const VoiceBanks::Plays* VoiceBanks::plays(std::int32_t voice) const {
+  return voice <= 0 ? nullptr : named_after(static_cast<std::uint32_t>(voice));
+}
+
 std::optional<std::span<const std::uint32_t>> VoiceBanks::played(std::int32_t voice) const {
-  const Plays* const plays = voice <= 0 ? nullptr : named_after(static_cast<std::uint32_t>(voice));
-  if (plays == nullptr) return std::nullopt;
-  return std::span<const std::uint32_t>(plays->recordings);
+  const Plays* const own = plays(voice);
+  if (own == nullptr) return std::nullopt;
+  return std::span<const std::uint32_t>(own->recordings);
 }
 
 std::vector<VoiceBanks::Event> VoiceBanks::events() const {

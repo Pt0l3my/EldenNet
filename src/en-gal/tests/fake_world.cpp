@@ -958,6 +958,15 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   }
 }
 
+void FakeWorld::crowd(std::size_t people) {
+  while (npcs.size() < people) {
+    const auto i = static_cast<std::uint32_t>(npcs.size());
+    npcs.push_back(make_character(i % 3 == 0 ? "npc" : i % 3 == 1 ? "beast" : "chr", i + 1, 400, 380,
+                                  103.0f + static_cast<float>(i), 200.0f));
+    npc_handles.push_back(handle_of(i + 1, generation_));
+  }
+}
+
 void FakeWorld::rebuild_near() {
   const std::uint64_t roster = instance("characters");
   for (std::size_t i = 0; i < npcs.size(); ++i) {
