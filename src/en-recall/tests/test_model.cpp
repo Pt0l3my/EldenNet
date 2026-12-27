@@ -53,6 +53,8 @@ TEST_CASE("a small net gives the numbers its reference gives, by either way of m
     const auto m = Model::open(fixture("tiny.model"), way);
     REQUIRE(m);
     CHECK((*m)->name() == "tiny");
+    CHECK((*m)->least() == doctest::Approx(0.5));
+    CHECK((*m)->twin() == doctest::Approx(0.9));
     CHECK((*m)->dims() == 16);
     as_published(**m, "tiny.json", 0.9995F);
   }
@@ -126,6 +128,8 @@ TEST_CASE("the shipped model gives the published one's numbers") {
   const auto m = Model::open(bytes_of(path));
   REQUIRE(m);
   CHECK((*m)->name() == "bge-small-en-v1.5");
+  CHECK((*m)->least() == doctest::Approx(0.53));
+  CHECK((*m)->twin() == doctest::Approx(0.9));
   CHECK((*m)->dims() == 384);
   as_published(**m, "bge-small-en-v1.5.json", 0.998F);
   // And it does what it is for: the line that asks after a memory lies nearest to it.

@@ -9,7 +9,7 @@
 find_package(Python3 COMPONENTS Interpreter)
 option(EN_WITH_SEARCH_MODEL "Fetch and make the search model, where it isn't there yet" ON)
 set(EN_SEARCH_NAME bge-small-en-v1.5)
-set(EN_SEARCH_SHA256 aa302142a0d8a6770c6486552c4265f6125e817bd301048016f666de9bf49786)
+set(EN_SEARCH_SHA256 aa02efbf279c2f5af39d2fcc4162fd28e74f94eafc4cd039804abf73a199ee29)
 set(EN_SEARCH_MODEL_FILE "")
 
 if(DEFINED ENV{EN_SEARCH_ROOT})
@@ -61,7 +61,7 @@ function(_en_make_search_model)
   endforeach()
   execute_process(COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/recall/make_model.py
       "${work}/model.safetensors" "${work}/tokenizer.json" "${work}/made" --name ${EN_SEARCH_NAME}
-      --ask "Represent this sentence for searching relevant passages: "
+      --ask "Represent this sentence for searching relevant passages: " --least 0.53 --twin 0.9
     RESULT_VARIABLE code ERROR_VARIABLE why)
   _en_has_sum("${work}/made" ${EN_SEARCH_SHA256} there)
   if(there)
@@ -86,6 +86,9 @@ if(NOT _en_search_there AND EN_WITH_SEARCH_MODEL)
 endif()
 if(_en_search_there)
   set(EN_SEARCH_MODEL_FILE "${_en_search_file}")
+  # Under the name it has beside eldennet.dll, for the packer and the stand-in game's cases.
+  file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/search")
+  file(CREATE_LINK "${_en_search_file}" "${CMAKE_BINARY_DIR}/search/search.model" COPY_ON_ERROR SYMBOLIC)
 else()
   message(WARNING "This build has no search model: memories are found by their words and references alone, and it "
     "can't be packed.")
