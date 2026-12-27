@@ -1,0 +1,61 @@
+# V99: the newest lines of the library asked for in a player's words, each of the speaker who holds it
+# (docs/lore/reviews/V99 on docs/lore). The second round: the beastmen's line reworded.
+#   eldennet-engine eval --set tests/v99/v99b.toml --jobpack <folder>
+schema = 1
+name = "v99b"
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-foes-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-stars-thops.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-heights-latenna.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-hares-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-slugs-boc.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-cleanrot-gowry.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v99b-newest-lines"
+code = "new"
+kind = "test_question"
+scenario = "../scenarios/talk/v99-beastman-kenneth.toml"
+arms = ["positive"]
+repeat = 8

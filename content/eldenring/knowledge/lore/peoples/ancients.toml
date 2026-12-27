@@ -99,7 +99,7 @@ src     = ["lore-note:peoples.ancients.beastmen"]
 content = "base"
 drafted = "assisted"
 review  = "B184-the-last-foes-by-name"
-text    = "Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this land. They are said to have come from the same place as the ruins that fell from above."
+text    = "Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this land, but their home is said to lie high above it."
 
 # B184: what came down has no name in anybody's mouth. Apart from the people of the night, whose parts it would crowd.
 [[entry]]

@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["Bloodhound knights go on all fours"]
+prompt_has = ["Bloodhound knights wear a knight's armour"]
 
 [[step]]
 do = "esc"

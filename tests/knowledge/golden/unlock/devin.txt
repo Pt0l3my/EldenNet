@@ -180,7 +180,7 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
     great wolves.
 known topic fact s0 text lore.peoples.ancients.beastmen
     Beastmen have the heads of beasts, walk upright and carry curved blades. A few live at the back of caves in this
-    land. They are said to have come from the same place as the ruins that fell from above.
+    land, but their home is said to lie high above it.
 known topic fact s0 text lore.peoples.commoners.folk#weddings
     The weddings people still tell of are those of queens and lords, from before the war.
 known topic fact s0 text lore.peoples.commoners.folk#boards
@@ -224,8 +224,9 @@ known topic fact s0 text lore.peoples.soldiery.militia
     The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
     battlefields and forbidden ground, lie in wait, and cut with jagged blades.
 known topic fact s0 text lore.peoples.soldiery.hound_knights
-    Bloodhound knights go on all fours like the beast they are named for, and leap in with a great curved blade. None
-    has been heard to speak. No one tracks as they do, and each answers to a single lord.
+    Bloodhound knights wear a knight's armour but go on all fours, like the hounds they are named for, and leap in with
+    a great curved blade. None has been heard to speak. No one tracks prey as they do, and each answers to a single
+    lord.
 known topic fact s0 text lore.places.dragonbarrow.sanctum#beast
     Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
     Deathroot.

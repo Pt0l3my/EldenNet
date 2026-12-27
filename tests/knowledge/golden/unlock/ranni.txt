@@ -145,7 +145,7 @@ known topic fact s0 text lore.peoples.sorcerers.joined#seed
     the seed of a star.
 known topic fact s0 text lore.peoples.sorcerers.starcallers
     Where a star has come down, starcallers dig for the heavy stones it leaves. They are poor folk in black robes, who
-    chose that name for themselves, and they fling rocks at whoever comes near.
+    chose that name for themselves, and they tear rocks from the ground to fling at whoever comes near.
 known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil
