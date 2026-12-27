@@ -2779,8 +2779,10 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
     if (name == kReportBuild || name == kReportPart || name == kReportSave) {
       return report_command(id, name, args, facts, reply);
     }
-    if (name == kForgetNpc || name == kForgetJourney || name == kEditMemory || name == kDeleteMemory) {
-      const bool one = name == kEditMemory || name == kDeleteMemory;  // the memory pages' (memory.hpp): the DLL makes them
+    if (name == kForgetNpc || name == kForgetJourney || name == kEditMemory || name == kDeleteMemory ||
+        name == kWeighMemory) {
+      // The memory pages' (memory.hpp): the DLL makes them.
+      const bool one = name != kForgetNpc && name != kForgetJourney;
       const std::string error = memory_.command(name, args, facts.memory, forget_seq_ + 1);
       if (error.empty()) {  // answered once the store has done it (forgotten)
         forgetting_.emplace(++forget_seq_, Forgetting{reply, id.is_number_unsigned() ? id : json(0), one});

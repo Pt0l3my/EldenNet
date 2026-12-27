@@ -686,11 +686,11 @@ from = "See each thing a character remembers of this journey, and change it or m
 to = "See each thing a character remembers of this journey. To change one or make them forget it, open this page while you play."
 
 [[say]]
-from = "Press a memory to read all of it. Edit gives it other words, and Delete makes them forget that one alone. If several rows tell of the same thing, delete each: from one that stays they may write it down again."
+from = "All of them are kept. A few of the weightiest are in every reply, and what you say brings back the ones it is about. Press one to read all of it. If several tell of the same thing, delete each: from one that stays they may write it down again."
 to = "Press a memory to read all of it."
 
 [[say]]
-from = "Edit gives a memory other words, and Delete makes them forget that one alone."
+from = "Edit gives a memory other words, Matters says how much it means to them, and Delete makes them forget it."
 to = ""
 
 [[say]]

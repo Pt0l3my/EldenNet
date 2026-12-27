@@ -83,6 +83,9 @@ inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kMemoryFamily = "memory.one";
 inline constexpr std::string_view kEditMemory = "memory.edit";
 inline constexpr std::string_view kDeleteMemory = "memory.delete";
+// How much a memory matters to them, chosen from kWeightsTopic's four (proposal 0023 §5.5); its words stay.
+inline constexpr std::string_view kWeighMemory = "memory.weigh";
+inline constexpr std::string_view kWeightsTopic = "memory.weights";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
 inline constexpr std::string_view kJourneyGraphPartFamily = "journey.graph_part";
 // The Journey's step family (WHY§1126), private: a step's details, fetched when it is opened. "<journey>.p.<persona>"
@@ -100,9 +103,10 @@ inline constexpr std::size_t kGraphPartMoments = 500;
 
 // How an NPC came by a memory (MEM §2.5), as the pages say it: "Seen", "You told them", "Heard from others".
 enum class Learned : std::uint8_t { Seen, Told, Heard };
-// How long a memory stays with them: the memory job's three words for a weight (en-core's kWeightWords; MEM §2.3), as
-// the pages say them: "Passing", "A long while", "Never forgotten".
-enum class Stays : std::uint8_t { Passing, Long, Always };
+// How much a memory matters to them: the memory job's four words for a weight (en-core's kWeightWords; MEM §2.3), in
+// their order, as the pages say them: "Passing", "Ordinary", "Weighty", "Never forgotten".
+enum class Stays : std::uint8_t { Passing, Ordinary, Weighty, Always };
+inline constexpr std::size_t kStays = 4;
 
 struct KeepsakeFacts {
   std::string text;      // the memory job's words (PV4)
@@ -116,6 +120,7 @@ struct KeepsakeFacts {
   std::string item = {};             // its id in the journal, "k3": what names it on the pages and to the store
   std::string emotion = {};          // how it left them, and what it is of: words of the memory job's closed lists
   std::vector<std::string> tags = {};
+  std::vector<std::string> subjects = {};  // what it is about, in the memory job's words: a search finds it by them
   bool operator==(const KeepsakeFacts&) const = default;
 };
 
@@ -156,7 +161,9 @@ struct MemberFacts {
   std::optional<std::uint64_t> written_pt;
   std::string told_name;
   bool told_name_heard = false;  // it only overheard the name
-  std::vector<KeepsakeFacts> keepsakes;
+  std::vector<KeepsakeFacts> keepsakes;  // the short list, which every reply draws from
+  std::uint32_t kept = 0;                // how many memories they hold in all, these among them
+  std::vector<KeepsakeFacts> others;     // those beside it, the newest first: read while a view watches them
   std::vector<LivedFacts> lived;
   std::optional<TalkFacts> talk;
   std::uint32_t queued = 0, running = 0;  // its memory work
@@ -354,14 +361,15 @@ struct MemoryFacts {
 
 // What a command or a watch asks the DLL for.
 struct MemoryRequest {
-  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen, Book, Change };
+  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen, Book, Change, Kept };
   Kind kind = Kind::Transcript;
   std::uint16_t journey = 1;  // and Graph's, Seen's or Book's journey
-  std::string persona;    // ForgetNpc, Change
+  std::string persona;    // ForgetNpc, Change, Kept
   std::uint64_t conv = 0;  // Transcript
   std::uint64_t ask = 0;   // a forget's or a change's, to answer it by (Space::forgotten)
   std::string item = {};   // Change: the memory
-  std::optional<std::string> text = {};  // Change: its new words; none: it goes
+  std::optional<std::string> text = {};  // Change: its new words; with no weight either: it goes
+  std::optional<Stays> stays = {};       // Change: how much it matters from now on
   bool operator==(const MemoryRequest&) const = default;
 };
 
@@ -396,7 +404,8 @@ class MemoryPages {
   // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
   // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, `events/<journey>` or
   // `encyclopedia/<journey>` (or a record of it), once while the file stays open (the DLL then reads it again at each
-  // refresh, and the book whenever it changes).
+  // refresh, and the book whenever it changes). A `journal/<journey>.<persona>`: every memory of theirs, each time a
+  // view turns to it.
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 
@@ -406,6 +415,7 @@ class MemoryPages {
   std::set<std::uint16_t> graphs_;
   std::set<std::uint16_t> past_;
   std::set<std::uint16_t> books_;
+  std::set<std::string> kept_;  // the characters whose memories a view watches now
 };
 
 }  // namespace en::overlay

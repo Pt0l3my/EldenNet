@@ -383,9 +383,9 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
 }
 
 bool StorePath::change(std::uint16_t journey, const std::string& persona, const std::string& item,
-                       std::optional<std::string> text, std::uint64_t ask) {
+                       std::optional<std::string> text, std::uint64_t ask, std::optional<double> weight) {
   if (mode_ != Mode::Open || journey != journey_ || persona.empty() || item.empty()) return false;
-  send(db::ChangeMemory{journey, persona, item, std::move(text)}, true);
+  send(db::ChangeMemory{journey, persona, item, std::move(text), weight}, true);
   Forgetting& f = forgetting_[seq_];
   f.ask = ask;
   f.journey = journey;

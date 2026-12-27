@@ -554,14 +554,21 @@ Result<void> put_decision(Playthrough& pt, const proto::db::PutDecision& d) {
 Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
   namespace pdb = proto::db;
   if (c.persona.empty() || c.item.empty() || (c.text && c.text->empty())) return Unexpected{Fault::Invalid};
-  // ?1 the journey, ?2 the persona, ?3 the item, ?4 its new wording or null: each named in every statement.
+  if (c.weight && (c.text || c.item.front() != 'k' || !(*c.weight > 0 && *c.weight <= 1))) {
+    return Unexpected{Fault::Invalid};
+  }
+  // ?1 the journey, ?2 the persona, ?3 the item, ?4 its new wording, its weight or null: each named in every statement.
   constexpr std::string_view kWhose = " WHERE journey = ?1 AND persona = ?2 AND ?3 <> '' AND (?4 IS NULL OR ?4 <> '')";
   const auto update = [&](const std::string& table, const std::string& set,
                           const std::string& where) -> Result<std::uint64_t> {
     auto s = Stmt::prepare(pt.db, "UPDATE " + table + " SET " + set + std::string(kWhose) + " AND " + where);
     if (!s) return Unexpected{s.error()};
     s->bind(1, std::int64_t{c.journey}).bind(2, std::string_view(c.persona)).bind(3, std::string_view(c.item));
-    s->bind(4, c.text);
+    if (c.weight) {
+      s->bind(4, *c.weight);
+    } else {
+      s->bind(4, c.text);
+    }
     if (auto r = s->run(); !r) return Unexpected{r.error()};
     return static_cast<std::uint64_t>(pt.db.changes());
   };
@@ -570,11 +577,13 @@ Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
   const auto listed = [&](const std::string& table, const std::string& column, const std::string& and_is = {}) {
     const std::string of = " FROM json_each(" + table + "." + column + ") k";
     const std::string is = "(json_extract(k.value, '$.id') = ?3" + and_is + ")";
-    const std::string rest = c.text ? "(SELECT json_group_array(json(CASE WHEN " + is +
-                                          " THEN json_remove(json_set(k.value, '$.text', ?4), '$.check_key') "
-                                          "ELSE k.value END) ORDER BY k.key)" + of + ")"
-                                    : "(SELECT json_group_array(json(k.value) ORDER BY k.key)" + of +
-                                          " WHERE " + is + " IS NOT 1)";
+    const std::string now = c.weight ? "json_set(k.value, '$.weight', ?4)"
+                                     : "json_remove(json_set(k.value, '$.text', ?4), '$.check_key')";
+    const std::string rest = c.text || c.weight
+                                 ? "(SELECT json_group_array(json(CASE WHEN " + is + " THEN " + now +
+                                       " ELSE k.value END) ORDER BY k.key)" + of + ")"
+                                 : "(SELECT json_group_array(json(k.value) ORDER BY k.key)" + of + " WHERE " + is +
+                                       " IS NOT 1)";
     return update(table, column + " = " + rest, "EXISTS (SELECT 1" + of + " WHERE " + is + ")");
   };
   const auto single = [&](const std::string& column) {
@@ -638,6 +647,7 @@ Result<void> change_memory(Playthrough& pt, const proto::db::ChangeMemory& c) {
   }
   if (!changed) return Unexpected{changed.error()};
   if (*changed == 0) return Unexpected{Fault::Invalid};
+  if (c.weight) return {};  // its words are what they were, and so are the lines they came from
   auto j = newest_journal(pt.db, c.journey, c.persona);
   if (!j) return Unexpected{j.error()};
   if (!*j) return {};
@@ -876,9 +886,18 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
                                  "WHERE r.type = 'text' AND r.value GLOB 'e:[0-9]*' "
                                  "AND e.journey = ?2 AND e.conv_id IS NOT NULL ORDER BY e.id");
       if (!cites) return Unexpected{cites.error()};
+      auto kept = Stmt::prepare(pt.db,
+                                "SELECT count(*) FROM (SELECT max(version), state FROM memories WHERE journey = ?1 "
+                                "AND persona = ?2 GROUP BY item) WHERE state = 'held'");
+      if (!kept) return Unexpected{kept.error()};
       for (const std::string& persona : personas) {
         proto::db::MemoryCard c;
         c.persona = persona;
+        kept->reset();
+        kept->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(persona));
+        auto held = kept->step();
+        if (!held) return Unexpected{held.error()};
+        c.kept = *held ? static_cast<std::uint32_t>(kept->i64(0)) : 0;
         auto f = facts_of(pt.db, q.journey, persona);
         if (!f) return Unexpected{f.error()};
         c.facts = std::move(*f);
@@ -914,6 +933,38 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
         if (!died) return Unexpected{died.error()};
         c.fell = *died;
         out.cards.push_back(std::move(c));
+      }
+      return out;
+    }
+    case W::Kept: {
+      const std::string held = "(SELECT id, item, max(version) AS version, state, body FROM memories "
+                               "WHERE journey = ?1 AND persona = ?2 GROUP BY item)";
+      const std::string newest = " FROM " + held + " m WHERE m.state = 'held' ORDER BY "
+                                 "json_extract(m.body, '$.updated_pt') DESC, CAST(substr(m.item, 2) AS INTEGER) DESC "
+                                 "LIMIT ?3";
+      auto s = Stmt::prepare(pt.db, "SELECT m.id, m.item, m.version, m.body" + newest);
+      if (!s) return Unexpected{s.error()};
+      const auto of = [&q](Stmt& st) {
+        st.bind(1, std::int64_t{q.journey}).bind(2, std::string_view(q.persona));
+        st.bind(3, static_cast<std::int64_t>(proto::db::kPageMemories));
+      };
+      of(*s);
+      if (auto r = rows(*s, [&](const Stmt& st) {
+            out.kept.push_back(proto::MemoryRow{st.i64(0), st.text(1), static_cast<std::uint32_t>(st.i64(2)),
+                                                st.text(3), {}, {}});
+          });
+          !r) {
+        return Unexpected{r.error()};
+      }
+      auto cites = Stmt::prepare(pt.db,
+                                 "SELECT DISTINCT e.id, e.conv_id FROM (SELECT m.body" + newest + ") k, "
+                                 "json_each(k.body, '$.refs') r JOIN events e ON e.id = CAST(substr(r.value, 3) AS "
+                                 "INTEGER) WHERE r.type = 'text' AND r.value GLOB 'e:[0-9]*' AND e.journey = ?1 "
+                                 "AND e.conv_id IS NOT NULL ORDER BY e.id");
+      if (!cites) return Unexpected{cites.error()};
+      of(*cites);
+      if (auto r = rows(*cites, [&](const Stmt& st) { out.cites.emplace_back(st.i64(0), st.i64(1)); }); !r) {
+        return Unexpected{r.error()};
       }
       return out;
     }

@@ -380,7 +380,8 @@ TEST_CASE("memory pages: each memory has a row of its own, opens whole, and can 
   REQUIRE(now.size() == 3);
   CHECK(now[0]["kind"] == "The story so far");
   CHECK(now[1] == json{{"id", "2.lantern_keeper.k1"}, {"text", "They said they would bring oil for the lamp."},
-                       {"kind", "A memory"}, {"when", "10 min"},
+                       {"kind", "A memory"}, {"when", "10 min"}, {"stays", "Ordinary"},
+                       {"weigh", "2.lantern_keeper.k1"},
                        {"delete", "2.lantern_keeper.k1"}, {"edit", "2.lantern_keeper.k1"},
                        {"whole", "They said they would bring oil for the lamp."}});
   CHECK(now[2]["kind"] == "Your last talk");
@@ -393,6 +394,7 @@ TEST_CASE("memory pages: each memory has a row of its own, opens whole, and can 
     kinds.push_back(r["kind"].get<std::string>());
     CHECK_FALSE(r.contains("edit"));
     CHECK_FALSE(r.contains("delete"));
+    CHECK_FALSE(r.contains("weigh"));
     const json whole = MemoryPages::body("memory.one/" + r["id"].get<std::string>(), world());
     CHECK(whole["title"] == r["kind"]);
     CHECK(whole["blocks"].size() >= 2);
@@ -405,14 +407,14 @@ TEST_CASE("memory pages: each memory has a row of its own, opens whole, and can 
   while (lengthy.size() < 600) lengthy += "K\xC3\xA9" "ep the lamp. ";
   f.journeys[1].members[0].summary = lengthy;
   const std::string row = MemoryPages::body("journal/2.lantern_keeper", &f)["memories"]["rows"][0]["text"];
-  CHECK(row.size() <= 163);
+  CHECK(row.size() <= 203);
   CHECK(row.ends_with("\xE2\x80\xA6"));
   CHECK(json::accept(json(row).dump()));
   CHECK(MemoryPages::body("journal/2.lantern_keeper", &f)["memories"]["rows"][0]["whole"] == lengthy);
   CHECK(MemoryPages::body("memory.one/2.lantern_keeper.summary", &f).dump().find(lengthy) != std::string::npos);
   // What is known of one: when, how long, how they know it, what of, and the talk it is from.
   const std::string all = MemoryPages::body("memory.one/2.lantern_keeper.k1", world()).dump();
-  for (const char* part : {"After 10 min of play.", "How long it stays: a long while.", "How they know it: you told them.",
+  for (const char* part : {"After 10 min of play.", "How much it matters to them: ordinary.", "How they know it: you told them.",
                            "About: You.", "How it left them: hopeful.", "What it is of: plan.",
                            "From your talk after 10 min of play."}) {
     INFO(part);
@@ -457,12 +459,80 @@ TEST_CASE("memory pages: each memory has a row of its own, opens whole, and can 
   REQUIRE(r.size() == 2);
   CHECK(r[0] == MemoryRequest{MemoryRequest::Kind::Change, 2, "lantern_keeper", 0, 3, "summary", std::string(900, 'a')});
   CHECK(r[1] == MemoryRequest{MemoryRequest::Kind::Change, 2, "lantern_keeper", 0, 4, "talk", {}});
+  // How much one matters: a memory's alone, by one of the four words its column has.
+  const auto weigh = [&](const char* key, json value, const MemoryFacts* facts) {
+    return pages.command(kWeighMemory, json{{"weigh", key}, {"value", std::move(value)}}, facts, 5);
+  };
+  CHECK(weigh("2.lantern_keeper.summary", "Weighty", world()) == "invalid_value");
+  CHECK(weigh("2.lantern_keeper.k1", "Heavy", world()) == "invalid_value");
+  CHECK(weigh("2.lantern_keeper.k1", 2, world()) == "invalid_value");
+  CHECK(weigh("2.lantern_keeper.k7", "Weighty", world()) == "not_found");
+  CHECK(weigh("1.lantern_keeper.k1", "Weighty", world()) == "read_only");
+  CHECK(pages.take_requests().empty());
+  CHECK(weigh("2.lantern_keeper.k1", "Weighty", world()).empty());
+  CHECK(pages.take_requests() ==
+        std::vector<MemoryRequest>{MemoryRequest{MemoryRequest::Kind::Change, 2, "lantern_keeper", 0, 5, "k1", {}, Stays::Weighty}});
+  const json four = MemoryPages::body(kWeightsTopic, nullptr);
+  REQUIRE(four["choices"].size() == kStays);
+  CHECK(four["choices"][0]["value"] == "Passing");
+  CHECK(four["choices"][3]["value"] == "Never forgotten");
   // The last talk's lines are asked of the DLL as it is opened, once.
   f.transcripts.erase(11);
   pages.want({"memory.one/2.lantern_keeper.talk", "memory.one/2.lantern_keeper.k1"}, &f);
   pages.want({"memory.one/2.lantern_keeper.talk"}, &f);
   CHECK(pages.take_requests() ==
         std::vector<MemoryRequest>{MemoryRequest{MemoryRequest::Kind::Transcript, 2, {}, 11}});
+}
+
+// The owner, 2026-12-27: "allow a large sum of memories per NPC" (O283): all of them are listed, not the short list
+// alone, and found by their words and by what they are about.
+TEST_CASE("memory pages: every memory is listed, those beside the short list too, and counted before they are read") {
+  MemoryFacts f = *world();
+  MemberFacts& keeper = f.journeys[1].members[0];
+  keeper.kept = 3;
+  const auto rows = [&] { return MemoryPages::body("journal/2.lantern_keeper", &f)["memories"]["rows"]; };
+  const auto listed = [&] {
+    for (const json& r : MemoryPages::body("memories/2", &f)["rows"]) {
+      if (r["id"] == "2.lantern_keeper") return r;
+    }
+    return json();
+  };
+  CHECK(rows().size() == 3);
+  CHECK(listed()["count"] == "5 memories");
+  KeepsakeFacts horse{"They lost their horse in the marsh.", Stays::Weighty, Learned::Told, "You", false, 700000};
+  horse.item = "k9";
+  horse.subjects = {"horse", "marsh"};
+  KeepsakeFacts bread = horse;
+  bread.item = "k4";
+  bread.text = "They bake their own bread.";
+  bread.subjects.clear();
+  keeper.others = {horse, bread};
+  REQUIRE(rows().size() == 5);
+  CHECK(rows()[3]["id"] == "2.lantern_keeper.k9");
+  CHECK(rows()[3]["subjects"] == json::array({"horse", "marsh"}));
+  CHECK(rows()[3]["stays"] == "Weighty");
+  CHECK(rows()[3]["delete"] == "2.lantern_keeper.k9");
+  CHECK_FALSE(rows()[4].contains("subjects"));
+  CHECK(listed()["count"] == "5 memories");
+  CHECK(MemoryPages::body("memory.one/2.lantern_keeper.k9", &f).dump().find("What brings it back: horse, marsh.") !=
+        std::string::npos);
+  const auto newest = [&] { return MemoryPages::body("journal/2.lantern_keeper", &f).dump().find("of which the newest"); };
+  CHECK(newest() == std::string::npos);
+  keeper.kept = 1204;  // more than a page holds
+  CHECK(newest() != std::string::npos);
+  CHECK(listed()["count"] == "1,206 memories");
+  // They are read as a view turns to somebody, once, and again when it comes back.
+  MemoryPages pages;
+  const std::vector<MemoryRequest> asks = {MemoryRequest{MemoryRequest::Kind::Kept, 2, "lantern_keeper", 0}};
+  pages.want({"journal/2.lantern_keeper"}, &f);
+  CHECK(pages.take_requests() == asks);
+  pages.want({"journal/2.lantern_keeper"}, &f);
+  CHECK(pages.take_requests().empty());
+  pages.want({"memories/2"}, &f);
+  pages.want({"journal/2.lantern_keeper"}, &f);
+  CHECK(pages.take_requests() == asks);
+  pages.want({"journal/2.unmet_stranger"}, &f);  // nobody on the page: nothing is asked
+  CHECK(pages.take_requests().empty());
 }
 
 // One who keeps memories of the Tarnished without ever having shown themselves: a witness's job (MEM §3.1, WHY§1515).
@@ -475,7 +545,7 @@ TEST_CASE("memory pages: a witness the Tarnished has never seen is on no page, b
   hidden.summary = "Someone spoke below, and I kept still.";
   hidden.disposition = -1;
   hidden.written_pt = 800000;
-  hidden.keepsakes = {KeepsakeFacts{"They asked about the lamp.", Stays::Long, Learned::Heard, "You", false, 790000, {},
+  hidden.keepsakes = {KeepsakeFacts{"They asked about the lamp.", Stays::Ordinary, Learned::Heard, "You", false, 790000, {},
                                     {}, "k1"}};
   hidden.struck = 1;
   hidden.here = true;
@@ -742,6 +812,7 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   const json k1 = {{"delete", "2.lantern_keeper.k1"}, {"confirm", true}};
   CHECK(one("memory.delete", k1, Forgot::Done)["ok"] == true);
   CHECK(one("memory.edit", {{"edit", "2.lantern_keeper.k1"}, {"value", "They brought oil."}}, Forgot::Done)["ok"] == true);
+  CHECK(one("memory.weigh", {{"weigh", "2.lantern_keeper.k1"}, {"value", "Passing"}}, Forgot::Done)["ok"] == true);
   const json gone = one("memory.delete", k1, Forgot::Gone);
   CHECK(gone["error"] == "not_now");  // a word that GraceUI passes on
   CHECK(gone["detail"] == "They do not remember this any more.");

@@ -211,7 +211,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper2.written_pt = 665000;
     keeper2.summary = "The traveller is back, and speaks of the oil.";
     keeper2.feeling.clear();
-    keeper2.keepsakes = {KeepsakeFacts{"They said they would bring oil for the lamp.", Stays::Long, Learned::Told, "You",
+    keeper2.keepsakes = {KeepsakeFacts{"They said they would bring oil for the lamp.", Stays::Ordinary, Learned::Told, "You",
                                        false, 655000, {11}, {}, "k1", "hopeful", {"plan"}}};
     keeper2.lived.clear();
     keeper2.talk = TalkFacts{11, 660000};

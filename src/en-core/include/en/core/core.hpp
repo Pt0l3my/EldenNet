@@ -188,6 +188,7 @@ struct CoreInput {
     std::string item;
     std::optional<std::string> text;
     std::uint64_t ask = 0;
+    std::optional<double> weight = {};  // how much it matters to them, its words kept (db::ChangeMemory)
   };
   // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
   // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).

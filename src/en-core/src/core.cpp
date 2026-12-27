@@ -1006,6 +1006,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::ChangeMemory& c) {
                    const std::string words = c.text ? memory_words(*c.text) : std::string();
                    if (!can_forget(c.journey) || c.persona.empty() || !proto::db::is_item(c.item) ||
+                       (c.weight && c.text) ||
                        (c.text && (words.empty() || words.size() > proto::db::item_words_max(c.item)))) {
                      out.forgot.push_back(
                          Outputs::Forgot{c.ask, c.journey, c.persona, Outputs::Forgot::End::Refused, c.item});
@@ -1014,10 +1015,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                    begin_memory_again(c.persona, out);
                    // What was made with the old words, or holds them, goes as with a Forget: a line of theirs not yet
                    // shown, and this session's own copy of their talk, which a prompt takes where the file's isn't there.
-                   log_.forget(c.persona);
-                   if (const auto who = directory_.find(c.persona)) barks_.forget(who);
+                   if (!c.weight) {
+                     log_.forget(c.persona);
+                     if (const auto who = directory_.find(c.persona)) barks_.forget(who);
+                   }
                    (void)store_.change(c.journey, c.persona, c.item, c.text ? std::optional(words) : std::nullopt,
-                                       c.ask);
+                                       c.ask, c.weight);
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
                  [&](CoreInput::PortraitTaken& p) {

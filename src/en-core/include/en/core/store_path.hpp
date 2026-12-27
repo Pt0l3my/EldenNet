@@ -130,7 +130,7 @@ class StorePath {
   // before a session's first change alone. The bundle is asked for anew; how it ended comes back as an Effect's
   // `forgot`, with its `item`.
   bool change(std::uint16_t journey, const std::string& persona, const std::string& item,
-              std::optional<std::string> text, std::uint64_t ask = 0);
+              std::optional<std::string> text, std::uint64_t ask = 0, std::optional<double> weight = {});
   // The memory call's input in flight is not wanted any more (a Forget, a new journey): its answer is passed over, and
   // the next may be asked at once.
   void drop_inputs() noexcept { input_seq_ = lived_seq_ = 0; }
