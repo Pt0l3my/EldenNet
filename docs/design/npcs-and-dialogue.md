@@ -539,6 +539,8 @@ are shown directly, never prompted.
 | `stages.state` | `awake \| asleep \| senseless \| unknown` | inherits; the base stage must set it | gate | Authored consciousness (§3.2); `unknown` until S6 records it (§3.6) |
 | `stages.approach`, `approach_m`, `approach_played` | `none \| native \| unknown`, metres, alias | inherits; unset reads `unknown` | gate | From S3's recording (§5.8). `unknown`: the engine lets the game speak first and watches (DESIGN §8.9 rule 2; WHY§1721) |
 | `[seed]` | `greet`, `beckon` = [3 lines]; combat keys for personas who fight | exactly 3 per key | fallback lines | §9.5 |
+| `seed.lexicon` | [string] | 1 to 4 names of ≤ 3 words each; only a persona who fights, and only in its own `[seed]`, never a stage's | combat lines, the prompt and the check | 2026-12-26 (V83 to V85): the names a fighter's line may call on besides their own name and title; left out, there are none |
+| `seed.asks_when_struck` | bool | default true; only a persona who fights, and only in its own `[seed]` | combat lines | 2026-12-26 (WHY§2047), on wip/b33, for the package after 0.1.0-prealpha.17: false gives a short line where a question would come, in a fight the Tarnished began with a blow |
 | `[portrait]` | `stages` = [ids], `low_m`, `high_m` | 1–16 stages; 0 to 4 m, 0.5 apart at least, default 0.9 and 2.1; an id of ≤ 28 chars | code only | 2026-12-23 (O243; WHY§1686): a character with a portrait beside the chat box. The stages it is taken at, from the player's own screen, once a journey, and the band above the feet it shows |
 
 **The bio's layers** (O46; proposal 0004). A persona file is the bio of DESIGN §7.8, under the same field names, with a
@@ -2064,6 +2066,10 @@ calls out unasked while the box is open (WHY§1768). While it names nobody (a me
 One whom the record names and the snapshot doesn't list stands far off, and keeps the key from nobody. The talk key waits for the game's own talk alone and one second after it; after a talk the
 player asked for, the offer's return is awaited as below. Another build starts at the first column until its own record
 says so.
+
+*2026-12-26, as built (engine 03c1ca984):* the log tells of an answer that is held back: `answer_held what= by= ms=`, with
+`what` began, went_on or dropped, `by` talk (the game's own) or hidden (a menu or the like stands over the overlay), and
+how long it has been held. So an answer that came late can be told from one that a model took long over.
 
 *2026-12-19, as built (WHY§1340, WHY§1350):* before S3, native talk also counts the game's talk record naming a speaker
 (`ui.talk_speaker`), as Augur's world reads it. Where the build reads the game's offer, the 3 s free of native talk start

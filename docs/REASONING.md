@@ -2056,6 +2056,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2038 | 2026-12-26 | An answer that stands still says why in the log | FACT | `#dialogue` `#logs` |
 | 2039 | 2026-12-26 | A figure held to a bar quotes the bar from the design, never from memory | METHOD | `#roadmap` |
 | 2040 | 2026-12-26 | After a power cut in the middle of a save, a file of zeros is no file of the player's | LIKELY for the power cut, FACT for what our readers did | `#shell` `#launcher` `#data` |
+| 2041 | 2026-12-26 | The logs packed with the game closed, by the same code | DECIDED, FACT | `#launcher` `#logs` `#privacy` |
 | 2042 | 2026-12-26 | The custom voices are one collection, and a voice is given from it | DECIDED | `#voice` `#pages` |
 | 2043 | 2026-12-26 | One voice is in use, and the page names that one alone | FACT for the page and the lines, SPECULATION for what was heard | `#voice` `#pages` |
 | 2044 | 2026-12-26 | A button that would do nothing isn't there | DECIDED | `#pages` `#ui` |
@@ -2070,6 +2071,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2053 | 2026-12-26 | A line of the game's lives exactly as long as the sound its number leads to | FACT | `#takeover` `#game` |
 | 2054 | 2026-12-26 | Of two names nearly alike, the smaller model takes one and the other's place | FACT | `#content` |
 | 2055 | 2026-12-26 | One look at the game in seventy misses somebody who stands there | FACT | `#reader` `#talk` |
+| 2056 | 2026-12-26 | Whose joints are the neck and the head is a row of the layout, a body a row | DECIDED | `#reader` `#floating` |
 
 ## Entries
 
@@ -28968,6 +28970,20 @@ still names the person or the place.
 - (FACT) MinGW's library copies over no file, even when it is told to. A copy that is to replace another is laid beside
   it and renamed, which also keeps the old one when the copy stops half way.
 
+### 2041. The logs packed with the game closed, by the same code
+
+`2026-12-26` · DECIDED, FACT · `#launcher` `#logs` `#privacy` · refs: O258, O271, WHY§1904
+
+- (DECIDED) Pack all logs is on the launcher's window too, for whoever closed the game first. What goes in is chosen in
+  one place for both, a small library of its own (`en-logs`) that links nothing: two lists would drift apart, and the
+  one that forgot a rule would hand out what it must not.
+- (DECIDED) A forget in the menu stops an archive that is being made, for it holds what was said. In the game that is a
+  counter; the launcher is another program, which no counter reaches. So the packer looks again once the archive has its
+  name: a log that it packed and that is gone since means a forget, and the archive goes. A forget after that look finds
+  the archive by its name. A full log that was put aside under its second name is no forget.
+- (FACT) requests.log holds whole prompts, and a prompt may quote what a character remembers. The page therefore says of
+  the keys and the saves that they are never in the file, and not of the memories.
+
 ### 2042. The custom voices are one collection, and a voice is given from it
 
 `2026-12-26` · DECIDED · `#voice` `#pages` · refs: O277, WHY§2031, GraceUI:DESIGN§7.2
@@ -29049,6 +29065,10 @@ still names the person or the place.
   who hunts the dead asks whether the foe is dead in 0 and 2 of 60 questions, where it was 3 and 12. But in 6 and 3
   more they wonder whether the blow came from a living hand. A question brings out what the card tells of, whatever it
   is asked about.
+- Later (2026-12-26, built on wip/b33): the program tells it now. Who was no foe in this meeting, lost health and turned
+  hostile within ten seconds of it was struck first by the Tarnished; "now" for fifteen seconds, "earlier" after that.
+  A fighter's own file can say that they ask nothing there (`asks_when_struck = false`): they get a short line. The
+  words of the prompt are Lore's, for a first line, a hard blow and little health alone.
 
 ### 2048. With nothing to tell of a thing in sight, one model says so and the other tells a tale
 
@@ -29121,6 +29141,10 @@ still names the person or the place.
 - (FACT) The place first has its price: the name is left out more often, in 6 and 18 of 50 replies, where it was 0 and
   6.
 - (METHOD) V86 tries the place first with the name made stronger.
+- Later (2026-12-26, V86): the name made stronger did not help. "The mine in the west … is the X" brought the names back
+  with the larger model (47 of 50) and not with the smaller (36), which then took the mine pointed at for the other one
+  in 5 of 10 replies. The name told twice gave 46 and 36. The place first, as in V85, is what ships: nothing is mixed
+  up, and the way to both is told in 29 and 40 of 50 replies, where it was 0 and 19.
 
 ### 2055. One look at the game in seventy misses somebody who stands there
 
@@ -29136,3 +29160,17 @@ still names the person or the place.
   seconds since somebody came near begin anew. A conversation holds its partner for two seconds and loses nothing.
 - (DECIDED) Quarry's mend is taken after 0.1.0-prealpha.17: the whole copied list is sorted by us, and whoever was on it
   up to 300 ms ago is looked at once more where they stood. A stand-in case presses the talk key in such a look.
+
+### 2056. Whose joints are the neck and the head is a row of the layout, a body a row
+
+`2026-12-26` · DECIDED · `#reader` `#floating` · refs: S13.2.s, WHY§2008, WHY§2052
+
+- (FACT) The words over a head hang from the head's own joint for the common human body alone; in the owner's evening
+  with 0.1.0-prealpha.16 all 20,620 looks ended at another body. Every build of body counts its joints its own way, and
+  the bounds that tell a right look (the neck's length first) are its own too.
+- (DECIDED) `[joints]` in the layout has a row a body: its model's number, the rows of its neck and its head, the
+  neck's length, how high over the feet and how far aside the head can be, how far over its joint the head ends, and
+  a status. The words clear the top of the head by the same gap whoever it is. A body with no row keeps the height by
+  the table and the pose. A new body is then a few numbers of a reading round and no new code.
+- (METHOD) The invented giant of the tests counts its joints backwards, with its neck above its head's row, so that a
+  reader that still thinks of the common body fails at once.

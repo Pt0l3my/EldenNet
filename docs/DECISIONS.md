@@ -6226,6 +6226,9 @@ and EldenNet to write the archive.
 **Later (2026-12-25), as built** (PAGES §4.6.7, WHY§1904). Two steps: Pack all logs writes the archive beside the logs and
 opens their folder, and from GraceUI 0.2.171 on the browser saves it as a download, with nothing written on the PC.
 
+**Later (2026-12-26), with the game closed** (WHY§2041; proposal 0020 §9). The owner had closed the game before pressing
+the button and packed the folders by hand. The launcher's window has a Logs page with the same button.
+
 ## O259
 
 **The date and the time on every row of every log** · *2026-12-25 · Decided by the owner*

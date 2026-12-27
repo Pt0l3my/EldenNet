@@ -1221,6 +1221,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   *In a test build (O265):* what the tester answered, wrote and pictured goes with them, for the last eight starts,
   under `steps/`: the answers and notes whole, and the newest pictures up to 44 MB and 400 of them, stored as they are.
   The answer says how many pictures are in the file, and how many had no room and where those are.
+  *Since 2026-12-26 (WHY§2041):* the launcher's window packs the same with the game closed, from the same code
+  ([proposal 0020](../proposals/0020-the-launchers-window.md) §9).
 
 #### 4.6.8 Tools
 
