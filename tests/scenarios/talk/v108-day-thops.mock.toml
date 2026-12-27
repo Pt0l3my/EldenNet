@@ -1,0 +1,13 @@
+# The replies of v108-day-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I never learned, I fear."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have wondered that myself."
+first_token_ms = 600
+chunk_ms = 40

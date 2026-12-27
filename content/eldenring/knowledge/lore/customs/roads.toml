@@ -86,3 +86,27 @@ content = "base"
 drafted = "assisted"
 review  = "B185-the-practical-questions"
 text    = "A long drop hurts anybody, and past a certain height it kills the strong as surely as the weak. Whoever goes overladen comes off worse."
+
+[[entry]]
+id      = "lore.customs.roads.deep_water"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["can I swim", "can you swim", "swim here", "swim across", "deep water", "across the water", "cross the water", "over the water", "cross the river"]
+src     = ["lore-note:customs.roads.deep_water"]
+content = "base"
+drafted = "assisted"
+review  = "B193-questions-that-missed-their-line"
+text    = "Nobody swims in these lands: deep water is death to whoever goes in. What is shallow can be waded, or ridden across."
+
+[[entry]]
+id      = "lore.customs.roads.climbing"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["climb this", "climb that", "climb it", "climb the cliff", "climb the wall", "climb up there", "get up there"]
+src     = ["lore-note:customs.roads.climbing"]
+content = "base"
+drafted = "assisted"
+review  = "B193-questions-that-missed-their-line"
+text    = "Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way round."

@@ -1,0 +1,44 @@
+# V108: nine everyday questions, asked of five people (docs/lore/reviews/V108 on docs/lore).
+#   eldennet-engine eval --set tests/v108/v108.toml --jobpack <folder>
+schema = 1
+name = "v108"
+
+[[run]]
+pack = "v108-everyday-questions"
+code = "day"
+kind = "test_question"
+scenario = "../scenarios/talk/v108-day-kale.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v108-everyday-questions"
+code = "day"
+kind = "test_question"
+scenario = "../scenarios/talk/v108-day-roderika.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v108-everyday-questions"
+code = "day"
+kind = "test_question"
+scenario = "../scenarios/talk/v108-day-edgar.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v108-everyday-questions"
+code = "day"
+kind = "test_question"
+scenario = "../scenarios/talk/v108-day-hewg.toml"
+arms = ["positive"]
+repeat = 8
+
+[[run]]
+pack = "v108-everyday-questions"
+code = "day"
+kind = "test_question"
+scenario = "../scenarios/talk/v108-day-thops.toml"
+arms = ["positive"]
+repeat = 8

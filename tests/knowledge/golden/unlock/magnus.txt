@@ -95,6 +95,11 @@ known topic fact s0 text lore.customs.roads.carriages
 known topic fact s0 text lore.customs.roads.heights
     A long drop hurts anybody, and past a certain height it kills the strong as surely as the weak. Whoever goes
     overladen comes off worse.
+known topic fact s0 text lore.customs.roads.deep_water
+    Nobody swims in these lands: deep water is death to whoever goes in. What is shallow can be waded, or ridden across.
+known topic fact s0 text lore.customs.roads.climbing
+    Nobody climbs a bare cliff or wall. Where there is a way up it is a path, a ladder or a lift, and often a long way
+    round.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -145,6 +150,11 @@ known topic fact s0 text lore.customs.war.arms#bow
 known topic fact s0 text lore.customs.war.arms#pair
     Some fight with a blade in each hand. Two of one kind strike together, and few can stand up to that, but neither
     hand is left to guard with.
+known topic fact s0 text lore.customs.war.great_foes
+    What is far bigger than a man is fought from close beside it or behind it, at the ankles. Enough heavy blows bring
+    it down, and then its head is in reach.
+known topic fact s0 text lore.customs.war.great_foes#flying
+    What flies has to come down to strike. Until then an arrow, a thrown knife or a spell will reach it.
 known topic fact s0 text lore.figures.as_found.goldmask
     At the end of the broken Forest-Spanning Greatbridge, on the Altus Plateau, stands a gaunt man in a great golden
     mask. He holds out his arms, and answers no one.
@@ -454,7 +464,7 @@ known topic fact s0 text lore.things.wayside.map_pillars
     Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
     By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
-    the nearest catacomb.
+    the nearest catacomb, and a light runs from it when it is touched.
 known topic fact s0 text lore.things.wayside.waygates
     Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
     away.
@@ -517,6 +527,9 @@ known topic rumour s0 text lore.figures.by_name.godefroy
     him captive when the city was first besieged, and he was shut in a stone gaol in Altus.
 known topic rumour s0 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
+known topic rumour s0 text lore.figures.carian.made_anew
+    Whoever would begin again is said to need the academy's queen: she can make a person anew, if she is brought a
+    larval tear.
 known topic rumour s0 v0 lore.figures.dragons.ekzykes#seen
     Beside the highway in the south of Caelid lies a dragon that is rotting alive. It still rises at whoever comes near.
     Its name is Ekzykes.

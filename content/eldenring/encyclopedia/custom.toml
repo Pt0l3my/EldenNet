@@ -171,7 +171,7 @@ id = "custom.how_folk_fight"
 kind = "custom"
 title = "How folk fight"
 themes = ["war"]
-entries = ["lore.customs.war.fighting", "lore.customs.war.arms"]
+entries = ["lore.customs.war.fighting", "lore.customs.war.arms", "lore.customs.war.great_foes"]
 see = ["custom.great_arenas"]
 opens = "start"
 
@@ -191,4 +191,22 @@ entries = [
   "lore.places.stormveil.beyond",
 ]
 see = ["place.highways_of_liurnia"]
+opens = "start"
+
+[[record]]
+id = "custom.water_and_cliffs"
+kind = "custom"
+title = "Water and cliffs"
+themes = ["travel", "danger"]
+entries = ["lore.customs.roads.deep_water", "lore.customs.roads.climbing"]
+see = ["thing.spirit_springs"]
+opens = "start"
+
+[[record]]
+id = "custom.beginning_anew"
+kind = "custom"
+title = "Beginning anew"
+themes = ["sorcery"]
+entries = ["lore.figures.carian.made_anew"]
+see = ["thing.memory_stones"]
 opens = "start"
