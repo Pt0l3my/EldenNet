@@ -371,9 +371,12 @@ queen's house do. Others hold the word in another sense, as "knight" and "blood"
 - Plurals are written out where they are wanted, as a form of the key. This replaces section 2's "its plain plural
   counted", which the engine never did (its ESR22 asks). "Eyes", "spirits" and "knights" are too common to come in by a
   rule.
+- Where the character's own later line tells the thing in other words, those words join the key, as section 13 has it.
+  The lady of the manor owns to what she does at her lord's body in a line that never says "devour". So "take him into"
+  and "eat of" stand with it, and from that stage on the key is silent (Engine Support's ESR24).
 - A possessive is written without its "'s", since the engine drops it: "marika daughter" finds "Marika's daughter".
 
-The list has 139 keys in 275 forms, 62 of them groups, for the same 40 characters. It replaces sections 11 and 13 as a
+The list has 139 keys in 277 forms, 63 of them groups, for the same 40 characters. It replaces sections 11 and 13 as a
 whole:
 
 ```toml
@@ -424,7 +427,7 @@ latenna = ["haligtree", "gideon", "ofnir", "snowfield|snowfields"]
 albus = ["gideon", "ofnir", "medallion|token", "haligtree", "all knowing"]
 jerren = ["sellen", "witch|witches", "heretic|heretics", "the sorceress"]
 gurranq = ["maliketh", "black blade", "destined", "rune of death"]
-tanith = ["serpent*|snake*", "devour*", "blasphem*"]
+tanith = ["serpent*|snake*", "devour*|take him into|eat of", "blasphem*"]
 ```
 
 **Measured** on 29,000 replies that we hold, none twice, each against its own prompt without the Tarnished's lines.
