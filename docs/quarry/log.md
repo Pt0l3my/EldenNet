@@ -3287,3 +3287,12 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Forget and delete while numbers are made:** nothing found. The store does it all on one thread, one after the other. It reads the words afresh for each, never gives a row's number again, and the numbers go with their row.
 - **Found by the tools' own tests, which hadn't run on the new memories yet (135 cases, 7 failed):** the oracle (MEM §9.6) read columns that migration 0006 dropped. With the new ones it holds: a trimmed file has the memories of a replay up to the cut, and the third goes with the version that wrote it. The five others are C11's probes, below. And the command took C11 for the new set of talks, since both say `kind = "memory"`.
 - **A memory came back for every line, whatever was said.** Without the search model, all 20 of C11's prompts, "Do you remember my name?" among them, held the castle's lord under "You remember of this:". A memory counted as kin to the line when it shared a key with the whole situation. In a trial without those keys it came back for the two lines that ask about him and for none of the other 18, by their words alone.
+
+### y1.211 A no that was kept as a yes
+
+`2026-12-27` · FACT for the code at fd4a47462 (each shown by a case or a trial on invented talk) · `#memory` `#llm` `#knowledge` · refs: 0023 §5; WHY 2100, 2101; test/answer-no; K1314, QY291
+
+- A memory of the Tarnished that cites the character's own line ("Sixty runes, when you have them.") takes the Tarnished's next line beside it where that line agrees. **One word was enough to agree, wherever it stood:** nine answers that refuse or say nothing passed for a yes, "nah im good", "sixty runes is robbery" and "i will kill you" among them, and the debt was kept as the Tarnished's word.
+- **The answer to a talk's last line could come from the next talk.** One job may read two talks, and its lines stood in one row with nothing between them, so a greeting ("Aye, evening.") answered what had been asked the time before.
+- The reading that is offered: a word of refusal always wins; "will" counts as "I will" with nothing or a payment after it; good, right, fine and done count in the shortest answers alone; a line that opens a talk answers nothing. It errs to the other side: "no problem, I'll pay" is no yes, and that debt is lost.
+- **Players type without marks.** "any news kale" and "any news please" find no talk of the land, where "Any news, Kale?" does: a word that must end its sentence needs to know what players hang on behind it.
