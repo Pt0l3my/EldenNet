@@ -1889,6 +1889,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O276, ARCH§12.1, WHY§2015
   - gives: Later (2026-12-26, WHY§2015): the packer takes no file that doesn't say whose it is or whose checksum is
     wrong. Whose name signs the programs waits on O276.
+    Later (2026-12-27, O276): nobody's. The programs stay unsigned, for good; what is left of this part is the CI's.
 - d One hook library in the process, GraceUI's; EldenNet's imports and symbols free of any; two consumers each way round; a second GraceUI copy idling [done]
   - refs: G15, GraceUI:DESIGN§10, WHY§581, WHY§583, WHY§590
   - gives: on 2026-11-24, with Grace (the owner's request): dll_checks.py (no hook library's symbol, imports against a

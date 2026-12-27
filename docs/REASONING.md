@@ -2085,6 +2085,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2067 | 2026-12-27 | A name among the search words alone is unknown to the model | FACT | `#knowledge` `#models` |
 | 2068 | 2026-12-27 | Who has no persona file stands where the line says | FACT | `#search` |
 | 2069 | 2026-12-27 | A stand-in changed for one package is run through every case that uses the changed thing | METHOD | `#tests` `#lodestar` |
+| 2070 | 2026-12-27 | Two in three characters are listed by how they look, so a search by their name found nobody | FACT | `#pages` `#voices` |
 
 ## Entries
 
@@ -29380,3 +29381,17 @@ still names the person or the place.
 - What to do: before the long check, list the cases that use the changed thing (here two, both with the clock's jumps)
   and run each in Debug and in Release. And hold two events of a test further apart than the longest wait seen between
   two readings.
+
+### 2070. Two in three characters are listed by how they look, so a search by their name found nobody
+
+`2026-12-27` · FACT · `#pages` `#voices` · refs: O278, O270, WHY 2060, PAGES§4.8
+
+- The owner looked for one character on Voice samples and found nobody. The first answer was that she is listed by the
+  name of a first meeting, and that two of our people have a second name of this kind.
+- Counted over all the files before building: of the 127 people EldenNet plays, 85 are listed under words that don't hold
+  their name at all, nearly all of them because the game names them only when they are met or fought ("the ..."). A stage
+  of the profile tells another name for two people, one of them among the 85; for the rest only our file's name has it.
+- So the search takes the words of the file's name as well (`Core::other_names`). Without the count the mend would have
+  helped one of the 85, and the owner's "probably many more" would have stood.
+- Built on wip/b34: the names go to the page in a member that no column draws. A test walks through everybody and asks
+  that each is found by the name of their file.

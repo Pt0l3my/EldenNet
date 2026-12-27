@@ -6743,7 +6743,7 @@ sizes are in `src/en-launcher/icon`. The game's own ring and its runes are FromS
 
 ## O276
 
-**Do we sign our programs, and in whose name?** · *2026-12-26 · Open*
+**Do we sign our programs, and in whose name?** · *2026-12-26 · Decided by the owner, 2026-12-27*
 
 **Question.** Windows and antivirus programs doubt a program that nobody has signed. Defender stopped `graceui.dll` of
 prealpha.14 on a guess (WHY§2015). The design signs the programs "when a certificate exists" (DESIGN K4, ARCH §12.1),
@@ -6760,7 +6760,15 @@ each false alarm is reported to Microsoft by hand.
 **Recommendation.** (a), applied for in time for the first public release, and (c) until then. Not (b): the owner's name
 stays out of everything published.
 
-**What it changes.** The release's build and its page; the risk K4; GraceUI's release in the same way.
+**Decision** (2026-12-27). (c), none. The free signing needs a person to apply and to stand for the project with their
+own identity, and the owner won't. EldenNet and GraceUI stay unsigned; no application was written or sent. It is not
+asked again unless the owner brings it up.
+
+**Owner's words.** "but that would mean I would have to sign it with my ID. not going to do that."
+
+**What it changes.** The release's build and its page say that the programs carry no signature of Windows' kind; the
+risk K4 rests on the version details, the checksums and one page to download from (WHY§2015); GraceUI's release in the
+same way. The checksums' own signature (minisign, ARCH §12.1) names nobody and isn't touched by this.
 
 **Follows from.** O22, O269, K4.
 
@@ -6807,7 +6815,7 @@ their files' names, which stay on the PC as the files do.
 
 ## O278
 
-**May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Open*
+**May a search find a character by a name that the journey hasn't told yet?** · *2026-12-27 · Decided by the owner*
 
 **Question.** The lists of characters show everybody by the name they give at a first meeting (SP3, SP4; G5, G8). Two of
 them are known to most players by a later one. The owner typed that name on Voice samples and found nobody, though the
@@ -6819,10 +6827,18 @@ found by the name that is shown alone.
 
 **Recommendation.** (a). Whoever types that name knows it already, and an empty list reads as a fault.
 
-**Owner's words.** "ranni is also not part of the voice sample list, and probably many more" (2026-12-27, on
-prealpha.17).
+**Decision** (2026-12-27). (a), as recommended.
 
-**What it changes.** The searches of Voice samples and of Characters › Named NPCs; PAGES SP3 and SP4 get a note.
+**Owner's words.** "ranni is also not part of the voice sample list, and probably many more" (2026-12-27, on
+prealpha.17); and, to the question, "yes".
+
+**What we settle ourselves, unless the owner says otherwise.** The other names are those a character tells at any stage,
+the game's own, and the words of our file's name for them: 85 of the 127 are listed by how they look until the game has
+named them (WHY§2070). A few letters are enough, as for any search, so letters typed at random may match a name that
+isn't shown. The search of the Encyclopedia is left as it is, since its entries open with the journey.
+
+**What it changes.** The searches of Voice samples, Custom voice samples (who speaks with a voice), Characters › Named
+NPCs and History › Conversations; PAGES SP3 and SP4 get a note; two guides say so.
 
 **Follows from.** O270; GraceUI's G5 and G8.
 

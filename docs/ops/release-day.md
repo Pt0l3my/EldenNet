@@ -48,5 +48,6 @@ A fault in steps 2 to 6 is mended in `main`, and the next candidate begins at st
 
 ## What is not settled
 
-- A certificate for Windows' own signature (K4): without one, Windows warns at the first start, and the README says so.
+- No certificate for Windows' own signature (O276, decided 2026-12-27): Windows warns at the first start, and the README
+  says so. A false alarm of Defender's is reported to Microsoft by hand.
 - Whether testers' builds are signed as well, as DESIGN §16.2 has it. So far they go to the owner alone.

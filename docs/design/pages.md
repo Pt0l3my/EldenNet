@@ -1471,6 +1471,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 - **SP3. Names as the game shows them.** On-screen names come from the runtime name of the current row, or the
   first-meeting name (the pre-reveal fallback); a veiled persona stays veiled; regions by the names of regions
   entered. GraceUI stores no name.
+  *Since 2026-12-27 (O278):* a list's search also finds somebody by a name not told yet. The names stand in a member of
+  the row that no column names (`also`), for the search alone; no page draws one.
 - **SP4. Seen before listed.** Named NPCs without a shipped general profile appear once seen; regions once entered;
   bosses and invaders without a shipped bio never by name before the game names them, and bosses never by name outside
   a live bar except in the roster. The roster is the exception: every NPC type, and every named NPC and named boss
