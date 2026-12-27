@@ -86,6 +86,17 @@ bool letters(std::span<const std::byte> bytes) {
   return std::all_of(bytes.begin(), bytes.end(), [](std::byte b) { return std::to_integer<unsigned>(b) - 0x20u < 0x5Fu; });
 }
 
+// Whether a word could be a short text and its end, in one byte a letter or in two (the letters of our languages).
+bool short_text(std::uint64_t word) {
+  bool one = true, two = true;
+  for (unsigned i = 0; i < 8; ++i) {
+    const auto b = static_cast<unsigned>(word >> (i * 8) & 0xFF);
+    one = one && (b == 0 || b - 0x20u < 0x5Fu);
+  }
+  for (unsigned i = 0; i < 4; ++i) two = two && (word >> (i * 16) & 0xFFFF) < 0x250;
+  return one || two;
+}
+
 // A number that stands still, in whole twentieths: nothing where it could be no place, or could be letters.
 std::optional<std::int32_t> twentieths(std::span<const std::byte> bytes) {
   double v = 0;
@@ -1029,6 +1040,36 @@ struct TurnSeek::Impl {
     return {kOther, 0};
   }
 
+  // What stands in an object on the way (at `a`, `got` bytes of it in the buffer) as it is first seen, or as it came back.
+  void tell_stands(const proto::GameThread& gt, GuardedReader& reader, std::uint32_t node, std::uint64_t a, std::uint32_t got) {
+    std::vector<std::tuple<std::uint16_t, std::uint8_t, std::uint32_t>> stands;
+    for (std::uint32_t at = 0; at + 8 <= got && stands.size() < kMostStands; at += 8) {
+      const std::uint64_t first = word64(buffer, at), last = at + 16 <= got ? word64(buffer, at + 8) : 0;
+      const auto small = [](std::uint64_t word) { return word != 0 && stir_of(static_cast<std::uint32_t>(word)).first == kBytes; };
+      const bool low = small(first & 0xFFFF'FFFF), high = small(first >> 32);
+      const bool pair = last > first && last - first <= kMostBetween && last % 8 == 0 && !short_text(first) && !short_text(last);
+      // A word that leads somewhere is a pointer, and so is one that would lead near this object: neither half of it is
+      // told. One that only looks like it (a number beside another) is told as what it is.
+      std::array<std::byte, 8> there{};
+      if ((low || high || pair) && may_stand(first)) {
+        const bool leads = read(gt, reader, first, there);
+        if (leads && pair) stands.emplace_back(at, kBetween, static_cast<std::uint32_t>(last - first));
+        if (leads || first >> 32 == a >> 32) continue;
+      }
+      if (low) stands.emplace_back(at, kFour, static_cast<std::uint32_t>(first));
+      if (high) stands.emplace_back(at + 4, kFour, static_cast<std::uint32_t>(first >> 32));
+    }
+    if (stands.empty()) return;
+    out.u8(10);
+    out.u32(node);
+    out.u16(static_cast<std::uint32_t>(stands.size()));
+    for (const auto& [offset, kind, v] : stands) {
+      out.u16(offset);
+      out.u8(kind);
+      out.u32(v);
+    }
+  }
+
   // One look at an object on the way: where it stands now, by its way; the numbers in it; and its words that stir.
   // False: the look's time is up, and it comes first at the next.
   bool follow_one(const proto::GameThread& gt, GuardedReader& reader, std::size_t i, std::vector<std::pair<std::uint16_t, float>>& moves) {
@@ -1061,6 +1102,7 @@ struct TurnSeek::Impl {
       h.seen = false;
     } else {
       const bool again = !h.words.empty() && !h.seen;  // it is back: what differs from what it was is told
+      if (h.words.empty() || again) tell_stands(gt, reader, holders[i], a, got);
       h.seen = true;
       if (h.words.empty()) {
         h.words.resize(got / 4);

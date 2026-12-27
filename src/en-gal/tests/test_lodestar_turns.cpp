@@ -51,6 +51,7 @@ struct File {
     friend bool operator==(const Stir&, const Stir&) = default;
   };
   std::map<std::uint32_t, std::vector<Stir>> stirs;  // by node
+  std::map<std::uint32_t, std::vector<std::vector<Stir>>> stands;  // by node: each time it was told
   std::uint32_t looks = 0, marks = 0, stage = 0, schema = 0;
 
   explicit File(const std::vector<std::byte>& b) {
@@ -140,6 +141,17 @@ struct File {
             one.kind = u8();
             one.value = u32();
             stirs[node].push_back(one);
+          }
+          break;
+        }
+        case 10: {
+          std::vector<Stir>& told = stands[u32()].emplace_back();
+          for (std::uint32_t n = u16(); n > 0; --n) {
+            Stir one;
+            one.offset = u16();
+            one.kind = u8();
+            one.value = u32();
+            told.push_back(one);
           }
           break;
         }
@@ -335,11 +347,12 @@ struct Menu {
     }
   }
   // The four presses, each with the marker held still for a while after it.
-  void play(Seek& seek) {
+  void play(Seek& seek, const std::function<void()>& opened = {}) {
     seek.mark();  // the press before the list
     look(seek, 5);
     CHECK(seek.stage() == 0);
     open();
+    if (opened) opened();
     std::uint32_t part = 1;
     for (const std::uint8_t to : o.marker.at) {
       mark(to);
@@ -703,6 +716,45 @@ TEST_CASE("the marker of a list: it is found by its lines, followed past both en
   CHECK(went.size() == 1);
 }
 
+TEST_CASE("the marker of a list: how many entries it holds, as it is first seen and as it opens anew") {
+  Menu g;
+  // The control keeps the number of its entries, their bytes from the first to the end, and what is no number of any:
+  // two short texts side by side in either kind, two words that lead nowhere, a pair too far apart, and one that goes down.
+  // Something does stand where the texts would lead, taken for pointers: they are refused as texts, not as leading nowhere.
+  g.w.mem.map(0x0000'0063'00E9'0068, std::vector<std::byte>(0x40));
+  g.w.mem.map(0x0000'6665'6463'6268, std::vector<std::byte>(0x40));
+  const auto keep = [&](std::uint32_t entries) {
+    g.w.mem.put<float>(g.control + 0x50, 1.0f);  // the two together look like a pointer, and lead nowhere
+    g.w.mem.put<std::uint32_t>(g.control + 0x54, entries);
+    g.w.mem.put<std::uint64_t>(g.control + 0x88, g.rows);
+    g.w.mem.put<std::uint64_t>(g.control + 0x90, g.rows + Menu::kRow * entries);
+    g.w.mem.put<std::uint64_t>(g.control + 0xA0, 0x0000'0063'00E9'0068);  // two of three letters, one with an accent, two bytes each
+    g.w.mem.put<std::uint64_t>(g.control + 0xA8, 0x0000'0063'00E9'0070);
+    g.w.mem.put<std::uint64_t>(g.control + 0xB0, 0x0000'6665'6463'6268);  // the like, one byte a letter
+    g.w.mem.put<std::uint64_t>(g.control + 0xB8, 0x0000'6665'6463'6270);
+    g.w.mem.put<std::uint64_t>(g.control + 0xC8, 0x0000'0123'4567'8900);  // nothing is there
+    g.w.mem.put<std::uint64_t>(g.control + 0xD0, 0x0000'0123'4567'8940);
+    g.w.mem.put<std::uint64_t>(g.control + 0xE0, g.rows);
+    g.w.mem.put<std::uint64_t>(g.control + 0xE8, g.rows + Seek::kMostBetween + 8);
+    g.w.mem.put<std::uint64_t>(g.control + 0xF0, g.rows);
+  };
+  Seek seek(g.o);
+  g.play(seek, [&] { keep(Menu::kEntries); });
+  g.close();
+  g.look(seek, 5);
+  g.open();
+  keep(3);
+  g.look(seek, 5);
+  const File file(seek.drain());
+  const File::Number* index = file.at(Seek::kI32, 0x40, {0, Menu::kWindow, Menu::kControl});
+  REQUIRE(index != nullptr);
+  const auto& told = file.stands.at(index->node);
+  REQUIRE(told.size() == 2);
+  // (0x78: the fixture's own number.) Of its many pointers no half is told, though the upper one is a small number here.
+  CHECK(told[0] == std::vector<File::Stir>{{0x54, Seek::kFour, 5}, {0x78, Seek::kFour, 3}, {0x88, Seek::kBetween, 0x140}});
+  CHECK(told[1] == std::vector<File::Stir>{{0x54, Seek::kFour, 3}, {0x78, Seek::kFour, 3}, {0x88, Seek::kBetween, 0xC0}});
+}
+
 TEST_CASE("the marker of a list: no letter that goes with the lines is told, in either kind of text") {
   Menu g;
   Seek seek(g.o);
@@ -719,6 +771,9 @@ TEST_CASE("the marker of a list: no letter that goes with the lines is told, in 
   const auto it = file.stirs.find(file.ways.at(index->node).front().first);
   if (it != file.stirs.end()) {
     for (const File::Stir& one : it->second) CHECK((one.offset < 0x80 || one.kind == Seek::kOther));
+  }
+  for (const auto& told : file.stands.at(file.ways.at(index->node).front().first)) {
+    for (const File::Stir& one : told) CHECK(one.offset < 0x80);
   }
 }
 

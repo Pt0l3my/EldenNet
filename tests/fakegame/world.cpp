@@ -2050,7 +2050,8 @@ namespace {
 
 // --list-marker: a list's window as the game might keep one: 0x200 behind the desk, with what may say that it is seen (a
 // byte at 0x51, a share at 0x54) and the words beside the list; its control (0x30) with the marked line's number, its
-// place in the picture and the marked entry; and the five entries (0x20), each with a switch of its own.
+// place in the picture and the marked entry, how many entries there are (0x54) and where the first begins and the last ends
+// (0x88, 0x90); and the five entries (0x20), each with a switch of its own.
 void show_list(std::uint8_t* desk, float world_s, bool in_world) {
   constexpr std::uint32_t kWindowAt = 0x200, kControl = 0x400, kRows = 0x800, kRow = 0x40, kEntries = 5, kShop = 100;
   auto& w = fakegame::state();
@@ -2070,6 +2071,9 @@ void show_list(std::uint8_t* desk, float world_s, bool in_world) {
     std::memset(window, 0, 0x1000);
     put(window + 0x30, address(window + kControl));
     put(window + kControl + 0x20, address(window + kRows));
+    put(window + kControl + 0x54, kEntries);
+    put(window + kControl + 0x88, address(window + kRows));
+    put(window + kControl + 0x90, address(window + kRows + std::size_t{kRow} * kEntries));
     put(desk + kWindowAt, address(window));
   }
   if (line != 0) {

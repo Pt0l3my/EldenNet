@@ -35,7 +35,7 @@ import struct
 import sys
 
 MAGIC = b"ENTRN\x00\x00\x01"
-(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS) = range(1, 10)
+(LOOK, PASS, NODE, NUMBER, HEADING, MOVES, ALSO, STILL, STIRS, STANDS) = range(1, 11)
 ROOT = 0xFFFFFFFF
 GONE = -1e30
 STAGES, DEPTH, SPAN, HOLDER, FOLLOWED = 5, 12, 0x1000, 0x200, 8192
@@ -44,6 +44,7 @@ FORMS = ("f32", "i32", "f64", "i16", "u8", "ptr")  # the last two: a marker's al
 SIZES = (4, 4, 8, 2, 1, 8)
 LINES, SMALL, APART = 16, 32, 0x100000
 BYTES, SHARE, OTHER, NONE = range(4)
+APART_BY, MOST_STANDS, BETWEEN = 1, 256, 0x4000  # of what stands: BYTES, or how far a pointer is from the next one
 
 
 class TurnsError(Exception):
@@ -65,6 +66,7 @@ class File:
         self.looks, self.passes, self.ways, self.numbers, self.still = [], [], {}, [], {}
         self.stages = {}  # by the stage reached: when
         self.stirs = {}  # by an object on the way to a marker's: (when, marks, offset, kind, value)
+        self.stands = {}  # by the same: (when, marks, [(offset, kind, value)]), as it was first seen and as it came back
         self.need(data[:8] == MAGIC and len(data) >= 16, "the head")
         self.at = 8
         self.schema, size = self.take("<II")
@@ -154,6 +156,17 @@ class File:
                 else:
                     self.need(v == 0, "a stir")
                 self.stirs.setdefault(node, []).append((self.ms, self.looks[-1][1] if self.looks else 0, offset, what, v))
+        elif kind == STANDS and self.schema == 2:
+            node, n = self.take("<IH")
+            self.need(node in self.ways and 0 < n <= MOST_STANDS, "an object that stands")
+            held = []
+            for _ in range(n):
+                offset, what, v = self.take("<HBI")
+                self.need(offset % (8 if what == APART_BY else 4) == 0 and offset < SPAN and
+                          (what == BYTES and 0 < max(struct.pack("<I", v)) < SMALL or
+                           what == APART_BY and v % 8 == 0 and 0 < v <= BETWEEN), "what stands")
+                held.append((offset, what, v))
+            self.stands.setdefault(node, []).append((self.ms, self.looks[-1][1] if self.looks else 0, held))
         else:
             self.need(False, "a record of no kind")
 
@@ -214,6 +227,10 @@ def stir(what, v):
 
 def marker(file, node=None):
     if node is not None:
+        for ms, marks, held in file.stands.get(node, []):
+            print("  press %d, %.1f s: %s" % (marks, ms / 1000, ", ".join("+0x%X %s" % (
+                file.base(node) + offset, "%d bytes to the next" % v if what == APART_BY else stir(what, v))
+                for offset, what, v in held)))
         for ms, marks, offset, what, v in file.stirs.get(node, []):
             print("  press %d, %.1f s: +0x%X %s" % (marks, ms / 1000, file.base(node) + offset, stir(what, v)))
         return

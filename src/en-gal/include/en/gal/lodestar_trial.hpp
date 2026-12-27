@@ -1562,8 +1562,10 @@ class PointsSeek {
 // the search (TurnsFound's `missed`): what it held would be another line's. What is left is followed by its way from the
 // root, at every look, for a window that closes is made anew when it opens again; so moving past the ends shows whether
 // the list goes round. And the objects on those ways tell the small numbers in them that change (record 9): one of them
-// may say whether the window is seen. Of a pointer only how far it moved is told, never where it stands; of the other
-// numbers none that could be letters.
+// may say whether the window is seen. At its first look, and whenever it is back, such an object tells its small numbers
+// that stand still too, and how far apart two pointers side by side lead (record 10): the number of a list's entries
+// stands still while the list is up (Engine's K1348). Of a pointer only how far it moved is told, never where it stands;
+// of the other numbers none that could be letters.
 //
 // The file (lodestar-turns.bin), little-endian. A head: the eight bytes "ENTRN\0\0\1", u32 schema (1; 2: a marker's,
 // whose headings are lines), u32 the head's size (16). Then records, each a u8 type and its payload:
@@ -1581,6 +1583,8 @@ class PointsSeek {
 //   7 also     u16 the number, u32 node, u16 its offset: the same number from the object that begins next before
 //   9 stirs    u32 node, u16 n, then n of: u16 the offset, u8 kind (Stir), u32 value (0 where the kind has none). A word
 //              of an object on the way that changed; when it does so first, what it read before comes ahead of it.
+//  10 stands   u32 node, u16 n, then n of: u16 the offset, u8 kind (Stand), u32 value: an object on the way as it was first
+//              seen, or as it came back; kMostStands of them at most, the first in it.
 class TurnSeek {
  public:
   static constexpr std::size_t kMaxObjects = std::size_t{1} << 18, kMaxKept = std::size_t{256} << 20,
@@ -1601,6 +1605,10 @@ class TurnSeek {
   // What a word of an object on the way to a marker reads: four bytes each below kSmall; a share, 0 to 1; neither (it is
   // not told); or its object is gone.
   enum Stir : std::uint8_t { kBytes = 0, kShare = 1, kOther = 2, kNone = 3 };
+  // What stands in such an object: four bytes each below kSmall, not all of them nothing; or how many bytes lie between
+  // where a pointer leads and where the next one does (what a list's first and last entry leave between them).
+  enum Stand : std::uint8_t { kFour = 0, kBetween = 1 };
+  static constexpr std::uint32_t kMostStands = 256, kMostBetween = 0x4000;
   // How a walk ended: its room for objects was full, or nothing was left, or its time was up.
   enum How : std::uint32_t { kFull = 0, kWhole = 1, kLate = 2 };
   struct Options {

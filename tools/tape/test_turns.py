@@ -107,6 +107,10 @@ def stirs(k, rows):
     return struct.pack("<BIH", 9, k, len(rows)) + b"".join(struct.pack("<HBI", *r) for r in rows)
 
 
+def stands(k, rows):
+    return struct.pack("<BIH", 10, k, len(rows)) + b"".join(struct.pack("<HBI", *r) for r in rows)
+
+
 def marked():
     """A list of five: the marker on the lines 1, 2, 3 and 1, then past the first line to the last; the shop; closed."""
     out = MARKER + look(0, 1.0, marks=2) + WAYS
@@ -114,6 +118,7 @@ def marked():
         out += look(k * 100, line, k + 1, k + 2) + one_pass(k + 1, line)
     out += number(9, 0x40, 1, read=(0, 1, 2, 0)) + number(9, 0x28, 5, read=(0, 64, 128, 0)) + \
         number(9, 0x48, 0, read=(312, 348.5, 385, 312)) + number(4, 0x12, 4, read=(1, 0, 0, 1))
+    out += stands(9, [(0x54, 0, 5), (0x88, 1, 0x140)])
     out += look(500, 1.0, 4, 5) + moves([(0, 0.0), (1, 0.0), (2, 312.0), (3, 1.0)])
     out += look(600, 1.0, 5, 6) + moves([(0, 4.0), (1, 256.0), (2, 458.0), (3, 0.0)])
     out += look(700, 1.0, 5, 7) + stirs(4, [(0x50, 0, 0x100), (0x50, 0, 0), (0x54, 1, 0x3F800000), (0x54, 0, 0)])
@@ -126,6 +131,7 @@ class Marker(unittest.TestCase):
         self.assertEqual([turns.rank(f, n) for n in f.numbers], [0, 1, 2, 3])
         self.assertEqual(turns.said(f, f.numbers[1]), "menus 0x1218 0x40 +0x28 ptr")
         self.assertEqual((f.numbers[0].values, f.numbers[0].marks), ([0.0, 4.0, None], [5, 6, 8]))
+        self.assertEqual([s[1:] for s in f.stands[9]], [(5, [(0x54, 0, 5), (0x88, 1, 0x140)])])
         self.assertEqual([turns.stir(*s[3:]) for s in f.stirs[4]], ["0 1 0 0", "0 0 0 0", "1.000", "0 0 0 0", "the object is gone"])
 
     def test_the_command(self):
@@ -133,6 +139,7 @@ class Marker(unittest.TestCase):
             path = pathlib.Path(d) / "t.bin"
             for data, args, code, words in ((marked(), [], 0, "by one a line: node 9, menus 0x1218 0x40 +0x40 i32: 0 1 2 0; then "
                                              "press 5: 0; press 6: 4; press 8: gone"), (marked(), ["4"], 0, "press 7, 0.7 s: +0x50 0 1 0 0"),
+                                            (marked(), ["9"], 0, "press 5, 0.3 s: +0x54 5 0 0 0, +0x88 320 bytes to the next"),
                                             (turning(), [], 1, "not a marker's file")):
                 path.write_bytes(data)
                 with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out:
@@ -152,6 +159,12 @@ class Marker(unittest.TestCase):
                 ("a stir", start + stirs(4, [(0x50, 0, text)])), ("a stir", start + stirs(4, [(0x50, 0, wide)])),
                 ("a stir", start + stirs(4, [(0x50, 1, text)])), ("a stir", start + stirs(4, [(0x50, 2, 7)])),
                 ("a stir", start + stirs(4, [(0x51, 0, 1)])), ("an object that stirs", start + stirs(77, [(0x50, 0, 1)])),
+                ("what stands", start + stands(4, [(0x50, 0, text)])), ("what stands", start + stands(4, [(0x50, 0, wide)])),
+                ("what stands", start + stands(4, [(0x50, 0, 0)])), ("what stands", start + stands(4, [(0x54, 1, 64)])),
+                ("what stands", start + stands(4, [(0x50, 1, 0x4008)])), ("what stands", start + stands(4, [(0x50, 1, 0)])),
+                ("what stands", start + stands(4, [(0x50, 2, 1)])), ("an object that stands", start + stands(77, [(0x50, 0, 1)])),
+                ("an object that stands", start + stands(4, [(0x50, 0, 1)] * 257)),
+                ("a record of no kind", HEAD + look(0, 1.0) + WAYS + stands(4, [(0x50, 0, 1)])),
                 ("a record of no kind", HEAD + look(0, 1.0) + WAYS + stirs(4, [(0x50, 0, 1)]))):
             with self.subTest(what=what), self.assertRaisesRegex(turns.TurnsError, "^" + what):
                 turns.File(data)

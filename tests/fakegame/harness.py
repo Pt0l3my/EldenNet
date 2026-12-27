@@ -19034,6 +19034,11 @@ def job_marker(job, presses, reads, after):
         if (LIST_CONTROL, 0x40, 1) in by:
             n = by[(LIST_CONTROL, 0x40, 1)]
             need(n.values == after, "where the marker went: %s, wanted %s" % (n.values, after), failures)
+        # How many entries the list holds, and their bytes: as it was first seen, and as it opened anew.
+        held = [s for node, s in f.stands.items() if f.way(node) == LIST_CONTROL]
+        need(len(held) == 1 and len(held[0]) == 2 and
+             all([r for r in rows if r[0] in (0x54, 0x88)] == [(0x54, tool.BYTES, 5), (0x88, tool.APART_BY, 5 * 64)]
+                 for _, _, rows in held[0]), "how many entries: %s" % held, failures)
         # The window: whether it was seen, and that it went; nothing of its words.
         window = [s for node, s in f.stirs.items() if f.way(node) == LIST_WINDOW]
         need(len(window) == 1 and not [s for s in window[0] if 0x80 <= s[2] < 0x88 and s[3] != tool.OTHER and s[4] != 0],

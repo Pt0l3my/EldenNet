@@ -77,7 +77,7 @@ expect = ["looks"]
 
 [[step]]
 do = "Down line by line to the last, and once further"
-detail = "First go back to the first line. Then press down again and again, ONE SECOND between the presses, until the LAST line is lit, and then once more. Does it jump to the first line? Count to three. Scroll Lock, type JUMPED or STAYED, Enter; then press Pause."
+detail = "First go back to the first line. Then press down again and again, ONE SECOND between the presses, until the LAST line is lit, and then once more. Does it jump to the first line? Count to three. Scroll Lock, type JUMPED or STAYED and HOW MANY LINES the list has (such as JUMPED 5), Enter; then press Pause."
 button = "I went past the last line"
 expect = ["marker:5"]
 
