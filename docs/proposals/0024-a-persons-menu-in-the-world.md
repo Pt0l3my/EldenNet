@@ -104,6 +104,16 @@ first and the last row of that merchant's goods. With them: the price, how many 
 left, and the thing's number, by which the names and pictures are found in the player's own files. The player's runes
 are read already. This shows goods; it sells nothing.
 
+*Later (2026-12-27, by way of GraceUI's session).* The owner on the goods as rows with a name, a note and a price:
+
+> "for wares, I want their grid based inventory copied and shown as is 1 : 1 on the floating panel, not like this. i want
+> the items with their picture shown."
+
+So the wares are a grid of the items' own pictures, arranged as the game's shop is, with the marked one's name, words,
+price and stock beside it; the rows stay for talk, choices and questions. The pictures come from the player's own files
+at run time, are held in memory alone while the wares are open, and stand in no file, log or report. A cell shows the
+item's name until its picture has come. Buying from it stays the question of §7.
+
 ## 7. A row played for real
 
 A row's lines told by us alone leave the game not knowing. Its script sets a quest's flags, gives a thing or opens a

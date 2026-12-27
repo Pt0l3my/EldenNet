@@ -4231,6 +4231,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Beta.
     Later (2026-12-27, O261's later note): the owner wants it tried: "Try turning people". First read-only jobs that
     find what turns a body, then one standing person turned and turned back on a test character.
+    Later (2026-12-27, Lodestar 468): the reading is done already: in round 56 the game's own order to face somebody
+    turned nobody. What is left is the body's heading, turned in small steps; the feet will LIKELY not step, and the
+    owner judges it by eye.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
@@ -5651,6 +5654,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the game's own keys pressed for the player, so that the game plays the row itself (0024 §7), as a question of its own.
     That evening the wish grew (0024 §9): a question inside a talk on the same screen, a setting that hides the screen,
     the choices always in the chat box, the player's own words as the answer, and the game's own window out of sight.
+    And the merchant's goods as the game's own grid, with the items' pictures (0024 §6, the owner's words; GraceUI's
+    G55): read and shown, nothing bought.
 
 ### S15.2 GraceUI 0.6
 
