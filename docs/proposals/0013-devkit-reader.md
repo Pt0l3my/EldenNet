@@ -2120,7 +2120,7 @@ The owner allowed it on 2026-12-27: EldenNet reads from the player's own game wh
 ### 25.3 What it can't tell
 
 - A row that hangs on what was chosen before on the very same list, and on no flag.
-- Where two ways meet and a list is up on one of them alone, or something was chosen on it: it counts as up on both. So a row behind it may be called sure though it hangs on what isn't known. It takes a tangle: 8 of 100,000 scripts made up by chance.
+- In 8 of 100,000 scripts made up by chance a row is still called sure though it hangs on what isn't known. I followed two of them. In one, two ways meet and a list is up on one of them alone: it counts as up on both. In the other, one thing is asked three times on the way with changing answers: the one in the middle is forgotten.
 - In 2 of the same 100,000 a row is told only once the flags are known. Why isn't looked into: it is a row too few, for as long as something is unknown.
 - Whether the list comes up now. "Sure" is about the row and not about the moment: a person who is hostile, or whose talk waits for something else first, has the same sure rows.
 - What the script itself sets on its way: it counts once the flag stands, so the question is asked again when one of `needs` changes.
